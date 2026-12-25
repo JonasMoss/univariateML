@@ -110,22 +110,28 @@ inline StResult skew_fit(span data,double xi,double omega,double nu,int maxit) {
 // Exact alpha=0 is the location-scale Student family with the identical
 // nu>=1 fitting restriction. Only the parent's all-free certified route is
 // delegated; an estimated alpha close to zero does not qualify.
-inline StResult symmetric_joint_fit(span data,double tol,int maxit) {
- const auto r=lst_mle_certified(data,tol,maxit);
+// At alpha=0 the density is Student-t's. With xi free and nu free or held both
+// families also have the same fitting domain, so the Student-t fitter decides,
+// including its uncertified fallback. With xi held and nu free the domains
+// differ: lst drops the floor nu>=1 and st keeps it.
+inline StResult symmetric_fit(span data,double tol,int maxit,double xi,double omega,double nu) {
+ const auto r=lst_mle(data,tol,maxit,xi,omega,nu);
  StResult out{r.mu,r.sigma,0,r.df,r.logLik,r.iterations,StStatus::NumericalFailure};
- out.stop_detail=r.stop_detail;
+ out.stop_detail=r.stop_detail;out.reason=10;
  for(auto& c:out.stop_detail.candidates)if(c.model==StopModel::None)c.model=StopModel::Lst;
  switch(r.status) {
-  case LstStatus::Ok:out.status=StStatus::Ok;out.restricted=r.restricted&16u?64u:0u;out.certified=true;out.singleton_proved=r.singleton_proved;break;
+  case LstStatus::Ok:
+   out.status=StStatus::Ok;out.reason=0;out.restricted=std::isnan(nu)&&(r.restricted&16u)?64u:0u;
+   out.certified=r.certified;out.singleton_proved=r.singleton_proved;out.stop_detail.comparison_tie=false;break;
   case LstStatus::NormalBoundary:
-   out.status=StStatus::SkewNormalBoundary;out.certified=true;
+   out.status=StStatus::SkewNormalBoundary;out.reason=0;out.certified=r.certified;
    out.stop_detail.limit_model=StopModel::Sn;out.stop_detail.limit_coef={r.mu,r.sigma,0};break;
-  case LstStatus::Unbounded:out.status=StStatus::Unbounded;out.certified=true;break;
+  case LstStatus::Unbounded:out.status=StStatus::Unbounded;out.reason=0;out.certified=r.certified;break;
   case LstStatus::ScaleBoundary:
    out.status=StStatus::ScaleBoundary;out.reason=6;out.certified=true;out.stop_detail.limit_model=StopModel::TCollapsePath;break;
   case LstStatus::CertificateBudget:out.budget_exhausted=true;out.stop_detail.budget_exhausted=true;break;
   case LstStatus::CertificateTie:out.stop_detail.comparison_tie=true;break;
-  default:break;
+  default:out.accuracy_failure=r.accuracy_failure;break;
  }
  return out;
 }

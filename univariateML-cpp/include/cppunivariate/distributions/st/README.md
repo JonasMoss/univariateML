@@ -531,12 +531,16 @@ in the normal limit. The bound is approached jointly by nu tending to
 infinity, xi approaching the datum from either side and alpha z tending
 to positive infinity.
 
-When alpha is held exactly at zero and xi,omega,nu are all free, the fitter
-delegates to `lst_mle_certified` with the same nu>=1 restriction. Student
+When alpha is held exactly at zero and xi and nu are free, with omega free or
+held, the fitter delegates to `lst_mle` with the same nu>=1 restriction. Student
 candidate models, budget/tie witnesses and collapse bounds are preserved;
 the normal face is skew-normal with alpha=0, and the df=1 restriction is
-retained. This does not certify arbitrary held Student
-subsets or license reducing a small estimated alpha to zero.
+retained. A fit that `lst_mle` returns without a certificate is returned
+with `certified = FALSE`. When nu is held as well, the skew-t search runs first
+and the Student-t fitter is asked only if it stops numerically. With xi held and nu
+free the two fitting domains differ, since Student-t drops the bound nu>=1, so
+that fit stays here. This does not
+license reducing a small estimated alpha to zero.
 
 General scale-only fitting at nonzero held alpha, mixed-sign alpha/scale,
 nonconstant moving-location joint fits and other free-nu fits remain uncertified.

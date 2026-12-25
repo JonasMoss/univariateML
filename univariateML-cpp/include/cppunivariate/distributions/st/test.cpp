@@ -592,3 +592,21 @@ TEST_CASE("st: d/p/q continue where the standardized value overflows") {
         ==-std::numeric_limits<double>::infinity());
   CHECK(close(d::qst(-1e-32,0,1e-10,-.46507266322075,.1,true,true),4.8708706274682474013e304));
 }
+
+TEST_CASE("st: alpha held at zero returns the Student-t fit on wide samples (#121)") {
+  const std::vector<double> joint{-1e6,-1.2,-.4,.1,.3,.9,1.7,1000},shaped{-1e4,-1.2,-.4,.1,.3,.9,1.7,1e4/3};
+  const double held[4][3]={{NAN,NAN,NAN},{NAN,.8,NAN},{NAN,.8,3},{.2,NAN,3}};
+  for(const auto& h:held) {
+    const auto s=mltest::as_span(std::isnan(h[2])?joint:shaped);
+    CAPTURE(h[0]);CAPTURE(h[1]);CAPTURE(h[2]);
+    const auto a=cppunivariate::st_mle(s,1e-10,200,h[0],h[1],0,h[2]);
+    const auto b=cppunivariate::lst_mle(s,1e-10,200,h[0],h[1],h[2]);
+    REQUIRE(b.status==cppunivariate::LstStatus::Ok);
+    REQUIRE(a.status==cppunivariate::StStatus::Ok);
+    CHECK(a.alpha==0);CHECK(a.xi==b.mu);CHECK(a.omega==b.sigma);CHECK(a.nu==b.df);
+    CHECK(a.logLik==b.logLik);CHECK(a.certified==b.certified);
+    CHECK((a.restricted!=0)==(b.restricted!=0));
+    double ll=0;for(double v:s)ll+=cppunivariate::distributions::dst(v,a.xi,a.omega,0,a.nu,true);
+    CHECK(ll==doctest::Approx(a.logLik).epsilon(1e-11));
+  }
+}

@@ -107,3 +107,11 @@ test_that("st endpoint exponent sign survives a rounded product", {
   expect_s3_class(e,"univariateML_nomle")
   expect_identical(e$reason,"unbounded")
 })
+
+test_that("st with alpha held at zero returns the Student-t fit on wide samples (#121)", {
+  x <- c(-1e6, -1.2, -.4, .1, .3, .9, 1.7, 1000)
+  f <- suppressWarnings(mlst(x, alpha = 0), classes = "univariateML_restricted")
+  g <- suppressWarnings(mllst(x), classes = "univariateML_restricted")
+  expect_equal(unname(coef(f)[c("xi", "omega", "nu")]), unname(coef(g)[c("mu", "sigma", "df")]), tolerance = 1e-10)
+  expect_identical(attr(f, "certified"), attr(g, "certified"))
+})

@@ -45,8 +45,8 @@ Hangs went too: `phyper`, `pnhyper`, `dpig`, and the free `dgamma` fit.
   ([#124](https://github.com/JonasMoss/univariateML/issues/124)).
 - Some joint `nhyper` fits take 30 to 50 seconds
   ([#123](https://github.com/JonasMoss/univariateML/issues/123)).
-- `st` with `alpha = 0` held can stop with a numerical failure on very wide
-  samples ([#121](https://github.com/JonasMoss/univariateML/issues/121)).
+- `lst`, and with it `st` with `alpha = 0` held, can stop with a numerical failure
+  on very wide samples ([#121](https://github.com/JonasMoss/univariateML/issues/121)).
 - The derivative bounds behind the `slash` uniqueness flag were checked on a
   grid with a factor of two to spare, not proved
   ([#125](https://github.com/JonasMoss/univariateML/issues/125)).

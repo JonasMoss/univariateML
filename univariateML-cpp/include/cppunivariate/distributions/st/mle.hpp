@@ -140,7 +140,7 @@ inline StResult st_mle_impl(span data,double tol=1e-10,int maxit=200,double xi=s
     std::isnan(xi) && std::isnan(omega) && std::isnan(alpha) && std::isnan(nu)) {
   bad.status=StStatus::UnsupportedSample;return bad;
  }
- if(alpha==0&&std::isnan(xi)&&std::isnan(omega)&&std::isnan(nu))return st_cert_detail::symmetric_joint_fit(data,tol,maxit);
+ if(alpha==0&&std::isnan(xi)&&std::isnan(nu))return st_cert_detail::symmetric_fit(data,tol,maxit,xi,omega,nu);
  if(std::isfinite(xi)&&std::isfinite(omega)&&std::isnan(alpha)&&std::isfinite(nu))return st_cert_detail::skew_fit(data,xi,omega,nu,maxit);
  if(std::isnan(xi)&&std::isfinite(omega)&&std::isnan(alpha)&&sorted.front()==sorted.back())return st_cert_detail::constant_location_skew(data,omega,nu);
  if(std::isnan(xi)&&std::isfinite(omega)&&std::isfinite(alpha)&&std::isfinite(nu))return st_cert_detail::location_fit(data,omega,alpha,nu,maxit);
@@ -328,6 +328,11 @@ inline StResult st_mle_impl(span data,double tol=1e-10,int maxit=200,double xi=s
 // resulting density version is not the closed-endpoint half-law.
 inline StResult st_mle(span data,double tol=1e-10,int maxit=200,double xi=special::kNaN,double omega=special::kNaN,double alpha=special::kNaN,double nu=special::kNaN) {
  auto out=st_mle_impl(data,tol,maxit,xi,omega,alpha,nu);
+ if(alpha==0 && std::isfinite(nu) && out.status==StStatus::NumericalFailure) {
+  // The held-shape search stopped. The Student-t fitter solves the same problem.
+  const auto symmetric=st_cert_detail::symmetric_fit(data,tol,maxit,xi,omega,nu);
+  if(symmetric.status==StStatus::Ok)return symmetric;
+ }
  if(data.empty() || !(tol>0) || !std::isfinite(tol) || maxit<=0 ||
     !std::isfinite(xi) || !std::isnan(alpha) ||
     (!std::isnan(omega) && (!(omega>0) || !std::isfinite(omega))) ||
