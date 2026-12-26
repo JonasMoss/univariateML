@@ -86,8 +86,10 @@ $$
 The final two coordinates also describe the held-scale interval with
 free shapes. A single-valued law requires a selection rule. Choosing
 the midpoint gives the first coordinate, while choosing the left end
-gives $-H$. The full joint parameter laws for the six free-scale cases with at least
-one free shape still rely on the written arguments here (issue #114).
+gives $-H$. Four joint parameter laws still rely on the written arguments
+here (issue #114). These are the three free-location, free-scale fits
+with at least one free shape and the held-location fit with scale and
+both shapes free.
 
 **Held location and free scale.** Put $s=\sigma/\sigma_0$,
 so $1+h_j=s(1+c_j)$.
@@ -113,6 +115,51 @@ so $1+h_j=s(1+c_j)$.
 In all three cases the limit of twice the gain over truth is minus
 the sum of the two limiting displacements plus $JT^2$ in the first
 case only. All limits in each case are joint.
+
+### One free shape with held location and free scale
+
+[Lean](../../lean/Asymptotics/Families/FKMLUniformSingle.lean) proves
+the following joint law for either choice of free shape. Write
+$S=\sigma_0$, let $a$ be the free shape, and let $G_n$ be the total
+log likelihood gain over truth. The opposite shape stays at one.
+Let $F,H$ be the independent limiting inward spacings on the free and
+held sides, in **physical units**, each exponential with rate $1/(2S)$.
+Put $A=\min(F,H)$. Then
+
+$$
+ \left(n(S-\hat\sigma),\ n(S-\hat\sigma/\hat a),\ n(1-\hat a),\ 2G_n\right)
+ \Rightarrow \left(H,\ A,\ (H-A)/S,\ (A+H)/S\right).
+$$
+
+Theorem `single_law` applies to every measurable sequence that almost
+surely maximizes globally eventually. Theorem `exists_single_mle`
+constructs such a sequence from sample size three. The free radius
+$\hat\sigma/\hat a$ is used once consistency makes $\hat a$ positive.
+The separate selection proof below establishes the exact atom at one.
+
+**Proof outline.** Call the required held-side sample radius $r$ and
+the larger of the two sample radii $M$. Any positive fit near truth
+has scale $s\ge r$ and free radius $L\ge M$. For the upper bound, the
+[log density bounds](../../lean/Asymptotics/Families/FKMLUniformCosts.lean)
+use $\log((1+e^z)/2)\ge z/2$. For a free-side uniform coordinate $u$,
+the error in the log moment is controlled by $\log(1+\delta/u)$.
+Its empirical mean vanishes even for sample-dependent $\delta\to0$
+by comparison with a countable family of fixed positive tolerances.
+The [lower bound](../../lean/Asymptotics/Families/FKMLUniformSandwich.lean)
+uses $s=r$ and $L=M+\varepsilon/n$ for each fixed $\varepsilon>0$.
+Along any subsequence with convergent scaled spacings, letting
+$\varepsilon$ decrease to zero [forces](../../lean/Asymptotics/Families/FKMLUniformRates.lean)
+both $n(s-r)$ and $n(L-M)$ to vanish at every global maximum on
+the good paths. This determines the gain as well.
+
+**Distributional corollary (written).** For the likelihood ratio
+against the fully specified truth, $(A+H)/S$ has the equal mixture
+of $\chi^2_2$ and $\chi^2_4$ laws. The minimum $A$ is exponential
+of rate $1/S$ and independent of which side wins. When $H<F$ the
+statistic is $2A/S$, hence $\chi^2_2$. When $F<H$ it adds
+$(H-F)/S$, an independent $\chi^2_2$ by memorylessness. Each ordering
+has probability one half. This gives survival function
+$e^{-t/2}(1+t/4)$ for $t\ge0$.
 
 ### Direct test of uniform selection at held location
 
