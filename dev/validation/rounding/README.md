@@ -161,6 +161,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.LogTransformCheck UnivariateML.Family.LogSeriesCheck UnivariateML.Family.DigammaBounds \
   UnivariateML.Family.InverseCheck UnivariateML.Family.UniformCheck \
   UnivariateML.Family.ParetoPowerCheck \
+  UnivariateML.Family.InvParetoCheck UnivariateML.Family.YuleSimonCheck UnivariateML.Family.ZetaCheck \
   UnivariateML.Family.LomaxHeldCheck UnivariateML.Family.LomaxMidpoint \
   UnivariateML.Family.KumaraswamyCheck UnivariateML.Family.KumaraswamyOverflow \
   UnivariateML.Family.PigProfile UnivariateML.Family.PigJoint \
@@ -202,9 +203,9 @@ With [scale free](native/powergamma64.md) it uses the powered mean.
 [Double Pareto](native/doublepareto64.md) checks rates at fixed scale and
 returns the complete maximizing scale interval with both rates held.
 
-The reproduction commands list 101 targets for Lean 4.36.0. The
+The reproduction commands list 104 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 382 audited theorems.
+`Classical.choice` and `Quot.sound` for the 390 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
@@ -216,6 +217,16 @@ The [held replay](held.md#lean-held-replay) checks all ten conditional
 configurations and exact logistic reflection with spread held.
 
 ## Research pilots
+
+The first three pilots below provide C++ fits with selected Lean replays.
+The joint discrete fits use Arb for verification.
+
+- [Yule–Simon shape](native/yule64.md)
+- [Untruncated Zeta exponent](native/zeta64.md)
+- [Conditional inverse Pareto](native/invpareto64.md)
+- [Joint discretized normal](dnorm_joint.md)
+- [Joint discretized gamma](dgamma_joint.md)
+- [Joint discrete Weibull](dweibull_joint.md)
 
 The [six pilot results](../../research/evaluations/2026-12-21-rounding-frontier/README.md#what-the-six-pilots-establish)
 extend the research checks beyond the native inventory. The Lean commands

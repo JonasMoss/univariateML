@@ -44,32 +44,53 @@ theorem Inputs.correct {w : ℕ} (h : Inputs xs w) :
   · rw [← cast_rational]
     exact Rat.cast_pos.mpr h.2.2.2
 
+-- Work over exact rationals so reciprocation never rounds the observations.
+namespace Conditional
+variable (inv : Bool)
+
+def data (x : ℚ) := if inv then x⁻¹ else x
+
+noncomputable def obs (xs : Fin n → ℕ) (i : Fin n) :=
+  if inv then (decode (xs i))⁻¹ else decode (xs i)
+
+theorem data_pos {x : ℚ} (h : 0 < x) : 0 < data inv x := by
+  unfold data
+  split <;> positivity
+
+theorem obs_pos (h : ∀ i, 0 < (decode ∘ xs) i) (i : Fin n) : 0 < obs inv xs i := by
+  have hx : 0 < decode (xs i) := h i
+  unfold obs
+  split <;> positivity
+
 def HeldRate (m d : ℕ) (xs : Fin n → ℕ) (z : Fin n → Box) (rate κ : ℕ) :=
   Inputs xs rate ∧ finite κ ∧
-  (∀ i, LogCheck m d (1 + rational rate * rational (xs i)) (z i)) ∧
+  (∀ i, LogCheck m d (1 + rational rate * data inv (rational (xs i))) (z i)) ∧
   0 < (total z).lo ∧ Fits (product (pointBox n) (inverse (total z))) κ
 
 instance (m d : ℕ) (xs : Fin n → ℕ) (z : Fin n → Box) (rate κ : ℕ) :
-    Decidable (HeldRate m d xs z rate κ) := by
+    Decidable (HeldRate inv m d xs z rate κ) := by
   unfold HeldRate finite
   infer_instance
 
-theorem HeldRate.certified {z : Fin n → Box} (h : HeldRate m d xs z rate κ) :
+theorem HeldRate.certified {z : Fin n → Box} (h : HeldRate inv m d xs z rate κ) :
     (∀ i, finite (xs i)) ∧ finite rate ∧ 0 < decode rate ∧
-    ∃ k, 0 < k ∧ IsMaxOn (fun a ↦ logLik (decode ∘ xs) a (decode rate)) (Ioi 0) k ∧
+    ∃ k, 0 < k ∧ IsMaxOn (fun a ↦ logLik (obs inv xs) a (decode rate)) (Ioi 0) k ∧
       rounds k κ ∧ ∀ a, 0 < a →
-        IsMaxOn (fun b ↦ logLik (decode ∘ xs) b (decode rate)) (Ioi 0) a → a = k := by
+        IsMaxOn (fun b ↦ logLik (obs inv xs) b (decode rate)) (Ioi 0) a → a = k := by
   obtain ⟨inp, fw, logs, pos, fit⟩ := h
-  obtain ⟨fx, hx, fr, hr⟩ := inp.correct
+  obtain ⟨fx, hx0, fr, hr⟩ := inp.correct
+  have hx := obs_pos inv hx0
   obtain ⟨k, ⟨hk, best⟩, uniq⟩ := heldRate_unique inp.1 hx hr
   refine ⟨fx, fr, hr, k, hk, best, ?_, fun a ha hm ↦ uniq a ⟨ha, hm⟩⟩
-  have eq : k = shape (decode ∘ xs) (decode rate) := by
+  have eq : k = shape (obs inv xs) (decode rate) := by
     by_contra ne
     have H := shape_profile inp.1 hx hr
     exact (H.2 k hk ne).not_ge (best H.1)
-  have hz (i : Fin n) : (z i).Has (log (1 + decode rate * (decode ∘ xs) i)) := by
-    have H := log_correct (add_pos zero_lt_one (mul_pos inp.2.2.2 (inp.2.1 i).2)) (logs i)
-    simpa only [Rat.cast_add, Rat.cast_one, Rat.cast_mul, cast_rational, Function.comp_apply]
+  have hz (i : Fin n) : (z i).Has (log (1 + decode rate * (obs inv xs) i)) := by
+    have H := log_correct (add_pos zero_lt_one
+      (mul_pos inp.2.2.2 (data_pos inv (inp.2.1 i).2))) (logs i)
+    cases inv <;> simpa only [Bool.false_eq_true, ↓reduceIte, Rat.cast_add, Rat.cast_one,
+      Rat.cast_mul, data, obs, Rat.cast_inv, cast_rational]
       using H
   rw [eq, shape, avg, inv_div, div_eq_mul_inv]
   apply fits_correct fw fit
@@ -78,56 +99,57 @@ theorem HeldRate.certified {z : Fin n → Box} (h : HeldRate m d xs z rate κ) :
   exact product_has hn (inverse_has pos (total_has hz))
 
 def cutScore (xs : Fin n → ℕ) (κ : ℕ) (c : ℚ) : ℚ :=
-  n - (rational κ + 1) * ∑ i, (1 - (1 + c * rational (xs i))⁻¹)
+  n - (rational κ + 1) * ∑ i, (1 - (1 + c * data inv (rational (xs i)))⁻¹)
 
 def HeldShape (xs : Fin n → ℕ) (rate κ : ℕ) :=
   Inputs xs κ ∧ finite rate ∧
-  (lowerCut rate ≤ 0 ∨ 0 < cutScore xs κ (lowerCut rate) ∨
-    cutScore xs κ (lowerCut rate) = 0 ∧ mag rate % 2 = 0) ∧
-  0 < upperCut rate ∧ (cutScore xs κ (upperCut rate) < 0 ∨
-    cutScore xs κ (upperCut rate) = 0 ∧ ownsRight rate)
+  (lowerCut rate ≤ 0 ∨ 0 < cutScore inv xs κ (lowerCut rate) ∨
+    cutScore inv xs κ (lowerCut rate) = 0 ∧ mag rate % 2 = 0) ∧
+  0 < upperCut rate ∧ (cutScore inv xs κ (upperCut rate) < 0 ∨
+    cutScore inv xs κ (upperCut rate) = 0 ∧ ownsRight rate)
 
-instance (xs : Fin n → ℕ) (rate κ : ℕ) : Decidable (HeldShape xs rate κ) := by
+instance (xs : Fin n → ℕ) (rate κ : ℕ) : Decidable (HeldShape inv xs rate κ) := by
   unfold HeldShape finite ownsRight
   infer_instance
 
 theorem cutScore_correct {c : ℚ} (hc : 0 < c) :
-    (cutScore xs κ c : ℝ) = logRateScore (decode ∘ xs) (decode κ) (log c) := by
+    (cutScore inv xs κ c : ℝ) = logRateScore (obs inv xs) (decode κ) (log c) := by
   unfold cutScore logRateScore
   rw [exp_log (Rat.cast_pos.mpr hc)]
   push_cast
-  simp only [cast_rational, Function.comp_apply]
+  cases inv <;> simp [data, obs, Rat.cast_inv, cast_rational]
 
-private theorem score_zero {r : ℝ} (hn : 0 < n) (hx : ∀ i, 0 < (decode ∘ xs) i)
+private theorem score_zero {r : ℝ} (hn : 0 < n) (hx : ∀ i, 0 < (obs inv xs) i)
     (hk : 0 < decode κ) (hr : 0 < r)
-    (best : IsMaxOn (logLik (decode ∘ xs) (decode κ)) (Ioi 0) r) :
-    logRateScore (decode ∘ xs) (decode κ) (log r) = 0 := by
+    (best : IsMaxOn (logLik (obs inv xs) (decode κ)) (Ioi 0) r) :
+    logRateScore (obs inv xs) (decode κ) (log r) = 0 := by
   have hd := (heldShape_score_strictAnti hn hx hk).1
-  have mx : IsMaxOn (fun s ↦ logLik (decode ∘ xs) (decode κ) (exp s)) univ (log r) := by
+  have mx : IsMaxOn (fun s ↦ logLik (obs inv xs) (decode κ) (exp s)) univ (log r) := by
     intro t _
     change logLik _ _ (exp t) ≤ logLik _ _ (exp (log r))
     rw [exp_log hr]
     exact best (exp_pos t)
   exact (mx.isLocalMax Filter.univ_mem).hasDerivAt_eq_zero (hd (log r))
 
-theorem HeldShape.certified (h : HeldShape xs rate κ) :
+theorem HeldShape.certified (h : HeldShape inv xs rate κ) :
     (∀ i, finite (xs i)) ∧ finite κ ∧ 0 < decode κ ∧
-    ∃ r, 0 < r ∧ IsMaxOn (logLik (decode ∘ xs) (decode κ)) (Ioi 0) r ∧
+    ∃ r, 0 < r ∧ IsMaxOn (logLik (obs inv xs) (decode κ)) (Ioi 0) r ∧
       rounds r rate ∧ ∀ a, 0 < a →
-        IsMaxOn (logLik (decode ∘ xs) (decode κ)) (Ioi 0) a → a = r := by
+        IsMaxOn (logLik (obs inv xs) (decode κ)) (Ioi 0) a → a = r := by
   obtain ⟨inp, fw, leftOk, hu, rightOk⟩ := h
-  obtain ⟨fx, hx, fk, hk⟩ := inp.correct
+  obtain ⟨fx, hx0, fk, hk⟩ := inp.correct
+  have hx := obs_pos inv hx0
   obtain ⟨r, ⟨hr, best⟩, uniq⟩ := heldShape_unique inp.1 hx hk
   refine ⟨fx, fk, hk, r, hr, best, ?_, fun a ha hm ↦ uniq a ⟨ha, hm⟩⟩
   have anti := (heldShape_score_strictAnti inp.1 hx hk).2
-  have zero := score_zero inp.1 hx hk hr best
+  have zero := score_zero inv inp.1 hx hk hr best
   have crossing (c : ℚ) (hc : 0 < c) :
-      (0 < cutScore xs κ c ↔ (c : ℝ) < r) ∧
-      (cutScore xs κ c = 0 ↔ (c : ℝ) = r) ∧
-      (cutScore xs κ c < 0 ↔ r < (c : ℝ)) := by
+      (0 < cutScore inv xs κ c ↔ (c : ℝ) < r) ∧
+      (cutScore inv xs κ c = 0 ↔ (c : ℝ) = r) ∧
+      (cutScore inv xs κ c < 0 ↔ r < (c : ℝ)) := by
     have hp := Rat.cast_pos (K := ℝ) |>.mpr hc
     rw [← Rat.cast_pos (K := ℝ), ← Rat.cast_eq_zero (α := ℝ),
-      ← Rat.cast_lt_zero (K := ℝ), cutScore_correct hc, ← zero,
+      ← Rat.cast_lt_zero (K := ℝ), cutScore_correct inv hc, ← zero,
       anti.lt_iff_gt, anti.injective.eq_iff, anti.lt_iff_gt,
       log_lt_log_iff hp hr, log_injOn_pos.eq_iff hp hr, log_lt_log_iff hr hp]
     exact ⟨Iff.rfl, Iff.rfl, Iff.rfl⟩
@@ -144,6 +166,34 @@ theorem HeldShape.certified (h : HeldShape xs rate κ) :
   unfold upperCut at rightOk
   push_cast at l rightOk
   exact ⟨l, rightOk⟩
+
+end Conditional
+
+abbrev cutScore (xs : Fin n → ℕ) (κ : ℕ) (c : ℚ) := Conditional.cutScore false xs κ c
+
+theorem cutScore_correct {c : ℚ} (hc : 0 < c) :
+    (cutScore xs κ c : ℝ) = logRateScore (decode ∘ xs) (decode κ) (log c) :=
+  Conditional.cutScore_correct false hc
+
+abbrev HeldRate (m d : ℕ) (xs : Fin n → ℕ) (z : Fin n → Box) (rate κ : ℕ) :=
+  Conditional.HeldRate false m d xs z rate κ
+
+theorem HeldRate.certified {z : Fin n → Box} (h : HeldRate m d xs z rate κ) :
+    (∀ i, finite (xs i)) ∧ finite rate ∧ 0 < decode rate ∧
+    ∃ k, 0 < k ∧ IsMaxOn (fun a ↦ logLik (decode ∘ xs) a (decode rate)) (Ioi 0) k ∧
+      rounds k κ ∧ ∀ a, 0 < a →
+        IsMaxOn (fun b ↦ logLik (decode ∘ xs) b (decode rate)) (Ioi 0) a → a = k :=
+  Conditional.HeldRate.certified false h
+
+abbrev HeldShape (xs : Fin n → ℕ) (rate κ : ℕ) :=
+  Conditional.HeldShape false xs rate κ
+
+theorem HeldShape.certified (h : HeldShape xs rate κ) :
+    (∀ i, finite (xs i)) ∧ finite κ ∧ 0 < decode κ ∧
+    ∃ r, 0 < r ∧ IsMaxOn (logLik (decode ∘ xs) (decode κ)) (Ioi 0) r ∧
+      rounds r rate ∧ ∀ a, 0 < a →
+        IsMaxOn (logLik (decode ∘ xs) (decode κ)) (Ioi 0) a → a = r :=
+  Conditional.HeldShape.certified false h
 
 def limit : ℚ := (cut (stop - 1) : ℚ) * (2 ^ 1075 : ℚ)⁻¹
 
@@ -169,7 +219,8 @@ theorem RateOverflow.certified (h : RateOverflow xs κ) :
   obtain ⟨r, ⟨hr, best⟩, uniq⟩ := heldShape_unique inp.1 hx hk
   refine ⟨fx, fk, hk, r, hr, best, ?_, fun a ha hm ↦ uniq a ⟨ha, hm⟩⟩
   have anti := (heldShape_score_strictAnti inp.1 hx hk).2
-  have zero := score_zero inp.1 hx hk hr best
+  have zero : logRateScore (decode ∘ xs) (decode κ) (log r) = 0 :=
+    Conditional.score_zero false inp.1 hx hk hr best
   have le := Rat.cast_nonneg (K := ℝ) |>.mpr sign
   rw [cutScore_correct hp, ← zero, anti.le_iff_ge,
       log_le_log_iff (Rat.cast_pos.mpr hp) hr, cast_limit] at le

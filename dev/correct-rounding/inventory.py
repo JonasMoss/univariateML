@@ -37,6 +37,9 @@ EXTRA = {
     "burrrate64.hpp": ["burr", "invburr"],
     "gompertzheld64.hpp": ["gompertz"] * 2,
     "doublepareto64.hpp": ["dblpareto"] * 2,
+    "yule64.hpp": ["yulesimon"],
+    "zeta64.hpp": ["zeta"],
+    "invpareto64.hpp": ["invpareto"] * 2,
 }
 
 

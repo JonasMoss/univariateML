@@ -110,6 +110,8 @@ parameter to dyadic cuts, or checks a proposed word directly.
   evaluating zeta at enormous trial arguments. No general midpoint
   exclusion is assumed here.
 
+See also the [native Zeta bounds and separate Lean replay](native/zeta64.md).
+
 ## Independent evidence
 
 [Cross-checks](check_scores.py) use mpmath at 224 to 1536 bits.

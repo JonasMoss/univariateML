@@ -33,6 +33,10 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Fixed power with scale free](../validation/rounding/native/powergamma64.md) | 78 requests and a 130-case comparison matched Arb. | Lean accepted 22 fits and two unbounded cases and rejected 72 alterations. |
 | [Burr and inverse Burr](../validation/rounding/native/burrrate64.md) | 46 requests and 88 campaign cases matched Arb. | Lean accepted 14 fits and rejected 56 alterations. |
 | [Conditional Gompertz](../validation/rounding/native/gompertzheld64.md) | 33 requests and 88 comparison cases matched Arb. | Lean accepted 15 outcomes and rejected 35 alterations. |
+| [Yule–Simon](../validation/rounding/native/yule64.md) | 82 seeded fits passed exact comparisons. | Lean accepted 13 checks and rejected 22 changes. |
+| [Zeta](../validation/rounding/native/zeta64.md) | 46 fits matched Arb at both cuts. | Lean replayed one high exponent and an all-ones boundary. |
+| [Inverse Pareto](../validation/rounding/native/invpareto64.md) | 178 fits, 17 overflows and 22 invalid requests. | Lean accepted 90 fits and rejected 94 alterations. |
+| [Discretized normal](../validation/rounding/dnorm_joint.md), [gamma](../validation/rounding/dgamma_joint.md) and [discrete Weibull](../validation/rounding/dweibull_joint.md) | 310 certified pairs, 19 unattained suprema and one deferral across 330 seeded cases. | Arb verification only. |
 | [Double Pareto](../validation/rounding/native/doublepareto64.md) | 41 requests and 160 campaign cases matched rational rank or high-precision rate checks. | Lean accepted 14 outcomes and rejected 35 alterations. |
 | [Digamma](../validation/rounding/native/digamma.md) | 63 enclosures matched Arb. | Lean checked all 63 and rejected 126 alterations. |
 | [Inverse exponential and inverse Gaussian](../validation/rounding/native/inverse64.md) | 196 requests matched exact fractions. | Lean accepted 143 finite fits, 19 unbounded cases and two overflows. |

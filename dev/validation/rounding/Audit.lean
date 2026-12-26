@@ -17,6 +17,9 @@ import UnivariateML.Family.InverseCheck
 import UnivariateML.Family.UniformCheck
 import UnivariateML.Family.ParetoPowerCheck
 import UnivariateML.Family.LomaxHeldCheck
+import UnivariateML.Family.InvParetoCheck
+import UnivariateML.Family.YuleSimonCheck
+import UnivariateML.Family.ZetaCheck
 import UnivariateML.Family.LomaxMidpoint
 import UnivariateML.Family.KumaraswamyOverflow
 import UnivariateML.Family.KumaraswamyCheck
@@ -489,3 +492,11 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.DoublePareto.RateCheck.Boundary.power
 #print axioms UnivariateML.DoublePareto.RateCheck.Boundary.unbounded
 #print axioms UnivariateML.DoublePareto.ScaleCheck.Accept.correct
+#print axioms UnivariateML.Transfer.InvPareto.Check.HeldScale.certified
+#print axioms UnivariateML.Transfer.InvPareto.Check.HeldShape.certified
+#print axioms UnivariateML.YuleSimon.Check.Accept.correct
+#print axioms UnivariateML.YuleSimon.Check.Boundary.unattained
+#print axioms UnivariateML.Zeta.Check.tail
+#print axioms UnivariateML.Zeta.Check.Valid.correct
+#print axioms UnivariateML.Zeta.Check.Accept.correct
+#print axioms UnivariateML.Zeta.Check.AllOnes.correct

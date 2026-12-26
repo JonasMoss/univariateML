@@ -104,6 +104,10 @@ logarithmic route covers the rest, including tails outside the normal range.
 
 The shared discrete comparison moves a supplied probability by 64 epsilons on its own scale so that $q(p(k))=k$ survives rounding. In a power-law tail that shift is worth $64\varepsilon|\log p|/\rho$ relative in the quantile for a log input, often thousands of doubles. Beyond $2^{53}$ the answer is therefore the exact crossing of the computed tail, or the double just before it when that one lies inside the shift and is nearer. Its accuracy there is the resolution of the computed tail: for a log input, about one rounding of $\log p$ divided by the tail exponent.
 
+## Correct rounding research
+
+[Yule–Simon shape](../../../../../dev/validation/rounding/native/yule64.md) · C++ pilot and Lean replay.
+
 ## Details
 
 This is a beta negative binomial law with $r=1$, $\alpha=\rho$ and $\beta=1$, shifted upward by one. The score in log shape decreases strictly from the sample size to the sample size minus the sum of observations. It therefore has one finite root whenever any observation exceeds one. Other constant samples also have finite fits.

@@ -101,6 +101,10 @@ modifiers:
 
 The zeta distribution models unbounded positive integer frequencies following a pure power law. Its exponent $s>1$ controls tail decay, with larger values concentrating probability closer to one.
 
+## Correct rounding research
+
+[Untruncated Zeta exponent](../../../../../dev/validation/rounding/native/zeta64.md) · C++ pilot and Lean replay.
+
 ## Details
 
 For fixed $s>1$, this is the limit of the finite Zipf distribution as its upper endpoint tends to infinity. The log likelihood is strictly concave in $s$. Its score is the sample size times the difference between the model and empirical means of $\log X$. The model mean decreases from infinity to zero, giving one finite maximum whenever some observation exceeds one. Other constant samples also have finite fits.

@@ -6,7 +6,7 @@
 
 [What it takes to round a maximum likelihood estimate](lessons.md) follows the project from a two-observation example through the joint audit and the lessons for new families.
 
-The [native inventory](coverage.md) counts **117 configurations across 51 families**,
+The [native inventory](coverage.md) counts **121 configurations across 54 families**,
 including separate count, Kumaraswamy, [held Lomax](../validation/rounding/native/lomax64.md),
 [inverse](../validation/rounding/native/inverse64.md), [uniform](../validation/rounding/native/uniform64.md), [Pareto and power](../validation/rounding/native/power64.md),
 [transformed normal](../validation/rounding/native/logtransform64.md),
@@ -16,8 +16,11 @@ including separate count, Kumaraswamy, [held Lomax](../validation/rounding/nativ
 [transformed gamma with fixed scale](../validation/rounding/native/trgamma64.md),
 [free-scale transformed gamma](../validation/rounding/native/powergamma64.md),
 [Burr and inverse Burr with fixed scale](../validation/rounding/native/burrrate64.md),
-[conditional Gompertz](../validation/rounding/native/gompertzheld64.md) and
-[double Pareto](../validation/rounding/native/doublepareto64.md).
+[conditional Gompertz](../validation/rounding/native/gompertzheld64.md),
+[double Pareto](../validation/rounding/native/doublepareto64.md),
+[Yule–Simon](../validation/rounding/native/yule64.md),
+[Zeta](../validation/rounding/native/zeta64.md) and
+[conditional inverse Pareto](../validation/rounding/native/invpareto64.md).
 The [digamma bounds](../research/digamma-bounds.md) are a separate building block.
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)

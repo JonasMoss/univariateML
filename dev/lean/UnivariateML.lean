@@ -18,6 +18,9 @@ public import UnivariateML.Family.InverseCheck
 public import UnivariateML.Family.UniformCheck
 public import UnivariateML.Family.ParetoPowerCheck
 public import UnivariateML.Family.LomaxHeldCheck
+public import UnivariateML.Family.InvParetoCheck
+public import UnivariateML.Family.YuleSimonCheck
+public import UnivariateML.Family.ZetaCheck
 public import UnivariateML.Family.LomaxMidpoint
 public import UnivariateML.Family.FKML
 public import UnivariateML.Family.FKMLContact

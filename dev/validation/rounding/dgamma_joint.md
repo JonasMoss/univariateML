@@ -73,4 +73,4 @@ The five tests check ten recorded examples, compare both words against
 independently differentiated 256-bit mpmath interval masses for five
 samples, reject altered proposals and words, and exercise deferral.
 The seeded 90-sample campaign replayed 83 certified pairs and six
-unattained samples. One fit was inconclusive.
+unattained samples. The pair `[4583239879038509619, 4598342915216769006]` was inconclusive.

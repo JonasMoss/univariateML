@@ -21,7 +21,7 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 382 declarations.
+[Audit.lean](../validation/rounding/Audit.lean) lists 390 declarations.
 The [reproduction commands](../validation/rounding/README.md) build 88
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
@@ -153,6 +153,15 @@ A successful rigorous interval inclusion stands on its own.
 | Negative binomial size and probability | [NegBinomial.jointMLE_iff](../lean/UnivariateML/Family/NegBinomial.lean) for positive mean requires variance with divisor $n$ above the mean | [Joint count checks](../validation/rounding/count_fit.md) use rational sums and log bounds at public cuts. [NegBinomial.Cut.certified](../lean/UnivariateML/Family/NegBinomialCut.lean) proves uniqueness and both roundings from executable acceptance. Both coordinates are transcendental by the written Hermite–Lindemann argument. The separate Lean theorem [transcendental_shape](../lean/UnivariateML/Family/TranscendenceNegBinomial.lean) takes SC explicitly. Holding size gives a different, rational probability test. |
 | Kumaraswamy shapes | [Kumaraswamy.existsUnique_joint](../lean/UnivariateML/Family/Kumaraswamy.lean) for nonconstant samples in $(0,1)$ | [Profile checks](../research/joint-profiles.md) enclose both coordinates. [Lean replay](../research/joint-profiles.md#lean-replay-for-both-shapes-and-each-hold) proves unique optimality and rounding for accepted joint and single-hold fits. The [native pilot](../validation/rounding/native/kumar64.md) covers finite words and overflow. [Lean overflow replay](../research/joint-profiles.md#lean-overflow-replay) covers all 31 recorded overflows. General midpoint exclusion remains open. |
 | Joint Lomax shape and rate | [LomaxPeaks.enumerate](../lean/UnivariateML/Family/LomaxEnumeration.lean) reduces positive samples to finitely many comparisons | [Peak comparison](../research/lomax-rounding.md) uses strict enclosures. For algebraic data, excluding ties between distinct stationary rates uses a two-exponent form of SC. Excluding a finite versus exponential tie is unconditional. Neither result excludes coefficient midpoints. |
+
+### Positive counts and reciprocal data
+
+[Yule–Simon](../validation/rounding/native/yule64.md) checks exact score signs.
+[Zeta](../validation/rounding/native/zeta64.md) checks both infinite tails for
+exponent brackets starting at or above three. The native Euler–Maclaurin
+calculation uses separate bounds. [Inverse Pareto](../validation/rounding/native/invpareto64.md)
+transfers both held fits using exact reciprocals and a constant Jacobian.
+The three joint discrete verifiers use Arb and have no Lean certificate replay.
 
 ### Held fits and exact controls
 

@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
-Across the C++ research pilots, **117 configurations across 51 families**
+Across the C++ research pilots, **121 configurations across 54 families**
 have native code and a Lean route for checking individual results.
 Only the U1 rows use a common portable certificate format.
 
@@ -26,6 +26,9 @@ Only the U1 rows use a common portable certificate format.
 | [burrrate64.hpp](../validation/rounding/native/burrrate64.md) | 2 | 113 | 50 |
 | [gompertzheld64.hpp](../validation/rounding/native/gompertzheld64.md) | 2 | 115 | 50 |
 | [doublepareto64.hpp](../validation/rounding/native/doublepareto64.md) | 2 | 117 | 51 |
+| [yule64.hpp](../validation/rounding/native/yule64.md) | 1 | 118 | 52 |
+| [zeta64.hpp](../validation/rounding/native/zeta64.md) | 1 | 119 | 53 |
+| [invpareto64.hpp](../validation/rounding/native/invpareto64.md) | 2 | 121 | 54 |
 
 The count pilot adds joint negative binomial (already present with size
 held) and joint Poisson–inverse Gaussian. Its interior search limits the
@@ -187,8 +190,8 @@ inference outside its scope.
 ## Where to extend coverage
 
 The [base existence atlas](../research/existence-atlas/atlas.csv) lists
-88 family IDs. In addition to the 51 above, `invweibull` uses the
-zero-threshold Fréchet calls, leaving **36 IDs without a native route**
+88 family IDs. In addition to the 54 above, `invweibull` uses the
+zero-threshold Fréchet calls, leaving **33 IDs without a native route**
 in this inventory. A family counts as soon as one configuration is covered.
 For example, free-size binomial and free-threshold Fréchet remain outside
 the pilot. The atlas includes all-held rows and uses different groupings
@@ -204,10 +207,9 @@ when the all-free problem has no solution.
 
 | Families | First useful check |
 | --- | --- |
-| `yulesimon`, `zeta` | Start with Yule–Simon. The score at a rational cut is a finite rational sum. For untruncated Zeta, enclose the log derivative of the normalizing series with a rigorous tail bound. Both have a unique fit when some observation exceeds one. |
-| `dnorm`, `dgamma`, `dweibull` | Integer range at least two gives a unique all-free fit. Build stable interval probabilities and derivatives for neighboring cells, then certify a joint root. The atlas records the discrete gamma uniqueness proof as written. |
+| `dnorm`, `dgamma`, `dweibull` | Port the joint Arb checks for [discretized normal](../validation/rounding/dnorm_joint.md), [discretized gamma](../validation/rounding/dgamma_joint.md) and [discrete Weibull](../validation/rounding/dweibull_joint.md). Large gamma shapes need a different series bound. |
 | `cmp`, `cmb` | Fix dispersion first. Enclose a weighted count mean, using a finite sum for fixed-size CMB and a tail bound for CMP. In the all-free CMP model, all zeros leave dispersion unidentified. |
-| `invpareto`, `pareto2`, `pareto3`, `paralogis`, `invparalogis` | Try fixed transformations and exact input ratios. In particular inverse Pareto can reuse conditional Lomax after reciprocation. Unrestricted free-threshold Pareto III has no attained fit. |
+| `pareto2`, `pareto3`, `paralogis`, `invparalogis` | Try fixed transformations and exact input ratios. Unrestricted free-threshold Pareto III has no attained fit. |
 | `bbinom`, `bnbinom`, `hyper`, `nhyper` | Separate the integer search and any limiting law from the conditional parameter fit. Compare finite contenders exactly where possible. |
 | `ged`, `sged`, `snorm`, `sstd`, `sn`, `st`, `foldnorm`, `tlambda` | Identify fixed-shape or fixed-location subproblems before handling support boundaries, multiple modes or skew limits. |
 | `triang`, `gev`, `gpd`, `pgw`, `expweibull`, `gengamma`, `sgomp` | Start with fixed endpoints or powers where available. Account for endpoint contacts and parameter limits before using stationary points. |

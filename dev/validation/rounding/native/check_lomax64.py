@@ -81,7 +81,9 @@ def guards(rows):
         if row["status"] == "invalid_input":
             continue
         key, v = next(iter(row["held"].items()))
-        xs = vector(int(w, 16) for w in row["inputs"])
+        # Array lookup avoids elaborating deeply nested Fin.cons terms.
+        words = [str(int(w, 16)) for w in row["inputs"]]
+        xs = f"(fun i : Fin {len(words)} => #[{', '.join(words)}][i.val]'i.isLt)"
         if row["status"] == "out_of_range":
             pred = "RateOverflow" if key == "kappa" else "ShapeOverflow"
             yield f"#guard decide ({pred} {xs} {int(v, 16)})"
