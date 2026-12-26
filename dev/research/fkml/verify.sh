@@ -49,6 +49,7 @@ python3 "$dir/joint_check.py"
 python3 "$dir/corner_check.py"
 python3 "$dir/review.py"
 Rscript "$dir/test.R"
+Rscript "$dir/inference_test.R"
 Rscript "$dir/mode_sweep.R"
 Rscript "$dir/shape_only_sweep.R" 30
 lean dev/lean/UnivariateML/Family/FKMLSpacing.lean

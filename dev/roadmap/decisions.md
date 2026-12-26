@@ -8,6 +8,12 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
 
 ## 2026-12-26
 
+- **Use finite-sample pivots for FKML inference across regimes.**
+  The [research interface](../research/fkml/inference.md) uses invariant
+  spacings for shape-pair tests and order statistics for conservative
+  simultaneous projections. Neither depends on fitting accuracy.
+  See [#114](https://github.com/JonasMoss/univariateML/issues/114).
+
 - **Use hybrid directly for FKML candidates with a shape of −1.**
   This exception to the small-sample rule below lets the search refine
   nuisance parameters in the heavy tail. The [five replays](../research/fkml/lower_face.md)

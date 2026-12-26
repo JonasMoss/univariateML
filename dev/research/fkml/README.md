@@ -10,6 +10,10 @@ requires the package's coefficient accuracy contract and regression checks.
 The [lower shape proof](lower_face.md) certifies all five stress fits at −1,
 including a simultaneous maximum contact. Four require a larger node budget.
 
+[Finite-sample inference](inference.md) covers the full shape square with
+a simulation test for a specified pair and simultaneous confidence regions
+for unknown location, scale and shapes. Both run in base R without a fit.
+
 ## Try it in R
 
 From the repository root, with Rcpp installed, run

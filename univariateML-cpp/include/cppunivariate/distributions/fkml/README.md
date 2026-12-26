@@ -28,12 +28,12 @@ inference_numeric:
 - regime: moving endpoints below contact
   condition: 'At least one shape is at least 1/2 and both shapes are below 1.'
   available: false
-  reason: 'The endpoint rates depend on which coordinates can move. Numerical inference is unavailable.'
+  reason: 'The endpoint rates depend on which coordinates can move. The package has no numerical inference API.'
   classification: 'dev/research/fkml/asymptotics.md#extension-to-arbitrary-fkml-holds'
 - regime: contact
   condition: 'At least one shape equals 1.'
   available: false
-  reason: 'There is no numerical inference procedure for endpoint contacts or the uniform corner.'
+  reason: 'The package has no inference API for contacts or the uniform corner.'
   classification: 'dev/research/fkml/contact.md#fkml-with-a-contact-edge'
 summary: The FKML generalized lambda distribution allows different tail shapes on the two sides of a location-scale model.
 classification: specialist
@@ -48,6 +48,11 @@ The Freimer–Kollia–Mudholkar–Lin (FKML) generalized lambda distribution
 extends [Tukey lambda](../tlambda/README.md) with a separate shape for
 each tail. It can model errors whose extremes differ substantially on the
 two sides.
+
+The [standalone R inference prototype](../../../../../dev/research/fkml/inference.md)
+tests specified shape pairs and projects simultaneous order-statistic bands
+across the whole square, including contacts. The availability flags above
+refer to package integration.
 
 ## Details
 
