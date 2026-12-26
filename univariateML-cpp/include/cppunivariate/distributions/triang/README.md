@@ -180,6 +180,12 @@ The remaining profile is concave, so the score norm bounds the root distance
 in these coordinates. Physical enclosures must also meet the endpoint
 accuracy contract before the pair is returned.
 
+## Correct rounding research
+
+[Single-free triangular fits](../../../../../dev/validation/rounding/native/triang64.md)
+use exact integer comparisons for every maximizing mode or the nearest-even
+free endpoint in a separate [#90](https://github.com/JonasMoss/univariateML/issues/90) pilot.
+
 ## Decision history
 
 ### Endpoint-mode inversion (TASK-134)
