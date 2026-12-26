@@ -116,13 +116,15 @@ shapes. Their shape difference has rate $n$. Twice the log likelihood
 gain over truth converges to an equal mixture of chi-square laws with
 four and five degrees of freedom.
 
-With location and scale free at uniform truth,
-[Lean](../../../../../dev/research/fkml/contact.md#free-location-and-scale-in-lean)
-verifies a consistent global selection for every shape restriction and
-solves the limiting quadratic problem. The two shape scores have
-limiting correlation $1-\pi^2/6$. Their joint Gaussian limit is
-independent of the two limiting endpoint spacings. The transfer to
-the sample MLE still requires likelihood and derivative bounds (#114).
+At uniform truth, Lean covers all 15 nonempty choices of free parameters.
+With [location and scale free](../../../../../dev/research/fkml/contact.md#free-location-and-scale-in-lean)
+the joint MLE limit includes endpoint movements at rate $n$ and
+clearances from the sample extremes at rate $n^{3/2}$. A fitted endpoint
+eventually touches the extreme exactly when its shape is one, almost
+surely. The probability of an exactly uniform fit tends to $1/2$ with
+one shape free. With both free it tends to the negative quadrant mass
+of a centered Gaussian with correlation $1-\pi^2/6$, about $0.138$.
+These are pointwise results for the ideal global likelihood.
 
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use

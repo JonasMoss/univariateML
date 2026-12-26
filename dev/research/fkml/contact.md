@@ -97,9 +97,55 @@ $J=1-\pi^2/12$. The positive definite Gaussian law gives zero mass to
 every switching line. Lean also proves the joint limit of the sample
 spacings, quadratic optimizer and twice its quadratic gain.
 
-Transferring this result to the actual MLE still requires sample
-likelihood and derivative bounds. The finer clearance law also remains
-open in Lean (#114).
+[FKMLUniformFull](../../lean/Asymptotics/Families/FKMLUniformFull.lean)
+proves the joint law for the actual global MLE. The theorem
+`Cone.full_limit` applies to any measurable sequence that maximizes
+globally almost surely eventually. The companion `Cone.exists_full_limit`
+constructs a strongly consistent selection that maximizes almost surely
+for every $n\ge3$. Both results cover each shape mask. They require no
+additional likelihood or derivative assumptions.
+
+Let $S=\sigma_0$, $L=SE_L$, $R=SE_R$ and $V$ be as above. The following
+quantities converge jointly with the scores and spacings. Write $D_j$
+for inward movement of the fitted endpoint and $A_j$ for its clearance
+from the sample extreme, both in physical units.
+
+| Statistic | Limit |
+|---|---|
+| $n(D_L,D_R)$ | $(L,R)$ |
+| $\sqrt n(\hat\mu-\mu_0,S-\hat\sigma)$ | $S(V_L-V_R,V_L+V_R)/2$ |
+| $\sqrt n(1-\hat t_j)$ and $\sqrt n\hat c_j$ | $V_j$ |
+| $n^{3/2}A_j$ | $SV_j$ |
+| $1_{\{\hat t_j=1\}}$ | $1_{\{V_j=0\}}$ |
+| Twice the gain over the sample-span uniform | $V^T I V$ |
+| Twice the gain over truth | $(L+R)/S+V^T I V$ |
+
+The formal proof has four steps.
+
+1. [Fixed endpoints](../../lean/Asymptotics/Families/FKMLUniformExpansion.lean).
+   Use $t=c_L+c_R$ and a direction in the closed unit simplex.
+   The absolute log likelihood remainder after the linear term for a
+   single observation is bounded by $2t^2(1-\log u-\log(1-u))^2$.
+   Divided differences extend its quadratic coefficient continuously
+   to $t=0$. Density normalization identifies the mean there, and a
+   uniform strong law controls all directions at once.
+2. [Global comparison](../../lean/Asymptotics/Families/FKMLUniformFit.lean).
+   A trial with clearance $n^{-2}$ at each end attains the lower limit.
+   For the upper bound the width penalty and quadratic gap absorb the
+   error from moving both endpoints. Consistency suffices to start the
+   comparison.
+3. [Exact faces](../../lean/Asymptotics/Families/FKMLUniformGradientSample.lean).
+   Compare a fit with the fit obtained by setting one deficit to zero
+   at unchanged endpoints. This finite comparison gives the required
+   one-sided bound even at an extreme. Lean proves the probability of
+   each face as a Gaussian region mass and evaluates the single-free-shape
+   uniform probability as $1/2$. The two-free-shape arcsine evaluation
+   above uses the standard Gaussian quadrant formula outside Lean.
+4. [Fine clearance](../../lean/Asymptotics/Families/FKMLUniformPoleFit.lean).
+   Exact contact is equivalent to shape one at any positive-likelihood
+   maximum with positive shapes. For a slack endpoint, the spatial score
+   balance and a reciprocal spacing bound isolate the extreme observation.
+   Its contribution determines the clearance at rate $n^{3/2}$.
 
 ## Uniform truth with holds
 
@@ -131,9 +177,9 @@ $$
 The final two coordinates also describe the held-scale interval with
 free shapes. A single-valued law requires a selection rule. Choosing
 the midpoint gives the first coordinate, while choosing the left end
-gives $-H$. Three joint parameter laws still rely on the written arguments
-here (issue #114). These are the three free-location, free-scale fits
-with at least one free shape.
+gives $-H$. Together with the held-location results below and the
+[free-location and free-scale results](#free-location-and-scale-in-lean),
+this covers all 15 nonempty free subsets at uniform truth.
 
 **Held location and free scale.** Put $s=\sigma/\sigma_0$,
 so $1+h_j=s(1+c_j)$.
@@ -888,4 +934,6 @@ location and scale free. The leading joint
 laws for the other contact fits alone do not settle every exact
 active set or smaller clearance scale. Shapes outside the fitted
 square and holds in median–IQR coordinates are separate problems.
-These written arguments have not been formalized in Lean.
+The [uniform-truth results](#free-location-and-scale-in-lean) are formalized
+in Lean. The arguments for one contact side with a nonuniform opposite
+shape remain separate (#114).

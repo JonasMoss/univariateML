@@ -66,6 +66,7 @@ public import Asymptotics.Families.FKMLUniformJoint
 public import Asymptotics.Families.FKMLUniformLaw
 public import Asymptotics.Families.FKMLUniformCone
 public import Asymptotics.Families.FKMLUniformScore
+public import Asymptotics.Families.FKMLUniformFull
 public import Asymptotics.Families.FKMLCollapse
 public import Asymptotics.Families.FKMLGlobalBase
 public import Asymptotics.Families.FKMLGlobalBridge

@@ -189,7 +189,7 @@ laws certifies the output of the numerical search.
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
 * [Uniform truth with holds](contact.md#uniform-truth-with-holds)
-  covers 12 of 15 free subsets in Lean. The joint laws include both ends
+  covers all 15 nonempty free subsets in Lean. The joint laws include both ends
   of the maximizing location interval when scale is held. With location
   held and [one shape and scale free](contact.md#one-free-shape-with-held-location-and-free-scale),
   Lean verifies the joint scale, radius, shape and likelihood gain limit.
@@ -209,12 +209,11 @@ laws certifies the output of the numerical search.
   gives the two endpoint limits, vanishing root-n scale and shape
   displacements, and the finer shape difference for all global selections.
 * With [location and scale free](contact.md#free-location-and-scale-in-lean),
-  Lean verifies the physical chart, a consistent global selection, the
-  continuous quadratic optimizer and conditional stability and selection
-  results for all shape restrictions (#114). The
-  [joint score and spacing law](../../lean/Asymptotics/Families/FKMLUniformScore.lean)
-  gives the exact covariance and zero probability of ties in the
-  limiting quadratic problem.
+  the [joint MLE law](../../lean/Asymptotics/Families/FKMLUniformFull.lean)
+  covers every shape restriction. It includes the original parameter
+  errors, the exact shape-one indicators, endpoint movements at rate $n$,
+  clearances at rate $n^{3/2}$ and likelihood gains over both the
+  sample-span uniform and truth.
 * [Exact two-shape selection](contact.md#exact-shape-selection-with-both-shapes-free)
   at held location and free scale has limiting probabilities $1/2$ for
   both shapes below one and $1/4$ for each single upper face. Lean verifies
@@ -241,7 +240,7 @@ laws certifies the output of the numerical search.
   verifies the one-sided optimum and the uniform quadrant selection
   criterion, including deterministic held-location reductions.
 
-Linked test inversion and the remaining contact
+Linked test inversion and nonuniform contact
 selection probabilities remain outside the Lean results. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
@@ -255,7 +254,7 @@ python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLHalf Asymptotics.
   Asymptotics.Families.FKMLUniformPositive Asymptotics.Families.FKMLUniformUpper \
   Asymptotics.Families.FKMLUniformNegative Asymptotics.Families.FKMLUniformLift \
   Asymptotics.Families.FKMLUniformJoint \
-  Asymptotics.Families.FKMLUniformScore \
+  Asymptotics.Families.FKMLUniformFull Asymptotics.Families.FKMLUniformScore \
   Asymptotics.Families.FKMLUniformCone Asymptotics.Families.FKMLUniformLaw \
   Asymptotics.Families.FKMLUniformChoice \
   Asymptotics.Families.FKMLFractionalDensity Asymptotics.Families.FKMLUniformSingle \
