@@ -75,6 +75,9 @@ positive sum(y). Observations are positive except as specified below.
 | invburr | shape2, scale | shape1 | log(1 + (scale/x)^shape2) |
 | gompertz | b | a | expm1(bx)/b, x ≥ 0 |
 
+The [conditional Gompertz pilot](native/gompertzheld64.md) checks both holds
+and distinguishes their all-zero outcomes.
+
 For Gompertz all zeros give an unbounded likelihood with b held.
 Multiply both sides of the rate comparison by exp(−b max(x)) to
 avoid explosive exponentials. In the first four rows the positive sum

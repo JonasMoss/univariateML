@@ -21,7 +21,7 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 371 declarations.
+[Audit.lean](../validation/rounding/Audit.lean) lists 382 declarations.
 The [reproduction commands](../validation/rounding/README.md) build 88
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
@@ -43,6 +43,8 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [TrGammaCheck](../lean/UnivariateML/Family/TrGammaCheck.lean) | `Accept.correct` | Certify the free first shape or prove overflow with scale and power fixed in both transformed gamma models. |
 | [PowerGammaProfile](../lean/UnivariateML/Family/PowerGammaProfile.lean), [PowerGammaCheck](../lean/UnivariateML/Family/PowerGammaCheck.lean) and [PowerGammaExact](../lean/UnivariateML/Family/PowerGammaExact.lean) | `joint`, `heldShape`, `constant_unbounded`, `Accept.joint`, `Accept.heldShape`, `Constant.unbounded`, `Exact.correct` | Verify free scales and joint fits at fixed power, including exact rational midpoint witnesses. |
 | [BurrRateCheck](../lean/UnivariateML/Family/BurrRateCheck.lean) | `Accept.correct` | Verify free shape1 for Burr or inverse Burr from the reciprocal mean. |
+| [GompertzGrowthCheck](../lean/UnivariateML/Family/GompertzGrowthCheck.lean) and [GompertzHazardCheck](../lean/UnivariateML/Family/GompertzHazardCheck.lean) | Both `Accept.correct` theorems, `Face.correct`, `Flat.correct`, `Zero.correct` | Check the free coefficient or prove nonattainment, a flat likelihood or divergence. |
+| [DoubleParetoRateCheck](../lean/UnivariateML/Family/DoubleParetoRateCheck.lean) and [DoubleParetoScaleCheck](../lean/UnivariateML/Family/DoubleParetoScaleCheck.lean) | Both `Accept.correct` theorems, `Missing.correct`, `Boundary.pareto`, `Boundary.power`, `Boundary.unbounded` | Verify the two rate words, identify a missing optimum, or prove the full maximizing scale interval. |
 | [GammaCollapse](../lean/UnivariateML/Family/GammaCollapse.lean) | `Constant.joint`, `NakaConstant.unbounded` | Prove unbounded likelihood for constant joint samples and for a held Nakagami scale equal to all squared observations. |
 | [DigammaBounds](../lean/UnivariateML/Family/DigammaBounds.lean) | `gap_bounds`, `shift_eq`, `enclosure_correct`, `Accept.correct` | Prove global positive-argument bounds and verify rational enclosures. |
 | [InverseCheck](../lean/UnivariateML/Family/InverseCheck.lean) | `InvExp.certified`, `Joint.certified`, `HeldMean.certified`, `HeldShape.certified`, `Constant.unbounded` | Check exact inverse exponential and inverse Gaussian fits, including shape range and zero residuals. |

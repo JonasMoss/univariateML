@@ -1,3 +1,7 @@
+import UnivariateML.Family.DoubleParetoScaleCheck
+import UnivariateML.Family.DoubleParetoRateCheck
+import UnivariateML.Family.GompertzHazardCheck
+import UnivariateML.Family.GompertzGrowthCheck
 import UnivariateML.Family.LogTransformCheck
 import UnivariateML.Family.LogSeriesCheck
 import UnivariateML.Family.DigammaBounds
@@ -474,3 +478,14 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.PowerGamma.Check.Constant.unbounded
 #print axioms UnivariateML.PowerGamma.Check.Exact.correct
 #print axioms UnivariateML.BurrRate.Check.Accept.correct
+#print axioms UnivariateML.Gompertz.GrowthCheck.Accept.correct
+#print axioms UnivariateML.Gompertz.GrowthCheck.Face.correct
+#print axioms UnivariateML.Gompertz.GrowthCheck.Flat.correct
+#print axioms UnivariateML.Gompertz.HazardCheck.Accept.correct
+#print axioms UnivariateML.Gompertz.HazardCheck.Zero.correct
+#print axioms UnivariateML.DoublePareto.RateCheck.Missing.correct
+#print axioms UnivariateML.DoublePareto.RateCheck.Accept.correct
+#print axioms UnivariateML.DoublePareto.RateCheck.Boundary.pareto
+#print axioms UnivariateML.DoublePareto.RateCheck.Boundary.power
+#print axioms UnivariateML.DoublePareto.RateCheck.Boundary.unbounded
+#print axioms UnivariateML.DoublePareto.ScaleCheck.Accept.correct

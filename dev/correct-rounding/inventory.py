@@ -35,6 +35,8 @@ EXTRA = {
     "trgamma64.hpp": ["trgamma", "invtrgamma"],
     "powergamma64.hpp": ["trgamma", "invtrgamma"] * 2,
     "burrrate64.hpp": ["burr", "invburr"],
+    "gompertzheld64.hpp": ["gompertz"] * 2,
+    "doublepareto64.hpp": ["dblpareto"] * 2,
 }
 
 

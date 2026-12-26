@@ -28,6 +28,7 @@ def cases():
     yield "face", [1.], "a", UP*2
     yield "face", [0., 2., 4.], "a", 1.
     yield "near_face", [1.], "a", math.nextafter(2., 0.)
+    yield "subnormal_face", [1., TINY], "a", 2.
 
 
 def campaign():
@@ -101,7 +102,8 @@ def guards(rows):
         a, b = (int(w, 16) for w in row["words"])
         if key == "a":
             l, h = map(Q, row["cuts"])
-            pred = f"GrowthCheck.Accept 16 48 x{i}"
+            budget = "1 6" if row["group"] == "subnormal_face" else "16 48"
+            pred = f"GrowthCheck.Accept {budget} x{i}"
             yield f"#guard decide ({pred} {a} ({l}) ({h}) {b})"
             yield f"#guard !decide ({pred} {a} ({l}) ({h}) {b ^ 1})"
             yield f"#guard !decide ({pred} {a} ({l}) ({l}) {b})"

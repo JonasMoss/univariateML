@@ -124,8 +124,12 @@ def guards(rows):
             continue
         s = int(row["held"][0], 16)
         if row["status"] != "certified":
-            yield f"#guard decide (RateCheck.Missing x{i} {s})"
-            yield f"#guard !decide (RateCheck.Missing x{i} 0)"
+            below = str(row["status"] == "power_limit").lower()
+            above = str(row["status"] == "pareto_limit").lower()
+            pred = f"RateCheck.Boundary x{i} {s}"
+            yield f"#guard decide ({pred} {below} {above})"
+            yield f"#guard !decide ({pred} (!{below}) {above})"
+            yield f"#guard !decide ({pred} {below} (!{above}))"
             continue
         with mp.workprec(384):
             yield f"private def w{i} : RateCheck.Witness {n} := {witness(row)}"

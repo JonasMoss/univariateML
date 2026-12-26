@@ -110,6 +110,10 @@ public import UnivariateML.Family.Beta
 public import UnivariateML.Family.BetaCheck
 public import UnivariateML.Family.BetaTransferCheck
 public import UnivariateML.Family.TrGammaCheck
+public import UnivariateML.Family.DoubleParetoScaleCheck
+public import UnivariateML.Family.DoubleParetoRateCheck
+public import UnivariateML.Family.GompertzHazardCheck
+public import UnivariateML.Family.GompertzGrowthCheck
 public import UnivariateML.Family.PowerGammaExact
 public import UnivariateML.Family.BurrRateCheck
 public import UnivariateML.Family.Cauchy
