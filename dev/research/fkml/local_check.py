@@ -13,6 +13,21 @@ HERE = Path(__file__).resolve().parent
 mp.mp.dps = 55
 
 
+def check_symmetric_saddle():
+    """Rational inequalities for the distinct-level example in conditional.md."""
+    from fractions import Fraction as F
+
+    ratio = F(101, 100)
+    # At the zero of the single-observation scale score, z^2 = 2 + 2 sqrt(5).
+    lo, hi = F(5, 2), F(13, 5)
+    assert 0 < ((lo*ratio)**2 - 2)**2 < 20 < ((hi/ratio)**2 - 2)**2
+    s, t = F(16, 5), F(33, 10)
+    assert s**2 < 4 + lo**2 < 4 + hi**2 < t**2
+    margin = 2 - 2/s - 4/s**2 - 2*hi**2*(t+4)/s**4
+    assert margin > 0
+    print("Positive location curvature at the centered fit, z^2 h'' >=", margin)
+
+
 def score(x, mu, scale, a, b, likelihood=False):
     """Differentiate the quantile numerically at the inverse probabilities."""
     def quantile(p, l=a, r=b):
@@ -61,7 +76,7 @@ def run(tmp):
     data = [len(x), 1e-10, *start, 100000, *x]
     (tmp/'in').write_bytes(struct.pack(f'{len(data)}d', *data))
     subprocess.run([exe, tmp/'in', tmp/'out'], check=True)
-    res = struct.unpack('27d', (tmp/'out').read_bytes())
+    res = struct.unpack('30d', (tmp/'out').read_bytes())
     assert res[14] == 1 and res[15]+res[17] <= 100000
     p = list(map(mp.mpf, res[8:12]))
     fit = mp.findroot(lambda *theta: score(x, *theta), p, tol=mp.mpf('1e-35'))
@@ -88,5 +103,6 @@ if __name__ == '__main__':
     if len(sys.argv) == 2:
         replay(Path(sys.argv[1]))
     else:
+        check_symmetric_saddle()
         with tempfile.TemporaryDirectory() as tmp:
             run(Path(tmp))

@@ -41,7 +41,9 @@ coordinates in one bound. For the 15 seeded searches in the
 quadrant used shape splits alone. For negative shapes, a
 [joint quadratic](conditional.md#a-joint-bound-for-negative-shapes)
 can eliminate both coordinates even when some observations are in
-nonconcave tails. See the [four heavy-tail examples](tail_sweep.R). A partial search can narrow
+nonconcave tails. The bound applies down to −1. A
+[conditional nonuniqueness example](conditional.md#multiple-conditional-maximizers)
+shows why the worker must cover competing location-scale modes. See the [five heavy-tail examples](tail_sweep.R). A partial search can narrow
 the likelihood interval before it proves uniqueness. For a maximum at a sample endpoint,
 the [contact search](contact_fit.md) also checks competitors arbitrarily
 close to the edge. Try `nodes=150000L` for the examples. Check

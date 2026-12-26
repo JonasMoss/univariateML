@@ -142,7 +142,7 @@ multiple competing modes, including when a shape is negative.
    Through depth 8 even an inconclusive trial can pass the cover unchanged.
    From depth 9 an inconclusive trial triggers the box search below.
    For cells extending into negative shapes, try the dual from depth 5
-   when both lower bounds are at least −0.5 and either five or more boxes
+   down to −1 when either five or more boxes
    survive or the depth is at least 7. These cells retain the box search
    whenever the dual or [joint quadratic](conditional.md#a-joint-bound-for-negative-shapes)
    cannot reject the cell or give a sufficiently narrow enclosure.
@@ -186,7 +186,12 @@ and does not assume an exact conditional optimizer.
 Use affine coordinates $t=(1/2-m)/s,r=1/s$ and
 $dz=dt+(y-1/2)dr$. Enlarge the verified root enclosure and shrink the
 added margins until the interval Hessian has strictly negative pivots
-under symmetric elimination. Corner inversions enclose $p$ and verify
+under symmetric elimination. When either fitted shape is below −0.5,
+bisect the block once in each coordinate and check all 16 closed pieces.
+Every point of the original convex block then has a negative definite
+Hessian, even when one interval evaluation on that block was inconclusive.
+The number of pieces affects the local verification cost and is separate
+from the exclusion node count. Corner inversions enclose $p$ and verify
 support throughout this rectangle by monotonicity. With
 $T=dz-Q_a\,da-Q_b\,db$, the second differential of each $h$ is
 
@@ -220,12 +225,12 @@ maximum within 150,000 nodes at coefficient tolerance $10^{-10}$.
 
 | Size | Draws | Total nodes | Shape depth | Maximum log likelihood (rounded) | Enclosure width (approx.) |
 |---:|:---|---:|---:|---:|---:|
-| 30 | Normal | 106,942 | 16 | −44.52380 | 2.43e−12 |
-| 30 | Logistic | 48,675 | 17 | −61.73499 | 2.31e−12 |
-| 50 | Normal | 86,847 | 16 | −71.14890 | 5.02e−12 |
-| 50 | Logistic | 67,725 | 17 | −106.61990 | 5.00e−12 |
-| 100 | Normal | 55,359 | 17 | −143.63010 | 1.20e−11 |
-| 100 | Logistic | 68,783 | 16 | −183.17860 | 1.25e−11 |
+| 30 | Normal | 106,393 | 16 | −44.52380 | 2.43e−12 |
+| 30 | Logistic | 48,732 | 17 | −61.73499 | 2.31e−12 |
+| 50 | Normal | 87,008 | 16 | −71.14890 | 5.02e−12 |
+| 50 | Logistic | 67,208 | 17 | −106.61990 | 5.00e−12 |
+| 100 | Normal | 55,555 | 17 | −143.63010 | 1.20e−11 |
+| 100 | Logistic | 68,549 | 16 | −183.17860 | 1.25e−11 |
 
 The [independent replay](local_check.py) solves the four scores at
 55-digit working precision and checks the root and its likelihood
@@ -237,7 +242,8 @@ conditional bound. The coarse splits, sharper slope bounds and revised
 boundary search brought this to 754,176. Adding the endpoint dual,
 slope brackets and shape-only refinement brought it to 542,122
 (28% fewer than 754,176). Profiling across negative shapes reduced
-the total to 520,039.
+the total to 520,039. Extending the joint calculation to the full
+shape range brought it to 519,083.
 These counts measure search size. A conditional
 node includes a numerical solve and can cost more than a box check.
 

@@ -51,6 +51,20 @@ bool strictly_concave(const vector<I> &x, V box) {
   }
   return true;
 }
+// For long tails the interval Hessian over a single block can be too
+// wide. Verify the same strict inequality on a closed cover instead.
+bool concave_cover(const vector<I> &data, V box, int dimensions) {
+  if (!dimensions)
+    return strictly_concave(data, box);
+  int j = dimensions - 1;
+  I side = box[j];
+  box[j] = I(side.l, side.mid());
+  if (!concave_cover(data, box, j))
+    return false;
+  box[j] = I(side.mid(), side.h);
+  return concave_cover(data, box, j);
+}
+
 struct Mesh {
   I a, b;
   double k;
@@ -99,6 +113,7 @@ struct Peaks {
   vector<I> &x;
   int depth = 0;
   int attempts = 0, pruned = 0, contracted = 0, concave_fallbacks = 0;
+  int tail_splits = 0, deep_bounds = 0, deep_contracted = 0;
   int power_bounds = 0, power_pruned = 0, power_contracted = 0;
   bool contact = false;
   V region;
@@ -271,12 +286,13 @@ struct Peaks {
     } else {
       // Try one dual bound for the whole shape cell. The size and depth
       // cutoffs only control when this extra work is likely to pay off.
-      if (concave || (a.l >= -.5 && b.l >= -.5 && level >= 5 &&
-                      (parent.boxes.size() >= 5 || level >= 7))) {
+      if (concave || (level >= 5 && (parent.boxes.size() >= 5 || level >= 7))) {
         check(--search.remaining >= 0);
         ++attempts;
         try {
           auto proof = profile(a, b, parent.boxes);
+          bool deep = proof.power && min(a.l, b.l) < -.5;
+          deep_bounds += deep;
           power_bounds += proof.power;
           double upper = proof.upper;
           if (upper < search.threshold) {
@@ -305,6 +321,7 @@ struct Peaks {
             child.boxes.push_back({.5 - proof.shift / proof.rate, inv(proof.rate)});
             ++contracted;
             power_contracted += proof.power;
+            deep_contracted += deep;
           } else if (concave && isfinite(upper)) {
             child.boxes = parent.boxes;
           }
@@ -336,6 +353,8 @@ struct Peaks {
           double whole = rival(mesh, m, s);
           if (whole < search.threshold)
             continue;
+          if (!concave)
+            ++tail_splits;
           auto split = [&](I u, I v) { retain(u, v, min(whole, rival(mesh, u, v))); };
           if (level <= 5 && m.rad() <= 2 * s.rad()) {
             split(m, I(s.l, s.mid()));
@@ -380,7 +399,8 @@ struct Peaks {
       V block{(center - fit[0]) / fit[1] + sym(h * 2), width / fit[1] + sym(h * width.l / fit[1].l),
               fit[2] + sym(h), fit[3] + sym(h)};
       try {
-        if (strictly_concave(data, block)) {
+        int dimensions = min(fit[2].l, fit[3].l) < -.5 ? 4 : 0;
+        if (concave_cover(data, block, dimensions)) {
           region = block;
           break;
         }

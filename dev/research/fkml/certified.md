@@ -43,6 +43,11 @@ The following fields distinguish what has been proved.
   using the tail inequality. `bounds` counts successful bounds, `pruned`
   counts cells settled directly and `contracted` counts cells passed to
   a shape split with one enclosure. These counts overlap the profile totals.
+* `peaks$tails` counts successful joint bounds and contractions on
+  cells with a shape lower bound below −0.5 (`deep_bounds` and
+  `deep_contracted`). The `splits` field counts inherited location-scale
+  boxes sent to subdivision after a whole-box check on any cell with
+  a negative lower shape. It excludes initialization and edge checks.
 * For an ordinary [contact fit](contact_fit.md), `contact` identifies
   the sample minimum or maximum and `boundary$excluded` is false.
   The local certificate includes approaches from the open square.
@@ -55,9 +60,9 @@ The following fields distinguish what has been proved.
   When the [shape search](peaks.md#profile-bounds-and-interruption)
   has a finite upper bound, the fitter intersects it with the earlier
   enclosure even on budget exhaustion. On the seeded size-30 logistic
-  example, 48,674 nodes leave a log likelihood interval less than
+  example, 48,731 nodes leave a log likelihood interval less than
   $10^{-5}$ wide. The coefficients remain uncertified until
-  all rivals are excluded at 48,675 nodes. A likelihood bound alone
+  all rivals are excluded at 48,732 nodes. A likelihood bound alone
   gives no accuracy guarantee for a coefficient vector.
 * `nodes` limits the combined rank, boundary and interior trees. On failure, `exclusion` records the
   stage and nodes consumed. The existing fitter runs with its own

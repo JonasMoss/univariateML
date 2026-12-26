@@ -108,8 +108,10 @@ A [conditional concavity check](../../../../../dev/research/fkml/conditional.md)
 can eliminate both coordinates in one step, with interval subdivision
 as a fallback. For negative shapes a joint quadratic can offset
 positive tail curvature against the center and the log rate term.
+The bound extends to −1. At fixed shapes (−1, −1), even four distinct
+observations can have [multiple location-scale maxima](../../../../../dev/research/fkml/conditional.md#multiple-conditional-maximizers).
 The [negative-shape sweep](../../../../../dev/research/fkml/tail_sweep.R)
-checks four samples with one or both fitted shapes negative.
+checks five samples with one or both fitted shapes negative.
 The search can certify global uniqueness, including on normal and logistic
 samples of sizes 30, 50 and 100. The
 [contact search](../../../../../dev/research/fkml/contact_fit.md)

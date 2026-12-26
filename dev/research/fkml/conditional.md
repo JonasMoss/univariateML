@@ -8,6 +8,53 @@ intercept and reciprocal scale. The bound below eliminates both at once
 for a whole rectangle of shapes. It gives an upper bound on the profiled
 log likelihood. It does not require an exact conditional fit.
 
+## Multiple conditional maximizers
+
+Even with four distinct observations and both shapes fixed, the
+location and scale MLE can be nonunique. Take $a=b=-1$ and
+$x=(-1.01,-1,1,1.01)$. The same conclusion holds for equal shapes
+sufficiently close to $-1$ inside the square.
+
+At the corner $Q(p)=1/(1-p)-1/p$. Write $s=\sqrt{4+z^2}$. Then
+$2p-1=z/(s+2)$ and the standardized density is $1/[s(s+2)]$.
+For its log density $h$ put
+
+$$
+ E(z)=-zh'(z)=2-2/s-4/s^2,\qquad zE'(z)=2z^2(s+4)/s^4.
+$$
+
+At location zero, with rate $r=1/\sigma$, the log likelihood derivative
+in $\log r$ is $\sum_i(1-E(rx_i))$. It decreases strictly from 4 to
+$-4$. The unique positive solution of $E(z_*)=1$ satisfies
+$z_*^2=2+2\sqrt5$. Thus the best centered fit has
+$z_*/1.01\le r\le z_*$, putting every $|rx_i|$ between 2.5 and 2.6
+and every $s$ between 3.2 and 3.3. On these intervals,
+
+$$
+ z^2 h''(z)=E(z)-zE'(z)
+ \ge 2-2/3.2-4/3.2^2-2(2.6)^2(3.3+4)/3.2^4
+ =2827/65536>0.
+$$
+
+Symmetry makes the location score zero. Its derivative is
+$r^2\sum_i h''(rx_i)>0$, so this best centered fit is a strict local
+minimum in location at its own scale. Moving off center beats every
+centered fit. A global maximizer exists by the
+[collapse bounds](subsets.md) since each multiplicity is one.
+Reflection gives a second maximizer at the opposite nonzero location.
+
+The strict improvement persists on the diagonal near the corner.
+Indeed the centered likelihood tends to zero uniformly as scale goes
+to zero or infinity by the [density cap](peaks.md#summing-before-taking-ranges)
+since no observation is zero. On a compact scale interval the centered
+maximum is continuous in the common negative shape. Compare it with a
+fixed improving pair and use reflection again.
+
+This rules out assuming that one conditional stationary point or even
+one conditional mode suffices. It leaves open a shape-only search with
+a bound that covers multiple modes. The [rational check](local_check.py)
+verifies the numerical inequalities above.
+
 ## Where the log density is concave
 
 Use the [spatial derivatives](peaks.md#a-tangent-bound-including-heavy-tails)
@@ -199,8 +246,26 @@ can be maximized over the entire plane because it dominates the
 likelihood on that cover. No global concavity of the likelihood is
 required.
 
-The worker tries this extension on selected cells with shapes at least
-$-1/2$. It skips standardized endpoint hulls extending past magnitude 50.
+The worker keeps both shape deviations $A,B$ symbolic through the
+two completed squares. In particular, write
+$e_i=e_{i0}-Q_{i,a,0}A-Q_{i,b,0}B$, with the interval for $e_{i0}$
+including the Taylor remainder, and
+$m_i=m_{i0}+g_{i,a}A+g_{i,b}B$ with interval derivatives.
+Then the constant part of the quadratic in $d$ has degree at most
+two in $A,B$, and the two scores $s_0,s_1$ are affine. Set
+$\rho=M_{01}/M_{00}$ and $S=\det(M)/M_{00}$. The profile gain is
+
+$$
+ \frac{s_0^2}{2M_{00}}+\frac{(s_1-\rho s_0)^2}{2S}.
+$$
+
+Accumulate coefficients for $1,A,B,A^2,AB,B^2$ before taking ranges,
+using nonnegative intervals for both squares. This preserves cancellation
+across observations and between the residual and the profile gain.
+The intervals need only enclose the coefficients for each shape pair.
+The mean-value derivatives need not be constant across the rectangle.
+
+The worker tries this extension on selected cells down to $-1$. It skips standardized endpoint hulls extending past magnitude 50.
 A positive rate enclosure is passed to the shape split only when its
 radius is less than its lower endpoint times the smaller of 0.1 and
 eight times the shape radius. These scheduling choices affect cost.
@@ -241,8 +306,8 @@ cover and subdivide only shapes. The same [arithmetic assumptions](exclusion.md)
 ## Checks on the selected samples
 
 Run [the interior sweep](peaks_sweep.R) and [the contact sweep](contact_sweep.R)
-from the repository root with Rscript. The nine fits made 17,260 profile
-attempts. They settled 11,693 shape cells directly and passed 2,254 more
+from the repository root with Rscript. The nine fits made 18,544 profile
+attempts. They settled 11,513 shape cells directly and passed 2,226 more
 to a shape split with a single nuisance enclosure. Other cells retained the
 inherited cover or used box subdivision. None of these nine searches
 needed the box fallback inside the nonnegative shape quadrant.
@@ -250,7 +315,7 @@ The [bound tests](peaks_test.cpp) include 3,780 direct comparisons
 for the slope brackets and 156 endpoint likelihood and gap checks.
 
 For a paired enclosure check, compile `local_fit.cpp` here and at
-`e32220c4d` with `c++ -std=c++17 -O3 -ffp-contract=off`. Use the same
+`a3c6eb3a9` with `c++ -std=c++17 -O3 -ffp-contract=off`. Use the same
 seeded draws as the sweeps, in the same order within each sample size.
 For each sample write the native binary64 vector
 `c(length(x), 1e-10, mlfkml(x, iterlim=5000L)$coefficients, 2000000, x)`.
@@ -258,11 +323,10 @@ Run each worker with the input and output paths. Compare the first 14
 doubles and double 20, and check double 17 equals one in both outputs.
 Those coefficient and likelihood enclosures agreed byte for byte.
 
-In one run the nine workers used 25.4 user CPU seconds in total,
-compared with 25.7 before the change. This excludes compilation,
-candidate search and R. The node count fell by 4.1% with little
-change in total time. The joint bound succeeded on 935 cells, settled
-811 directly and passed 78 to the next shape split with one enclosure.
+The joint bound succeeded on 723 cells, settled 661 directly and
+passed 52 to the next shape split with one enclosure. The nine searches
+still sent 70,889 inherited nuisance boxes to subdivision on cells
+with a negative shape, excluding initialization and edge checks.
 
 ### Heavy-tail examples
 
@@ -274,18 +338,22 @@ passed a single enclosure to the next shape split.
 
 | Size | Generating shapes | Fitted shapes (rounded) | Nodes | Pruned | Contracted |
 |---:|:---|:---|---:|---:|---:|
-| 30 | −0.125, −0.125 | −0.450, −0.074 | 179,292 | 1,319 | 207 |
-| 50 | −0.125, 0.2 | −0.210, 0.224 | 136,683 | 2,635 | 377 |
-| 100 | −0.125, −0.125 | −0.123, −0.110 | 116,077 | 885 | 157 |
-| 30 | −0.25, 0.2 | −0.676, 0.180 | 319,542 | 386 | 0 |
+| 30 | −0.125, −0.125 | −0.450, −0.074 | 176,972 | 960 | 84 |
+| 50 | −0.125, 0.2 | −0.210, 0.224 | 117,500 | 988 | 166 |
+| 100 | −0.125, −0.125 | −0.123, −0.110 | 141,059 | 1,708 | 78 |
+| 30 | −0.25, 0.2 | −0.676, 0.180 | 165,296 | 1,790 | 150 |
+| 30 | −0.375, 0.2 | −0.883, 0.146 | 202,259 | 2,868 | 200 |
 
-The earlier worker reached the 250,000-node limit on both size-30
-samples and certified the other two in 223,355 and 155,347 nodes.
-The last fit lies outside the region where the worker attempts a joint
-bound. The bound helps exclude rivals elsewhere, while ordinary
-subdivision finishes the proof. These selected samples share random
-streams and give no success-rate estimate.
+The previous counts for the first four were 179,292, 136,683,
+116,077 and 319,542. The size-100 case took more nodes.
+In the last two cases, 1,563 and 2,561 bounds and all 150 and 200
+contractions respectively involved cells below the old −0.5 cutoff.
+The worker still split 25,622 and 32,281 physical boxes in those
+negative-shape searches. The final case also needed a
+[local Hessian cover](peaks.md#finishing-near-the-solution). These selected samples share random streams and give no
+success-rate estimate.
 
-The C++ tests independently evaluate 720 likelihood and enclosure
-checks on disconnected covers, including 432 with both shapes negative.
-They also exercise a cover too wide for the shortcut.
+The C++ tests independently evaluate 2,664 likelihood and enclosure
+checks on disconnected covers. Of these, 1,368 have two negative
+shapes, 1,044 have a shape below −0.5 and 72 include −1. The tests
+also exercise a cover too wide for the shortcut.

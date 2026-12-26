@@ -137,12 +137,12 @@ void challenge_bracket() {
 // Exercise the joint quadratic on disconnected covers with left, right,
 // and two-sided heavy tails. Test both physical boxes away from the anchor.
 void challenge_power() {
-  int checked = 0, both = 0;
+  int checked = 0, both = 0, deep = 0, edge = 0;
   vector<I> x{0, .25, .34, .39, .45, .5, .54, .57, .63, .67, .76, 1};
   for (int depth : {7, 10, 14}) {
     double width = ldexp(1., -depth);
-    for (double left : {-.375, -.25, -.125, .0625})
-      for (double right : {-.375, -.25, -.125, .0625}) {
+    for (double left : {-1., -.875, -.625, -.375, -.25, -.125, .0625})
+      for (double right : {-1., -.875, -.625, -.375, -.25, -.125, .0625}) {
         if (min(left, right) >= 0)
           continue;
         I A(left, left + width), B(right, right + width);
@@ -155,8 +155,8 @@ void challenge_power() {
         for (double d : {-.01, .01})
           boxes.push_back({m + d + sym(.002), s * (1 + d + sym(.003))});
         for (auto box : boxes)
-          for (long double a : {A.l, A.h})
-            for (long double b : {B.l, B.h})
+          for (long double a : {A.l, A.mid(), A.h})
+            for (long double b : {B.l, B.mid(), B.h})
               for (long double scale : {box.s.l, box.s.h}) {
                 long double r = 1 / scale, t = -box.m.mid() * r;
                 long double ll = x.size() * logl(r);
@@ -176,11 +176,14 @@ void challenge_power() {
                 check(proof.shift.l <= t + r / 2 && t + r / 2 <= proof.shift.h);
                 ++checked;
                 both += a < 0 && b < 0;
+                deep += min(a, b) < -.5;
+                edge += min(a, b) == -1;
               }
       }
   }
-  cout << checked << " power bounds and enclosures passed (" << both << " two-sided)\n";
-  check(checked >= 200 && both >= 100);
+  cout << checked << " power bounds and enclosures passed (" << both
+       << " two-sided, " << deep << " below -0.5, " << edge << " at -1)\n";
+  check(checked >= 720 && both >= 432 && deep >= 100 && edge > 0);
 }
 
 int main() {

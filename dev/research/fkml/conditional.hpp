@@ -201,12 +201,20 @@ struct Cutoff {
 // Write the affine displacement as u + (y-1/2)v around the trial fit.
 struct Quadratic {
   I loss, shift_score, rate_score, m00, m01, m11;
-  I shift_a, rate_a, shift_b, rate_b;
-  void add(I y, I error, I mismatch, double curvature, const Plane &p, I z0, I slope) {
+  I shift_a, rate_a, shift_b, rate_b, aa, ab, bb, la, lb;
+  void add(I y, double curvature, const Plane &p, I z0, I slope) {
     I c = curvature;
-    loss = loss + mismatch * error - .5 * c * I(0, sq(I(error.mag())).h);
+    // Expand (m + dg)(e - dq) - c(e - dq)^2/2 in the shared shape
+    // deviations. The interval e includes the quantile Taylor remainder.
+    I e = z0 - p.q + sym(p.error), m = p.g - slope;
+    loss = loss + m * e - .5 * c * sq(e);
+    la = la + p.gradient_a * e - (m - c * e) * p.qa;
+    lb = lb + p.gradient_b * e - (m - c * e) * p.qb;
+    aa = aa - (p.gradient_a + .5 * c * p.qa) * p.qa;
+    bb = bb - (p.gradient_b + .5 * c * p.qb) * p.qb;
+    ab = ab - p.gradient_a * p.qb - p.gradient_b * p.qa - c * p.qa * p.qb;
     // Keep the common shape deviations until after summing the scores.
-    I gradient = p.g - slope - c * (z0 - p.q + sym(p.error));
+    I gradient = m - c * e;
     I ga = p.gradient_a + c * p.qa, gb = p.gradient_b + c * p.qb;
     shift_a = shift_a + ga;
     rate_a = rate_a + y * ga;
@@ -220,7 +228,7 @@ struct Quadratic {
   }
 
   Profile solve(I base, I H, double n, I shift, double r, double rate_max,
-                double threshold) {
+                double threshold, I da, I db) {
     Profile result;
     // log(v) <= v-1 - (v-1)^2 / (2 max(v,1)).
     m11 = m11 + I(n) / (I(r) * max(r, rate_max));
@@ -228,9 +236,21 @@ struct Quadratic {
     I det = m00 * m11 - sq(m01);
     if (m00.l <= 0 || det.l <= 0)
       return {};
-    I u = (m11 * shift_score - m01 * rate_score) / det;
-    I v = (m00 * rate_score - m01 * shift_score) / det;
-    I gain = .5 * (shift_score * u + rate_score * v);
+    // Complete both squares while retaining the linear shape scores.
+    // Only range the two shape variables after forming the profile gain.
+    I ratio = m01 / m00, schur = det / m00;
+    I h = rate_score - ratio * shift_score;
+    I ha = rate_a - ratio * shift_a, hb = rate_b - ratio * shift_b;
+    I v = (h + ha * da + hb * db) / schur;
+    I u = (shift_score + shift_a * da + shift_b * db) / m00 - ratio * v;
+    I gain = .5 * (sq(shift_score) / m00 + sq(h) / schur);
+    la = la + shift_score * shift_a / m00 + h * ha / schur;
+    lb = lb + shift_score * shift_b / m00 + h * hb / schur;
+    aa = aa + .5 * (sq(shift_a) / m00 + sq(ha) / schur);
+    bb = bb + .5 * (sq(shift_b) / m00 + sq(hb) / schur);
+    ab = ab + shift_a * shift_b / m00 + ha * hb / schur;
+    gain = gain + la * da + lb * db + aa * I(0, sq(da).h) +
+           bb * I(0, sq(db).h) + ab * da * db;
     result.upper = (base + loss + H * r + n * log_positive(r) + gain).h;
     result.power = true;
     if (result.upper >= threshold) {
@@ -333,7 +353,7 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
         extra = 0; // The joint bound accounts for this residual.
       }
       I z0 = center[0] + center[1] * x[i];
-      quad.add(x[i] - .5, z0 - terms[i].origin, mismatch, curvature, plane, z0, slope);
+      quad.add(x[i] - .5, curvature, plane, z0, slope);
     } else if (!central) {
       return {};
     }
@@ -380,10 +400,10 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
     return {};
   double n = x.size();
   if (power) {
-    I base = C + A * (a - a.mid()) + B * (b - b.mid());
-    quad.shift_score = quad.shift_score + quad.shift_a * (a - a.mid()) + quad.shift_b * (b - b.mid());
-    quad.rate_score = quad.rate_score + quad.rate_a * (a - a.mid()) + quad.rate_b * (b - b.mid());
-    return quad.solve(base, H, n, center[0] + .5 * I(center[1]), center[1], rate_max, threshold);
+    quad.la = quad.la + A;
+    quad.lb = quad.lb + B;
+    return quad.solve(C, H, n, center[0] + .5 * I(center[1]), center[1], rate_max,
+                      threshold, a - a.mid(), b - b.mid());
   }
   C = C + penalty;
   Profile result;
