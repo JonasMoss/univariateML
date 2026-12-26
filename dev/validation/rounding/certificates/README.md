@@ -160,10 +160,13 @@ check, tighter power brackets and an extended signed gap test resolved
 15 deferrals across those two sweeps. All nine altered records were rejected.
 
 The [completeness probes](check_asymmetric_completeness.py) cover
-12 pair midpoints, eight tiny shifted gaps and five larger symmetric
-samples. Run
+12 pair midpoints, 32 tiny shifted gaps, five larger symmetric samples
+and two power overflows. The 24 unequal-shape finite fits span both
+orders and both directions of shape imbalance at gaps of $2^{-200}$,
+$2^{-500}$ and $2^{-1022}$. Independent log-odds controls agreed at
+100 and 360 decimal digits. Run
 `nice -n 10 python3 check_asymmetric_completeness.py /tmp/u-produce`
-from this directory. Lean accepted all 25 and rejected 85 alterations,
+from this directory. Lean accepted all 51 and rejected 159 alterations,
 including an involution with wrong products and a map that preserves
 products but reuses a partner. The five-level example uses a center
 $M=1+73\cdot 2^{-53}$ and pairs at ratios $5/3$ and $7/5$ from it.

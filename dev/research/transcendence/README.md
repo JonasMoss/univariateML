@@ -37,8 +37,10 @@ the Weibull scale exclusion and the general necessity of multiplicative
 symmetry for algebraic scale use SC.
 [AsymmetricRank](../../lean/UnivariateML/Family/AsymmetricRank.lean)
 uses `RealSchanuel` explicitly to derive equal shapes and a location identity
-for every power from the two scores and algebraic scale. The final step
-from that identity to equal multiplicities is a written proof. The inequalities for a particular rounding certificate are
+for every power from the two scores and algebraic scale. [AsymmetricCounts](../../lean/UnivariateML/Family/AsymmetricCounts.lean)
+proves matching counts from the identity unconditionally and combines
+the two directions in `algebraic_scale_iff` under SC.
+The inequalities for a particular rounding certificate are
 separate from these termination questions.
 
 The [portable replay](../../validation/rounding/certificates/README.md)

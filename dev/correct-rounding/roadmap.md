@@ -64,15 +64,17 @@ excludes power ties by Baker's theorem. Under real Schanuel, algebraic
 scale requires equal shapes and multiplicative symmetry.
 [Lean](../lean/UnivariateML/Family/AsymmetricRank.lean) proves the
 conditional rank argument through the location identity for every power.
-Deriving matching counts from that identity remains a written proof. The
+[Matching counts](../lean/UnivariateML/Family/AsymmetricCounts.lean)
+now follow unconditionally from the identity. The
 [Lean symmetry proof](../lean/UnivariateML/Family/AsymmetricSymmetry.lean)
 handles arbitrary sample sizes at equal shapes. The
 [scaled pair checker](../lean/UnivariateML/Family/AsymmetricScaledPair.lean)
 uses exact excess differences to recover both earlier finite Pareto IV
 deferrals. Neither certificate depends on Schanuel or Baker.
 The [regression](../validation/rounding/certificates/check_asymmetric_completeness.py)
-also covers F-Pareto and a five-level midpoint. Next, extend the scaled
-log range to unequal shapes and control the resulting location correction.
+also covers F-Pareto, a five-level midpoint and unequal shapes in both
+directions. The response zero bounds the scale correction using the
+verified lower bound on power ([#120](https://github.com/JonasMoss/univariateML/issues/120)).
 
 ## Joint normal milestone
 

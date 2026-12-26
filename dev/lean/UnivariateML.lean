@@ -54,6 +54,7 @@ public import UnivariateML.Family.AsymmetricMidpoint
 public import UnivariateML.Family.AsymmetricRank
 public import UnivariateML.Family.AsymmetricScaledPair
 public import UnivariateML.Family.AsymmetricSymmetry
+public import UnivariateML.Family.AsymmetricCounts
 public import UnivariateML.Family.AsymmetricTailProfile
 public import UnivariateML.Family.AsymmetricBalanced
 public import UnivariateML.Family.AsymmetricHuge

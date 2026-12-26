@@ -233,12 +233,15 @@ that the exact product of the excesses equals the square of a positive
 rounding cut owned by the proposed scale word. It needs neither a binary
 exponent nor a scale enclosure. See the [tie argument](../../../research/transcendence/asymmetric-rounding.md).
 
-For `asymscaled`, equal shapes are required. H has the same format
+For `asymscaled`, H has the same format
 and meaning as in `asymgeneral`. From the two exact excesses L < R,
 the checker forms d = (R − L)/L. It bounds the log range between
 d/(1+d) and d, checks the power cell using twice H divided by this
-interval and compares L R with the squared scale cuts, including even
-ownership at equality. No individual log boxes are transmitted.
+interval and uses the resulting lower power bound K. For equal shapes
+it compares L R with the squared scale cuts, including even ownership
+at equality. Otherwise it requires K > 0, e = max(A/B, B/A)/K < 1 and
+the whole interval [L(1−e), R/(1−e)] in the proposed scale cell.
+No individual log boxes are transmitted.
 
 For two distinct positive excesses the boundary forms use the same H,
 t and sorted log boxes as `asymgeneral`.

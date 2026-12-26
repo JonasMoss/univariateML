@@ -286,10 +286,12 @@ power. See the [midpoint classification](../../../research/transcendence/asymmet
 for shifted examples of both parities and the separate general argument
 using real Schanuel.
 
-For gaps below $10^{-35}$ relative to the smaller excess, the equal-shape
+For gaps below $10^{-35}$ relative to the smaller excess, the
 pair producer first tries `asymscaled`. The verifier computes a
 [log range enclosure](../../../lean/UnivariateML/Family/AsymmetricScaledPair.lean)
-from exact input differences and uses the squared scale cuts. For larger
+from exact input differences. Equal shapes use squared scale cuts.
+Unequal shapes use the [response zero](../../transcendence/asymmetric-rounding.md#unequal-shapes)
+and the verified lower power bound to enclose scale. For larger
 samples `asymreflect` combines the tail power probes with an involution
 pairing equal products. Strict monotonicity of the location score makes
 the common geometric center the unique scale at the fitted power.

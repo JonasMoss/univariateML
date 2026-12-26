@@ -1,3 +1,4 @@
+import UnivariateML.Family.AsymmetricCounts
 import UnivariateML.Family.AsymmetricRank
 import UnivariateML.Family.AsymmetricScaledPair
 import UnivariateML.Family.AsymmetricHuge
@@ -334,6 +335,10 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.AsymmetricLogistic.Pair.scaled_certified
 #print axioms UnivariateML.AsymmetricLogistic.Symmetry.scale_eq
 #print axioms UnivariateML.AsymmetricLogistic.Symmetry.certified
+#print axioms UnivariateML.AsymmetricLogistic.Symmetry.matching_counts
+#print axioms UnivariateML.AsymmetricLogistic.Symmetry.pairing
+#print axioms UnivariateML.AsymmetricLogistic.Symmetry.algebraic_scale_pairing
+#print axioms UnivariateML.AsymmetricLogistic.Symmetry.algebraic_scale_iff
 #print axioms UnivariateML.AsymmetricLogistic.Pair.extreme_certified
 #print axioms UnivariateML.AsymmetricLogistic.Pair.overflow
 #print axioms UnivariateML.AsymmetricLogistic.Pair.weighted_checked
