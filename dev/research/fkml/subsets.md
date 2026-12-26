@@ -95,11 +95,13 @@ and $n>0$, the following conclusions hold.
 | Sample | Conclusion | Lean declaration |
 |---|---|---|
 | $2k<n$ | A positive global maximum exists | `subhalf_attainment` and `positive_product` |
-| $2k=n$ | The likelihood is bounded above | `bounded_iff` |
+| $2k=n$ | Attainment iff one trial reaches every half-tie ceiling | `attainment_iff` |
 | $2k>n$ | The likelihood is unbounded | `majority_unbounded` |
 
-Thus `attainment_iff_of_no_half` decides existence whenever no level has
-exactly half the observations, including every odd sample size.
+[FKMLHalf](../../lean/Asymptotics/Families/FKMLHalf.lean) proves the full
+criterion for the product (`attainment_iff`) and the extended log likelihood
+(`log_attainment_iff`). The comparison uses the product in both statements.
+See [exact half ties](#exact-half-ties) for its numerical scope.
 
 For small scales group observations at the level nearest to the location.
 At most $k$ factors are bounded by $1/\sigma$ and the remaining factors
@@ -113,9 +115,50 @@ sample-dependent constant times $\sigma$ for $0<\sigma\le1$.
 For closed restrictions in the ambient coordinates, `subhalf_restricted`
 requires a positive trial. At fixed scale `fixed_scale_iff` equates positive
 attainment with positive feasibility at every multiplicity. Neither result
-supplies the explicit support test for every held mask. The sharp ceiling
-comparison at equality, general held-shape exponents and generic uniqueness
-remain written arguments under [#114](https://github.com/JonasMoss/univariateML/issues/114).
+supplies the explicit support test for every held mask. General held-shape
+exponents and generic uniqueness remain written arguments under
+[#114](https://github.com/JonasMoss/univariateML/issues/114).
+
+## Exact half ties
+
+Take $n=2k>0$ and a value $t$ observed $k$ times. For all four parameters
+free, the sharp ceiling at $t$ is
+
+$$
+F_t=c_t^k\prod_{x_j\ne t}(x_j-t)^{-2},\qquad
+c_t=\begin{cases}
+1/8 & \min x<t<\max x,\\
+1/2 & \text{otherwise}.
+\end{cases}
+$$
+
+* **Upper bound.** `ceiling_upper` shows that any positive likelihood level
+  strictly above all ceilings forces scale away from zero. Along a
+  competitive collapse with location tending to $t$, rescale each tied
+  density by multiplying by scale, and each other density by dividing
+  by scale. A positive limiting product forces exactly half the observations
+  to equal $t$. Each other rescaled density has limit at most
+  $(x_j-t)^{-2}$ and forces its side's shape to tend to $-1$.
+  With both sides occupied, AM–GM and $u(1-u)\le1/4$ then give a limiting
+  central height at most $1/8$. The universal bound is $1/2$.
+* **Sharpness.** `ceiling_sharp` beats any lower target at arbitrarily
+  small positive scale. For an interior tie use shapes $(-1,-1)$ with
+  location $t$. At a minimum use $(1,-1)$ with location $t+\sigma$.
+  At a maximum use $(-1,1)$ with location $t-\sigma$. These contacts use
+  the inclusive endpoint convention. Each remote factor divided by scale
+  tends to the inverse squared distance.
+* **Equality.** A finite trial reaching all ceilings suffices. Either it
+  maximizes already or a better trial has a compact competitive set.
+  Conversely `ceiling_le_bound` forces any maximum to dominate every
+  ceiling. If the bounded likelihood has no maximizer, `finite_escape`
+  identifies a half-tied level whose ceiling is the least upper bound and
+  strictly exceeds every finite trial.
+
+For two levels at distance $d$ with equal counts, both ceilings equal
+$2^{-k}d^{-2k}$. The uniform on the sample span gives $d^{-2k}$, so this
+case attains. In general finding or excluding the required finite trial
+can remain numerically unresolved. The theorem gives an exact mathematical
+criterion without assuming a decision algorithm.
 
 ## Existence rules
 

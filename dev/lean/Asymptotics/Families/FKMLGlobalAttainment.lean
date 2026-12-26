@@ -16,7 +16,8 @@ as that scale tends to zero. Strict sub-half multiplicities suffice for decay.
 ## Deviations
 
 Closed restrictions require a positive trial. The strict majority witness uses two free
-shapes. This leaves attainment at half ties and shape-restricted escapes open.
+shapes. The companion FKMLHalf module treats all-free half ties.
+General shape-restricted escapes are outside this argument.
 No uniqueness claim is made.
 -/
 

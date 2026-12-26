@@ -167,7 +167,7 @@ The analytic results are written proofs. Lean checks the
 and [selected arithmetic lemmas](../../lean/UnivariateML/Family/FKML.lean)
 for support, collapse, capacity and the uniform plateau.
 The [likelihood proofs](subsets.md#lean-coverage-of-existence) also cover
-all-free boundedness, attainment away from exact half ties and fixed-scale
+all-free boundedness, [exact half ties](subsets.md#exact-half-ties) and fixed-scale
 attainment given feasibility. None of the asymptotic
 laws certifies the output of the numerical search.
 
@@ -208,7 +208,7 @@ verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
 
 ```sh
-python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLWindows \
+python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLHalf Asymptotics.Families.FKMLWindows \
   Asymptotics.Families.FKMLHeldCoverage Asymptotics.Families.FKMLHeldRates \
   Asymptotics.Families.FKMLProfileCoverage Asymptotics.Families.FKMLFractionalCounts \
   Asymptotics.Families.FKMLFractionalDensity \

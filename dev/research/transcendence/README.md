@@ -28,7 +28,8 @@ and 67-word capacity in [holds.hpp](../fkml/holds.hpp). Decoder correctness,
 machine arithmetic and the [likelihood implications](../fkml/subsets.md)
 remain outside this arithmetic proof. The separate [analytic Lean results](../fkml/subsets.md#lean-coverage-of-existence)
 establish boundedness exactly for samples without a strict majority in the
-all-free model. They settle attainment away from exact half ties.
+all-free model. The [half-tie proof](../fkml/subsets.md#exact-half-ties)
+settles the all-free attainment criterion including equality at the ceiling.
 
 ## Coefficient rounding
 

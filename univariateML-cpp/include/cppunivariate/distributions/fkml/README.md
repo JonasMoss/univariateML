@@ -159,9 +159,10 @@ including the contact cases. The worker reports any return to nuisance
 box subdivision there in `peaks$concave_fallbacks`. A search stopped early can tighten the likelihood
 bound while leaving the coefficients uncertified.
 The [finite-sample Lean proofs](../../../../../dev/research/fkml/subsets.md#lean-coverage-of-existence)
-settle all-free boundedness and attainment away from exact half ties.
-With fixed scale they reduce positive attainment to feasibility.
-The sharp half-tie ceiling comparison remains a written result.
+settle the all-free boundedness and attainment criteria, including the
+[sharp half-tie ceiling](../../../../../dev/research/fkml/subsets.md#exact-half-ties).
+A numerical comparison with that ceiling can still be undecided.
+With fixed scale the proofs reduce positive attainment to feasibility.
 
 The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lean.md)
 verify the centered power criterion and its limiting maximizer in Lean.
