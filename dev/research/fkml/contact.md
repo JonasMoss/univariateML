@@ -58,13 +58,36 @@ follows from the Gaussian angular measure. The rest follows below.
 
 ## Uniform truth with holds
 
-**Held scale.** The exact maximizing set consists of the shapes $(1,1)$
-and all feasible locations (only the true one if held). Indeed
-$D\ge2$, strictly on the interior for a nonuniform candidate.
-Almost surely for $n\ge3$ at least one observation must be interior.
-For location free the set of $n(\mu-\mu_0)/\sigma_0$ is
-$[-n m_R,n m_L]$, converging to $[-E_R,E_L]$. A single-valued law
-requires a selection rule.
+[Lean](../../lean/Asymptotics/Families/FKMLUniform.lean) covers nine of
+the 15 nonempty free subsets at uniform truth. The exact statements hold
+almost surely for every $n\ge2$. Write $l=X_{(1)}$ and $u=X_{(n)}$.
+
+**Held scale.** For all seven nonempty subsets of location and the two
+shapes, the maximizing shapes equal $(1,1)$. The maximizing locations
+fill $[u-\sigma_0,l+\sigma_0]$ when free and equal $\mu_0$ when held.
+Indeed each density is at most $1/(2\sigma_0)$, attained at every
+observation by truth. A nonuniform candidate has strictly smaller density
+in the interior and at most one contact point. Two distinct observations
+therefore suffice. The theorem `held_scale` allows any further restriction
+containing truth by intersecting it with this maximizing set.
+
+**Both shapes held at one.** For free location and scale, `argmax` gives
+the unique midpoint $M=(l+u)/2$ and half-range $R=(u-l)/2$. For held
+location the unique scale is $T=\max(\mu_0-l,u-\mu_0)$. Put
+$A=u-\sigma_0$ and $B=l+\sigma_0$. In original distance units,
+`joint_limit` gives the following law with $L,H$ independent exponentials
+of rate $1/(2\sigma_0)$.
+
+$$
+ n(M-\mu_0,\sigma_0-R,\sigma_0-T,A-\mu_0,B-\mu_0)
+ \Rightarrow ((L-H)/2,(L+H)/2,\min(L,H),-H,L).
+$$
+
+The final two coordinates also describe the held-scale interval with
+free shapes. A single-valued law requires a selection rule. Choosing
+the midpoint gives the first coordinate, while choosing the left end
+gives $-H$. The six free-scale cases with at least one free shape still
+rely on the written arguments here (issue #114).
 
 **Held location and free scale.** Put $s=\sigma/\sigma_0$,
 so $1+h_j=s(1+c_j)$.

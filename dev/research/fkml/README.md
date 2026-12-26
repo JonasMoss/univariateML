@@ -188,6 +188,9 @@ laws certifies the output of the numerical search.
   holds at every fixed truth on the closed square. All correctly held
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
+* [Uniform truth with holds](contact.md#uniform-truth-with-holds)
+  covers nine free subsets in Lean. The joint law includes both ends
+  of the maximizing location interval when scale is held.
 * [Shape profiles and confidence sets](fractional_lean.md#shape-profiles-and-confidence-sets)
   cover either shape, both shapes and equality of shapes with free location
   and scale. Lean verifies the chi-square laws and pointwise coverage.

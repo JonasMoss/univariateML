@@ -76,6 +76,12 @@ the density tends to zero for a shape below one and to $1/(2\sigma)$
 at one. Equal shapes recover the symmetric Tukey family. At $a=b=1$
 the law is uniform on $[\mu-\sigma,\mu+\sigma]$.
 
+At uniform truth, [Lean](../../../../../dev/lean/Asymptotics/Families/FKMLUniform.lean)
+verifies the joint limit of the midpoint, half-range, known-center scale
+and both ends of the held-scale location interval. Holding scale at truth
+forces both maximizing shapes to one almost surely from sample size two,
+even when both are free. See [the nine cases](../../../../../dev/research/fkml/contact.md#uniform-truth-with-holds).
+
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use
 
