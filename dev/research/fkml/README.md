@@ -199,7 +199,9 @@ laws certifies the output of the numerical search.
   localizes competitive trials at fixed endpoints and gives a sufficient
   condition for both shapes to move below one. A
   [moving trial](contact.md#moving-both-endpoints-at-held-location)
-  cancels the boundary gain up to an explicit log-density remainder.
+  cancels the boundary gain. The [positive-score proof](contact.md#positive-score-and-the-probability-of-leaving-both-upper-faces)
+  controls the remainder and gives a lower limit of one half for the
+  probability that both fitted shapes are below one.
 * [Exact uniform selection](contact.md#direct-test-of-uniform-selection-at-held-location)
   with held location and free scale has limiting probability one half
   with one shape free and zero with both free. Lean also verifies
@@ -232,7 +234,8 @@ python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLHalf Asymptotics.
   Asymptotics.Families.FKMLHeldCoverage Asymptotics.Families.FKMLHeldRates \
   Asymptotics.Families.FKMLProfileCoverage Asymptotics.Families.FKMLFractionalCounts \
   Asymptotics.Families.FKMLUniformFaces Asymptotics.Families.FKMLUniformSlice \
-  Asymptotics.Families.FKMLUniformMotion \
+  Asymptotics.Families.FKMLUniformMotion Asymptotics.Families.FKMLUniformRank \
+  Asymptotics.Families.FKMLUniformPositive \
   Asymptotics.Families.FKMLFractionalDensity Asymptotics.Families.FKMLUniformSingle \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \
   UnivariateML.Family.FKMLContact

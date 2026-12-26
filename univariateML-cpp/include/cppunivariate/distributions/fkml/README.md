@@ -99,8 +99,11 @@ eventually. Each side wins with limiting probability one half. A
 at fixed endpoints can exclude both faces when the positive score
 gain exceeds the better boundary gain. A
 [trial with separate endpoints](../../../../../dev/research/fkml/contact.md#moving-both-endpoints-at-held-location)
-also yields a positive-score test conditional on a log-density error bound.
-The full two-shape selection probabilities remain open in Lean (#114).
+and a [rank bound](../../../../../dev/research/fkml/contact.md#positive-score-and-the-probability-of-leaving-both-upper-faces)
+give a lower limit of one half for the probability that both shapes
+are below one. This holds for any measurable sequence that almost surely
+maximizes globally eventually. The matching upper bound remains open in
+Lean (#114).
 
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use

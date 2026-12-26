@@ -56,6 +56,8 @@ public import Asymptotics.Families.FKMLUniformSingle
 public import Asymptotics.Families.FKMLUniformFaces
 public import Asymptotics.Families.FKMLUniformSlice
 public import Asymptotics.Families.FKMLUniformMotion
+public import Asymptotics.Families.FKMLUniformRank
+public import Asymptotics.Families.FKMLUniformPositive
 public import Asymptotics.Families.FKMLCollapse
 public import Asymptotics.Families.FKMLGlobalBase
 public import Asymptotics.Families.FKMLGlobalBridge

@@ -256,9 +256,10 @@ The endpoint term cancels against the better one-shape fit on the same
 sample (`excess_limit`). At $z>0$ take $v=z/J$. If $D_n(v)$ eventually
 stays above a constant strictly greater than $-z^2/(2J)$, every global
 centered maximizer eventually has both shapes below one
-(`interior_of_motion`). **This error bound is a hypothesis.**
+(`interior_of_motion`). The next argument verifies the bound for
+positive limiting spacings.
 
-For a route to that bound, let $p,u$ be the ranks of one observation under
+Let $p,u$ be the ranks of one observation under
 $q_n,d_n$ respectively. The log density difference is bounded below by
 the weighted mean of
 
@@ -269,8 +270,53 @@ $$
 with $(p_L,p_R)=(p,1-p)$, similarly for $u$, and weights proportional to
 $p_j^{a_j-1}$. This follows from the tangent inequality for log-sum-exp
 (`rank_lower`). Lean verifies the summed bound with existence of all
-interior ranks (`motion_lower`). Controlling that sum near the extremes
-and bounding competing global fits remain open in Lean (#114).
+interior ranks (`motion_lower`).
+
+### Positive score and the probability of leaving both upper faces
+
+For every measurable sequence of centered fits that almost surely
+maximizes globally eventually, [Lean](../../lean/Asymptotics/Families/FKMLUniformPositive.lean)
+proves (`interior_liminf`)
+
+$$
+ \liminf_n P(\hat a_L<1,\ \hat a_R<1)\ge \tfrac12.
+$$
+
+The key [rank bound](../../lean/Asymptotics/Families/FKMLUniformRank.lean)
+uses the fact that, when $e_L,e_R>0$, eventually $s\le a_j\le1$ on
+each side. For $t=2\min(U_i,1-U_i)$ and any fixed
+$K>\max(e_L,e_R)/S$, the two quantile equations and the trial clearance give
+
+$$
+ u_j^s-p_j^s\le 1-s/a_j\le K/n,\qquad
+ 2Sn^2p_j^s\ge1,\qquad t\le2u_j^s.
+$$
+
+When $t\ge4K/n$ the log loss is bounded using the relative power change.
+For smaller $t$ use the clearance bound. Together these give
+$\log u_j-\log p_j\le
+2(1+\log(2Sn^2))(4K/n)^{3/4}t^{-3/4}$.
+The empirical average of $t^{-3/4}$ converges almost surely to a finite
+mean. Multiplying the sum by $1-s=v/\sqrt n$ therefore costs at most
+$O(n^{-1/4}\log n)$.
+
+The unnormalized weights lie between one and
+$\exp(2(1-s)\log(2Sn^2))\to1$. Also $sp_j\le U_{ij}$, where
+$U_{iL}=U_i$ and $U_{iR}=1-U_i$. The empirical mean of each
+$-\log U_{ij}$ tends to one. These estimates and the finite limits
+of $n(a_j-s)$ yield $\liminf D_n(v)\ge0$ (`motion_nonnegative`).
+Consequently every global maximizer eventually leaves both upper faces
+along every subsequence with strictly positive limiting spacings and
+positive limiting score (`positive_interior`).
+
+For the probability statement, take the positive part of the minimum
+of the two spacings and score, setting it to zero if either fitted shape
+equals one or exceeds it. The pathwise result preserves the weak limit
+of this statistic. Its limit is positive with probability one half,
+since both exponential spacings are positive almost surely and the
+Gaussian score is centered and nondegenerate. The open-set inequality
+gives the lower bound. The matching upper bound and the joint MLE law
+remain open in Lean (#114).
 
 ### Direct test of uniform selection at held location
 
