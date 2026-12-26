@@ -85,6 +85,38 @@ theorem above, including its interval exception.
 | $(\mu,\sigma,a)$ or $(\mu,\sigma,b)$ | movable center | 7 |
 | $(\mu,\sigma,a,b)$ | movable center | 9 |
 
+## Lean coverage of existence
+
+[FKMLGlobalAttainment](../../lean/Asymptotics/Families/FKMLGlobalAttainment.lean)
+uses the actual likelihood product with the inclusive endpoint convention.
+Let $k$ be the largest sample multiplicity. For all four parameters free
+and $n>0$, the following conclusions hold.
+
+| Sample | Conclusion | Lean declaration |
+|---|---|---|
+| $2k<n$ | A positive global maximum exists | `subhalf_attainment` and `positive_product` |
+| $2k=n$ | The likelihood is bounded above | `bounded_iff` |
+| $2k>n$ | The likelihood is unbounded | `majority_unbounded` |
+
+Thus `attainment_iff_of_no_half` decides existence whenever no level has
+exactly half the observations, including every odd sample size.
+
+For small scales group observations at the level nearest to the location.
+At most $k$ factors are bounded by $1/\sigma$ and the remaining factors
+are bounded by $C\sigma$ using the separation of distinct levels. This
+bounds the product by $C^n\sigma^{n-2k}$ for $C\ge1$. For the reverse
+direction put both shapes at $-1$ and center at the majority value.
+The standardized quantile is $1/(1-u)-1/u$. Each tie contributes
+$1/(8\sigma)$, and each other observation contributes at least a positive
+sample-dependent constant times $\sigma$ for $0<\sigma\le1$.
+
+For closed restrictions in the ambient coordinates, `subhalf_restricted`
+requires a positive trial. At fixed scale `fixed_scale_iff` equates positive
+attainment with positive feasibility at every multiplicity. Neither result
+supplies the explicit support test for every held mask. The sharp ceiling
+comparison at equality, general held-shape exponents and generic uniqueness
+remain written arguments under [#114](https://github.com/JonasMoss/univariateML/issues/114).
+
 ## Existence rules
 
 **Fixed scale.** Set free shapes to zero. A held positive left shape requires

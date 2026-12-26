@@ -158,6 +158,11 @@ The nonnegative quadrant needed only shape splits in all nine searches,
 including the contact cases. The worker reports any return to nuisance
 box subdivision there in `peaks$concave_fallbacks`. A search stopped early can tighten the likelihood
 bound while leaving the coefficients uncertified.
+The [finite-sample Lean proofs](../../../../../dev/research/fkml/subsets.md#lean-coverage-of-existence)
+settle all-free boundedness and attainment away from exact half ties.
+With fixed scale they reduce positive attainment to feasibility.
+The sharp half-tie ceiling comparison remains a written result.
+
 The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lean.md)
 verify the centered power criterion and its limiting maximizer in Lean.
 For two strictly fractional true shapes Lean proves global consistency

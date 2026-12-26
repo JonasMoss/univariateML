@@ -481,8 +481,9 @@ A shape-one contact has density $1/(2\sigma)$.
    places **every** fit within one unit of the true total log likelihood
    or better inside that neighborhood with probability tending to one.
 4. [Finite-sample attainment](../../lean/Asymptotics/Families/FKMLGlobalAttainment.lean)
-   holds for any $n\ge3$ pairwise distinct observations. A uniform trial
-   has positive likelihood. As $\sigma\downarrow0$, all but at most one
+   covers [ties below half](subsets.md#lean-coverage-of-existence), including
+   any $n\ge3$ pairwise distinct observations. A uniform trial
+   has positive likelihood. For distinct observations as $\sigma\downarrow0$, all but at most one
    factor are $O(\sigma)$, so the product is $O(\sigma^{n-2})$.
    Positive likelihood levels therefore stay away from zero scale.
    Large scale and escaping location also force the product to zero.

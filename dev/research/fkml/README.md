@@ -165,7 +165,10 @@ their existing certification status.
 The analytic results are written proofs. Lean checks the
 [integer spacing implication](../../lean/UnivariateML/Family/FKMLSpacing.lean)
 and [selected arithmetic lemmas](../../lean/UnivariateML/Family/FKML.lean)
-for support, collapse, capacity and the uniform plateau. None of the asymptotic
+for support, collapse, capacity and the uniform plateau.
+The [likelihood proofs](subsets.md#lean-coverage-of-existence) also cover
+all-free boundedness, attainment away from exact half ties and fixed-scale
+attainment given feasibility. None of the asymptotic
 laws certifies the output of the numerical search.
 
 ## Lean coverage of estimator limits
