@@ -21,7 +21,7 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 390 declarations.
+[Audit.lean](../validation/rounding/Audit.lean) lists 392 declarations.
 The [reproduction commands](../validation/rounding/README.md) build 88
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
@@ -161,7 +161,11 @@ A successful rigorous interval inclusion stands on its own.
 exponent brackets starting at or above three. The native Euler–Maclaurin
 calculation uses separate bounds. [Inverse Pareto](../validation/rounding/native/invpareto64.md)
 transfers both held fits using exact reciprocals and a constant Jacobian.
-The three joint discrete verifiers use Arb and have no Lean certificate replay.
+[Pareto II](../validation/rounding/native/pareto264.md) uses exact differences
+and reciprocal scale cuts for positive excesses. Its native endpoint
+classifications are outside the Lean checker. The three joint discrete
+verifiers and the held CMP and CMB fits use [Arb](../validation/rounding/native/arb64.md)
+and have no Lean certificate replay.
 
 ### Held fits and exact controls
 

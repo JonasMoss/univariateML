@@ -353,6 +353,8 @@ For adjacent values `j` and `j + 1`, `mlbinom(x - j, size = 1)` fits the limitin
 
 [Joint discretized gamma](../../../../../dev/validation/rounding/dgamma_joint.md) · Python verifier using Arb intervals.
 
+[Joint discretized gamma](../../../../../dev/validation/rounding/native/dgamma64.md) · C++ pilot using FLINT.
+
 ## Decision history
 
 2026-10-30 (TASK-125): the shared gamma upper-tail helper switches to its asymptotic expansion before the backend tail becomes subnormal. The existing high-precision truth rows test the affected rate/shape cases; the expansion is not a uniform error guarantee.

@@ -36,7 +36,10 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Yule–Simon](../validation/rounding/native/yule64.md) | 82 seeded fits passed exact comparisons. | Lean accepted 13 checks and rejected 22 changes. |
 | [Zeta](../validation/rounding/native/zeta64.md) | 46 fits matched Arb at both cuts. | Lean replayed one high exponent and an all-ones boundary. |
 | [Inverse Pareto](../validation/rounding/native/invpareto64.md) | 178 fits, 17 overflows and 22 invalid requests. | Lean accepted 90 fits and rejected 94 alterations. |
-| [Discretized normal](../validation/rounding/dnorm_joint.md), [gamma](../validation/rounding/dgamma_joint.md) and [discrete Weibull](../validation/rounding/dweibull_joint.md) | 310 certified pairs, 19 unattained suprema and one deferral across 330 seeded cases. | Arb verification only. |
+| [Pareto II](../validation/rounding/native/pareto264.md) | 47 fixed and 192 seeded requests checked. | Lean accepted 19 fits and rejected 19 alterations. |
+| [CMP](../validation/rounding/native/cmp64.md) and [CMB](../validation/rounding/native/cmb64.md) | All 200 seeded fits certified with dispersion held. | CMB also holds size. |
+| Native [discretized normal](../validation/rounding/native/dnorm64.md), [gamma](../validation/rounding/native/dgamma64.md) and [discrete Weibull](../validation/rounding/native/dweibull64.md) | 311 certified pairs and 19 unattained suprema across 330 seeded cases. | Conditional moments recovered the Python gamma deferral. |
+| Python [Discretized normal](../validation/rounding/dnorm_joint.md), [gamma](../validation/rounding/dgamma_joint.md) and [discrete Weibull](../validation/rounding/dweibull_joint.md) | 310 certified pairs, 19 unattained suprema and one deferral across 330 seeded cases. | Arb verification only. |
 | [Double Pareto](../validation/rounding/native/doublepareto64.md) | 41 requests and 160 campaign cases matched rational rank or high-precision rate checks. | Lean accepted 14 outcomes and rejected 35 alterations. |
 | [Digamma](../validation/rounding/native/digamma.md) | 63 enclosures matched Arb. | Lean checked all 63 and rejected 126 alterations. |
 | [Inverse exponential and inverse Gaussian](../validation/rounding/native/inverse64.md) | 196 requests matched exact fractions. | Lean accepted 143 finite fits, 19 unbounded cases and two overflows. |

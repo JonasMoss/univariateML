@@ -18,6 +18,7 @@ import UnivariateML.Family.UniformCheck
 import UnivariateML.Family.ParetoPowerCheck
 import UnivariateML.Family.LomaxHeldCheck
 import UnivariateML.Family.InvParetoCheck
+import UnivariateML.Family.ParetoIICheck
 import UnivariateML.Family.YuleSimonCheck
 import UnivariateML.Family.ZetaCheck
 import UnivariateML.Family.LomaxMidpoint
@@ -500,3 +501,5 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Zeta.Check.Valid.correct
 #print axioms UnivariateML.Zeta.Check.Accept.correct
 #print axioms UnivariateML.Zeta.Check.AllOnes.correct
+#print axioms UnivariateML.Transfer.ParetoII.Check.HeldScale.certified
+#print axioms UnivariateML.Transfer.ParetoII.Check.HeldShape.certified

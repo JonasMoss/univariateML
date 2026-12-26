@@ -40,6 +40,12 @@ EXTRA = {
     "yule64.hpp": ["yulesimon"],
     "zeta64.hpp": ["zeta"],
     "invpareto64.hpp": ["invpareto"] * 2,
+    "pareto264.hpp": ["pareto2"] * 2,
+    "dnorm64.hpp": ["dnorm"],
+    "dgamma64.hpp": ["dgamma"],
+    "dweibull64.hpp": ["dweibull"],
+    "cmp64.hpp": ["cmp"],
+    "cmb64.hpp": ["cmb"],
 }
 
 
