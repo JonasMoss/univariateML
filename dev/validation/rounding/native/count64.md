@@ -56,6 +56,9 @@ within its budgets.
 
 ## Evidence
 
+The [paired benchmark](count_pairs.md) includes proposal generation and
+measures the full cost of replacing an excluded pair.
+
 The optimized and undefined-behavior sanitizer builds each agreed with
 Python on 508 requests, comparing the candidate verdict and both fitted
 words or their absence. These include stored samples, random samples

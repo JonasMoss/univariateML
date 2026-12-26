@@ -9,6 +9,9 @@ namespace certified64::counts {
 enum class Model { Pig, NegativeBinomial };
 enum class Verdict { Certified, Excluded, Unresolved, Invalid, Multiple, Unattained };
 
+// Optional diagnostics accumulated across verification and search.
+struct Work : nb::LogWork { unsigned passes = 0, cuts = 0; };
+
 namespace detail {
 typedef boost::multiprecision::cpp_int Int;
 typedef boost::multiprecision::cpp_rational Rat;
@@ -24,6 +27,8 @@ inline Rat cut(Word word) {
 }
 
 struct Sample {
+  Work* work;
+  explicit Sample(Work* w = nullptr) : work(w) {}
   std::size_t n;
   Rat mean;
   std::vector<std::size_t> freq, tail;
@@ -36,6 +41,7 @@ struct Sample {
     Int squares = 0;
     int maximum = 0;
     static_assert(std::numeric_limits<int>::digits <= 31);
+    if (work) ++work->passes;
     for (int x : xs) {
       if (x < 0) return Status::Invalid;
       total += x;
@@ -48,6 +54,7 @@ struct Sample {
     mean = Rat(total, n);
     freq.assign(maximum+1, 0);
     std::size_t degree = 0;
+    if (work) ++work->passes;
     for (int x : xs)
       if (freq[x]++ == 0) degree += x;
     if (degree > 1024) return Status::Unresolved;
@@ -61,14 +68,15 @@ struct Sample {
   }
 
   std::optional<int> sign(Model model, int coord, Word word) const {
+    if (work) ++work->cuts;
     const Rat q = cut(word);
     if (model == Model::Pig) {
       if (coord == 0) return (mean > q) - (mean < q);
       return shape_sign(freq, mean, q);
     }
-    if (coord == 0) return nb::size_sign(tail, n, mean, q);
+    if (coord == 0) return nb::size_sign(tail, n, mean, q, work);
     if (q >= 1) return -1;
-    return nb::size_sign(tail, n, mean, mean*q/(1-q));
+    return nb::size_sign(tail, n, mean, mean*q/(1-q), work);
   }
 };
 
@@ -120,8 +128,9 @@ inline std::optional<Word> search(Sign sign, Word seed) {
 }
 }  // namespace detail
 
-inline Result<2> fit(Model model, cppunivariate::ispan xs, std::array<double,2> seed = {}) {
-  detail::Sample sample;
+inline Result<2> fit(Model model, cppunivariate::ispan xs, std::array<double,2> seed = {},
+                     Work* work = nullptr) {
+  detail::Sample sample(work);
   if (auto stop = sample.prepare(xs)) return {*stop};
   std::array<double,2> out;
   for (int i = 0; i < 2; ++i) {
@@ -133,8 +142,9 @@ inline Result<2> fit(Model model, cppunivariate::ispan xs, std::array<double,2> 
   return {Status::Certified, out};
 }
 
-inline Verdict verify(Model model, cppunivariate::ispan xs, std::array<double,2> candidate) {
-  detail::Sample sample;
+inline Verdict verify(Model model, cppunivariate::ispan xs, std::array<double,2> candidate,
+                     Work* work = nullptr) {
+  detail::Sample sample(work);
   if (auto stop = sample.prepare(xs)) {
     switch (*stop) {
       case Status::Invalid: return Verdict::Invalid;
