@@ -268,7 +268,7 @@ int main(int argc, char **argv) try {
   BoundarySearch search;
   double interior = 0;
   try {
-    interior = search.run(raw, ll, int(limit));
+    interior = Peaks(search).exclude_edges(raw, ll, int(limit));
   } catch (const runtime_error &) {
   }
   double used = limit - max(0, search.remaining);

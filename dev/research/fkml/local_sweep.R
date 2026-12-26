@@ -7,6 +7,7 @@ for (n in c(30, 50, 100, 250, 500)) {
     fit <- suppressWarnings(mlfkml_certified(samples[[family]]))
     cat(n, family, "local", !is.null(fit$local), "boundary excluded",
         isTRUE(fit$boundary$excluded), "globally certified", fit$certified, "\n")
+    if (family != "normal" || n >= 100) stopifnot(fit$certified)
     if (fit$certified) {
       stopifnot(fit$status=="certified", fit$peaks$excluded, fit$exclusion$stage=="unique")
     } else {

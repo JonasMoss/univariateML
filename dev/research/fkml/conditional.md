@@ -104,13 +104,13 @@ continues. The same [arithmetic assumptions](exclusion.md) apply.
 ## Checks on the selected samples
 
 Run [the interior sweep](peaks_sweep.R) and [the contact sweep](contact_sweep.R)
-from the repository root with Rscript. The nine fits made 19,680 dual
-attempts. They settled 8,865 shape cells directly and passed 1,104 more
+from the repository root with Rscript. The nine fits made 19,920 dual
+attempts. They settled 9,134 shape cells directly and passed 1,105 more
 to a shape split with a single nuisance enclosure. The remaining
 attempts continued through ordinary subdivision.
 
 For a paired timing check, compile `local_fit.cpp` here and at
-`cf360a067` with `c++ -std=c++17 -O3 -ffp-contract=off`. Use the same
+`081d570dc` with `c++ -std=c++17 -O3 -ffp-contract=off`. Use the same
 seeded draws as the sweeps, in the same order within each sample size.
 For each sample write the native binary64 vector
 `c(length(x), 1e-10, mlfkml(x, iterlim=5000L)$coefficients, 2000000, x)`.
@@ -118,8 +118,7 @@ Run each worker with the input and output paths. Compare the first 14
 doubles and double 20, and check double 17 equals one in both outputs.
 Those coefficient and likelihood enclosures agreed byte for byte.
 
-In one run the nine workers used 50.8 user CPU seconds in total,
-down from 93.0. This excludes compilation, candidate search and R.
-The size-30 contact case increased from 1.98 to 2.51 seconds and
-the size-100 contact case was nearly unchanged at 7.9 seconds.
+In one run the nine workers used 36.9 user CPU seconds in total,
+down from 50.8. This excludes compilation, candidate search and R.
+The size-50 logistic case increased from 4.85 to 4.88 seconds.
 These timings apply to the selected samples on this machine.

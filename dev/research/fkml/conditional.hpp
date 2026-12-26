@@ -23,7 +23,11 @@ struct Plane {
     I mix = 2 * ((1 - a) * W * U + (1 - b) * Vv * T) * W * Vv;
     I ga = sq(W) * U * (0 - 1 - (1 - a) * L) + mix * L;
     I gb = 0 - sq(Vv) * T * (0 - 1 - (1 - b) * R) - mix * R;
-    spread = (I(ga.mag()) * a.rad() + I(gb.mag()) * b.rad()).h;
+    // Regroup the repeated terms with W + Vv = 1. Either enclosure
+    // suffices for each partial derivative, so use the smaller magnitude.
+    I ga2 = sq(W) * U * ((2 * Vv - 1) * (1 - a) * L - 1) + 2 * W * sq(Vv) * (1 - b) * T * L;
+    I gb2 = sq(Vv) * T * (1 + (1 - 2 * W) * (1 - b) * R) - 2 * Vv * sq(W) * (1 - a) * U * R;
+    spread = (I(min(ga.mag(), ga2.mag())) * a.rad() + I(min(gb.mag(), gb2.mag())) * b.rad()).h;
     error = (I(Primitive(L, a.l).second.mag()) * sq(a.rad()) * .5 +
              I(Primitive(R, b.l).second.mag()) * sq(b.rad()) * .5)
                 .h;

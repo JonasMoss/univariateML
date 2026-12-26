@@ -8,14 +8,14 @@ the sample size is between 3 and 10,000. Neither requires a rank bound.
 ```r
 source("dev/research/fkml/fkml.R")
 set.seed(114)
-fit <- mlfkml_certified(rnorm(100))
+fit <- mlfkml_certified(rnorm(100), nodes=30000L)
 fit$coefficients
 print(fit$local$bounds, digits=14)
 fit$boundary
 fit$certified
 ```
 
-The warning in this example is intentional.
+The small budget deliberately triggers an uncertified-fit warning.
 
 * A populated `local` proves a strict local maximum. Its `bounds` enclose
   that stationary point, and `logLik_bounds` enclose the log likelihood
@@ -126,7 +126,7 @@ Cover $a=1$ and $a=-1$ for all $b\in[-1,1]$ and repeat on reflected
 data for the other two edges. On $a=1$ the density is nonincreasing,
 so moving right up to contact $m=s$ cannot decrease likelihood. On
 $a=-1$ search both location and scale. For each shape interval $[l,h]$
-split probability into 1,024 bins. A bin $[u,v]$ covers standardized
+initially split probability into 1,024 uniform bins. A bin $[u,v]$ covers standardized
 positions between $Q(u,a,h)$ and $Q(v,a,l)$ because the quantile
 decreases in $b$. Throughout the bin
 
@@ -142,6 +142,10 @@ with a standardized observation interval. The tail inequality above
 tightens distant bins. Apply first to groups of sorted observations and
 then to individual ones. Reject boxes only when infeasible or when their
 log likelihood upper bound falls strictly below the candidate lower bound.
+On the heavy-tail edge from depth 2, use the
+[summed tangent bound](peaks.md) with a 256-bin tail table instead.
+The fixed shape has zero radius, so the same bound applies. Test
+the whole nuisance rectangle before testing its four children.
 Subdivide surviving boxes in location, scale and the free shape. Exhausting
 the depth or node limit gives no exclusion claim.
 
@@ -171,7 +175,8 @@ whether **both** the local maximum and boundary exclusion checks passed.
 | 500 | Yes | Yes | Yes |
 
 The three edge candidates now have [contact proofs](contact_fit.md).
-The size-30 and size-100 contact fits certified within the default 100,000 nodes.
-The other 13 fits reached the budget with uncertified coefficients. See the
-[interior results with a larger budget](peaks.md). These selected inputs
+Thirteen of the fifteen fits certified globally within the default
+100,000 nodes, including both larger half-shape draws at depth 21.
+Only the size-30 and size-50 normal draws needed a
+[larger budget](peaks.md). These selected inputs
 share random streams across sizes and do not estimate success frequency.

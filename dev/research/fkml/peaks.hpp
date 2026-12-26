@@ -2,6 +2,7 @@
 // See peaks.md for the supporting inequality and coverage argument.
 #pragma once
 #include "conditional.hpp"
+#include <optional>
 
 M neighborhood_hessian(const vector<I> &x, V box) {
   // Coordinates z = t + r*x
@@ -54,6 +55,7 @@ struct Mesh {
   I a, b;
   double k;
   double delta;
+  optional<TailEnvelope> envelope;
   struct Item {
     int key;
     Plane plane;
@@ -63,7 +65,7 @@ struct Mesh {
     k = max({0., -a.l, -b.l});
     if (k > 0)
       k = (I(k) / (1 + I(k))).h;
-    delta = 1.2 * a.rad();
+    delta = 1.2 * max(a.rad(), b.rad());
   }
   // A logit grid supplies trial points only. Each tangent is valid
   // independently of how close the selected point is to the inverse.
@@ -115,9 +117,10 @@ struct Peaks {
     return upper_bound_loglik(mesh, m, s);
   }
 
-  double penalty(I z) {
+  double penalty(const Mesh &mesh, I z) {
     double far = max(z.l, -z.h);
-    return far > 1 ? log_interval(1 + sq(I(far))).l : logtwo.l;
+    double cost = far > 1 ? log_interval(1 + sq(I(far))).l : logtwo.l;
+    return mesh.envelope ? max(cost, mesh.envelope->cost(z)) : cost;
   }
 
   double upper_bound_loglik(Mesh &mesh, I m, I s) {
@@ -150,13 +153,18 @@ struct Peaks {
         // Fall back to the universal density cap before the supporting
         // line of the inverse density power approaches zero.
         if ((mesh.k * d).h >= .75) {
-          C = C - penalty(z);
+          double cost = penalty(mesh, z);
+          if (!isfinite(cost))
+            return -cost;
+          C = C - cost;
           continue;
         }
         excess = excess + .5 * mesh.k * sq(I(d.mag())) / (1 - I(max(0., (mesh.k * d).h)));
       }
       if (excess.h > .05) {
-        double cost = penalty(z);
+        double cost = penalty(mesh, z);
+        if (!isfinite(cost))
+          return -cost;
         if (p.ell.h + p.g.mid() * diff.mid() + excess.h > -cost) {
           C = C - cost;
           continue;
@@ -212,6 +220,8 @@ struct Peaks {
 
   void refine(vector<Cell> &heap, const Cell &parent, I a, I b) {
     int level = parent.level + 1;
+    // Near an interior root, fast series error can dominate the likelihood gap.
+    precise = !contact && level >= 19;
     depth = max(depth, level);
     Cell child{a, b, level, parent.upper, {}};
     if (level < 3) {
@@ -251,6 +261,8 @@ struct Peaks {
       }
       if (child.boxes.empty()) {
         Mesh mesh(a, b);
+        if (level <= 5 && parent.boxes.size() >= 6)
+          mesh.envelope.emplace(a, b);
         double cap = search.threshold;
         auto retain = [&](I m, I s, double bound) {
           if (bound >= search.threshold) {
@@ -260,18 +272,25 @@ struct Peaks {
         };
         for (auto box : parent.boxes) {
           I m = box.m, s = box.s;
-          // Profile over the whole inherited rectangle first. Only survivors
-          // need finer nuisance bounds. At the handoff refine shapes alone.
+          // Test the entire inherited box before splitting. At coarse
+          // levels balance location width against twice the scale width.
           double whole = rival(mesh, m, s);
           if (whole < search.threshold)
             continue;
-          if (level == 3) {
-            retain(m, s, whole);
-            continue;
+          auto split = [&](I u, I v) { retain(u, v, min(whole, rival(mesh, u, v))); };
+          if (level <= 5 && m.rad() <= 2 * s.rad()) {
+            split(m, I(s.l, s.mid()));
+            split(m, I(s.mid(), s.h));
+          } else {
+            for (I u : {I(m.l, m.mid()), I(m.mid(), m.h)}) {
+              if (level <= 5) {
+                split(u, s);
+              } else {
+                split(u, I(s.l, s.mid()));
+                split(u, I(s.mid(), s.h));
+              }
+            }
           }
-          for (I u : {I(m.l, m.mid()), I(m.mid(), m.h)})
-            for (I v : {I(s.l, s.mid()), I(s.mid(), s.h)})
-              retain(u, v, min(whole, rival(mesh, u, v)));
         }
         child.upper = min(child.upper, cap);
       }
@@ -313,13 +332,63 @@ struct Peaks {
     check(region[1].l > 0);
     cover();
   }
-  void cover() {
+  // On a = 1 monotonicity reduces location to contact. On a = -1
+  // use tangent bounds after two preliminary levels of probability bins.
+  bool edge(double a, I b, int level, const vector<Box> &boxes) {
+    vector<Box> keep;
+    if (a == 1 || level < 2) {
+      Envelope env(a, b);
+      int splits = a == 1 ? (level == 0 ? 3 : 1) : (level == 0 ? 4 : 2);
+      for (auto box : boxes)
+        search.collect(env, a == 1, box.m, box.s, splits, keep);
+    } else {
+      Mesh mesh(a, b);
+      mesh.envelope.emplace(a, b);
+      auto possible = [&](I m, I s) {
+        check(--search.remaining >= 0);
+        return upper_bound_loglik(mesh, m, s) >= search.threshold;
+      };
+      for (auto box : boxes) {
+        I m = box.m, s = box.s;
+        if (!possible(m, s))
+          continue;
+        for (I u : {I(m.l, m.mid()), I(m.mid(), m.h)})
+          for (I v : {I(s.l, s.mid()), I(s.mid(), s.h)})
+            if (possible(u, v))
+              keep.push_back({u, v});
+      }
+    }
+    if (keep.empty())
+      return true;
+    if (level == 9)
+      return false;
+    return edge(a, I(b.l, b.mid()), level + 1, keep) && edge(a, I(b.mid(), b.h), level + 1, keep);
+  }
+
+  bool exclude_edges(const vector<double> &raw, I ll, int limit) {
+    search.prepare(raw, ll, limit);
+    vector<Box> boxes = initial_boxes();
+    for (int flip = 0; flip < 2; ++flip) {
+      if (!edge(1, I(-1, 1), 0, boxes) || !edge(-1, I(-1, 1), 0, boxes))
+        return false;
+      for (I &v : x)
+        v = 1 - v;
+      reverse(x.begin(), x.end());
+    }
+    return true;
+  }
+
+  vector<Box> initial_boxes() const {
     vector<Box> boxes;
     for (double scale = .5; scale > search.smallest; scale *= .5)
       boxes.push_back({I(-1, 2), I(scale * .5, scale)});
 
+    return boxes;
+  }
+
+  void cover() {
     vector<Cell> heap;
-    refine(heap, {0, 0, -1, pending, std::move(boxes)}, I(-1, 1), I(-1, 1));
+    refine(heap, {0, 0, -1, pending, initial_boxes()}, I(-1, 1), I(-1, 1));
     while (!heap.empty()) {
       // Keep this bound in force until ALL children have been processed.
       // It also dominates every untouched sibling on interruption.

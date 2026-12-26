@@ -88,6 +88,11 @@ g_a=-w^2X(1+cL)+2wv fL,\qquad
 g_b=v^2Y(1+dR)-2wv fR.
 $$
 
+For each derivative use the smaller absolute upper bound from this
+form and the expansion obtained by substituting $f=cwX+dvY$ and
+collecting the $w^2X$ and $v^2Y$ terms. This reduces interval
+overestimation without relying on a sign test.
+
 Expand at the shape midpoint (subscript 0), with deviations $A,B$
 and radii $r_a,r_b$. Bound the slope change by
 $G=\sup|g_a|r_a+\sup|g_b|r_b$ and the quantile remainder by
@@ -103,6 +108,13 @@ $$
 Use intervals for the errors and quadratic correction. When the line
 is too loose or $ku$ may reach 0.75, the universal bound
 $h(z)\le-\log\max(2,1+z^2)$ is available independently.
+At depths 3 through 5 with at least six inherited boxes, also take
+the tighter of this cap and a [probability table](local_fit.md) bound.
+Its 256 bins have knots $2(i/256)^2$ for $0\le i\le128$ and their
+reflections. These dyadic knots are exact and cover the whole unit
+interval, with narrower bins near the tails. An empty set of compatible
+bins proves infeasibility. The same table applies on the heavy-tail edges.
+
 Sum the affine terms before ranging over $A,B,m$. With $r=1/s$
 the remaining scale terms have form
 $r(\sum g_i y_i-m\sum g_i)+n\log r$.
@@ -132,8 +144,9 @@ multiple competing modes, including when a shape is negative.
    its upper endpoint otherwise. The implementation floors the
    magnitude of a negative trial slope at $10^{-60}$ to avoid
    overflow. Any positive tangent point is valid.
-4. At depth 3 refine only shapes. Thereafter, for each surviving
-   physical box, bisect both location and scale and bound its four
+4. At depths 3 through 5 bisect location when its width exceeds
+   twice the scale width, and scale otherwise. From depth 6 bisect
+   both coordinates of each surviving physical box and bound all four
    children. Charge each bound to the common node budget. Each
    child inherits the smaller of its own and its parent's upper
    bounds. The largest remaining bound, capped by the previous
@@ -183,6 +196,9 @@ the equivalent affine coordinates of the local worker.
 The [arithmetic assumptions](exclusion.md) apply throughout.
 The fast primitive series uses degree 12 for $|aL|\le1/8$, with
 $e^{1/8}(1/8)^{13}/13!<10^{-20}$, and the integral recurrence elsewhere.
+From depth 19 the interior search uses the more accurate series
+from the local proof. Near the root the fast arithmetic error can
+exceed the likelihood gap even as box widths shrink.
 Arithmetic failure, an unresolved box at shape depth 22 or an exhausted
 node budget prevents promotion.
 
@@ -191,16 +207,16 @@ node budget prevents promotion.
 Run `Rscript dev/research/fkml/peaks_sweep.R` from the root.
 These are the normal and logistic draws from [the earlier sweep](local_fit.md),
 with seed 114 restarted at each size. All six gave a unique global
-maximum within 500,000 nodes at coefficient tolerance $10^{-10}$.
+maximum within 150,000 nodes at coefficient tolerance $10^{-10}$.
 
 | Size | Draws | Total nodes | Shape depth | Maximum log likelihood (rounded) | Enclosure width (approx.) |
 |---:|:---|---:|---:|---:|---:|
-| 30 | Normal | 378,117 | 16 | −44.52380 | 2.43e−12 |
-| 30 | Logistic | 161,571 | 17 | −61.73499 | 2.31e−12 |
-| 50 | Normal | 303,563 | 16 | −71.14890 | 5.02e−12 |
-| 50 | Logistic | 226,257 | 17 | −106.61990 | 5.00e−12 |
-| 100 | Normal | 194,541 | 17 | −143.63010 | 1.20e−11 |
-| 100 | Logistic | 213,913 | 16 | −183.17860 | 1.25e−11 |
+| 30 | Normal | 142,082 | 16 | −44.52380 | 2.43e−12 |
+| 30 | Logistic | 71,692 | 17 | −61.73499 | 2.31e−12 |
+| 50 | Normal | 111,884 | 16 | −71.14890 | 5.02e−12 |
+| 50 | Logistic | 92,511 | 17 | −106.61990 | 5.00e−12 |
+| 100 | Normal | 76,094 | 17 | −143.63010 | 1.20e−11 |
+| 100 | Logistic | 87,432 | 16 | −183.17860 | 1.25e−11 |
 
 The [independent replay](local_check.py) solves the four scores at
 55-digit working precision and checks the root and its likelihood
@@ -208,16 +224,20 @@ against the returned intervals. Across these six fits and the three
 contact fits, total nodes fell from 6,638,860 at
 [the previous implementation](https://github.com/JonasMoss/univariateML/commit/33ad9a177)
 to 2,253,939 with the priority queue and 1,810,305 with the
-conditional bound. These counts measure search size. A conditional
+conditional bound. The coarse splits, sharper slope bounds and revised
+boundary search brought this to 754,176 (58% fewer than 1,810,305).
+These counts measure search size. A conditional
 node includes a numerical solve and can cost more than a box check.
 
-The default 100,000 nodes are insufficient for these examples. The
+The default 100,000 nodes suffice for all except the size-30 and
+size-50 normal draws. The
 three half-shape draws at these sizes are certified by the separate
 [contact procedure](contact_fit.md). These selected samples give no success-rate estimate.
 
 The [bound tests](peaks_test.cpp) check 64,000 long-double quantile
 points in 8,000 likelihood sums and compare 512 Hessians with the
-implicit derivatives. The conditional challenges check 640 likelihood
+implicit derivatives. Another 144 sums test the heavy-tail edge
+with one fixed shape. The conditional challenges check 640 likelihood
 bounds at shape corners and 615 resulting location and scale enclosures,
 including 155 with one negative shape. A wide heavy-tail case checks
 that the shortcut declines to certify. The [R regression](test.R) checks both budget

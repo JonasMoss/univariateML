@@ -82,6 +82,7 @@ int main() {
     I A = interval(), B = interval();
     Mesh mesh(A, B);
     Envelope env(A, B);
+    mesh.envelope.emplace(A, B);
     BoundarySearch search;
     Peaks tree(search);
     I Mbox = .5 + sym(.125 / n), Sbox = .125 + sym(.0625 / n);
@@ -94,11 +95,40 @@ int main() {
         long double z = term(p, a) - term(1 - p, b);
         long double cost = logl(powl(p, a - 1) + powl(1 - p, b - 1));
         check(env.cost(hull(z, z)) <= cost + 1e-12L);
+        check(mesh.envelope->cost(hull(z, z)) <= cost + 1e-12L);
         double x = m + s * z;
         search.x.push_back(hull(x, x));
         ll -= logl(s) + cost;
       }
       check(tree.upper_bound_loglik(mesh, Mbox, Sbox) >= ll - 1e-10L);
+    }
+  }
+
+  // A fixed left shape has zero width. Only the right shape sets the
+  // mesh spacing. Include right contact and both narrow and wide boxes.
+  for (int depth = 2; depth <= 9; ++depth) {
+    int n = 1 << depth;
+    for (int j : {0, n / 2 - 1, n - 1}) {
+      I b(-1 + 2. * j / n, -1 + 2. * (j + 1) / n);
+      Mesh mesh(-1, b);
+      mesh.envelope.emplace(-1, b);
+      for (double shape : {b.l, b.mid(), b.h}) {
+        for (double h : {.0001, .05}) {
+          BoundarySearch search;
+          Peaks tree(search);
+          long double ll = 0;
+          for (long double p : {.00001L, .01L, .2L, .5L, .8L, .99L, .99999L, 1.L}) {
+            if (p == 1 && shape != 1)
+              continue;
+            long double z = term(p, -1) - term(1 - p, shape);
+            long double D = 1 / (p * p) + (shape == 1 ? 1 : powl(1 - p, shape - 1));
+            double y = .5L + .125L * z;
+            search.x.push_back(hull(y, y));
+            ll -= logl(.125L * D);
+          }
+          check(tree.upper_bound_loglik(mesh, .5 + sym(h), .125 + sym(h)) >= ll - 1e-10L);
+        }
+      }
     }
   }
 

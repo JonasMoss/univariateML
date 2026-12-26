@@ -61,9 +61,9 @@ stopifnot(tied$status=="unresolved", tied$logLik_supremum[1]<=-4*log(3),
 # budget should disable edge exclusion without losing the score enclosure.
 set.seed(114)
 small <- rnorm(100)
-localfit <- suppressWarnings(mlfkml_certified(small))
+localfit <- suppressWarnings(mlfkml_certified(small, nodes=30000))
 stopifnot(!localfit$certified, localfit$status=="uncertified",
-          isTRUE(localfit$boundary$excluded), localfit$boundary$nodes<=1e5,
+          isTRUE(localfit$boundary$excluded), localfit$boundary$nodes<=30000,
           all(localfit$local$bounds[,1]<=localfit$coefficients),
           all(localfit$local$bounds[,2]>=localfit$coefficients),
           localfit$local$logLik_bounds[1]<=localfit$logLik,
@@ -82,11 +82,11 @@ set.seed(114)
 invisible(rnorm(30))
 invisible(rfkml(30, a=.5, b=.5))
 small <- rlogis(30)
-partial <- suppressWarnings(mlfkml_certified(small, nodes=100000))
+partial <- suppressWarnings(mlfkml_certified(small, nodes=35000))
 stopifnot(!partial$certified, partial$boundary$excluded, !partial$peaks$excluded,
-          partial$exclusion$stage=="budget", partial$exclusion$nodes==100000)
+          partial$exclusion$stage=="budget", partial$exclusion$nodes==35000)
 # Even a narrow likelihood gap must not promote coefficient bounds.
-winner <- mlfkml_certified(small, nodes=200000)
+winner <- mlfkml_certified(small)
 stopifnot(winner$certified, all(winner$peaks$profile > 0),
           sum(winner$peaks$profile[-1]) <= winner$peaks$profile[1])
 short <- winner$exclusion$nodes - 1
@@ -96,7 +96,7 @@ stopifnot(!near$certified, !near$peaks$excluded, is.null(near$bounds),
           near$logLik_supremum[2] < partial$logLik_supremum[2],
           diff(near$logLik_supremum) < 1e-5)
 stopifnot(winner$certified, winner$status=="certified", winner$peaks$excluded,
-          winner$exclusion$stage=="unique", winner$exclusion$nodes<=200000,
+          winner$exclusion$stage=="unique", winner$exclusion$nodes<=100000,
           near$logLik_supremum[2]>=winner$logLik_supremum[2],
           identical(winner$bounds, partial$local$bounds),
           winner$logLik_supremum[1]<=winner$logLik,

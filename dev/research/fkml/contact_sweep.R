@@ -6,13 +6,13 @@ for (n in sizes) {
   set.seed(114)
   invisible(rnorm(n))
   x <- rfkml(n, a=.5, b=.5)
-  fit <- mlfkml_certified(x, nodes=500000L)
+  fit <- mlfkml_certified(x, nodes=100000L)
   cat(n, fit$status, fit$exclusion$nodes, fit$peaks$depth, fit$contact, "\n")
   print(fit$peaks$profile)
   print(fit$bounds, digits=14)
   print(fit$logLik_supremum, digits=16)
   stopifnot(fit$certified, fit$exclusion$stage=="unique", fit$peaks$excluded,
-            !fit$boundary$excluded, fit$exclusion$nodes<=500000,
+            !fit$boundary$excluded, fit$exclusion$nodes<=100000,
             fit$contact==if (n==50) "maximum" else "minimum",
             all(fit$bounds[,1]<=fit$coefficients & fit$coefficients<=fit$bounds[,2]),
             diff(fit$logLik_supremum)<1e-9,

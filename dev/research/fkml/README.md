@@ -39,7 +39,7 @@ their remaining location and scale ranges. Where the worker verifies
 coordinates in one bound. A partial search can narrow
 the likelihood interval before it proves uniqueness. For a maximum at a sample endpoint,
 the [contact search](contact_fit.md) also checks competitors arbitrarily
-close to the edge. Try `nodes=500000L` for the examples. Check
+close to the edge. Try `nodes=150000L` for the examples. Check
 `fit$certified` before using the coefficients as a verified fit.
 
 ## Coordinates and support
