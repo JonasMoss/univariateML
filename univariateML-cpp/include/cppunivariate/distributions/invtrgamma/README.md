@@ -217,7 +217,9 @@ the log scale.
 
 The [binary64 pilot](../../../../../dev/validation/rounding/native/trgamma64.md)
 uses Lean to verify the first shape with scale and power held.
-It runs separately from the installed fitter.
+The [free-scale pilot](../../../../../dev/validation/rounding/native/powergamma64.md)
+verifies scale with power fixed and shape1 either held or fitted jointly.
+Both pilots run separately from the installed fitter.
 
 ## Decision history
 

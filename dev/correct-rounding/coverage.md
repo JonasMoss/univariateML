@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
-Across the C++ research pilots, **107 configurations across 50 families**
+Across the C++ research pilots, **113 configurations across 50 families**
 have native code and a Lean route for checking individual results.
 Only the U1 rows use a common portable certificate format.
 
@@ -22,6 +22,8 @@ Only the U1 rows use a common portable certificate format.
 | [beta64.hpp](../validation/rounding/native/beta64.md) | 3 | 90 | 45 |
 | [betatransfer64.hpp](../validation/rounding/native/betatransfer64.md) | 15 | 105 | 48 |
 | [trgamma64.hpp](../validation/rounding/native/trgamma64.md) | 2 | 107 | 50 |
+| [powergamma64.hpp](../validation/rounding/native/powergamma64.md) | 4 | 111 | 50 |
+| [burrrate64.hpp](../validation/rounding/native/burrrate64.md) | 2 | 113 | 50 |
 
 The count pilot adds joint negative binomial (already present with size
 held) and joint Poisson–inverse Gaussian. Its interior search limits the
@@ -40,6 +42,8 @@ two opposite corners to enclose both free shapes or the single free shape.
 The same proof covers five fixed transformations. GB2 and F-Pareto already
 have U1 routes with different holds. Both transformed gamma models use
 a signed mean log ratio with power and scale fixed.
+With scale free they use the powered mean and an unrounded shape.
+Burr and inverse Burr use reciprocal means with scale and second shape fixed.
 The [proof inventory](proof-status.md)
 details what acceptance proves. No row establishes correctness of compiled
 C++ or success within budget on every input.
@@ -189,12 +193,12 @@ the pilot. The atlas includes all-held rows and uses different groupings
 of holds, so its row count is unsuitable as a configuration denominator.
 
 For [#90](https://github.com/JonasMoss/univariateML/issues/90), the
-next group can reuse the same positive digamma bounds.
+two conditional Gompertz fits can reuse exponential bounds.
 The linked Python verifiers provide reference cases and comparisons.
 
 | Priority | Families or configurations | Main work |
 | --- | --- | --- |
-| Shared special functions | [Transformed gamma](../validation/rounding/conditional.md) with power fixed and scale free | Enclose the mean of powered observations, then round the public scale using the unrounded shape. |
+| Exponential scores | [Gompertz](../validation/rounding/conditional.md) with either parameter fixed | Verify the initial score exactly with hazard held and enclose the exponential sum with growth held. |
 
 Some families need separate treatment even when a held fit is simple.
 [Joint Lomax](../research/lomax-rounding.md) requires comparing all

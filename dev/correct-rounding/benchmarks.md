@@ -30,6 +30,8 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Beta](../validation/rounding/native/beta64.md) | 51 requests and 315 campaign fits matched Python. | Lean verified 31 finite fits and two unbounded likelihoods and rejected 95 alterations. |
 | [Five fixed beta maps](../validation/rounding/native/betatransfer64.md) | 80 requests and 141 comparison fits matched Arb. | Lean accepted 32 pairs and five unbounded cases and rejected 133 alterations. |
 | [Transformed and inverse transformed gamma](../validation/rounding/native/trgamma64.md) | 48 requests and 80 comparison fits matched Arb. | Lean accepted 14 finite fits and two overflows and rejected 64 alterations. |
+| [Fixed power with scale free](../validation/rounding/native/powergamma64.md) | 78 requests and a 130-case comparison matched Arb. | Lean accepted 22 fits and two unbounded cases and rejected 72 alterations. |
+| [Burr and inverse Burr](../validation/rounding/native/burrrate64.md) | 46 requests and 88 campaign cases matched Arb. | Lean accepted 14 fits and rejected 56 alterations. |
 | [Digamma](../validation/rounding/native/digamma.md) | 63 enclosures matched Arb. | Lean checked all 63 and rejected 126 alterations. |
 | [Inverse exponential and inverse Gaussian](../validation/rounding/native/inverse64.md) | 196 requests matched exact fractions. | Lean accepted 143 finite fits, 19 unbounded cases and two overflows. |
 | [Continuous and discrete uniform](../validation/rounding/native/uniform64.md) | 273 requests matched Python. | Lean accepted 176 fits, six collapses and 70 incompatible holds. |

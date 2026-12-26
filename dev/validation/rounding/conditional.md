@@ -35,6 +35,7 @@ Let D be the exact sum of absolute deviations from the held location.
 
 The [native pilot](native/trgamma64.md) verifies the free first shape with
 power and scale fixed in either family.
+The [free-scale pilot](native/powergamma64.md) covers the remaining four fixed-power cases.
 
 For `trgamma` set p to the held `shape2`. For `invtrgamma` negate it.
 The positive observations raised to p have a gamma model with shape
@@ -82,6 +83,7 @@ By Hermite–Lindemann it is transcendental, so an exact dyadic halfway
 case is impossible in those rows.
 
 The [held Lomax pilot](native/lomax64.md) checks either hold in C++ and Lean.
+The [Burr pilot](native/burrrate64.md) checks both Burr rows above.
 
 ## Holding the other coefficient
 

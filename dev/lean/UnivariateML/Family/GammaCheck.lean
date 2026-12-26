@@ -49,7 +49,7 @@ instance (m d : ℕ) (v z : Box) : Decidable (LogBox m d v z) := by
   unfold LogBox
   infer_instance
 
-private theorem LogBox.correct (h : LogBox m d v z) (hv : v.Has u) :
+theorem LogBox.correct (h : LogBox m d v z) (hv : v.Has u) :
     z.Has (log u) := by
   have hp : 0 < (v.lo : ℝ) := Rat.cast_pos.mpr h.1
   have hu := hp.trans_le hv.1
@@ -90,7 +90,7 @@ def Probe.gap (p : Probe) :=
 private theorem Probe.Valid.correct (h : Probe.Valid m d p) : p.psi.Has (digamma p.t) :=
   Bounds.enclosure_correct h.1 h.2
 
-private theorem Probe.GapValid.correct (h : Probe.GapValid m d p) :
+theorem Probe.GapValid.correct (h : Probe.GapValid m d p) :
     p.gap.Has (scoreGap p.t) := by
   unfold Probe.gap
   split

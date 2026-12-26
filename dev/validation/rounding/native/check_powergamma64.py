@@ -15,6 +15,7 @@ from check_trgamma64 import FAMILIES, check_bracket
 
 def cases():
     for shape in (None, .625):
+        yield "adjacent", [1., UP], 1.25, shape
         yield "basic", [1., 2., 4.], 1.25, shape
         yield "integer", [.5, 1., 3.], 2., shape
         yield "fractional", [1., 16.], .5, shape
@@ -45,8 +46,15 @@ def campaign():
     yield "invtrgamma", "tie", [TINY, 2*TINY], 2., 45/32
 
 
+def ties():
+    # Test the opposite midpoint parity as well.
+    yield from (case for case in campaign() if case[1] == "tie")
+    yield "trgamma", "tie_down", [5*TINY], 2., 4.
+    yield "invtrgamma", "tie_down", [2*TINY], 2., 25/16
+
+
 def check(exe, stress=False):
-    items = list(campaign()) if stress else [(f, *row) for f in FAMILIES for row in cases()]
+    items = list(campaign()) if stress else [(f, *row) for f in FAMILIES for row in cases()] + list(ties())
     lines = [" ".join([f, "joint" if a is None else "shape1", bits(p),
                        bits(0. if a is None else a), *map(bits, xs)])
              for f, _, xs, p, a in items]
@@ -93,19 +101,21 @@ def witness(row):
     if row["family"] == "invtrgamma":
         p = -p
     xs = [Q(decode(x)) for x in row["inputs"]]
-    logs = [log_box(x, x, 144) for x in xs]
-    ys = [exp_box(p*l, p*h, 128) for l, h in logs]
+    # Resolve the small Jensen gap before testing the shape bracket.
+    extra = 112 if row["group"] == "adjacent" else 0
+    logs = [log_box(x, x, 144+extra) for x in xs]
+    ys = [exp_box(p*l, p*h, 128+extra) for l, h in logs]
     mean = [sum(end)/len(xs) for end in zip(*ys)]
-    lm = log_box(*mean)
+    lm = log_box(*mean, 112+extra)
     l, h = map(Q, row["bracket"])
     lk = log_box(l, h)
-    scale = exp_box((lm[0]-lk[1])/p, (lm[1]-lk[0])/p, 96)
+    scale = exp_box((lm[0]-lk[1])/p, (lm[1]-lk[0])/p, 96+extra)
     return (f"⟨{vector(map(box, logs))},{vector(map(box, ys))},{box(lm)},"
             f"{probe(l)},{probe(h)},{box(lk)},{box(scale)}⟩")
 
 
 def guards(rows):
-    yield "import UnivariateML.Family.PowerGammaCheck"
+    yield "import UnivariateML.Family.PowerGammaExact"
     yield "open UnivariateML.PowerGamma.Check"
     for i, row in enumerate(rows):
         if row["status"] == "invalid_input":
@@ -119,11 +129,21 @@ def guards(rows):
             yield f"#guard decide (Constant {inv} x{i} {p})"
             yield f"#guard !decide (Constant {inv} x{i} 0)"
             continue
+        if row["group"].startswith("tie"):
+            q = Q(TINY) * (3 if row["group"] == "tie" else 5) / 2
+            a, _, c = (int(w, 16) for w in row["words"])
+            e = -2 if inv == "true" else 2
+            pred = f"Exact {inv} x{i} {p} {a} ({e})"
+            yield f"#guard decide ({pred} ({q}) {c})"
+            yield f"#guard !decide ({pred} ({q}) {1 if row['group'] == 'tie' else 3})"
+            yield f"#guard !decide ({pred} ({2*Q(TINY)}) {c})"
+            continue
         with mp.workprec(320):
             yield f"private def w{i} : Witness {n} := {witness(row)}"
         held = str("shape1" in row["held"]).lower()
         a, _, c = (int(w, 16) for w in row["words"])
-        pred = f"Accept {inv} {held} 16 48 x{i}"
+        m, degree = (80, 80) if row["group"] == "adjacent" else (16, 48)
+        pred = f"Accept {inv} {held} {m} {degree} x{i}"
         yield f"#guard decide ({pred} {p} w{i} {a} {c})"
         yield f"#guard !decide ({pred} {p} w{i} {a ^ 1} {c})"
         yield f"#guard !decide ({pred} 0 w{i} {a} {c})"

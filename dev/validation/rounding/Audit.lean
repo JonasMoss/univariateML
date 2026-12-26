@@ -6,6 +6,8 @@ import UnivariateML.Family.GammaCheck
 import UnivariateML.Family.BetaCheck
 import UnivariateML.Family.BetaTransferCheck
 import UnivariateML.Family.TrGammaCheck
+import UnivariateML.Family.PowerGammaExact
+import UnivariateML.Family.BurrRateCheck
 import UnivariateML.Family.GammaCollapse
 import UnivariateML.Family.InverseCheck
 import UnivariateML.Family.UniformCheck
@@ -464,3 +466,11 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Beta.Transfer.Accept.heldSecond
 #print axioms UnivariateML.Beta.Transfer.Constant.unbounded
 #print axioms UnivariateML.TrGamma.Check.Accept.correct
+#print axioms UnivariateML.PowerGamma.joint
+#print axioms UnivariateML.PowerGamma.heldShape
+#print axioms UnivariateML.PowerGamma.constant_unbounded
+#print axioms UnivariateML.PowerGamma.Check.Accept.joint
+#print axioms UnivariateML.PowerGamma.Check.Accept.heldShape
+#print axioms UnivariateML.PowerGamma.Check.Constant.unbounded
+#print axioms UnivariateML.PowerGamma.Check.Exact.correct
+#print axioms UnivariateML.BurrRate.Check.Accept.correct

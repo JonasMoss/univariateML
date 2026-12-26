@@ -156,6 +156,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.GammaProfiles UnivariateML.Family.GammaCheck UnivariateML.Family.GammaCollapse \
   UnivariateML.Family.BetaRectangle UnivariateML.Family.BetaCheck \
   UnivariateML.Family.BetaTransferLogs UnivariateML.Family.BetaTransferCheck UnivariateML.Family.TrGammaCheck \
+  UnivariateML.Family.PowerGammaProfile UnivariateML.Family.PowerGammaCheck UnivariateML.Family.PowerGammaExact UnivariateML.Family.BurrRateCheck \
   UnivariateML.Family.LogTransformCheck UnivariateML.Family.LogSeriesCheck UnivariateML.Family.DigammaBounds \
   UnivariateML.Family.InverseCheck UnivariateML.Family.UniformCheck \
   UnivariateML.Family.ParetoPowerCheck \
@@ -194,10 +195,12 @@ The [beta pilot](native/beta64.md) checks the joint fit and either single hold.
 [Fixed beta transforms](native/betatransfer64.md) reuse that checker for
 five more families. [Transformed gamma](native/trgamma64.md) uses a
 digamma bracket when scale and power are fixed.
+With [scale free](native/powergamma64.md) it uses the powered mean.
+[Burr and inverse Burr](native/burrrate64.md) have a separate reciprocal mean check.
 
-The reproduction commands list 93 targets for Lean 4.36.0. The
+The reproduction commands list 97 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 363 audited theorems.
+`Classical.choice` and `Quot.sound` for the 371 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

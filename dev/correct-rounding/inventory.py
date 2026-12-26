@@ -33,6 +33,8 @@ EXTRA = {
     "beta64.hpp": ["beta"] * 3,
     "betatransfer64.hpp": ["betapr", "nsbeta", "genbeta", "gb2", "fpareto"] * 3,
     "trgamma64.hpp": ["trgamma", "invtrgamma"],
+    "powergamma64.hpp": ["trgamma", "invtrgamma"] * 2,
+    "burrrate64.hpp": ["burr", "invburr"],
 }
 
 
