@@ -28,12 +28,12 @@ inference_numeric:
 - regime: moving endpoints below contact
   condition: 'At least one shape is at least 1/2 and both shapes are below 1.'
   available: false
-  reason: 'The endpoint rates depend on which coordinates can move. Numerical inference is unavailable.'
+  reason: 'The endpoint rates depend on which coordinates can move. The package has no numerical inference API.'
   classification: 'dev/research/fkml/asymptotics.md#extension-to-arbitrary-fkml-holds'
 - regime: contact
   condition: 'At least one shape equals 1.'
   available: false
-  reason: 'There is no numerical inference procedure for endpoint contacts or the uniform corner.'
+  reason: 'The package has no inference API for contacts or the uniform corner.'
   classification: 'dev/research/fkml/contact.md#fkml-with-a-contact-edge'
 summary: The FKML generalized lambda distribution allows different tail shapes on the two sides of a location-scale model.
 classification: specialist
@@ -48,6 +48,11 @@ The Freimer–Kollia–Mudholkar–Lin (FKML) generalized lambda distribution
 extends [Tukey lambda](../tlambda/README.md) with a separate shape for
 each tail. It can model errors whose extremes differ substantially on the
 two sides.
+
+The [standalone R inference prototype](../../../../../dev/research/fkml/inference.md)
+tests specified shape pairs and projects simultaneous order-statistic bands
+across the whole square, including contacts. The availability flags above
+refer to package integration.
 
 ## Details
 
@@ -70,6 +75,56 @@ decay at zero and a finite endpoint above zero. At a finite endpoint
 the density tends to zero for a shape below one and to $1/(2\sigma)$
 at one. Equal shapes recover the symmetric Tukey family. At $a=b=1$
 the law is uniform on $[\mu-\sigma,\mu+\sigma]$.
+
+At uniform truth, [Lean](../../../../../dev/lean/Asymptotics/Families/FKMLUniform.lean)
+verifies the joint limit of the midpoint, half-range, known-center scale
+and both ends of the held-scale location interval. Holding scale at truth
+forces both maximizing shapes to one almost surely from sample size two,
+even when both are free. See [the nine cases](../../../../../dev/research/fkml/contact.md#uniform-truth-with-holds).
+
+With location held at truth and scale free, the limiting probability of
+an exactly uniform global fit is one half with one free shape and zero
+with two. [Lean](../../../../../dev/lean/Asymptotics/Families/FKMLUniformSelection.lean)
+proves this for the ideal likelihood under iid uniform sampling. Equality
+of the two fitted shapes to one is an exact event here.
+For either single free shape, [the joint limit](../../../../../dev/research/fkml/contact.md#one-free-shape-with-held-location-and-free-scale)
+gives the scale and shape errors at rate $n$ and twice the log likelihood
+gain over truth. Its last coordinate has an equal mixture of chi-square
+laws with two and four degrees of freedom.
+With both shapes free, a strict win for either
+[one-shape fit](../../../../../dev/research/fkml/contact.md#comparing-the-two-boundary-fits-at-held-location)
+forces its free shape below one in every global fit almost surely
+eventually. Each side wins with limiting probability one half. A
+[common-shape trial](../../../../../dev/research/fkml/contact.md#common-shape-at-fixed-endpoints)
+at fixed endpoints can exclude both faces when the positive score
+gain exceeds the better boundary gain. A
+[trial with separate endpoints](../../../../../dev/research/fkml/contact.md#moving-both-endpoints-at-held-location)
+and a [rank bound](../../../../../dev/research/fkml/contact.md#positive-score-and-the-probability-of-leaving-both-upper-faces)
+give a lower limit of one half for the probability that both shapes
+are below one. This holds for any measurable sequence that almost surely
+maximizes globally eventually. Along subsequences with finite limiting
+spacings and a [negative limiting score](../../../../../dev/research/fkml/contact.md#negative-score-and-localization-at-held-location),
+Lean shows that both fitted endpoints are within $o(1/n)$ of the
+sample extremes almost surely. A fixed-endpoint comparison gives the
+[exact selection limits](../../../../../dev/research/fkml/contact.md#exact-shape-selection-with-both-shapes-free)
+for the same class of fits. Both shapes are below one with limiting
+probability $1/2$. Each event that just one specified shape equals one
+has limiting probability $1/4$. The
+[joint limit](../../../../../dev/research/fkml/contact.md#joint-law-with-both-shapes-free-at-held-location)
+gives the same root-n fluctuation for the relative scale and both
+shapes. Their shape difference has rate $n$. Twice the log likelihood
+gain over truth converges to an equal mixture of chi-square laws with
+four and five degrees of freedom.
+
+At uniform truth, Lean covers all 15 nonempty choices of free parameters.
+With [location and scale free](../../../../../dev/research/fkml/contact.md#free-location-and-scale-in-lean)
+the joint MLE limit includes endpoint movements at rate $n$ and
+clearances from the sample extremes at rate $n^{3/2}$. A fitted endpoint
+eventually touches the extreme exactly when its shape is one, almost
+surely. The probability of an exactly uniform fit tends to $1/2$ with
+one shape free. With both free it tends to the negative quadrant mass
+of a centered Gaussian with correlation $1-\pi^2/6$, about $0.138$.
+These are pointwise results for the ideal global likelihood.
 
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use
@@ -98,21 +153,78 @@ prove a unique interior global maximum for the symmetric example.
 The [asymmetric example](../../../../../dev/research/fkml/edge.md) has a unique
 global maximum on the left contact edge. The [research fitter](../../../../../dev/research/fkml/certified.md)
 computes sample-specific bounds and attempts global exclusion for new data.
+A [double-contact argument](../../../../../dev/research/fkml/contact_fit.md#both-endpoints-in-contact)
+proves the sample-span uniform is a strict local maximum for every
+nonconstant sample on the fitted square. Global optimality still requires
+excluding rivals. Single contacts allow a negative opposite shape.
 [Adaptive blocks](../../../../../dev/research/fkml/block_bound.md) tighten
 the global likelihood and rank bounds for irregular spacings.
 [Interior checks](../../../../../dev/research/fkml/local_fit.md) verify
 strict local maxima and can exclude all four shape edges on ordinary samples.
-A [four-parameter search](../../../../../dev/research/fkml/peaks.md)
-can then certify global uniqueness, including on normal and logistic
+The [profile search](../../../../../dev/research/fkml/peaks.md#profile-bounds-and-interruption)
+bounds the best likelihood over location and scale for each shape rectangle.
+A [strict shape-only search](../../../../../dev/research/fkml/affine_profile.md)
+is available via `mlfkml_certified(x, shape_only=TRUE)`. The polygon
+sweep and integrated curvature bound keep one enclosure per shape cell.
+All 15 ordinary and five heavy-tail examples certified without location
+or scale splits and returned the same coefficient and likelihood bounds
+as the hybrid fitter. A uniform upper bound of $1/4$ on standardized
+log-density curvature lets the sweep group nearby observations.
+Skipping irrelevant rays and earlier crossings helped the shape-only
+search run faster in [17 of 20 paired timings](../../../../../dev/research/fkml/affine_profile.md#timing-the-two-searches).
+The research fitter now tries shape-only first below 1,000 observations,
+keeping the extremes separate and allowing hybrid to use any remaining
+budget if the proof stalls. The [stress test](../../../../../dev/research/fkml/shape_stress.md)
+certified 106 of 120 cases under automatic routing and 96 under hybrid at
+the same 100,000-node budget. The default uses hybrid directly for larger
+samples, explicitly requested stepped sweeps and candidates with a
+[shape of −1](../../../../../dev/research/fkml/lower_face.md).
+All five lower shape cases have global certificates, four with an
+increased budget of 500,000 nodes.
+A [conditional concavity check](../../../../../dev/research/fkml/conditional.md)
+can eliminate both coordinates in one step, with interval subdivision
+as a fallback. For negative shapes a joint quadratic can offset
+positive tail curvature against the center and the log rate term.
+The bound extends to −1. At fixed shapes (−1, −1), even four distinct
+observations can have [multiple location-scale maxima](../../../../../dev/research/fkml/conditional.md#multiple-conditional-maximizers).
+An optional [shape-only bound](../../../../../dev/research/fkml/mode_profile.md)
+uses a finite sweep over affine parameters. It verifies two conditional
+local maxima throughout $[-1,-15/16]^2$ for that sample.
+With `sweep_limit=12L` the global fitter excluded two shape cells on
+the seeded normal sample of size 30, retaining the same certificate.
+The default is zero because inconclusive sweeps add runtime.
+The [negative-shape sweep](../../../../../dev/research/fkml/tail_sweep.R)
+checks five samples with one or both fitted shapes negative.
+The search can certify global uniqueness, including on normal and logistic
 samples of sizes 30, 50 and 100. The
 [contact search](../../../../../dev/research/fkml/contact_fit.md)
 certifies the three symmetric half-shape samples at those sizes,
-including a right contact at size 50. Incomplete searches retain
-the global warning.
+including a right contact at size 50. The
+[directional tangent](../../../../../dev/research/fkml/peaks.md#a-tangent-bound-including-heavy-tails)
+uses a smaller density power when the anchor slope has verified sign.
+All nine examples finished within the default 100,000 nodes, as did
+the six ordinary samples at sizes 250 and 500.
+The nonnegative quadrant needed only shape splits in all nine searches,
+including the contact cases. The worker reports any return to nuisance
+box subdivision there in `peaks$concave_fallbacks`. A search stopped early can tighten the likelihood
+bound while leaving the coefficients uncertified.
+The [finite-sample Lean proofs](../../../../../dev/research/fkml/subsets.md#lean-coverage-of-existence)
+settle the all-free boundedness and attainment criteria, including the
+[sharp half-tie ceiling](../../../../../dev/research/fkml/subsets.md#exact-half-ties).
+A numerical comparison with that ceiling can still be undecided.
+The [held-coordinate theorems](../../../../../dev/research/fkml/subsets.md#held-coordinates-in-lean)
+cover all 15 nonempty free subsets. Fixed scale uses a support intersection.
+Free scale uses the collapse exponents, followed at zero by a comparison
+with every admissible limiting height. The numerical fitter can leave
+that comparison unresolved.
+
 The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lean.md)
 verify the centered power criterion and its limiting maximizer in Lean.
-For two strictly fractional true shapes Lean proves global consistency
-in probability, measurable selection and independent Poisson endpoint
+At every fixed truth on the closed square, [Lean](../../../../../dev/lean/Asymptotics/Families/FKMLStrong.lean)
+proves almost sure attainment from sample size three for all correct holds
+and strong consistency for every fit whose ideal total log likelihood
+falls at most $o(n)$ below truth. This assumes iid observations without rounding.
+For two strictly fractional true shapes Lean proves measurable selection and independent Poisson endpoint
 limits over the full fitted square. The two shape errors have a joint
 Gaussian limit after root-n scaling, independent of both endpoint roots.
 Lean also verifies the [likelihood-ratio limit](../../../../../dev/research/fkml/fractional_lean.md#likelihood-ratio-limit)

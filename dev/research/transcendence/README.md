@@ -26,7 +26,13 @@ results require no SC. Given exact inputs on a common positive grid and
 the stated size bounds, `scale_comparison` and `capacity` justify the signs
 and 67-word capacity in [holds.hpp](../fkml/holds.hpp). Decoder correctness,
 machine arithmetic and the [likelihood implications](../fkml/subsets.md)
-remain outside this proof.
+remain outside this arithmetic proof. The separate [analytic Lean results](../fkml/subsets.md#lean-coverage-of-existence)
+establish boundedness exactly for samples without a strict majority in the
+all-free model. The [half-tie proof](../fkml/subsets.md#exact-half-ties)
+settles the all-free attainment criterion including equality at the ceiling.
+The [held-coordinate modules](../fkml/subsets.md#held-coordinates-in-lean)
+prove the real support and collapse criteria across all 15 subsets.
+They do not certify floating-point comparisons at the critical height.
 
 ## Coefficient rounding
 

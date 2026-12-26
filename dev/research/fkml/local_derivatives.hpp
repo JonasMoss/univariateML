@@ -63,7 +63,7 @@ struct Result : Sum {
 // Trial quantile equation Q(p,a,b)=t+r*z, where z=(x-m0)/s0.
 Result derivatives(const vector<I> &data, V theta, bool contact = false) {
   auto [t, r, a, b] = theta;
-  check(r.l > 0 && (a.mag() < 1 || (contact && a.l == 1 && a.h == 1)) && b.mag() < 1);
+  check(r.l > 0 && ((a.l >= -1 && a.h < 1) || (contact && a.l == 1 && a.h == 1)) && b.l >= -1 && b.h < 1);
   Result s{};
   for (I z : data) {
     I target = t + r * z;

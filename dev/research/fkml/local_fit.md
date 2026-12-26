@@ -8,14 +8,14 @@ the sample size is between 3 and 10,000. Neither requires a rank bound.
 ```r
 source("dev/research/fkml/fkml.R")
 set.seed(114)
-fit <- mlfkml_certified(rnorm(100))
+fit <- mlfkml_certified(rnorm(100), nodes=30000L, shape_only=FALSE)
 fit$coefficients
 print(fit$local$bounds, digits=14)
 fit$boundary
 fit$certified
 ```
 
-The warning in this example is intentional.
+The small budget deliberately triggers an uncertified-fit warning.
 
 * A populated `local` proves a strict local maximum. Its `bounds` enclose
   that stationary point, and `logLik_bounds` enclose the log likelihood
@@ -118,15 +118,17 @@ and let $h$ be a positive lower bound on the minimum distance between
 order statistics $k$ ranks apart. At most $k$ observations lie strictly
 within $h/2$ of the location. For $s\le s_0=2^{-24}$ require
 $4s_0/h^2<1/(2s_0)$ and
-$(2s_0)^{-k}(4s_0/h^2)^{n-k}<1$. This upper bound on likelihood
+$(2s_0)^{-k}(4s_0/h^2)^{n-k}<\exp(L)$ for the verified normalized
+log likelihood lower bound $L$. This upper bound on likelihood
 decreases toward zero as scale shrinks. The gap check also implies
 strict sub-half multiplicities, hence [attainment](subsets.md).
 
-Cover $a=1$ and $a=-1$ for all $b\in[-1,1]$ and repeat on reflected
+For a [lower shape fit](lower_face.md) keep all edges in the global search.
+For an interior fit cover $a=1$ and $a=-1$ for all $b\in[-1,1]$ and repeat on reflected
 data for the other two edges. On $a=1$ the density is nonincreasing,
 so moving right up to contact $m=s$ cannot decrease likelihood. On
 $a=-1$ search both location and scale. For each shape interval $[l,h]$
-split probability into 1,024 bins. A bin $[u,v]$ covers standardized
+initially split probability into 1,024 uniform bins. A bin $[u,v]$ covers standardized
 positions between $Q(u,a,h)$ and $Q(v,a,l)$ because the quantile
 decreases in $b$. Throughout the bin
 
@@ -142,6 +144,10 @@ with a standardized observation interval. The tail inequality above
 tightens distant bins. Apply first to groups of sorted observations and
 then to individual ones. Reject boxes only when infeasible or when their
 log likelihood upper bound falls strictly below the candidate lower bound.
+On the heavy-tail edge from depth 2, use the
+[summed tangent bound](peaks.md) with a 256-bin tail table instead.
+The fixed shape has zero radius, so the same bound applies. Test
+the whole nuisance rectangle before testing its four children.
 Subdivide surviving boxes in location, scale and the free shape. Exhausting
 the depth or node limit gives no exclusion claim.
 
@@ -171,6 +177,8 @@ whether **both** the local maximum and boundary exclusion checks passed.
 | 500 | Yes | Yes | Yes |
 
 The three edge candidates now have [contact proofs](contact_fit.md).
-All fifteen examples exhaust the default budget. See also the
-[interior results with a larger budget](peaks.md). These selected inputs
+All fifteen fits certified globally within the default
+100,000 nodes. The nonnegative quadrant needed no nuisance box fallback
+in any of the fifteen searches. The [directional bound](peaks.md) brought
+the size-30 normal sample below budget. These selected inputs
 share random streams across sizes and do not estimate success frequency.

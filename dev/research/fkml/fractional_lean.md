@@ -481,8 +481,9 @@ A shape-one contact has density $1/(2\sigma)$.
    places **every** fit within one unit of the true total log likelihood
    or better inside that neighborhood with probability tending to one.
 4. [Finite-sample attainment](../../lean/Asymptotics/Families/FKMLGlobalAttainment.lean)
-   holds for any $n\ge3$ pairwise distinct observations. A uniform trial
-   has positive likelihood. As $\sigma\downarrow0$, all but at most one
+   covers [ties below half](subsets.md#lean-coverage-of-existence), including
+   any $n\ge3$ pairwise distinct observations. A uniform trial
+   has positive likelihood. For distinct observations as $\sigma\downarrow0$, all but at most one
    factor are $O(\sigma)$, so the product is $O(\sigma^{n-2})$.
    Positive likelihood levels therefore stay away from zero scale.
    Large scale and escaping location also force the product to zero.
@@ -493,6 +494,7 @@ A shape-one contact has density $1/(2\sigma)$.
    preserves the likelihood near truth, including zero likelihoods. This
    lets the global result use the local endpoint proof without uniqueness.
 
-The Lean consistency result is in probability. The [strong consistency
-argument](theory.md#strong-consistency-of-global-fits) also covers vanishing
-average likelihood tolerances. Contact and moving-shape truths remain outside these profile theorems.
+The fractional limit theorem uses consistency in probability. The separate
+[strong consistency theorem](theory.md#strong-consistency-of-global-fits)
+covers the entire closed square, all correct holds and vanishing average
+log-likelihood tolerances. Contact and moving-shape truths remain outside these profile theorems.

@@ -7,6 +7,13 @@ The C++17 and R maximum likelihood interface here is standalone. Its
 stopping rules control local search resolution. Public fitter registration
 requires the package's coefficient accuracy contract and regression checks.
 
+The [lower shape proof](lower_face.md) certifies all five stress fits at −1,
+including a simultaneous maximum contact. Four require a larger node budget.
+
+[Finite-sample inference](inference.md) covers the full shape square with
+a simulation test for a specified pair and simultaneous confidence regions
+for unknown location, scale and shapes. Both run in base R without a fit.
+
 ## Try it in R
 
 From the repository root, with Rcpp installed, run
@@ -31,11 +38,37 @@ is `cppunivariate::fkml::fit_restricted`.
 
 For all four parameters free, [mlfkml_certified](certified.md) adds a
 sample-dependent interval search and global log likelihood bounds.
+Below 1,000 observations the default [tries shape-only first](affine_profile.md).
+If that proof stalls, hybrid can use the remaining nodes.
+Larger samples retain the hybrid search with its rank proof, as do
+calls requesting a positive `sweep_limit`. Use `shape_only=FALSE` to
+force hybrid or `shape_only=TRUE` for strictly shape-only
+search without the Python likelihood and rank checks. See the [stress test](shape_stress.md) for the comparison.
+
 [Interior checks](local_fit.md) can verify a strict local maximum and
 exclude the shape boundary on ordinary samples. The [global search](peaks.md)
-can then certify uniqueness. For a maximum at a sample endpoint,
+prioritizes shape rectangles by a bound on the best likelihood over
+their remaining location and scale ranges. Where the worker verifies
+[conditional log concavity](conditional.md), it can eliminate both
+coordinates in one bound. All 15 seeded fits in the
+[ordinary sweep](local_fit.md) certify within the default 100,000
+nodes. Refinement inside the nonnegative quadrant uses shape splits
+alone on those samples. For negative shapes, a
+[joint quadratic](conditional.md#a-joint-bound-for-negative-shapes)
+can eliminate both coordinates even when some observations are in
+nonconcave tails. The [directional tangent](peaks.md#a-tangent-bound-including-heavy-tails)
+applies down to −1. See the [paired fit timings](peaks.md#paired-fit-timings).
+A
+[conditional nonuniqueness example](conditional.md#multiple-conditional-maximizers)
+shows why the worker must cover competing location-scale modes. An optional
+[shape-only sweep](mode_profile.md) covers all such modes and proves
+that two persist over a square of unequal and equal shapes. Enable it in the fitter with
+`sweep_limit=12L`. See the [five heavy-tail examples](tail_sweep.R). A partial search can narrow
+the likelihood interval before it proves uniqueness. For a maximum at a sample endpoint,
 the [contact search](contact_fit.md) also checks competitors arbitrarily
-close to the edge. Try `nodes=2000000L` for the examples. Check
+close to the edge. It covers a negative shape opposite the contact
+and [both contacts at once](contact_fit.md#both-endpoints-in-contact)
+for a uniform on the sample span. Check
 `fit$certified` before using the coefficients as a verified fit.
 
 ## Coordinates and support
@@ -86,7 +119,9 @@ each stratum winner with the core density before comparing candidates.
   [both location and scale free](joint_certificate.md).
 
 * `exact_uniform` and `uniform_interval` are analytic solutions. For the
-  full shape square the uniform tests require exact support reconstruction.
+  full shape square the analytic uniform tests require exact support
+  reconstruction. The interval worker can also certify a span uniform
+  with outward rounding and report it as `certified` with `contact="both"`.
   For the interval each exact endpoint is the real sum of the corresponding
   entries of `mu_interval` and `mu_interval_error`.
 * `uncertified` supplies one numerical candidate. Its likelihood,
@@ -127,10 +162,13 @@ their existing certification status.
 * [Adversarial checks and proof review](review.md)
 * [Actual uniform fits on paired samples](uniform_fit.md)
 
-The analytic results are written proofs. Lean checks the
+The notes include written proofs. Lean checks the
 [integer spacing implication](../../lean/UnivariateML/Family/FKMLSpacing.lean)
 and [selected arithmetic lemmas](../../lean/UnivariateML/Family/FKML.lean)
-for support, collapse, capacity and the uniform plateau. None of the asymptotic
+for support, collapse, capacity and the uniform plateau.
+The [likelihood proofs](subsets.md#lean-coverage-of-existence) also cover
+[exact half ties](subsets.md#exact-half-ties) and the
+[existence and failure criteria for all 15 free subsets](subsets.md#held-coordinates-in-lean). None of the asymptotic
 laws certifies the output of the numerical search.
 
 ## Lean coverage of estimator limits
@@ -146,7 +184,45 @@ laws certifies the output of the numerical search.
   The Gaussian shape vector is independent of both endpoint roots.
   The [likelihood-ratio law](fractional_lean.md#likelihood-ratio-limit)
   adds the two optimized Poisson gains to a Gaussian quadratic.
-  Lean proves consistency in probability over the fitted square for two fractional true shapes.
+* [Strong consistency](../../lean/Asymptotics/Families/FKMLStrong.lean)
+  holds at every fixed truth on the closed square. All correctly held
+  fits attain a maximum almost surely for every $n\ge3$. Every sequence
+  within $o(n)$ of the true total log likelihood converges almost surely.
+* [Uniform truth with holds](contact.md#uniform-truth-with-holds)
+  covers all 15 nonempty free subsets in Lean. The joint laws include both ends
+  of the maximizing location interval when scale is held. With location
+  held and [one shape and scale free](contact.md#one-free-shape-with-held-location-and-free-scale),
+  Lean verifies the joint scale, radius, shape and likelihood gain limit.
+  With both shapes free and location held, the
+  [joint law](contact.md#joint-law-with-both-shapes-free-at-held-location)
+  gives a common root-n limit and separates the shapes at rate $n$.
+  The [two boundary fits](contact.md#comparing-the-two-boundary-fits-at-held-location)
+  now have a joint law with the common score. Comparing them excludes
+  the losing face. The [common-shape expansion](contact.md#common-shape-at-fixed-endpoints)
+  localizes competitive trials at fixed endpoints and gives a sufficient
+  condition for both shapes to move below one. A
+  [moving trial](contact.md#moving-both-endpoints-at-held-location)
+  cancels the boundary gain. The [positive-score proof](contact.md#positive-score-and-the-probability-of-leaving-both-upper-faces)
+  controls the remainder and gives a lower limit of one half for the
+  probability that both fitted shapes are below one.
+  [Negative-score localization](contact.md#negative-score-and-localization-at-held-location)
+  gives the two endpoint limits, vanishing root-n scale and shape
+  displacements, and the finer shape difference for all global selections.
+* With [location and scale free](contact.md#free-location-and-scale-in-lean),
+  the [joint MLE law](../../lean/Asymptotics/Families/FKMLUniformFull.lean)
+  covers every shape restriction. It includes the original parameter
+  errors, the exact shape-one indicators, endpoint movements at rate $n$,
+  clearances at rate $n^{3/2}$ and likelihood gains over both the
+  sample-span uniform and truth.
+* [Exact two-shape selection](contact.md#exact-shape-selection-with-both-shapes-free)
+  at held location and free scale has limiting probabilities $1/2$ for
+  both shapes below one and $1/4$ for each single upper face. Lean verifies
+  the fixed-endpoint likelihood comparison and all three probabilities.
+* [Exact uniform selection](contact.md#direct-test-of-uniform-selection-at-held-location)
+  with held location and free scale has limiting probability one half
+  with one shape free and zero with both free. Lean also verifies
+  [measurable selection](../../lean/Asymptotics/Families/FKMLStrongSelection.lean)
+  for every closed restriction containing truth on the fitted square.
 * [Shape profiles and confidence sets](fractional_lean.md#shape-profiles-and-confidence-sets)
   cover either shape, both shapes and equality of shapes with free location
   and scale. Lean verifies the chi-square laws and pointwise coverage.
@@ -164,16 +240,24 @@ laws certifies the output of the numerical search.
   verifies the one-sided optimum and the uniform quadrant selection
   criterion, including deterministic held-location reductions.
 
-Strong consistency, linked test inversion and exact contact
+Linked test inversion and nonuniform contact
 selection probabilities remain outside the Lean results. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
 
 ```sh
-python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLWindows \
+python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLHalf Asymptotics.Families.FKMLWindows \
   Asymptotics.Families.FKMLHeldCoverage Asymptotics.Families.FKMLHeldRates \
   Asymptotics.Families.FKMLProfileCoverage Asymptotics.Families.FKMLFractionalCounts \
-  Asymptotics.Families.FKMLFractionalDensity \
+  Asymptotics.Families.FKMLUniformFaces Asymptotics.Families.FKMLUniformSlice \
+  Asymptotics.Families.FKMLUniformMotion Asymptotics.Families.FKMLUniformRank \
+  Asymptotics.Families.FKMLUniformPositive Asymptotics.Families.FKMLUniformUpper \
+  Asymptotics.Families.FKMLUniformNegative Asymptotics.Families.FKMLUniformLift \
+  Asymptotics.Families.FKMLUniformJoint \
+  Asymptotics.Families.FKMLUniformFull Asymptotics.Families.FKMLUniformScore \
+  Asymptotics.Families.FKMLUniformCone Asymptotics.Families.FKMLUniformLaw \
+  Asymptotics.Families.FKMLUniformChoice \
+  Asymptotics.Families.FKMLFractionalDensity Asymptotics.Families.FKMLUniformSingle \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \
   UnivariateML.Family.FKMLContact
 ```

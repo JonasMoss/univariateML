@@ -1,5 +1,9 @@
 # Global FKML certificates with both shapes free
 
+The [double-contact interval proof](contact_fit.md#both-endpoints-in-contact)
+also covers asymmetric samples outside these analytic tests. It verifies
+local strictness and uses the global search to exclude competitors.
+
 For a nonconstant sample with span $W$, the uniform on that span has
 likelihood $W^{-n}$. Each test below is sufficient for this to be the
 **unique** maximum over all locations, positive scales and $[-1,1]^2$.
