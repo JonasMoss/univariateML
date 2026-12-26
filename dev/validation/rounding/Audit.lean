@@ -3,6 +3,7 @@ import UnivariateML.Family.LogSeriesCheck
 import UnivariateML.Family.DigammaBounds
 import UnivariateML.Family.GammaProfiles
 import UnivariateML.Family.GammaCheck
+import UnivariateML.Family.BetaCheck
 import UnivariateML.Family.GammaCollapse
 import UnivariateML.Family.InverseCheck
 import UnivariateML.Family.UniformCheck
@@ -450,3 +451,8 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Gamma.Check.Accept.heldOther
 #print axioms UnivariateML.Gamma.Check.Constant.joint
 #print axioms UnivariateML.Gamma.Check.NakaConstant.unbounded
+#print axioms UnivariateML.Beta.rectangle
+#print axioms UnivariateML.Beta.Check.Accept.joint
+#print axioms UnivariateML.Beta.Check.Accept.heldFirst
+#print axioms UnivariateML.Beta.Check.Accept.heldSecond
+#print axioms UnivariateML.Beta.Check.Constant.unbounded

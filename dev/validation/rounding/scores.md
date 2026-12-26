@@ -30,6 +30,9 @@ in that order.
 
 ## Beta
 
+The [C++ pilot](native/beta64.md) uses a two-corner certificate with
+Lean replay. The Python joint fit below provides an independent comparison.
+
 Take nonempty binary64 inputs strictly between zero and one. Define
 $u=\operatorname{mean}\log x$, $v=\operatorname{mean}\log(1-x)$,
 using log1p on the original negative input for the second term.

@@ -122,7 +122,7 @@ theorem profile_eq (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
   simp only [profile, logLik, rate, log_div hk.ne' hm.ne', div_mul_cancel₀ _ hm.ne', jensenGap]
   ring
 
-private theorem hasDerivAt_logGamma {k : ℝ} (hk : 0 < k) :
+theorem hasDerivAt_logGamma {k : ℝ} (hk : 0 < k) :
     HasDerivAt (log ∘ Real.Gamma) (digamma k) k :=
   ((((hasDerivAt_Gamma_of_pos hk).log (Gamma_pos_of_pos hk).ne').differentiableAt)).hasDerivAt
 

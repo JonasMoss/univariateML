@@ -51,3 +51,20 @@ For held-rate scores, the digamma enclosure itself can be used. A sign
 test needs to allow unresolved comparisons when a target is inside
 the interval. The bounds alone do not establish separation from a
 binary64 rounding midpoint.
+
+## Beta rectangles
+
+For the [joint beta fit](../validation/rounding/native/beta64.md), let
+$u,v$ be the sample means of $\log x$ and $\log(1-x)$. The first score
+$\psi(a+b)-\psi(a)+u$ increases with $b$, and the second increases
+with $a$. Thus a positive lower-left and a negative upper-right score
+for each free coordinate give the same signs across the respective
+faces. This is the [two-corner criterion](https://github.com/JonasMoss/cr-mle/blob/main/BETA.md).
+
+The [Lean proof](../lean/UnivariateML/Family/BetaRectangle.lean) clamps
+an existing maximizer to the rectangle. By concavity the derivative
+from that point toward the maximizer is nonnegative. Each coordinate
+outside its interval contributes a strictly negative term, while a
+coordinate inside contributes zero. Hence both coordinates lie inside.
+This also proves the held cases by taking a singleton interval for the
+fixed coordinate. Its displacement is zero regardless of its score.

@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
-Across the C++ research pilots, **87 configurations across 44 families**
+Across the C++ research pilots, **90 configurations across 45 families**
 have native code and a Lean route for checking individual results.
 Only the U1 rows use a common portable certificate format.
 
@@ -19,6 +19,7 @@ Only the U1 rows use a common portable certificate format.
 | [logtransform64.hpp](../validation/rounding/native/logtransform64.md) | 6 | 74 | 39 |
 | [lgser64.hpp](../validation/rounding/native/lgser64.md) | 1 | 75 | 40 |
 | [gamma64.hpp](../validation/rounding/native/gamma64.md) | 12 | 87 | 44 |
+| [beta64.hpp](../validation/rounding/native/beta64.md) | 3 | 90 | 45 |
 
 The count pilot adds joint negative binomial (already present with size
 held) and joint Poisson–inverse Gaussian. Its interior search limits the
@@ -32,7 +33,9 @@ extrema and enclose the free shape using log ratios. Log-normal
 and logit-normal share a transformed-moment checker. The logarithmic
 series uses exact integer totals and compares model means at rounding
 cuts. The four gamma fits use shared digamma bounds and one bracket
-for the real shape to round both public coefficients. The [proof inventory](proof-status.md)
+for the real shape to round both public coefficients. Beta uses signs at
+two opposite corners to enclose both free shapes or the single free shape.
+The [proof inventory](proof-status.md)
 details what acceptance proves. No row establishes correctness of compiled
 C++ or success within budget on every input.
 
@@ -173,8 +176,8 @@ inference outside its scope.
 ## Where to extend coverage
 
 The [base existence atlas](../research/existence-atlas/atlas.csv) lists
-88 family IDs. In addition to the 44 above, `invweibull` uses the
-zero-threshold Fréchet calls, leaving **43 IDs without a native route**
+88 family IDs. In addition to the 45 above, `invweibull` uses the
+zero-threshold Fréchet calls, leaving **42 IDs without a native route**
 in this inventory. A family counts as soon as one configuration is covered.
 For example, free-size binomial and free-threshold Fréchet remain outside
 the pilot. The atlas includes all-held rows and uses different groupings
@@ -186,7 +189,7 @@ The linked Python verifiers provide reference cases and comparisons.
 
 | Priority | Families or configurations | Main work |
 | --- | --- | --- |
-| Shared special functions | [Transformed gamma](../validation/rounding/conditional.md), [beta](../validation/rounding/scores.md#beta) and [fixed beta transforms](../validation/rounding/beta_transfers.md) | Apply the [checked digamma enclosure](../validation/rounding/native/digamma.md) to the shape scores and bound the sufficient statistics. Joint beta further needs a two-dimensional inclusion argument. |
+| Shared special functions | [Transformed gamma](../validation/rounding/conditional.md) and [fixed beta transforms](../validation/rounding/beta_transfers.md) | Apply the [checked digamma enclosure](../validation/rounding/native/digamma.md) to the shape scores and bound the sufficient statistics. Reuse the beta rectangle after enclosing the transformed sample log means. |
 
 Some families need separate treatment even when a held fit is simple.
 [Joint Lomax](../research/lomax-rounding.md) requires comparing all

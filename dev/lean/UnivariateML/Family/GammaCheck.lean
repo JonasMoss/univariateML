@@ -61,7 +61,7 @@ private theorem point (q : ℚ) : (pointBox q).Has q := ⟨le_rfl, le_rfl⟩
 
 def average (y : Fin n → Box) := product (total y) (pointBox (n : ℚ)⁻¹)
 
-private theorem average_has {y : Fin n → ℝ} {w : Fin n → Box}
+theorem average_has {y : Fin n → ℝ} {w : Fin n → Box}
     (hw : ∀ i, (w i).Has (y i)) : (average w).Has (avg y) := by
   rw [avg, div_eq_mul_inv]
   apply product_has (total_has hw)
@@ -143,7 +143,7 @@ private theorem Data.obs_has (h : Data f m d xs w) (i : Fin n) :
 
 def plus (x y : Box) : Box := ⟨x.lo + y.lo, x.hi + y.hi⟩
 
-private theorem plus_has {x y : Box} {r s : ℝ} (hx : x.Has r) (hy : y.Has s) :
+theorem plus_has {x y : Box} {r s : ℝ} (hx : x.Has r) (hy : y.Has s) :
     (plus x y).Has (r + s) := by
   unfold Box.Has plus
   push_cast

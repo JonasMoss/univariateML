@@ -27,6 +27,7 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Log-normal and logit-normal](../validation/rounding/native/logtransform64.md) | 206 requests matched Python. | Lean accepted 169 finite fits and ten unbounded cases and rejected 397 alterations. |
 | [Logarithmic series](../validation/rounding/native/lgser64.md) | 90 requests matched Python. | Lean accepted 80 finite fits and five unattained suprema and rejected 298 alterations. |
 | [Gamma, inverse gamma, log-gamma and Nakagami](../validation/rounding/native/gamma64.md) | 188 requests matched Python. | Lean verified 104 finite fits, ten overflows and nine unbounded likelihoods and rejected 219 alterations. |
+| [Beta](../validation/rounding/native/beta64.md) | 51 requests and 315 campaign fits matched Python. | Lean verified 31 finite fits and two unbounded likelihoods and rejected 95 alterations. |
 | [Digamma](../validation/rounding/native/digamma.md) | 63 enclosures matched Arb. | Lean checked all 63 and rejected 126 alterations. |
 | [Inverse exponential and inverse Gaussian](../validation/rounding/native/inverse64.md) | 196 requests matched exact fractions. | Lean accepted 143 finite fits, 19 unbounded cases and two overflows. |
 | [Continuous and discrete uniform](../validation/rounding/native/uniform64.md) | 273 requests matched Python. | Lean accepted 176 fits, six collapses and 70 incompatible holds. |

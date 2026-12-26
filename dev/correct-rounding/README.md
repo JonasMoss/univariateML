@@ -6,12 +6,13 @@
 
 [What it takes to round a maximum likelihood estimate](lessons.md) follows the project from a two-observation example through the joint audit and the lessons for new families.
 
-The [native inventory](coverage.md) counts **87 configurations across 44 families**,
+The [native inventory](coverage.md) counts **90 configurations across 45 families**,
 including separate count, Kumaraswamy, [held Lomax](../validation/rounding/native/lomax64.md),
 [inverse](../validation/rounding/native/inverse64.md), [uniform](../validation/rounding/native/uniform64.md), [Pareto and power](../validation/rounding/native/power64.md),
 [transformed normal](../validation/rounding/native/logtransform64.md),
-[logarithmic series](../validation/rounding/native/lgser64.md)
-and [four gamma-family fits](../validation/rounding/native/gamma64.md).
+[logarithmic series](../validation/rounding/native/lgser64.md),
+[four gamma-family fits](../validation/rounding/native/gamma64.md) and
+[joint and held beta fits](../validation/rounding/native/beta64.md).
 The [digamma bounds](../research/digamma-bounds.md) are a separate building block.
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)
