@@ -53,6 +53,7 @@ public import Asymptotics.Families.FKMLUniformCosts
 public import Asymptotics.Families.FKMLUniformSandwich
 public import Asymptotics.Families.FKMLUniformRates
 public import Asymptotics.Families.FKMLUniformSingle
+public import Asymptotics.Families.FKMLUniformFaces
 public import Asymptotics.Families.FKMLCollapse
 public import Asymptotics.Families.FKMLGlobalBase
 public import Asymptotics.Families.FKMLGlobalBridge

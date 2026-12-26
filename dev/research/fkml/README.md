@@ -193,6 +193,9 @@ laws certifies the output of the numerical search.
   of the maximizing location interval when scale is held. With location
   held and [one shape and scale free](contact.md#one-free-shape-with-held-location-and-free-scale),
   Lean verifies the joint scale, radius, shape and likelihood gain limit.
+  The [two boundary fits](contact.md#comparing-the-two-boundary-fits-at-held-location)
+  now have a joint law with the common score. Comparing them excludes
+  the losing face, leaving the interior comparison open.
 * [Exact uniform selection](contact.md#direct-test-of-uniform-selection-at-held-location)
   with held location and free scale has limiting probability one half
   with one shape free and zero with both free. Lean also verifies
@@ -224,6 +227,7 @@ verification script checks the Std modules. With the
 python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLHalf Asymptotics.Families.FKMLWindows \
   Asymptotics.Families.FKMLHeldCoverage Asymptotics.Families.FKMLHeldRates \
   Asymptotics.Families.FKMLProfileCoverage Asymptotics.Families.FKMLFractionalCounts \
+  Asymptotics.Families.FKMLUniformFaces \
   Asymptotics.Families.FKMLFractionalDensity Asymptotics.Families.FKMLUniformSingle \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \
   UnivariateML.Family.FKMLContact

@@ -91,6 +91,11 @@ For either single free shape, [the joint limit](../../../../../dev/research/fkml
 gives the scale and shape errors at rate $n$ and twice the log likelihood
 gain over truth. Its last coordinate has an equal mixture of chi-square
 laws with two and four degrees of freedom.
+With both shapes free, a strict win for either
+[one-shape fit](../../../../../dev/research/fkml/contact.md#comparing-the-two-boundary-fits-at-held-location)
+forces its free shape below one in every global fit almost surely
+eventually. Each side wins with limiting probability one half. The
+other shape may also move below one.
 
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use

@@ -161,6 +161,36 @@ $(H-F)/S$, an independent $\chi^2_2$ by memorylessness. Each ordering
 has probability one half. This gives survival function
 $e^{-t/2}(1+t/4)$ for $t\ge0$.
 
+### Comparing the two boundary fits at held location
+
+Fit both one-shape models to the **same sample**. Write $L_n,R_n$ for
+twice the log likelihood gains when freeing the left or right shape,
+respectively. For $U_i=(X_i-m+S)/(2S)$ put
+$Z_n=n^{-1/2}\sum_i [1+\tfrac12\log(U_i(1-U_i))]$. This is the score
+for decreasing both shapes together with endpoints fixed.
+[Lean](../../lean/Asymptotics/Families/FKMLUniformFaces.lean) constructs
+measurable fits and proves the joint law for every such pair of eventual
+global maximizers on the two faces (`exists_pair`, `paired_law`).
+
+Let $X,Y$ be the left and right limiting inward spacings in physical
+units. They are independent exponentials of rate $1/(2S)$, independent
+of the centered Gaussian score limit $Z$. Subtracting and maximizing
+the two gains in the preceding formula gives `profile_law`,
+
+$$
+ (Z_n,L_n-R_n,\max(L_n,R_n))
+ \Rightarrow (Z,(Y-X)/S,(X+Y)/S).
+$$
+
+Each side wins strictly with limiting probability $1/2$. Intersecting
+either win with $Z_n<0$ gives $1/4$ (`win_probability`). Almost surely,
+eventually, a strict left win forces the left shape below one in **every**
+global centered fit with both shapes free, and conversely for a right win
+(`exclude_loser`). Indeed, a maximizer with left shape one would be
+feasible for the losing right fit. Both shapes could still be below one.
+Identifying when the better boundary fit beats all interior candidates
+remains open in Lean.
+
 ### Direct test of uniform selection at held location
 
 [Lean](../../lean/Asymptotics/Families/FKMLUniformSelection.lean)
