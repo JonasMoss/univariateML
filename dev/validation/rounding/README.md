@@ -153,6 +153,8 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck \
   UnivariateML.Family.PortableRational UnivariateML.Family.CauchyDisk UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricTailProfile UnivariateML.Family.AsymmetricHuge UnivariateML.Family.AsymmetricPairOverflow \
   UnivariateML.Family.AsymmetricScaledPair UnivariateML.Family.AsymmetricSymmetry UnivariateML.Family.AsymmetricCounts UnivariateML.Family.AsymmetricRank \
+  UnivariateML.Family.InverseCheck UnivariateML.Family.UniformCheck \
+  UnivariateML.Family.ParetoPowerCheck \
   UnivariateML.Family.LomaxHeldCheck UnivariateML.Family.LomaxMidpoint \
   UnivariateML.Family.KumaraswamyCheck UnivariateML.Family.KumaraswamyOverflow \
   UnivariateML.Family.PigProfile UnivariateML.Family.PigJoint \
@@ -173,9 +175,14 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/NegBinomialCutChecks.lean)
 ```
 
-The reproduction commands list 79 targets for Lean 4.36.0. The
+The [inverse exponential and inverse Gaussian](native/inverse64.md),
+[uniform and discrete uniform](native/uniform64.md) and
+[Pareto and power](native/power64.md) pilots include separate C++ drivers
+and Lean replays. Together they cover 16 configurations.
+
+The reproduction commands list 82 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 321 audited theorems.
+`Classical.choice` and `Quot.sound` for the 333 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

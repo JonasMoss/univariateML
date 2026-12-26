@@ -1,3 +1,6 @@
+import UnivariateML.Family.InverseCheck
+import UnivariateML.Family.UniformCheck
+import UnivariateML.Family.ParetoPowerCheck
 import UnivariateML.Family.LomaxHeldCheck
 import UnivariateML.Family.LomaxMidpoint
 import UnivariateML.Family.KumaraswamyOverflow
@@ -402,3 +405,18 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Lomax.Check.ShapeOverflow.certified
 #print axioms UnivariateML.Lomax.Midpoint.tie_dvd
 #print axioms UnivariateML.Lomax.Midpoint.no_normal_tie
+
+#print axioms UnivariateML.InverseCheck.InvExp.certified
+#print axioms UnivariateML.InverseCheck.Joint.certified
+#print axioms UnivariateML.InverseCheck.HeldMean.certified
+#print axioms UnivariateML.InverseCheck.HeldShape.certified
+#print axioms UnivariateML.InverseCheck.Constant.unbounded
+
+#print axioms UnivariateML.UniformCheck.Bounds.discrete
+#print axioms UnivariateML.UniformCheck.Candidates.continuous
+#print axioms UnivariateML.UniformCheck.Candidates.collapse
+#print axioms UnivariateML.UniformCheck.Excludes.discrete
+#print axioms UnivariateML.UniformCheck.Excludes.continuous
+
+#print axioms UnivariateML.Endpoint.ParetoPower.Check.Accept.certified
+#print axioms UnivariateML.Endpoint.ParetoPower.Check.Unbounded.certified

@@ -6,8 +6,10 @@
 
 [What it takes to round a maximum likelihood estimate](lessons.md) follows the project from a two-observation example through the joint audit and the lessons for new families.
 
-The [native inventory](coverage.md) counts **52 configurations across 31 families**,
-including separate count, Kumaraswamy and [held Lomax](../validation/rounding/native/lomax64.md) pilots.
+The [native inventory](coverage.md) counts **68 configurations across 37 families**,
+including separate count, Kumaraswamy, [held Lomax](../validation/rounding/native/lomax64.md),
+[inverse](../validation/rounding/native/inverse64.md), [uniform](../validation/rounding/native/uniform64.md)
+and [Pareto and power](../validation/rounding/native/power64.md) pilots.
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)
 covers **45 configurations** in a separate Lean process. These include

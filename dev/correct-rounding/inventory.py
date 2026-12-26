@@ -24,6 +24,9 @@ EXTRA = {
     "count64.hpp": ["nbinom", "pig"],  # joint only
     "kumar64.hpp": ["kumar"] * 3,  # joint and either single hold
     "lomax64.hpp": ["lomax"] * 2,  # either single hold
+    "inverse64.hpp": ["invexp"] + ["invgauss"] * 3,
+    "uniform64.hpp": ["unif", "dunif"] * 3,
+    "power64.hpp": ["pareto", "power"] * 3,
 }
 
 

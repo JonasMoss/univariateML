@@ -52,11 +52,13 @@ Python supplies a mean witness which Lean checks against the exact mean.
 A separate constant-data check proves both joint and held-mean
 unboundedness when the mean equals the common observation.
 
-The replay covers every valid sample of at most five observations in
-the corpus, including 107 finite results, 19 unbounded likelihoods and
-both overflows. It rejects 147 corrupted requests. The other 36 finite
-fits have Python comparison only. These results cover per-input
-certificates and leave compiled execution outside the proof.
+Lean replay accepted all 143 finite fits, 19 unbounded likelihoods and
+both overflows. It rejected 192 corrupted requests. The 32 invalid
+requests were checked in C++ and Python only. The generator represents
+each sample as a named array indexed by a finite type. This keeps
+checks practical for the longest samples of 256 observations.
+The proofs cover per-input certificates and leave compiled execution
+outside their scope.
 
 ## Reproduction
 

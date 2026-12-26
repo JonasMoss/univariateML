@@ -21,8 +21,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 321 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 79
+[Audit.lean](../validation/rounding/Audit.lean) lists 333 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 82
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -34,6 +34,9 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [ScoreBracket](../lean/UnivariateML/Generic/ScoreBracket.lean) and [AsymmetricLogisticBracket](../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | `Score.bracket`, `existsUnique_mle`, `bracket` | Unique maximum for the transformed objective and localization given inequalities over four full sides. The numerical checker below uses these real inequalities. |
 | [FatigueCuts](../lean/UnivariateML/Family/FatigueCuts.lean) and [FatigueSearch](../lean/UnivariateML/Family/FatigueSearch.lean) | `joint_score_sign`, `joint_shape_cut_rat`, `Search.fit_correct` | From positive nonconstant rational excesses to both nearest-even words of the unique Birnbaum–Saunders maximum, with overflow sentinels. |
 | [Huber](../lean/UnivariateML/Family/Huber.lean) | `joint_of_scores` | At fixed cutoff any joint score zero is a global maximum. See the active-set results below. |
+| [InverseCheck](../lean/UnivariateML/Family/InverseCheck.lean) | `InvExp.certified`, `Joint.certified`, `HeldMean.certified`, `HeldShape.certified`, `Constant.unbounded` | Check exact inverse exponential and inverse Gaussian fits, including shape range and zero residuals. |
+| [UniformCheck](../lean/UnivariateML/Family/UniformCheck.lean) | `Bounds.discrete`, `Candidates.continuous`, `Candidates.collapse`, `Excludes.discrete`, `Excludes.continuous` | Verify integer extrema, continuous endpoint words, collapse and incompatible holds. |
+| [ParetoPowerCheck](../lean/UnivariateML/Family/ParetoPowerCheck.lean) | `Accept.certified`, `Unbounded.certified` | Establish unique optimality and both rounded words or an unbounded likelihood with free shape. |
 | [LomaxHeldCheck](../lean/UnivariateML/Family/LomaxHeldCheck.lean) | `HeldRate.certified`, `HeldShape.certified`, `RateOverflow.certified`, `ShapeOverflow.certified` | Prove unique optimality and rounding or overflow with one coefficient held. |
 | [LomaxMidpoint](../lean/UnivariateML/Family/LomaxMidpoint.lean) | `tie_dvd`, `no_normal_tie` | With shape held, a tie forces the odd midpoint factor to divide the sample size. |
 | [KumaraswamyOverflow](../lean/UnivariateML/Family/KumaraswamyOverflow.lean) | `Tail.overflow`, `Tail.held_overflow`, `Tail.certified` | Prove that no finite word rounds the second shape, or certify both finite words near the transition. |

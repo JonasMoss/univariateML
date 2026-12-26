@@ -56,7 +56,11 @@ private theorem gap_has (hx : ∀ i, 0 < rational (xs i)) (he : 0 < rational e)
     (logs : ∀ i, LogCheck m d (ratio f (rational (xs i)) (rational e)) (z i)) :
     (total z).Has (gap f (decode ∘ xs) (decode e)) := by
   have hz (i : Fin n) := log_correct (x := ratio f (rational (xs i)) (rational e))
-    (by unfold ratio; split; exact div_pos (hx i) he; exact div_pos he (hx i)) (logs i)
+    (by
+      unfold ratio
+      split
+      · exact div_pos (hx i) he
+      · exact div_pos he (hx i)) (logs i)
   have xp (i : Fin n) : 0 < (decode ∘ xs) i := by
     rw [Function.comp_apply, ← cast_rational]
     exact Rat.cast_pos.mpr (hx i)

@@ -71,12 +71,15 @@ def check(exe):
 def guards(rows):
     yield "import UnivariateML.Family.InverseCheck"
     yield "open UnivariateML.InverseCheck"
-    for r in rows:
-        if r["status"] == "invalid_input" or len(r["inputs"]) > 5:
+    yield "set_option maxRecDepth 4096"
+    for j, r in enumerate(rows):
+        if r["status"] == "invalid_input":
             continue
         key = r["mode"]
         xs = [int(w, 16) for w in r["inputs"]]
-        sample = "![" + ", ".join(map(str, xs)) + "]"
+        sample = f"x{j}"
+        vector = "fun i => #[" + ", ".join(map(str, xs)) + "][i.val]'i.isLt"
+        yield f"private def {sample} : Fin {len(xs)} → ℕ := {vector}"
         name = dict(invexp="InvExp", joint="Joint", mean="HeldMean", shape="HeldShape")[key]
         if r["status"] == "unbounded":
             m = int(r["held"]["mean"], 16) if key == "mean" else xs[0]
