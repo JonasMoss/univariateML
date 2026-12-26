@@ -6,7 +6,7 @@
 
 [What it takes to round a maximum likelihood estimate](lessons.md) follows the project from a two-observation example through the joint audit and the lessons for new families.
 
-The [native inventory](coverage.md) counts **128 configurations across 60 families**,
+The [native inventory](coverage.md) counts **137 configurations across 63 families**,
 including separate count, Kumaraswamy, [held Lomax](../validation/rounding/native/lomax64.md),
 [inverse](../validation/rounding/native/inverse64.md), [uniform](../validation/rounding/native/uniform64.md), [Pareto and power](../validation/rounding/native/power64.md),
 [transformed normal](../validation/rounding/native/logtransform64.md),
@@ -22,9 +22,13 @@ including separate count, Kumaraswamy, [held Lomax](../validation/rounding/nativ
 [Zeta](../validation/rounding/native/zeta64.md),
 [conditional inverse Pareto](../validation/rounding/native/invpareto64.md) and
 [conditional Pareto II](../validation/rounding/native/pareto264.md).
-Five configurations use [FLINT Arb](../validation/rounding/native/arb64.md)
-without Lean replay. They cover joint discretized normal, discretized gamma
-and discrete Weibull, plus CMP and CMB with dispersion held and CMB size fixed.
+[CMP](../validation/rounding/native/cmp64.md) and [CMB](../validation/rounding/native/cmb64.md)
+have Lean replay for selected fixed dispersions. Twelve configurations
+use [FLINT Arb](../validation/rounding/native/arb64.md) without Lean numerical
+replay. These cover joint discretized normal, discretized gamma and discrete
+Weibull, [Pareto III at fixed threshold](../validation/rounding/native/pareto364.md)
+and both orientations of the [paralogistic model](../validation/rounding/native/paralogis64.md),
+including [competing peaks at fixed scale](../validation/rounding/native/paralogis_shape64.md).
 The [digamma bounds](../research/digamma-bounds.md) are a separate building block.
 
 The [portable certificate replay](../validation/rounding/certificates/README.md)

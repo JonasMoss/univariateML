@@ -21,7 +21,7 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 392 declarations.
+[Audit.lean](../validation/rounding/Audit.lean) lists 397 declarations.
 The [reproduction commands](../validation/rounding/README.md) build 88
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
@@ -163,9 +163,18 @@ calculation uses separate bounds. [Inverse Pareto](../validation/rounding/native
 transfers both held fits using exact reciprocals and a constant Jacobian.
 [Pareto II](../validation/rounding/native/pareto264.md) uses exact differences
 and reciprocal scale cuts for positive excesses. Its native endpoint
-classifications are outside the Lean checker. The three joint discrete
-verifiers and the held CMP and CMB fits use [Arb](../validation/rounding/native/arb64.md)
-and have no Lean certificate replay.
+classifications are outside the Lean checker. [CMP](../validation/rounding/native/cmp64.md#lean-replay)
+uses rational sums and geometric tail bounds for positive integer dispersion.
+[CMB](../validation/rounding/native/cmb64.md#lean-replay) uses finite sums for
+signed integer dispersion. Its true endpoint check allows real dispersion.
+These proofs concern the real maximum and the submitted word. They leave
+the native search and noninteger interior comparisons outside the checker.
+
+[Arb](../validation/rounding/native/arb64.md) supplies numerical verification
+for the joint discrete, fixed-threshold Pareto III and paralogistic pilots.
+Their numerical checks have no Lean replay. Joint paralogistic fits require a
+proven spread bound. With scale held, the pilot covers all candidate peaks
+and compares their likelihood heights.
 
 ### Held fits and exact controls
 

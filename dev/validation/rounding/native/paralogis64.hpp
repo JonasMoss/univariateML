@@ -68,7 +68,12 @@ inline Result<2> solve(cppunivariate::span xs, Model model) {
     variance += y*y;
   }
   // The spread theorem excludes nonnegative profile curvature at a root.
-  if (!(spread < 11*xs.size() && variance > 0)) return {Status::Unresolved};
+  if (!(variance > 0)) return {Status::Unresolved};
+  if (!(spread < 11*xs.size())) {
+    const auto bounds = std::minmax_element(xs.begin(),xs.end());
+    const Ball range = log(Ball::binary(*bounds.second)/Ball::binary(*bounds.first));
+    if (!(range < 60)) return {Status::Unresolved};
+  }
   auto evaluate = [&](const Ball& u, const Ball& b) { return derivatives(ys,u,b); };
   const Ball sd = sqrt(variance/xs.size());
   for (const Ball& start : {1/sd, 1/(2*sd), Ball(1)}) {
@@ -116,6 +121,17 @@ inline Result<1> held_shape(cppunivariate::span xs, Model model, double shape) {
   if (xs.empty() || !valid(shape)) return {Status::Invalid};
   for (double x : xs) if (!valid(x)) return {Status::Invalid};
   if (xs.size() > 4096) return {Status::Unresolved};
+  // The constant-data solution is x times a^(1/a) (divide for inverse).
+  // At a=1/2 or 1 the multiplier is exactly dyadic, even at a zero tie.
+  if ((shape == 0.5 || shape == 1) &&
+      std::all_of(xs.begin(), xs.end(), [&](double x) { return x == xs[0]; })) {
+    Precision guard(160);
+    const Ball scale = Ball::binary(xs[0])*pow2(shape == 1 ? 0 : model == Model::Direct ? -2 : 2);
+    if (scale > pow2(1024)-pow2(970)) return {Status::OutOfRange};
+    if (auto s = rounded(scale))
+      return {Status::Certified,std::array<double,1>{*s},*s != 0};
+    return {Status::Unresolved};
+  }
   const Ball a = Ball::binary(shape);
   for (int bits : {160,320,640,1280}) {
     Precision guard(bits);

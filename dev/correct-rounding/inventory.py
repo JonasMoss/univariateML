@@ -46,6 +46,9 @@ EXTRA = {
     "dweibull64.hpp": ["dweibull"],
     "cmp64.hpp": ["cmp"],
     "cmb64.hpp": ["cmb"],
+    "pareto364.hpp": ["pareto3"] * 3,  # fixed threshold
+    "paralogis64.hpp": ["paralogis", "invparalogis"] * 2,  # joint and fixed shape
+    "paralogis_shape64.hpp": ["paralogis", "invparalogis"],  # fixed scale
 }
 
 

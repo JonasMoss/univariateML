@@ -62,11 +62,11 @@ private theorem mass_nonneg (hc : 0 < c) (ν k : ℕ) : 0 ≤ mass ν c k := by
   unfold mass
   positivity
 
-private theorem mass_step (hc : 0 < c) (hq : 4*c ≤ ((N : ℚ)+1)^ν)
+private theorem mass_step (hc : 0 < c) (hq : 4 * c ≤ ((N : ℚ) + 1) ^ ν)
     (k : ℕ) (hk : N ≤ k) : 4 * mass ν c (k + 1) ≤ mass ν c k := by
-  have h : 4*c ≤ ((k : ℚ)+1)^ν := hq.trans
+  have h : 4 * c ≤ ((k : ℚ) + 1) ^ ν := hq.trans
     (pow_le_pow_left₀ (by positivity) (by gcongr) _)
-  have he : mass ν c (k+1) = mass ν c k * c / ((k : ℚ)+1)^ν := by
+  have he : mass ν c (k+1) = mass ν c k * c / ((k : ℚ) + 1) ^ ν := by
     unfold mass
     rw [Nat.factorial_succ, pow_succ c, Nat.cast_mul, Nat.cast_add, Nat.cast_one, mul_pow]
     ring
@@ -80,7 +80,7 @@ private theorem cast_mass (hc : 0 < c) (ν k : ℕ) :
   push_cast
   rfl
 
-private theorem bounds (hc : 0 < c) (hN : 0 < N) (hq : 4*c ≤ ((N : ℚ)+1)^ν) :
+private theorem bounds (hc : 0 < c) (hN : 0 < N) (hq : 4 * c ≤ ((N : ℚ) + 1) ^ ν) :
     let Z := ∑' k : ℕ, weight (log c) ν k
     let M := ∑' k : ℕ, (k : ℝ) * weight (log c) ν k
     Z ∈ Icc (prefixSum N (mass ν c) : ℝ) (major N (mass ν c) : ℝ) ∧
@@ -106,7 +106,7 @@ private theorem bounds (hc : 0 < c) (hN : 0 < N) (hq : 4*c ≤ ((N : ℚ)+1)^ν)
 def average (xs : Fin n → ℕ) : ℚ := (∑ i, (xs i : ℚ)) / n
 
 def Valid (ν N : ℕ) (c : ℚ) :=
-  0 < c ∧ 4*c ≤ ((N : ℚ)+1)^ν ∧ 0 < prefixSum N (mass ν c)
+  0 < c ∧ 4 * c ≤ ((N : ℚ) + 1) ^ ν ∧ 0 < prefixSum N (mass ν c)
 
 instance (ν N : ℕ) (c : ℚ) : Decidable (Valid ν N c) := by
   unfold Valid

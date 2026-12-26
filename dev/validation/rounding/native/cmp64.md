@@ -7,7 +7,7 @@
 int64 counts and a finite nonnegative binary64 dispersion. It returns
 the nearest-even rate when certified. The real maximizer is unique by
 [`Discrete4CMP.held_dispersion`](../../../lean/UnivariateML/Family/Discrete4CMP.lean).
-The numerical check relies on FLINT Arb. It has no Lean replay.
+The numerical check relies on FLINT Arb. Selected words also have an independent Lean check.
 
 Let $n$ be the sample size and $S$ the sum. All zeros give rate zero.
 At $\nu=0$ the geometric rate is $S/(S+n)$ and at $\nu=1$ the
@@ -56,3 +56,27 @@ invalid inputs, three budget deferrals and one overflow. All seeded fits
 certified. Python checked exact ratios with fractions, including ties,
 and other cuts by independent 256-bit log-gamma sums with heuristic
 truncation. The latter provide a numerical cross-check.
+
+## Lean replay
+
+[Checker](../../../lean/UnivariateML/Family/CMPCheck.lean) ·
+[Generator](replay_conway.py)
+
+For positive integer dispersion the checker sums the first $N$ weights
+and first moments at each rate cut $c$. When $N\ge1$ and $4c\le(N+1)^\nu$,
+the remaining weights have successive ratio at most one quarter, so
+the first moments have ratio at most one half. Twice the first omitted
+term bounds either tail. Strict comparisons certify the word. Exact
+midpoints can defer. Separate theorems check zero counts and the
+geometric rate, including a rounded one outside the geometric domain.
+Eight native words passed and eight adjacent words failed.
+
+Run from this directory after building the driver above.
+
+```sh
+cd ../../../lean
+export LEAN_NUM_THREADS=1
+lake --packages=/workspace/lean-cloud/packages.json build UnivariateML.Family.CMPCheck
+lake --packages=/workspace/lean-cloud/packages.json env python3 \
+  ../validation/rounding/native/replay_conway.py cmp /tmp/cmp64
+```

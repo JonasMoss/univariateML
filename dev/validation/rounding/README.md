@@ -161,6 +161,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.LogTransformCheck UnivariateML.Family.LogSeriesCheck UnivariateML.Family.DigammaBounds \
   UnivariateML.Family.InverseCheck UnivariateML.Family.UniformCheck \
   UnivariateML.Family.ParetoPowerCheck \
+  UnivariateML.Family.CMPCheck UnivariateML.Family.CMBCheck \
   UnivariateML.Family.ParetoIICheck \
   UnivariateML.Family.InvParetoCheck UnivariateML.Family.YuleSimonCheck UnivariateML.Family.ZetaCheck \
   UnivariateML.Family.LomaxHeldCheck UnivariateML.Family.LomaxMidpoint \
@@ -204,9 +205,9 @@ With [scale free](native/powergamma64.md) it uses the powered mean.
 [Double Pareto](native/doublepareto64.md) checks rates at fixed scale and
 returns the complete maximizing scale interval with both rates held.
 
-The reproduction commands list 105 targets for Lean 4.36.0. The
+The reproduction commands list 107 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 392 audited theorems.
+`Classical.choice` and `Quot.sound` for the 397 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
@@ -219,22 +220,25 @@ configurations and exact logistic reflection with spread held.
 
 ## Research pilots
 
-The first four pilots below provide C++ fits with selected Lean replays.
+The first six pilots below provide C++ fits with selected Lean replays.
 
 - [Yule–Simon shape](native/yule64.md)
 - [Untruncated Zeta exponent](native/zeta64.md)
 - [Conditional inverse Pareto](native/invpareto64.md)
 - [Conditional Pareto II](native/pareto264.md)
+- [CMP with dispersion held](native/cmp64.md#lean-replay)
+- [CMB with size and dispersion held](native/cmb64.md#lean-replay)
 
-Five C++ pilots use [FLINT Arb](native/arb64.md) for numerical verification.
+The following C++ pilots use [FLINT Arb](native/arb64.md) without Lean numerical replay.
 
 - [Joint discretized normal](native/dnorm64.md)
 - [Joint discretized gamma](native/dgamma64.md)
 - [Joint discrete Weibull](native/dweibull64.md)
-- [CMP with dispersion held](native/cmp64.md)
-- [CMB with size and dispersion held](native/cmb64.md)
+- [Pareto III with threshold held](native/pareto364.md)
+- [Paralogistic and inverse, joint and held shape](native/paralogis64.md)
+- [Paralogistic and inverse with scale held](native/paralogis_shape64.md)
 
-The Python implementations provide comparison cases.
+The Python implementations provide comparison cases for the discrete joint fits.
 
 - [Joint discretized normal](dnorm_joint.md)
 - [Joint discretized gamma](dgamma_joint.md)

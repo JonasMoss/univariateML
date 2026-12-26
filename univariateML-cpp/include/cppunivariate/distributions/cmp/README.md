@@ -154,7 +154,7 @@ uses inversion with R's RNG.
 
 ## Correct rounding research
 
-[CMP with dispersion held](../../../../../dev/validation/rounding/native/cmp64.md) · C++ pilot using FLINT.
+[CMP with dispersion held](../../../../../dev/validation/rounding/native/cmp64.md) · C++ pilot using FLINT and selected Lean replays.
 
 ## Decision history
 

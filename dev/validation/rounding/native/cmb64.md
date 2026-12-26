@@ -36,7 +36,7 @@ in order, then defer without reporting coefficients. This pilot uses
 at most $2^{20}$ observations for a positive size. Its polynomial route
 allows $n\le4096$ and $|\nu|\le65536$. Integer totals and twice the
 capacity fit in signed 64 bits. Certification relies on Arb and the
-mathematical argument above. This route has no Lean replay.
+mathematical argument above. Selected words also have an independent Lean check.
 
 ## Reproduction
 
@@ -61,3 +61,26 @@ sample $(0,1)$ and dispersion 1075, the score at $2^{-1075}$ is
 negative by a tiny margin. The exact rational check confirms that the
 positive maximizer rounds to zero. Neighboring dispersions and reflected
 samples test both ends of the probability interval.
+
+## Lean replay
+
+[Checker](../../../lean/UnivariateML/Family/CMBCheck.lean) ·
+[Generator](replay_conway.py)
+
+For integer dispersion the odds weights are rational at both cuts,
+even for negative dispersion. Lean compares the exact finite means
+and checks parity at equality. A cut outside the parameter interval
+is automatic on the appropriate side. The interior estimate can round
+to zero or one, as the size-two high-dispersion examples demonstrate.
+True endpoint optima have a separate check valid at any real dispersion.
+Fourteen native words passed and fourteen adjacent words failed.
+
+Run from this directory after building the driver above.
+
+```sh
+cd ../../../lean
+export LEAN_NUM_THREADS=1
+lake --packages=/workspace/lean-cloud/packages.json build UnivariateML.Family.CMBCheck
+lake --packages=/workspace/lean-cloud/packages.json env python3 \
+  ../validation/rounding/native/replay_conway.py cmb /tmp/cmb64
+```

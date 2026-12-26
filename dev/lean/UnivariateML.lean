@@ -20,6 +20,8 @@ public import UnivariateML.Family.ParetoPowerCheck
 public import UnivariateML.Family.LomaxHeldCheck
 public import UnivariateML.Family.InvParetoCheck
 public import UnivariateML.Family.ParetoIICheck
+public import UnivariateML.Family.CMBCheck
+public import UnivariateML.Family.CMPCheck
 public import UnivariateML.Family.YuleSimonCheck
 public import UnivariateML.Family.ZetaCheck
 public import UnivariateML.Family.LomaxMidpoint

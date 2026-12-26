@@ -27,19 +27,19 @@ namespace UnivariateML.CMB.Check
 open Real Set Generic.Binary64 Discrete3CMB
 open Weibull.Check (lowerCut upperCut)
 
-variable {N n w : ℕ} {xs : Fin n → Fin (N+1)} {ν : ℤ}
+variable {N n w : ℕ} {xs : Fin n → Fin (N + 1)} {ν : ℤ}
 
-def empirical (xs : Fin n → Fin (N+1)) : ℚ :=
+def empirical (xs : Fin n → Fin (N + 1)) : ℚ :=
   (∑ i, ((xs i).val : ℚ)) / n
 
-def qWeight (N : ℕ) (ν : ℤ) (p : ℚ) (k : Fin (N+1)) : ℚ :=
+def qWeight (N : ℕ) (ν : ℤ) (p : ℚ) (k : Fin (N + 1)) : ℚ :=
   (p / (1-p)) ^ k.val * (N.choose k.val : ℚ) ^ ν
 
 def mean (N : ℕ) (ν : ℤ) (p : ℚ) : ℚ :=
-  (∑ k : Fin (N+1), (k.val : ℚ) * qWeight N ν p k) /
-    ∑ k : Fin (N+1), qWeight N ν p k
+  (∑ k : Fin (N + 1), (k.val : ℚ) * qWeight N ν p k) /
+    ∑ k : Fin (N + 1), qWeight N ν p k
 
-def Accept (N : ℕ) (ν : ℤ) (xs : Fin n → Fin (N+1)) (w : ℕ) :=
+def Accept (N : ℕ) (ν : ℤ) (xs : Fin n → Fin (N + 1)) (w : ℕ) :=
   0 < n ∧ 0 < N ∧ (¬ ∀ i, xs i = 0) ∧ (¬ ∀ i, xs i = Fin.last N) ∧ finite w ∧
   lowerCut w < 1 ∧ 0 < upperCut w ∧
   (lowerCut w ≤ 0 ∨ mean N ν (lowerCut w) < empirical xs ∨
@@ -47,7 +47,7 @@ def Accept (N : ℕ) (ν : ℤ) (xs : Fin n → Fin (N+1)) (w : ℕ) :=
   (1 ≤ upperCut w ∨ empirical xs < mean N ν (upperCut w) ∨
     mean N ν (upperCut w) = empirical xs ∧ ownsRight w)
 
-instance (N : ℕ) (ν : ℤ) (xs : Fin n → Fin (N+1)) (w : ℕ) :
+instance (N : ℕ) (ν : ℤ) (xs : Fin n → Fin (N + 1)) (w : ℕ) :
     Decidable (Accept N ν xs w) := by
   unfold Accept finite ownsRight
   infer_instance
@@ -64,7 +64,7 @@ private theorem cast_mean {c : ℚ} (hc : 0 < c ∧ c < 1) :
     (mean N ν c : ℝ) = modelMean N ν (chart c) := by
   have hp : 0 < (c : ℝ) := Rat.cast_pos.mpr hc.1
   have hq : (c : ℝ) < 1 := by exact_mod_cast hc.2
-  have he (j : Fin (N+1)) : (qWeight N ν c j : ℝ) = weight N (chart c) ν j := by
+  have he (j : Fin (N + 1)) : (qWeight N ν c j : ℝ) = weight N (chart c) ν j := by
     have hbin : 0 < (N.choose j.val : ℝ) :=
       Nat.cast_pos.mpr (Nat.choose_pos (Nat.le_of_lt_succ j.isLt))
     unfold qWeight weight chart height
@@ -78,7 +78,7 @@ private theorem cast_mean {c : ℚ} (hc : 0 < c ∧ c < 1) :
 private theorem total_pos (N : ℕ) (t v : ℝ) : 0 < ∑ k, weight N t v k :=
   Finset.sum_pos (fun _ _ ↦ exp_pos _) Finset.univ_nonempty
 
-private theorem positive (xs : Fin n → Fin (N+1)) (t v : ℝ) : 0 < likelihood xs t v :=
+private theorem positive (xs : Fin n → Fin (N + 1)) (t v : ℝ) : 0 < likelihood xs t v :=
   Finset.prod_pos fun _ _ ↦ div_pos (exp_pos _) (total_pos N t v)
 
 private theorem stationary (hn : 0 < n) {p : ℝ} (hp : p ∈ Ioo 0 1)
@@ -98,7 +98,7 @@ private theorem stationary (hn : 0 < n) {p : ℝ} (hp : p ∈ Ioo 0 1)
     simp only [closedLikelihood, ite_eq_right ht.1.ne', ite_eq_right ht.2.ne,
       ite_eq_right hp.1.ne', ite_eq_right hp.2.ne, e, log_exp] at h
     exact log_le_log (positive xs t ν) h
-  have hd : HasDerivAt Z (∑ j : Fin (N+1), (j.val : ℝ)*weight N (chart p) ν j)
+  have hd : HasDerivAt Z (∑ j : Fin (N + 1), (j.val : ℝ)*weight N (chart p) ν j)
       (chart p) := by
     apply HasDerivAt.fun_sum
     intro j _
@@ -179,12 +179,12 @@ theorem Accept.correct (h : Accept N ν xs w) :
 
 open Logistic.Check (pointBox Fits fits_correct)
 
-def Endpoint (N : ℕ) (xs : Fin n → Fin (N+1)) (w : ℕ) :=
+def Endpoint (N : ℕ) (xs : Fin n → Fin (N + 1)) (w : ℕ) :=
   0 < n ∧ 0 < N ∧ finite w ∧
   ((∀ i, xs i = 0) ∧ Fits (pointBox 0) w ∨
    (∀ i, xs i = Fin.last N) ∧ Fits (pointBox 1) w)
 
-instance (N : ℕ) (xs : Fin n → Fin (N+1)) (w : ℕ) : Decidable (Endpoint N xs w) := by
+instance (N : ℕ) (xs : Fin n → Fin (N + 1)) (w : ℕ) : Decidable (Endpoint N xs w) := by
   unfold Endpoint finite
   infer_instance
 
@@ -202,9 +202,9 @@ theorem Endpoint.correct (h : Endpoint N xs w) (v : ℝ) :
     · simp [pointBox, Generic.RationalExp.Box.Has]
     rw [show xs = fun _ ↦ 0 from funext zero]
     intro q hq
-    have val := Discrete4CMB.constant_saturated_iff hn (0 : Fin (N+1))
+    have val := Discrete4CMB.constant_saturated_iff hn (0 : Fin (N + 1))
       (show (0 : ℝ) ∈ Icc 0 1 by norm_num) v
-    exact (Discrete4CMB.constant_saturated_iff hn (0 : Fin (N+1)) hq v).1.trans_eq
+    exact (Discrete4CMB.constant_saturated_iff hn (0 : Fin (N + 1)) hq v).1.trans_eq
       (val.2.mpr (Or.inr (Or.inl ⟨rfl,rfl⟩))).symm
   · refine ⟨1, fits_correct fw fit ?_, by norm_num, ?_⟩
     · simp [pointBox, Generic.RationalExp.Box.Has]

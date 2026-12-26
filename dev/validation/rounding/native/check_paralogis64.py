@@ -20,7 +20,7 @@ def cases():
         for mode, a in (("joint", 0.), ("shape", 1.25)):
             for xs in ([1., 2.], [.25, .5, 10., 20.], [1., 2., 2., 5.], [3.], [1., 1.],
                        [1., math.nextafter(1., 2.)], [tiny, 2*tiny], [top/2, top],
-                       [math.nextafter(top, 0.), top], [1., 2.**40], [], [1., -1.],
+                       [math.nextafter(top, 0.), top], [1., 2.**40], [1., 2.**100], [], [1., -1.],
                        [0.], [math.nan], [math.inf], [1., 2.]*2049):
                 yield model, mode, a, xs
         for a in (0., -1., math.inf, math.nan):
@@ -78,7 +78,7 @@ def reference(model, mode, held, xs, words):
             return "unbounded"
         y = [direction*mp.log(x) for x in xs]
         mean = mp.fsum(y)/len(y)
-        if mp.fsum(abs(t-mean) for t in y) >= 11*len(y):
+        if mp.fsum(abs(t-mean) for t in y) >= 11*len(y) and max(y)-min(y) >= 60:
             return "inconclusive"
         pair = joint(y, direction)
         if max(pair) >= OVERFLOW.numerator:
