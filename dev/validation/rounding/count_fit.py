@@ -36,7 +36,8 @@ def _regime(family, xs):
 
 def _round(sign):
     """Bisect positive words, including exact ties, within the pilot budget."""
-    if sign(cell(LOW).lower) <= 0 or sign(cell(HIGH).upper) >= 0:
+    # Both power-of-two endpoints own their outer midpoint.
+    if sign(cell(LOW).lower) < 0 or sign(cell(HIGH).upper) > 0:
         raise ArithmeticError("root outside search budget")
     lo, hi = int(bits(LOW), 16), int(bits(HIGH), 16)
     while lo < hi:
