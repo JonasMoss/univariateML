@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
-Across the C++ research pilots, **50 configurations across 30 families**
+Across the C++ research pilots, **52 configurations across 31 families**
 have native code and a Lean route for checking individual results.
 Only the U1 rows use a common portable certificate format.
 
@@ -12,12 +12,14 @@ Only the U1 rows use a common portable certificate format.
 | [Standalone U1 producer](../validation/rounding/certificates/README.md) only | 8 | 45 | 28 |
 | [count64.hpp](../validation/rounding/native/count64.md) | 2 | 47 | 29 |
 | [kumar64.hpp](../validation/rounding/native/kumar64.md) | 3 | 50 | 30 |
+| [lomax64.hpp](../validation/rounding/native/lomax64.md) | 2 | 52 | 31 |
 
 The count pilot adds joint negative binomial (already present with size
 held) and joint Poisson–inverse Gaussian. Its interior search limits the
 count histogram and output range. The Kumaraswamy pilot fits both shapes
 or holds either one. Its Lean checks use fresh Python witnesses for the
-C++ words and include second-shape overflow. The [proof inventory](proof-status.md)
+C++ words and include second-shape overflow. The Lomax pilot holds either
+rate or shape and checks rate midpoints exactly with shape held. The [proof inventory](proof-status.md)
 details what acceptance proves. No row establishes correctness of compiled
 C++ or success within budget on every input.
 
@@ -158,8 +160,8 @@ inference outside its scope.
 ## Where to extend coverage
 
 The [base existence atlas](../research/existence-atlas/atlas.csv) lists
-88 family IDs. In addition to the 30 above, `invweibull` uses the
-zero-threshold Fréchet calls, leaving **57 IDs without a native route**
+88 family IDs. In addition to the 31 above, `invweibull` uses the
+zero-threshold Fréchet calls, leaving **56 IDs without a native route**
 in this inventory. A family counts as soon as one configuration is covered.
 For example, free-size binomial and free-threshold Fréchet remain outside
 the pilot. The atlas includes all-held rows and uses different groupings
@@ -173,7 +175,7 @@ The linked Python verifiers provide reference cases and comparisons.
 | --- | --- | --- |
 | Exact arithmetic | [Inverse exponential and inverse Gaussian](../validation/rounding/exact.md) | Four configurations share reciprocal sums. Bound denominator growth and test zero residuals before dividing. |
 | Endpoints | [Uniform](../../univariateML-cpp/include/cppunivariate/distributions/unif/README.md) and [discrete uniform](../../univariateML-cpp/include/cppunivariate/distributions/dunif/README.md) | Return observed extremes where free. Equal endpoints are allowed only in the discrete law. Preserve integer endpoints exactly. |
-| Logs and scalar cuts | [Pareto and power](../validation/rounding/transformed.md#pareto-and-power), [held Lomax](../validation/rounding/conditional.md), [logarithmic series](../validation/rounding/scores.md#positive-integer-counts) | Combine exact endpoint or rational comparisons with bounded logarithms. Keep count inputs as integers. |
+| Logs and scalar cuts | [Pareto and power](../validation/rounding/transformed.md#pareto-and-power), [logarithmic series](../validation/rounding/scores.md#positive-integer-counts) | Combine exact endpoint or rational comparisons with bounded logarithms. Keep count inputs as integers. |
 | Transformed moments | [Log-normal and logit-normal](../validation/rounding/transformed.md#normal-transforms) | Bound centered log gaps near coincident data and prove exact symmetry cases. Rounding transformed observations first changes the target. |
 | Shared special functions | [Gamma, inverse gamma, log-gamma and Nakagami](../validation/rounding/transformed.md#four-gamma-fits), [transformed gamma](../validation/rounding/conditional.md), [beta](../validation/rounding/scores.md#beta) and [fixed beta transforms](../validation/rounding/beta_transfers.md) | A checked digamma enclosure would serve several shape scores. Joint beta further needs a two-dimensional inclusion argument. |
 

@@ -23,6 +23,7 @@ PRODUCER_ONLY = {"cauchy", "huber", "gompertz", "gb2", "fpareto",
 EXTRA = {
     "count64.hpp": ["nbinom", "pig"],  # joint only
     "kumar64.hpp": ["kumar"] * 3,  # joint and either single hold
+    "lomax64.hpp": ["lomax"] * 2,  # either single hold
 }
 
 

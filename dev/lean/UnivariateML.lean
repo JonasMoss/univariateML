@@ -8,6 +8,8 @@ public import UnivariateML.Generic.Compactification
 public import UnivariateML.Generic.Escape
 public import UnivariateML.Generic.Demo
 public import UnivariateML.Family.Lomax
+public import UnivariateML.Family.LomaxHeldCheck
+public import UnivariateML.Family.LomaxMidpoint
 public import UnivariateML.Family.FKML
 public import UnivariateML.Family.FKMLContact
 public import UnivariateML.Family.FKMLExtremes

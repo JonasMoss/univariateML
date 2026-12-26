@@ -153,6 +153,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck \
   UnivariateML.Family.PortableRational UnivariateML.Family.CauchyDisk UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricTailProfile UnivariateML.Family.AsymmetricHuge UnivariateML.Family.AsymmetricPairOverflow \
   UnivariateML.Family.AsymmetricScaledPair UnivariateML.Family.AsymmetricSymmetry UnivariateML.Family.AsymmetricCounts UnivariateML.Family.AsymmetricRank \
+  UnivariateML.Family.LomaxHeldCheck UnivariateML.Family.LomaxMidpoint \
   UnivariateML.Family.KumaraswamyCheck UnivariateML.Family.KumaraswamyOverflow \
   UnivariateML.Family.PigProfile UnivariateML.Family.PigJoint \
   UnivariateML.Family.PigCut UnivariateML.Family.NegBinomialCut \
@@ -172,9 +173,9 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/NegBinomialCutChecks.lean)
 ```
 
-The reproduction commands list 77 targets for Lean 4.36.0. The
+The reproduction commands list 79 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 315 audited theorems.
+`Classical.choice` and `Quot.sound` for the 321 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
@@ -237,7 +238,8 @@ held and either or both beta shapes free.
 
 [Conditional fits](conditional.md) cover fixed-location Laplace models,
 fixed-power transformed gamma models, Burr and inverse Burr, and either
-coefficient held in Gompertz, Lomax and Kumaraswamy.
+coefficient held in Gompertz, Lomax and Kumaraswamy. The
+[native Lomax pilot](native/lomax64.md) includes Lean checks for both holds and overflow.
 
 [Joint profiles](../../research/joint-profiles.md) cover Gompertz and Kumaraswamy with
 both coefficients free and transformed gamma in either direction with

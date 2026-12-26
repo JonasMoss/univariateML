@@ -21,8 +21,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 315 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 77
+[Audit.lean](../validation/rounding/Audit.lean) lists 321 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 79
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -34,6 +34,8 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [ScoreBracket](../lean/UnivariateML/Generic/ScoreBracket.lean) and [AsymmetricLogisticBracket](../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | `Score.bracket`, `existsUnique_mle`, `bracket` | Unique maximum for the transformed objective and localization given inequalities over four full sides. The numerical checker below uses these real inequalities. |
 | [FatigueCuts](../lean/UnivariateML/Family/FatigueCuts.lean) and [FatigueSearch](../lean/UnivariateML/Family/FatigueSearch.lean) | `joint_score_sign`, `joint_shape_cut_rat`, `Search.fit_correct` | From positive nonconstant rational excesses to both nearest-even words of the unique Birnbaum–Saunders maximum, with overflow sentinels. |
 | [Huber](../lean/UnivariateML/Family/Huber.lean) | `joint_of_scores` | At fixed cutoff any joint score zero is a global maximum. See the active-set results below. |
+| [LomaxHeldCheck](../lean/UnivariateML/Family/LomaxHeldCheck.lean) | `HeldRate.certified`, `HeldShape.certified`, `RateOverflow.certified`, `ShapeOverflow.certified` | Prove unique optimality and rounding or overflow with one coefficient held. |
+| [LomaxMidpoint](../lean/UnivariateML/Family/LomaxMidpoint.lean) | `tie_dvd`, `no_normal_tie` | With shape held, a tie forces the odd midpoint factor to divide the sample size. |
 | [KumaraswamyOverflow](../lean/UnivariateML/Family/KumaraswamyOverflow.lean) | `Tail.overflow`, `Tail.held_overflow`, `Tail.certified` | Prove that no finite word rounds the second shape, or certify both finite words near the transition. |
 | [KumaraswamyCheck](../lean/UnivariateML/Family/KumaraswamyCheck.lean) | `certified`, `held_a_certified`, `held_b_certified` | Check both free shapes or either single hold using rational log and power bounds. |
 | [HuberCheck](../lean/UnivariateML/Family/HuberCheck.lean) | `certified`, `multiple`, `unbounded` | Recompute the scale quadratic from tagged observations and prove both words for a unique fit, or classify a flat interval or divergence. |
@@ -134,7 +136,7 @@ A successful rigorous interval inclusion stands on its own.
 | Joint Poisson–inverse Gaussian | [Profile concavity](../../univariateML-cpp/include/cppunivariate/distributions/pig/README.md#shape-profile-certificate) and the sample mean reduction | [Python cut tests](../validation/rounding/count_fit.md) use rational means and quadratic-field shape signs. [PigCut.certified](../lean/UnivariateML/Family/PigJoint.lean) proves strict global optimality over positive means and shapes and both nearest-even roundings from executable acceptance. |
 | Negative binomial size and probability | [NegBinomial.jointMLE_iff](../lean/UnivariateML/Family/NegBinomial.lean) for positive mean requires variance with divisor $n$ above the mean | [Joint count checks](../validation/rounding/count_fit.md) use rational sums and log bounds at public cuts. [NegBinomial.Cut.certified](../lean/UnivariateML/Family/NegBinomialCut.lean) proves uniqueness and both roundings from executable acceptance. Both coordinates are transcendental by the written Hermite–Lindemann argument. The separate Lean theorem [transcendental_shape](../lean/UnivariateML/Family/TranscendenceNegBinomial.lean) takes SC explicitly. Holding size gives a different, rational probability test. |
 | Kumaraswamy shapes | [Kumaraswamy.existsUnique_joint](../lean/UnivariateML/Family/Kumaraswamy.lean) for nonconstant samples in $(0,1)$ | [Profile checks](../research/joint-profiles.md) enclose both coordinates. [Lean replay](../research/joint-profiles.md#lean-replay-for-both-shapes-and-each-hold) proves unique optimality and rounding for accepted joint and single-hold fits. The [native pilot](../validation/rounding/native/kumar64.md) covers finite words and overflow. [Lean overflow replay](../research/joint-profiles.md#lean-overflow-replay) covers all 31 recorded overflows. General midpoint exclusion remains open. |
-| Lomax shape and scale | [LomaxPeaks.enumerate](../lean/UnivariateML/Family/LomaxEnumeration.lean) reduces positive samples to finitely many comparisons | [Peak comparison](../research/lomax-rounding.md) uses strict enclosures. For algebraic data, excluding ties between distinct stationary rates uses a two-exponent form of SC. Excluding a finite versus exponential tie is unconditional. Neither result excludes coefficient midpoints. |
+| Joint Lomax shape and rate | [LomaxPeaks.enumerate](../lean/UnivariateML/Family/LomaxEnumeration.lean) reduces positive samples to finitely many comparisons | [Peak comparison](../research/lomax-rounding.md) uses strict enclosures. For algebraic data, excluding ties between distinct stationary rates uses a two-exponent form of SC. Excluding a finite versus exponential tie is unconditional. Neither result excludes coefficient midpoints. |
 
 ### Held fits and exact controls
 

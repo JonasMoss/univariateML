@@ -1,3 +1,5 @@
+import UnivariateML.Family.LomaxHeldCheck
+import UnivariateML.Family.LomaxMidpoint
 import UnivariateML.Family.KumaraswamyOverflow
 import UnivariateML.Family.KumaraswamyCheck
 import UnivariateML.Family.NegBinomialCut
@@ -393,3 +395,10 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Kumaraswamy.Check.Tail.held_overflow
 #print axioms UnivariateML.Kumaraswamy.Check.Tail.certified
 #print axioms UnivariateML.Generic.Binary64.Search.no_rounds_of_overflow
+
+#print axioms UnivariateML.Lomax.Check.HeldRate.certified
+#print axioms UnivariateML.Lomax.Check.HeldShape.certified
+#print axioms UnivariateML.Lomax.Check.RateOverflow.certified
+#print axioms UnivariateML.Lomax.Check.ShapeOverflow.certified
+#print axioms UnivariateML.Lomax.Midpoint.tie_dvd
+#print axioms UnivariateML.Lomax.Midpoint.no_normal_tie
