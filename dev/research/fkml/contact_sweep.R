@@ -9,6 +9,7 @@ for (n in sizes) {
   fit <- mlfkml_certified(x, nodes=100000L)
   cat(n, fit$status, fit$exclusion$nodes, fit$peaks$depth, fit$contact, "\n")
   print(fit$peaks$profile)
+  stopifnot(identical(fit$peaks$concave_fallbacks, 0), fit$peaks$profile["contracted"]>0)
   print(fit$bounds, digits=14)
   print(fit$logLik_supremum, digits=16)
   stopifnot(fit$certified, fit$exclusion$stage=="unique", fit$peaks$excluded,

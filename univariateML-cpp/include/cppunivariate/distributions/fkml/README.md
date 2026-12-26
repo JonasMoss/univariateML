@@ -112,8 +112,10 @@ samples of sizes 30, 50 and 100. The
 [contact search](../../../../../dev/research/fkml/contact_fit.md)
 certifies the three symmetric half-shape samples at those sizes,
 including a right contact at size 50. All nine examples finished within
-150,000 nodes each with finer probability bins near the tails.
-Seven finished within the default 100,000 nodes. A search stopped early can tighten the likelihood
+150,000 nodes each. Eight finished within the default 100,000 nodes.
+The nonnegative quadrant needed only shape splits in all nine searches,
+including the contact cases. The worker reports any return to nuisance
+box subdivision there in `peaks$concave_fallbacks`. A search stopped early can tighten the likelihood
 bound while leaving the coefficients uncertified.
 The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lean.md)
 verify the centered power criterion and its limiting maximizer in Lean.

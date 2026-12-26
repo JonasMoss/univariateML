@@ -13,6 +13,7 @@ for (n in sizes) {
         fit$coefficients, fit$logLik, diff(fit$logLik_supremum), "\n")
     stopifnot(fit$certified, isTRUE(fit$peaks$excluded), fit$exclusion$nodes <= 150000)
     print(fit$peaks$profile)
+    stopifnot(identical(fit$peaks$concave_fallbacks, 0))
     input <- tempfile()
     writeBin(as.double(c(fit$coefficients, fit$bounds, fit$logLik_supremum,
                          samples[[family]])), input)

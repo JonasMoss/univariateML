@@ -175,8 +175,8 @@ whether **both** the local maximum and boundary exclusion checks passed.
 | 500 | Yes | Yes | Yes |
 
 The three edge candidates now have [contact proofs](contact_fit.md).
-Thirteen of the fifteen fits certified globally within the default
-100,000 nodes, including both larger half-shape draws at depth 21.
-Only the size-30 and size-50 normal draws needed a
+Fourteen of the fifteen fits certified globally within the default
+100,000 nodes. The nonnegative quadrant needed no nuisance box fallback
+in any of the fifteen searches. Only the size-30 normal sample needed a
 [larger budget](peaks.md). These selected inputs
 share random streams across sizes and do not estimate success frequency.

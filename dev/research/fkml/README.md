@@ -36,7 +36,9 @@ exclude the shape boundary on ordinary samples. The [global search](peaks.md)
 prioritizes shape rectangles by a bound on the best likelihood over
 their remaining location and scale ranges. Where the worker verifies
 [conditional log concavity](conditional.md), it can eliminate both
-coordinates in one bound. A partial search can narrow
+coordinates in one bound. For the 15 seeded searches in the
+[ordinary sweep](local_fit.md), all refinement inside the nonnegative
+quadrant used shape splits alone. A partial search can narrow
 the likelihood interval before it proves uniqueness. For a maximum at a sample endpoint,
 the [contact search](contact_fit.md) also checks competitors arbitrarily
 close to the edge. Try `nodes=150000L` for the examples. Check

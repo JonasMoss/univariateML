@@ -34,7 +34,10 @@ The following fields distinguish what has been proved.
   `pruned` counts shape cells settled without nuisance splitting.
   `contracted` counts cells passed to the next shape split with one
   enclosure for all competitive location and scale pairs. Other attempts
-  retain the box search, possibly with a tighter likelihood bound.
+  can keep the inherited cover or resume box subdivision.
+  `peaks$concave_fallbacks` counts nonnegative shape cells that needed
+  the box search after an inconclusive profile check. Zero says nothing
+  about the separate boundary check or cells with a negative shape.
 * For an ordinary [contact fit](contact_fit.md), `contact` identifies
   the sample minimum or maximum and `boundary$excluded` is false.
   The local certificate includes approaches from the open square.
@@ -47,9 +50,9 @@ The following fields distinguish what has been proved.
   When the [shape search](peaks.md#profile-bounds-and-interruption)
   has a finite upper bound, the fitter intersects it with the earlier
   enclosure even on budget exhaustion. On the seeded size-30 logistic
-  example, 71,691 nodes leave a log likelihood interval less than
+  example, 49,476 nodes leave a log likelihood interval less than
   $10^{-5}$ wide. The coefficients remain uncertified until
-  all rivals are excluded at 71,692 nodes. A likelihood bound alone
+  all rivals are excluded at 49,477 nodes. A likelihood bound alone
   gives no accuracy guarantee for a coefficient vector.
 * `nodes` limits the combined rank, boundary and interior trees. On failure, `exclusion` records the
   stage and nodes consumed. The existing fitter runs with its own

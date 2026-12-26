@@ -98,7 +98,7 @@ struct Peaks {
   BoundarySearch &search;
   vector<I> &x;
   int depth = 0;
-  int attempts = 0, pruned = 0, contracted = 0;
+  int attempts = 0, pruned = 0, contracted = 0, concave_fallbacks = 0;
   bool contact = false;
   V region;
   Peaks(BoundarySearch &s) : search(s), x(s.x) {}
@@ -218,48 +218,99 @@ struct Peaks {
   };
   double pending = numeric_limits<double>::infinity();
 
+  // Return one upper bound for the entire shape rectangle. Only the
+  // contact search can use the gap coordinate to prove local containment.
+  profile_dual::Profile profile(I a, I b, const vector<Box> &boxes) {
+    double cap = numeric_limits<double>::infinity();
+    if (a.l > 0 && b.l > 0) {
+      // Supported data span one unit, so rate <= 1/a + 1/b and D >= 2.
+      cap = (I(x.size()) * (log_interval(inv(a.l) + inv(b.l)) - logtwo)).h;
+      if (cap < search.threshold) {
+        profile_dual::Profile result;
+        result.upper = cap;
+        return result;
+      }
+    }
+    // Only propagate a face enclosure on cells approaching that face.
+    bool face = contact && (1 - a.h) <= 2 * a.rad();
+    auto proof = profile_dual::bound(x, a, b, boxes, search.threshold, face);
+    if (face && !isfinite(proof.upper))
+      proof = profile_dual::bound(x, a, b, boxes, search.threshold);
+    // At nonnegative shapes the boxes supply only a numerical seed.
+    // A reflected endpoint trial can reject a cell even if Newton fails.
+    if (a.l >= 0 && b.l >= 0 && !isfinite(proof.upper) && max(a.l, b.l) >= .75) {
+      if (a.l >= b.l && !face) {
+        cap = min(cap, profile_dual::bound(x, a, b, boxes, search.threshold, true).upper);
+      } else if (b.l > a.l) {
+        vector<I> reflected;
+        for (auto it = x.rbegin(); it != x.rend(); ++it)
+          reflected.push_back(1 - *it);
+        cap = min(cap, profile_dual::bound(reflected, b, a, boxes, search.threshold, true).upper);
+      }
+    }
+    // The span and reflected bounds alone need not converge on refinement.
+    if (cap < search.threshold || isfinite(proof.upper))
+      proof.upper = min(proof.upper, cap);
+    return proof;
+  }
+
   void refine(vector<Cell> &heap, const Cell &parent, I a, I b) {
     int level = parent.level + 1;
     // Near an interior root, fast series error can dominate the likelihood gap.
     precise = !contact && level >= 19;
     depth = max(depth, level);
     Cell child{a, b, level, parent.upper, {}};
-    if (level < 3) {
+    bool concave = a.l >= 0 && b.l >= 0;
+    if (level < 3 && concave) {
+      child.boxes = parent.boxes;
+    } else if (level < 3) {
       Envelope env(a, b);
       for (auto box : parent.boxes)
         search.collect(env, false, box.m, box.s, level ? 2 : 3, child.boxes);
     } else {
       // Try one dual bound for the whole shape cell. The size and depth
       // cutoffs only control when this extra work is likely to pay off.
-      if (a.l >= -.25 && b.l >= -.25 && level >= 5 && (parent.boxes.size() >= 5 || level >= 7)) {
+      if (concave || (a.l >= -.25 && b.l >= -.25 && level >= 5 &&
+                      (parent.boxes.size() >= 5 || level >= 7))) {
         check(--search.remaining >= 0);
         ++attempts;
         try {
-          auto proof = profile_dual::bound(x, a, b, parent.boxes, search.threshold);
+          auto proof = profile(a, b, parent.boxes);
           double upper = proof.upper;
           if (upper < search.threshold) {
             ++pruned;
             return;
           }
           child.upper = min(child.upper, upper);
-          if (!contact && proof.rate.l > 0 && level >= 6) {
+          if (proof.rate.l > 0) {
             // The dual gap covers every competitive nuisance pair. Replace
             // the old boxes by this enclosure and bisect only the shapes.
-            if (a.l >= region[2].l && a.h <= region[2].h && b.l >= region[3].l &&
-                b.h <= region[3].h && proof.shift.l >= region[0].l &&
-                proof.shift.h <= region[0].h && proof.rate.l >= region[1].l &&
+            I shift = proof.shift;
+            if (contact && a.l > 0)
+              shift = proof.contact_gap.h > 0 ? proof.contact_gap : shift - .5 * proof.rate + inv(a);
+            if ((!contact || a.l > 0) && a.l >= region[2].l && a.h <= region[2].h && b.l >= region[3].l &&
+                b.h <= region[3].h && shift.l >= region[0].l &&
+                shift.h <= region[0].h && proof.rate.l >= region[1].l &&
                 proof.rate.h <= region[1].h) {
               ++pruned;
               return;
             }
             child.boxes.push_back({.5 - proof.shift / proof.rate, inv(proof.rate)});
             ++contracted;
+          } else if (concave && isfinite(upper)) {
+            child.boxes = parent.boxes;
           }
         } catch (const runtime_error &) {
           // No valid dual bound. Retain the full inherited cover.
         }
       }
+      // On coarse concave cells an inconclusive trial can simply pass
+      // the entire cover on to smaller shape rectangles.
+      if (child.boxes.empty() && concave && level <= 8)
+        child.boxes = parent.boxes;
       if (child.boxes.empty()) {
+        if (concave)
+          ++concave_fallbacks;
         Mesh mesh(a, b);
         if (level <= 5 && parent.boxes.size() >= 6)
           mesh.envelope.emplace(a, b);

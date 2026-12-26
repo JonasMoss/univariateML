@@ -53,12 +53,12 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
     status <- system2(worker, shQuote(c(input, output)))
     if (status==1) return(NULL)
     if (status!=0) stop("FKML local proof worker failed")
-    z <- readBin(output, "double", 23)
-    stopifnot(length(z)==23, all(is.finite(z[-20])),
+    z <- readBin(output, "double", 24)
+    stopifnot(length(z)==24, all(is.finite(z[-20])),
               is.finite(z[20]) || (z[17]==0 && z[20]==Inf))
     list(contact=contact, interior=z[15]==1, nodes=z[16], unique=z[17]==1,
          peak_nodes=z[18], depth=z[19], maximum=z[20],
-         profile=c(attempts=z[21], pruned=z[22], contracted=z[23]),
+         profile=c(attempts=z[21], pruned=z[22], contracted=z[23]), concave_fallbacks=z[24],
          bounds=matrix(z[1:8], 4, 2, byrow=TRUE,
                        dimnames=list(names(p), c("lower","upper"))),
          coefficients=setNames(z[9:12], names(p)),
@@ -90,7 +90,8 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L) {
             fit$contact <- if (proof$coefficients[3]==1) "minimum" else "maximum"
           used <- used + proof$nodes + proof$peak_nodes
           fit$peaks <- list(nodes=proof$peak_nodes, depth=proof$depth,
-                            excluded=proof$unique, profile=proof$profile)
+                            excluded=proof$unique, profile=proof$profile,
+                            concave_fallbacks=proof$concave_fallbacks)
           stage <- if (used>=nodes) "budget" else "peaks"
         } else {
           used <- used + proof$nodes

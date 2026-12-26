@@ -78,6 +78,11 @@ in the preceding verified neighborhood permits rejection. The contact
 tree allows shape depth 26. It uses the same arithmetic assumptions
 and node budget as the interior tree.
 
+The [conditional bound](conditional.md#balancing-at-a-support-endpoint)
+can bound both gap and rate for an entire shape cell. This lets the
+search prove containment in the contact neighborhood directly or
+refine just the shapes. The following box bound also remains available.
+
 Near the endpoint, remove the minimum from the sum of supporting
 planes. Its gap satisfies $l\ge p+p^a/a$. Take
 $P\ge l_{hi}/2$ with $0<P<1$, and set
@@ -109,9 +114,9 @@ tolerance $10^{-10}$ within the default 100,000-node budget.
 
 | Size | Contact | $a$ | $b$ | Max log likelihood | Nodes | Depth |
 |---:|:---|---:|---:|---:|---:|---:|
-| 30 | Minimum | 1 | 0.5294198341 | −31.640879143627 | 47,251 | 15 |
-| 50 | Maximum | 0.6827109042 | 1 | −63.071023346863 | 71,640 | 20 |
-| 100 | Minimum | 1 | 0.6177896414 | −120.004406973092 | 53,590 | 19 |
+| 30 | Minimum | 1 | 0.5294198341 | −31.640879143627 | 26,180 | 15 |
+| 50 | Maximum | 0.6827109042 | 1 | −63.071023346863 | 33,879 | 21 |
+| 100 | Minimum | 1 | 0.6177896414 | −120.004406973092 | 26,043 | 20 |
 
 Values are rounded except for the exact contact shapes. The widest
 log likelihood enclosure was under $7.3\cdot10^{-12}$. The

@@ -64,9 +64,81 @@ void challenge_profile() {
   check(!isfinite(failed.upper) && failed.rate.l == 0);
 }
 
+// Compare the endpoint dual with feasible fits at both ends and the
+// center of each shape interval, including positive gaps and contact.
+void challenge_face() {
+  vector<I> x{0, .05, .1, .2, .25, .3, .4, .55, .65, .85, 1};
+  int checked = 0;
+  for (int depth : {8, 12, 16, 20}) {
+    double w = ldexp(1., -depth);
+    for (I A : {I(1 - w, 1), I(1 - 2 * w, 1 - w)}) {
+      I B(.5, .5 + w);
+      vector<double> p(x.size(), .5);
+      check(profile_dual::anchors(x, A.mid(), B.mid(), -1, 2, p, true));
+      long double r = term(p.back(), A.mid()) - term(1.L - p.back(), B.mid()) + 1.L / A.mid();
+      for (long double a : {A.l, A.mid(), A.h})
+        for (long double b : {B.l, B.mid(), B.h})
+          for (long double gap : {0.L, .000001L, .001L}) {
+            if (gap == 0 && a < 1)
+              continue;
+            long double t = gap - 1 / a, ll = x.size() * logl(r);
+            for (I y : x) {
+              if (gap == 0 && y.l == 0) {
+                ll -= logl(2);
+                continue;
+              }
+              long double lo = 0, hi = 1, z = t + r * y.mid();
+              for (int j = 0; j < 62; ++j) {
+                long double u = (lo + hi) / 2;
+                (term(u, a) - term(1 - u, b) < z ? lo : hi) = u;
+              }
+              check(lo > 0 && hi < 1);
+              ll -= logl(powl(lo, a - 1) + powl(1 - lo, b - 1));
+            }
+            auto result = profile_dual::bound(x, A, B, {{.5, .5}}, double(ll) - 1e-10, true);
+            check(isfinite(result.upper) && result.upper >= ll);
+            check(result.rate.l > 0 && result.rate.l <= r && r <= result.rate.h);
+            check(result.shift.l <= t + r / 2 && t + r / 2 <= result.shift.h);
+            check(result.contact_gap.l <= gap && gap <= result.contact_gap.h);
+            ++checked;
+          }
+    }
+  }
+  cout << checked << " endpoint dual bounds and gap enclosures passed\n";
+}
+
+// Check the slope brackets directly, independently of the curvature test.
+void challenge_bracket() {
+  int checked = 0;
+  for (I A : {I(0, .0625), I(.25, .5), I(.875, 1)})
+    for (I B : {I(0, .0625), I(.5, .75), I(.9375, 1)})
+      for (double p : {.001, .2, .5, .8, .999}) {
+        Plane plane(p, A, B);
+        for (double k : {-.8, 0., .8}) {
+          I mismatch = plane.g - k + sym(plane.spread);
+          double cap = profile_dual::bracket(p, A, B, k, mismatch);
+          check(isfinite(cap));
+          for (long double a : {A.l, A.h})
+            for (long double b : {B.l, B.h}) {
+              auto value = [&](long double u) {
+                return -logl(powl(u, a - 1) + powl(1 - u, b - 1)) -
+                       k * (term(u, a) - term(1 - u, b));
+              };
+              for (long double u : {1e-9L, .01L, .1L, .4L, .7L, .99L, 1 - 1e-9L}) {
+                check(value(u) - value(p) <= cap);
+                ++checked;
+              }
+            }
+        }
+      }
+  cout << checked << " slope bracket comparisons passed\n";
+}
+
 int main() {
   precise = false;
   challenge_profile();
+  challenge_face();
+  challenge_bracket();
   mt19937 rng(114);
   auto pick = [&](I a) { return array<double, 3>{a.l, a.mid(), a.h}[rng() % 3]; };
   for (int i = 0; i < 500; ++i) {
