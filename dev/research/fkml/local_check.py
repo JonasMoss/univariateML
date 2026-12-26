@@ -73,10 +73,10 @@ def run(tmp):
         x.append(math.log(u/(1-u)))
     # A deliberately rounded starting point, with opposite signs for the tails.
     start = [-.42706, 1.18974, .22652, -.10828]
-    data = [len(x), 1e-10, *start, 100000, *x]
+    data = [len(x), 1e-10, *start, 100000, *x, 0]
     (tmp/'in').write_bytes(struct.pack(f'{len(data)}d', *data))
     subprocess.run([exe, tmp/'in', tmp/'out'], check=True)
-    res = struct.unpack('30d', (tmp/'out').read_bytes())
+    res = struct.unpack('32d', (tmp/'out').read_bytes())
     assert res[14] == 1 and res[15]+res[17] <= 100000
     p = list(map(mp.mpf, res[8:12]))
     fit = mp.findroot(lambda *theta: score(x, *theta), p, tol=mp.mpf('1e-35'))

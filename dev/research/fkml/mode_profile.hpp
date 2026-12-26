@@ -5,7 +5,7 @@
 namespace mode_profile {
 struct Step {
   double knot, cost;
-  bool left; // charge if z < knot, otherwise charge if z > knot
+  double total; // downward-rounded prefix sum
 };
 
 // A ray fixes one observation at a left knot. The other standardized
@@ -38,13 +38,13 @@ struct Ray {
     }
   }
 
-  double best(int n) {
+  double best(int n, double start = 0) {
     sort(events.begin(), events.end());
     double upper = -numeric_limits<double>::infinity();
     for (auto event : events) {
       // At a tie, remove every expiring penalty before adding any
       // new one. The value at the knot dominates the left limit.
-      if (event.change > 0 && event.rate > 0)
+      if (event.change > 0 && event.rate > 0 && event.rate >= start)
         upper = max(upper, (n * log_positive(event.rate) - penalty).h);
       penalty = dn(penalty + event.change);
     }
@@ -104,17 +104,30 @@ struct Sample {
   }
 
   template<int bins> double bound(I a, I b, I shift = I(-limit, limit)) const {
-    check(a.mag() <= 1 && b.mag() <= 1 && shift.mag() <= limit);
+    check(shift.mag() <= limit);
+    double u = sweep<bins>(x, a, b, shift, I(0, limit), outside);
+    return (I(u) - normalization).h;
+  }
+
+  // In normalized units. floor is a valid starting upper bound for
+  // omitted regions. A finite cutoff permits an inconclusive early exit.
+  template<int bins>
+  static double sweep(const vector<I> &x, I a, I b, I shift, I rate, double floor,
+                      double cutoff = numeric_limits<double>::infinity()) {
+    check(a.mag() <= 1 && b.mag() <= 1 && rate.l >= 0 && rate.h > rate.l && rate.h <= limit);
     ProbabilityTable<bins, true> table(a, b);
     int n = x.size();
-    vector<Step> steps;
+    check(n >= 3);
+    array<vector<Step>, 2> sides;
     double base = table.penalty[table.peak];
     for (bool left : {true, false}) {
-      double previous = base;
+      auto &steps = sides[left];
+      double previous = base, total = 0;
       auto add = [&](double knot, double value) {
         double increment = (I(value) - previous).l;
         if (increment > 0) {
-          steps.push_back({knot, increment, left});
+          total = dn(total + increment);
+          steps.push_back({left ? -knot : knot, increment, total});
           previous = value;
         }
       };
@@ -137,32 +150,74 @@ struct Sample {
       }
     }
 
-    double upper = outside;
+    double upper = floor;
+    int k = max(1, n / 4);
+    double gap = 1;
+    for (int i = k; i < n; ++i)
+      gap = min(gap, (x[i] - x[i-k]).l);
     Ray ray;
-    auto visit = [&](double knot, I pivot) {
-      // shift = knot - pivot*r. Exclude points outside the requested
-      // strip with a penalty larger than the entire possible gain.
-      ray.reset((n * I(base)).l, limit);
-      ray.charge((I(shift.l) - knot).l, pivot.l, n * 128.);
-      ray.charge((I(knot) - shift.h).l, -pivot.h, n * 128.);
-      for (I y : x) {
-        I d = y - pivot;
-        for (auto step : steps) {
-          if (step.left)
-            ray.charge((I(step.knot) - knot).l, -d.h, step.cost);
-          else
-            ray.charge((I(knot) - step.knot).l, d.l, step.cost);
-        }
-      }
-      upper = max(upper, ray.best(n));
+    // For each side count knots strictly below the signed position.
+    auto count = [](const vector<Step> &side, double z) {
+      return lower_bound(side.begin(), side.end(), z,
+                         [](const Step &s, double v) { return s.knot < v; }) - side.begin();
     };
-    visit(shift.l, 0);
-    if (shift.h > shift.l)
-      for (I pivot : x)
-        for (auto step : steps)
-          if (step.left)
-            visit(step.knot, pivot);
-    return (I(upper) - normalization).h;
+    // A slab can be dropped before generating a single event. Otherwise
+    // only steps whose state can change on the slab enter the sweep.
+    for (double lo = rate.l; lo < rate.h;) {
+      double hi = min(rate.h, max(2., lo * 2));
+      I slab(lo, hi);
+      lo = hi;
+      if (gap > 1e-30 && slab.l >= 2) {
+        I tail = 4 / (sq(I(gap)) * slab.l);
+        double cap = (k * log_positive(slab.l / 2) + (n-k) * log_interval(tail)).h;
+        if (cap <= upper) break;
+      }
+      I gain = n * log_positive(hi);
+      double initial = (n * I(base)).l;
+      if ((gain - initial).h <= upper) continue;
+      auto visit = [&](double knot, I pivot) {
+        I t = knot - pivot * slab;
+        if (t.h < shift.l || t.l > shift.h) return;
+        double fixed = initial;
+        for (I y : x) {
+          I z = knot + (y - pivot) * slab;
+          for (int left : {0, 1}) {
+            const auto &side = sides[left];
+            auto first = count(side, left ? -z.h : z.l);
+            if (first) fixed = dn(fixed + side[first-1].total);
+          }
+          if ((gain - fixed).h <= upper) return;
+        }
+        ray.reset(fixed, hi);
+        for (I y : x) {
+          I d = y - pivot;
+          I z = knot + d * slab;
+          for (int left : {0, 1}) {
+            const auto &side = sides[left];
+            double low = left ? -z.h : z.l, high = left ? -z.l : z.h;
+            auto first = count(side, low);
+            for (size_t j = first; j < side.size() && side[j].knot < high; ++j)
+              ray.charge((I(left ? -knot : knot) - side[j].knot).l,
+                         left ? -d.h : d.l, side[j].cost);
+          }
+        }
+        ray.charge((I(shift.l) - knot).l, pivot.l, n * 128.);
+        ray.charge((I(knot) - shift.h).l, -pivot.h, n * 128.);
+        upper = max(upper, ray.best(n, slab.l));
+      };
+      visit(shift.l, 0);
+      if (shift.l < 0 && shift.h > 0) visit(0, 0);
+      if (shift.h > shift.l)
+        for (I pivot : x) {
+          I range = shift + pivot * slab;
+          for (auto step : sides[1]) {
+            if (-step.knot < range.l) break;
+            if (-step.knot <= range.h) visit(-step.knot, pivot);
+            if (upper >= cutoff) return numeric_limits<double>::infinity();
+          }
+        }
+    }
+    return upper;
   }
 };
 } // namespace mode_profile

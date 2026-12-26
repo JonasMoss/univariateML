@@ -30,6 +30,21 @@ int main() {
       I left(max(-1., a-.01), min(1., a+.01));
       I right(max(-1., b-.01), min(1., b+.01));
       check(sample.bound<64>(left, right, I(mid-.01, mid+.01)) >= ll - 1e-9);
+      // Inherited boxes can be narrow or straddle several rate slabs.
+      // No cutoff below this feasible value may exclude the box.
+      double r = x.back() - x.front();
+      double feasible = double(ll + 4 * log((long double)r)) - 1e-8;
+      for (double width : {.001, .8}) {
+        I rates((1-width)*r, (1+width)*r), shifts(mid-width, mid+width);
+        double cap = Sample::sweep<64>(sample.x, left, right, shifts, rates, -1000.);
+        check(isfinite(cap) && cap >= feasible);
+        double trial = Sample::sweep<64>(sample.x, left, right, shifts, rates,
+                                         nextafter(feasible, -INFINITY), feasible);
+        check(trial >= feasible);
+        double cutoff = cap + .1;
+        check(Sample::sweep<64>(sample.x, left, right, shifts, rates,
+                                nextafter(cutoff, -INFINITY), cutoff) < cutoff);
+      }
       double lower = sample.witness(a, b, mid, x.back()-x.front());
       check(lower <= ll + 1e-9 && lower >= ll - 1e-6);
     }

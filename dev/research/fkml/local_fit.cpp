@@ -150,7 +150,7 @@ V contact_region(const vector<I> &x, I r, I b) {
 }
 
 void certify_contact(vector<double> raw, double s, double b, bool flip, double tol, int limit,
-                     ofstream &out) {
+                     int sweep_limit, ofstream &out) {
   if (flip)
     for (double &v : raw)
       v = -v;
@@ -185,6 +185,7 @@ void certify_contact(vector<double> raw, double s, double b, bool flip, double t
   BoundarySearch search;
   search.prepare(raw, witness, limit);
   Peaks tree(search);
+  tree.sweep_limit = int(sweep_limit);
   tree.contact = true;
   tree.region = contact_region(search.x, box[1], box[3]);
   check(tree.region[1].l <= r.l && r.h <= tree.region[1].h);
@@ -211,7 +212,8 @@ void certify_contact(vector<double> raw, double s, double b, bool flip, double t
                    double(tree.attempts), double(tree.pruned), double(tree.contracted),
                    double(tree.concave_fallbacks), double(tree.power_bounds),
                    double(tree.power_pruned), double(tree.power_contracted),
-                   double(tree.deep_bounds), double(tree.deep_contracted), double(tree.tail_splits)})
+                   double(tree.deep_bounds), double(tree.deep_contracted), double(tree.tail_splits),
+                   double(tree.sweeps), double(tree.swept)})
     out.write(reinterpret_cast<char *>(&d), sizeof d);
   check(bool(out));
 }
@@ -242,9 +244,12 @@ int main(int argc, char **argv) try {
     raw.push_back(read_value());
     data.push_back((I(raw.back()) - m) / s);
   }
+  double sweep_limit = read_value();
+  check(sweep_limit >= 0 && sweep_limit <= numeric_limits<int>::max() &&
+        sweep_limit == floor(sweep_limit));
   if (a == 1 || b == 1) {
     ofstream out(argv[2], ios::binary);
-    certify_contact(raw, s, a == 1 ? b : a, b == 1, tol, int(limit), out);
+    certify_contact(raw, s, a == 1 ? b : a, b == 1, tol, int(limit), int(sweep_limit), out);
     return 0;
   }
   auto box = certify(data, {0, 1, a, b});
@@ -277,6 +282,7 @@ int main(int argc, char **argv) try {
   double used = limit - max(0, search.remaining);
   double unique = 0, depth = 0, maximum = numeric_limits<double>::infinity();
   Peaks tree(search);
+  tree.sweep_limit = int(sweep_limit);
   if (interior && search.remaining > 0) {
     try {
       tree.run(bounds, raw);
@@ -301,7 +307,8 @@ int main(int argc, char **argv) try {
                    double(tree.attempts), double(tree.pruned), double(tree.contracted),
                    double(tree.concave_fallbacks), double(tree.power_bounds),
                    double(tree.power_pruned), double(tree.power_contracted),
-                   double(tree.deep_bounds), double(tree.deep_contracted), double(tree.tail_splits)})
+                   double(tree.deep_bounds), double(tree.deep_contracted), double(tree.tail_splits),
+                   double(tree.sweeps), double(tree.swept)})
     out.write(reinterpret_cast<char *>(&d), sizeof d);
   check(bool(out));
   return 0;

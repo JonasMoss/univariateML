@@ -2,6 +2,7 @@
 // See peaks.md for the supporting inequality and coverage argument.
 #pragma once
 #include "conditional.hpp"
+#include "mode_profile.hpp"
 #include <optional>
 
 M neighborhood_hessian(const vector<I> &x, V box) {
@@ -112,6 +113,7 @@ struct Peaks {
   BoundarySearch &search;
   vector<I> &x;
   int depth = 0;
+  int sweep_limit = 0, sweeps = 0, swept = 0;
   int attempts = 0, pruned = 0, contracted = 0, concave_fallbacks = 0;
   int tail_splits = 0, deep_bounds = 0, deep_contracted = 0;
   int power_bounds = 0, power_pruned = 0, power_contracted = 0;
@@ -270,6 +272,39 @@ struct Peaks {
     return proof;
   }
 
+  // Enclose the inherited nuisance cover in centered affine coordinates.
+  // Only a strict exclusion changes the cover.
+  bool sweep(I a, I b, const vector<Box> &boxes) {
+    check(--search.remaining >= 0);
+    ++sweeps;
+    try {
+      check(!boxes.empty() && search.threshold > 0);
+      I shift, rate;
+      for (const auto &box : boxes) {
+        I r = inv(box.s), t = (.5 - box.m) * r;
+        if (&box == &boxes.front()) {
+          rate = r;
+          shift = t;
+        } else {
+          rate = I(min(rate.l, r.l), max(rate.h, r.h));
+          shift = I(min(shift.l, t.l), max(shift.h, t.h));
+        }
+      }
+      vector<I> centered;
+      for (I y : x) centered.push_back(y - .5);
+      double cutoff = search.threshold;
+      double upper = mode_profile::Sample::sweep<64>(
+          centered, a, b, shift, rate, nextafter(cutoff, 0.), cutoff);
+      if (upper < cutoff) {
+        ++swept;
+        return true;
+      }
+    } catch (const runtime_error &) {
+      // Inconclusive. Subdivide the inherited boxes as usual.
+    }
+    return false;
+  }
+
   void refine(vector<Cell> &heap, const Cell &parent, I a, I b) {
     int level = parent.level + 1;
     // Near an interior root, fast series error can dominate the likelihood gap.
@@ -336,6 +371,11 @@ struct Peaks {
       if (child.boxes.empty()) {
         if (concave)
           ++concave_fallbacks;
+        // A coarse, skewed shape cell can still have many nuisance
+        // boxes. Bound the extra work independently of the node budget.
+        if (sweeps < sweep_limit && !concave && level == 4 && abs(a.l - b.l) >= 1 &&
+            parent.boxes.size() >= 20 && sweep(a, b, parent.boxes))
+          return;
         Mesh mesh(a, b);
         if (level <= 5 && parent.boxes.size() >= 6)
           mesh.envelope.emplace(a, b);

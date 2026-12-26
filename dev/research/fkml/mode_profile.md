@@ -100,7 +100,8 @@ can loosen the upper bound.
 Round expiration rates down and activation rates up. Sweep in increasing
 rate, subtracting expired charges before adding new ones at ties.
 Between events the objective increases with $n\log r$. Expirations
-only raise it, so evaluate immediately before activations and at $H$.
+only raise it, so evaluate immediately before activations and at each
+rate interval’s upper endpoint.
 Round accumulated penalties down, including on subtraction, using the
 [interval arithmetic assumptions](exclusion.md). Finally restore the
 span term and include the escape bounds.
@@ -110,3 +111,57 @@ working memory per rectangle. Choose 32, 64, 128 or 256 bins. Coarse
 steps leave slack even at singleton shapes. The sweep alone gives
 neither a uniqueness certificate nor arbitrary precision. The main
 fitter keeps its faster bounds and nuisance subdivision fallback.
+
+## Skipping events and using the bound in the fitter
+
+Partition the rate range into closed intervals, doubling the upper
+endpoint from 2 in the unrestricted case. Each interval has its own
+ray sweep. The spacing bound can terminate the entire remaining tail.
+For a given ray and interval, enclose each signed position ($z$ on
+the right and $-z$ on the left). A sorted prefix of charges holds
+throughout. Compute its sum rounded down. If the log rate gain at
+the upper endpoint less the guaranteed charges cannot improve the
+running upper bound, skip the ray on this interval. All other charges
+are nonnegative. Only knots between the position bounds can change
+state, so only they require events. Events before the interval update
+the initial penalty without contributing candidate maxima. A trial
+at zero shift when available can raise the running bound early.
+
+For an opt-in trial within the global search, run
+
+```r
+set.seed(114)
+x <- rnorm(30)
+fit <- mlfkml_certified(x, nodes=150000L, sweep_limit=12L)
+fit$peaks$sweep
+```
+
+At depth four, after the cheaper bounds, try a 64-bin sweep if a
+shape lower endpoint is negative, the lower endpoints differ by at
+least one and at least 20 nuisance boxes remain in the inherited
+cover. These are cost heuristics. Enclose the union by taking the
+interval hulls of $(.5-m)/s$ and $1/s$ over those boxes, where $m,s$
+are location and scale in unit-span coordinates. The hull may include
+extra pairs, which can only weaken exclusion. Use the same positive
+normalized threshold as the [peak search](peaks.md). Initialize the
+running upper bound one floating-point step below that threshold.
+This clamps low results upwards and permits skipping uncompetitive
+rays. A single ray reaching the threshold can terminate the trial as
+inconclusive. Only a strict exclusion discards the cell. On failure
+the caller retains the full inherited cover for ordinary subdivision.
+Each attempt consumes one node. A budget interruption leaves the
+parent bound in force.
+
+On the normal sample above, 12 trials eliminated two shape cells.
+Peak nodes dropped from 92,971 to 92,907 with identical certificate
+intervals. In the seeded half-shape contact example all 12 trials
+were inconclusive. This is why the default is zero. Counts alone
+do not establish an end-to-end speedup.
+
+For a standalone timing comparison, use the normal sample above and
+the square from the first example. Write the worker input with
+`writeBin(c(30,128,shape,shape,-2^36,2^36,x), "input")`. Compile
+`mode_profile.cpp` with C++17, `-O3 -ffp-contract=off`, then time five
+invocations with arguments `input output` excluding compilation. On
+this machine the median fell from 0.597 s at `df920a7a5` to 0.166 s
+with the interval filters. Both upper bounds round to −43.181979129.

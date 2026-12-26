@@ -40,6 +40,11 @@ The following fields distinguish what has been proved.
   `peaks$concave_fallbacks` counts nonnegative shape cells that needed
   the box search after an inconclusive profile check. Zero says nothing
   about the separate boundary check or cells with a negative shape.
+* Set `sweep_limit=12L` to try up to twelve [finite sweeps](mode_profile.md)
+  over competing conditional modes. Each consumes one node. The default
+  is zero because each sweep can cost more than the subdivisions it saves.
+  `peaks$sweep` counts attempts and strict exclusions separately from
+  `peaks$profile`. Inconclusive attempts leave the inherited cover intact.
 * `peaks$power` reports the subset of profile checks with a verified
   [joint quadratic](conditional.md#a-joint-bound-for-negative-shapes)
   using the tail inequality. `bounds` counts successful bounds, `pruned`

@@ -19,9 +19,29 @@ stopifnot(nrow(uniform$cells)==1, is.na(uniform$separated),
 set.seed(114)
 x <- rnorm(30)
 candidate <- mlfkml_certified(x, nodes=150000L)
+assisted <- mlfkml_certified(x, nodes=150000L, sweep_limit=12L)
+counts <- assisted$peaks$sweep
+stopifnot(candidate$certified, assisted$certified, identical(candidate$bounds, assisted$bounds),
+          identical(candidate$logLik_supremum, assisted$logLik_supremum),
+          all(candidate$peaks$sweep==0), counts["attempts"]<=12,
+          counts["attempts"]>counts["pruned"], counts["pruned"]>0)
+cat("Sweep attempts and exclusions", counts, "peak nodes",
+    candidate$peaks$nodes, assisted$peaks$nodes, "\n")
 lower <- candidate$logLik_supremum[1]
 root <- fkml_profile_bound(x, shape, shape, bins=128)
 refined <- fkml_profile_bound(x, shape, shape, bins=128, leaves=5)
 stopifnot(length(lower)==1, root$upper>=lower, refined$upper<lower)
 cat("Normal sample, root and refined upper bounds", root$upper, refined$upper,
     "versus feasible lower bound", lower, "\n")
+
+# A contact search must keep its entire cover after inconclusive sweeps.
+half <- rfkml(30, a=.5, b=.5)
+contact <- mlfkml_certified(half, sweep_limit=12L)
+stopifnot(contact$certified, contact$contact=="minimum",
+          contact$peaks$sweep["attempts"]>contact$peaks$sweep["pruned"])
+short <- suppressWarnings(mlfkml_certified(half, nodes=contact$exclusion$nodes-1,
+                                           sweep_limit=12L))
+stopifnot(!short$certified, short$exclusion$stage=="budget",
+          short$peaks$sweep["attempts"]>0, is.null(short$bounds),
+          short$logLik_supremum[2]>=contact$logLik_supremum[2])
+cat("Contact fallback and one-node-short checks passed\n")
