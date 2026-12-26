@@ -673,7 +673,7 @@ private theorem score_pos_of_variance_le (hn : 0 < n) {x : Fin n → ℕ}
   have ht' : 0 < t := by linarith
   exact (score_anti_to hn hm (hc t ht')).antitoneOn ⟨by positivity, ht⟩ ⟨ht', le_rfl⟩ ht
 
-private theorem score_root (hn : 0 < n) {x : Fin n → ℕ} (hm : 0 < mean x)
+theorem score_root (hn : 0 < n) {x : Fin n → ℕ} (hm : 0 < mean x)
     (hv : mean x < variance x) :
     ∃ r > 0, (∀ t ∈ Ioo 0 r, 0 < score x t) ∧ (∀ t > r, score x t < 0) := by
   have hlim : 0 < (n : ℝ) * (variance x - mean x) :=
