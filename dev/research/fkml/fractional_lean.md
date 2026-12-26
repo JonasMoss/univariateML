@@ -494,6 +494,7 @@ A shape-one contact has density $1/(2\sigma)$.
    preserves the likelihood near truth, including zero likelihoods. This
    lets the global result use the local endpoint proof without uniqueness.
 
-The Lean consistency result is in probability. The [strong consistency
-argument](theory.md#strong-consistency-of-global-fits) also covers vanishing
-average likelihood tolerances. Contact and moving-shape truths remain outside these profile theorems.
+The fractional limit theorem uses consistency in probability. The separate
+[strong consistency theorem](theory.md#strong-consistency-of-global-fits)
+covers the entire closed square, all correct holds and vanishing average
+log-likelihood tolerances. Contact and moving-shape truths remain outside these profile theorems.

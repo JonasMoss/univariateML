@@ -44,6 +44,7 @@ public import Asymptotics.Families.FKMLGlobalAffinity
 public import Asymptotics.Families.FKMLGlobalAttainment
 public import Asymptotics.Families.FKMLHalf
 public import Asymptotics.Families.FKMLSupport
+public import Asymptotics.Families.FKMLStrong
 public import Asymptotics.Families.FKMLCollapse
 public import Asymptotics.Families.FKMLGlobalBase
 public import Asymptotics.Families.FKMLGlobalBridge

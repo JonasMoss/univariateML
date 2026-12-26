@@ -170,8 +170,11 @@ that comparison unresolved.
 
 The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lean.md)
 verify the centered power criterion and its limiting maximizer in Lean.
-For two strictly fractional true shapes Lean proves global consistency
-in probability, measurable selection and independent Poisson endpoint
+At every fixed truth on the closed square, [Lean](../../../../../dev/lean/Asymptotics/Families/FKMLStrong.lean)
+proves almost sure attainment from sample size three for all correct holds
+and strong consistency for every fit whose ideal total log likelihood
+falls at most $o(n)$ below truth. This assumes iid observations without rounding.
+For two strictly fractional true shapes Lean proves measurable selection and independent Poisson endpoint
 limits over the full fitted square. The two shape errors have a joint
 Gaussian limit after root-n scaling, independent of both endpoint roots.
 Lean also verifies the [likelihood-ratio limit](../../../../../dev/research/fkml/fractional_lean.md#likelihood-ratio-limit)

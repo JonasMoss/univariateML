@@ -184,7 +184,10 @@ laws certifies the output of the numerical search.
   The Gaussian shape vector is independent of both endpoint roots.
   The [likelihood-ratio law](fractional_lean.md#likelihood-ratio-limit)
   adds the two optimized Poisson gains to a Gaussian quadratic.
-  Lean proves consistency in probability over the fitted square for two fractional true shapes.
+* [Strong consistency](../../lean/Asymptotics/Families/FKMLStrong.lean)
+  holds at every fixed truth on the closed square. All correctly held
+  fits attain a maximum almost surely for every $n\ge3$. Every sequence
+  within $o(n)$ of the true total log likelihood converges almost surely.
 * [Shape profiles and confidence sets](fractional_lean.md#shape-profiles-and-confidence-sets)
   cover either shape, both shapes and equality of shapes with free location
   and scale. Lean verifies the chi-square laws and pointwise coverage.
@@ -202,7 +205,7 @@ laws certifies the output of the numerical search.
   verifies the one-sided optimum and the uniform quadrant selection
   criterion, including deterministic held-location reductions.
 
-Strong consistency, linked test inversion and exact contact
+Linked test inversion and exact contact
 selection probabilities remain outside the Lean results. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
