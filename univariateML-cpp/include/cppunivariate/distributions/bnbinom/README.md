@@ -145,6 +145,11 @@ When one count shape is one, the upper tail is the gamma ratio $B(x+1+r,\alpha)/
 
 Quantiles take safeguarded Newton steps in $\log(x+1)$ on the log of the smaller tail. A crossing beyond the largest double returns infinity.
 
+## Correct rounding research
+
+[Conditional beta count fits and rounding checks](../../../../../dev/validation/rounding/native/betacount64.md)
+describes a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 The all-free local accuracy check uses the full three-dimensional observed

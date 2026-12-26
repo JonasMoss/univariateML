@@ -41,6 +41,8 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Pareto III](../validation/rounding/native/pareto364.md) | 58 fixed cases and 120 certified seeded fits. | Fixed threshold throughout. |
 | [Paralogistic and inverse](../validation/rounding/native/paralogis64.md) | 90 fixed cases and 160 certified seeded fits. | Joint and held shape. |
 | [Held scale](../validation/rounding/native/paralogis_shape64.md) | 42 fixed cases and 120 certified seeded fits. | Includes competing maxima. |
+| [Urn laws](../validation/rounding/native/urn64.md) | 44 fixed and 519 campaign requests, including 44 finite ties in the campaign. | Lean accepted 17 fixed grids and rejected 34 alterations. |
+| [Beta count laws](../validation/rounding/native/betacount64.md) | 72 fixed and 320 seeded requests. | 306 certified, 13 unattained and one multiple in the campaign. |
 | Native [discretized normal](../validation/rounding/native/dnorm64.md), [gamma](../validation/rounding/native/dgamma64.md) and [discrete Weibull](../validation/rounding/native/dweibull64.md) | 311 certified pairs and 19 unattained suprema across 330 seeded cases. | Conditional moments recovered the Python gamma deferral. |
 | Python [Discretized normal](../validation/rounding/dnorm_joint.md), [gamma](../validation/rounding/dgamma_joint.md) and [discrete Weibull](../validation/rounding/dweibull_joint.md) | 310 certified pairs, 19 unattained suprema and one deferral across 330 seeded cases. | Arb verification only. |
 | [Double Pareto](../validation/rounding/native/doublepareto64.md) | 41 requests and 160 campaign cases matched rational rank or high-precision rate checks. | Lean accepted 14 outcomes and rejected 35 alterations. |

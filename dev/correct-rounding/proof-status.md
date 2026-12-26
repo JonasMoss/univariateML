@@ -21,7 +21,7 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 397 declarations.
+[Audit.lean](../validation/rounding/Audit.lean) lists 398 declarations.
 The [reproduction commands](../validation/rounding/README.md) build 88
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
@@ -175,6 +175,13 @@ for the joint discrete, fixed-threshold Pareto III and paralogistic pilots.
 Their numerical checks have no Lean replay. Joint paralogistic fits require a
 proven spread bound. With scale held, the pilot covers all candidate peaks
 and compares their likelihood heights.
+
+[UrnCheck](../lean/UnivariateML/Family/UrnCheck.lean) proves that
+`Accept.correct` identifies exactly the allowed maximizers of the real
+likelihood in both fixed-population grids. The [population searches](../validation/rounding/native/urn64.md)
+and [beta count fits](../validation/rounding/native/betacount64.md)
+have no Lean replay. The joint beta-binomial argument uses a written
+uniqueness theorem in addition to the numerical root enclosure.
 
 ### Held fits and exact controls
 

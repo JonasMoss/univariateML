@@ -49,6 +49,8 @@ EXTRA = {
     "pareto364.hpp": ["pareto3"] * 3,  # fixed threshold
     "paralogis64.hpp": ["paralogis", "invparalogis"] * 2,  # joint and fixed shape
     "paralogis_shape64.hpp": ["paralogis", "invparalogis"],  # fixed scale
+    "urn64.hpp": ["hyper"] * 4 + ["nhyper"] * 5,
+    "betacount64.hpp": ["bbinom"] * 4 + ["bnbinom"] * 3,
 }
 
 

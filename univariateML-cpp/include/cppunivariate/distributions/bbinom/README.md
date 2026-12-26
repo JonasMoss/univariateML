@@ -166,6 +166,11 @@ The beta-binomial distribution is a binomial distribution whose success probabil
 
 The mass factors as `Gamma(N+1)/Gamma(N+alpha+beta) * Gamma(x+alpha)/Gamma(x+1) * Gamma(N-x+beta)/Gamma(N-x+1) / B(alpha,beta)`. For bounded shapes, these gamma-ratio logarithms grow only as `log(N)`, whereas separate factorial logarithms grow as `N log(N)`.
 
+## Correct rounding research
+
+[Conditional beta count fits and rounding checks](../../../../../dev/validation/rounding/native/betacount64.md)
+describes a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 The limit and sample conditions are supported by the [existence analysis](../../../../../dev/research/evaluations/2026-10-31-open-existence-report.md). The number of trials $n$ is normally known. A binomial-limit declaration requires the signed certificate below; a small finite likelihood gain is never discarded in favour of that limit.

@@ -2,12 +2,11 @@
 
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
-Across the C++ research pilots, **137 configurations across 63 families**
-have native code. **125 configurations** have a Lean route for checking
+Across the C++ research pilots, **153 configurations across 67 families**
+have native code. **131 configurations** have a Lean route for checking
 individual results. For CMP and CMB the interior replay covers integer
-dispersion. Twelve configurations currently rely on [FLINT Arb](../validation/rounding/native/arb64.md)
-without Lean numerical replay. These are the three joint discrete fits
-and the nine Pareto III and paralogistic calls at the end of the table.
+dispersion. Of the 22 without Lean numerical replay, 18 use [FLINT Arb](../validation/rounding/native/arb64.md)
+and four use exact integer or rational comparisons for an unknown population or trial count.
 Only the U1 rows use a common portable certificate format.
 
 | Interface | Additional configurations | Cumulative configurations | Cumulative families |
@@ -42,6 +41,12 @@ Only the U1 rows use a common portable certificate format.
 | [pareto364.hpp](../validation/rounding/native/pareto364.md) | 3 | 131 | 61 |
 | [paralogis64.hpp](../validation/rounding/native/paralogis64.md) | 4 | 135 | 63 |
 | [paralogis_shape64.hpp](../validation/rounding/native/paralogis_shape64.md) | 2 | 137 | 63 |
+| [urn64.hpp](../validation/rounding/native/urn64.md) | 9 | 146 | 65 |
+| [betacount64.hpp](../validation/rounding/native/betacount64.md) | 7 | 153 | 67 |
+
+Six urn fits have fixed population and three estimate it. Beta-binomial
+fits free either or both shapes at fixed size, or free only size.
+Beta-negative-binomial fits free one real parameter at a time.
 
 The count pilot adds joint negative binomial (already present with size
 held) and joint Poisson–inverse Gaussian. Its interior search limits the
@@ -203,8 +208,8 @@ inference outside its scope.
 ## Where to extend coverage
 
 The [base existence atlas](../research/existence-atlas/atlas.csv) lists
-88 family IDs. In addition to the 63 above, `invweibull` uses the
-zero-threshold Fréchet calls, leaving **24 IDs without a native route**
+88 family IDs. In addition to the 67 above, `invweibull` uses the
+zero-threshold Fréchet calls, leaving **20 IDs without a native route**
 in this inventory. A family counts as soon as one configuration is covered.
 For example, free-size binomial and free-threshold Fréchet remain outside
 the pilot. The atlas includes all-held rows and uses different groupings
@@ -220,7 +225,6 @@ when the all-free problem has no solution.
 
 | Families | First useful check |
 | --- | --- |
-| `bbinom`, `bnbinom`, `hyper`, `nhyper` | Separate the integer search and any limiting law from the conditional parameter fit. Compare finite contenders exactly where possible. |
 | `ged`, `sged`, `snorm`, `sstd`, `sn`, `st`, `foldnorm`, `tlambda` | Identify fixed-shape or fixed-location subproblems before handling support boundaries, multiple modes or skew limits. |
 | `triang`, `gev`, `gpd`, `pgw`, `expweibull`, `gengamma`, `sgomp` | Start with fixed endpoints or powers where available. Account for endpoint contacts and parameter limits before using stationary points. |
 | `emg`, `nig`, `skellam`, `slash`, `bhatt` | Develop bounds for the individual likelihood kernels and their derivatives. Assess global optimality separately for each hold. |
