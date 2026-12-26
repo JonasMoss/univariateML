@@ -252,7 +252,7 @@ checks allow constant samples. The theorem hypotheses contain no
 transcendence or midpoint-exclusion assumption. Acceptance is sufficient.
 Failure can reflect an inadequate witness or an unsupported argument.
 The checks use the original unscaled sums, so the extreme overflow
-examples above remain separate Python evidence.
+examples above have separate [C++ and Python evidence](../validation/rounding/native/kumar64.md).
 
 **Rounding the first shape too early changes the answer.** For observations
 $(3/8,5/8)$ the accepted joint words are `40122425656608cc` and

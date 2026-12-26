@@ -190,3 +190,7 @@ The [Lean replay](../../../../../dev/research/joint-profiles.md#lean-replay-for-
 proves unique optimality and nearest-even rounding for accepted joint and
 single-hold certificates. The joint check propagates the full first-shape
 bracket into the second shape. The package fitter is unchanged.
+
+The [native coefficient pilot](../../../../../dev/validation/rounding/native/kumar64.md)
+checks all three configurations using integer enclosures and reports
+overflow separately from budget exhaustion.

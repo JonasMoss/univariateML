@@ -242,7 +242,8 @@ coefficient held in Gompertz, Lomax and Kumaraswamy.
 [Joint profiles](../../research/joint-profiles.md) cover Gompertz and Kumaraswamy with
 both coefficients free and transformed gamma in either direction with
 only `shape1` held. [Kumaraswamy Lean replay](../../research/joint-profiles.md#lean-replay-for-both-shapes-and-each-hold)
-checks the joint fit and each single hold.
+checks the joint fit and each single hold. The [native Kumaraswamy pilot](native/kumar64.md)
+also checks overflow and rounded domain failures.
 
 [Joint Lomax](../../research/lomax-rounding.md) enumerates stationary
 rates and compares all peaks with the optimized exponential limit.

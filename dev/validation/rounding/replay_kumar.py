@@ -40,7 +40,7 @@ def candidate(xs, held=None):
     return result["coefficients"]
 
 
-def guards(case, xs):
+def guards(case, xs, propose=candidate):
     n = len(xs)
     logs = [mp.log(mp.mpf(t)) for t in xs]
     words = [int(bits(t), 16) for t in xs]
@@ -60,7 +60,7 @@ def guards(case, xs):
 
     args = f"5 34 x{case} z{case}"
     if min(xs) != max(xs):
-        joint = candidate(xs)
+        joint = propose(xs)
         a, b = (int(joint[k]["candidate"], 16) for k in ("a", "b"))
         lo, hi = map(Fraction, joint["a"]["bounds"])
         pad = Fraction(1, 2**74)
@@ -79,7 +79,7 @@ def guards(case, xs):
         held_a = decode(joint["a"]["candidate"])
     else:
         held_a = 1.
-    second = candidate(xs, {"a": held_a})
+    second = propose(xs, {"a": held_a})
     bv = int(second["b"]["candidate"], 16)
     yield define("p", Fraction(held_a))
     yield from tests(f"HeldA {args} p{case}", int(bits(held_a), 16), bv, (1,))
@@ -89,7 +89,7 @@ def guards(case, xs):
         raise AssertionError("expected one-step double rounding regression")
 
     held_b = .75 if case % 2 == 0 else 1.5
-    first = candidate(xs, {"b": held_b})
+    first = propose(xs, {"b": held_b})
     av = first["a"]["candidate"]
     cuts = cell(decode(av))
     # Stay inside open midpoint boundaries for odd words.
@@ -99,12 +99,12 @@ def guards(case, xs):
     yield from tests(f"HeldB {args} u{case} v{case}", int(av, 16), int(bits(held_b), 16), (0,))
 
 
-def source():
+def source(propose=candidate):
     yield "import UnivariateML.Family.KumaraswamyCheck"
     yield "open UnivariateML.Kumaraswamy.Check UnivariateML.Generic.RationalExp"
     with mp.workprec(200):
         for case, xs in enumerate(SAMPLES):
-            yield from guards(case, xs)
+            yield from guards(case, xs, propose)
 
 
 if __name__ == "__main__":
