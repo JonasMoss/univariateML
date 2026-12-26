@@ -18,7 +18,7 @@ stopifnot(nrow(uniform$cells)==1, is.na(uniform$separated),
 
 set.seed(114)
 x <- rnorm(30)
-candidate <- mlfkml_certified(x, nodes=150000L)
+candidate <- mlfkml_certified(x, nodes=150000L, shape_only=FALSE)
 assisted <- mlfkml_certified(x, nodes=150000L, sweep_limit=12L)
 counts <- assisted$peaks$sweep
 stopifnot(candidate$certified, assisted$certified, identical(candidate$bounds, assisted$bounds),

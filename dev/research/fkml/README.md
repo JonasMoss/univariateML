@@ -31,11 +31,12 @@ is `cppunivariate::fkml::fit_restricted`.
 
 For all four parameters free, [mlfkml_certified](certified.md) adds a
 sample-dependent interval search and global log likelihood bounds.
-Use `mlfkml_certified(x, shape_only=TRUE)` for a
-[strict shape-only search](affine_profile.md). This option certified
-all 20 selected ordinary and heavy-tail fits without subdividing
-location or scale. A polygon sweep can cost more than a box check,
-so the hybrid search remains the default.
+Below 1,000 observations the default [tries shape-only first](affine_profile.md).
+If that proof stalls, hybrid can use the remaining nodes.
+Larger samples retain the hybrid search with its rank proof, as do
+calls requesting a positive `sweep_limit`. Use `shape_only=FALSE` to
+force hybrid or `shape_only=TRUE` for strictly shape-only
+search without the Python likelihood and rank checks. See the [stress test](shape_stress.md) for the comparison.
 
 [Interior checks](local_fit.md) can verify a strict local maximum and
 exclude the shape boundary on ordinary samples. The [global search](peaks.md)

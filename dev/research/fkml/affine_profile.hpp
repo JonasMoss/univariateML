@@ -144,7 +144,8 @@ struct Polygon {
     double width = min(max(group_width, n <= 30 ? 0. : .032), 5. / limit);
     for (int i = 0; i < n;) {
       int j = i + 1;
-      while (j < n && data[j].h - data[i].l <= width)
+      // Keep the sample extremes at their own support constraints.
+      while (i > 0 && j < n - 1 && data[j].h - data[i].l <= width)
         ++j;
       I mean = data[i];
       if (j > i + 1) {

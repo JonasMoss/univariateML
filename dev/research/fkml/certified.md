@@ -16,21 +16,36 @@ print(fit$bounds, digits=14)
 fit$logLik_supremum
 ```
 
-For a [global proof with only shape splits](affine_profile.md), use
-`mlfkml_certified(x, shape_only=TRUE)`. This option takes the direct
-local proof route and skips the rank tree and separate edge search.
-It requires `sweep_limit=0L` (the default). The ordinary worker's
-sample size and spacing conditions apply. If the local proof cannot
-start or the search is inconclusive, the fitter can return an unverified
-candidate. It never retries with location or scale splits.
+The default `shape_only=NULL` chooses a search before spending any
+nodes. Both routes compute the global likelihood enclosure, including
+when no local maximum can be verified.
 
-In strict mode, `peaks$shape_only` is true and `peaks$sweep` counts the
+* Below 1,000 observations the default [tries shape-only first](affine_profile.md).
+  It keeps the sample extremes separate when grouping observations.
+  The [paired stress test](shape_stress.md) compares this rule with hybrid.
+* From 1,000 observations the rank proof becomes available, so the
+  default retains the hybrid route. Requesting a positive `sweep_limit`
+  also selects hybrid. Set `shape_only=FALSE` to force it at any size.
+* Set `shape_only=TRUE` to go directly to the local worker. This skips
+  Python, including the preliminary global likelihood enclosure. It
+  requires `sweep_limit=0L`. The ordinary worker's size and spacing
+  conditions apply. An incomplete proof can leave `logLik_supremum` empty.
+
+If the first proof stops early with nodes left, automatic mode can
+retry from the original candidate using hybrid. Both attempts share
+the same `nodes` budget. The fitter keeps the tighter verified upper
+bound. The retry appears in `exclusion$shape_attempt`, which records
+the first search's nodes and depth. The total is `exclusion$nodes`.
+The `boundary` and `peaks` diagnostics describe the final search.
+Explicit `shape_only=TRUE` never retries with nuisance splits.
+
+When the final search is shape-only, `peaks$shape_only` is true and `peaks$sweep` counts the
 continuous polygon checks and their exclusions. The global search
 includes the boundary, so `boundary$nodes` is zero. For an interior
 maximum `boundary$excluded` becomes true only upon global certification.
 A contact maximum leaves it false. The descriptions of the separate
 rank and edge checks and the optional stepped sweep below apply to
-the default hybrid mode.
+hybrid mode.
 
 Read `status` and `certified` as for [mlfkml](README.md#interpreting-results).
 The following fields distinguish what has been proved.
@@ -82,7 +97,7 @@ The following fields distinguish what has been proved.
   [adaptive blocks](block_bound.md) on distinct data. The interval can be wide.
   When the [shape search](peaks.md#profile-bounds-and-interruption)
   has a finite upper bound, the fitter intersects it with the earlier
-  enclosure even on budget exhaustion. On the seeded size-30 logistic
+  enclosure even on budget exhaustion. In hybrid mode on the seeded size-30 logistic
   example, 46,196 nodes leave a log likelihood interval less than
   $10^{-5}$ wide. The coefficients remain uncertified until
   all rivals are excluded at 46,197 nodes. A likelihood bound alone

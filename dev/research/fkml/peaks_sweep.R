@@ -8,7 +8,7 @@ for (n in sizes) {
   invisible(rfkml(n, a = .5, b = .5))  # Match local_sweep.R
   samples <- list(normal = normal, logistic = rlogis(n))
   for (family in names(samples)) {
-    fit <- mlfkml_certified(samples[[family]], nodes = 150000L)
+    fit <- mlfkml_certified(samples[[family]], nodes = 150000L, shape_only=FALSE)
     cat(n, family, fit$certified, fit$exclusion$nodes, fit$peaks$depth,
         fit$coefficients, fit$logLik, diff(fit$logLik_supremum), "\n")
     stopifnot(fit$certified, isTRUE(fit$peaks$excluded), fit$exclusion$nodes <= 150000)

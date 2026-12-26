@@ -8,7 +8,7 @@ the sample size is between 3 and 10,000. Neither requires a rank bound.
 ```r
 source("dev/research/fkml/fkml.R")
 set.seed(114)
-fit <- mlfkml_certified(rnorm(100), nodes=30000L)
+fit <- mlfkml_certified(rnorm(100), nodes=30000L, shape_only=FALSE)
 fit$coefficients
 print(fit$local$bounds, digits=14)
 fit$boundary

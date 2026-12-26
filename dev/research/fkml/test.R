@@ -61,7 +61,7 @@ stopifnot(tied$status=="unresolved", tied$logLik_supremum[1]<=-4*log(3),
 # budget should disable edge exclusion without losing the score enclosure.
 set.seed(114)
 small <- rnorm(100)
-localfit <- suppressWarnings(mlfkml_certified(small, nodes=30000))
+localfit <- suppressWarnings(mlfkml_certified(small, shape_only=FALSE, nodes=30000))
 stopifnot(!localfit$certified, localfit$status=="uncertified",
           isTRUE(localfit$boundary$excluded), localfit$boundary$nodes<=30000,
           all(localfit$local$bounds[,1]<=localfit$coefficients),
@@ -69,7 +69,7 @@ stopifnot(!localfit$certified, localfit$status=="uncertified",
           localfit$local$logLik_bounds[1]<=localfit$logLik,
           localfit$logLik<=localfit$local$logLik_bounds[2],
           localfit$logLik_supremum[1]>=localfit$local$logLik_bounds[1])
-limited <- suppressWarnings(mlfkml_certified(small, nodes=1))
+limited <- suppressWarnings(mlfkml_certified(small, shape_only=FALSE, nodes=1))
 stopifnot(!limited$certified, !limited$boundary$excluded, limited$boundary$nodes==1,
           identical(limited$local, localfit$local))
 stopifnot(is.null(.fkml_local(small, c(0,1,1,0), 1e-10, 1)),
@@ -82,15 +82,15 @@ set.seed(114)
 invisible(rnorm(30))
 invisible(rfkml(30, a=.5, b=.5))
 small <- rlogis(30)
-partial <- suppressWarnings(mlfkml_certified(small, nodes=35000))
+partial <- suppressWarnings(mlfkml_certified(small, shape_only=FALSE, nodes=35000))
 stopifnot(!partial$certified, partial$boundary$excluded, !partial$peaks$excluded,
           partial$exclusion$stage=="budget", partial$exclusion$nodes==35000)
 # Even a narrow likelihood gap must not promote coefficient bounds.
-winner <- mlfkml_certified(small)
+winner <- mlfkml_certified(small, shape_only=FALSE)
 stopifnot(winner$certified, all(winner$peaks$profile > 0),
           sum(winner$peaks$profile[-1]) <= winner$peaks$profile[1])
 short <- winner$exclusion$nodes - 1
-near <- suppressWarnings(mlfkml_certified(small, nodes=short))
+near <- suppressWarnings(mlfkml_certified(small, shape_only=FALSE, nodes=short))
 stopifnot(!near$certified, !near$peaks$excluded, is.null(near$bounds),
           near$exclusion$stage=="budget", near$exclusion$nodes==short,
           near$logLik_supremum[2] < partial$logLik_supremum[2],
@@ -109,11 +109,12 @@ set.seed(114)
 invisible(rnorm(30))
 half <- rfkml(30, a=.5, b=.5)
 partial <- suppressWarnings(mlfkml_certified(-half, nodes=1))
-stopifnot(!partial$certified, partial$contact=="maximum",
+stopifnot(partial$peaks$shape_only, length(partial$logLik_supremum)==2,
+          !partial$certified, partial$contact=="maximum",
           !partial$peaks$excluded, partial$exclusion$stage=="budget",
           partial$exclusion$nodes==1)
 contact <- mlfkml_certified(half, nodes=100000)
-stopifnot(contact$certified, contact$contact=="minimum",
+stopifnot(contact$certified, contact$peaks$shape_only, contact$contact=="minimum",
           contact$peaks$excluded, !contact$boundary$excluded,
           contact$coefficients[3]==1, diff(contact$logLik_supremum)<1e-9)
 # Independently solved contact score equations at 50 decimal digits.
@@ -122,3 +123,42 @@ stopifnot(all(contact$bounds[,1]<=ref & ref<=contact$bounds[,2]),
           contact$logLik_supremum[1]<=-31.6408791436270671,
           contact$logLik_supremum[2]>=-31.6408791436270671)
 cat("Global contact checks passed\n")
+
+# The support endpoints must stay separate during grouping. This sample
+# used to reach depth 31 in the shape-only search.
+set.seed(81055)
+edge <- rfkml(80, a=1, b=.4)
+auto <- mlfkml_certified(edge)
+hybrid <- mlfkml_certified(edge, shape_only=FALSE)
+stopifnot(auto$certified, auto$peaks$shape_only, auto$boundary$nodes==0,
+          auto$peaks$tails["splits"]==0, auto$contact=="minimum",
+          hybrid$certified, !hybrid$peaks$shape_only,
+          identical(auto$bounds, hybrid$bounds),
+          identical(auto$logLik_supremum, hybrid$logLik_supremum))
+set.seed(81046)
+tail_sample <- rfkml(30, a=-.15, b=-.15)
+auto <- mlfkml_certified(tail_sample)
+stopifnot(auto$certified, auto$peaks$shape_only, auto$peaks$excluded,
+          auto$boundary$excluded, auto$boundary$nodes==0)
+stepped <- suppressWarnings(mlfkml_certified(edge, nodes=1L, sweep_limit=1L))
+stopifnot(!stepped$peaks$shape_only, !stepped$certified,
+          inherits(try(mlfkml_certified(edge, sweep_limit=1L, shape_only=TRUE),
+                       silent=TRUE), "try-error"))
+cat("Automatic FKML search checks passed\n")
+
+# The automatic retry uses the remaining nodes only. Strict mode must
+# return the partial proof even when hybrid could finish the search.
+set.seed(81109)
+u <- runif(30)
+strict <- suppressWarnings(mlfkml_certified(u, shape_only=TRUE))
+rescued <- mlfkml_certified(u)
+one_short <- suppressWarnings(mlfkml_certified(u, nodes=rescued$exclusion$nodes-1L))
+stopifnot(!strict$certified, strict$peaks$shape_only, strict$peaks$tails["splits"]==0,
+          rescued$certified, !rescued$peaks$shape_only,
+          rescued$exclusion$shape_attempt$nodes==strict$exclusion$nodes,
+          rescued$exclusion$nodes==strict$exclusion$nodes+rescued$peaks$nodes,
+          !one_short$certified, is.null(one_short$bounds),
+          one_short$exclusion$stage=="budget",
+          one_short$exclusion$nodes==rescued$exclusion$nodes-1L,
+          one_short$logLik_supremum[2]>=rescued$logLik_supremum[2])
+cat("Shared search budget checks passed\n")

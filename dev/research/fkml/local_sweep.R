@@ -4,7 +4,7 @@ for (n in c(30, 50, 100, 250, 500)) {
   set.seed(114)
   samples <- list(normal=rnorm(n), half=rfkml(n, a=.5, b=.5), logistic=rlogis(n))
   for (family in names(samples)) {
-    fit <- suppressWarnings(mlfkml_certified(samples[[family]]))
+    fit <- suppressWarnings(mlfkml_certified(samples[[family]], shape_only=FALSE))
     cat(n, family, "local", !is.null(fit$local), "boundary excluded",
         isTRUE(fit$boundary$excluded), "globally certified", fit$certified,
         "concave fallbacks", fit$peaks$concave_fallbacks, "\n")

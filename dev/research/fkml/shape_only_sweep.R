@@ -14,7 +14,7 @@ compare <- function(family,x) {
             fit$peaks$concave_fallbacks==0, fit$peaks$tails["splits"]==0,
             fit$peaks$sweep["pruned"]>0, fit$peaks$sweep["attempts"]>=fit$peaks$sweep["pruned"],
             fit$exclusion$nodes==fit$peaks$nodes, fit$exclusion$nodes<=100000)
-  hybrid <- system.time(baseline <- mlfkml_certified(x, nodes=225000L))["elapsed"]
+  hybrid <- system.time(baseline <- mlfkml_certified(x, nodes=225000L, shape_only=FALSE))["elapsed"]
   cat(family,length(x),fit$status,fit$exclusion$nodes,fit$peaks$depth,
       fit$peaks$sweep,fit$peaks$tails["splits"],t,baseline$exclusion$nodes,hybrid,"\n")
   stopifnot(baseline$certified, identical(fit$bounds,baseline$bounds),

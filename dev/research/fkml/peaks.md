@@ -7,7 +7,7 @@ $[-1,1]^2$, all locations and all positive scales. Run from the root.
 ```r
 source("dev/research/fkml/fkml.R")
 set.seed(114)
-fit <- mlfkml_certified(rnorm(30), nodes=150000L)
+fit <- mlfkml_certified(rnorm(30), nodes=150000L, shape_only=FALSE)
 stopifnot(fit$certified, fit$peaks$excluded)
 print(fit$bounds, digits=14)
 fit$logLik_supremum
@@ -18,9 +18,9 @@ The coefficient intervals enclose the unique MLE. Smaller local peaks
 may still exist. A partial search leaves the strict local certificate
 intact and reports the global fit as uncertified.
 
-The [shape-only alternative](affine_profile.md) uses a continuous
+The [shape-only search](affine_profile.md) uses a continuous
 polygon and a single competitive enclosure. The subdivision schedule
-below describes the default hybrid search.
+below describes the hybrid search selected by `shape_only=FALSE`.
 
 ## Coverage
 

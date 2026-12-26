@@ -11,7 +11,7 @@ source("dev/research/fkml/fkml.R")
 set.seed(114)
 invisible(rnorm(50))  # Reproduce the stream in local_sweep.R
 x <- rfkml(50, a=.5, b=.5)
-fit <- mlfkml_certified(x, nodes=100000L)
+fit <- mlfkml_certified(x, nodes=100000L, shape_only=FALSE)
 stopifnot(fit$certified, fit$contact=="maximum")
 print(fit$bounds, digits=14)
 fit$logLik_supremum

@@ -6,6 +6,16 @@ entry stays, marked superseded. Design detail lives in the linked roadmap
 entries, reports and code; this file is the index of what was chosen.
 Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues), not here.
 
+## 2026-12-26
+
+- **Try shape-only first in the FKML research fitter below 1,000 observations.**
+  A stalled proof can retry with hybrid using the remaining node budget.
+  Retain hybrid where the rank proof applies or a stepped sweep was requested.
+  Strict shape-only missed two hybrid certificates in the
+  [paired stress test](../research/fkml/shape_stress.md). Hybrid alone missed
+  ten shape-only certificates. The retry can take longer and cannot promise
+  the coverage of two full searches. [Issue #114](https://github.com/JonasMoss/univariateML/issues/114).
+
 ## 2026-12-25
 
 - **`gev` and `gpd` keep the rounded upper endpoint at `xi = -1`**. The binary64 value of `mu + sigma` counts as the

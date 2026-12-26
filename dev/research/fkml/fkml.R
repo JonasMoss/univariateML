@@ -70,7 +70,10 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
 })
 
 # All four parameters free. The node budget applies only to interval exclusion.
-mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L, sweep_limit=0L, shape_only=FALSE) {
+mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L,
+                             sweep_limit=0L, shape_only=NULL) {
+  automatic <- is.null(shape_only)
+  if (automatic) shape_only <- length(x)<1000L && isTRUE(sweep_limit==0)
   valid_limit <- function(k, minimum=1)
     is.numeric(k) && length(k)==1 && is.finite(k) && k>=minimum &&
       k<=.Machine$integer.max && k==floor(k)
@@ -81,8 +84,27 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L, sweep_l
             is.numeric(tol), length(tol)==1, tol>0, tol<1)
   fallback <- function(stage, used=0L, limits=NULL) {
     fit <- fkml_search(x, tol, iterlim, NaN, NaN, NaN, NaN)
+    first <- NULL
     if (fit$status=="uncertified") {
       proof <- .fkml_local(x, fit$coefficients, tol, nodes-used, sweep_limit, shape_only)
+      # A shape-only proof can stall at a depth or arithmetic limit.
+      # Retry from the original candidate, charging both searches. Only
+      # the contact neighborhood can differ before the first tree opens.
+      if (automatic && shape_only && !isTRUE(proof$unique) &&
+          (!is.null(proof) || any(fit$coefficients[3:4]==1))) {
+        spent <- if (is.null(proof)) 0 else proof$nodes + proof$peak_nodes
+        if (spent < nodes-used) {
+          retry <- .fkml_local(x, fit$coefficients, tol, nodes-used-spent, 0L, FALSE)
+          if (!is.null(retry)) {
+            first <- list(nodes=spent, depth=proof$depth)
+            used <- used + spent
+            if (!is.null(proof) && fit$logLik<=proof$logLik_bounds[2])
+              retry$maximum <- min(retry$maximum, proof$maximum)
+            proof <- retry
+            shape_only <- FALSE
+          }
+        }
+      }
       if (is.null(proof) || fit$logLik > proof$logLik_bounds[2]) {
         warning("FKML candidate is uncertified. Global optimality and coefficient accuracy are unknown.")
       } else {
@@ -122,11 +144,14 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L, sweep_l
     }
     fit$logLik_supremum <- limits
     fit$exclusion <- list(stage=stage, nodes=used)
+    if (length(first)) fit$exclusion$shape_attempt <- first
     fit
   }
   # The strict profile covers the closed shape square directly. Skip
   # the rank and edge trees, which can branch on nuisance coordinates.
-  if (shape_only) return(fallback("skipped"))
+  # Automatic routing keeps the global likelihood enclosure. Below
+  # 1,000 the Python driver computes it without opening a rank tree.
+  if (shape_only && !automatic) return(fallback("skipped"))
   if (length(x)<2 || length(x)>1e7 || any(!is.finite(x)))
     return(fallback("skipped"))
   path <- tempfile()

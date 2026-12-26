@@ -14,7 +14,7 @@ for (family in names(samples)) {
   elapsed <- numeric(length(order))
   for (i in seq_along(order)) {
     environment(.fkml_local)$worker <- workers[order[i]]
-    elapsed[i] <- system.time(fit <- mlfkml_certified(x,nodes=200000L))["elapsed"]
+    elapsed[i] <- system.time(fit <- mlfkml_certified(x,nodes=200000L, shape_only=FALSE))["elapsed"]
     if (is.null(baseline)) baseline <- fit
     stopifnot(fit$certified, identical(fit$bounds,baseline$bounds),
               identical(fit$logLik_supremum,baseline$logLik_supremum))

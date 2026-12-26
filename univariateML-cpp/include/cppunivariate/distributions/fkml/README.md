@@ -113,8 +113,11 @@ as the hybrid fitter. A uniform upper bound of $1/4$ on standardized
 log-density curvature lets the sweep group nearby observations.
 Skipping irrelevant rays and earlier crossings helped the shape-only
 search run faster in [17 of 20 paired timings](../../../../../dev/research/fkml/affine_profile.md#timing-the-two-searches).
-The hybrid search remains the default. It was faster on three samples,
-including one with both shapes negative.
+The research fitter now tries shape-only first below 1,000 observations,
+keeping the extremes separate and allowing hybrid to use any remaining
+budget if the proof stalls. The [stress test](../../../../../dev/research/fkml/shape_stress.md)
+compares this rule with hybrid. The default keeps hybrid for larger
+samples and for explicitly requested stepped sweeps.
 A [conditional concavity check](../../../../../dev/research/fkml/conditional.md)
 can eliminate both coordinates in one step, with interval subdivision
 as a fallback. For negative shapes a joint quadratic can offset

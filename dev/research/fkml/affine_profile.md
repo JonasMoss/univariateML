@@ -41,7 +41,10 @@ on arithmetic failure, depth 31 or budget exhaustion. It cannot fall
 back to a nuisance tree. The [heap interruption argument](peaks.md#profile-bounds-and-interruption)
 still applies. The node budget includes whole-box,
 dual and polygon checks. A polygon check can involve many events.
-The usual hybrid fitter remains the default because it can be faster.
+This is the [default first attempt](certified.md) below 1,000 observations
+unless the caller requests the stepped sweep or hybrid mode.
+Automatic mode can retry with hybrid if nodes remain. The explicit
+strict mode shown above never does.
 
 ## One continuous upper envelope
 
@@ -107,7 +110,11 @@ $$
  F(m,r)=n\log r+\sum_j w_j P((u_j-m)r)+E r+V r^2,
  \qquad V=\tfrac18\sum_j\sum_{i\in j}(y_i-\bar y_j)^2.
 $$
-Here $E$ sums the Lipschitz errors with multiplicity. The worker uses
+Here $E$ sums the Lipschitz errors with multiplicity. Keep the first
+and last observation in separate singleton groups. Replacing an
+extreme by an interior mean weakens the support constraint, which
+can stall exclusion near a contact. See the [stress test](shape_stress.md).
+For the remaining observations the worker uses
 wider groups on coarse shape cells and limits group width by the
 inherited rate ceiling. For samples up to 30 the target width tends
 to zero as the shape cells shrink. Larger samples keep a floor on
@@ -196,21 +203,21 @@ nuisance subdivisions. The counts below are charged checks.
 
 | Size | Normal | Half-shape | Logistic |
 |---:|---:|---:|---:|
-| 30 | 5,378 | 1,244 | 1,820 |
-| 50 | 4,332 | 2,964 | 2,788 |
-| 100 | 2,088 | 2,840 | 2,994 |
-| 250 | 1,998 | 1,760 | 2,236 |
-| 500 | 1,920 | 1,740 | 3,972 |
+| 30 | 5,324 | 1,172 | 1,820 |
+| 50 | 4,332 | 2,960 | 2,788 |
+| 100 | 2,088 | 2,824 | 2,994 |
+| 250 | 1,990 | 1,740 | 2,228 |
+| 500 | 1,920 | 1,708 | 3,980 |
 
 | Size | Generating shapes | Checks | Maximum shape depth |
 |---:|---|---:|---:|
-| 30 | −0.125, −0.125 | 11,850 | 14 |
-| 50 | −0.125, 0.2 | 5,894 | 16 |
-| 100 | −0.125, −0.125 | 5,976 | 13 |
-| 30 | −0.25, 0.2 | 10,434 | 19 |
-| 30 | −0.375, 0.2 | 14,212 | 23 |
+| 30 | −0.125, −0.125 | 11,828 | 14 |
+| 50 | −0.125, 0.2 | 5,660 | 16 |
+| 100 | −0.125, −0.125 | 5,950 | 13 |
+| 30 | −0.25, 0.2 | 10,396 | 19 |
+| 30 | −0.375, 0.2 | 14,060 | 23 |
 
-Across these searches the polygon excluded 12,824 cells in 22,496
+Across these searches the polygon excluded 12,731 cells in 22,271
 attempts. One check short of the normal size-30 proof, the search
 retained an upper bound and left the global fit uncertified. The
 [C++ challenges](affine_profile_test.cpp) cover 72,225 polygon values and pointwise curvature bounds,
@@ -222,20 +229,15 @@ the proof under the [interval assumptions](exclusion.md).
 ## Timing the two searches
 
 On this machine the shape-only search was faster in 17 of 20 pairs.
-Elapsed times summed to 75.9 s for shape-only and 104.0 s for hybrid.
-Hybrid won on the normal sample of size 50, the half-shape sample
-of size 100 and the symmetric negative-shape sample of size 30.
-The last case took 5.45 s for shape-only and 3.18 s for hybrid.
+Elapsed times summed to 71.7 s for shape-only and 105.2 s for hybrid.
+Hybrid won on the half-shape sample of size 50 and the size-30
+negative-shape samples generated with $(−0.125,−0.125)$ and $(−0.25,0.2)$.
 These are single paired measurements with the worker already compiled.
 We ran three batches concurrently, using arguments `30 50 100`,
 `250 500` and `tails`, with one thread per numerical library.
 The sums measure elapsed time per fit added across batches.
 
-On the normal sample of size 30 the search used 5,378 checks versus
-94,060 in hybrid mode. Median elapsed times were 1.871 s and 2.155 s
-respectively. The earlier shape-only implementation took 6.214 s.
-To repeat, warm the worker with one fit, then time the full calls
-with `system.time` on the same sample, setting `shape_only` successively
-to false, true, true, false, false and true. Compare the three
-elapsed values per mode. These selected cases give no guarantee of
-speed or successful certification on other samples.
+These selected samples use a larger hybrid budget. The
+[equal-budget stress test](shape_stress.md) includes failed proofs
+and measures the automatic retry policy. Neither set of measurements
+guarantees speed or successful certification on other samples.

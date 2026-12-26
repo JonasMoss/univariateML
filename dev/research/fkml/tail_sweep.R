@@ -6,7 +6,7 @@ for (i in seq_len(nrow(cases))) {
   case <- cases[i, ]
   set.seed(114)
   x <- rfkml(case$n, a=case$a, b=case$b)
-  fit <- mlfkml_certified(x, nodes=case$budget)
+  fit <- mlfkml_certified(x, nodes=case$budget, shape_only=FALSE)
   cat(case$n, fit$status, fit$exclusion$nodes, fit$peaks$depth, fit$coefficients, "\n")
   print(fit$peaks$power)
   print(fit$peaks$tails)

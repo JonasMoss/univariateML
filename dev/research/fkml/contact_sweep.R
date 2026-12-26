@@ -6,7 +6,7 @@ for (n in sizes) {
   set.seed(114)
   invisible(rnorm(n))
   x <- rfkml(n, a=.5, b=.5)
-  fit <- mlfkml_certified(x, nodes=100000L)
+  fit <- mlfkml_certified(x, nodes=100000L, shape_only=FALSE)
   cat(n, fit$status, fit$exclusion$nodes, fit$peaks$depth, fit$contact, "\n")
   print(fit$peaks$profile)
   stopifnot(identical(fit$peaks$concave_fallbacks, 0), fit$peaks$profile["contracted"]>0)
