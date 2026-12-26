@@ -56,6 +56,37 @@ the scale term. Integrating against the uniform law gives $I$, using
 $\int_0^1\log u\log(1-u)du=2-\pi^2/6$. The quadrant probability
 follows from the Gaussian angular measure. The rest follows below.
 
+### Free location and scale in Lean
+
+[FKMLUniformCone](../../lean/Asymptotics/Families/FKMLUniformCone.lean)
+proves existence of a measurable global fit almost surely for every
+$n\ge3$ and strong consistency for each shape restriction. Eventually
+the selected fit has positive shapes. For physical endpoints $l<u$ and
+nonnegative deficits $c_j$, recover $\sigma=(u-l)/(2+c_L+c_R)$ and
+$\mu=l+\sigma(1+c_L)$. Lean verifies the inverse and the positive
+density condition, including equality at an endpoint exactly when the
+corresponding deficit is zero.
+
+Write $r=-\rho$. With both shapes free the unique solution is
+
+$$
+ V_j=4\max\left(0,Z_j,\frac{Z_j+r Z_k}{1-r^2}\right),\qquad k\ne j.
+$$
+
+If $k$ is held and $j$ free then $V_j=4\max(0,Z_j)$ and $V_k=0$.
+For the quadratic objective $Q$ above, Lean proves continuity of this
+solution and the bound $Q(V)-Q(v)\ge(1-r)\|v-V\|_2^2/8$ for every
+feasible $v$. Thus a trial attaining the limit and a matching upper
+bound with a penalty for endpoint slack imply convergence of the
+shapes, endpoints and gain along convergent score and spacing paths.
+For a free side $j$, the switching signal is $Z_j+r\max(0,Z_k)$ if
+$k$ is free and $Z_j$ otherwise. Off its zero set a one-sided derivative
+bound suffices to recover the exact face.
+
+These last implications are conditional. The sample likelihood bounds,
+joint score and spacing limit, and finer clearance law in the written
+argument remain to be connected in Lean (#114).
+
 ## Uniform truth with holds
 
 [Lean](../../lean/Asymptotics/Families/FKMLUniform.lean) covers nine of

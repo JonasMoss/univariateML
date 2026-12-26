@@ -116,6 +116,12 @@ shapes. Their shape difference has rate $n$. Twice the log likelihood
 gain over truth converges to an equal mixture of chi-square laws with
 four and five degrees of freedom.
 
+With location and scale free at uniform truth,
+[Lean](../../../../../dev/research/fkml/contact.md#free-location-and-scale-in-lean)
+verifies a consistent global selection for every shape restriction and
+solves the limiting quadratic problem. The transfer to the sample MLE
+still requires likelihood and derivative bounds (#114).
+
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use
 
