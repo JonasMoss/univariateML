@@ -27,6 +27,8 @@ EXTRA = {
     "inverse64.hpp": ["invexp"] + ["invgauss"] * 3,
     "uniform64.hpp": ["unif", "dunif"] * 3,
     "power64.hpp": ["pareto", "power"] * 3,
+    "logtransform64.hpp": ["lnorm", "logitnorm"] * 3,
+    "lgser64.hpp": ["lgser"],
 }
 
 

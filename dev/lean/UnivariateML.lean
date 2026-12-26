@@ -8,6 +8,9 @@ public import UnivariateML.Generic.Compactification
 public import UnivariateML.Generic.Escape
 public import UnivariateML.Generic.Demo
 public import UnivariateML.Family.Lomax
+public import UnivariateML.Family.LogTransformCheck
+public import UnivariateML.Family.LogSeriesCheck
+public import UnivariateML.Family.DigammaBounds
 public import UnivariateML.Family.InverseCheck
 public import UnivariateML.Family.UniformCheck
 public import UnivariateML.Family.ParetoPowerCheck

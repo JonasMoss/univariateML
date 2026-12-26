@@ -1,3 +1,6 @@
+import UnivariateML.Family.LogTransformCheck
+import UnivariateML.Family.LogSeriesCheck
+import UnivariateML.Family.DigammaBounds
 import UnivariateML.Family.InverseCheck
 import UnivariateML.Family.UniformCheck
 import UnivariateML.Family.ParetoPowerCheck
@@ -420,3 +423,17 @@ import UnivariateML.Family.NormalRounding
 
 #print axioms UnivariateML.Endpoint.ParetoPower.Check.Accept.certified
 #print axioms UnivariateML.Endpoint.ParetoPower.Check.Unbounded.certified
+
+#print axioms UnivariateML.LogTransformCheck.Accept.joint
+#print axioms UnivariateML.LogTransformCheck.Accept.heldScale
+#print axioms UnivariateML.LogTransformCheck.Accept.heldLoc
+#print axioms UnivariateML.LogTransformCheck.Collapse.joint
+#print axioms UnivariateML.LogTransformCheck.Collapse.heldLoc
+
+#print axioms UnivariateML.LogSeries.Check.Accept.certified
+#print axioms UnivariateML.LogSeries.Check.Boundary.unattained
+
+#print axioms UnivariateML.Gamma.Bounds.gap_bounds
+#print axioms UnivariateML.Gamma.Bounds.shift_eq
+#print axioms UnivariateML.Gamma.Bounds.enclosure_correct
+#print axioms UnivariateML.Gamma.Bounds.Accept.correct

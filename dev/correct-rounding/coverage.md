@@ -2,7 +2,7 @@
 
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
-Across the C++ research pilots, **68 configurations across 37 families**
+Across the C++ research pilots, **75 configurations across 40 families**
 have native code and a Lean route for checking individual results.
 Only the U1 rows use a common portable certificate format.
 
@@ -16,6 +16,8 @@ Only the U1 rows use a common portable certificate format.
 | [inverse64.hpp](../validation/rounding/native/inverse64.md) | 4 | 56 | 33 |
 | [uniform64.hpp](../validation/rounding/native/uniform64.md) | 6 | 62 | 35 |
 | [power64.hpp](../validation/rounding/native/power64.md) | 6 | 68 | 37 |
+| [logtransform64.hpp](../validation/rounding/native/logtransform64.md) | 6 | 74 | 39 |
+| [lgser64.hpp](../validation/rounding/native/lgser64.md) | 1 | 75 | 40 |
 
 The count pilot adds joint negative binomial (already present with size
 held) and joint Poisson–inverse Gaussian. Its interior search limits the
@@ -25,7 +27,10 @@ C++ words and include second-shape overflow. The Lomax pilot holds either
 rate or shape and checks rate midpoints exactly with shape held. The inverse
 pilot uses exact reciprocal sums. Uniform fits use observed extrema and
 retain integer endpoints for the discrete law. Pareto and power use observed
-extrema and enclose the free shape using log ratios. The [proof inventory](proof-status.md)
+extrema and enclose the free shape using log ratios. Log-normal
+and logit-normal share a transformed-moment checker. The logarithmic
+series uses exact integer totals and compares model means at rounding
+cuts. The [proof inventory](proof-status.md)
 details what acceptance proves. No row establishes correctness of compiled
 C++ or success within budget on every input.
 
@@ -166,22 +171,20 @@ inference outside its scope.
 ## Where to extend coverage
 
 The [base existence atlas](../research/existence-atlas/atlas.csv) lists
-88 family IDs. In addition to the 37 above, `invweibull` uses the
-zero-threshold Fréchet calls, leaving **50 IDs without a native route**
+88 family IDs. In addition to the 40 above, `invweibull` uses the
+zero-threshold Fréchet calls, leaving **47 IDs without a native route**
 in this inventory. A family counts as soon as one configuration is covered.
 For example, free-size binomial and free-threshold Fréchet remain outside
 the pilot. The atlas includes all-held rows and uses different groupings
 of holds, so its row count is unsuitable as a configuration denominator.
 
 For [#90](https://github.com/JonasMoss/univariateML/issues/90), the
-following order prioritizes reuse of existing arithmetic and evidence.
+next group can reuse the same positive digamma bounds.
 The linked Python verifiers provide reference cases and comparisons.
 
 | Priority | Families or configurations | Main work |
 | --- | --- | --- |
-| Logs and scalar cuts | [Logarithmic series](../validation/rounding/scores.md#positive-integer-counts) | Combine exact endpoint or rational comparisons with bounded logarithms. Keep count inputs as integers. |
-| Transformed moments | [Log-normal and logit-normal](../validation/rounding/transformed.md#normal-transforms) | Bound centered log gaps near coincident data and prove exact symmetry cases. Rounding transformed observations first changes the target. |
-| Shared special functions | [Gamma, inverse gamma, log-gamma and Nakagami](../validation/rounding/transformed.md#four-gamma-fits), [transformed gamma](../validation/rounding/conditional.md), [beta](../validation/rounding/scores.md#beta) and [fixed beta transforms](../validation/rounding/beta_transfers.md) | A checked digamma enclosure would serve several shape scores. Joint beta further needs a two-dimensional inclusion argument. |
+| Shared special functions | [Gamma, inverse gamma, log-gamma and Nakagami](../validation/rounding/transformed.md#four-gamma-fits), [transformed gamma](../validation/rounding/conditional.md), [beta](../validation/rounding/scores.md#beta) and [fixed beta transforms](../validation/rounding/beta_transfers.md) | Apply the [checked digamma enclosure](../validation/rounding/native/digamma.md) to the shape scores and bound the sufficient statistics. Joint beta further needs a two-dimensional inclusion argument. |
 
 Some families need separate treatment even when a held fit is simple.
 [Joint Lomax](../research/lomax-rounding.md) requires comparing all
