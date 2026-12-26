@@ -17,7 +17,7 @@ sys.path.insert(0, str(HERE.parent))
 from exact import nearest
 from transformed import PARAMS, verify
 from transformed_gamma import targets
-from verifier import bits, cell, decode
+from verifier import OVERFLOW, bits, cell, decode
 
 FAMILIES = ("gamma", "invgamma", "lgamma", "naka")
 TINY, TOP = math.ulp(0.), sys.float_info.max
@@ -59,6 +59,12 @@ def cases(family):
         yield "invalid", [1., 2.], {}
         yield "range", [TOP], {shape: TINY}
         yield "range", [UP], {shape: TOP}
+    if family == "gamma":
+        yield "shape_overflow", [TOP], {other: TINY}
+    elif family == "invgamma":
+        yield "shape_overflow", [TINY], {other: TOP}
+    elif family == "lgamma":
+        yield "shape_overflow", [TOP], {other: TOP}
     yield "invalid", [], {}
     for bad in (0., -0., -.5, math.inf, math.nan):
         yield "invalid", [2., bad], {}
@@ -68,7 +74,9 @@ def cases(family):
 
 def check_bracket(xs, family, held, word, lo, hi):
     shape = PARAMS[family][0]
-    if lo <= 0 or cell(decode(word)).decide(lo, hi) != "certified":
+    overflow = word == bits(math.inf)
+    fits = lo >= OVERFLOW if overflow else cell(decode(word)).decide(lo, hi) == "certified"
+    if lo <= 0 or lo > hi or not fits:
         raise AssertionError((family, xs, held, word, lo, hi))
     if shape in held:
         if not lo == hi == Q(held[shape]):
@@ -105,7 +113,6 @@ def check(exe):
         if (status, [a, b], domain) != (expected, words, str(int(valid))):
             raise AssertionError((family, xs, hold, line, ref))
         if status in ("certified", "out_of_range"):
-            # All overflows in this corpus affect the second coordinate.
             # Use the lower bracket endpoint to propose a shape word and
             # require the entire native interval to fit the same cell.
             word = a if status == "certified" else bits(nearest(Q(l)))
@@ -196,14 +203,15 @@ def guards(rows):
         if r["status"] == "out_of_range":
             # The sentinel denotes absence of a finite nearest-even result.
             a = int(bits(nearest(Q(r["bracket"][0]))), 16)
-            b = int(bits(math.inf), 16)
+            b = int(h.get(other, bits(math.inf)), 16)
         else:
             a, b = (int(w, 16) for w in r["words"])
         degree = 80 if r["precision"] > 160 else 40
         pred = f"Accept .{family} .{mode} 16 {degree} x{i}"
         yield f"#guard decide ({pred} w{i} {a} {b})"
         if shape not in h:
-            yield f"#guard !decide ({pred} w{i} {a ^ 1} {b})"
+            wrong = a - 1 if a == int(bits(math.inf), 16) else a ^ 1
+            yield f"#guard !decide ({pred} w{i} {wrong} {b})"
             bad = f"({{w{i} with right := w{i}.left}})"
             yield f"#guard !decide ({pred} {bad} {a} {b})"
         if other not in h:

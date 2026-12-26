@@ -44,6 +44,7 @@ accuracy. The log enclosure and any arithmetic rounding contribute
 separately. Increasing only the arithmetic precision cannot remove
 the polynomial width.
 
+The [four-family checker](../validation/rounding/native/gamma64.md) applies these bounds.
 The gamma profile score uses $G$ directly. At large shape the polynomial
 bounds avoid cancellation between two nearly equal logarithmic terms.
 For held-rate scores, the digamma enclosure itself can be used. A sign

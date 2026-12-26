@@ -11,6 +11,9 @@ public import UnivariateML.Family.Lomax
 public import UnivariateML.Family.LogTransformCheck
 public import UnivariateML.Family.LogSeriesCheck
 public import UnivariateML.Family.DigammaBounds
+public import UnivariateML.Family.GammaProfiles
+public import UnivariateML.Family.GammaCheck
+public import UnivariateML.Family.GammaCollapse
 public import UnivariateML.Family.InverseCheck
 public import UnivariateML.Family.UniformCheck
 public import UnivariateML.Family.ParetoPowerCheck

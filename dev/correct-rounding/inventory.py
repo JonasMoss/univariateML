@@ -29,6 +29,7 @@ EXTRA = {
     "power64.hpp": ["pareto", "power"] * 3,
     "logtransform64.hpp": ["lnorm", "logitnorm"] * 3,
     "lgser64.hpp": ["lgser"],
+    "gamma64.hpp": ["gamma", "invgamma", "lgamma", "naka"] * 3,
 }
 
 

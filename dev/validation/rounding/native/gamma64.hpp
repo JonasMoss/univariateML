@@ -199,7 +199,7 @@ inline Fit fit(cppunivariate::span xs, Family family, Hold hold = Hold::Neither,
     const auto other = hold == Hold::Other ? Interval{held,held}
                                            : second(family,stats.mean,shape);
     const auto a = rounded(shape.lo), c = rounded(other.lo);
-    if (a == infinity || c == infinity) return {{Status::OutOfRange}, {0,0}, b.bits};
+    if (a == infinity || c == infinity) return {{Status::OutOfRange}, shape, b.bits};
     if (a != rounded(shape.hi) || c != rounded(other.hi)) continue;
     return {{Status::Certified, std::array<double,2>{value(a),value(c)}, a != 0 && c != 0},
             shape, b.bits};

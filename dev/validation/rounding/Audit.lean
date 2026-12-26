@@ -1,6 +1,9 @@
 import UnivariateML.Family.LogTransformCheck
 import UnivariateML.Family.LogSeriesCheck
 import UnivariateML.Family.DigammaBounds
+import UnivariateML.Family.GammaProfiles
+import UnivariateML.Family.GammaCheck
+import UnivariateML.Family.GammaCollapse
 import UnivariateML.Family.InverseCheck
 import UnivariateML.Family.UniformCheck
 import UnivariateML.Family.ParetoPowerCheck
@@ -437,3 +440,13 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Gamma.Bounds.shift_eq
 #print axioms UnivariateML.Gamma.Bounds.enclosure_correct
 #print axioms UnivariateML.Gamma.Bounds.Accept.correct
+
+#print axioms UnivariateML.Gamma.Profiles.joint
+#print axioms UnivariateML.Gamma.Profiles.heldShape
+#print axioms UnivariateML.Gamma.Profiles.heldOther
+
+#print axioms UnivariateML.Gamma.Check.Accept.joint
+#print axioms UnivariateML.Gamma.Check.Accept.heldShape
+#print axioms UnivariateML.Gamma.Check.Accept.heldOther
+#print axioms UnivariateML.Gamma.Check.Constant.joint
+#print axioms UnivariateML.Gamma.Check.NakaConstant.unbounded

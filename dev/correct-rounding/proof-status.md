@@ -21,8 +21,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 344 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 85
+[Audit.lean](../validation/rounding/Audit.lean) lists 352 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 88
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -36,6 +36,9 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [Huber](../lean/UnivariateML/Family/Huber.lean) | `joint_of_scores` | At fixed cutoff any joint score zero is a global maximum. See the active-set results below. |
 | [LogTransformCheck](../lean/UnivariateML/Family/LogTransformCheck.lean) | `Accept.joint`, `Accept.heldScale`, `Accept.heldLoc`, `Collapse.joint`, `Collapse.heldLoc` | Enclose transformed moments, certify rounded parameters and recognize unbounded fits. |
 | [LogSeriesCheck](../lean/UnivariateML/Family/LogSeriesCheck.lean) | `Accept.certified`, `Boundary.unattained` | Compare the exact empirical mean to model means at the cuts and handle all ones. |
+| [GammaProfiles](../lean/UnivariateML/Family/GammaProfiles.lean) | `joint`, `heldShape`, `heldOther` | Identify the unique maximum in public coordinates from strict score signs or a fixed shape. |
+| [GammaCheck](../lean/UnivariateML/Family/GammaCheck.lean) | `Accept.joint`, `Accept.heldShape`, `Accept.heldOther` | Certify the public words or exclude finite rounding at overflow for four gamma families. |
+| [GammaCollapse](../lean/UnivariateML/Family/GammaCollapse.lean) | `Constant.joint`, `NakaConstant.unbounded` | Prove unbounded likelihood for constant joint samples and for a held Nakagami scale equal to all squared observations. |
 | [DigammaBounds](../lean/UnivariateML/Family/DigammaBounds.lean) | `gap_bounds`, `shift_eq`, `enclosure_correct`, `Accept.correct` | Prove global positive-argument bounds and verify rational enclosures. |
 | [InverseCheck](../lean/UnivariateML/Family/InverseCheck.lean) | `InvExp.certified`, `Joint.certified`, `HeldMean.certified`, `HeldShape.certified`, `Constant.unbounded` | Check exact inverse exponential and inverse Gaussian fits, including shape range and zero residuals. |
 | [UniformCheck](../lean/UnivariateML/Family/UniformCheck.lean) | `Bounds.discrete`, `Candidates.continuous`, `Candidates.collapse`, `Excludes.discrete`, `Excludes.continuous` | Verify integer extrema, continuous endpoint words, collapse and incompatible holds. |
