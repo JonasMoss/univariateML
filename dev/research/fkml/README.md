@@ -195,7 +195,9 @@ laws certifies the output of the numerical search.
   Lean verifies the joint scale, radius, shape and likelihood gain limit.
   The [two boundary fits](contact.md#comparing-the-two-boundary-fits-at-held-location)
   now have a joint law with the common score. Comparing them excludes
-  the losing face, leaving the interior comparison open.
+  the losing face. The [common-shape expansion](contact.md#common-shape-at-fixed-endpoints)
+  localizes competitive trials at fixed endpoints and gives a sufficient
+  condition for both shapes to move below one.
 * [Exact uniform selection](contact.md#direct-test-of-uniform-selection-at-held-location)
   with held location and free scale has limiting probability one half
   with one shape free and zero with both free. Lean also verifies
@@ -227,7 +229,7 @@ verification script checks the Std modules. With the
 python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLHalf Asymptotics.Families.FKMLWindows \
   Asymptotics.Families.FKMLHeldCoverage Asymptotics.Families.FKMLHeldRates \
   Asymptotics.Families.FKMLProfileCoverage Asymptotics.Families.FKMLFractionalCounts \
-  Asymptotics.Families.FKMLUniformFaces \
+  Asymptotics.Families.FKMLUniformFaces Asymptotics.Families.FKMLUniformSlice \
   Asymptotics.Families.FKMLFractionalDensity Asymptotics.Families.FKMLUniformSingle \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \
   UnivariateML.Family.FKMLContact

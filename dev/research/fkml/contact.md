@@ -188,8 +188,37 @@ eventually, a strict left win forces the left shape below one in **every**
 global centered fit with both shapes free, and conversely for a right win
 (`exclude_loser`). Indeed, a maximizer with left shape one would be
 feasible for the losing right fit. Both shapes could still be below one.
-Identifying when the better boundary fit beats all interior candidates
-remains open in Lean.
+
+### Common shape at fixed endpoints
+
+[Lean](../../lean/Asymptotics/Families/FKMLUniformSlice.lean) also gives a
+sufficient condition for both shapes to move below one. Consider
+$(m,Ss,s,s)$, which keeps both endpoints fixed at $m\pm S$. Substituting
+the symmetric Tukey quantile into the FKML density gives exactly the
+ordinary fixed-support Tukey log gain at $U_i$ (`diagonal_density`).
+Write $J$ for the variance of the common score, $v=\sqrt n(1-s)$ and
+$G_n(s)$ for log gain over the true uniform on this path.
+
+For each $\varepsilon>0$ there is a deterministic $\delta>0$ such that,
+almost surely for all sufficiently large $n$, simultaneously for
+$1-\delta\le s\le1$, `diagonal_expansion` gives
+
+$$
+ |G_n(s)-(vZ_n-Jv^2/2)|\le\varepsilon v^2.
+$$
+
+Taking $\varepsilon=J/4$, any such fit competitive with truth satisfies
+$Jv\le4(Z_n)_+$ (`diagonal_localization`). For every fixed bounded range
+of $v\ge0$, these trials give a simultaneous lower bound for the global
+gain (`interior_test`).
+
+Along any subsequence with $Z_n\to z>0$ and $\max(L_n,R_n)\to g<z^2/J$,
+almost surely every global maximizer eventually has both shapes below
+one (`interior_of_score_gap`). Use $v=z/J$ and choose the expansion
+tolerance small enough to preserve the strict gap. This test spends
+the whole score gain competing with the boundary. To settle the full
+selection law in Lean (#114), one still needs the contribution from
+moving the endpoints separately and control of off-path maximizers.
 
 ### Direct test of uniform selection at held location
 

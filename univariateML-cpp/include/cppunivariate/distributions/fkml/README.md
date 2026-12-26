@@ -94,8 +94,10 @@ laws with two and four degrees of freedom.
 With both shapes free, a strict win for either
 [one-shape fit](../../../../../dev/research/fkml/contact.md#comparing-the-two-boundary-fits-at-held-location)
 forces its free shape below one in every global fit almost surely
-eventually. Each side wins with limiting probability one half. The
-other shape may also move below one.
+eventually. Each side wins with limiting probability one half. A
+[common-shape trial](../../../../../dev/research/fkml/contact.md#common-shape-at-fixed-endpoints)
+at fixed endpoints can exclude both faces when the positive score
+gain exceeds the better boundary gain. This is a sufficient condition.
 
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use
