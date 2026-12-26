@@ -29,6 +29,8 @@ compare <- function(i) {
     if (length(first)) {
       stopifnot(automatic, !isTRUE(f$peaks$shape_only),
                 first$nodes + f$boundary$nodes + sum(f$peaks$nodes)==f$exclusion$nodes)
+    } else if (length(f$lower_shape)) {
+      stopifnot(!f$boundary$excluded, !isTRUE(f$peaks$shape_only))
     } else if (automatic && length(f$peaks))
       stopifnot(f$peaks$shape_only, f$boundary$nodes==0,
                 f$peaks$concave_fallbacks==0, f$peaks$tails["splits"]==0)

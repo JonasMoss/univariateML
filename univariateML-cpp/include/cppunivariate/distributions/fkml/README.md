@@ -120,9 +120,12 @@ search run faster in [17 of 20 paired timings](../../../../../dev/research/fkml/
 The research fitter now tries shape-only first below 1,000 observations,
 keeping the extremes separate and allowing hybrid to use any remaining
 budget if the proof stalls. The [stress test](../../../../../dev/research/fkml/shape_stress.md)
-certified 105 of 120 cases under this rule and 95 under hybrid at
-the same 100,000-node budget. The default keeps hybrid for larger
-samples and for explicitly requested stepped sweeps.
+certified 106 of 120 cases under automatic routing and 96 under hybrid at
+the same 100,000-node budget. The default uses hybrid directly for larger
+samples, explicitly requested stepped sweeps and candidates with a
+[shape of −1](../../../../../dev/research/fkml/lower_face.md).
+All five lower shape cases have global certificates, four with an
+increased budget of 500,000 nodes.
 A [conditional concavity check](../../../../../dev/research/fkml/conditional.md)
 can eliminate both coordinates in one step, with interval subdivision
 as a fallback. For negative shapes a joint quadratic can offset

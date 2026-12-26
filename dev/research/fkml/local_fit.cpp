@@ -38,12 +38,22 @@ V multiply(M c, V x) {
 }
 
 V certify(const vector<I> &data, V p, bool contact = false) {
+  // Contract only the free scores. Pad the fixed coordinate with
+  // a negative square, then verify its original inward derivative.
+  int fixed = p[2].l == -1 ? 2 : p[3].l == -1 ? 3 : -1;
   auto evaluate = [&](V v) {
     if (contact) {
       v[0] = -1;
       v[2] = 1;
     }
-    return derivatives(data, v, contact);
+    if (fixed < 0)
+      return derivatives(data, v, contact);
+    v[fixed] = -1;
+    auto result = derivatives(data, v, contact);
+    result.g[fixed] = 0;
+    for (int j = 0; j < 4; ++j)
+      result.H[fixed][j] = result.H[j][fixed] = j == fixed ? -1 : 0;
+    return result;
   };
   for (int it = 0; it < 7; ++it) {
     auto s = evaluate(p);
@@ -98,6 +108,10 @@ V certify(const vector<I> &data, V p, bool contact = false) {
     box[0] = -1;
     box[2] = 1;
   }
+  if (fixed >= 0) {
+    box[fixed] = -1;
+    check(derivatives(data, box, contact).g[fixed].h < 0);
+  }
   return box;
 }
 // Smooth part excludes the minimum. Bound its gap and shape scores
@@ -108,7 +122,8 @@ V contact_region(const vector<I> &x, I r, I b, bool shape_only) {
   for (double h = .005; h > 1e-9; h *= .5)
     try {
       I R = r + sym(h), B = b + sym(h), A(1 - h, 1);
-      check(B.mag() < 1);
+      if (b.l == -1) B.l = -1;
+      check(B.l >= -1 && B.h < 1);
       I gap(0, h), T = gap - inv(A);
       I gap_score, shape_score;
       for (I y : rest) {
@@ -314,13 +329,13 @@ int main(int argc, char **argv) try {
   for (double d : {ll.l, ll.h})
     out.write(reinterpret_cast<char *>(&d), sizeof d);
   BoundarySearch search;
-  double interior = 0;
+  double prepared = 0;
   try {
-    if (shape_only) {
+    if (shape_only || a == -1 || b == -1) {
       search.prepare(raw, ll, int(limit));
-      interior = 1;
+      prepared = 1;
     } else
-      interior = Peaks(search).exclude_edges(raw, ll, int(limit));
+      prepared = Peaks(search).exclude_edges(raw, ll, int(limit));
   } catch (const runtime_error &) {
   }
   double used = limit - max(0, search.remaining);
@@ -328,7 +343,7 @@ int main(int argc, char **argv) try {
   Peaks tree(search);
   tree.shape_only = shape_only;
   tree.sweep_limit = int(sweep_limit);
-  if (interior && search.remaining > 0) {
+  if (prepared && search.remaining > 0) {
     try {
       tree.run(bounds, raw);
       unique = 1;
@@ -348,7 +363,7 @@ int main(int argc, char **argv) try {
     depth = tree.depth;
   }
   double extra = limit - used - max(0, search.remaining);
-  for (double d : {interior, used, unique, extra, depth, maximum,
+  for (double d : {prepared, used, unique, extra, depth, maximum,
                    double(tree.attempts), double(tree.pruned), double(tree.contracted),
                    double(tree.concave_fallbacks), double(tree.power_bounds),
                    double(tree.power_pruned), double(tree.power_contracted),

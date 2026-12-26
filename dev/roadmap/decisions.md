@@ -8,6 +8,11 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
 
 ## 2026-12-26
 
+- **Use hybrid directly for FKML candidates with a shape of −1.**
+  This exception to the small-sample rule below lets the search refine
+  nuisance parameters in the heavy tail. The [five replays](../research/fkml/lower_face.md)
+  retain the default budget for ordinary calls. See [#114](https://github.com/JonasMoss/univariateML/issues/114).
+
 - **Try shape-only first in the FKML research fitter below 1,000 observations.**
   A stalled proof can retry with hybrid using the remaining node budget.
   Retain hybrid where the rank proof applies or a stepped sweep was requested.

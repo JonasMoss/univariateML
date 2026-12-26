@@ -7,6 +7,9 @@ The C++17 and R maximum likelihood interface here is standalone. Its
 stopping rules control local search resolution. Public fitter registration
 requires the package's coefficient accuracy contract and regression checks.
 
+The [lower shape proof](lower_face.md) certifies all five stress fits at −1,
+including a simultaneous maximum contact. Four require a larger node budget.
+
 ## Try it in R
 
 From the repository root, with Rcpp installed, run

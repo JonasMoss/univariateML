@@ -30,7 +30,16 @@ The first 60 samples helped diagnose the endpoint grouping problem.
 The second 60 exposed the need for a retry. These are regression cases,
 so the frequencies below do not estimate performance on unseen data.
 
-## Results after extending contact certification
+## Lower shape replay
+
+The current automatic rule takes [lower shape candidates](lower_face.md)
+directly to hybrid. At 100,000 nodes automatic certified 106/120 and
+hybrid certified 96/120. Both added seed 81068 and retained every
+previous success. Replaying just the four remaining lower shape fits
+with 500,000 nodes brought the combined automatic count to 110/120.
+Seed 81090 and nine cases requiring global exclusion remain open in #114.
+
+## Earlier results after extending contact certification
 
 | Size | Samples | Strict shape-only | Hybrid | Automatic |
 |---:|---:|---:|---:|---:|
@@ -44,7 +53,7 @@ certificates with identical estimates and intervals on joint successes.
 Six samples still lacked a local certificate. Five fitted a shape at
 −1 (81028, 81048, 81058, 81068 and 81118). The interval contraction
 for the nearly uniform contact in 81090 failed. Nine others had local
-proofs without verified global uniqueness. All 15 remain uncertified.
+proofs without verified global uniqueness. These 15 were uncertified in that run.
 
 ## Contact replay
 

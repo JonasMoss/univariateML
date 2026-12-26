@@ -5,6 +5,7 @@ contact even on small samples. With all four parameters free, the shape
 square is $[-1,1]^2$. At a left contact the MLE satisfies
 $a=1,\ \mu=x_{\min}+\sigma$. At a right contact it satisfies
 $b=1,\ \mu=x_{\max}-\sigma$. Reflection exchanges the two cases.
+The [lower shape proof](lower_face.md) also handles an opposite shape of −1.
 
 ```r
 source("dev/research/fkml/fkml.R")

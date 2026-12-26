@@ -118,11 +118,13 @@ and let $h$ be a positive lower bound on the minimum distance between
 order statistics $k$ ranks apart. At most $k$ observations lie strictly
 within $h/2$ of the location. For $s\le s_0=2^{-24}$ require
 $4s_0/h^2<1/(2s_0)$ and
-$(2s_0)^{-k}(4s_0/h^2)^{n-k}<1$. This upper bound on likelihood
+$(2s_0)^{-k}(4s_0/h^2)^{n-k}<\exp(L)$ for the verified normalized
+log likelihood lower bound $L$. This upper bound on likelihood
 decreases toward zero as scale shrinks. The gap check also implies
 strict sub-half multiplicities, hence [attainment](subsets.md).
 
-Cover $a=1$ and $a=-1$ for all $b\in[-1,1]$ and repeat on reflected
+For a [lower shape fit](lower_face.md) keep all edges in the global search.
+For an interior fit cover $a=1$ and $a=-1$ for all $b\in[-1,1]$ and repeat on reflected
 data for the other two edges. On $a=1$ the density is nonincreasing,
 so moving right up to contact $m=s$ cannot decrease likelihood. On
 $a=-1$ search both location and scale. For each shape interval $[l,h]$

@@ -351,7 +351,7 @@ struct Curvature {
 };
 
 Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &boxes,
-              double threshold, bool face = false, bool integrated = false) {
+              double threshold, bool face = false, bool integrated = false, bool wide = false) {
   check(a.mag() <= 1 && b.mag() <= 1 && x.size() >= 2 && !boxes.empty());
   // The supporting planes use dyadic cell centers and half widths.
   for (I side : {a, b})
@@ -373,7 +373,7 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
       first = false;
     }
     // A work cutoff only. Wider covers keep the subdivision search.
-    if (max(start.mag(), finish.mag()) > 50)
+    if (max(start.mag(), finish.mag()) > (wide ? 1024 : 50))
       return {};
   }
   bool power = false;
@@ -383,7 +383,7 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
   if (face && (a.l <= 0 || x.front().l > 0 || x.front().h < 0))
     return {};
   array<double, 2> center{};
-  if ((r > 50 || !anchors(x, a.mid(), b.mid(), t, r, p, face, &center)) &&
+  if ((r > (wide ? 1024 : 50) || !anchors(x, a.mid(), b.mid(), t, r, p, face, &center)) &&
       !anchors(x, a.mid(), b.mid(), -1., 2., p, face, &center)) {
     // Wide initial covers can leave Newton far from either endpoint.
     if (a.l < 0 || b.l < 0 || a.h - a.l > 1. / 256 || face)
@@ -408,6 +408,8 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
     bool central = true;
     if (k > 0) {
       z = (1 - x[i]) * start + x[i] * finish;
+      if (wide && boxes.size() == 1)
+        z = (x[i] - boxes[0].m) / boxes[0].s;
       central = (a.l >= 0 || (p[i] >= left_cut.probability && z.l >= left_cut.position)) &&
                 (b.l >= 0 || ((1 - I(p[i])).l >= right_cut.probability &&
                               -z.h >= right_cut.position));

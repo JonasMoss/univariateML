@@ -190,3 +190,30 @@ wrong <- .fkml_local(v,c(0,1,1,1),1e-10,2000L,shape_only=TRUE)
 stopifnot(!is.null(wrong), !wrong$unique,
           sum(dnorm(v,log=TRUE)) > wrong$logLik_bounds[2])
 cat("Double contact checks passed\n")
+
+# The rate-only corner has both a support contact and a lower shape
+# constraint. Reflection exchanges their roles. Check the last node.
+set.seed(81068)
+x <- rfkml(12, a=-.7, b=.1)
+corner <- mlfkml_certified(x)
+reflected <- mlfkml_certified(-x)
+short <- suppressWarnings(mlfkml_certified(x, nodes=corner$exclusion$nodes-1L))
+stopifnot(corner$certified, corner$lower_shape=="a", corner$contact=="maximum",
+          all(corner$bounds["a",]==-1), all(corner$bounds["b",]==1),
+          !corner$boundary$excluded, !corner$peaks$shape_only,
+          reflected$certified, reflected$lower_shape=="b", reflected$contact=="minimum",
+          identical(corner$logLik_supremum, reflected$logLik_supremum),
+          all(corner$bounds["mu",]==-rev(reflected$bounds["mu",])),
+          !short$certified, !is.null(short$local), is.null(short$bounds),
+          short$exclusion$stage=="budget", !short$peaks$excluded)
+# Smooth constrained roots also keep their local proof on interruption.
+set.seed(81028)
+x <- rfkml(80, a=-.7, b=.1)
+for (v in list(x,-x)) {
+  part <- suppressWarnings(mlfkml_certified(v,nodes=1L,shape_only=TRUE))
+  stopifnot(!part$certified, part$peaks$shape_only, !part$boundary$excluded,
+            part$exclusion$stage=="budget", is.null(part$contact),
+            part$lower_shape==if (v[1]==x[1]) "a" else "b",
+            all(part$local$bounds[part$lower_shape,]==-1))
+}
+cat("Lower shape face checks passed\n")

@@ -136,6 +136,6 @@ struct BoundarySearch {
     // At most k observations are within gap/2 of the location.
     I tail = 4 * I(smallest) / sq(I(gap));
     check(tail.h < .5 / smallest);
-    check(((count - k) * log_interval(tail) - k * log_positive(2 * smallest)).h < 0);
+    check(((count - k) * log_interval(tail) - k * log_positive(2 * smallest)).h < threshold);
   }
 };

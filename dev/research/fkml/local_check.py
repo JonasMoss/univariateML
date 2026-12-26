@@ -92,11 +92,29 @@ def replay(path):
     data = path.read_bytes()
     values = list(map(mp.mpf, struct.unpack(f'{len(data)//8}d', data)))
     x = values[14:]
-    root = mp.findroot(lambda *theta: score(x, *theta), values[:4], tol=mp.mpf('1e-35'))
+    if values[2] == -1 or values[3] == -1:
+        fixed = 2 if values[2] == -1 else 3
+        free = [j for j in range(4) if j != fixed]
+
+        def expand(theta):
+            v = list(theta)
+            v.insert(fixed, mp.mpf(-1))
+            return v
+
+        def tangent(*theta):
+            g = score(x, *expand(theta))
+            return [g[j] for j in free]
+
+        root = expand(mp.findroot(tangent, [values[j] for j in free], tol=mp.mpf('1e-35')))
+        inward = score(x, *root)[fixed]
+        assert inward < 0
+        print('Inward score', mp.nstr(inward, 12))
+    else:
+        root = mp.findroot(lambda *theta: score(x, *theta), values[:4], tol=mp.mpf('1e-35'))
     assert all(values[4+i] <= root[i] <= values[8+i] for i in range(4))
     ll = score(x, *root, likelihood=True)
     assert values[12] <= ll <= values[13]
-    print('Independent interior replay passed for', len(x), 'observations')
+    print('Independent score replay passed for', len(x), 'observations')
 
 
 if __name__ == '__main__':

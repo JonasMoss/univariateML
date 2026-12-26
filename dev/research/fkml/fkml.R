@@ -36,9 +36,10 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
   worker <- NULL
   function(x, p, tol, nodes, sweep_limit=0L, shape_only=FALSE) {
     if (length(x)<3 || length(x)>10000) return(NULL)
-    contact <- (p[3]==1 && p[4]>-1 && p[4]<=1) ||
-               (p[4]==1 && p[3]>-1 && p[3]<=1)
-    if (!contact && any(abs(p[3:4])>=1)) return(NULL)
+    shapes <- p[3:4]
+    if (any(abs(shapes)>1) || all(shapes==-1)) return(NULL)
+    contact <- any(shapes==1)
+    lower <- any(shapes==-1)
     if (is.null(worker) || !file.exists(worker)) {
       exe <- tempfile(fileext=if (.Platform$OS.type=="windows") ".exe" else "")
       status <- system2("c++", c("-std=c++17", "-O3", "-ffp-contract=off",
@@ -56,7 +57,7 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
     z <- readBin(output, "double", 32)
     stopifnot(length(z)==32, all(is.finite(z[-20])),
               is.finite(z[20]) || (z[17]==0 && z[20]==Inf))
-    list(contact=contact, interior=z[15]==1, nodes=z[16], unique=z[17]==1,
+    list(contact=contact, interior=z[15]==1 && !lower, searched=z[15]==1 || contact, nodes=z[16], unique=z[17]==1,
          peak_nodes=z[18], depth=z[19], maximum=z[20],
          profile=c(attempts=z[21], pruned=z[22], contracted=z[23]), concave_fallbacks=z[24],
          sweep=c(attempts=z[31], pruned=z[32]),
@@ -86,6 +87,9 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L,
     fit <- fkml_search(x, tol, iterlim, NaN, NaN, NaN, NaN)
     first <- NULL
     if (fit$status=="uncertified") {
+      # At a lower shape face the heavy-tail cover needs hybrid refinement.
+      lower <- which(fit$coefficients[3:4]==-1)
+      if (automatic && length(lower)) shape_only <- FALSE
       proof <- .fkml_local(x, fit$coefficients, tol, nodes-used, sweep_limit, shape_only)
       # A shape-only proof can stall at a depth or arithmetic limit.
       # Retry from the original candidate, charging both searches. Only
@@ -120,7 +124,8 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L,
           fit$logLik <- -length(x)*log(2*fit$coefficients[2])
           if (proof$unique && length(limits)) limits[1] <- proof$logLik_bounds[1]
         }
-        if (proof$interior || proof$contact) {
+        if (length(lower)) fit$lower_shape <- names(lower)
+        if (proof$searched) {
           if (proof$contact) {
             fit$contact <- if (all(proof$coefficients[3:4]==1)) "both" else
               if (proof$coefficients[3]==1) "minimum" else "maximum"

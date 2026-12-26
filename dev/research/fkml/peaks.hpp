@@ -8,7 +8,7 @@
 M neighborhood_hessian(const vector<I> &x, V box) {
   // Coordinates z = t + r*x
   auto [t, r, a, b] = box;
-  check(r.l > 0 && a.mag() <= 1 && b.mag() < 1);
+  check(r.l > 0 && a.mag() <= 1 && b.l >= -1 && b.h < 1);
   M h{};
   for (auto y : x) {
     I z = t + r * y;
@@ -126,6 +126,8 @@ struct Peaks {
   double max_rate = 0;
   bool contact = false;
   bool uniform = false;
+  bool lower_face = false;
+  double pivot = .5;
   V region;
   Peaks(BoundarySearch &s) : search(s), x(s.x) {}
   // Upper bound outside the already verified local region.
@@ -136,7 +138,7 @@ struct Peaks {
 
     if (mesh.a.l >= region[2].l && mesh.a.h <= region[2].h && mesh.b.l >= region[3].l &&
         mesh.b.h <= region[3].h) {
-      I t = contact ? inv(mesh.a) - m / s : (.5 - m) / s, r = inv(s);
+      I t = contact ? inv(mesh.a) - m / s : (pivot - m) / s, r = inv(s);
       if (t.l >= region[0].l && t.h <= region[0].h && r.l >= region[1].l && r.h <= region[1].h)
         return -numeric_limits<double>::infinity();
     }
@@ -259,7 +261,7 @@ struct Peaks {
     }
     // Only propagate a face enclosure on cells approaching that face.
     bool face = contact && (1 - a.h) <= 2 * a.rad();
-    auto proof = profile_dual::bound(x, a, b, boxes, search.threshold, face, shape_only);
+    auto proof = profile_dual::bound(x, a, b, boxes, search.threshold, face, shape_only, lower_face);
     if (face && !isfinite(proof.upper))
       proof = profile_dual::bound(x, a, b, boxes, search.threshold, false, shape_only);
     // At nonnegative shapes the boxes supply only a numerical seed.
@@ -331,6 +333,23 @@ struct Peaks {
     return (u < 0 && v < 0) || (u * (1 - a) + v * (1 - b)).h < 0;
   }
 
+  // Pair the outer observations to cancel location and optimize
+  // the resulting log-plus-linear upper bound over all rates.
+  bool exclude_nonnegative() const {
+    int n = x.size();
+    I span;
+    for (int k = 1; k <= n / 2; ++k) {
+      span = span + x[n-k] - x[k-1];
+      if (span.l <= 0)
+        continue;
+      I upper = n * (log_interval(I(n) / span) - 1) + 2*k*(1.25 - logtwo) -
+                (n-2*k)*logtwo;
+      if (upper.h < search.threshold)
+        return true;
+    }
+    return false;
+  }
+
   void refine(vector<Cell> &heap, const Cell &parent, I a, I b) {
     int level = parent.level + 1;
     // Near an interior root, fast series error can dominate the likelihood gap.
@@ -338,6 +357,11 @@ struct Peaks {
     depth = max(depth, level);
     Cell child{a, b, level, parent.upper, {}};
     bool concave = a.l >= 0 && b.l >= 0;
+    if (lower_face && level == 1 && concave) {
+      check(--search.remaining >= 0);
+      if (exclude_nonnegative())
+        return;
+    }
     if (level < 3 && (concave || shape_only)) {
       child.boxes = parent.boxes;
     } else if (level < 3) {
@@ -374,6 +398,8 @@ struct Peaks {
             // The dual gap covers every competitive nuisance pair. Replace
             // the old boxes by this enclosure and bisect only the shapes.
             I shift = proof.shift;
+            if (lower_face)
+              shift = shift + (I(pivot) - .5) * proof.rate;
             if (contact && a.l > 0)
               shift = proof.contact_gap.h > 0 ? proof.contact_gap : shift - .5 * proof.rate + inv(a);
             if ((!contact || a.l > 0) && a.l >= region[2].l && a.h <= region[2].h && b.l >= region[3].l &&
@@ -466,7 +492,7 @@ struct Peaks {
     }
     if (child.boxes.empty())
       return;
-    check(level < (shape_only ? 31 : contact ? 26 : 22));
+    check(level < (shape_only || lower_face ? 31 : contact ? 26 : 22));
     heap.push_back(std::move(child));
     push_heap(heap.begin(), heap.end());
   }
@@ -483,13 +509,20 @@ struct Peaks {
     auto extremes = minmax_element(raw.begin(), raw.end());
     I width = I(*extremes.second) - *extremes.first;
     I center = I(*extremes.first) + width * .5;
+    lower_face = fit[2].l == -1 || fit[3].l == -1;
+    if (lower_face) {
+      pivot = ((fit[0] - *extremes.first) / width).mid();
+      center = *extremes.first + pivot * width;
+    }
     vector<I> data;
     for (auto y : x)
-      data.push_back(y - .5);
+      data.push_back(y - pivot);
     for (double h = .01; h > 1e-8; h *= .5) {
       V block{(center - fit[0]) / fit[1] + sym(h * 2), width / fit[1] + sym(h * width.l / fit[1].l),
               fit[2] + sym(h), fit[3] + sym(h)};
       try {
+        for (int j : {2,3})
+          if (fit[j].l == -1) block[j].l = -1;
         int dimensions = min(fit[2].l, fit[3].l) < -.5 ? 4 : 0;
         if (concave_cover(data, block, dimensions, shape_only && dimensions ? 2 : 0)) {
           region = block;
