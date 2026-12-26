@@ -236,3 +236,11 @@ Core results retain candidates and global bounds on limit, comparison and budget
 Near the Poisson face, the local shape score subtracts its limiting value analytically. The Bessel recurrence carries the difference between z E[J] and its factorial-moment limit, rather than subtracting these nearly equal quantities afterwards. This preserves the small finite improvement and the shape root when dispersion is weak. Rounded zero scores require signed neighbours before local refinement can finish.
 
 The Poisson-side cancellation formula is used only when the Bessel argument is at least one. At smaller arguments the original normalized recurrence retains tiny fixed-mean information. The final log-shape round trip rejects a subnormal shape whose binary64 rounding exceeds the requested tolerance.
+
+## Joint binary64 validation
+
+The [paired count pilot](../../../../../dev/validation/rounding/count_fit.md)
+checks both free coefficients using exact mean comparisons and Bessel recurrences at rational shape cuts.
+The [native pilot](../../../../../dev/validation/rounding/native/count64.md) adds C++ search and Lean replay.
+The Lean rounding theorem assumes a strictly decreasing compact score and a positive shape solving it.
+The package fitting contract is unchanged.

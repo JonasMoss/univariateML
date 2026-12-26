@@ -1,3 +1,6 @@
+import UnivariateML.Family.NegBinomialCut
+import UnivariateML.Family.PigCut
+import UnivariateML.Family.AsymmetricCounts
 import UnivariateML.Family.AsymmetricRank
 import UnivariateML.Family.AsymmetricScaledPair
 import UnivariateML.Family.AsymmetricHuge
@@ -334,6 +337,10 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.AsymmetricLogistic.Pair.scaled_certified
 #print axioms UnivariateML.AsymmetricLogistic.Symmetry.scale_eq
 #print axioms UnivariateML.AsymmetricLogistic.Symmetry.certified
+#print axioms UnivariateML.AsymmetricLogistic.Symmetry.matching_counts
+#print axioms UnivariateML.AsymmetricLogistic.Symmetry.pairing
+#print axioms UnivariateML.AsymmetricLogistic.Symmetry.algebraic_scale_pairing
+#print axioms UnivariateML.AsymmetricLogistic.Symmetry.algebraic_scale_iff
 #print axioms UnivariateML.AsymmetricLogistic.Pair.extreme_certified
 #print axioms UnivariateML.AsymmetricLogistic.Pair.overflow
 #print axioms UnivariateML.AsymmetricLogistic.Pair.weighted_checked
@@ -348,3 +355,15 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.AsymmetricLogistic.TailProfile.certified
 #print axioms UnivariateML.AsymmetricLogistic.Balanced.certified
 #print axioms UnivariateML.AsymmetricLogistic.Huge.certified
+
+#print axioms UnivariateML.NegBinomial.Cut.score_order
+#print axioms UnivariateML.NegBinomial.Cut.probe_correct
+#print axioms UnivariateML.NegBinomial.Cut.probability_cut
+#print axioms UnivariateML.NegBinomial.Cut.certified
+#print axioms UnivariateML.PigCut.Quad.nonneg_iff
+#print axioms UnivariateML.PigCut.cleared_correct
+#print axioms UnivariateML.PigCut.side_iff
+#print axioms UnivariateML.PigCut.shape_rounds
+#print axioms UnivariateML.PigCut.profile_eq
+#print axioms UnivariateML.PigCut.crossing_of_profile
+#print axioms UnivariateML.PigCut.joint_rounds

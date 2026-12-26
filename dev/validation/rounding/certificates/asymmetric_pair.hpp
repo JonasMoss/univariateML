@@ -34,10 +34,10 @@ Word midpoint_word(const rect::Rat& product, double scale) {
 
 // Keep the gap exact until after subtraction. Bound log(H/L)
 // between delta/(1+delta) and delta even if the two logs coincide.
-std::string scaled(const rect::Rat& L, const rect::Rat& H, double shape) {
+std::string scaled(const rect::Rat& L, const rect::Rat& H, double a, double b) {
   using rect::Rat;
   const Rat gap = (H-L)/L, product = L*H;
-  const Real delta(gap), h = solve(1/Real(shape), 1/Real(shape));
+  const Real delta(gap), h = solve(1/Real(a), 1/Real(b));
   if (h >= 32) return "defer";
   const Integer unit = pow(Integer(10), 200);
   const Real radius = h*Real("1e-34");
@@ -49,15 +49,25 @@ std::string scaled(const rect::Rat& L, const rect::Rat& H, double shape) {
     return "defer";
   double scale = double(sqrt(Real(product)));
   if (!(scale > 0) || !std::isfinite(std::nextafter(scale, INFINITY))) return "defer";
-  for (double other : {std::nextafter(scale, 0.), std::nextafter(scale, INFINITY)}) {
-    const Rat sum = Rat(scale)+Rat(other);
-    if (sum*sum == 4*product ? certified64::exact::bits(scale)%2 :
-        (other < scale ? sum*sum > 4*product : sum*sum < 4*product)) {
-      scale = other;
-      break;
+  if (a != b) {
+    // The geometric center only proposes a word. Check the entire
+    // interval allowed by the shift of the response zero, log(b/a)/k.
+    if (root.lo <= 0) return "defer";
+    const Rat ratio = Rat(std::max(a,b))/Rat(std::min(a,b));
+    const Rat retained = 1 - ratio*gap*unit/(2*root.lo);
+    if (retained <= 0 || 2*L*retained <= Rat(scale)+Rat(std::nextafter(scale, 0.)) ||
+        2*H >= retained*(Rat(scale)+Rat(std::nextafter(scale, INFINITY)))) return "defer";
+  } else {
+    for (double other : {std::nextafter(scale, 0.), std::nextafter(scale, INFINITY)}) {
+      const Rat sum = Rat(scale)+Rat(other);
+      if (sum*sum == 4*product ? certified64::exact::bits(scale)%2 :
+          (other < scale ? sum*sum > 4*product : sum*sum < 4*product)) {
+        scale = other;
+        break;
+      }
     }
+    if (!(scale > 0)) return "defer";
   }
-  if (!(scale > 0)) return "defer";
   std::ostringstream out;
   out << "ok " << certified64::exact::bits(power) << ' ' << certified64::exact::bits(scale)
       << " 1 asymscaled" << root;

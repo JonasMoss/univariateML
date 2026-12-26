@@ -267,8 +267,8 @@ std::string asymmetric_payload(const std::vector<Word>& xs, Word upper, Word low
     }
     if (cost*K <= xs.size()) return "poweroverflow";
   }
-  if (xs.size() == 2 && a == b && (H-L)*pow(Integer(10), 35) < L) {
-    auto proposal = asym_pair::scaled(L, H, a);
+  if (xs.size() == 2 && (H-L)*pow(Integer(10), 35) < L) {
+    auto proposal = asym_pair::scaled(L, H, a, b);
     if (proposal != "defer") return proposal;
   }
   std::vector<Real> logs;
