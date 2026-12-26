@@ -1,6 +1,7 @@
 // Conditional location-scale dual bound for the standalone interval workers.
 #pragma once
 #include "local_derivatives.hpp"
+#include <optional>
 
 // Tangent in standardized position, expanded around the shape midpoint.
 struct Plane {
@@ -277,8 +278,65 @@ struct Quadratic {
   }
 };
 
+// Uniform lower bounds on -h'' in probability bands, with guaranteed
+// minimum standardized lengths. Only used in the shape-only search.
+struct Curvature {
+  struct Band {
+    double l, h, d, c;
+  };
+  vector<Band> bands;
+  Curvature(I a, I b) {
+    double lo = 0;
+    for (int i = -64; i <= 65; ++i) {
+      double hi = i == 65 ? 1 : 1 / (1 + exp(-i * .125));
+      if (lo == 0 || hi == 1)
+        bands.push_back({lo, hi, 2, -2});
+      else {
+        I p(lo, hi), L = ln(p), R = ln(1 - p);
+        I X = expi((0 - a) * L), Y = expi((0 - b) * R);
+        I w = inv(1 + expi((b - 1) * R - (a - 1) * L)), v = 1 - w;
+        I f = (1 - a) * w * X + (1 - b) * v * Y;
+        I c = a * (1 - a) * w * sq(w * X) + b * (1 - b) * v * sq(v * Y) + 2 * w * v * sq(f);
+        I D = expi((a - 1) * L) + expi((b - 1) * R);
+        bands.push_back({lo, hi, D.l, max(-2., c.l)});
+      }
+      lo = hi;
+    }
+  }
+  double bound(double p, I dist) const {
+    int j = lower_bound(bands.begin(), bands.end(), p,
+                        [](const Band &b, double v) { return b.h < v; }) -
+            bands.begin();
+    double result = 1e20;
+    for (int dir : {-1, 1}) {
+      double length = dir == 1 ? dist.h : -dist.l;
+      if (length <= 0)
+        continue;
+      // Shorten bands to guaranteed widths. Integrate the running
+      // minimum against the Taylor weight 2(1-u) over [0,1].
+      double covered = 0, cur = 1e20;
+      I total;
+      for (int i = j; i >= 0 && i < int(bands.size()); i += dir) {
+        auto b = bands[i];
+        cur = min(cur, b.c);
+        double span = max(0., (I(min(b.h, dir == 1 ? 1. : p)) - max(b.l, dir == 1 ? p : 0.)).l);
+        double end = min(length, max(covered, (I(covered) + I(span) * b.d).l));
+        I l = I(covered) / length, r = I(end) / length;
+        total = total + cur * (r - l) * (2 - l - r);
+        covered = end;
+        if (covered == length)
+          break;
+      }
+      if (covered < length)
+        total = total - 2 * sq(1 - I(covered) / length);
+      result = min(result, total.l);
+    }
+    return result == 1e20 ? -2 : result;
+  }
+};
+
 Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &boxes,
-              double threshold, bool face = false) {
+              double threshold, bool face = false, bool integrated = false) {
   check(a.mag() <= 1 && b.mag() <= 1 && x.size() >= 2 && !boxes.empty());
   // The supporting planes use dyadic cell centers and half widths.
   for (I side : {a, b})
@@ -322,6 +380,9 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
   vector<Residual> terms(x.size());
   I C, A, B, H, sum, penalty;
   Quadratic quad;
+  optional<Curvature> chart;
+  if (integrated && k > 0 && !face)
+    chart.emplace(a, b);
   // On a zero-shape side the limiting tail slope has magnitude one.
   // Balance at a central observation so both extreme slopes can be clipped.
   bool axis = a.l >= 0 && b.l >= 0 && (a.l == 0 || b.l == 0);
@@ -363,11 +424,19 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
         I g = plane.g + sym(plane.spread);
         double power_k = plane.power(a, b);
         double v = (power_k * g * dist).h;
-        if (v >= .875)
-          return {};
-        I u = max(0., v);
-        curvature = -(power_k * sq(I(g.mag())) * (1 + 2 * u / (3 * (1 - u)))).h;
+        if (v >= .875) {
+          if (!chart)
+            return {};
+          curvature = -2;
+        } else {
+          I u = max(0., v);
+          curvature = -(power_k * sq(I(g.mag())) * (1 + 2 * u / (3 * (1 - u)))).h;
+        }
         extra = 0; // The joint bound accounts for this residual.
+      }
+      if (chart) {
+        curvature = max(curvature, chart->bound(p[i], dist));
+        power = true;
       }
       I z0 = center[0] + center[1] * x[i];
       quad.add(x[i] - .5, curvature, plane, z0, slope);

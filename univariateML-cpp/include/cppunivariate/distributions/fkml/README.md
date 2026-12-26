@@ -104,6 +104,13 @@ the global likelihood and rank bounds for irregular spacings.
 strict local maxima and can exclude all four shape edges on ordinary samples.
 The [profile search](../../../../../dev/research/fkml/peaks.md#profile-bounds-and-interruption)
 bounds the best likelihood over location and scale for each shape rectangle.
+A [strict shape-only search](../../../../../dev/research/fkml/affine_profile.md)
+is available via `mlfkml_certified(x, shape_only=TRUE)`. The polygon
+sweep and integrated curvature bound keep one enclosure per shape cell.
+All 15 ordinary and five heavy-tail examples certified without location
+or scale splits and returned the same coefficient and likelihood bounds
+as the hybrid fitter. The hybrid search remains the default because its
+individual checks can be faster.
 A [conditional concavity check](../../../../../dev/research/fkml/conditional.md)
 can eliminate both coordinates in one step, with interval subdivision
 as a fallback. For negative shapes a joint quadratic can offset

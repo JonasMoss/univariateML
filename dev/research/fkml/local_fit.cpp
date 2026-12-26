@@ -102,7 +102,7 @@ V certify(const vector<I> &data, V p, bool contact = false) {
 }
 // Smooth part excludes the minimum. Bound its gap and shape scores
 // over the path to the face, then check curvature on the face.
-V contact_region(const vector<I> &x, I r, I b) {
+V contact_region(const vector<I> &x, I r, I b, bool shape_only) {
   vector<I> rest(x.begin() + 1, x.end());
   check(rest.front().l > 0);
   for (double h = .005; h > 1e-9; h *= .5)
@@ -136,13 +136,16 @@ V contact_region(const vector<I> &x, I r, I b) {
           return true;
         if (!depth)
           return false;
+        if (shape_only)
+          return self(self, u, I(v.l, v.mid()), depth - 1) &&
+                 self(self, u, I(v.mid(), v.h), depth - 1);
         for (I t : {I(u.l, u.mid()), I(u.mid(), u.h)})
           for (I w : {I(v.l, v.mid()), I(v.mid(), v.h)})
             if (!self(self, t, w, depth - 1))
               return false;
         return true;
       };
-      if (concave(concave, R, B, 3))
+      if (concave(concave, R, B, shape_only ? 4 : 3))
         return {I(-1, h), R, A, B};
     } catch (const runtime_error &) {
     }
@@ -150,7 +153,7 @@ V contact_region(const vector<I> &x, I r, I b) {
 }
 
 void certify_contact(vector<double> raw, double s, double b, bool flip, double tol, int limit,
-                     int sweep_limit, ofstream &out) {
+                     int sweep_limit, bool shape_only, ofstream &out) {
   if (flip)
     for (double &v : raw)
       v = -v;
@@ -185,9 +188,10 @@ void certify_contact(vector<double> raw, double s, double b, bool flip, double t
   BoundarySearch search;
   search.prepare(raw, witness, limit);
   Peaks tree(search);
+  tree.shape_only = shape_only;
   tree.sweep_limit = int(sweep_limit);
   tree.contact = true;
-  tree.region = contact_region(search.x, box[1], box[3]);
+  tree.region = contact_region(search.x, box[1], box[3], shape_only);
   check(tree.region[1].l <= r.l && r.h <= tree.region[1].h);
   double unique = 0;
   try {
@@ -245,11 +249,13 @@ int main(int argc, char **argv) try {
     data.push_back((I(raw.back()) - m) / s);
   }
   double sweep_limit = read_value();
+  bool shape_only = in.peek() != EOF && read_value() == 1;
   check(sweep_limit >= 0 && sweep_limit <= numeric_limits<int>::max() &&
         sweep_limit == floor(sweep_limit));
   if (a == 1 || b == 1) {
     ofstream out(argv[2], ios::binary);
-    certify_contact(raw, s, a == 1 ? b : a, b == 1, tol, int(limit), int(sweep_limit), out);
+    certify_contact(raw, s, a == 1 ? b : a, b == 1, tol, int(limit), int(sweep_limit), shape_only,
+                    out);
     return 0;
   }
   auto box = certify(data, {0, 1, a, b});
@@ -276,12 +282,17 @@ int main(int argc, char **argv) try {
   BoundarySearch search;
   double interior = 0;
   try {
-    interior = Peaks(search).exclude_edges(raw, ll, int(limit));
+    if (shape_only) {
+      search.prepare(raw, ll, int(limit));
+      interior = 1;
+    } else
+      interior = Peaks(search).exclude_edges(raw, ll, int(limit));
   } catch (const runtime_error &) {
   }
   double used = limit - max(0, search.remaining);
   double unique = 0, depth = 0, maximum = numeric_limits<double>::infinity();
   Peaks tree(search);
+  tree.shape_only = shape_only;
   tree.sweep_limit = int(sweep_limit);
   if (interior && search.remaining > 0) {
     try {

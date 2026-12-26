@@ -18,6 +18,10 @@ The coefficient intervals enclose the unique MLE. Smaller local peaks
 may still exist. A partial search leaves the strict local certificate
 intact and reports the global fit as uncertified.
 
+The [shape-only alternative](affine_profile.md) uses a continuous
+polygon and a single competitive enclosure. The subdivision schedule
+below describes the default hybrid search.
+
 ## Coverage
 
 The [local and boundary proofs](local_fit.md) establish a strict local

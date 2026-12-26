@@ -31,6 +31,12 @@ is `cppunivariate::fkml::fit_restricted`.
 
 For all four parameters free, [mlfkml_certified](certified.md) adds a
 sample-dependent interval search and global log likelihood bounds.
+Use `mlfkml_certified(x, shape_only=TRUE)` for a
+[strict shape-only search](affine_profile.md). This option certified
+all 20 selected ordinary and heavy-tail fits without subdividing
+location or scale. A polygon sweep can cost more than a box check,
+so the hybrid search remains the default.
+
 [Interior checks](local_fit.md) can verify a strict local maximum and
 exclude the shape boundary on ordinary samples. The [global search](peaks.md)
 prioritizes shape rectangles by a bound on the best likelihood over

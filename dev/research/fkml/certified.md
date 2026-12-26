@@ -16,6 +16,22 @@ print(fit$bounds, digits=14)
 fit$logLik_supremum
 ```
 
+For a [global proof with only shape splits](affine_profile.md), use
+`mlfkml_certified(x, shape_only=TRUE)`. This option takes the direct
+local proof route and skips the rank tree and separate edge search.
+It requires `sweep_limit=0L` (the default). The ordinary worker's
+sample size and spacing conditions apply. If the local proof cannot
+start or the search is inconclusive, the fitter can return an unverified
+candidate. It never retries with location or scale splits.
+
+In strict mode, `peaks$shape_only` is true and `peaks$sweep` counts the
+continuous polygon checks and their exclusions. The global search
+includes the boundary, so `boundary$nodes` is zero. For an interior
+maximum `boundary$excluded` becomes true only upon global certification.
+A contact maximum leaves it false. The descriptions of the separate
+rank and edge checks and the optional stepped sweep below apply to
+the default hybrid mode.
+
 Read `status` and `certified` as for [mlfkml](README.md#interpreting-results).
 The following fields distinguish what has been proved.
 

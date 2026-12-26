@@ -1,7 +1,7 @@
 // Exhaustive four-parameter search for the ordinary-sample worker.
 // See peaks.md for the supporting inequality and coverage argument.
 #pragma once
-#include "conditional.hpp"
+#include "affine_profile.hpp"
 #include "mode_profile.hpp"
 #include <optional>
 
@@ -54,16 +54,16 @@ bool strictly_concave(const vector<I> &x, V box) {
 }
 // For long tails the interval Hessian over a single block can be too
 // wide. Verify the same strict inequality on a closed cover instead.
-bool concave_cover(const vector<I> &data, V box, int dimensions) {
-  if (!dimensions)
+bool concave_cover(const vector<I> &data, V box, int dimensions, int stop = 0) {
+  if (dimensions == stop)
     return strictly_concave(data, box);
   int j = dimensions - 1;
   I side = box[j];
   box[j] = I(side.l, side.mid());
-  if (!concave_cover(data, box, j))
+  if (!concave_cover(data, box, j, stop))
     return false;
   box[j] = I(side.mid(), side.h);
-  return concave_cover(data, box, j);
+  return concave_cover(data, box, j, stop);
 }
 
 struct Mesh {
@@ -86,9 +86,7 @@ struct Mesh {
     Anchor plane;
   };
   vector<Item> planes;
-  Mesh(I A, I B) : a(A), b(B) {
-    delta = 1.6 * max(a.rad(), b.rad());
-  }
+  Mesh(I A, I B) : a(A), b(B) { delta = max(1e-8, 1.6 * max(a.rad(), b.rad())); }
   // A logit grid supplies trial points only. Each tangent is valid
   // independently of how close the selected point is to the inverse.
   const Anchor &at(double z) {
@@ -124,6 +122,8 @@ struct Peaks {
   int attempts = 0, pruned = 0, contracted = 0, concave_fallbacks = 0;
   int tail_splits = 0, deep_bounds = 0, deep_contracted = 0;
   int power_bounds = 0, power_pruned = 0, power_contracted = 0;
+  bool shape_only = false;
+  double max_rate = 0;
   bool contact = false;
   V region;
   Peaks(BoundarySearch &s) : search(s), x(s.x) {}
@@ -258,9 +258,9 @@ struct Peaks {
     }
     // Only propagate a face enclosure on cells approaching that face.
     bool face = contact && (1 - a.h) <= 2 * a.rad();
-    auto proof = profile_dual::bound(x, a, b, boxes, search.threshold, face);
+    auto proof = profile_dual::bound(x, a, b, boxes, search.threshold, face, shape_only);
     if (face && !isfinite(proof.upper))
-      proof = profile_dual::bound(x, a, b, boxes, search.threshold);
+      proof = profile_dual::bound(x, a, b, boxes, search.threshold, false, shape_only);
     // At nonnegative shapes the boxes supply only a numerical seed.
     // A reflected endpoint trial can reject a cell even if Newton fails.
     if (a.l >= 0 && b.l >= 0 && !isfinite(proof.upper) && max(a.l, b.l) >= .75) {
@@ -319,7 +319,7 @@ struct Peaks {
     depth = max(depth, level);
     Cell child{a, b, level, parent.upper, {}};
     bool concave = a.l >= 0 && b.l >= 0;
-    if (level < 3 && concave) {
+    if (level < 3 && (concave || shape_only)) {
       child.boxes = parent.boxes;
     } else if (level < 3) {
       Envelope env(a, b);
@@ -328,7 +328,7 @@ struct Peaks {
     } else {
       // Try one dual bound for the whole shape cell. The size and depth
       // cutoffs only control when this extra work is likely to pay off.
-      if (concave || (level >= 5 && (parent.boxes.size() >= 5 || level >= 7))) {
+      if (concave || (level >= 5 && (shape_only || parent.boxes.size() >= 5 || level >= 7))) {
         check(--search.remaining >= 0);
         ++attempts;
         try {
@@ -346,7 +346,7 @@ struct Peaks {
           // A loose power enclosure can stall refinement. Require its
           // relative rate radius to shrink with the dyadic shape cells.
           bool narrow = proof.rate.rad() < min(.1, 8 * a.rad()) * proof.rate.l;
-          if (proof.rate.l > 0 && (!proof.power || narrow)) {
+          if (proof.rate.l > 0 && (!proof.power || narrow || (shape_only && level >= 11))) {
             // The dual gap covers every competitive nuisance pair. Replace
             // the old boxes by this enclosure and bisect only the shapes.
             I shift = proof.shift;
@@ -375,7 +375,27 @@ struct Peaks {
       // the entire cover on to smaller shape rectangles.
       if (child.boxes.empty() && concave && level <= 8)
         child.boxes = parent.boxes;
+      if (child.boxes.empty() && shape_only) {
+        if (!concave && level >= 4) {
+          check(parent.boxes.size() == 1);
+          Box box = parent.boxes.front();
+          Mesh mesh(a, b);
+          if (level >= 6 && rival(mesh, box.m, box.s) < search.threshold)
+            return;
+          check(--search.remaining >= 0);
+          ++sweeps;
+          double step = level <= 4 ? .75 : level == 5 ? .6 : level == 6 ? .5 : .375;
+          affine_profile::Polygon polygon(a, b, step);
+          if (polygon.exclude(x, search.threshold, max_rate, box)) {
+            ++swept;
+            return;
+          }
+          child.boxes.push_back(box);
+        } else
+          child.boxes = parent.boxes;
+      }
       if (child.boxes.empty()) {
+        check(!shape_only);
         if (concave)
           ++concave_fallbacks;
         // A coarse, skewed shape cell can still have many nuisance
@@ -422,7 +442,7 @@ struct Peaks {
     }
     if (child.boxes.empty())
       return;
-    check(level < (contact ? 26 : 22));
+    check(level < (shape_only ? 31 : contact ? 26 : 22));
     heap.push_back(std::move(child));
     push_heap(heap.begin(), heap.end());
   }
@@ -447,7 +467,7 @@ struct Peaks {
               fit[2] + sym(h), fit[3] + sym(h)};
       try {
         int dimensions = min(fit[2].l, fit[3].l) < -.5 ? 4 : 0;
-        if (concave_cover(data, block, dimensions)) {
+        if (concave_cover(data, block, dimensions, shape_only && dimensions ? 2 : 0)) {
           region = block;
           break;
         }
@@ -514,7 +534,11 @@ struct Peaks {
 
   void cover() {
     vector<Cell> heap;
-    refine(heap, {0, 0, -1, pending, initial_boxes()}, I(-1, 1), I(-1, 1));
+    if (shape_only)
+      max_rate = affine_profile::rate_limit(x, search.threshold);
+    vector<Box> seed =
+        shape_only ? vector<Box>{{I(-1, 2), I(search.smallest, .5)}} : initial_boxes();
+    refine(heap, {0, 0, -1, pending, seed}, I(-1, 1), I(-1, 1));
     while (!heap.empty()) {
       // Keep this bound in force until ALL children have been processed.
       // It also dominates every untouched sibling on interruption.

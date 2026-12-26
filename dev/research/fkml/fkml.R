@@ -34,7 +34,7 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
 # candidate and the observations without decimal conversion.
 .fkml_local <- local({
   worker <- NULL
-  function(x, p, tol, nodes, sweep_limit=0L) {
+  function(x, p, tol, nodes, sweep_limit=0L, shape_only=FALSE) {
     if (length(x)<3 || length(x)>10000) return(NULL)
     contact <- (p[3]==1 && p[4]>0 && p[4]<1) ||
                (p[4]==1 && p[3]>0 && p[3]<1)
@@ -49,7 +49,7 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
     input <- tempfile()
     output <- tempfile()
     on.exit(unlink(c(input, output)))
-    writeBin(as.double(c(length(x), tol, p, nodes, x, sweep_limit)), input)
+    writeBin(as.double(c(length(x), tol, p, nodes, x, sweep_limit, shape_only)), input)
     status <- system2(worker, shQuote(c(input, output)))
     if (status==1) return(NULL)
     if (status!=0) stop("FKML local proof worker failed")
@@ -70,21 +70,24 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
 })
 
 # All four parameters free. The node budget applies only to interval exclusion.
-mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L, sweep_limit=0L) {
+mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L, sweep_limit=0L, shape_only=FALSE) {
   valid_limit <- function(k, minimum=1)
     is.numeric(k) && length(k)==1 && is.finite(k) && k>=minimum &&
       k<=.Machine$integer.max && k==floor(k)
   stopifnot(is.numeric(x), valid_limit(nodes), valid_limit(iterlim),
             valid_limit(sweep_limit, 0),
+            is.logical(shape_only), length(shape_only)==1, !is.na(shape_only),
+            !shape_only || sweep_limit==0,
             is.numeric(tol), length(tol)==1, tol>0, tol<1)
   fallback <- function(stage, used=0L, limits=NULL) {
     fit <- fkml_search(x, tol, iterlim, NaN, NaN, NaN, NaN)
     if (fit$status=="uncertified") {
-      proof <- .fkml_local(x, fit$coefficients, tol, nodes-used, sweep_limit)
+      proof <- .fkml_local(x, fit$coefficients, tol, nodes-used, sweep_limit, shape_only)
       if (is.null(proof) || fit$logLik > proof$logLik_bounds[2]) {
         warning("FKML candidate is uncertified. Global optimality and coefficient accuracy are unknown.")
       } else {
-        fit$boundary <- list(excluded=proof$interior, nodes=proof$nodes)
+        fit$boundary <- list(excluded=proof$interior && (!shape_only || proof$unique),
+                             nodes=proof$nodes)
         fit$local <- proof[c("bounds","logLik_bounds")]
         if (length(limits)) limits[1] <- max(limits[1], proof$logLik_bounds[1])
         fit$coefficients <- proof$coefficients
@@ -93,7 +96,7 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L, sweep_l
           if (proof$contact)
             fit$contact <- if (proof$coefficients[3]==1) "minimum" else "maximum"
           used <- used + proof$nodes + proof$peak_nodes
-          fit$peaks <- list(nodes=proof$peak_nodes, depth=proof$depth,
+          fit$peaks <- list(nodes=proof$peak_nodes, depth=proof$depth, shape_only=shape_only,
                             excluded=proof$unique, profile=proof$profile,
                             concave_fallbacks=proof$concave_fallbacks, power=proof$power,
                             tails=proof$tails, sweep=proof$sweep)
@@ -121,6 +124,9 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L, sweep_l
     fit$exclusion <- list(stage=stage, nodes=used)
     fit
   }
+  # The strict profile covers the closed shape square directly. Skip
+  # the rank and edge trees, which can branch on nuisance coordinates.
+  if (shape_only) return(fallback("skipped"))
   if (length(x)<2 || length(x)>1e7 || any(!is.finite(x)))
     return(fallback("skipped"))
   path <- tempfile()
