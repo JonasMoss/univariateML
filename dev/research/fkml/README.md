@@ -34,7 +34,9 @@ sample-dependent interval search and global log likelihood bounds.
 [Interior checks](local_fit.md) can verify a strict local maximum and
 exclude the shape boundary on ordinary samples. The [global search](peaks.md)
 prioritizes shape rectangles by a bound on the best likelihood over
-their remaining location and scale ranges. A partial search can narrow
+their remaining location and scale ranges. Where the worker verifies
+[conditional log concavity](conditional.md), it can eliminate both
+coordinates in one bound. A partial search can narrow
 the likelihood interval before it proves uniqueness. For a maximum at a sample endpoint,
 the [contact search](contact_fit.md) also checks competitors arbitrarily
 close to the edge. Try `nodes=500000L` for the examples. Check

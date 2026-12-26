@@ -119,20 +119,26 @@ multiple competing modes, including when a shape is negative.
 1. Use probability bins at shape depths 0 through 2. During this
    initialization the heap key is $+\infty$. The separate spacing
    bound on the global likelihood remains available.
-2. At depth 3 and beyond, bound each inherited location-scale box
+2. From depth 5, try [conditional log concavity](conditional.md) first
+   when both shape lower bounds are at least −0.25 and either at least
+   five nuisance boxes survive or the depth is at least 7. Charge one
+   node per attempt. A successful bound can reject the entire cell.
+   From depth 6, an interior fit can also pass a single competitive
+   enclosure to the next shape split without bisecting location or scale.
+3. Otherwise, at depth 3 and beyond, bound each inherited location-scale box
    before splitting it. For the affine part in $r=1/s$ above, take
    the upper slope $H$ and evaluate the tangent to $n\log r$ at
    $-n/H$ clipped to the reciprocal-scale range when $H<0$, or at
    its upper endpoint otherwise. The implementation floors the
    magnitude of a negative trial slope at $10^{-60}$ to avoid
    overflow. Any positive tangent point is valid.
-3. At depth 3 refine only shapes. Thereafter, for each surviving
+4. At depth 3 refine only shapes. Thereafter, for each surviving
    physical box, bisect both location and scale and bound its four
    children. Charge each bound to the common node budget. Each
    child inherits the smaller of its own and its parent's upper
    bounds. The largest remaining bound, capped by the previous
    shape key, bounds the profile over the new shape rectangle.
-4. Process the largest key first. Keep that key until **all four**
+5. Process the largest key first. Keep that key until **all four**
    new shape rectangles have been covered. An interrupted split
    therefore still covers its unfinished children and every other
    queued rectangle. This works even when the highest competitor
@@ -189,20 +195,21 @@ maximum within 500,000 nodes at coefficient tolerance $10^{-10}$.
 
 | Size | Draws | Total nodes | Shape depth | Maximum log likelihood (rounded) | Enclosure width (approx.) |
 |---:|:---|---:|---:|---:|---:|
-| 30 | Normal | 422,107 | 15 | −44.52380 | 2.43e−12 |
-| 30 | Logistic | 261,619 | 18 | −61.73499 | 2.31e−12 |
-| 50 | Normal | 348,983 | 15 | −71.14890 | 5.02e−12 |
-| 50 | Logistic | 261,005 | 16 | −106.61990 | 5.00e−12 |
-| 100 | Normal | 256,591 | 17 | −143.63010 | 1.20e−11 |
-| 100 | Logistic | 229,619 | 15 | −183.17860 | 1.25e−11 |
+| 30 | Normal | 378,117 | 16 | −44.52380 | 2.43e−12 |
+| 30 | Logistic | 161,571 | 17 | −61.73499 | 2.31e−12 |
+| 50 | Normal | 303,563 | 16 | −71.14890 | 5.02e−12 |
+| 50 | Logistic | 226,257 | 17 | −106.61990 | 5.00e−12 |
+| 100 | Normal | 194,541 | 17 | −143.63010 | 1.20e−11 |
+| 100 | Logistic | 213,913 | 16 | −183.17860 | 1.25e−11 |
 
 The [independent replay](local_check.py) solves the four scores at
 55-digit working precision and checks the root and its likelihood
 against the returned intervals. Across these six fits and the three
 contact fits, total nodes fell from 6,638,860 at
 [the previous implementation](https://github.com/JonasMoss/univariateML/commit/33ad9a177)
-to 2,253,939. A node can cost more with tangent bounds than with
-probability bins, so this comparison measures search size.
+to 2,253,939 with the priority queue and 1,810,305 with the
+conditional bound. These counts measure search size. A conditional
+node includes a numerical solve and can cost more than a box check.
 
 The default 100,000 nodes are insufficient for these examples. The
 three half-shape draws at these sizes are certified by the separate
@@ -210,5 +217,8 @@ three half-shape draws at these sizes are certified by the separate
 
 The [bound tests](peaks_test.cpp) check 64,000 long-double quantile
 points in 8,000 likelihood sums and compare 512 Hessians with the
-implicit derivatives. The [R regression](test.R) checks both budget
+implicit derivatives. The conditional challenges check 640 likelihood
+bounds at shape corners and 615 resulting location and scale enclosures,
+including 155 with one negative shape. A wide heavy-tail case checks
+that the shortcut declines to certify. The [R regression](test.R) checks both budget
 exhaustion and successful certification on the same logistic sample.

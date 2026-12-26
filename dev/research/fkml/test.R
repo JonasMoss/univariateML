@@ -86,14 +86,17 @@ partial <- suppressWarnings(mlfkml_certified(small, nodes=100000))
 stopifnot(!partial$certified, partial$boundary$excluded, !partial$peaks$excluded,
           partial$exclusion$stage=="budget", partial$exclusion$nodes==100000)
 # Even a narrow likelihood gap must not promote coefficient bounds.
-near <- suppressWarnings(mlfkml_certified(small, nodes=255000))
+winner <- mlfkml_certified(small, nodes=200000)
+stopifnot(winner$certified, all(winner$peaks$profile > 0),
+          sum(winner$peaks$profile[-1]) <= winner$peaks$profile[1])
+short <- winner$exclusion$nodes - 1
+near <- suppressWarnings(mlfkml_certified(small, nodes=short))
 stopifnot(!near$certified, !near$peaks$excluded, is.null(near$bounds),
-          near$exclusion$stage=="budget", near$exclusion$nodes==255000,
+          near$exclusion$stage=="budget", near$exclusion$nodes==short,
           near$logLik_supremum[2] < partial$logLik_supremum[2],
           diff(near$logLik_supremum) < 1e-5)
-winner <- mlfkml_certified(small, nodes=300000)
 stopifnot(winner$certified, winner$status=="certified", winner$peaks$excluded,
-          winner$exclusion$stage=="unique", winner$exclusion$nodes<=300000,
+          winner$exclusion$stage=="unique", winner$exclusion$nodes<=200000,
           near$logLik_supremum[2]>=winner$logLik_supremum[2],
           identical(winner$bounds, partial$local$bounds),
           winner$logLik_supremum[1]<=winner$logLik,

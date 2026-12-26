@@ -30,6 +30,11 @@ The following fields distinguish what has been proved.
   sets `peaks$excluded` to true and promotes this local fit to global.
   The default budget often stops after the boundary proof. Try
   `nodes=500000L` for the normal and logistic examples.
+* `peaks$profile` counts attempts at the [conditional bound](conditional.md).
+  `pruned` counts shape cells settled without nuisance splitting.
+  `contracted` counts cells passed to the next shape split with one
+  enclosure for all competitive location and scale pairs. Other attempts
+  retain the box search, possibly with a tighter likelihood bound.
 * For an ordinary [contact fit](contact_fit.md), `contact` identifies
   the sample minimum or maximum and `boundary$excluded` is false.
   The local certificate includes approaches from the open square.
@@ -42,9 +47,9 @@ The following fields distinguish what has been proved.
   When the [shape search](peaks.md#profile-bounds-and-interruption)
   has a finite upper bound, the fitter intersects it with the earlier
   enclosure even on budget exhaustion. On the seeded size-30 logistic
-  example, 255,000 nodes leave a log likelihood interval about
-  $5.7\times10^{-7}$ wide. The coefficients remain uncertified until
-  all rivals are excluded at 261,619 nodes. A likelihood bound alone
+  example, 161,500 nodes leave a log likelihood interval about
+  $4.6\times10^{-8}$ wide. The coefficients remain uncertified until
+  all rivals are excluded at 161,571 nodes. A likelihood bound alone
   gives no accuracy guarantee for a coefficient vector.
 * `nodes` limits the combined rank, boundary and interior trees. On failure, `exclusion` records the
   stage and nodes consumed. The existing fitter runs with its own

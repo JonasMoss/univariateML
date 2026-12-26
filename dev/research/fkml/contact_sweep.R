@@ -8,6 +8,7 @@ for (n in sizes) {
   x <- rfkml(n, a=.5, b=.5)
   fit <- mlfkml_certified(x, nodes=500000L)
   cat(n, fit$status, fit$exclusion$nodes, fit$peaks$depth, fit$contact, "\n")
+  print(fit$peaks$profile)
   print(fit$bounds, digits=14)
   print(fit$logLik_supremum, digits=16)
   stopifnot(fit$certified, fit$exclusion$stage=="unique", fit$peaks$excluded,

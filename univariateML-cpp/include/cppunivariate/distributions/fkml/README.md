@@ -104,6 +104,9 @@ the global likelihood and rank bounds for irregular spacings.
 strict local maxima and can exclude all four shape edges on ordinary samples.
 The [profile search](../../../../../dev/research/fkml/peaks.md#profile-bounds-and-interruption)
 bounds the best likelihood over location and scale for each shape rectangle.
+A [conditional concavity check](../../../../../dev/research/fkml/conditional.md)
+can eliminate both coordinates in one step, with interval subdivision
+as a fallback.
 It can certify global uniqueness, including on normal and logistic
 samples of sizes 30, 50 and 100. The
 [contact search](../../../../../dev/research/fkml/contact_fit.md)

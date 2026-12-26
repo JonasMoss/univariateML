@@ -1,7 +1,7 @@
 // Exhaustive four-parameter search for the ordinary-sample worker.
 // See peaks.md for the supporting inequality and coverage argument.
 #pragma once
-#include "local_derivatives.hpp"
+#include "conditional.hpp"
 
 M neighborhood_hessian(const vector<I> &x, V box) {
   // Coordinates z = t + r*x
@@ -50,34 +50,6 @@ bool strictly_concave(const vector<I> &x, V box) {
   }
   return true;
 }
-// Tangent in standardized position, expanded around the shape midpoint.
-struct Plane {
-  I q, qa, qb, ell, ea, eb, g;
-  double error, spread;
-  Plane(double p, I a, I b) {
-    I L = logp(p), R = ln(1 - I(p));
-    Primitive A(L, a.mid()), B(R, b.mid());
-    q = A.q - B.q;
-    qa = A.first;
-    qb = 0 - B.first;
-    I X = expi((a.mid() - 1) * L), Y = expi((b.mid() - 1) * R), D = X + Y;
-    I w = X / D, v = Y / D;
-    ea = 0 - w * L;
-    eb = 0 - v * R;
-    ell = 0 - log_interval(D);
-    g = (1 - a.mid()) * sq(w) / expi(a.mid() * L) - (1 - b.mid()) * sq(v) / expi(b.mid() * R);
-    I W = inv(1 + expi((b - 1) * R - (a - 1) * L)), Vv = 1 - W;
-    I U = expi((0 - a) * L), T = expi((0 - b) * R);
-    I mix = 2 * ((1 - a) * W * U + (1 - b) * Vv * T) * W * Vv;
-    I ga = sq(W) * U * (0 - 1 - (1 - a) * L) + mix * L;
-    I gb = 0 - sq(Vv) * T * (0 - 1 - (1 - b) * R) - mix * R;
-    spread = (I(ga.mag()) * a.rad() + I(gb.mag()) * b.rad()).h;
-    error = (I(Primitive(L, a.l).second.mag()) * sq(a.rad()) * .5 +
-             I(Primitive(R, b.l).second.mag()) * sq(b.rad()) * .5)
-                .h;
-  }
-};
-
 struct Mesh {
   I a, b;
   double k;
@@ -124,6 +96,7 @@ struct Peaks {
   BoundarySearch &search;
   vector<I> &x;
   int depth = 0;
+  int attempts = 0, pruned = 0, contracted = 0;
   bool contact = false;
   V region;
   Peaks(BoundarySearch &s) : search(s), x(s.x) {}
@@ -246,30 +219,62 @@ struct Peaks {
       for (auto box : parent.boxes)
         search.collect(env, false, box.m, box.s, level ? 2 : 3, child.boxes);
     } else {
-      Mesh mesh(a, b);
-      double cap = search.threshold;
-      auto retain = [&](I m, I s, double bound) {
-        if (bound >= search.threshold) {
-          child.boxes.push_back({m, s});
-          cap = max(cap, bound);
+      // Try one dual bound for the whole shape cell. The size and depth
+      // cutoffs only control when this extra work is likely to pay off.
+      if (a.l >= -.25 && b.l >= -.25 && level >= 5 && (parent.boxes.size() >= 5 || level >= 7)) {
+        check(--search.remaining >= 0);
+        ++attempts;
+        try {
+          auto proof = profile_dual::bound(x, a, b, parent.boxes, search.threshold);
+          double upper = proof.upper;
+          if (upper < search.threshold) {
+            ++pruned;
+            return;
+          }
+          child.upper = min(child.upper, upper);
+          if (!contact && proof.rate.l > 0 && level >= 6) {
+            // The dual gap covers every competitive nuisance pair. Replace
+            // the old boxes by this enclosure and bisect only the shapes.
+            if (a.l >= region[2].l && a.h <= region[2].h && b.l >= region[3].l &&
+                b.h <= region[3].h && proof.shift.l >= region[0].l &&
+                proof.shift.h <= region[0].h && proof.rate.l >= region[1].l &&
+                proof.rate.h <= region[1].h) {
+              ++pruned;
+              return;
+            }
+            child.boxes.push_back({.5 - proof.shift / proof.rate, inv(proof.rate)});
+            ++contracted;
+          }
+        } catch (const runtime_error &) {
+          // No valid dual bound. Retain the full inherited cover.
         }
-      };
-      for (auto box : parent.boxes) {
-        I m = box.m, s = box.s;
-        // Profile over the whole inherited rectangle first. Only survivors
-        // need finer nuisance bounds. At the handoff refine shapes alone.
-        double whole = rival(mesh, m, s);
-        if (whole < search.threshold)
-          continue;
-        if (level == 3) {
-          retain(m, s, whole);
-          continue;
-        }
-        for (I u : {I(m.l, m.mid()), I(m.mid(), m.h)})
-          for (I v : {I(s.l, s.mid()), I(s.mid(), s.h)})
-            retain(u, v, min(whole, rival(mesh, u, v)));
       }
-      child.upper = min(parent.upper, cap);
+      if (child.boxes.empty()) {
+        Mesh mesh(a, b);
+        double cap = search.threshold;
+        auto retain = [&](I m, I s, double bound) {
+          if (bound >= search.threshold) {
+            child.boxes.push_back({m, s});
+            cap = max(cap, bound);
+          }
+        };
+        for (auto box : parent.boxes) {
+          I m = box.m, s = box.s;
+          // Profile over the whole inherited rectangle first. Only survivors
+          // need finer nuisance bounds. At the handoff refine shapes alone.
+          double whole = rival(mesh, m, s);
+          if (whole < search.threshold)
+            continue;
+          if (level == 3) {
+            retain(m, s, whole);
+            continue;
+          }
+          for (I u : {I(m.l, m.mid()), I(m.mid(), m.h)})
+            for (I v : {I(s.l, s.mid()), I(s.mid(), s.h)})
+              retain(u, v, min(whole, rival(mesh, u, v)));
+        }
+        child.upper = min(child.upper, cap);
+      }
     }
     if (child.boxes.empty())
       return;

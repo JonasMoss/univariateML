@@ -61,7 +61,7 @@ def run(tmp):
     data = [len(x), 1e-10, *start, 100000, *x]
     (tmp/'in').write_bytes(struct.pack(f'{len(data)}d', *data))
     subprocess.run([exe, tmp/'in', tmp/'out'], check=True)
-    res = struct.unpack('20d', (tmp/'out').read_bytes())
+    res = struct.unpack('23d', (tmp/'out').read_bytes())
     assert res[14] == 1 and res[15]+res[17] <= 100000
     p = list(map(mp.mpf, res[8:12]))
     fit = mp.findroot(lambda *theta: score(x, *theta), p, tol=mp.mpf('1e-35'))

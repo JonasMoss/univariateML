@@ -12,6 +12,7 @@ for (n in sizes) {
     cat(n, family, fit$certified, fit$exclusion$nodes, fit$peaks$depth,
         fit$coefficients, fit$logLik, diff(fit$logLik_supremum), "\n")
     stopifnot(fit$certified, isTRUE(fit$peaks$excluded), fit$exclusion$nodes <= 500000)
+    print(fit$peaks$profile)
     input <- tempfile()
     writeBin(as.double(c(fit$coefficients, fit$bounds, fit$logLik_supremum,
                          samples[[family]])), input)

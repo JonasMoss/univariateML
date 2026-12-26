@@ -6,8 +6,67 @@ long double term(long double p, long double a) {
   return a == 0 ? logl(p) : expm1l(a * logl(p)) / a;
 }
 
+// Construct feasible nuisance pairs close to the conditional maximum,
+// then independently evaluate their likelihoods at shape-cell corners.
+void challenge_profile() {
+  mt19937 rng(114);
+  int bounded = 0, localized = 0, mixed = 0;
+  for (int j = 0; j < 160; ++j) {
+    int k = 1 << (9 + rng() % 9);
+    auto cell = [&](int i) { return I(double(i) / k, double(i + 1) / k); };
+    I A = cell(j % 4 ? int(rng() % (k / 2)) : -k / 32);
+    I B = cell(j % 3 ? int(rng() % (k / 2)) : 0);
+    if (j % 2 == 0)
+      swap(A, B);
+    vector<I> x{0, .12, .28, .31, .37, .41, .48, .57, .66, .69, .88, 1};
+    vector<double> p(x.size(), .5);
+    if (!profile_dual::anchors(x, A.mid(), B.mid(), -1.5, 3., p))
+      continue;
+    auto quantile = [&](double u) {
+      return term(u, A.mid()) - term(1.L - u, B.mid());
+    };
+    long double t = quantile(p.front()), r = quantile(p.back()) - t;
+    double m = -t / r, s = 1 / r;
+    vector<BoundarySearch::Box> boxes{{m + sym(.001), s + sym(.001)}};
+    for (long double a : {A.l, A.h})
+      for (long double b : {B.l, B.h}) {
+        long double ll = x.size() * logl(r);
+        for (I y : x) {
+          long double lo = 0, hi = 1, z = t + r * y.mid();
+          for (int i = 0; i < 62; ++i) {
+            long double u = (lo + hi) / 2;
+            (term(u, a) - term(1 - u, b) < z ? lo : hi) = u;
+          }
+          check(lo > 0 && hi < 1);
+          ll -= logl(powl(lo, a - 1) + powl(1 - lo, b - 1));
+        }
+        auto proof = profile_dual::bound(x, A, B, boxes, double(ll) - 1e-10);
+        if (!isfinite(proof.upper))
+          continue;
+        ++bounded;
+        check(proof.upper >= ll);
+        if (proof.rate.l > 0) {
+          ++localized;
+          if (min(A.l, B.l) < 0)
+            ++mixed;
+          check(proof.rate.l <= r && r <= proof.rate.h);
+          check(proof.shift.l <= t + r / 2 && t + r / 2 <= proof.shift.h);
+        }
+      }
+  }
+  check(bounded >= 400 && localized >= 300 && mixed >= 20);
+  cout << bounded << " dual bounds and " << localized << " nuisance enclosures passed ("
+       << mixed << " with a negative shape)\n";
+
+  // Heavy tails outside the concave region must disable the shortcut.
+  vector<I> sample{0, .3, .5, .7, 1};
+  auto failed = profile_dual::bound(sample, I(-.25, -.2), I(.1, .2), {{.5, .001}}, 0);
+  check(!isfinite(failed.upper) && failed.rate.l == 0);
+}
+
 int main() {
   precise = false;
+  challenge_profile();
   mt19937 rng(114);
   auto pick = [&](I a) { return array<double, 3>{a.l, a.mid(), a.h}[rng() % 3]; };
   for (int i = 0; i < 500; ++i) {
