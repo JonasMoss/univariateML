@@ -339,7 +339,7 @@ def fit (family : Family) (hn : 0 < n) (x : Fin n → ℝ)
   let e := endpoint.getD (family.extreme hn x)
   (e, shape.getD (n / gap family x e))
 
-private theorem extreme_spec (family : Family) (hn : 0 < n) (x : Fin n → ℝ) :
+theorem extreme_spec (family : Family) (hn : 0 < n) (x : Fin n → ℝ) :
     (∀ i, family.orient (family.extreme hn x) ≤ family.orient (x i)) ∧
       ∃ i, x i = family.extreme hn x := by
   cases family
