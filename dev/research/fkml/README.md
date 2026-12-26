@@ -189,10 +189,13 @@ laws certifies the output of the numerical search.
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
 * [Uniform truth with holds](contact.md#uniform-truth-with-holds)
-  covers 11 of 15 free subsets in Lean. The joint laws include both ends
+  covers 12 of 15 free subsets in Lean. The joint laws include both ends
   of the maximizing location interval when scale is held. With location
   held and [one shape and scale free](contact.md#one-free-shape-with-held-location-and-free-scale),
   Lean verifies the joint scale, radius, shape and likelihood gain limit.
+  With both shapes free and location held, the
+  [joint law](contact.md#joint-law-with-both-shapes-free-at-held-location)
+  gives a common root-n limit and separates the shapes at rate $n$.
   The [two boundary fits](contact.md#comparing-the-two-boundary-fits-at-held-location)
   now have a joint law with the common score. Comparing them excludes
   the losing face. The [common-shape expansion](contact.md#common-shape-at-fixed-endpoints)
@@ -244,6 +247,8 @@ python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLHalf Asymptotics.
   Asymptotics.Families.FKMLUniformMotion Asymptotics.Families.FKMLUniformRank \
   Asymptotics.Families.FKMLUniformPositive Asymptotics.Families.FKMLUniformUpper \
   Asymptotics.Families.FKMLUniformNegative Asymptotics.Families.FKMLUniformLift \
+  Asymptotics.Families.FKMLUniformJoint \
+  Asymptotics.Families.FKMLUniformLaw \
   Asymptotics.Families.FKMLUniformChoice \
   Asymptotics.Families.FKMLFractionalDensity Asymptotics.Families.FKMLUniformSingle \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \

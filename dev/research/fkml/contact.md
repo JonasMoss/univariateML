@@ -86,10 +86,9 @@ $$
 The final two coordinates also describe the held-scale interval with
 free shapes. A single-valued law requires a selection rule. Choosing
 the midpoint gives the first coordinate, while choosing the left end
-gives $-H$. Four joint parameter laws still rely on the written arguments
+gives $-H$. Three joint parameter laws still rely on the written arguments
 here (issue #114). These are the three free-location, free-scale fits
-with at least one free shape and the held-location fit with scale and
-both shapes free.
+with at least one free shape.
 
 **Held location and free scale.** Put $s=\sigma/\sigma_0$,
 so $1+h_j=s(1+c_j)$.
@@ -408,8 +407,35 @@ when the spacings differ (`negative_choice`).
 The score and spacing limits assign zero probability to the exceptional
 events of a zero score, a zero spacing or equal spacings. The probability
 proof uses a continuous signed function vanishing on those events and
-the joint weak limit. The joint parameter and likelihood gain law for
-this fit remains open in Lean (#114).
+the joint weak limit.
+
+### Joint law with both shapes free at held location
+
+[Lean](../../lean/Asymptotics/Families/FKMLUniformLaw.lean) proves
+`joint_law` for every measurable sequence that almost surely maximizes
+globally eventually. The theorem `exists_joint_mle` supplies a strongly
+consistent choice that maximizes almost surely for every $n\ge3$.
+
+Write $S=\sigma_0$, let $a,b$ be the fitted shapes and $s=\hat\sigma/S$.
+In physical units let $L,R$ be independent exponentials of rate $1/(2S)$.
+Independently let $Z\sim N(0,J)$ be the common score limit and $V=Z_+/J$.
+For total log likelihood gain $G_n$ over truth, the joint limit is
+
+$$
+\begin{aligned}
+(\sqrt n(1-s),n(S-\hat\sigma/a),n(S-\hat\sigma/b))
+ &\Rightarrow (V,L,R),\\
+(\sqrt n(1-a),\sqrt n(1-b),n(a-b))
+ &\Rightarrow (V,V,(L-R)/S),\\
+2G_n &\Rightarrow (L+R)/S+JV^2.
+\end{aligned}
+$$
+
+The [pathwise proof](../../lean/Asymptotics/Families/FKMLUniformJoint.lean)
+matches the moving trial to a quadratic upper bound when $Z>0$.
+When $Z<0$ the fit attains the better boundary likelihood. The gain
+formula implies an equal mixture of $\chi^2_4$ and $\chi^2_5$ by
+independence. Lean states the limit in terms of $L,R,Z$.
 
 ### Direct test of uniform selection at held location
 

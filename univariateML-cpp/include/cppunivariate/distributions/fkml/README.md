@@ -109,7 +109,12 @@ sample extremes almost surely. A fixed-endpoint comparison gives the
 [exact selection limits](../../../../../dev/research/fkml/contact.md#exact-shape-selection-with-both-shapes-free)
 for the same class of fits. Both shapes are below one with limiting
 probability $1/2$. Each event that just one specified shape equals one
-has limiting probability $1/4$.
+has limiting probability $1/4$. The
+[joint limit](../../../../../dev/research/fkml/contact.md#joint-law-with-both-shapes-free-at-held-location)
+gives the same root-n fluctuation for the relative scale and both
+shapes. Their shape difference has rate $n$. Twice the log likelihood
+gain over truth converges to an equal mixture of chi-square laws with
+four and five degrees of freedom.
 
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use
