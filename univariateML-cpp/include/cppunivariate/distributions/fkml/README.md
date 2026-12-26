@@ -102,8 +102,11 @@ gain exceeds the better boundary gain. A
 and a [rank bound](../../../../../dev/research/fkml/contact.md#positive-score-and-the-probability-of-leaving-both-upper-faces)
 give a lower limit of one half for the probability that both shapes
 are below one. This holds for any measurable sequence that almost surely
-maximizes globally eventually. The matching upper bound remains open in
-Lean (#114).
+maximizes globally eventually. Along subsequences with finite limiting
+spacings and a [negative limiting score](../../../../../dev/research/fkml/contact.md#negative-score-and-localization-at-held-location),
+Lean shows that both fitted endpoints are within $o(1/n)$ of the
+sample extremes almost surely. The matching probability upper bound
+requires exact boundary selection and remains open in Lean (#114).
 
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use

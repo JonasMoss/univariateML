@@ -318,6 +318,54 @@ Gaussian score is centered and nondegenerate. The open-set inequality
 gives the lower bound. The matching upper bound and the joint MLE law
 remain open in Lean (#114).
 
+### Negative score and localization at held location
+
+[Lean](../../lean/Asymptotics/Families/FKMLUniformNegative.lean)
+also handles negative limiting scores. Fix any sequence that almost
+surely maximizes globally eventually. Write $s=\hat\sigma/S$, let
+$a,b$ denote the two fitted shapes and put $R_L=Ss/a$, $R_R=Ss/b$.
+Almost surely along every strictly increasing subsequence with finite
+physical spacing limits $(e_L,e_R)$ and $Z_n\to z<0$,
+`negative_endpoints` and `negative_shapes` give
+
+$$
+ \sqrt n(1-s)\to0,\qquad n(S-R_j)\to e_j,\qquad
+ \sqrt n(1-a),\sqrt n(1-b)\to0,\qquad
+ n(a-b)\to(e_L-e_R)/S.
+$$
+
+In particular, each fitted endpoint clears its sample extreme by
+$o(1/n)$. No assumption about staying on a single face is needed.
+
+For an interior competitor, the
+[upper comparison](../../lean/Asymptotics/Families/FKMLUniformUpper.lean)
+uses the tangent of log-sum-exp at the equal-shape ranks. This time
+both signs of endpoint displacement are allowed. For $d=|a-s|+|b-s|$
+and $s,a,b\in[1/2,1]$ with $a,b<1$, `sample_upper` bounds the
+gain over $(m,Ss,s,s)$ by
+
+$$
+ n\left[\frac{(a-s)D_L+(b-s)D_R}{2}
+       +10d(1-s)W+8(1-s+d)(4d)^{3/4}M\right],
+$$
+
+where $D_j$ averages $-\log U_{ij}$, $W$ averages
+$(1-\log U_i-\log(1-U_i))^2$, and $M$ averages $t^{-3/4}$.
+All averages have finite limits. The last two terms in brackets are
+$o(d+(1-s)^2)$ by consistency and `allowance_bound`.
+
+Support gives $n(a-s)\le n(S-r_L)/S$ and the analogous right bound.
+The diagonal quadratic expansion with tolerance $J/4$ penalizes
+$\sqrt n(1-s)$ at least linearly when $z<0$. Comparing against the
+better boundary gain forces both support inequalities to be tight
+in the limit and the scaled common displacement to vanish. The two
+one-shape laws handle subsequences on the faces.
+
+The rates permit both shapes to be strictly below one at every finite
+sample size. To obtain exact selection in Lean (#114), the remaining
+step on negative-score paths is to exclude such interior maxima by a
+fixed-endpoint directional comparison.
+
 ### Direct test of uniform selection at held location
 
 [Lean](../../lean/Asymptotics/Families/FKMLUniformSelection.lean)
