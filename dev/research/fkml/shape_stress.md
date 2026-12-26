@@ -4,7 +4,7 @@
 [Research interface](certified.md) · [Paired replay](shape_stress.R)
 
 Use the [shape-only search](affine_profile.md) first for ordinary samples
-and let hybrid use the remaining nodes if the first proof stalls. Two
+and let hybrid use the remaining nodes if the first proof stalls. Seven
 samples that hybrid certified were missed by strict shape-only. At the
 same budget, ten samples went the other way. The default aims to retain
 certificates. A retry costs time and has fewer nodes available than a
@@ -30,7 +30,46 @@ The first 60 samples helped diagnose the endpoint grouping problem.
 The second 60 exposed the need for a retry. These are regression cases,
 so the frequencies below do not estimate performance on unseen data.
 
-## Results
+## Results after extending contact certification
+
+| Size | Samples | Strict shape-only | Hybrid | Automatic |
+|---:|---:|---:|---:|---:|
+| 12 | 40 | 34 | 38 | 38 |
+| 30 | 40 | 34 | 31 | 36 |
+| 80 | 40 | 30 | 26 | 31 |
+| Total | 120 | 98 | 95 | 105 |
+
+Automatic retained every previous success and all 95 current hybrid
+certificates with identical estimates and intervals on joint successes.
+Six samples still lacked a local certificate. Five fitted a shape at
+−1 (81028, 81048, 81058, 81068 and 81118). The interval contraction
+for the nearly uniform contact in 81090 failed. Nine others had local
+proofs without verified global uniqueness. All 15 remain uncertified.
+
+## Contact replay
+
+The [double-contact bound](contact_fit.md#both-endpoints-in-contact)
+certified all 36 span uniforms previously left without a local proof.
+Two more uniform fits (81036 and 81099) had exhausted the candidate
+budget. In each, an infeasible simplex vertex remained one rounding
+step from its best feasible neighbor. Once the diameter meets tolerance,
+the search now returns the best finite vertex for verification. It
+cannot issue a certificate on that basis.
+
+Allowing a negative shape opposite a single contact added five global
+certificates. For seeds 81004, 81008, 81017, 81037 and 81067, the
+shape-only attempt verified the local contact but stalled before
+excluding all competitors. Hybrid completed each retry within the
+shared budget. Run `Rscript dev/research/fkml/contact_sweep.R 30`
+for independent high-precision checks of the contact scores and
+likelihood. The [R tests](test.R) check the exact uniform parameters,
+rounded feasibility, a one-node-short proof and a uniform candidate
+with a superior nonuniform rival.
+
+## Original default comparison
+
+The following counts and timings refer to commit `35b7bede7`, before
+the contact changes. Use that revision to reproduce this baseline.
 
 | Size | Samples | Strict shape-only | Hybrid | Automatic |
 |---:|---:|---:|---:|---:|
@@ -56,7 +95,7 @@ was returned. Increasing the subdivision budget alone cannot help
 those cases. The other nine had a local proof without verified global
 uniqueness. None was promoted to a global result.
 
-## Cost
+### Original cost
 
 The choice favors certificate coverage. Measured once per method
 with four concurrent processes, the sum of elapsed call times was
@@ -75,7 +114,7 @@ These are sums of individual elapsed times, not the duration of the
 parallel run. Node costs vary substantially between methods. A fixed
 node limit does not impose a time limit.
 
-## What changed
+### Original routing changes
 
 * For seed 81055, grouping the minimum weakened the support constraint.
   Shape-only reached depth 31. Keeping both sample extremes in their

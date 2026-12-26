@@ -36,8 +36,8 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
   worker <- NULL
   function(x, p, tol, nodes, sweep_limit=0L, shape_only=FALSE) {
     if (length(x)<3 || length(x)>10000) return(NULL)
-    contact <- (p[3]==1 && p[4]>0 && p[4]<1) ||
-               (p[4]==1 && p[3]>0 && p[3]<1)
+    contact <- (p[3]==1 && p[4]>-1 && p[4]<=1) ||
+               (p[4]==1 && p[3]>-1 && p[3]<=1)
     if (!contact && any(abs(p[3:4])>=1)) return(NULL)
     if (is.null(worker) || !file.exists(worker)) {
       exe <- tempfile(fileext=if (.Platform$OS.type=="windows") ".exe" else "")
@@ -114,9 +114,17 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L,
         if (length(limits)) limits[1] <- max(limits[1], proof$logLik_bounds[1])
         fit$coefficients <- proof$coefficients
         fit$logLik <- mean(proof$logLik_bounds)
+        if (all(proof$coefficients[3:4]==1)) {
+          # The feasible rounded uniform can be slightly wider than the
+          # exact span. Report its likelihood and enclose both on success.
+          fit$logLik <- -length(x)*log(2*fit$coefficients[2])
+          if (proof$unique && length(limits)) limits[1] <- proof$logLik_bounds[1]
+        }
         if (proof$interior || proof$contact) {
-          if (proof$contact)
-            fit$contact <- if (proof$coefficients[3]==1) "minimum" else "maximum"
+          if (proof$contact) {
+            fit$contact <- if (all(proof$coefficients[3:4]==1)) "both" else
+              if (proof$coefficients[3]==1) "minimum" else "maximum"
+          }
           used <- used + proof$nodes + proof$peak_nodes
           fit$peaks <- list(nodes=proof$peak_nodes, depth=proof$depth, shape_only=shape_only,
                             excluded=proof$unique, profile=proof$profile,

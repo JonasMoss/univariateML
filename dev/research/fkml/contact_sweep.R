@@ -27,3 +27,23 @@ for (n in sizes) {
                                shQuote(input)))==0)
   unlink(input)
 }
+
+# Opposite shape below zero. Exercise the automatic shared budget and
+# independently check both face scores, including reflected contacts.
+for (seed in c(81004L,81008L,81017L,81037L,81067L)) {
+  set.seed(seed)
+  x <- switch(as.character(seed),
+              "81004"=rfkml(12,a=.15,b=.8),
+              "81008"=rfkml(12,a=-.7,b=.1),
+              "81017"=rfkml(30,a=.25,b=-.35),
+              rfkml(12,a=.25,b=-.35))
+  fit <- mlfkml_certified(x)
+  stopifnot(fit$certified, fit$exclusion$nodes<=100000,
+            fit$contact==if (seed<81017) "maximum" else "minimum",
+            min(fit$coefficients[3:4])<0)
+  input <- tempfile()
+  writeBin(as.double(c(fit$coefficients,fit$bounds,fit$logLik_supremum,x)),input)
+  stopifnot(system2("python3",c("-B","dev/research/fkml/contact_check.py",
+                              shQuote(input)))==0)
+  unlink(input)
+}

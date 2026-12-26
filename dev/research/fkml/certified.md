@@ -88,6 +88,12 @@ The following fields distinguish what has been proved.
   a negative lower shape. It excludes initialization and edge checks.
 * For an ordinary [contact fit](contact_fit.md), `contact` identifies
   the sample minimum or maximum and `boundary$excluded` is false.
+  A single contact permits an opposite shape in $(-1,1)$.
+  At [double contact](contact_fit.md#both-endpoints-in-contact),
+  `contact="both"` identifies the uniform spanning the sample. The
+  numerical radius rounds outward to cover both extremes. The
+  likelihood enclosure includes the exact optimum and the rounded
+  representative on success.
   The local certificate includes approaches from the open square.
   The search checks all edges and the interior together. Only
   `peaks$excluded == TRUE` promotes this fit to global.

@@ -160,7 +160,10 @@ struct Search {
           diameter=std::max(diameter,std::abs(v[i+1].z[j]-v[0].z[j]));
         }
       }
-      if (diameter<=tol && std::isfinite(v[d].value)) return v[0];
+      // At an open face an infeasible vertex can be just one ulp
+      // from the best feasible point. Further shrinkage can round back
+      // to the same simplex. This returns only a numerical candidate.
+      if (diameter<=tol && std::isfinite(v[0].value)) return v[0];
       const auto trial = [&](double factor) {
         Point p=centre;
         for (int k=0;k<d;++k) {

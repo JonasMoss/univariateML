@@ -125,6 +125,7 @@ struct Peaks {
   bool shape_only = false;
   double max_rate = 0;
   bool contact = false;
+  bool uniform = false;
   V region;
   Peaks(BoundarySearch &s) : search(s), x(s.x) {}
   // Upper bound outside the already verified local region.
@@ -312,6 +313,24 @@ struct Peaks {
     return false;
   }
 
+  // At a double contact the two endpoint penalties can each
+  // absorb one support gap. See contact_fit.md.
+  bool uniform_corner(I a, I b) const {
+    double n = x.size();
+    I excess = (inv(a) + inv(b)) * .5 - 1;
+    auto coefficient = [&](I shape, bool right) {
+      I c = 1 - shape;
+      I bound = n / I(shape.l) + log_interval(I(c.h) / (2 * n)) - 1;
+      for (size_t i = 1; i < x.size(); ++i) {
+        I y = right ? 1 - x[x.size() - 1 - i] : x[i];
+        bound = bound + logp(min(1., (y + excess).h));
+      }
+      return bound.h;
+    };
+    double u = coefficient(a, false), v = coefficient(b, true);
+    return (u < 0 && v < 0) || (u * (1 - a) + v * (1 - b)).h < 0;
+  }
+
   void refine(vector<Cell> &heap, const Cell &parent, I a, I b) {
     int level = parent.level + 1;
     // Near an interior root, fast series error can dominate the likelihood gap.
@@ -332,6 +351,10 @@ struct Peaks {
       if (concave || try_dual) {
         check(--search.remaining >= 0);
         ++attempts;
+        if (uniform && min(a.l, b.l) >= .5 && uniform_corner(a, b)) {
+          ++pruned;
+          return;
+        }
         try {
           auto proof = profile(a, b, parent.boxes);
           bool deep = proof.power && min(a.l, b.l) < -.5;

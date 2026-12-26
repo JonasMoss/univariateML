@@ -108,7 +108,7 @@ V contact_region(const vector<I> &x, I r, I b, bool shape_only) {
   for (double h = .005; h > 1e-9; h *= .5)
     try {
       I R = r + sym(h), B = b + sym(h), A(1 - h, 1);
-      check(B.l > 0 && B.h < 1);
+      check(B.mag() < 1);
       I gap(0, h), T = gap - inv(A);
       I gap_score, shape_score;
       for (I y : rest) {
@@ -152,6 +152,57 @@ V contact_region(const vector<I> &x, I r, I b, bool shape_only) {
   throw runtime_error("contact region");
 }
 
+// Both the single and double contacts retain a local certificate
+// when the global search stops early. Use the same binary protocol.
+void finish_contact(Peaks &tree, int limit, V bounds, V value, I ll, double upper, I constant,
+                    ofstream &out) {
+  double unique = 0;
+  try {
+    tree.cover();
+    unique = 1;
+  } catch (const runtime_error &) {
+    // Keep the strict local certificate on an incomplete search.
+  }
+  for (I v : bounds)
+    for (double d : {v.l, v.h})
+      out.write(reinterpret_cast<char *>(&d), sizeof d);
+  for (I v : value)
+    out.write(reinterpret_cast<char *>(&v.l), sizeof v.l);
+  for (double d : {ll.l, ll.h, 0., 0., unique, double(limit - max(0, tree.search.remaining)),
+                   double(tree.depth), tree.global_upper(max(upper, ll.h), constant),
+                   double(tree.attempts), double(tree.pruned), double(tree.contracted),
+                   double(tree.concave_fallbacks), double(tree.power_bounds),
+                   double(tree.power_pruned), double(tree.power_contracted),
+                   double(tree.deep_bounds), double(tree.deep_contracted), double(tree.tail_splits),
+                   double(tree.sweeps), double(tree.swept)})
+    out.write(reinterpret_cast<char *>(&d), sizeof d);
+  check(bool(out));
+}
+
+void certify_uniform(const vector<double> &raw, double tol, int limit, bool shape_only,
+                     ofstream &out) {
+  auto ends = minmax_element(raw.begin(), raw.end());
+  I width = I(*ends.second) - *ends.first;
+  check(width.l > 0);
+  I scale = .5 * width, location = *ends.first + scale;
+  double mu = location.mid();
+  double sigma = max((I(mu) - *ends.first).h, (I(*ends.second) - mu).h);
+  check((location - mu).mag() <= (I(tol) * max(scale.l, max(location.l, -location.h))).l);
+  check((scale - sigma).mag() <= (I(tol) * scale.l).l);
+  double n = raw.size();
+  I constant = n * log_interval(width);
+  I ll = -n * log_interval(2 * I(sigma));
+  BoundarySearch search;
+  search.prepare(raw, 0, limit, true);
+  Peaks tree(search);
+  tree.uniform = true;
+  tree.shape_only = shape_only;
+  V bounds{location, I(scale.l, max(scale.h, sigma)), 1, 1};
+  // Enclose the rounded representative and the exact span optimum.
+  ll.h = max(ll.h, -constant.l);
+  finish_contact(tree, limit, bounds, {mu, sigma, 1, 1}, ll, -constant.l, constant, out);
+}
+
 void certify_contact(vector<double> raw, double s, double b, bool flip, double tol, int limit,
                      int sweep_limit, bool shape_only, ofstream &out) {
   if (flip)
@@ -193,33 +244,13 @@ void certify_contact(vector<double> raw, double s, double b, bool flip, double t
   tree.contact = true;
   tree.region = contact_region(search.x, box[1], box[3], shape_only);
   check(tree.region[1].l <= r.l && r.h <= tree.region[1].h);
-  double unique = 0;
-  try {
-    tree.cover();
-    unique = 1;
-  } catch (const runtime_error &) {
-    // Keep the strict local certificate on an incomplete search.
-  }
   if (flip) {
     bounds[0] = I(-bounds[0].h, -bounds[0].l);
     value[0] = -mu;
     swap(bounds[2], bounds[3]);
     swap(value[2], value[3]);
   }
-  for (I v : bounds)
-    for (double d : {v.l, v.h})
-      out.write(reinterpret_cast<char *>(&d), sizeof d);
-  for (I v : value)
-    out.write(reinterpret_cast<char *>(&v.l), sizeof v.l);
-  for (double d : {ll.l, ll.h, 0., 0., unique, double(limit - max(0, search.remaining)),
-                   double(tree.depth), tree.global_upper(max(maximum.h, ll.h), constant),
-                   double(tree.attempts), double(tree.pruned), double(tree.contracted),
-                   double(tree.concave_fallbacks), double(tree.power_bounds),
-                   double(tree.power_pruned), double(tree.power_contracted),
-                   double(tree.deep_bounds), double(tree.deep_contracted), double(tree.tail_splits),
-                   double(tree.sweeps), double(tree.swept)})
-    out.write(reinterpret_cast<char *>(&d), sizeof d);
-  check(bool(out));
+  finish_contact(tree, limit, bounds, value, ll, maximum.h, constant, out);
 }
 } // namespace
 
@@ -254,7 +285,10 @@ int main(int argc, char **argv) try {
         sweep_limit == floor(sweep_limit));
   if (a == 1 || b == 1) {
     ofstream out(argv[2], ios::binary);
-    certify_contact(raw, s, a == 1 ? b : a, b == 1, tol, int(limit), int(sweep_limit), shape_only,
+    if (a == 1 && b == 1)
+      certify_uniform(raw, tol, int(limit), shape_only, out);
+    else
+      certify_contact(raw, s, a == 1 ? b : a, b == 1, tol, int(limit), int(sweep_limit), shape_only,
                     out);
     return 0;
   }

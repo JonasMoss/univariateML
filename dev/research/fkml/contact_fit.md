@@ -69,6 +69,54 @@ by interval Schur complements. Hence the verified root is the unique
 maximum throughout the neighborhood. A tangent there at the feasible
 exact-contact witness bounds the supremum over the root enclosure.
 
+## Both endpoints in contact
+
+For $a=b=1$ the best uniform is the sample span. Its log likelihood
+after normalizing the sample to $[0,1]$ is exactly zero. The following
+argument proves it is always a **strict local maximum** for nonconstant
+data, and gives a computable exclusion near the corner. The other
+shapes must still be checked for global optimality.
+
+Let $c=1-a$, $d=1-b$, and consider a shape rectangle with lower
+endpoints $A,B\ge 1/2$. Any supported competitor has standardized gaps
+$l=1/a-mr$ and $u=1/b-(1-m)r$, both nonnegative. Then
+$r=1/a+1/b-l-u$. As $D\ge2$, a rival must have $r\ge2$.
+The tangent to $\log r$ at 2 and AM–GM on $D$ give
+
+$$
+2\ell\le n(c/a+d/b-l-u)+c\sum_i\log p_i+d\sum_i\log(1-p_i).
+$$
+
+Terms with zero coefficient contribute zero, including at contact.
+For the minimum $p_1\le l/2$. Maximize $c\log(l/2)-nl$ over the
+nonnegative gap to obtain $c[\log(c/(2n))-1]$, with limit zero at
+$c=0$. For the other observations,
+$2p_i\le l+r y_i\le 2(y_i+E)$ where
+$E=(1/A+1/B)/2-1$. Thus the contribution from the left is at most
+$cU$, with
+
+$$
+U=n/A+\log((1-A)/(2n))-1+
+  \sum_{i=2}^n\log\min(1,y_i+E).
+$$
+
+Reflect the data and exchange $A,B$ to obtain $V$ for the right.
+The worker uses nondegenerate dyadic cells and rejects nonuniform
+rivals if both coefficients are negative or the interval upper bound
+on $cU+dV$ is negative. In a sufficiently small corner square both
+coefficients are negative since each sum is nonpositive and the
+logarithms diverge to minus infinity. For $c=d=0$, equality requires
+$l=u=0$, fixing both location and scale. This proves local strictness
+without differentiating a density at the support boundary.
+
+The worker uses the [same compact cover](local_fit.md#excluding-the-entire-boundary)
+at threshold zero. The small-scale exclusion is already strict below
+zero. It retains the equality case $r=2$. The rounded midpoint and
+scale are checked against the coefficient tolerance, expanding the
+scale outward to cover both extremes. The likelihood interval encloses
+both the exact optimum on this face and the rounded representative.
+A partial search leaves the global decision open.
+
 ## Global coverage
 
 Use the [compactness checks](local_fit.md) and the [full search](peaks.md)
@@ -129,6 +177,8 @@ contact. The [R regression](test.R) checks reflection and a one-node
 budget.
 
 These examples exhaust the earlier three pending half-shape cases.
-This procedure targets a single contact with the opposite shape
-strictly between zero and one. It can remain inconclusive on other
-samples.
+The single-contact proof allows any opposite shape strictly between
+−1 and 1. The gap estimate uses $Q_p\ge2$ throughout this range and
+the Hessian test verifies the sign on each actual box. The replay also
+checks five negative opposite shapes from the [stress test](shape_stress.md).
+The double-contact proof handles the remaining uniform corner.

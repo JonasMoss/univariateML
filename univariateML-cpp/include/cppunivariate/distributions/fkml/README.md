@@ -98,6 +98,10 @@ prove a unique interior global maximum for the symmetric example.
 The [asymmetric example](../../../../../dev/research/fkml/edge.md) has a unique
 global maximum on the left contact edge. The [research fitter](../../../../../dev/research/fkml/certified.md)
 computes sample-specific bounds and attempts global exclusion for new data.
+A [double-contact argument](../../../../../dev/research/fkml/contact_fit.md#both-endpoints-in-contact)
+proves the sample-span uniform is a strict local maximum for every
+nonconstant sample on the fitted square. Global optimality still requires
+excluding rivals. Single contacts allow a negative opposite shape.
 [Adaptive blocks](../../../../../dev/research/fkml/block_bound.md) tighten
 the global likelihood and rank bounds for irregular spacings.
 [Interior checks](../../../../../dev/research/fkml/local_fit.md) verify
@@ -116,7 +120,8 @@ search run faster in [17 of 20 paired timings](../../../../../dev/research/fkml/
 The research fitter now tries shape-only first below 1,000 observations,
 keeping the extremes separate and allowing hybrid to use any remaining
 budget if the proof stalls. The [stress test](../../../../../dev/research/fkml/shape_stress.md)
-compares this rule with hybrid. The default keeps hybrid for larger
+certified 105 of 120 cases under this rule and 95 under hybrid at
+the same 100,000-node budget. The default keeps hybrid for larger
 samples and for explicitly requested stepped sweeps.
 A [conditional concavity check](../../../../../dev/research/fkml/conditional.md)
 can eliminate both coordinates in one step, with interval subdivision

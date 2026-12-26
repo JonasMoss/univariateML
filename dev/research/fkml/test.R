@@ -162,3 +162,31 @@ stopifnot(!strict$certified, strict$peaks$shape_only, strict$peaks$tails["splits
           one_short$exclusion$nodes==rescued$exclusion$nodes-1L,
           one_short$logLik_supremum[2]>=rescued$logLik_supremum[2])
 cat("Shared search budget checks passed\n")
+
+# Double contact. The exact span uniform and its feasible rounded
+# representative must both be enclosed even on an asymmetric sample.
+for (seed in c(81001,81036,81099,81119)) {
+  set.seed(seed)
+  u <- switch(as.character(seed), "81001"=rnorm(12),
+              "81036"=rfkml(12,a=-.15,b=-.15), "81099"=runif(12), runif(80))
+  fit <- mlfkml_certified(u)
+  span <- diff(range(u))
+  exact <- c(mean(range(u)), span/2, 1, 1)
+  stopifnot(fit$certified, fit$contact=="both", !fit$boundary$excluded,
+            fit$peaks$shape_only, fit$peaks$excluded, fit$peaks$tails["splits"]==0,
+            all(fit$bounds[,1]<=exact & exact<=fit$bounds[,2]),
+            all(fit$bounds[,1]<=fit$coefficients & fit$coefficients<=fit$bounds[,2]),
+            fit$logLik_supremum[1]<=-length(u)*log(span),
+            fit$logLik_supremum[2]>=-length(u)*log(span),
+            abs(sum(dfkml(u,fit$coefficients[1],fit$coefficients[2],1,1,log=TRUE))-fit$logLik)<1e-10)
+}
+short <- suppressWarnings(mlfkml_certified(u, nodes=fit$exclusion$nodes-1))
+stopifnot(!short$certified, short$contact=="both", !is.null(short$local),
+          short$exclusion$stage=="budget", is.null(short$bounds))
+# A uniform local maximum alone says nothing about global optimality.
+set.seed(114)
+v <- rnorm(30)
+wrong <- .fkml_local(v,c(0,1,1,1),1e-10,2000L,shape_only=TRUE)
+stopifnot(!is.null(wrong), !wrong$unique,
+          sum(dnorm(v,log=TRUE)) > wrong$logLik_bounds[2])
+cat("Double contact checks passed\n")

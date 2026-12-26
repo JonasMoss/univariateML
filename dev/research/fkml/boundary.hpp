@@ -117,15 +117,15 @@ struct BoundarySearch {
     }
   }
 
-  void prepare(vector<double> values, I ll, int budget_limit) {
+  void prepare(vector<double> values, I ll, int budget_limit, bool uniform = false) {
     precise = false;
     remaining = budget_limit;
     sort(values.begin(), values.end());
     int count = values.size(), k = count / 4;
     check(k > 0);
     I width = I(values.back()) - values.front();
-    threshold = (ll + count * log_interval(width)).l;
-    check(threshold > 0);
+    threshold = uniform ? 0 : (ll + count * log_interval(width)).l;
+    check(uniform || threshold > 0);
     for (double v : values)
       x.push_back((I(v) - values.front()) / width);
     double gap = 1;

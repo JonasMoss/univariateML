@@ -59,7 +59,9 @@ that two persist over a square of unequal and equal shapes. Enable it in the fit
 `sweep_limit=12L`. See the [five heavy-tail examples](tail_sweep.R). A partial search can narrow
 the likelihood interval before it proves uniqueness. For a maximum at a sample endpoint,
 the [contact search](contact_fit.md) also checks competitors arbitrarily
-close to the edge. Check
+close to the edge. It covers a negative shape opposite the contact
+and [both contacts at once](contact_fit.md#both-endpoints-in-contact)
+for a uniform on the sample span. Check
 `fit$certified` before using the coefficients as a verified fit.
 
 ## Coordinates and support
@@ -110,7 +112,9 @@ each stratum winner with the core density before comparing candidates.
   [both location and scale free](joint_certificate.md).
 
 * `exact_uniform` and `uniform_interval` are analytic solutions. For the
-  full shape square the uniform tests require exact support reconstruction.
+  full shape square the analytic uniform tests require exact support
+  reconstruction. The interval worker can also certify a span uniform
+  with outward rounding and report it as `certified` with `contact="both"`.
   For the interval each exact endpoint is the real sum of the corresponding
   entries of `mu_interval` and `mu_interval_error`.
 * `uncertified` supplies one numerical candidate. Its likelihood,
