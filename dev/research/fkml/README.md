@@ -191,6 +191,11 @@ laws certifies the output of the numerical search.
 * [Uniform truth with holds](contact.md#uniform-truth-with-holds)
   covers nine free subsets in Lean. The joint law includes both ends
   of the maximizing location interval when scale is held.
+* [Exact uniform selection](contact.md#direct-test-of-uniform-selection-at-held-location)
+  with held location and free scale has limiting probability one half
+  with one shape free and zero with both free. Lean also verifies
+  [measurable selection](../../lean/Asymptotics/Families/FKMLStrongSelection.lean)
+  for every closed restriction containing truth on the fitted square.
 * [Shape profiles and confidence sets](fractional_lean.md#shape-profiles-and-confidence-sets)
   cover either shape, both shapes and equality of shapes with free location
   and scale. Lean verifies the chi-square laws and pointwise coverage.
@@ -208,7 +213,7 @@ laws certifies the output of the numerical search.
   verifies the one-sided optimum and the uniform quadrant selection
   criterion, including deterministic held-location reductions.
 
-Linked test inversion and exact contact
+Linked test inversion and the remaining contact
 selection probabilities remain outside the Lean results. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
@@ -217,7 +222,7 @@ verification script checks the Std modules. With the
 python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLHalf Asymptotics.Families.FKMLWindows \
   Asymptotics.Families.FKMLHeldCoverage Asymptotics.Families.FKMLHeldRates \
   Asymptotics.Families.FKMLProfileCoverage Asymptotics.Families.FKMLFractionalCounts \
-  Asymptotics.Families.FKMLFractionalDensity \
+  Asymptotics.Families.FKMLFractionalDensity Asymptotics.Families.FKMLUniformSelection \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \
   UnivariateML.Family.FKMLContact
 ```

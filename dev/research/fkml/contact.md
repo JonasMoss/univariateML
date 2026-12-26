@@ -86,8 +86,8 @@ $$
 The final two coordinates also describe the held-scale interval with
 free shapes. A single-valued law requires a selection rule. Choosing
 the midpoint gives the first coordinate, while choosing the left end
-gives $-H$. The six free-scale cases with at least one free shape still
-rely on the written arguments here (issue #114).
+gives $-H$. The full joint parameter laws for the six free-scale cases with at least
+one free shape still rely on the written arguments here (issue #114).
 
 **Held location and free scale.** Put $s=\sigma/\sigma_0$,
 so $1+h_j=s(1+c_j)$.
@@ -116,7 +116,35 @@ case only. All limits in each case are joint.
 
 ### Direct test of uniform selection at held location
 
-There is a second proof that uses an explicit feasible competitor.
+[Lean](../../lean/Asymptotics/Families/FKMLUniformSelection.lean)
+proves the exact-uniform selection probabilities for free scale, held
+location and either or both shapes free. For every measurable sequence
+maximizing the ideal likelihood with probability tending to one,
+`selection_probability` gives the limit of the probability that **both**
+fitted shapes equal one. It is $1/2$ with either shape free alone and
+zero with both free. `exists_centered_mle` constructs a measurable
+maximizer almost surely for all $n\ge3$. This result leaves the
+individual face probabilities with two free shapes open in Lean.
+
+The [formal comparison](../../lean/Asymptotics/Families/FKMLUniformTrial.lean)
+uses physical distance units. Let $R>r>0$ be the farther and nearer
+sample radii about the held center, $S$ the true scale and $t=(R-r)/r$.
+When the farther shape is held, feasibility forces scale at least $R$.
+At that scale the uniform attains the density ceiling at every observation.
+When the farther shape is free, take scale $r$, farther shape
+$r/(R+(R-r)/10)$ and nearer shape one. Thus the farther extreme has
+clearance $(R-r)/10$. Orient the farther side to the left and write
+$u=(S+x-\mu)/(2S)$ in these coordinates. For a fixed $K$ with
+$(S-r)/S\le Kt/40$ and sufficiently small gaps, the per-observation
+log density loss relative to $1/(2r)$ is bounded by
+$0.66t(1.1(-\log u)+0.1)$. The average of $-\log u$ tends to one
+in both orientations. With average at most $1.1$ the loss is below
+$0.9t$, whereas $\log(R/r)\ge0.9t$ for small positive $t$.
+Such a $K$ exists along every sequence of scaled spacings converging
+to distinct finite limits. The independent exponential limits tie with
+probability zero and each side is farther with probability one half.
+
+The following alternative competitor also gives the limiting gain.
 It bypasses all localization, score-process and argmax arguments.
 It also gives the missing exact-uniform selection probability of
 **one half** when just one shape is free and the scale is free.

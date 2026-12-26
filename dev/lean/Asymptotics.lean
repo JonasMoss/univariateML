@@ -46,6 +46,9 @@ public import Asymptotics.Families.FKMLHalf
 public import Asymptotics.Families.FKMLSupport
 public import Asymptotics.Families.FKMLStrong
 public import Asymptotics.Families.FKMLUniform
+public import Asymptotics.Families.FKMLStrongSelection
+public import Asymptotics.Families.FKMLUniformTrial
+public import Asymptotics.Families.FKMLUniformSelection
 public import Asymptotics.Families.FKMLCollapse
 public import Asymptotics.Families.FKMLGlobalBase
 public import Asymptotics.Families.FKMLGlobalBridge

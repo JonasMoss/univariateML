@@ -82,6 +82,12 @@ and both ends of the held-scale location interval. Holding scale at truth
 forces both maximizing shapes to one almost surely from sample size two,
 even when both are free. See [the nine cases](../../../../../dev/research/fkml/contact.md#uniform-truth-with-holds).
 
+With location held at truth and scale free, the limiting probability of
+an exactly uniform global fit is one half with one free shape and zero
+with two. [Lean](../../../../../dev/lean/Asymptotics/Families/FKMLUniformSelection.lean)
+proves this for the ideal likelihood under iid uniform sampling. Equality
+of the two fitted shapes to one is an exact event here.
+
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use
 
