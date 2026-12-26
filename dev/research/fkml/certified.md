@@ -29,7 +29,7 @@ The following fields distinguish what has been proved.
   tries to exclude every competing maximizer. Only a complete search
   sets `peaks$excluded` to true and promotes this local fit to global.
   The default budget often stops after the boundary proof. Try
-  `nodes=2000000L` for the normal and logistic examples.
+  `nodes=500000L` for the normal and logistic examples.
 * For an ordinary [contact fit](contact_fit.md), `contact` identifies
   the sample minimum or maximum and `boundary$excluded` is false.
   The local certificate includes approaches from the open square.
@@ -39,7 +39,13 @@ The following fields distinguish what has been proved.
   search fails or attainment is unresolved. It compares the span uniform
   with logistic and affine benchmark witnesses. It tightens the [chord bounds](global_uniform.md) using
   [adaptive blocks](block_bound.md) on distinct data. The interval can be wide.
-  It gives no accuracy guarantee for an uncertified coefficient vector.
+  When the [shape search](peaks.md#profile-bounds-and-interruption)
+  has a finite upper bound, the fitter intersects it with the earlier
+  enclosure even on budget exhaustion. On the seeded size-30 logistic
+  example, 255,000 nodes leave a log likelihood interval about
+  $5.7\times10^{-7}$ wide. The coefficients remain uncertified until
+  all rivals are excluded at 261,619 nodes. A likelihood bound alone
+  gives no accuracy guarantee for a coefficient vector.
 * `nodes` limits the combined rank, boundary and interior trees. On failure, `exclusion` records the
   stage and nodes consumed. The existing fitter runs with its own
   `iterlim`, retaining its uniform and corner proofs, numerical warnings,

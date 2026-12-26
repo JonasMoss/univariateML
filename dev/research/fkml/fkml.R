@@ -54,7 +54,8 @@ mlfkml <- function(x, mu=NULL, sigma=NULL, a=NULL, b=NULL, tol=1e-6, iterlim=500
     if (status==1) return(NULL)
     if (status!=0) stop("FKML local proof worker failed")
     z <- readBin(output, "double", 20)
-    stopifnot(length(z)==20, all(is.finite(z)))
+    stopifnot(length(z)==20, all(is.finite(z[1:19])),
+              is.finite(z[20]) || (z[17]==0 && z[20]==Inf))
     list(contact=contact, interior=z[15]==1, nodes=z[16], unique=z[17]==1,
          peak_nodes=z[18], depth=z[19], maximum=z[20],
          bounds=matrix(z[1:8], 4, 2, byrow=TRUE,
@@ -94,11 +95,15 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L) {
           used <- used + proof$nodes
           stage <- if (used>=nodes) "budget" else "boundary"
         }
+        if (is.finite(proof$maximum)) {
+          if (!length(limits))
+            limits <- c(lower=unname(proof$logLik_bounds[1]), upper=proof$maximum)
+          limits[2] <- min(limits[2], proof$maximum)
+        }
         if (proof$unique) {
           fit$status <- "certified"
           fit$certified <- TRUE
           fit$bounds <- proof$bounds
-          limits[2] <- min(limits[2], proof$maximum)
           stage <- "unique"
         } else {
           warning("Strict local FKML maximum verified. Global optimality remains uncertified.")

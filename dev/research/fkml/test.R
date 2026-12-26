@@ -85,9 +85,16 @@ small <- rlogis(30)
 partial <- suppressWarnings(mlfkml_certified(small, nodes=100000))
 stopifnot(!partial$certified, partial$boundary$excluded, !partial$peaks$excluded,
           partial$exclusion$stage=="budget", partial$exclusion$nodes==100000)
-winner <- mlfkml_certified(small, nodes=2000000)
+# Even a narrow likelihood gap must not promote coefficient bounds.
+near <- suppressWarnings(mlfkml_certified(small, nodes=255000))
+stopifnot(!near$certified, !near$peaks$excluded, is.null(near$bounds),
+          near$exclusion$stage=="budget", near$exclusion$nodes==255000,
+          near$logLik_supremum[2] < partial$logLik_supremum[2],
+          diff(near$logLik_supremum) < 1e-5)
+winner <- mlfkml_certified(small, nodes=300000)
 stopifnot(winner$certified, winner$status=="certified", winner$peaks$excluded,
-          winner$exclusion$stage=="unique", winner$exclusion$nodes<=2000000,
+          winner$exclusion$stage=="unique", winner$exclusion$nodes<=300000,
+          near$logLik_supremum[2]>=winner$logLik_supremum[2],
           identical(winner$bounds, partial$local$bounds),
           winner$logLik_supremum[1]<=winner$logLik,
           winner$logLik_supremum[2]>=winner$logLik,
@@ -102,7 +109,7 @@ partial <- suppressWarnings(mlfkml_certified(-half, nodes=1))
 stopifnot(!partial$certified, partial$contact=="maximum",
           !partial$peaks$excluded, partial$exclusion$stage=="budget",
           partial$exclusion$nodes==1)
-contact <- mlfkml_certified(half, nodes=2000000)
+contact <- mlfkml_certified(half, nodes=100000)
 stopifnot(contact$certified, contact$contact=="minimum",
           contact$peaks$excluded, !contact$boundary$excluded,
           contact$coefficients[3]==1, diff(contact$logLik_supremum)<1e-9)

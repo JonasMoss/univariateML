@@ -11,7 +11,7 @@ source("dev/research/fkml/fkml.R")
 set.seed(114)
 invisible(rnorm(50))  # Reproduce the stream in local_sweep.R
 x <- rfkml(50, a=.5, b=.5)
-fit <- mlfkml_certified(x, nodes=2000000L)
+fit <- mlfkml_certified(x, nodes=500000L)
 stopifnot(fit$certified, fit$contact=="maximum")
 print(fit$bounds, digits=14)
 fit$logLik_supremum
@@ -105,13 +105,13 @@ Run `Rscript dev/research/fkml/contact_sweep.R` from the root with the
 [usual dependencies](certified.md) and mpmath. Restart seed 114 at each
 size, draw the normal sample, then draw the symmetric FKML sample with
 both shapes 0.5. Each fit certified a **unique global MLE** at coefficient
-tolerance $10^{-10}$ within a two-million-node budget.
+tolerance $10^{-10}$ within a 500,000-node budget.
 
 | Size | Contact | $a$ | $b$ | Max log likelihood | Nodes | Depth |
 |---:|:---|---:|---:|---:|---:|---:|
-| 30 | Minimum | 1 | 0.5294198341 | −31.640879143627 | 231,087 | 15 |
-| 50 | Maximum | 0.6827109042 | 1 | −63.071023346863 | 978,150 | 19 |
-| 100 | Minimum | 1 | 0.6177896414 | −120.004406973092 | 313,849 | 18 |
+| 30 | Minimum | 1 | 0.5294198341 | −31.640879143627 | 97,609 | 15 |
+| 50 | Maximum | 0.6827109042 | 1 | −63.071023346863 | 256,945 | 20 |
+| 100 | Minimum | 1 | 0.6177896414 | −120.004406973092 | 119,461 | 19 |
 
 Values are rounded except for the exact contact shapes. The widest
 log likelihood enclosure was under $7.3\cdot10^{-12}$. The

@@ -207,7 +207,7 @@ void certify_contact(vector<double> raw, double s, double b, bool flip, double t
   for (I v : value)
     out.write(reinterpret_cast<char *>(&v.l), sizeof v.l);
   for (double d : {ll.l, ll.h, 0., 0., unique, double(limit - max(0, search.remaining)),
-                   double(tree.depth), max(maximum.h, ll.h)})
+                   double(tree.depth), tree.global_upper(max(maximum.h, ll.h), constant)})
     out.write(reinterpret_cast<char *>(&d), sizeof d);
   check(bool(out));
 }
@@ -271,20 +271,24 @@ int main(int argc, char **argv) try {
   } catch (const runtime_error &) {
   }
   double used = limit - max(0, search.remaining);
-  double unique = 0, depth = 0, maximum = ll.h;
+  double unique = 0, depth = 0, maximum = numeric_limits<double>::infinity();
   if (interior && search.remaining > 0) {
     Peaks tree(search);
     try {
       tree.run(bounds, raw);
-      // On the concave neighborhood a tangent bounds the remaining gain.
+      unique = 1;
+    } catch (const runtime_error &) {
+      // No promotion on any unresolved box or arithmetic failure.
+    }
+    if (isfinite(tree.pending)) {
+      // The tangent bounds the local optimum even on a partial search.
       V representative{t, r, value[2], value[3]};
       I bound = ll;
       for (int i = 0; i < 4; ++i)
         bound = bound + result.g[i] * (box[i] - representative[i]);
-      maximum = max(ll.h, bound.h);
-      unique = 1;
-    } catch (const runtime_error &) {
-      // No promotion on any unresolved box or arithmetic failure.
+      auto ends = minmax_element(raw.begin(), raw.end());
+      I width = I(*ends.second) - *ends.first;
+      maximum = tree.global_upper(max(ll.h, bound.h), count * log_interval(width));
     }
     depth = tree.depth;
   }

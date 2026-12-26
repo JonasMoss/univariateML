@@ -7,7 +7,11 @@ for (n in c(30, 50, 100, 250, 500)) {
     fit <- suppressWarnings(mlfkml_certified(samples[[family]]))
     cat(n, family, "local", !is.null(fit$local), "boundary excluded",
         isTRUE(fit$boundary$excluded), "globally certified", fit$certified, "\n")
-    stopifnot(!fit$certified, fit$status=="uncertified")
+    if (fit$certified) {
+      stopifnot(fit$status=="certified", fit$peaks$excluded, fit$exclusion$stage=="unique")
+    } else {
+      stopifnot(fit$status=="uncertified", fit$exclusion$stage=="budget")
+    }
     if (family=="half" && n<=100) {
       stopifnot(!is.null(fit$local), !fit$boundary$excluded, any(fit$coefficients[3:4]==1))
     } else {

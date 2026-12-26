@@ -127,17 +127,19 @@ struct Peaks {
   bool contact = false;
   V region;
   Peaks(BoundarySearch &s) : search(s), x(s.x) {}
-  bool reject(Mesh &mesh, I m, I s) {
+  // Upper bound outside the already verified local region.
+  double rival(Mesh &mesh, I m, I s) {
+    check(--search.remaining >= 0);
     if ((mesh.a.l > 0 && (s - m * mesh.a).h < 0) || (mesh.b.l > 0 && (s - (1 - m) * mesh.b).h < 0))
-      return true;
+      return -numeric_limits<double>::infinity();
 
     if (mesh.a.l >= region[2].l && mesh.a.h <= region[2].h && mesh.b.l >= region[3].l &&
         mesh.b.h <= region[3].h) {
       I t = contact ? inv(mesh.a) - m / s : (.5 - m) / s, r = inv(s);
       if (t.l >= region[0].l && t.h <= region[0].h && r.l >= region[1].l && r.h <= region[1].h)
-        return true;
+        return -numeric_limits<double>::infinity();
     }
-    return upper_bound_loglik(mesh, m, s) < search.threshold;
+    return upper_bound_loglik(mesh, m, s);
   }
 
   double penalty(I z) {
@@ -224,44 +226,65 @@ struct Peaks {
     I upper = base + N * log_positive(r0) - N + (slope + I(N) / r0) * r;
     return upper.h;
   }
-  void cell(I a, I b, int level, const vector<Box> &boxes) {
-    depth = max(depth, level);
-    // Coarse boxes use probability bins before the tangent test.
-    // At finer levels use tangents directly to avoid grid resolution loss.
-    vector<Box> keep;
-    if (level >= 6) {
-      Mesh mesh(a, b);
-      for (auto box : boxes) {
-        I m = box.m, s = box.s;
-        for (I u : {I(m.l, m.mid()), I(m.mid(), m.h)})
-          for (I v : {I(s.l, s.mid()), I(s.mid(), s.h)}) {
-            check(--search.remaining >= 0);
-            if (!reject(mesh, u, v))
-              keep.push_back({u, v});
-          }
-      }
+  // A shape cell owns a cover of the location-scale pairs still in contention.
+  // Its key bounds the profiled likelihood outside the verified local region.
+  struct Cell {
+    I a, b;
+    int level;
+    double upper;
+    vector<Box> boxes;
+    bool operator<(const Cell &other) const { return upper < other.upper; }
+  };
+  double pending = numeric_limits<double>::infinity();
 
-    } else {
+  void refine(vector<Cell> &heap, const Cell &parent, I a, I b) {
+    int level = parent.level + 1;
+    depth = max(depth, level);
+    Cell child{a, b, level, parent.upper, {}};
+    if (level < 3) {
       Envelope env(a, b);
-      for (auto box : boxes)
-        search.collect(env, false, box.m, box.s, level ? 2 : 3, keep);
-      if (level >= 2) {
-        Mesh mesh(a, b);
-        keep.erase(remove_if(keep.begin(), keep.end(),
-                             [&](auto box) {
-                               check(--search.remaining >= 0);
-                               return reject(mesh, box.m, box.s);
-                             }),
-                   keep.end());
+      for (auto box : parent.boxes)
+        search.collect(env, false, box.m, box.s, level ? 2 : 3, child.boxes);
+    } else {
+      Mesh mesh(a, b);
+      double cap = search.threshold;
+      auto retain = [&](I m, I s, double bound) {
+        if (bound >= search.threshold) {
+          child.boxes.push_back({m, s});
+          cap = max(cap, bound);
+        }
+      };
+      for (auto box : parent.boxes) {
+        I m = box.m, s = box.s;
+        // Profile over the whole inherited rectangle first. Only survivors
+        // need finer nuisance bounds. At the handoff refine shapes alone.
+        double whole = rival(mesh, m, s);
+        if (whole < search.threshold)
+          continue;
+        if (level == 3) {
+          retain(m, s, whole);
+          continue;
+        }
+        for (I u : {I(m.l, m.mid()), I(m.mid(), m.h)})
+          for (I v : {I(s.l, s.mid()), I(s.mid(), s.h)})
+            retain(u, v, min(whole, rival(mesh, u, v)));
       }
+      child.upper = min(parent.upper, cap);
     }
-    if (keep.empty())
+    if (child.boxes.empty())
       return;
     check(level < (contact ? 26 : 22));
-    for (auto u : {I(a.l, a.mid()), I(a.mid(), a.h)})
-      for (auto v : {I(b.l, b.mid()), I(b.mid(), b.h)})
-        cell(u, v, level + 1, keep);
+    heap.push_back(std::move(child));
+    push_heap(heap.begin(), heap.end());
   }
+
+  // Convert the surviving profile cap back to the original sample units.
+  double global_upper(double local, I normalization) const {
+    if (!isfinite(pending))
+      return pending;
+    return max(local, (I(pending) - normalization).h);
+  }
+
   void run(V fit, const vector<double> &raw) {
 
     auto extremes = minmax_element(raw.begin(), raw.end());
@@ -290,6 +313,20 @@ struct Peaks {
     for (double scale = .5; scale > search.smallest; scale *= .5)
       boxes.push_back({I(-1, 2), I(scale * .5, scale)});
 
-    cell(I(-1, 1), I(-1, 1), 0, boxes);
+    vector<Cell> heap;
+    refine(heap, {0, 0, -1, pending, std::move(boxes)}, I(-1, 1), I(-1, 1));
+    while (!heap.empty()) {
+      // Keep this bound in force until ALL children have been processed.
+      // It also dominates every untouched sibling on interruption.
+      pending = heap.front().upper;
+      pop_heap(heap.begin(), heap.end());
+      Cell top = std::move(heap.back());
+      heap.pop_back();
+      I a = top.a, b = top.b;
+      for (I u : {I(a.l, a.mid()), I(a.mid(), a.h)})
+        for (I v : {I(b.l, b.mid()), I(b.mid(), b.h)})
+          refine(heap, top, u, v);
+    }
+    pending = search.threshold;
   }
 };

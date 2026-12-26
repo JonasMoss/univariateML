@@ -7,7 +7,7 @@ $[-1,1]^2$, all locations and all positive scales. Run from the root.
 ```r
 source("dev/research/fkml/fkml.R")
 set.seed(114)
-fit <- mlfkml_certified(rnorm(30), nodes=2000000L)
+fit <- mlfkml_certified(rnorm(30), nodes=500000L)
 stopifnot(fit$certified, fit$peaks$excluded)
 print(fit$bounds, digits=14)
 fit$logLik_supremum
@@ -108,6 +108,51 @@ the remaining scale terms have form
 $r(\sum g_i y_i-m\sum g_i)+n\log r$.
 A tangent to $\log r$ at any positive trial value gives an upper bound.
 
+## Profile bounds and interruption
+
+The [worker](peaks.hpp) maintains a max-heap of shape rectangles.
+Each rectangle carries a cover of the location and scale pairs still
+capable of matching the witness outside the verified neighborhood.
+The cover need not be connected. Keeping all surviving boxes allows
+multiple competing modes, including when a shape is negative.
+
+1. Use probability bins at shape depths 0 through 2. During this
+   initialization the heap key is $+\infty$. The separate spacing
+   bound on the global likelihood remains available.
+2. At depth 3 and beyond, bound each inherited location-scale box
+   before splitting it. For the affine part in $r=1/s$ above, take
+   the upper slope $H$ and evaluate the tangent to $n\log r$ at
+   $-n/H$ clipped to the reciprocal-scale range when $H<0$, or at
+   its upper endpoint otherwise. The implementation floors the
+   magnitude of a negative trial slope at $10^{-60}$ to avoid
+   overflow. Any positive tangent point is valid.
+3. At depth 3 refine only shapes. Thereafter, for each surviving
+   physical box, bisect both location and scale and bound its four
+   children. Charge each bound to the common node budget. Each
+   child inherits the smaller of its own and its parent's upper
+   bounds. The largest remaining bound, capped by the previous
+   shape key, bounds the profile over the new shape rectangle.
+4. Process the largest key first. Keep that key until **all four**
+   new shape rectangles have been covered. An interrupted split
+   therefore still covers its unfinished children and every other
+   queued rectangle. This works even when the highest competitor
+   lies in a child that has not yet been visited.
+
+Let $U$ be that key on interruption, $W$ the original sample span and
+$L_{\rm local}$ the tangent upper bound at the verified local maximum,
+in original units. Then the global supremum is at most
+
+$$
+\max\{L_{\rm local}, U-n\log W\}.
+$$
+
+Indeed, the local term covers the verified neighborhood and dominates
+the feasible witness. Compactness and the rejection tests dispose of
+all other points except the pending cover. Only an empty heap proves
+global uniqueness. This procedure bounds the profile over nuisance
+parameters by intervals. It can still subdivide all four coordinates
+and does not assume an exact conditional optimizer.
+
 ## Finishing near the solution
 
 Use affine coordinates $t=(1/2-m)/s,r=1/s$ and
@@ -140,16 +185,24 @@ node budget prevents promotion.
 Run `Rscript dev/research/fkml/peaks_sweep.R` from the root.
 These are the normal and logistic draws from [the earlier sweep](local_fit.md),
 with seed 114 restarted at each size. All six gave a unique global
-maximum within two million nodes at coefficient tolerance $10^{-10}$.
+maximum within 500,000 nodes at coefficient tolerance $10^{-10}$.
 
 | Size | Draws | Total nodes | Shape depth | Maximum log likelihood (rounded) | Enclosure width (approx.) |
 |---:|:---|---:|---:|---:|---:|
-| 30 | Normal | 1,275,526 | 15 | −44.52380 | 2.43e−12 |
-| 30 | Logistic | 752,451 | 18 | −61.73499 | 2.31e−12 |
-| 50 | Normal | 1,045,027 | 15 | −71.14890 | 5.02e−12 |
-| 50 | Logistic | 729,761 | 16 | −106.61990 | 5.00e−12 |
-| 100 | Normal | 698,758 | 16 | −143.63010 | 1.20e−11 |
-| 100 | Logistic | 614,251 | 14 | −183.17860 | 1.25e−11 |
+| 30 | Normal | 422,107 | 15 | −44.52380 | 2.43e−12 |
+| 30 | Logistic | 261,619 | 18 | −61.73499 | 2.31e−12 |
+| 50 | Normal | 348,983 | 15 | −71.14890 | 5.02e−12 |
+| 50 | Logistic | 261,005 | 16 | −106.61990 | 5.00e−12 |
+| 100 | Normal | 256,591 | 17 | −143.63010 | 1.20e−11 |
+| 100 | Logistic | 229,619 | 15 | −183.17860 | 1.25e−11 |
+
+The [independent replay](local_check.py) solves the four scores at
+55-digit working precision and checks the root and its likelihood
+against the returned intervals. Across these six fits and the three
+contact fits, total nodes fell from 6,638,860 at
+[the previous implementation](https://github.com/JonasMoss/univariateML/commit/33ad9a177)
+to 2,253,939. A node can cost more with tangent bounds than with
+probability bins, so this comparison measures search size.
 
 The default 100,000 nodes are insufficient for these examples. The
 three half-shape draws at these sizes are certified by the separate

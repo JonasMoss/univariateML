@@ -102,13 +102,15 @@ computes sample-specific bounds and attempts global exclusion for new data.
 the global likelihood and rank bounds for irregular spacings.
 [Interior checks](../../../../../dev/research/fkml/local_fit.md) verify
 strict local maxima and can exclude all four shape edges on ordinary samples.
-A [four-parameter search](../../../../../dev/research/fkml/peaks.md)
-can then certify global uniqueness, including on normal and logistic
+The [profile search](../../../../../dev/research/fkml/peaks.md#profile-bounds-and-interruption)
+bounds the best likelihood over location and scale for each shape rectangle.
+It can certify global uniqueness, including on normal and logistic
 samples of sizes 30, 50 and 100. The
 [contact search](../../../../../dev/research/fkml/contact_fit.md)
 certifies the three symmetric half-shape samples at those sizes,
-including a right contact at size 50. Incomplete searches retain
-the global warning.
+including a right contact at size 50. All nine examples finished within
+500,000 nodes each. A search stopped early can tighten the likelihood
+bound while leaving the coefficients uncertified.
 The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lean.md)
 verify the centered power criterion and its limiting maximizer in Lean.
 For two strictly fractional true shapes Lean proves global consistency

@@ -4,6 +4,7 @@ from pathlib import Path
 from random import Random
 import struct
 import subprocess
+import sys
 import tempfile
 
 import mpmath as mp
@@ -71,5 +72,21 @@ def run(tmp):
           mp.nstr(max(abs(v-w) for v, w in zip(fit, p)), 4))
 
 
-with tempfile.TemporaryDirectory() as tmp:
-    run(Path(tmp))
+def replay(path):
+    """Independently solve the four scores and replay the optimum from peaks_sweep.R."""
+    data = path.read_bytes()
+    values = list(map(mp.mpf, struct.unpack(f'{len(data)//8}d', data)))
+    x = values[14:]
+    root = mp.findroot(lambda *theta: score(x, *theta), values[:4], tol=mp.mpf('1e-35'))
+    assert all(values[4+i] <= root[i] <= values[8+i] for i in range(4))
+    ll = score(x, *root, likelihood=True)
+    assert values[12] <= ll <= values[13]
+    print('Independent interior replay passed for', len(x), 'observations')
+
+
+if __name__ == '__main__':
+    if len(sys.argv) == 2:
+        replay(Path(sys.argv[1]))
+    else:
+        with tempfile.TemporaryDirectory() as tmp:
+            run(Path(tmp))

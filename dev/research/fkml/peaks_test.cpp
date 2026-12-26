@@ -70,6 +70,30 @@ int main() {
           ll - 1e-10L);
   }
 
+  // Deliberately leave no local region. The search must keep a known
+  // logistic competitor above the threshold even at an interrupted split.
+  vector<double> sample{0, .45, .46, .47, .48, .49, .5, .51, .52, .53, .54, .55, 1};
+  long double witness = 0;
+  for (double y : sample) {
+    long double z = abs((y - .5L) / .075L);
+    witness -= logl(.075L) + z + 2 * log1pl(expl(-z));
+  }
+  double previous = numeric_limits<double>::infinity();
+  for (int budget : {1, 50000, 100000}) {
+    BoundarySearch search;
+    search.prepare(sample, double(witness) - .25, budget);
+    Peaks tree(search);
+    tree.region = {0, 0, 0, 0}; // No feasible reciprocal scale.
+    try {
+      tree.cover();
+    } catch (const runtime_error &) {
+      check(search.remaining == -1);
+    }
+    check(tree.pending >= witness && tree.pending <= previous);
+    check(isfinite(tree.pending) == (budget > 1));
+    previous = tree.pending;
+  }
+
   vector<I> data{-.4, -.1, .1, .3};
   for (double a : {-.9, 0., .1, .8})
     for (double b : {-.8, -.1, 0., .9}) {
