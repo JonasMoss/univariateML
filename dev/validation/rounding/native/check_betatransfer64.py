@@ -122,7 +122,7 @@ def guards(rows):
             yield f"private def z{i} : Fin {n} → LogWitness := {zs}"
             if r["status"] == "unbounded":
                 yield f"#guard decide (Constant s{i} 16 48 x{i} z{i})"
-                yield f"#guard !decide (Constant s{i} 16 48 (fun _ : Fin {n} => 0) z{i})"
+                yield f"#guard !decide (Constant s{i} 16 48 (fun _ : Fin {n} => 9218868437227405312) z{i})"
                 continue
             l, v, h, w = map(Q, r["rectangle"])
             yield f"private def w{i} : Witness {n} := ⟨z{i},{corner(l,v)},{corner(h,w)}⟩"
