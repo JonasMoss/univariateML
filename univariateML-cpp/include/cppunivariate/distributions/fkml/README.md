@@ -119,8 +119,10 @@ four and five degrees of freedom.
 With location and scale free at uniform truth,
 [Lean](../../../../../dev/research/fkml/contact.md#free-location-and-scale-in-lean)
 verifies a consistent global selection for every shape restriction and
-solves the limiting quadratic problem. The transfer to the sample MLE
-still requires likelihood and derivative bounds (#114).
+solves the limiting quadratic problem. The two shape scores have
+limiting correlation $1-\pi^2/6$. Their joint Gaussian limit is
+independent of the two limiting endpoint spacings. The transfer to
+the sample MLE still requires likelihood and derivative bounds (#114).
 
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use

@@ -83,9 +83,23 @@ For a free side $j$, the switching signal is $Z_j+r\max(0,Z_k)$ if
 $k$ is free and $Z_j$ otherwise. Off its zero set a one-sided derivative
 bound suffices to recover the exact face.
 
-These last implications are conditional. The sample likelihood bounds,
-joint score and spacing limit, and finer clearance law in the written
-argument remain to be connected in Lean (#114).
+[FKMLUniformScore](../../lean/Asymptotics/Families/FKMLUniformScore.lean)
+proves the joint input law for the actual iid sample. In physical units
+the two inward sample spacings multiplied by $n$ tend to independent
+exponentials of rate $1/(2\sigma_0)$, independent of the Gaussian
+limit of $n^{-1/2}\sum_i S(U_i)$. Dividing the spacings by $\sigma_0$
+gives the rate $1/2$ used above.
+
+Each score component has variance $1/4$. Twice their difference is
+the standard logistic variable $\log U-\log(1-U)$ of variance $\pi^2/3$.
+This gives covariance $(1-\pi^2/6)/4$ and common-score information
+$J=1-\pi^2/12$. The positive definite Gaussian law gives zero mass to
+every switching line. Lean also proves the joint limit of the sample
+spacings, quadratic optimizer and twice its quadratic gain.
+
+Transferring this result to the actual MLE still requires sample
+likelihood and derivative bounds. The finer clearance law also remains
+open in Lean (#114).
 
 ## Uniform truth with holds
 
