@@ -66,16 +66,28 @@ h(z)\le h(Q)-\log(1-ku)/k
 \le h(Q)+u+\frac{k u^2}{2(1-\max(ku,0))}.
 $$
 
-The second inequality follows by integrating the derivative of the
-logarithmic remainder. At $k=0$ use concavity directly. Bounds extend
-to supported endpoints by limits.
+The implementation uses a sharper factor. Put $t=\max(ku,0)$.
+For $ku\le0$ integrate the derivative of the log remainder to
+bound it by $ku^2/2$. For $0<ku<1$ retain the quadratic term
+and bound every subsequent series coefficient $1/j$ by $1/3$.
+Together these give
 
-An ordinary tangent also suffices when $a\ge0$ and the anchor has
-$g\ge0$. Wherever $P\ge N$, the only possible positive term of
-$h''$ is at most $N^2/(2v)\le wv f^2/2$, since $f\ge N/(wv)$.
-The sign of $g$ changes at most once from positive to negative because
-$D$ is convex in $p$. Past the mode the tangent is nondecreasing and
-the density nonincreasing. Reflect for $b\ge0$ and $g\le0$.
+$$
+h(z)\le h(Q)+u+\frac{k u^2}{2}\left(1+\frac{2t}{3(1-t)}\right).
+$$
+
+**Choose the power on the anchor's side.** If the anchor slope
+is nonnegative throughout the shape rectangle, use
+$k=\max(0,-a_l)/(1+\max(0,-a_l))$. In the region $P\ge N$, the
+right shape can add at most $N^2/(2v)$ to the preceding curvature
+estimate. Since $f\ge N/(wv)$ this costs at most $wv f^2/2$,
+absorbed by the negative term $-(2-k)wv f^2$. Thus $h''\le k g^2$
+there. Convexity of $D$ in probability implies the density has
+only one increasing region followed by a decreasing region, allowing
+a flat maximum. Beyond the mode the power tangent bound is
+nondecreasing while the density decreases. Reflect for nonpositive
+anchor slope. With uncertain sign retain the two-sided power.
+At $k=0$ use the ordinary tangent. Supported endpoints follow by limits.
 
 ## Summing before taking ranges
 
@@ -95,15 +107,28 @@ overestimation without relying on a sign test.
 
 Expand at the shape midpoint (subscript 0), with deviations $A,B$
 and radii $r_a,r_b$. Bound the slope change by
-$G=\sup|g_a|r_a+\sup|g_b|r_b$ and the quantile remainder by
-$E=(\sup|Q_{aa}|r_a^2+\sup|Q_{bb}|r_b^2)/2$.
-The quantile is separable. The primitive integral in the
-[local proof](local_fit.md) shows the largest second derivative
-magnitudes occur at the lower shapes. Hence
+$G=\sup|g_a|r_a+\sup|g_b|r_b$. Let $E_a,E_b$ be half the corresponding
+supremum absolute second shape derivatives of $Q$ times the squared
+radii. The primitive has second derivative
+$L^3\int_0^1 u^2\exp(aLu)\,du\le0$, largest in magnitude at the lower
+shape. When $|a_l L|\le1/8$ the exponential chord gives an inexpensive
+upper bound $1/12+\exp(a_l L)/4$ for the integral. Apply the reflected
+calculation to the subtracted primitive. Their opposite signs imply
 
 $$
-u\le g_0(z-Q_0-Q_{a,0}A-Q_{b,0}B)+G|z-Q|+|g_0|E.
+Q=Q_0+Q_{a,0}A+Q_{b,0}B+R_Q,\qquad R_Q\in[-E_a,E_b].
 $$
+
+Thus
+
+$$
+u\le g_0(z-Q_0-Q_{a,0}A-Q_{b,0}B)-g_0 R_Q+G|z-Q|.
+$$
+
+Cache the shape coefficients, the constant including $-g_0 R_Q$,
+the linearized quantile range and the directional power at each
+mesh point. The logit spacing is 1.6 times the larger shape radius.
+It affects cost and tightness only.
 
 Use intervals for the errors and quadratic correction. When the line
 is too loose or $ku$ may reach 0.75, the universal bound
@@ -225,12 +250,12 @@ maximum within 150,000 nodes at coefficient tolerance $10^{-10}$.
 
 | Size | Draws | Total nodes | Shape depth | Maximum log likelihood (rounded) | Enclosure width (approx.) |
 |---:|:---|---:|---:|---:|---:|
-| 30 | Normal | 106,393 | 16 | −44.52380 | 2.43e−12 |
-| 30 | Logistic | 48,732 | 17 | −61.73499 | 2.31e−12 |
-| 50 | Normal | 87,008 | 16 | −71.14890 | 5.02e−12 |
-| 50 | Logistic | 67,208 | 17 | −106.61990 | 5.00e−12 |
-| 100 | Normal | 55,555 | 17 | −143.63010 | 1.20e−11 |
-| 100 | Logistic | 68,549 | 16 | −183.17860 | 1.25e−11 |
+| 30 | Normal | 94,060 | 16 | −44.52380 | 2.43e−12 |
+| 30 | Logistic | 46,197 | 17 | −61.73499 | 2.31e−12 |
+| 50 | Normal | 78,519 | 16 | −71.14890 | 5.02e−12 |
+| 50 | Logistic | 62,847 | 17 | −106.61990 | 5.00e−12 |
+| 100 | Normal | 51,447 | 17 | −143.63010 | 1.20e−11 |
+| 100 | Logistic | 62,353 | 16 | −183.17860 | 1.25e−11 |
 
 The [independent replay](local_check.py) solves the four scores at
 55-digit working precision and checks the root and its likelihood
@@ -243,15 +268,19 @@ boundary search brought this to 754,176. Adding the endpoint dual,
 slope brackets and shape-only refinement brought it to 542,122
 (28% fewer than 754,176). Profiling across negative shapes reduced
 the total to 520,039. Extending the joint calculation to the full
-shape range brought it to 519,083.
+shape range brought it to 519,083. Directional powers, signed
+quantile remainders and the revised mesh reduced this to 477,467.
 These counts measure search size. A conditional
 node includes a numerical solve and can cost more than a box check.
 
-The default 100,000 nodes suffice for all except the size-30 normal
-draw. The three half-shape draws at these sizes are certified by the separate
+The default 100,000 nodes suffice for all nine fits. The three half-shape draws at these sizes are certified by the separate
 [contact procedure](contact_fit.md). These selected samples give no success-rate estimate.
 
-The [bound tests](peaks_test.cpp) check 64,000 long-double quantile
+The [bound tests](peaks_test.cpp) check the signed quantile enclosure
+at 1,350 anchor and shape combinations, including 24 of the 150 anchors
+where the directional power is strictly smaller. They compare 5,956
+tangent bounds with long-double log densities, including trials across
+the mode. The summed checks cover 64,000 long-double quantile
 points in 8,000 likelihood sums and compare 512 Hessians with the
 implicit derivatives. Another 144 sums test the heavy-tail edge
 with one fixed shape. The conditional challenges check 640 likelihood
@@ -259,3 +288,34 @@ bounds at shape corners and 615 resulting location and scale enclosures,
 including 155 with one negative shape. A wide heavy-tail case checks
 that the shortcut declines to certify. The [R regression](test.R) checks both budget
 exhaustion and successful certification on the same logistic sample.
+
+## Paired fit timings
+
+The [benchmark](profile_benchmark.R) times full calls to
+`mlfkml_certified` including candidate fitting, boundary checks and
+global exclusion. Workers are precompiled and Rcpp is loaded before
+timing. The script uses the same observations for each pair, checks
+both certificate intervals for exact agreement and reports median
+elapsed seconds over three runs per version in ABBAAB order.
+Here are the seed-114 results at size 30, compared with `b0fef1ebd`.
+Splits count inherited location-scale boxes sent to subdivision on
+negative-shape cells. The optional event sweep stays off.
+
+| Sample | Previous seconds | Current seconds | Previous splits | Current splits |
+|---|---:|---:|---:|---:|
+| Normal | 3.163 | 2.114 | 15,463 | 13,798 |
+| Half-shape contact | 0.705 | 0.666 | 3,136 | 2,837 |
+| Logistic | 1.192 | 1.015 | 5,936 | 5,409 |
+| Both shapes −0.125 | 4.507 | 3.217 | 27,654 | 22,154 |
+
+These are machine-specific measurements on four samples. Reproduce
+from the repository root with a temporary directory for the workers.
+
+```sh
+dir=dev/research/fkml
+tmp=$(mktemp -d)
+git archive b0fef1ebd "$dir" | tar -x -C "$tmp"
+c++ -std=c++17 -O3 -ffp-contract=off "$tmp/$dir/local_fit.cpp" -o "$tmp/before"
+c++ -std=c++17 -O3 -ffp-contract=off "$dir/local_fit.cpp" -o "$tmp/after"
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 Rscript "$dir/profile_benchmark.R" "$tmp/before" "$tmp/after"
+```

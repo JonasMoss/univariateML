@@ -175,8 +175,8 @@ whether **both** the local maximum and boundary exclusion checks passed.
 | 500 | Yes | Yes | Yes |
 
 The three edge candidates now have [contact proofs](contact_fit.md).
-Fourteen of the fifteen fits certified globally within the default
+All fifteen fits certified globally within the default
 100,000 nodes. The nonnegative quadrant needed no nuisance box fallback
-in any of the fifteen searches. Only the size-30 normal sample needed a
-[larger budget](peaks.md). These selected inputs
+in any of the fifteen searches. The [directional bound](peaks.md) brought
+the size-30 normal sample below budget. These selected inputs
 share random streams across sizes and do not estimate success frequency.

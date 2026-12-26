@@ -203,9 +203,10 @@ $$
   at the largest distance and at least as much curvature at shorter
   distances.
 * Otherwise use the [inverse density power inequality](peaks.md#a-tangent-bound-including-heavy-tails).
-  Write $j=\max(0,-a_l,-b_l)$ and $k=j/(1+j)>0$. For an interval upper
-  bound $v_i$ on $kg_iD_i$ below $7/8$, take
-  $c_i=-k\sup |g_i|^2/(1-\max(0,v_i))$, rounded down.
+  Choose the directional power $k$ using the verified sign of the
+  anchor slope. For an interval upper
+  bound $v_i$ on $kg_iD_i$ below $7/8$, put $t_i=\max(0,v_i)$ and take
+  $c_i=-k\sup |g_i|^2(1+2t_i/(3(1-t_i)))$, rounded down.
   Increasing $k$ by outward rounding preserves the differential
   inequality. A failed denominator check gives no joint bound.
 
@@ -306,27 +307,28 @@ cover and subdivide only shapes. The same [arithmetic assumptions](exclusion.md)
 ## Checks on the selected samples
 
 Run [the interior sweep](peaks_sweep.R) and [the contact sweep](contact_sweep.R)
-from the repository root with Rscript. The nine fits made 18,544 profile
-attempts. They settled 11,513 shape cells directly and passed 2,226 more
+from the repository root with Rscript. The nine fits made 17,856 profile
+attempts. They settled 11,617 shape cells directly and passed 2,227 more
 to a shape split with a single nuisance enclosure. Other cells retained the
 inherited cover or used box subdivision. None of these nine searches
 needed the box fallback inside the nonnegative shape quadrant.
 The [bound tests](peaks_test.cpp) include 3,780 direct comparisons
 for the slope brackets and 156 endpoint likelihood and gap checks.
 
-For a paired enclosure check, compile `local_fit.cpp` here and at
-`a3c6eb3a9` with `c++ -std=c++17 -O3 -ffp-contract=off`. Use the same
-seeded draws as the sweeps, in the same order within each sample size.
-For each sample write the native binary64 vector
-`c(length(x), 1e-10, mlfkml(x, iterlim=5000L)$coefficients, 2000000, x)`.
-Run each worker with the input and output paths. Compare the first 14
-doubles and double 20, and check double 17 equals one in both outputs.
-Those coefficient and likelihood enclosures agreed byte for byte.
+The joint quadratic gave 853 bounds, settled 765 cells and passed
+53 to a shape split with one enclosure. On negative-shape cells the
+nine fits sent 63,973 inherited nuisance boxes to subdivision, down
+from 70,889 at `b0fef1ebd`. For a direct worker replay, write the
+native binary64 vector
+`c(length(x), 1e-10, mlfkml(x, iterlim=5000L)$coefficients, 2000000, x, 0)`
+for each of the nine samples. Pass the input and output paths to each
+compiled worker. The first 14 doubles and double 20 agreed byte for
+byte and double 17 was one throughout. Doubles 25 through 27 report
+joint bounds, exclusions and contractions. Double 30 counts splits.
 
-The joint bound succeeded on 723 cells, settled 661 directly and
-passed 52 to the next shape split with one enclosure. The nine searches
-still sent 70,889 inherited nuisance boxes to subdivision on cells
-with a negative shape, excluding initialization and edge checks.
+For a paired comparison with the previous bounds, run the
+[full fit benchmark](peaks.md#paired-fit-timings). It checks both
+coefficient and log likelihood enclosures for identical endpoints.
 
 ### Heavy-tail examples
 
@@ -338,22 +340,22 @@ passed a single enclosure to the next shape split.
 
 | Size | Generating shapes | Fitted shapes (rounded) | Nodes | Pruned | Contracted |
 |---:|:---|:---|---:|---:|---:|
-| 30 | −0.125, −0.125 | −0.450, −0.074 | 176,972 | 960 | 84 |
-| 50 | −0.125, 0.2 | −0.210, 0.224 | 117,500 | 988 | 166 |
-| 100 | −0.125, −0.125 | −0.123, −0.110 | 141,059 | 1,708 | 78 |
-| 30 | −0.25, 0.2 | −0.676, 0.180 | 165,296 | 1,790 | 150 |
-| 30 | −0.375, 0.2 | −0.883, 0.146 | 202,259 | 2,868 | 200 |
+| 30 | −0.125, −0.125 | −0.450, −0.074 | 144,443 | 958 | 87 |
+| 50 | −0.125, 0.2 | −0.210, 0.224 | 107,099 | 989 | 166 |
+| 100 | −0.125, −0.125 | −0.123, −0.110 | 102,829 | 739 | 79 |
+| 30 | −0.25, 0.2 | −0.676, 0.180 | 152,986 | 1,803 | 150 |
+| 30 | −0.375, 0.2 | −0.883, 0.146 | 187,185 | 2,892 | 200 |
 
-The previous counts for the first four were 179,292, 136,683,
-116,077 and 319,542. The size-100 case took more nodes.
-In the last two cases, 1,563 and 2,561 bounds and all 150 and 200
+Before the directional bound the five counts were 176,972, 117,500,
+141,059, 165,296 and 202,259.
+In the last two cases, 1,579 and 2,598 bounds and all 150 and 200
 contractions respectively involved cells below the old −0.5 cutoff.
-The worker still split 25,622 and 32,281 physical boxes in those
+The worker still split 23,566 and 29,018 physical boxes in those
 negative-shape searches. The final case also needed a
 [local Hessian cover](peaks.md#finishing-near-the-solution). These selected samples share random streams and give no
 success-rate estimate.
 
-The C++ tests independently evaluate 2,664 likelihood and enclosure
-checks on disconnected covers. Of these, 1,368 have two negative
-shapes, 1,044 have a shape below −0.5 and 72 include −1. The tests
+The C++ tests independently evaluate 2,808 likelihood and enclosure
+checks on disconnected covers. Of these, 1,512 have two negative
+shapes, 1,188 have a shape below −0.5 and 72 include −1. The tests
 also exercise a cover too wide for the shortcut.

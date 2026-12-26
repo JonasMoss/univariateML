@@ -36,12 +36,15 @@ exclude the shape boundary on ordinary samples. The [global search](peaks.md)
 prioritizes shape rectangles by a bound on the best likelihood over
 their remaining location and scale ranges. Where the worker verifies
 [conditional log concavity](conditional.md), it can eliminate both
-coordinates in one bound. For the 15 seeded searches in the
-[ordinary sweep](local_fit.md), all refinement inside the nonnegative
-quadrant used shape splits alone. For negative shapes, a
+coordinates in one bound. All 15 seeded fits in the
+[ordinary sweep](local_fit.md) certify within the default 100,000
+nodes. Refinement inside the nonnegative quadrant uses shape splits
+alone on those samples. For negative shapes, a
 [joint quadratic](conditional.md#a-joint-bound-for-negative-shapes)
 can eliminate both coordinates even when some observations are in
-nonconcave tails. The bound applies down to −1. A
+nonconcave tails. The [directional tangent](peaks.md#a-tangent-bound-including-heavy-tails)
+applies down to −1. See the [paired fit timings](peaks.md#paired-fit-timings).
+A
 [conditional nonuniqueness example](conditional.md#multiple-conditional-maximizers)
 shows why the worker must cover competing location-scale modes. An optional
 [shape-only sweep](mode_profile.md) covers all such modes and proves
@@ -49,7 +52,7 @@ that two persist over a square of unequal and equal shapes. Enable it in the fit
 `sweep_limit=12L`. See the [five heavy-tail examples](tail_sweep.R). A partial search can narrow
 the likelihood interval before it proves uniqueness. For a maximum at a sample endpoint,
 the [contact search](contact_fit.md) also checks competitors arbitrarily
-close to the edge. Try `nodes=150000L` for the examples. Check
+close to the edge. Check
 `fit$certified` before using the coefficients as a verified fit.
 
 ## Coordinates and support

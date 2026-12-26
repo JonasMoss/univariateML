@@ -153,7 +153,7 @@ Each attempt consumes one node. A budget interruption leaves the
 parent bound in force.
 
 On the normal sample above, 12 trials eliminated two shape cells.
-Peak nodes dropped from 92,971 to 92,907 with identical certificate
+Peak nodes dropped from 81,312 to 81,249 with identical certificate
 intervals. In the seeded half-shape contact example all 12 trials
 were inconclusive. This is why the default is zero. Counts alone
 do not establish an end-to-end speedup.

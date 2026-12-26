@@ -9,12 +9,8 @@ for (n in c(30, 50, 100, 250, 500)) {
         isTRUE(fit$boundary$excluded), "globally certified", fit$certified,
         "concave fallbacks", fit$peaks$concave_fallbacks, "\n")
     stopifnot(identical(fit$peaks$concave_fallbacks, 0))
-    if (family != "normal" || n >= 50) stopifnot(fit$certified)
-    if (fit$certified) {
-      stopifnot(fit$status=="certified", fit$peaks$excluded, fit$exclusion$stage=="unique")
-    } else {
-      stopifnot(fit$status=="uncertified", fit$exclusion$stage=="budget")
-    }
+    stopifnot(fit$certified, fit$status=="certified", fit$peaks$excluded,
+              fit$exclusion$stage=="unique", fit$exclusion$nodes<=100000)
     if (family=="half" && n<=100) {
       stopifnot(!is.null(fit$local), !fit$boundary$excluded, any(fit$coefficients[3:4]==1))
     } else {

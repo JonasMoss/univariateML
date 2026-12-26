@@ -122,8 +122,11 @@ The search can certify global uniqueness, including on normal and logistic
 samples of sizes 30, 50 and 100. The
 [contact search](../../../../../dev/research/fkml/contact_fit.md)
 certifies the three symmetric half-shape samples at those sizes,
-including a right contact at size 50. All nine examples finished within
-150,000 nodes each. Eight finished within the default 100,000 nodes.
+including a right contact at size 50. The
+[directional tangent](../../../../../dev/research/fkml/peaks.md#a-tangent-bound-including-heavy-tails)
+uses a smaller density power when the anchor slope has verified sign.
+All nine examples finished within the default 100,000 nodes, as did
+the six ordinary samples at sizes 250 and 500.
 The nonnegative quadrant needed only shape splits in all nine searches,
 including the contact cases. The worker reports any return to nuisance
 box subdivision there in `peaks$concave_fallbacks`. A search stopped early can tighten the likelihood

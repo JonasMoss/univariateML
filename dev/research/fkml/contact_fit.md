@@ -114,9 +114,9 @@ tolerance $10^{-10}$ within the default 100,000-node budget.
 
 | Size | Contact | $a$ | $b$ | Max log likelihood | Nodes | Depth |
 |---:|:---|---:|---:|---:|---:|---:|
-| 30 | Minimum | 1 | 0.5294198341 | −31.640879143627 | 25,888 | 15 |
-| 50 | Maximum | 0.6827109042 | 1 | −63.071023346863 | 33,785 | 21 |
-| 100 | Minimum | 1 | 0.6177896414 | −120.004406973092 | 25,965 | 20 |
+| 30 | Minimum | 1 | 0.5294198341 | −31.640879143627 | 24,964 | 15 |
+| 50 | Maximum | 0.6827109042 | 1 | −63.071023346863 | 32,119 | 21 |
+| 100 | Minimum | 1 | 0.6177896414 | −120.004406973092 | 24,961 | 20 |
 
 Values are rounded except for the exact contact shapes. The widest
 log likelihood enclosure was under $7.3\cdot10^{-12}$. The

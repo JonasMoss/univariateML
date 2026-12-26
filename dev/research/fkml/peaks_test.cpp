@@ -186,8 +186,46 @@ void challenge_power() {
   check(checked >= 720 && both >= 432 && deep >= 100 && edge > 0);
 }
 
+// Check the signed quantile remainder and the one-sided power tangent
+// separately from the summed likelihood. Include trials across the mode.
+void challenge_direction() {
+  int reduced = 0, tested = 0;
+  for (double a : {-1., -.25, 0., .5, .9375})
+    for (double b : {-1., -.125, 0., .25, .9375})
+      for (double p : {.01, .125, .375, .5, .75, .99}) {
+        I A(a, a+.0625), B(b, b+.0625);
+        Plane plane(p, A, B);
+        double k = plane.power(A, B);
+        double j = max({0., -a, -b});
+        reduced += k + 1e-10 < j / (1+j);
+        for (double l : {A.l, A.mid(), A.h})
+          for (double r : {B.l, B.mid(), B.h}) {
+            auto q = [&](long double u) { return term(u, l) - term(1-u, r); };
+            auto h = [&](long double u) {
+              return -logl(powl(u, l-1) + powl(1-u, r-1));
+            };
+            I anchor = plane.q + plane.qa * (l-A.mid()) + plane.qb * (r-B.mid()) +
+                       plane.remainder;
+            check(anchor.l <= q(p) && q(p) <= anchor.h);
+            long double x = powl(p, l-1), y = powl(1.L-p, r-1);
+            long double g = ((1-l)*x/p - (1-r)*y/(1.L-p)) / powl(x+y, 2);
+            for (long double u : {.001L, .1L, .45L, .9L, .999L}) {
+              long double d = g * (q(u)-q(p)), t = max(0.L, k*d);
+              if (t >= .875L) continue;
+              long double cap = h(p)+d+.5L*k*d*d*(1+2*t/(3*(1-t)));
+              check(h(u) <= cap + 1e-12L);
+              ++tested;
+            }
+          }
+      }
+  check(reduced > 0);
+  cout << tested << " directional tangent checks passed (" << reduced
+       << " anchors used a smaller power)\n";
+}
+
 int main() {
   precise = false;
+  challenge_direction();
   challenge_profile();
   challenge_power();
   challenge_face();

@@ -68,23 +68,30 @@ bool concave_cover(const vector<I> &data, V box, int dimensions) {
 
 struct Mesh {
   I a, b;
-  double k;
   double delta;
   optional<TailEnvelope> envelope;
+  struct Anchor : Plane {
+    I origin, constant, left, right;
+    double k;
+    Anchor(double p, I a, I b) : Plane(p, a, b) {
+      origin = q + qa * (a - a.mid()) + qb * (b - b.mid());
+      constant = ell - g * q - g * remainder;
+      left = ea - g * qa;
+      right = eb - g * qb;
+      k = power(a, b);
+    }
+  };
   struct Item {
     int key;
-    Plane plane;
+    Anchor plane;
   };
   vector<Item> planes;
   Mesh(I A, I B) : a(A), b(B) {
-    k = max({0., -a.l, -b.l});
-    if (k > 0)
-      k = (I(k) / (1 + I(k))).h;
-    delta = 1.2 * max(a.rad(), b.rad());
+    delta = 1.6 * max(a.rad(), b.rad());
   }
   // A logit grid supplies trial points only. Each tangent is valid
   // independently of how close the selected point is to the inverse.
-  const Plane &at(double z) {
+  const Anchor &at(double z) {
     auto it = lower_bound(planes.begin(), planes.end(), z,
                           [](const Item &p, double y) { return p.plane.q.mid() < y; });
     int lo = it == planes.begin() ? -int(10 / delta) - 1 : (it - 1)->key;
@@ -101,7 +108,7 @@ struct Mesh {
       return (it - 1)->plane;
     if (it != planes.end() && it->key == hi)
       return it->plane;
-    Item item{lo, Plane(1 / (1 + exp(-(lo + .5) * delta)), a, b)};
+    Item item{lo, Anchor(1 / (1 + exp(-(lo + .5) * delta)), a, b)};
     check(it == planes.begin() || (it - 1)->plane.q.mid() <= item.plane.q.mid());
     check(it == planes.end() || item.plane.q.mid() <= it->plane.q.mid());
     return planes.insert(it, item)->plane;
@@ -161,23 +168,23 @@ struct Peaks {
       const auto &p = initial.g.mag() * offset > .35
                           ? mesh.at(target + copysign(offset, initial.g.mid()))
                           : initial;
-      I diff = z - p.q - p.qa * da - p.qb * db;
-      I dist = diff + sym(p.error);
-      I excess = I(p.spread) * dist.mag() + I(p.g.mag()) * p.error;
-      bool concave_side =
-          (mesh.a.l >= 0 && p.g.l >= p.spread) || (mesh.b.l >= 0 && p.g.h <= -p.spread);
-      if (mesh.k > 0 && !concave_side) {
+      I diff = z - p.origin;
+      I dist = diff - p.remainder;
+      I excess = I(p.spread) * dist.mag();
+      double k = p.k;
+      if (k > 0) {
         I d = (p.g + sym(p.spread)) * dist;
         // Fall back to the universal density cap before the supporting
         // line of the inverse density power approaches zero.
-        if ((mesh.k * d).h >= .75) {
+        I u = max(0., (k * d).h);
+        if (u.h >= .75) {
           double cost = penalty(mesh, z);
           if (!isfinite(cost))
             return -cost;
           C = C - cost;
           continue;
         }
-        excess = excess + .5 * mesh.k * sq(I(d.mag())) / (1 - I(max(0., (mesh.k * d).h)));
+        excess = excess + .5 * k * sq(I(d.mag())) * (1 + 2 * u / (3 * (1 - u)));
       }
       if (excess.h > .05) {
         double cost = penalty(mesh, z);
@@ -188,11 +195,11 @@ struct Peaks {
           continue;
         }
       }
-      C = C + p.ell - p.g * p.q + excess;
+      C = C + p.constant + excess;
       G = G + p.g;
       H = H + p.g * y;
-      A = A + p.ea - p.g * p.qa;
-      B = B + p.eb - p.g * p.qb;
+      A = A + p.left;
+      B = B + p.right;
     }
     // Sum slopes before taking ranges. All observations share the
     // same shapes, location and reciprocal scale.

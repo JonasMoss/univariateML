@@ -5,7 +5,13 @@
 // Tangent in standardized position, expanded around the shape midpoint.
 struct Plane {
   I q, qa, qb, ell, ea, eb, g, gradient_a, gradient_b;
-  double error, spread;
+  I remainder;
+  double spread;
+  // A fixed-sign slope only needs curvature on the way to the mode.
+  double power(I a, I b) const {
+    double j = max({0., g.h <= -spread ? 0. : -a.l, g.l >= spread ? 0. : -b.l});
+    return j > 0 ? (I(j) / (1 + I(j))).h : 0;
+  }
   Plane(double p, I a, I b) {
     I L = logp(p), R = ln(1 - I(p));
     Primitive A(L, a.mid()), B(R, b.mid());
@@ -30,9 +36,18 @@ struct Plane {
     gradient_a = I(max(ga.l, ga2.l), min(ga.h, ga2.h));
     gradient_b = I(max(gb.l, gb2.l), min(gb.h, gb2.h));
     spread = (I(min(ga.mag(), ga2.mag())) * a.rad() + I(min(gb.mag(), gb2.mag())) * b.rad()).h;
-    error = (I(Primitive(L, a.l).second.mag()) * sq(a.rad()) * .5 +
-             I(Primitive(R, b.l).second.mag()) * sq(b.rad()) * .5)
-                .h;
+    // The left primitive is concave in shape, the subtracted right
+    // primitive convex. Keep their Taylor errors on opposite sides.
+    auto error = [](I logp, I shape) {
+      I t = shape.l * logp;
+      if (t.mag() <= .125) {
+        // Bound exp(t u) on 0 <= u <= 1 by its endpoint chord.
+        I moment = I(1) / 12 + expi(t) / 4;
+        return (I(moment.h) * logp.mag() * sq(logp) * sq(shape.rad()) * .5).h;
+      }
+      return (I(Primitive(logp, shape.l).second.mag()) * sq(shape.rad()) * .5).h;
+    };
+    remainder = I(-error(L, a), error(R, b));
   }
 };
 
@@ -206,7 +221,7 @@ struct Quadratic {
     I c = curvature;
     // Expand (m + dg)(e - dq) - c(e - dq)^2/2 in the shared shape
     // deviations. The interval e includes the quantile Taylor remainder.
-    I e = z0 - p.q + sym(p.error), m = p.g - slope;
+    I e = z0 - p.q - p.remainder, m = p.g - slope;
     loss = loss + m * e - .5 * c * sq(e);
     la = la + p.gradient_a * e - (m - c * e) * p.qa;
     lb = lb + p.gradient_b * e - (m - c * e) * p.qb;
@@ -326,7 +341,7 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
     I slope = !face && i == last ? 0 - sum : I(plane.g.mid());
     I mismatch = plane.g - slope + sym(plane.spread);
     terms[i].origin = plane.q + plane.qa * (a - a.mid()) + plane.qb * (b - b.mid()) +
-                      sym(plane.error);
+                      plane.remainder;
     double extra = central ? remainder(p[i], a, b, mismatch.mag(), terms[i])
                            : numeric_limits<double>::infinity();
     if (k > 0 && !face) {
@@ -346,10 +361,12 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
         // convex tail. Require a positive tangent denominator throughout.
         power = true;
         I g = plane.g + sym(plane.spread);
-        double v = (k * g * dist).h;
+        double power_k = plane.power(a, b);
+        double v = (power_k * g * dist).h;
         if (v >= .875)
           return {};
-        curvature = -(k * sq(I(g.mag())) / (1 - I(max(0., v)))).h;
+        I u = max(0., v);
+        curvature = -(power_k * sq(I(g.mag())) * (1 + 2 * u / (3 * (1 - u)))).h;
         extra = 0; // The joint bound accounts for this residual.
       }
       I z0 = center[0] + center[1] * x[i];
@@ -371,7 +388,7 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
       return {};
     sum = sum + slope;
     H = H + slope * x[i];
-    C = C + plane.ell - slope * plane.q + I(slope.mag()) * plane.error;
+    C = C + plane.ell - slope * plane.q - slope * plane.remainder;
     penalty = penalty + extra;
     A = A + plane.ea - slope * plane.qa;
     B = B + plane.eb - slope * plane.qb;
