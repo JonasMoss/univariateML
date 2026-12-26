@@ -43,15 +43,21 @@ $(0,1)$ and proves both roundings from executable acceptance. Lean checks
 dispersion and strict score comparisons, validating the proposed log
 intervals with Taylor bounds for exp. No transcendence assumption is needed.
 
-[PigCut.joint_rounds](../../../lean/UnivariateML/Family/PigCut.lean)
-checks the mean and uses direct finite sums for the shape comparisons.
-The theorem assumes a positive shape whose compact score vanishes and
-strict decrease of that score on $(0,1)$. The profile argument linking
-this root to the MLE remains in the [PIG dossier](../../../../univariateML-cpp/include/cppunivariate/distributions/pig/README.md#shape-profile-certificate).
+[PigCut.certified](../../../lean/UnivariateML/Family/PigJoint.lean) takes
+only executable joint acceptance. The [variance bound](../../../lean/UnivariateML/Family/PigProfile.lean)
+gives strict decrease of the compact score. The two checked shape cuts
+bracket a zero, including an endpoint owned by the candidate. At fixed
+Bessel argument every positive competitor with a different mean admits
+a strict improvement at the sample mean. Hence the two accepted words
+round the unique maximizer of the [polynomial log likelihood](../../../../univariateML-cpp/include/cppunivariate/distributions/pig/README.md#shape-profile-certificate)
+over positive mean and shape. This argument needs no transcendence hypothesis.
 Neither theorem verifies the C++ implementation or guarantees termination
 within its budgets.
 
 ## Evidence
+
+The [paired benchmark](count_pairs.md) includes proposal generation and
+measures the full cost of replacing an excluded pair.
 
 The optimized and undefined-behavior sanitizer builds each agreed with
 Python on 508 requests, comparing the candidate verdict and both fitted
@@ -87,7 +93,7 @@ python3 "$d/check_count64.py" /tmp/count64 --timings /tmp/count64.jsonl
 cd dev/lean
 export LEAN_NUM_THREADS=1
 lake --packages=/workspace/lean-cloud/packages.json build \
-  UnivariateML.Family.PigCut UnivariateML.Family.NegBinomialCut
+  UnivariateML.Family.PigJoint UnivariateML.Family.NegBinomialCut
 lake --packages=/workspace/lean-cloud/packages.json env python3 \
   ../validation/rounding/native/replay_count64.py /tmp/count64
 ```

@@ -242,5 +242,8 @@ The Poisson-side cancellation formula is used only when the Bessel argument is a
 The [paired count pilot](../../../../../dev/validation/rounding/count_fit.md)
 checks both free coefficients using exact mean comparisons and Bessel recurrences at rational shape cuts.
 The [native pilot](../../../../../dev/validation/rounding/native/count64.md) adds C++ search and Lean replay.
-The Lean rounding theorem assumes a strictly decreasing compact score and a positive shape solving it.
+[PigCut.certified](../../../../../dev/lean/UnivariateML/Family/PigJoint.lean)
+proves strict decrease, a positive root, unique joint optimality and both
+nearest-even roundings from acceptance. It uses the polynomial log mass
+above, omitting the data-only factorials.
 The package fitting contract is unchanged.

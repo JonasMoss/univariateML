@@ -153,6 +153,12 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck \
   UnivariateML.Family.PortableRational UnivariateML.Family.CauchyDisk UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricTailProfile UnivariateML.Family.AsymmetricHuge UnivariateML.Family.AsymmetricPairOverflow \
   UnivariateML.Family.AsymmetricScaledPair UnivariateML.Family.AsymmetricSymmetry UnivariateML.Family.AsymmetricCounts UnivariateML.Family.AsymmetricRank \
+  UnivariateML.Family.LogTransformCheck UnivariateML.Family.LogSeriesCheck UnivariateML.Family.DigammaBounds \
+  UnivariateML.Family.InverseCheck UnivariateML.Family.UniformCheck \
+  UnivariateML.Family.ParetoPowerCheck \
+  UnivariateML.Family.LomaxHeldCheck UnivariateML.Family.LomaxMidpoint \
+  UnivariateML.Family.KumaraswamyCheck UnivariateML.Family.KumaraswamyOverflow \
+  UnivariateML.Family.PigProfile UnivariateML.Family.PigJoint \
   UnivariateML.Family.PigCut UnivariateML.Family.NegBinomialCut \
   UnivariateML.Family.HuberCheck UnivariateML.Family.GompertzScaledCheck \
   UnivariateML.Family.CauchyChord UnivariateML.Family.HuberActive \
@@ -170,9 +176,19 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/NegBinomialCutChecks.lean)
 ```
 
-The reproduction commands list 71 targets for Lean 4.36.0. The
+The [inverse exponential and inverse Gaussian](native/inverse64.md),
+[uniform and discrete uniform](native/uniform64.md) and
+[Pareto and power](native/power64.md) pilots include separate C++ drivers
+and Lean replays. Together they cover 16 configurations.
+
+The [log-normal and logit-normal](native/logtransform64.md) and
+[logarithmic-series](native/lgser64.md) pilots add seven configurations.
+The [digamma checker](native/digamma.md) verifies positive-argument
+enclosures independently of any specific fit.
+
+The reproduction commands list 85 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 293 audited theorems.
+`Classical.choice` and `Quot.sound` for the 344 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
@@ -235,11 +251,15 @@ held and either or both beta shapes free.
 
 [Conditional fits](conditional.md) cover fixed-location Laplace models,
 fixed-power transformed gamma models, Burr and inverse Burr, and either
-coefficient held in Gompertz, Lomax and Kumaraswamy.
+coefficient held in Gompertz, Lomax and Kumaraswamy. The
+[native Lomax pilot](native/lomax64.md) includes Lean checks for both holds and overflow.
 
 [Joint profiles](../../research/joint-profiles.md) cover Gompertz and Kumaraswamy with
 both coefficients free and transformed gamma in either direction with
-only `shape1` held.
+only `shape1` held. [Kumaraswamy Lean replay](../../research/joint-profiles.md#lean-replay-for-both-shapes-and-each-hold)
+checks the joint fit and each single hold. The [native Kumaraswamy pilot](native/kumar64.md)
+also checks overflow and rounded domain failures. The [Lean overflow replay](../../research/joint-profiles.md#lean-overflow-replay)
+checks every recorded second-shape overflow and nine nearby finite pairs.
 
 [Joint Lomax](../../research/lomax-rounding.md) enumerates stationary
 rates and compares all peaks with the optimized exponential limit.

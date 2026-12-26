@@ -37,7 +37,10 @@ They do not certify floating-point comparisons at the critical height.
 ## Coefficient rounding
 
 [Midpoint evidence by coordinate](rounding.md) records the written arguments for
-logistic, Gumbel, Weibull and negative binomial. The [held-shape classification](asymmetric-rounding.md)
+logistic, Gumbel, Weibull, negative binomial and held Lomax.
+For held Lomax shape, the unconditional
+[Lean proof](../../lean/UnivariateML/Family/LomaxMidpoint.lean) excludes
+rate ties above normal words for sample sizes up to $2^{53}$. The [held-shape classification](asymmetric-rounding.md)
 covers the five asymmetric families and ordinary log-logistic. Both
 the Weibull scale exclusion and the general necessity of multiplicative
 symmetry for algebraic scale use SC.

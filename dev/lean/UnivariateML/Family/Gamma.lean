@@ -147,7 +147,7 @@ private theorem logGamma_add_one {k : ℝ} (hk : 0 < k) :
     log (Real.Gamma (k + 1)) = log k + log (Real.Gamma k) := by
   rw [Real.Gamma_add_one hk.ne', log_mul hk.ne' (Gamma_pos_of_pos hk).ne']
 
-private theorem digamma_add_one {k : ℝ} (hk : 0 < k) :
+theorem digamma_add_one {k : ℝ} (hk : 0 < k) :
     digamma (k + 1) = k⁻¹ + digamma k := by
   have h := (hasDerivAt_logGamma (show 0 < k + 1 by positivity)).comp k
     ((hasDerivAt_id k).add_const 1)

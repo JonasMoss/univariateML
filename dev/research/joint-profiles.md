@@ -220,5 +220,120 @@ verify([math.nextafter(x, 1.), .5], "kumar")      # b out of range
 
 Both real maximizers exist and are unique. In the first sample the rounded
 second shape has bits `7fefffffffff95f1`. In the second it exceeds the
-round-to-nearest overflow threshold. The interval calculations are part of
-the Python pilot and have no Lean verification of their own.
+round-to-nearest overflow threshold. The [Lean overflow replay](#lean-overflow-replay) checks both outcomes
+independently using rational witnesses.
+
+### Lean replay for both shapes and each hold
+
+[The checker](../lean/UnivariateML/Family/KumaraswamyCheck.lean) starts
+from binary64 input words. It checks support, distinctness for the joint
+fit, and the proposed log enclosures for the decoded observations.
+At each positive rational probe $a$, set $z_i=\log x_i$,
+$q_i=\exp(a z_i)$ and $y_i=\log(1-q_i)$. Scaled Taylor bounds check
+the power enclosures. To validate a box $[l_i,h_i]$ for $y_i$, check
+that the upper bound on $\exp(l_i)$ is below the lower bound on
+$1-q_i$, and conversely for $h_i$, allowing equality. This checks the
+whole input interval at each step. The sums give
+
+$$
+G=-\sum_i y_i,\qquad G'=\sum_i z_i q_i/(1-q_i),\qquad
+S(a,b)=n/a+\sum_i z_i-(b-1)G'.
+$$
+
+| Free shapes | Lean result in `Kumaraswamy.Check` | Acceptance argument |
+| --- | --- | --- |
+| Both | `certified` | Bracket the root of $S(a,n/G(a))$ by strict signs. The first bracket must fit one rounding cell. Since $n/G$ increases, its two outer endpoint bounds must fit the second cell. |
+| Only b | `held_a_certified` | Match the probe to the exact held word. Enclose $n/G(a)$ directly. |
+| Only a | `held_b_certified` | Use the exact held word in $S(a,b)$ and bracket its root by strict signs. |
+
+Each theorem derives unique global optimality on the positive parameter
+domain and nearest-even rounding of every free coordinate. The held
+checks allow constant samples. The theorem hypotheses contain no
+transcendence or midpoint-exclusion assumption. Acceptance is sufficient.
+Failure can reflect an inadequate witness or an unsupported argument.
+These checks use the original unscaled sums. The tail checker below
+handles the extreme cases from the [native pilot](../validation/rounding/native/kumar64.md).
+
+**Rounding the first shape too early changes the answer.** For observations
+$(3/8,5/8)$ the accepted joint words are `40122425656608cc` and
+`402cf8e43a98bced`. Holding the first shape at exactly that rounded word
+gives second shape `402cf8e43a98bcee`. The two adjacent second words
+each fail the other check.
+
+[Replay](../validation/rounding/replay_kumar.py) uses the existing Arb
+verifier for proposed words and brackets, then mpmath at 200 bits for
+untrusted witness boxes. Lean checks the boxes with reduction factor 5
+and 34 Taylor terms. The fixed test margins are chosen for these samples.
+Four joint and ten held checks pass. All 36 adjacent free-word changes
+and six corruptions of inputs, probes or the held word fail. To reproduce
+in the [cloud Lean setup](../lean/README.md) with the
+[Python dependencies](../validation/rounding/README.md), run from the root.
+
+```sh
+cd dev/lean
+export LEAN_NUM_THREADS=1
+lake --packages=/workspace/lean-cloud/packages.json build UnivariateML.Family.KumaraswamyCheck
+lake --packages=/workspace/lean-cloud/packages.json env python3 ../validation/rounding/replay_kumar.py
+```
+
+Pass `--emit` to inspect the generated Lean checks without running them.
+
+### Lean overflow replay
+
+[The tail checker](../lean/UnivariateML/Family/KumaraswamyOverflow.lean)
+proves that the unique real maximum exists even when no finite binary64
+word rounds its second coordinate. It compares against the exact last
+midpoint, $2^{1024}-2^{970}$. The [binary64 lemma](../lean/UnivariateML/Generic/Binary64Search.lean)
+also rules out a finite result at equality, since the virtual successor
+is even. The Kumaraswamy overflow checks require strict excess.
+
+At a positive rational probe $a$, check $q_i=x_i^a$ by enclosing
+
+$$
+2^{1024}q_i=\exp(a\log x_i+1024\log 2).
+$$
+
+Near overflow the shifted exponent can be small even if the original
+power is subnormal. When the shifted upper endpoint is nonpositive,
+the checker can also use $0\le q_i\le 2^{-1024}$. For any verified
+power interval with upper endpoint below one, Lean uses
+
+$$
+q_i\le-\log(1-q_i)\le q_i/(1-q_i).
+$$
+
+These inequalities follow from $\log t\le t-1$ at $1-q_i$ and its
+reciprocal. They avoid approximating a logarithm by subtracting two
+nearly equal values. The checker transports the bounds through the same
+score and conditional optimum as the ordinary replay.
+
+* For joint overflow, a strictly positive score puts the maximizing
+  first shape above the probe. Monotonicity of $n/G(a)$ makes its lower
+  bound at the probe a lower bound at the maximum.
+* With a held first shape, a probe at or below the exact held value
+  suffices. No score evaluation is required for this test.
+* For two finite words, require opposite strict score signs and check
+  both rounding cells using the whole bracket.
+
+[Replay](../validation/rounding/replay_kumar_overflow.py) reads the
+[native fixtures](../validation/rounding/native/kumar64.jsonl). Away
+from the transition it chooses a probe with the largest log power near
+$-711$. Near the transition it uses an untrusted Arb bracket. Lean checks
+the supplied rational boxes against the original binary64 observations.
+
+All 27 joint and four held-first-shape overflow checks passed. Lean
+certified both words for nine nearby finite pairs, including the pair
+with second word `7fefffffffff95f1`. It rejected all 58 negative checks
+covering altered words, corrupted powers, false overflow claims and
+incorrect holds. These results apply to accepted certificates. They
+do not establish termination for arbitrary samples or verify the native
+search code.
+
+From the repository root in the same environment as the finite replay, run
+
+```sh
+cd dev/lean
+export LEAN_NUM_THREADS=1
+lake --packages=/workspace/lean-cloud/packages.json build UnivariateML.Family.KumaraswamyOverflow
+lake --packages=/workspace/lean-cloud/packages.json env python3 ../validation/rounding/replay_kumar_overflow.py
+```

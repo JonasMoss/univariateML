@@ -53,14 +53,21 @@ inline Ratio harmonic(const std::vector<std::size_t>& tail, const Int& p, const 
   return {a.num*b.den + b.num*a.den, a.den*b.den};
 }
 
+struct LogWork { unsigned bits = 0, retries = 0; };
+
 // tail[j] counts observations > j and is nonempty on the interior branch.
 inline std::optional<int> size_sign(const std::vector<std::size_t>& tail,
-                                    std::size_t n, const Rat& mean, const Rat& cut) {
+                                    std::size_t n, const Rat& mean, const Rat& cut,
+                                    LogWork* work = nullptr) {
   if (cut <= 0) return 1;
   const Ratio sum = harmonic(tail, numerator(cut), denominator(cut), 0, tail.size());
   const Rat x = 1 + mean/cut;
   const Int weight = n*sum.den;
   for (unsigned bits = 96; bits <= 3072; bits *= 2) {
+    if (work) {
+      if (bits > work->bits) work->bits = bits;
+      if (bits > 96) ++work->retries;
+    }
     const Bounds log = log_bounds(x, bits);
     const Int scaled = sum.num << bits;
     if (scaled > weight*log.hi) return 1;

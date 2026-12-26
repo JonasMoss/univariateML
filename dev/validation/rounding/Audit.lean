@@ -1,5 +1,17 @@
+import UnivariateML.Family.LogTransformCheck
+import UnivariateML.Family.LogSeriesCheck
+import UnivariateML.Family.DigammaBounds
+import UnivariateML.Family.InverseCheck
+import UnivariateML.Family.UniformCheck
+import UnivariateML.Family.ParetoPowerCheck
+import UnivariateML.Family.LomaxHeldCheck
+import UnivariateML.Family.LomaxMidpoint
+import UnivariateML.Family.KumaraswamyOverflow
+import UnivariateML.Family.KumaraswamyCheck
 import UnivariateML.Family.NegBinomialCut
 import UnivariateML.Family.PigCut
+import UnivariateML.Family.PigProfile
+import UnivariateML.Family.PigJoint
 import UnivariateML.Family.AsymmetricCounts
 import UnivariateML.Family.AsymmetricRank
 import UnivariateML.Family.AsymmetricScaledPair
@@ -367,3 +379,61 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.PigCut.profile_eq
 #print axioms UnivariateML.PigCut.crossing_of_profile
 #print axioms UnivariateML.PigCut.joint_rounds
+#print axioms UnivariateML.PigCut.variance_bound
+#print axioms UnivariateML.PigCut.curvature
+#print axioms UnivariateML.PigCut.profile_anti
+#print axioms UnivariateML.PigCut.accepted_root
+#print axioms UnivariateML.PigCut.derivProf
+#print axioms UnivariateML.PigCut.prof_best
+#print axioms UnivariateML.PigCut.reduce
+#print axioms UnivariateML.PigCut.certified
+#print axioms UnivariateML.Kumaraswamy.profile_deriv
+#print axioms UnivariateML.Kumaraswamy.Check.shape_mono
+#print axioms UnivariateML.Kumaraswamy.Check.bracket
+#print axioms UnivariateML.Kumaraswamy.Check.Probe.correct
+#print axioms UnivariateML.Kumaraswamy.Check.certified
+#print axioms UnivariateML.Kumaraswamy.Check.held_a_certified
+#print axioms UnivariateML.Kumaraswamy.Check.held_b_certified
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.power
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.log_gap
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.enclose
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.overflow
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.held_overflow
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.certified
+#print axioms UnivariateML.Generic.Binary64.Search.no_rounds_of_overflow
+
+#print axioms UnivariateML.Lomax.Check.HeldRate.certified
+#print axioms UnivariateML.Lomax.Check.HeldShape.certified
+#print axioms UnivariateML.Lomax.Check.RateOverflow.certified
+#print axioms UnivariateML.Lomax.Check.ShapeOverflow.certified
+#print axioms UnivariateML.Lomax.Midpoint.tie_dvd
+#print axioms UnivariateML.Lomax.Midpoint.no_normal_tie
+
+#print axioms UnivariateML.InverseCheck.InvExp.certified
+#print axioms UnivariateML.InverseCheck.Joint.certified
+#print axioms UnivariateML.InverseCheck.HeldMean.certified
+#print axioms UnivariateML.InverseCheck.HeldShape.certified
+#print axioms UnivariateML.InverseCheck.Constant.unbounded
+
+#print axioms UnivariateML.UniformCheck.Bounds.discrete
+#print axioms UnivariateML.UniformCheck.Candidates.continuous
+#print axioms UnivariateML.UniformCheck.Candidates.collapse
+#print axioms UnivariateML.UniformCheck.Excludes.discrete
+#print axioms UnivariateML.UniformCheck.Excludes.continuous
+
+#print axioms UnivariateML.Endpoint.ParetoPower.Check.Accept.certified
+#print axioms UnivariateML.Endpoint.ParetoPower.Check.Unbounded.certified
+
+#print axioms UnivariateML.LogTransformCheck.Accept.joint
+#print axioms UnivariateML.LogTransformCheck.Accept.heldScale
+#print axioms UnivariateML.LogTransformCheck.Accept.heldLoc
+#print axioms UnivariateML.LogTransformCheck.Collapse.joint
+#print axioms UnivariateML.LogTransformCheck.Collapse.heldLoc
+
+#print axioms UnivariateML.LogSeries.Check.Accept.certified
+#print axioms UnivariateML.LogSeries.Check.Boundary.unattained
+
+#print axioms UnivariateML.Gamma.Bounds.gap_bounds
+#print axioms UnivariateML.Gamma.Bounds.shift_eq
+#print axioms UnivariateML.Gamma.Bounds.enclosure_correct
+#print axioms UnivariateML.Gamma.Bounds.Accept.correct

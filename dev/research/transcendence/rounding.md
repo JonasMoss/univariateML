@@ -4,7 +4,7 @@
 [Evidence inventory](README.md) ·
 [Verifier contract](../../validation/rounding/README.md)
 
-These are written arguments for the two free coefficients of each listed
+These are written arguments for the free coefficients of each listed
 model, with finite binary inputs treated as exact rationals. Each nearest-even
 midpoint is rational. An equality between a fitted coefficient and a midpoint
 is different from a tie between likelihood heights at two maximizers.
@@ -21,6 +21,23 @@ follows from these results. No numerical margin follows either.
 | Negative binomial, counts with positive mean and variance (divisor n) above mean | size and probability | Both transcendental | [Size equation](../evaluations/2026-12-21-rounding-survey.md#midpoint-tests-for-elementary-transcendental-fits) |
 | Held-shape GB2, F-Pareto, Burr, inverse Burr, Pareto IV and log-logistic, positive nonconstant algebraic excesses and positive algebraic shapes | Power | Irrational | [Baker argument](asymmetric-rounding.md#the-scores) |
 | Same | Scale | Algebraic iff shapes agree and sorted opposite products are constant, under SC. Sufficiency is unconditional. | [Rank argument](asymmetric-rounding.md) and [Lean equivalence under SC](../../lean/UnivariateML/Family/AsymmetricCounts.lean) |
+
+## Lomax with one coefficient held
+
+For positive binary64 data and held shape, an exact midpoint for the
+optimal rate forces its odd factor to divide the sample size. Indeed,
+at a cut with odd factor $D$, each summand of
+$(1+\kappa)\sum_i \lambda x_i/(1+\lambda x_i)=n$ has numerator divisible
+by $D$ and denominator coprime to $D$. This unconditionally excludes
+cuts above normal words for $n\le 2^{53}$.
+[Lean proves both statements](../../lean/UnivariateML/Family/LomaxMidpoint.lean).
+The [zero tie](../../validation/rounding/native/lomax64.md) shows why the
+subnormal qualification matters.
+
+With rate held, the shape is $n/\log\prod_i(1+\lambda x_i)$.
+The product is rational and greater than one. Hermite–Lindemann makes
+the logarithm transcendental, hence the shape is transcendental too.
+This last argument is written evidence.
 
 ## Checks on the arguments
 

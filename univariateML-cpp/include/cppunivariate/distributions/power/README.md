@@ -121,3 +121,5 @@ The endpoint estimate is exactly `max(x)`.
 
 The [binary64 verification experiment](../../../../../dev/validation/rounding/transformed.md)
 checks both free coefficients and each one-held fit.
+The [native binary64 pilot](../../../../../dev/validation/rounding/native/power64.md)
+emits log enclosures for Lean replay in both joint and held fits.

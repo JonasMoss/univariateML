@@ -78,6 +78,8 @@ is a logarithm of an algebraic number since binary64 powers are rational.
 By Hermite–Lindemann it is transcendental, so an exact dyadic halfway
 case is impossible in those rows.
 
+The [held Lomax pilot](native/lomax64.md) checks either hold in C++ and Lean.
+
 ## Holding the other coefficient
 
 * **Lomax** with fixed kappa. The score multiplied by lambda is

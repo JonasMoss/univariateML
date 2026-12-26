@@ -2,10 +2,44 @@
 
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
+Across the C++ research pilots, **75 configurations across 40 families**
+have native code and a Lean route for checking individual results.
+Only the U1 rows use a common portable certificate format.
+
+| Interface | Additional configurations | Cumulative configurations | Cumulative families |
+| --- | ---: | ---: | ---: |
+| [fit64.hpp](../validation/rounding/native/fit64.hpp) with U1 replay | 37 | 37 | 21 |
+| [Standalone U1 producer](../validation/rounding/certificates/README.md) only | 8 | 45 | 28 |
+| [count64.hpp](../validation/rounding/native/count64.md) | 2 | 47 | 29 |
+| [kumar64.hpp](../validation/rounding/native/kumar64.md) | 3 | 50 | 30 |
+| [lomax64.hpp](../validation/rounding/native/lomax64.md) | 2 | 52 | 31 |
+| [inverse64.hpp](../validation/rounding/native/inverse64.md) | 4 | 56 | 33 |
+| [uniform64.hpp](../validation/rounding/native/uniform64.md) | 6 | 62 | 35 |
+| [power64.hpp](../validation/rounding/native/power64.md) | 6 | 68 | 37 |
+| [logtransform64.hpp](../validation/rounding/native/logtransform64.md) | 6 | 74 | 39 |
+| [lgser64.hpp](../validation/rounding/native/lgser64.md) | 1 | 75 | 40 |
+
+The count pilot adds joint negative binomial (already present with size
+held) and joint Poisson–inverse Gaussian. Its interior search limits the
+count histogram and output range. The Kumaraswamy pilot fits both shapes
+or holds either one. Its Lean checks use fresh Python witnesses for the
+C++ words and include second-shape overflow. The Lomax pilot holds either
+rate or shape and checks rate midpoints exactly with shape held. The inverse
+pilot uses exact reciprocal sums. Uniform fits use observed extrema and
+retain integer endpoints for the discrete law. Pareto and power use observed
+extrema and enclose the free shape using log ratios. Log-normal
+and logit-normal share a transformed-moment checker. The logarithmic
+series uses exact integer totals and compares model means at rounding
+cuts. The [proof inventory](proof-status.md)
+details what acceptance proves. No row establishes correctness of compiled
+C++ or success within budget on every input.
+
+## Common header and U1
+
 The [C++17 research pilot](../validation/rounding/native/fit64.hpp) exposes
 **37 fitting configurations across 21 families**. Each configuration fixes
 a family and the set of coefficients to estimate. Changing the value of a
-held parameter leaves that count unchanged. All header-only calls here belong to
+held parameter leaves that count unchanged. Calls through this header belong to
 `certified64`. The installed C++ and R fitters retain their
 [existing accuracy contract](../design/accuracy-contract.md).
 
@@ -26,7 +60,7 @@ The [eight rational searches](../validation/rounding/native/rational64.md) match
 | [Rational score cuts](../validation/rounding/native/rational64.md) | 3 | 5 | 0 | 8 |
 | **Total** | **10** | **23** | **4** | **37** |
 
-The new calls cover Cauchy, half-Cauchy, location-scale Student, standardized
+The eight rational calls cover Cauchy, half-Cauchy, location-scale Student, standardized
 Student, half-Student and Birnbaum–Saunders. Their exact arithmetic has
 explicit work limits. A budget failure returns no coefficients.
 
@@ -99,7 +133,7 @@ even above the consecutive integer range of binary64.
 
 The [implementation](../validation/rounding/native/exact64.hpp) accepts
 signed discrete Laplace observations. All other count samples must be
-nonnegative. Neither binomial family supports free size here.
+nonnegative. Both binomial calls in this header require a fixed size.
 
 ## Evidence by configuration
 
@@ -118,7 +152,7 @@ these entries and the [replay results](benchmarks.md) for observed outcomes.
 | Joint logistic and log-logistic | Pair sums settle logistic location ties. Pair products can certify log sample symmetry. | [Joint rectangle checkers](../validation/rounding/logistic.md#lean-rectangle-replay) |
 | Ten held profile fits | Strict signs at public cuts, plus exact reflection for logistic location | [All ten conditional checkers](../validation/rounding/held.md#lean-held-replay) |
 
-## What a covered call guarantees
+## What a certified header result guarantees
 
 Only [`Certified`](../validation/rounding/native/result64.hpp) carries
 coefficients. The [pilot contract](../validation/rounding/README.md#decision-order)
@@ -133,11 +167,38 @@ Coverage records implemented calls. The [joint normal Lean certificate](../valid
 covers the executable model, including the outcome and domain flag.
 The theorem leaves compiled C++ execution, log likelihood rounding and
 inference outside its scope.
-[Additional Python verifiers](../validation/rounding/README.md#profile-verification)
-include inverse Gaussian, gamma, beta, Kumaraswamy and Lomax. They do not
-add configurations to this native inventory.
+
+## Where to extend coverage
+
+The [base existence atlas](../research/existence-atlas/atlas.csv) lists
+88 family IDs. In addition to the 40 above, `invweibull` uses the
+zero-threshold Fréchet calls, leaving **47 IDs without a native route**
+in this inventory. A family counts as soon as one configuration is covered.
+For example, free-size binomial and free-threshold Fréchet remain outside
+the pilot. The atlas includes all-held rows and uses different groupings
+of holds, so its row count is unsuitable as a configuration denominator.
+
+For [#90](https://github.com/JonasMoss/univariateML/issues/90), the
+next group can reuse the same positive digamma bounds.
+The linked Python verifiers provide reference cases and comparisons.
+
+| Priority | Families or configurations | Main work |
+| --- | --- | --- |
+| Shared special functions | [Gamma, inverse gamma, log-gamma and Nakagami](../validation/rounding/transformed.md#four-gamma-fits), [transformed gamma](../validation/rounding/conditional.md), [beta](../validation/rounding/scores.md#beta) and [fixed beta transforms](../validation/rounding/beta_transfers.md) | Apply the [checked digamma enclosure](../validation/rounding/native/digamma.md) to the shape scores and bound the sufficient statistics. Joint beta further needs a two-dimensional inclusion argument. |
+
+Some families need separate treatment even when a held fit is simple.
+[Joint Lomax](../research/lomax-rounding.md) requires comparing all
+stationary peaks and the exponential limit. A local root certificate
+alone would leave global optimality unresolved. For other IDs, consult
+the atlas for the specific holds before choosing a rounding method.
 
 ## Checking the inventory
+
+Run `python3 dev/correct-rounding/inventory.py` from the repository root
+to reproduce the totals and print the remaining IDs. It reads the U1
+request table and atlas. The producer-only tokens and separate pilot
+configurations are explicitly listed in the script. This is a documentation
+cross-check, independent of the implementation tests.
 
 When adding a mask, update the selector table or dedicated calls and the
 totals above. Match the [profile dispatch tests](../validation/rounding/native/check_certification64.cpp)

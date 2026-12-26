@@ -1,0 +1,65 @@
+"""Compare documented binary64 pilots with the base existence atlas (#90)."""
+
+from collections import Counter
+import csv
+from pathlib import Path
+import re
+
+DEV = Path(__file__).resolve().parents[1]
+FORMAT = DEV / "validation/rounding/certificates/FORMAT.md"
+ATLAS = DEV / "research/existence-atlas/atlas.csv"
+
+# Map U1 token prefixes to the atlas. discrete_laplace is the only two-part
+# family name. Other suffixes select the free coefficient.
+ALIASES = {
+    "normal": "norm", "halfnormal": "hnorm", "exponential": "exp",
+    "poisson": "pois", "geometric": "geom", "binomial": "binom",
+    "negbinomial": "nbinom", "discrete_laplace": "dlaplace",
+    "logistic": "logis", "loglogistic": "llogis",
+}
+PRODUCER_ONLY = {"cauchy", "huber", "gompertz", "gb2", "fpareto",
+                 "burr", "invburr", "pareto4"}
+# Additional disjoint configurations documented in native/*.md.
+EXTRA = {
+    "count64.hpp": ["nbinom", "pig"],  # joint only
+    "kumar64.hpp": ["kumar"] * 3,  # joint and either single hold
+    "lomax64.hpp": ["lomax"] * 2,  # either single hold
+    "inverse64.hpp": ["invexp"] + ["invgauss"] * 3,
+    "uniform64.hpp": ["unif", "dunif"] * 3,
+    "power64.hpp": ["pareto", "power"] * 3,
+    "logtransform64.hpp": ["lnorm", "logitnorm"] * 3,
+    "lgser64.hpp": ["lgser"],
+}
+
+
+def family(token):
+    prefix = token.split("_")[0]
+    return ALIASES.get(token, ALIASES.get(prefix, prefix))
+
+
+def main():
+    with ATLAS.open(newline="") as f:
+        atlas = {row["family"] for row in csv.DictReader(f)}
+    tokens = re.findall(r"^\| `(\w+)` \| (?:binary64|int64) \|", FORMAT.read_text(), re.M)
+    if len(set(tokens)) != len(tokens) or not PRODUCER_ONLY <= set(tokens):
+        raise ValueError("Check U1 family table and producer-only tokens")
+    covered = Counter()
+
+    def add(label, families):
+        covered.update(families)
+        print(f"{label:16} {sum(covered.values())} configurations, {len(covered)} family IDs cumulative")
+
+    add("fit64.hpp", map(family, set(tokens) - PRODUCER_ONLY))
+    add("U1", map(family, PRODUCER_ONLY))
+    for header, families in EXTRA.items():
+        add(header, families)
+    if unknown := covered.keys() - atlas:
+        raise ValueError(f"Unknown family IDs {unknown}")
+    # The zero-threshold Fréchet specialization has no extra native call.
+    remaining = atlas - covered.keys() - {"invweibull"}
+    print(f"{len(atlas)} atlas IDs including invweibull as a specialization")
+    print(f"{len(remaining)} remaining", *sorted(remaining))
+
+
+if __name__ == "__main__":
+    main()
