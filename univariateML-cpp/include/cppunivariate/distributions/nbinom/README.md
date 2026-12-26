@@ -553,4 +553,6 @@ checks agreement with C++ on selected inputs.
 
 The [paired count pilot](../../../../../dev/validation/rounding/count_fit.md)
 checks both free coefficients using exact harmonic sums and bounded logarithms at size and transformed probability cuts.
-It is a separate bounded Python verifier. The package fitting contract is unchanged.
+The [native pilot](../../../../../dev/validation/rounding/native/count64.md) adds C++ search and Lean replay.
+Lean derives both roundings and uniqueness from acceptance of the joint check.
+The package fitting contract is unchanged.

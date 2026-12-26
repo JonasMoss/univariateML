@@ -6,8 +6,9 @@
 The pilot uses the same [16 integer samples](count_samples.py) for both
 families. These Python checks rely on the profile arguments below, exact
 integer and rational operations and correctly decoded IEEE binary64 words.
-They do not require a transcendence hypothesis. They have no Lean replay
-and do not change the package fitters or certify log likelihoods.
+They do not require a transcendence hypothesis. The [native pilot](native/count64.md)
+replays selected pairs in Lean. Both pilots leave the package fitters
+unchanged and cover coefficients only.
 
 ## Decide existence before rounding
 
