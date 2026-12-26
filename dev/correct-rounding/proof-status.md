@@ -21,7 +21,7 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 357 declarations.
+[Audit.lean](../validation/rounding/Audit.lean) lists 363 declarations.
 The [reproduction commands](../validation/rounding/README.md) build 88
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
@@ -39,6 +39,8 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [GammaProfiles](../lean/UnivariateML/Family/GammaProfiles.lean) | `joint`, `heldShape`, `heldOther` | Identify the unique maximum in public coordinates from strict score signs or a fixed shape. |
 | [GammaCheck](../lean/UnivariateML/Family/GammaCheck.lean) | `Accept.joint`, `Accept.heldShape`, `Accept.heldOther` | Certify the public words or exclude finite rounding at overflow for four gamma families. |
 | [BetaRectangle](../lean/UnivariateML/Family/BetaRectangle.lean) and [BetaCheck](../lean/UnivariateML/Family/BetaCheck.lean) | `rectangle`, `Accept.joint`, `Accept.heldFirst`, `Accept.heldSecond`, `Constant.unbounded` | Localize the maximizer, verify nearest-even words and prove joint divergence for constant data. |
+| [BetaTransferLogs](../lean/UnivariateML/Family/BetaTransferLogs.lean) and [BetaTransferCheck](../lean/UnivariateML/Family/BetaTransferCheck.lean) | `Good.correct`, `Accept.joint`, `Accept.heldFirst`, `Accept.heldSecond`, `Constant.unbounded` | Verify transformed log statistics from the original words and certify the shape-dependent likelihood for five fixed maps. |
+| [TrGammaCheck](../lean/UnivariateML/Family/TrGammaCheck.lean) | `Accept.correct` | Certify the free first shape or prove overflow with scale and power fixed in both transformed gamma models. |
 | [GammaCollapse](../lean/UnivariateML/Family/GammaCollapse.lean) | `Constant.joint`, `NakaConstant.unbounded` | Prove unbounded likelihood for constant joint samples and for a held Nakagami scale equal to all squared observations. |
 | [DigammaBounds](../lean/UnivariateML/Family/DigammaBounds.lean) | `gap_bounds`, `shift_eq`, `enclosure_correct`, `Accept.correct` | Prove global positive-argument bounds and verify rational enclosures. |
 | [InverseCheck](../lean/UnivariateML/Family/InverseCheck.lean) | `InvExp.certified`, `Joint.certified`, `HeldMean.certified`, `HeldShape.certified`, `Constant.unbounded` | Check exact inverse exponential and inverse Gaussian fits, including shape range and zero residuals. |

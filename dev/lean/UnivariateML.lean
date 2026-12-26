@@ -108,6 +108,8 @@ public import UnivariateML.Family.LomaxSharp
 public import UnivariateML.Family.ClosedForm
 public import UnivariateML.Family.Beta
 public import UnivariateML.Family.BetaCheck
+public import UnivariateML.Family.BetaTransferCheck
+public import UnivariateML.Family.TrGammaCheck
 public import UnivariateML.Family.Cauchy
 public import UnivariateML.Family.CauchyChord
 public import UnivariateML.Family.CauchyDisk

@@ -14,6 +14,7 @@ from verifier import cell
 
 def cases():
     for family, (base, a, b) in MODELS.items():
+        yield "adjacent", family, [1., math.nextafter(1., 2.)], base
         for held in masks(family):
             yield "basic", family, [1., 2., 4.], held
             yield "constant", family, [2., 2.], held
@@ -31,8 +32,7 @@ def cases():
 
 def campaign():
     for group, family, xs, held, _ in reference_cases():
-        if group == "ordinary":
-            yield group, family, xs, held
+        yield group, family, xs, held
 
 
 def params(family, held, zero):
@@ -75,7 +75,7 @@ def check(exe, stress=False):
                    held={k: bits(y) for k, y in held.items()}, words=words, rectangle=[l, v, h, w])
 
 
-def logs(family, x, held):
+def logs(family, x, held, prec):
     lower, upper, scale, power = params(family, held, Q(0))
     r = w = (0, 0)
     if family == "nsbeta":
@@ -84,8 +84,8 @@ def logs(family, x, held):
         lo = hi = x/(x+scale)
     else:
         y = (x-lower)/scale
-        r = log_box(y, y, 140)
-        grid = 1 << 120
+        r = log_box(y, y, prec+44)
+        grid = 1 << (prec+24)
         w = Q(int(mp.floor(mp.exp(number(power*r[0]))*grid))-1, grid), Q(
             int(mp.ceil(mp.exp(number(power*r[1]))*grid))+1, grid)
         # Bound both endpoint images so that all propagated uncertainty
@@ -94,13 +94,13 @@ def logs(family, x, held):
             lo, hi = w
         else:
             lo, hi = (t/(1+t) for t in w)
-    u, v = log_box(lo, hi, 96), log_box(1-hi, 1-lo, 96)
+    u, v = log_box(lo, hi, prec), log_box(1-hi, 1-lo, prec)
     return f"⟨{box(r)},{box(w)},{box(u)},{box(v)}⟩"
 
 
-def corner(a, b):
+def corner(a, b, prec):
     def shifted(t):
-        return box(log_box(t+256, t+256))
+        return box(log_box(t+256, t+256, max(prec, 112)))
     return f"⟨{a},{b},{shifted(a)},{shifted(b)},{shifted(a+b)}⟩"
 
 
@@ -117,19 +117,25 @@ def guards(rows):
         yield f"private def s{i} : Spec := ⟨.{family},{spec}⟩"
         yield f"private def x{i} : Fin {n} → ℕ := {xs}"
         values = {k: Q(decode(w)) for k, w in held.items()}
-        with mp.workprec(320):
-            zs = vector(logs(family, Q(decode(x)), values) for x in r["inputs"])
+        # Direct log bounds avoid the fixed precision of range reduction.
+        large = max(map(Q, r["rectangle"])) > 2**20
+        prec, budget = (240, "84 72") if large else (96, "16 48")
+        with mp.workprec(384):
+            zs = vector(logs(family, Q(decode(x)), values, prec) for x in r["inputs"])
             yield f"private def z{i} : Fin {n} → LogWitness := {zs}"
             if r["status"] == "unbounded":
                 yield f"#guard decide (Constant s{i} 16 48 x{i} z{i})"
                 yield f"#guard !decide (Constant s{i} 16 48 (fun _ : Fin {n} => 9218868437227405312) z{i})"
                 continue
             l, v, h, w = map(Q, r["rectangle"])
-            yield f"private def w{i} : Witness {n} := ⟨z{i},{corner(l,v)},{corner(h,w)}⟩"
+            yield f"private def w{i} : Witness {n} := ⟨z{i},{corner(l,v,prec)},{corner(h,w,prec)}⟩"
         holds = " ".join(str(k in held).lower() for k in MODELS[family][1:])
         a, b = (int(w, 16) for w in r["words"])
-        pred = f"Accept s{i} {holds} 16 48 256 x{i}"
+        pred = f"Accept s{i} {holds} {budget} 256 x{i}"
         yield f"#guard decide ({pred} w{i} {a} {b})"
+        field = "max" if family == "nsbeta" else "scale"
+        bad = f"({{s{i} with {field} := 9218868437227405312}})"
+        yield f"#guard !decide (Accept {bad} {holds} {budget} 256 x{i} w{i} {a} {b})"
         yield f"#guard !decide ({pred} w{i} {a ^ 1} {b})"
         yield f"#guard !decide ({pred} w{i} {a} {b ^ 1})"
         yield f"#guard !decide ({pred} ({{w{i} with hi := w{i}.lo}}) {a} {b})"

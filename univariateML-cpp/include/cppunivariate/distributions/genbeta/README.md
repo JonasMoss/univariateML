@@ -362,6 +362,12 @@ reduces the likelihood. Its best weight is zero, already covered by the
 power comparison. This is a closure analysis, not a proof that every joint
 parameter path has been exhausted.
 
+## Correct rounding research
+
+The [binary64 pilot](../../../../../dev/validation/rounding/native/betatransfer64.md)
+uses Lean to verify both beta shapes or either single free shape with the transform fixed.
+It runs separately from the installed fitter.
+
 ## R notes
 
 Supply scale; scale = NULL stops with the endpoint explanation. The former

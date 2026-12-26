@@ -31,6 +31,8 @@ EXTRA = {
     "lgser64.hpp": ["lgser"],
     "gamma64.hpp": ["gamma", "invgamma", "lgamma", "naka"] * 3,
     "beta64.hpp": ["beta"] * 3,
+    "betatransfer64.hpp": ["betapr", "nsbeta", "genbeta", "gb2", "fpareto"] * 3,
+    "trgamma64.hpp": ["trgamma", "invtrgamma"],
 }
 
 

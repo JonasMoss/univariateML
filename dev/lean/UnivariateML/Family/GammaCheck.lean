@@ -187,7 +187,7 @@ instance (v : Box) (b : ℕ) : Decidable (WordCheck v b) := by
 def WordResult (t : ℝ) (b : ℕ) :=
   if b = stop then ∀ j, ¬ rounds t j else rounds t b
 
-private theorem WordCheck.correct (h : WordCheck v b) (hv : v.Has u) :
+theorem WordCheck.correct (h : WordCheck v b) (hv : v.Has u) :
     WordResult u b := by
   unfold WordResult
   unfold WordCheck at h

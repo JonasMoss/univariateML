@@ -1,5 +1,6 @@
 # Fixed beta transformations
 
+[Native fits and Lean replay](native/betatransfer64.md) ·
 [Tracker #90](https://github.com/JonasMoss/univariateML/issues/90) ·
 [Verifier](transformed.py) · [Transforms](beta_transfers.py) ·
 [Beta score and joint certificate](scores.md#beta) · [Replay records](beta_transfers.jsonl)
