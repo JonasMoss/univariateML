@@ -136,3 +136,8 @@ Invalid endpoint ordering (`min >= max`) is rejected as invalid input. An endpoi
 ## Decision history
 
 The diagnostic contract was recorded on 2026-10-31. Empty or invalid input has a non-success status, and constant-sample behavior depends on the held endpoints. See the [shared diagnostic contract](../../../../../dev/validation/diagnostics.md) and the TASK-132 cases in `test.cpp` for the validation scope.
+
+## Exact endpoint replay
+
+The [endpoint validation pilot](../../../../../dev/validation/rounding/native/uniform64.md)
+checks the joint and single-hold fits against Lean likelihood theorems.
