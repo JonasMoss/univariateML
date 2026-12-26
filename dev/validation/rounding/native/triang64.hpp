@@ -128,6 +128,8 @@ inline Result<1> endpoint(const Data& xs, Free free, double held, double mode) {
     else hi=w;
   }
   if (lo==infinity) return {Status::OutOfRange};
-  return {Status::Certified,std::array<double,1>{value(lo|(negative ? sign : 0))}};
+  const double rounded=value(lo|(negative ? sign : 0));
+  const bool supported=orient*grid(rounded)>*std::max_element(right.begin(),right.end());
+  return {Status::Certified,std::array<double,1>{rounded},supported};
 }
 }  // namespace certified64::triang

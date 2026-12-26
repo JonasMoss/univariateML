@@ -43,6 +43,10 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Held scale](../validation/rounding/native/paralogis_shape64.md) | 42 fixed cases and 120 certified seeded fits. | Includes competing maxima. |
 | [Urn laws](../validation/rounding/native/urn64.md) | 44 fixed and 519 campaign requests, including 44 finite ties in the campaign. | Lean accepted 17 fixed grids and rejected 34 alterations. |
 | [Beta count laws](../validation/rounding/native/betacount64.md) | 72 fixed and 320 seeded requests. | 306 certified, 13 unattained and one multiple in the campaign. |
+| [GED](../validation/rounding/native/ged64.md) | 56 fixed and 168 seeded. | 150 unique, ten median intervals and eight discrete ties in the campaign. |
+| [Folded normal](../validation/rounding/native/foldnorm64.md) | 50 fixed and 240 seeded. | 239 certified and one unbounded in the campaign. |
+| [Triangular](../validation/rounding/native/triang64.md) | 63 fixed and 320 seeded. | 247 unique and 73 multiple in the campaign. |
+| [GPD and GEV](../validation/rounding/native/extremevalue64.md) | 73 fixed and 288 seeded. | 282 certified, five unbounded and one unattained in the campaign. |
 | Native [discretized normal](../validation/rounding/native/dnorm64.md), [gamma](../validation/rounding/native/dgamma64.md) and [discrete Weibull](../validation/rounding/native/dweibull64.md) | 311 certified pairs and 19 unattained suprema across 330 seeded cases. | Conditional moments recovered the Python gamma deferral. |
 | Python [Discretized normal](../validation/rounding/dnorm_joint.md), [gamma](../validation/rounding/dgamma_joint.md) and [discrete Weibull](../validation/rounding/dweibull_joint.md) | 310 certified pairs, 19 unattained suprema and one deferral across 330 seeded cases. | Arb verification only. |
 | [Double Pareto](../validation/rounding/native/doublepareto64.md) | 41 requests and 160 campaign cases matched rational rank or high-precision rate checks. | Lean accepted 14 outcomes and rejected 35 alterations. |

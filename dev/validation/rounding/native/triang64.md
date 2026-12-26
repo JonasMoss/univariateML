@@ -56,6 +56,9 @@ Rounding preserves the parameter ordering in these fits. When a right
 observation exists the rounded upper endpoint is at least that observation
 and hence strictly above the mode. It may coincide with the largest
 observation and give zero likelihood at the rounded coefficients.
+In that case the word is certified with `in_domain=false`. For example
+with $a=c=1$, two ones and the next binary64 above one, the optimal
+upper endpoint exceeds the maximum by one third of an ulp.
 
 ## Reproduction
 
@@ -69,8 +72,8 @@ python3 check_triang64.py /tmp/triang64 --campaign
 
 The Python controls compare full rational densities at knots and endpoints,
 or evaluate the unscaled log derivative at both cell boundaries in the
-original coordinates. The 61 fixed requests include two exact halfway
+original coordinates. The 63 fixed requests include two exact halfway
 examples with opposite parity, signed zero, extreme exponents and width
-collapse. Optimized and UBSan runs each matched 32 unique results,
+collapse. Optimized and UBSan runs each matched 34 unique results,
 18 invalid, four overflow, three deferred, two multiple and two unbounded.
 The 320 seeded requests gave 247 unique fits and 73 complete tied sets.

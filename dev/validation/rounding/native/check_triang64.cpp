@@ -26,7 +26,13 @@ bool run(const std::string& line) {
     auto fit=endpoint(xs,name=="a" ? Free::Lower : Free::Upper,detail::value(a),detail::value(b));
     result.status=fit.status;
     if (fit.coefficients) result.winners.push_back(fit.coefficients->front());
-    if (fit.in_domain != bool(fit.coefficients)) return false;
+    bool supported=bool(fit.coefficients);
+    if (supported) {
+      const double endpoint=fit.coefficients->front();
+      for (double x:xs)
+        if (x==endpoint && endpoint!=detail::value(b)) supported=false;
+    }
+    if (fit.in_domain!=supported) return false;
   }
   switch (result.status) {
     case Status::Certified: std::cout<<"certified"; break;

@@ -13,6 +13,10 @@ negative binomial cut checks on identical integer samples. The
 populations in Lean. [Beta count fits](native/betacount64.md) use exact
 trial comparisons and Arb enclosures for the real shapes.
 
+[Fixed-shape GED](native/ged64.md), [folded normal](native/foldnorm64.md),
+[triangular](native/triang64.md) and [GPD and GEV](native/extremevalue64.md)
+add conditional searches and a two-point all-free GEV fit.
+
 The [portable certificate replay](certificates/README.md)
 covers **45 configurations** in a separate Lean process. These include
 all 37 configurations in the header-only fitter. The standalone C++

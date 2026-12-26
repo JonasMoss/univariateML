@@ -51,6 +51,10 @@ EXTRA = {
     "paralogis_shape64.hpp": ["paralogis", "invparalogis"],  # fixed scale
     "urn64.hpp": ["hyper"] * 4 + ["nhyper"] * 5,
     "betacount64.hpp": ["bbinom"] * 4 + ["bnbinom"] * 3,
+    "ged64.hpp": ["ged"] * 3,
+    "foldnorm64.hpp": ["foldnorm"] * 2,
+    "triang64.hpp": ["triang"] * 3,
+    "extremevalue64.hpp": ["gpd"] * 2 + ["gev"] * 4,  # restricted GEV slices
 }
 
 

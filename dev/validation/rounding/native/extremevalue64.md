@@ -1,0 +1,101 @@
+# Extreme-value fits with moving support
+
+[Issue #90](https://github.com/JonasMoss/univariateML/issues/90) ·
+[Header](extremevalue64.hpp) · [Controls](check_extremevalue64.py)
+
+This C++17 research pilot has two generalized Pareto (GPD) and four
+generalized extreme value (GEV) configurations. Two GEV calls are
+restricted to the reverse exponential and one to two distinct sample
+values. The likelihood uses the exact real support at binary64 inputs.
+The returned free coordinates follow location, scale, shape order.
+`Certified` gives nearest-even words. Check `in_domain` separately for
+positive scale and positive likelihood on the sample after rounding.
+There is no numerical Lean replay.
+
+## GPD scale and joint threshold–scale
+
+Hold the shape $k$. At a held threshold $m$, let $d_i=x_i-m\ge0$,
+$D=\max d_i$ and $z$ count zeros. For $D=0$ scale collapse gives
+unbounded likelihood. For $D>0$ and $k<-1$ the upper endpoint can
+approach the maximum with diverging density. At $k=-1$ the unique
+optimal scale is $D$.
+
+For $k>-1$ the derivative with respect to log scale is
+
+$$
+-n+(1+k)\sum_i\frac{d_i}{s+kd_i}.
+$$
+
+It strictly decreases to $-n$. Its left limit is positive infinity
+for $k\le0$, or $(n-z)/k-z$ for $k>0$. A negative limit gives unbounded
+likelihood and zero gives an unattained finite supremum by the
+[GPD collapse expansion](../../../../univariateML-cpp/include/cppunivariate/distributions/gpd/README.md#details).
+Otherwise there is a unique root. At a rounding cut below or on an open
+support boundary the root is strictly larger. All other comparisons
+are exact rational sums.
+
+For $k>-1$ increasing a free threshold up to the sample minimum improves
+every density factor and preserves feasibility. At $k=-1$ the shortest
+covering interval is unique for nonconstant data. Hence both cases
+reduce to the fixed-threshold fit at the minimum. For $k<-1$ it already
+suffices to fix the minimum to prove divergence.
+
+## GEV location
+
+Hold scale $s>0$ and shape $k>-1$. For $k\ne0$ write
+$t_i=1+k(x_i-m)/s$, $w_i=1/t_i$, $y_i=t_i^{-1/k}$ on the open support.
+The location score times $s$ and its derivative times $s$ are
+
+$$
+S=\sum_i w_i(1+k-y_i),\qquad
+s S'=(1+k)\sum_i w_i^2(k-y_i).
+$$
+
+For negative shape $S$ decreases strictly. For positive shape,
+at any zero the $w$-weighted mean of $y$ equals $1+k$.
+Weighting by $w^2$ can only increase that mean since $y=w^{1/k}$
+is increasing in $w$. Thus every zero has strictly negative slope.
+The score is positive near the left end and negative near the right
+end of the feasible location interval, giving exactly one global
+maximum. At zero shape use the strictly decreasing Gumbel score
+$\sum_i(1-\exp((m-x_i)/s))$. Below shape $-1$ the likelihood diverges
+as the endpoint approaches the sample maximum.
+
+Support tests use exact rationals. FLINT Arb encloses the interior
+score at dyadic midpoints using log1p and expm1. For reciprocal integer
+shapes with $|1/k|\le8$ an ambiguous comparison can also be made
+exactly with rational powers. Unresolved signs after 9216 bits defer.
+The GPD and GEV score searches admit up to 128 observations. Their
+signed word search handles signed zero, parity and overflow.
+
+## Reverse exponential and two distinct observations
+
+At $k=-1$, write $M=\max x$. The constraint is $m+s\ge M$ and the
+mean log likelihood is $-\log s-1+(\bar x-m)/s$. At fixed scale
+take $m=M-s$. At fixed location take $s=\max(M-m,m-\bar x)$.
+Freeing both gives $m=\bar x$ and $s=M-\bar x$. A zero optimal scale
+means unbounded likelihood. All coordinates use exact rational targets.
+
+With **all three parameters free** and shape in $[-1,1]$, two distinct
+values with minimum frequency at most half have this same unique fit
+at $k=-1$ by the [GEV two-point theorem](../../../../univariateML-cpp/include/cppunivariate/distributions/gev/README.md#details).
+A strict majority at the minimum gives collapse at shape one.
+Other samples with more than two distinct values defer.
+
+## Reproduction
+
+With Boost, FLINT 3 (tested with 3.1.3), GMP and mpmath installed, run
+from this directory
+
+```sh
+g++ -std=c++17 -Wall -Wextra -O2 -fno-fast-math -ffp-contract=off \
+  check_extremevalue64.cpp -lflint -lgmp -o /tmp/ext
+python3 check_extremevalue64.py /tmp/ext
+python3 check_extremevalue64.py /tmp/ext --campaign
+```
+
+Optimized and UBSan builds matched 73 fixed and 288 seeded requests.
+The campaign had 282 unique fits, five unbounded and one unattained.
+The controls check both rounding cuts by rational arithmetic or
+320-bit numerical differentiation of log likelihoods. They also check
+support separately and include half-subnormal, overflow and collapse cases.

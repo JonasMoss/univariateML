@@ -183,6 +183,14 @@ and [beta count fits](../validation/rounding/native/betacount64.md)
 have no Lean replay. The joint beta-binomial argument uses a written
 uniqueness theorem in addition to the numerical root enclosure.
 
+The [folded normal](../validation/rounding/native/foldnorm64.md) uses
+existing Lean global results for each hold. Its numerical cuts, the
+[GED](../validation/rounding/native/ged64.md) enclosures, the
+[triangular](../validation/rounding/native/triang64.md) comparisons and the
+[GEV and GPD](../validation/rounding/native/extremevalue64.md) checks
+have no Lean replay. The GEV two-point fit relies on the global theorem
+for the restricted shape range from −1 to 1.
+
 ### Held fits and exact controls
 
 * [Ten single-free profile fits](../validation/rounding/held.md) share an
