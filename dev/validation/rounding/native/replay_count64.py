@@ -27,7 +27,7 @@ def replay(exe):
                         *((0, 1, 2, k) for k in (4, 8, 16, 32))]]
     raw = subprocess.check_output([exe], text=True,
                                   input="".join(line(f, xs, (0., 0.)) for f, xs in cases))
-    source = ["import UnivariateML.Family.PigCut",
+    source = ["import UnivariateML.Family.PigJoint",
               "import UnivariateML.Family.NegBinomialCut", "open UnivariateML"]
     for j, ((family, xs), response) in enumerate(zip(cases, raw.splitlines(), strict=True)):
         _, first, second = response.split()

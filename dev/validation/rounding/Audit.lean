@@ -1,5 +1,7 @@
 import UnivariateML.Family.NegBinomialCut
 import UnivariateML.Family.PigCut
+import UnivariateML.Family.PigProfile
+import UnivariateML.Family.PigJoint
 import UnivariateML.Family.AsymmetricCounts
 import UnivariateML.Family.AsymmetricRank
 import UnivariateML.Family.AsymmetricScaledPair
@@ -367,3 +369,11 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.PigCut.profile_eq
 #print axioms UnivariateML.PigCut.crossing_of_profile
 #print axioms UnivariateML.PigCut.joint_rounds
+#print axioms UnivariateML.PigCut.variance_bound
+#print axioms UnivariateML.PigCut.curvature
+#print axioms UnivariateML.PigCut.profile_anti
+#print axioms UnivariateML.PigCut.accepted_root
+#print axioms UnivariateML.PigCut.derivProf
+#print axioms UnivariateML.PigCut.prof_best
+#print axioms UnivariateML.PigCut.reduce
+#print axioms UnivariateML.PigCut.certified

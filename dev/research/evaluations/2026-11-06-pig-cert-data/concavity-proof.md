@@ -74,3 +74,33 @@ Equality gives the Poisson supremum, not a finite tie. All-zero data with
 free shape attain the zero mass at lambda=0; mean is unidentified if free.
 Positive held shape has the separate unique mean maximum proved in the
 dossier. These cases exhaust all supported free subsets.
+
+## Lean proof with a finite endpoint
+
+[The formal variance proof](../../../lean/UnivariateML/Family/PigProfile.lean)
+uses $y=1/z$, $H=Q'/Q$, $E=yH$ and $B(E)=E+b(E)$.
+The difference $F=c-2H-E^2-B(E)$ equals $V-b(E)$ for $y>0$
+and extends continuously to $F(0)=0$ by the coefficient recurrence.
+For any $y>0$ with $F\ge 0$, use $V\ge B-E$, $B'>0$ and
+$2E/y\le c-E^2-B$ to obtain
+
+$$
+yF'=2(E-V)/y-(2E+B')V
+\le (c-E^2-B)\frac{2E^2}{k^2+E^2}-(2E+B')(B-E)<0.
+$$
+
+The upper bound is the negative of the positive factorization in the
+crossing argument above. If $F(y)\ge0$, a maximum on $[0,y]$ occurs
+at a positive point, possibly $y$ itself. The left difference quotients
+there are nonnegative, a contradiction. This proves (1) without a series
+remainder estimate.
+
+[The joint theorem](../../../lean/UnivariateML/Family/PigJoint.lean)
+uses the checked cuts for root existence. At fixed $z$, write $t=s/m$
+for a competing shape and mean, and $r=\sqrt{\bar x^2+z^2}-\bar x$.
+Replacing the pair by mean $\bar x$ and shape $\bar x r$ preserves $z$.
+The inequality $\log u\le u-1$ bounds the competitor's per-observation
+log likelihood advantage by $-(t-r)^2/(2r)$, strictly negative for a
+different mean. This proves global optimality on the positive domain for
+accepted pairs. The general boundary classification above remains a
+separate argument.

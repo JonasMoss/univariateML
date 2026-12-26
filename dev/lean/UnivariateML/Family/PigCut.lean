@@ -18,8 +18,8 @@ The checker uses direct finite sums of the half-integer Bessel weights.
 It does not verify the optimized native recurrence. The shape rounding
 theorem assumes the single crossing of the reduced real score at the
 target. The joint theorem derives this crossing assuming a strictly
-decreasing compact score and its zero at the fitted shape. Connection
-to the profile likelihood is in the PIG dossier.
+decreasing compact score and its zero at the fitted shape. PigJoint proves
+both from acceptance and proves strict joint optimality.
 -/
 
 @[expose] public section
@@ -280,7 +280,7 @@ noncomputable def profile (x : Fin n → ℕ) (μ w : ℝ) :=
   let z := μ*(1-w^2)/(2*w)
   (1+w^2)/(w*(1-w^2)) * ((∑ i, degree z (x i)) - n*μ*w)
 
-private theorem compact_mem {μ c : ℝ} (hm : 0 < μ) (hc : 0 < c) :
+theorem compact_mem {μ c : ℝ} (hm : 0 < μ) (hc : 0 < c) :
     compact μ c ∈ Set.Ioo (0 : ℝ) 1 := by
   unfold compact
   exact ⟨by positivity, (div_lt_one (by positivity)).mpr

@@ -103,6 +103,8 @@ public import UnivariateML.Family.CauchyDiskCheck
 public import UnivariateML.Family.NegBinomial
 public import UnivariateML.Family.NegBinomialCut
 public import UnivariateML.Family.PigCut
+public import UnivariateML.Family.PigProfile
+public import UnivariateML.Family.PigJoint
 public import UnivariateML.Family.TranscendenceNegBinomial
 public import UnivariateML.Family.Discrete
 public import UnivariateML.Family.Kumaraswamy
