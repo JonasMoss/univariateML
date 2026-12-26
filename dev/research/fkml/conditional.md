@@ -30,8 +30,8 @@ $$
 
 Verify the second inequality by intervals. Check the first for the
 anchors and for all competitors by bounding $Q(u,a_h,b_l)$ above by
-the smallest possible standardized observation over the inherited
-location and scale boxes. Reflect for a negative right shape. The two
+the lower bound for that observation over the inherited location and
+scale boxes. This check applies separately to each observation. Reflect for a negative right shape. The two
 checks can hold together since the remaining cross term is nonnegative.
 The interval joining any anchor and any covered trial then has concave
 log density. Unsupported trials have zero likelihood.
@@ -128,6 +128,85 @@ an endpoint trial can also reject a cell, reflecting the data for
 the right edge. The reflected trial supplies no nuisance enclosure
 to the original search.
 
+## A joint bound for negative shapes
+
+A failure of the central cutoff can involve just one observation.
+Keep the curvature from the others and bound the **sum** by a
+quadratic in centered shift and rate. This step uses the ordinary
+interior anchor solve, including when checking a rival of a contact fit.
+It needs the inherited cover. For each box enclose the standardized
+values at $y=0,1$ and take the hull at each end over all boxes.
+Interpolation encloses the path of every competitor, even if the
+cover is disconnected.
+
+### Curvature along a covered path
+
+For each observation seek a signed constant $c_i$ such that, with
+$D_i=z_i-q_i$ and $g_i=h'(q_i)$,
+
+$$
+ h(z_i)\le h(q_i)+g_iD_i-c_iD_i^2/2.
+$$
+
+* If both the anchor and all covered positions satisfy the central
+  cutoff and the local curvature test succeeds, take $c_i=K_i f_i(2-f_i)$,
+  where $f_i=\min(1,R_i/\sup|D_i|)$, taking one at zero distance.
+  Integrate the lower curvature bound to $R_i$, then continue with
+  the tangent there by concavity. This gives the stated coefficient
+  at the largest distance and at least as much curvature at shorter
+  distances.
+* Otherwise use the [inverse density power inequality](peaks.md#a-tangent-bound-including-heavy-tails).
+  Write $j=\max(0,-a_l,-b_l)$ and $k=j/(1+j)>0$. For an interval upper
+  bound $v_i$ on $kg_iD_i$ below $7/8$, take
+  $c_i=-k\sup |g_i|^2/(1-\max(0,v_i))$, rounded down.
+  Increasing $k$ by outward rounding preserves the differential
+  inequality. A failed denominator check gives no joint bound.
+
+### Eliminating the two common coordinates
+
+Use the same fixed slopes $k_i$ summing to zero. At the numerical trial
+$(t_0,r_0)$ write $z_{i0}=t_0+r_0 y_i$, $e_i=z_{i0}-q_i$,
+$m_i=g_i-k_i$, and $w_i=(1,y_i-1/2)^T$. Let $d$ be the displacement
+in centered shift and rate, so $D_i=e_i+w_i^T d$. The residual after
+subtracting the fixed slope is bounded above by
+
+$$
+ m_i e_i-c_i e_i^2/2+(m_i-c_i e_i)w_i^T d-c_i(w_i^T d)^2/2.
+$$
+
+Keep the shape deviations common until summing the linear terms.
+For example the coefficient of the left shape deviation in
+$m_i-c_i e_i$ is enclosed by $g_{i,a}+c_i Q_{i,a,0}$ with the
+[shape remainder](peaks.md#summing-before-taking-ranges) for $Q$
+included in the constant part of that score.
+
+Let $r_{\max}$ bound all rates in the cover. The log inequality below
+gives a curvature contribution $n/(r_0\max(r_0,r_{\max}))$ for the
+rate. The resulting upper bound is $B+s^Td-d^TMd/2$, where
+
+$$
+ M=\sum_i c_i w_iw_i^T+
+ \operatorname{diag}(0,n/(r_0\max(r_0,r_{\max}))).
+$$
+
+Check the leading entry and determinant strictly positive by intervals.
+Completing the square gives $d_*=M^{-1}s$ and
+$U=B+s^Td_*/2$. For any competitor at threshold $T$, projection
+of the ellipsoid gives
+$|d_j-d_{*,j}|\le\sqrt{2(U-T)(M^{-1})_{jj}}$.
+All claims apply to competitors in the inherited cover. The quadratic
+can be maximized over the entire plane because it dominates the
+likelihood on that cover. No global concavity of the likelihood is
+required.
+
+The worker tries this extension on selected cells with shapes at least
+$-1/2$. It skips standardized endpoint hulls extending past magnitude 50.
+A positive rate enclosure is passed to the shape split only when its
+radius is less than its lower endpoint times the smaller of 0.1 and
+eight times the shape radius. These scheduling choices affect cost.
+Inconclusive checks retain the box search. A valid upper bound remains
+available even if the enclosure is too wide.
+
 ## Keeping only the shape dimensions
 
 Let $T$ be the normalized witness threshold. If $U<T$, reject the cell.
@@ -162,8 +241,8 @@ cover and subdivide only shapes. The same [arithmetic assumptions](exclusion.md)
 ## Checks on the selected samples
 
 Run [the interior sweep](peaks_sweep.R) and [the contact sweep](contact_sweep.R)
-from the repository root with Rscript. The nine fits made 16,676 profile
-attempts. They settled 10,910 shape cells directly and passed 2,176 more
+from the repository root with Rscript. The nine fits made 17,260 profile
+attempts. They settled 11,693 shape cells directly and passed 2,254 more
 to a shape split with a single nuisance enclosure. Other cells retained the
 inherited cover or used box subdivision. None of these nine searches
 needed the box fallback inside the nonnegative shape quadrant.
@@ -171,7 +250,7 @@ The [bound tests](peaks_test.cpp) include 3,780 direct comparisons
 for the slope brackets and 156 endpoint likelihood and gap checks.
 
 For a paired enclosure check, compile `local_fit.cpp` here and at
-`c2942752d` with `c++ -std=c++17 -O3 -ffp-contract=off`. Use the same
+`e32220c4d` with `c++ -std=c++17 -O3 -ffp-contract=off`. Use the same
 seeded draws as the sweeps, in the same order within each sample size.
 For each sample write the native binary64 vector
 `c(length(x), 1e-10, mlfkml(x, iterlim=5000L)$coefficients, 2000000, x)`.
@@ -179,7 +258,34 @@ Run each worker with the input and output paths. Compare the first 14
 doubles and double 20, and check double 17 equals one in both outputs.
 Those coefficient and likelihood enclosures agreed byte for byte.
 
-In one run the nine workers used 25.7 user CPU seconds in total,
-down from 36.9. This excludes compilation, candidate search and R.
-The size-100 logistic case rose from 5.4 to 5.9 seconds. These timings
-apply to the selected samples on this machine.
+In one run the nine workers used 25.4 user CPU seconds in total,
+compared with 25.7 before the change. This excludes compilation,
+candidate search and R. The node count fell by 4.1% with little
+change in total time. The joint bound succeeded on 935 cells, settled
+811 directly and passed 78 to the next shape split with one enclosure.
+
+### Heavy-tail examples
+
+Run `Rscript dev/research/fkml/tail_sweep.R` from the root. Restart
+seed 114 for each sample. The [independent replay](local_check.py)
+checks the stationary point and likelihood at 55-digit working precision.
+The final columns count only the joint bounds that rejected a cell or
+passed a single enclosure to the next shape split.
+
+| Size | Generating shapes | Fitted shapes (rounded) | Nodes | Pruned | Contracted |
+|---:|:---|:---|---:|---:|---:|
+| 30 | −0.125, −0.125 | −0.450, −0.074 | 179,292 | 1,319 | 207 |
+| 50 | −0.125, 0.2 | −0.210, 0.224 | 136,683 | 2,635 | 377 |
+| 100 | −0.125, −0.125 | −0.123, −0.110 | 116,077 | 885 | 157 |
+| 30 | −0.25, 0.2 | −0.676, 0.180 | 319,542 | 386 | 0 |
+
+The earlier worker reached the 250,000-node limit on both size-30
+samples and certified the other two in 223,355 and 155,347 nodes.
+The last fit lies outside the region where the worker attempts a joint
+bound. The bound helps exclude rivals elsewhere, while ordinary
+subdivision finishes the proof. These selected samples share random
+streams and give no success-rate estimate.
+
+The C++ tests independently evaluate 720 likelihood and enclosure
+checks on disconnected covers, including 432 with both shapes negative.
+They also exercise a cover too wide for the shortcut.

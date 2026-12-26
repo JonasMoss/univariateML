@@ -58,7 +58,7 @@ void challenge_profile() {
   cout << bounded << " dual bounds and " << localized << " nuisance enclosures passed ("
        << mixed << " with a negative shape)\n";
 
-  // Heavy tails outside the concave region must disable the shortcut.
+  // Extremely wide covers should decline the power bound.
   vector<I> sample{0, .3, .5, .7, 1};
   auto failed = profile_dual::bound(sample, I(-.25, -.2), I(.1, .2), {{.5, .001}}, 0);
   check(!isfinite(failed.upper) && failed.rate.l == 0);
@@ -134,9 +134,59 @@ void challenge_bracket() {
   cout << checked << " slope bracket comparisons passed\n";
 }
 
+// Exercise the joint quadratic on disconnected covers with left, right,
+// and two-sided heavy tails. Test both physical boxes away from the anchor.
+void challenge_power() {
+  int checked = 0, both = 0;
+  vector<I> x{0, .25, .34, .39, .45, .5, .54, .57, .63, .67, .76, 1};
+  for (int depth : {7, 10, 14}) {
+    double width = ldexp(1., -depth);
+    for (double left : {-.375, -.25, -.125, .0625})
+      for (double right : {-.375, -.25, -.125, .0625}) {
+        if (min(left, right) >= 0)
+          continue;
+        I A(left, left + width), B(right, right + width);
+        array<double, 2> center;
+        vector<double> p(x.size(), .5);
+        if (!profile_dual::anchors(x, A.mid(), B.mid(), -2, 4, p, false, &center))
+          continue;
+        double s = 1 / center[1], m = -center[0] * s;
+        vector<BoundarySearch::Box> boxes;
+        for (double d : {-.01, .01})
+          boxes.push_back({m + d + sym(.002), s * (1 + d + sym(.003))});
+        for (auto box : boxes)
+          for (long double a : {A.l, A.h})
+            for (long double b : {B.l, B.h})
+              for (long double scale : {box.s.l, box.s.h}) {
+                long double r = 1 / scale, t = -box.m.mid() * r;
+                long double ll = x.size() * logl(r);
+                for (I y : x) {
+                  long double lo = 0, hi = 1, z = t + r * y.mid();
+                  for (int i = 0; i < 62; ++i) {
+                    long double u = (lo + hi) / 2;
+                    (term(u, a) - term(1 - u, b) < z ? lo : hi) = u;
+                  }
+                  check(lo > 0 && hi < 1);
+                  ll -= logl(powl(lo, a - 1) + powl(1 - lo, b - 1));
+                }
+                auto proof = profile_dual::bound(x, A, B, boxes, double(ll) - 1e-10);
+                if (!proof.power)
+                  continue;
+                check(proof.upper >= ll && proof.rate.l <= r && r <= proof.rate.h);
+                check(proof.shift.l <= t + r / 2 && t + r / 2 <= proof.shift.h);
+                ++checked;
+                both += a < 0 && b < 0;
+              }
+      }
+  }
+  cout << checked << " power bounds and enclosures passed (" << both << " two-sided)\n";
+  check(checked >= 200 && both >= 100);
+}
+
 int main() {
   precise = false;
   challenge_profile();
+  challenge_power();
   challenge_face();
   challenge_bracket();
   mt19937 rng(114);

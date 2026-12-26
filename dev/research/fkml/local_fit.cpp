@@ -209,7 +209,8 @@ void certify_contact(vector<double> raw, double s, double b, bool flip, double t
   for (double d : {ll.l, ll.h, 0., 0., unique, double(limit - max(0, search.remaining)),
                    double(tree.depth), tree.global_upper(max(maximum.h, ll.h), constant),
                    double(tree.attempts), double(tree.pruned), double(tree.contracted),
-                   double(tree.concave_fallbacks)})
+                   double(tree.concave_fallbacks), double(tree.power_bounds),
+                   double(tree.power_pruned), double(tree.power_contracted)})
     out.write(reinterpret_cast<char *>(&d), sizeof d);
   check(bool(out));
 }
@@ -297,7 +298,8 @@ int main(int argc, char **argv) try {
   double extra = limit - used - max(0, search.remaining);
   for (double d : {interior, used, unique, extra, depth, maximum,
                    double(tree.attempts), double(tree.pruned), double(tree.contracted),
-                   double(tree.concave_fallbacks)})
+                   double(tree.concave_fallbacks), double(tree.power_bounds),
+                   double(tree.power_pruned), double(tree.power_contracted)})
     out.write(reinterpret_cast<char *>(&d), sizeof d);
   check(bool(out));
   return 0;

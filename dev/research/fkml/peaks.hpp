@@ -99,6 +99,7 @@ struct Peaks {
   vector<I> &x;
   int depth = 0;
   int attempts = 0, pruned = 0, contracted = 0, concave_fallbacks = 0;
+  int power_bounds = 0, power_pruned = 0, power_contracted = 0;
   bool contact = false;
   V region;
   Peaks(BoundarySearch &s) : search(s), x(s.x) {}
@@ -270,19 +271,24 @@ struct Peaks {
     } else {
       // Try one dual bound for the whole shape cell. The size and depth
       // cutoffs only control when this extra work is likely to pay off.
-      if (concave || (a.l >= -.25 && b.l >= -.25 && level >= 5 &&
+      if (concave || (a.l >= -.5 && b.l >= -.5 && level >= 5 &&
                       (parent.boxes.size() >= 5 || level >= 7))) {
         check(--search.remaining >= 0);
         ++attempts;
         try {
           auto proof = profile(a, b, parent.boxes);
+          power_bounds += proof.power;
           double upper = proof.upper;
           if (upper < search.threshold) {
             ++pruned;
+            power_pruned += proof.power;
             return;
           }
           child.upper = min(child.upper, upper);
-          if (proof.rate.l > 0) {
+          // A loose power enclosure can stall refinement. Require its
+          // relative rate radius to shrink with the dyadic shape cells.
+          bool narrow = proof.rate.rad() < min(.1, 8 * a.rad()) * proof.rate.l;
+          if (proof.rate.l > 0 && (!proof.power || narrow)) {
             // The dual gap covers every competitive nuisance pair. Replace
             // the old boxes by this enclosure and bisect only the shapes.
             I shift = proof.shift;
@@ -293,10 +299,12 @@ struct Peaks {
                 shift.h <= region[0].h && proof.rate.l >= region[1].l &&
                 proof.rate.h <= region[1].h) {
               ++pruned;
+              power_pruned += proof.power;
               return;
             }
             child.boxes.push_back({.5 - proof.shift / proof.rate, inv(proof.rate)});
             ++contracted;
+            power_contracted += proof.power;
           } else if (concave && isfinite(upper)) {
             child.boxes = parent.boxes;
           }

@@ -4,7 +4,7 @@
 
 // Tangent in standardized position, expanded around the shape midpoint.
 struct Plane {
-  I q, qa, qb, ell, ea, eb, g;
+  I q, qa, qb, ell, ea, eb, g, gradient_a, gradient_b;
   double error, spread;
   Plane(double p, I a, I b) {
     I L = logp(p), R = ln(1 - I(p));
@@ -27,6 +27,8 @@ struct Plane {
     // suffices for each partial derivative, so use the smaller magnitude.
     I ga2 = sq(W) * U * ((2 * Vv - 1) * (1 - a) * L - 1) + 2 * W * sq(Vv) * (1 - b) * T * L;
     I gb2 = sq(Vv) * T * (1 + (1 - 2 * W) * (1 - b) * R) - 2 * Vv * sq(W) * (1 - a) * U * R;
+    gradient_a = I(max(ga.l, ga2.l), min(ga.h, ga2.h));
+    gradient_b = I(max(gb.l, gb2.l), min(gb.h, gb2.h));
     spread = (I(min(ga.mag(), ga2.mag())) * a.rad() + I(min(gb.mag(), gb2.mag())) * b.rad()).h;
     error = (I(Primitive(L, a.l).second.mag()) * sq(a.rad()) * .5 +
              I(Primitive(R, b.l).second.mag()) * sq(b.rad()) * .5)
@@ -39,7 +41,7 @@ namespace profile_dual {
 // Find trial probabilities for a fixed shape. These iterations only affect
 // the tightness of the bound. The certificate re-evaluates every anchor.
 bool anchors(const vector<I> &x, double a, double b, double t, double r, vector<double> &p,
-             bool face = false) {
+             bool face = false, array<double, 2> *center = nullptr) {
   size_t n = x.size();
   double left = a > 0 ? 1 / a : numeric_limits<double>::infinity();
   double right = b > 0 ? 1 / b : numeric_limits<double>::infinity();
@@ -84,8 +86,11 @@ bool anchors(const vector<I> &x, double a, double b, double t, double r, vector<
       g = tr = 0;
       tt = 1;
     }
-    if (abs(g) + abs(h) < 1e-9 * n)
+    if (abs(g) + abs(h) < 1e-9 * n) {
+      if (center)
+        *center = {t, r};
       return true;
+    }
     double det = tt * rr - tr * tr;
     if (!(det > 0))
       return false;
@@ -173,22 +178,69 @@ double root_upper(I q) {
 
 struct Profile {
   double upper = numeric_limits<double>::infinity();
+  bool power = false;
   I contact_gap;
   I shift, rate; // centered coordinates z = shift + rate * (y - 1/2)
 };
 
-// A negative shape may still have a log-concave central portion. Check
-// that every competing observation lies beyond a certified cutoff.
-double cutoff(I a, I b, double smallest) {
-  if (a.l >= 0)
-    return 0;
-  double u = 1.001 * pow(-a.l / (2 - a.l), 1 / (1 - a.l));
-  I L = logp(u);
-  if (((2 - I(a.l)) * expi((1 - I(a.l)) * L)).l < -a.l ||
-      (Primitive(L, a.h).q - Primitive(ln(1 - I(u)), b.l).q).h > smallest)
-    return 1;
-  return u;
-}
+// Q(u,a.h,b.l) bounds the start of the concave portion from above.
+struct Cutoff {
+  double probability = 0, position = 0;
+  Cutoff(I a, I b) {
+    if (a.l >= 0)
+      return;
+    double u = 1.001 * pow(-a.l / (2 - a.l), 1 / (1 - a.l));
+    I L = logp(u);
+    check(((2 - I(a.l)) * expi((1 - I(a.l)) * L)).l >= -a.l);
+    probability = u;
+    position = (Primitive(L, a.h).q - Primitive(ln(1 - I(u)), b.l).q).h;
+  }
+};
+
+// A joint quadratic upper bound for the whole inherited nuisance cover.
+// Write the affine displacement as u + (y-1/2)v around the trial fit.
+struct Quadratic {
+  I loss, shift_score, rate_score, m00, m01, m11;
+  I shift_a, rate_a, shift_b, rate_b;
+  void add(I y, I error, I mismatch, double curvature, const Plane &p, I z0, I slope) {
+    I c = curvature;
+    loss = loss + mismatch * error - .5 * c * I(0, sq(I(error.mag())).h);
+    // Keep the common shape deviations until after summing the scores.
+    I gradient = p.g - slope - c * (z0 - p.q + sym(p.error));
+    I ga = p.gradient_a + c * p.qa, gb = p.gradient_b + c * p.qb;
+    shift_a = shift_a + ga;
+    rate_a = rate_a + y * ga;
+    shift_b = shift_b + gb;
+    rate_b = rate_b + y * gb;
+    shift_score = shift_score + gradient;
+    rate_score = rate_score + gradient * y;
+    m00 = m00 + c;
+    m01 = m01 + c * y;
+    m11 = m11 + c * sq(y);
+  }
+
+  Profile solve(I base, I H, double n, I shift, double r, double rate_max,
+                double threshold) {
+    Profile result;
+    // log(v) <= v-1 - (v-1)^2 / (2 max(v,1)).
+    m11 = m11 + I(n) / (I(r) * max(r, rate_max));
+    rate_score = rate_score + H + I(n) / r;
+    I det = m00 * m11 - sq(m01);
+    if (m00.l <= 0 || det.l <= 0)
+      return {};
+    I u = (m11 * shift_score - m01 * rate_score) / det;
+    I v = (m00 * rate_score - m01 * shift_score) / det;
+    I gain = .5 * (shift_score * u + rate_score * v);
+    result.upper = (base + loss + H * r + n * log_positive(r) + gain).h;
+    result.power = true;
+    if (result.upper >= threshold) {
+      I gap = 2 * (I(result.upper) - threshold);
+      result.shift = shift + u + sym(root_upper(gap * m11 / det));
+      result.rate = r + v + sym(root_upper(gap * m00 / det));
+    }
+    return result;
+  }
+};
 
 Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &boxes,
               double threshold, bool face = false) {
@@ -196,50 +248,95 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
   // The supporting planes use dyadic cell centers and half widths.
   for (I side : {a, b})
     check((side - side.mid()).mag() <= side.rad());
-  double low = 0, high = 0;
-  if (a.l < 0 || b.l < 0) {
-    // The worker sorts observations before normalizing them.
-    I span(x.front().l, x.back().h);
+  Cutoff left_cut(a, b), right_cut(b, a);
+  I start, finish;
+  double rate_max = 0;
+  double k = max({0., -a.l, -b.l});
+  if (k > 0) {
+    k = (I(k) / (1 + I(k))).h;
+    // A competitor's entire affine path lies between the interpolated
+    // endpoint bounds, even for a disconnected inherited cover.
+    bool first = true;
     for (auto box : boxes) {
-      I z = (span - box.m) / box.s;
-      low = min(low, z.l);
-      high = max(high, z.h);
+      rate_max = max(rate_max, inv(box.s).h);
+      I lo = (0 - box.m) / box.s, hi = (1 - box.m) / box.s;
+      start = first ? lo : I(min(start.l, lo.l), max(start.h, lo.h));
+      finish = first ? hi : I(min(finish.l, hi.l), max(finish.h, hi.h));
+      first = false;
     }
+    // A work cutoff only. Wider covers keep the subdivision search.
+    if (max(start.mag(), finish.mag()) > 50)
+      return {};
   }
-  double l = cutoff(a, b, low), h = cutoff(b, a, -high);
-  if (l + h >= 1)
-    return {};
+  bool power = false;
   auto seed = boxes[boxes.size() / 2];
   double r = 1 / seed.s.mid(), t = -seed.m.mid() * r;
   vector<double> p(x.size(), .5);
   if (face && (a.l <= 0 || x.front().l > 0 || x.front().h < 0))
     return {};
-  if ((r > 50 || !anchors(x, a.mid(), b.mid(), t, r, p, face)) &&
-      !anchors(x, a.mid(), b.mid(), -1., 2., p, face)) {
+  array<double, 2> center{};
+  if ((r > 50 || !anchors(x, a.mid(), b.mid(), t, r, p, face, &center)) &&
+      !anchors(x, a.mid(), b.mid(), -1., 2., p, face, &center)) {
     // Wide initial covers can leave Newton far from either endpoint.
     if (a.l < 0 || b.l < 0 || a.h - a.l > 1. / 256 || face)
       return {};
     double left = .8 / max(.25, a.mid()), right = .8 / max(.25, b.mid());
-    if (!anchors(x, a.mid(), b.mid(), -left, left + right, p))
+    if (!anchors(x, a.mid(), b.mid(), -left, left + right, p, false, &center))
       return {};
   }
   vector<Residual> terms(x.size());
-  I C, A, B, H, sum;
+  I C, A, B, H, sum, penalty;
+  Quadratic quad;
   // On a zero-shape side the limiting tail slope has magnitude one.
   // Balance at a central observation so both extreme slopes can be clipped.
   bool axis = a.l >= 0 && b.l >= 0 && (a.l == 0 || b.l == 0);
   size_t last = axis && !face ? x.size() / 2 : x.size() - 1;
   for (size_t j = face; j < x.size(); ++j) {
     size_t i = j == last ? x.size() - 1 : (j == x.size() - 1 ? last : j);
-    if (p[i] < l || (1 - I(p[i])).l < h)
-      return {};
+    I z;
+    bool central = true;
+    if (k > 0) {
+      z = (1 - x[i]) * start + x[i] * finish;
+      central = (a.l >= 0 || (p[i] >= left_cut.probability && z.l >= left_cut.position)) &&
+                (b.l >= 0 || ((1 - I(p[i])).l >= right_cut.probability &&
+                              -z.h >= right_cut.position));
+    }
     Plane plane(p[i], a, b);
     // Balance the last processed slope, or the minimum for a face trial.
     I slope = !face && i == last ? 0 - sum : I(plane.g.mid());
     I mismatch = plane.g - slope + sym(plane.spread);
     terms[i].origin = plane.q + plane.qa * (a - a.mid()) + plane.qb * (b - b.mid()) +
                       sym(plane.error);
-    double extra = remainder(p[i], a, b, mismatch.mag(), terms[i]);
+    double extra = central ? remainder(p[i], a, b, mismatch.mag(), terms[i])
+                           : numeric_limits<double>::infinity();
+    if (k > 0 && !face) {
+      I dist = z - terms[i].origin;
+      double curvature;
+      if (isfinite(extra)) {
+        auto &term = terms[i];
+        curvature = term.curvature.l;
+        if (dist.mag() > term.radius) {
+          // Integrate curvature to the verified radius, then use
+          // concavity up to the end of the covered interval.
+          I f = I(term.radius) / dist.mag();
+          curvature = (term.curvature * f * (2 - f)).l;
+        }
+      } else {
+        // h'' <= k(h')^2 gives a quadratic upper bound even in a
+        // convex tail. Require a positive tangent denominator throughout.
+        power = true;
+        I g = plane.g + sym(plane.spread);
+        double v = (k * g * dist).h;
+        if (v >= .875)
+          return {};
+        curvature = -(k * sq(I(g.mag())) / (1 - I(max(0., v)))).h;
+        extra = 0; // The joint bound accounts for this residual.
+      }
+      I z0 = center[0] + center[1] * x[i];
+      quad.add(x[i] - .5, z0 - terms[i].origin, mismatch, curvature, plane, z0, slope);
+    } else if (!central) {
+      return {};
+    }
     if (!isfinite(extra)) {
       if (axis && (face || i != last)) {
         if (a.l == 0 && slope.h > 1 - 2 * a.h)
@@ -254,7 +351,8 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
       return {};
     sum = sum + slope;
     H = H + slope * x[i];
-    C = C + plane.ell - slope * plane.q + I(slope.mag()) * plane.error + extra;
+    C = C + plane.ell - slope * plane.q + I(slope.mag()) * plane.error;
+    penalty = penalty + extra;
     A = A + plane.ea - slope * plane.qa;
     B = B + plane.eb - slope * plane.qb;
   }
@@ -281,7 +379,15 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
   if (H.h >= 0)
     return {};
   double n = x.size();
+  if (power) {
+    I base = C + A * (a - a.mid()) + B * (b - b.mid());
+    quad.shift_score = quad.shift_score + quad.shift_a * (a - a.mid()) + quad.shift_b * (b - b.mid());
+    quad.rate_score = quad.rate_score + quad.rate_a * (a - a.mid()) + quad.rate_b * (b - b.mid());
+    return quad.solve(base, H, n, center[0] + .5 * I(center[1]), center[1], rate_max, threshold);
+  }
+  C = C + penalty;
   Profile result;
+
   I optimum = I(n) / (0 - H);
   result.upper = (C + A * (a - a.mid()) + B * (b - b.mid()) +
                   n * (log_interval(optimum) - 1)).h;

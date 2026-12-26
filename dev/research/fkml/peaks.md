@@ -142,9 +142,10 @@ multiple competing modes, including when a shape is negative.
    Through depth 8 even an inconclusive trial can pass the cover unchanged.
    From depth 9 an inconclusive trial triggers the box search below.
    For cells extending into negative shapes, try the dual from depth 5
-   when both lower bounds are at least −0.25 and either five or more boxes
+   when both lower bounds are at least −0.5 and either five or more boxes
    survive or the depth is at least 7. These cells retain the box search
-   whenever the dual cannot reject or enclose the competitors.
+   whenever the dual or [joint quadratic](conditional.md#a-joint-bound-for-negative-shapes)
+   cannot reject the cell or give a sufficiently narrow enclosure.
 3. Otherwise, at depth 3 and beyond, bound each inherited location-scale box
    before splitting it. For the affine part in $r=1/s$ above, take
    the upper slope $H$ and evaluate the tangent to $n\log r$ at
@@ -219,12 +220,12 @@ maximum within 150,000 nodes at coefficient tolerance $10^{-10}$.
 
 | Size | Draws | Total nodes | Shape depth | Maximum log likelihood (rounded) | Enclosure width (approx.) |
 |---:|:---|---:|---:|---:|---:|
-| 30 | Normal | 119,333 | 16 | −44.52380 | 2.43e−12 |
-| 30 | Logistic | 49,477 | 17 | −61.73499 | 2.31e−12 |
-| 50 | Normal | 89,462 | 16 | −71.14890 | 5.02e−12 |
-| 50 | Logistic | 71,396 | 17 | −106.61990 | 5.00e−12 |
-| 100 | Normal | 55,291 | 17 | −143.63010 | 1.20e−11 |
-| 100 | Logistic | 71,061 | 16 | −183.17860 | 1.25e−11 |
+| 30 | Normal | 106,942 | 16 | −44.52380 | 2.43e−12 |
+| 30 | Logistic | 48,675 | 17 | −61.73499 | 2.31e−12 |
+| 50 | Normal | 86,847 | 16 | −71.14890 | 5.02e−12 |
+| 50 | Logistic | 67,725 | 17 | −106.61990 | 5.00e−12 |
+| 100 | Normal | 55,359 | 17 | −143.63010 | 1.20e−11 |
+| 100 | Logistic | 68,783 | 16 | −183.17860 | 1.25e−11 |
 
 The [independent replay](local_check.py) solves the four scores at
 55-digit working precision and checks the root and its likelihood
@@ -235,7 +236,8 @@ to 2,253,939 with the priority queue and 1,810,305 with the
 conditional bound. The coarse splits, sharper slope bounds and revised
 boundary search brought this to 754,176. Adding the endpoint dual,
 slope brackets and shape-only refinement brought it to 542,122
-(28% fewer than 754,176).
+(28% fewer than 754,176). Profiling across negative shapes reduced
+the total to 520,039.
 These counts measure search size. A conditional
 node includes a numerical solve and can cost more than a box check.
 
