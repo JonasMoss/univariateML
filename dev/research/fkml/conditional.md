@@ -51,8 +51,8 @@ maximum is continuous in the common negative shape. Compare it with a
 fixed improving pair and use reflection again.
 
 This rules out assuming that one conditional stationary point or even
-one conditional mode suffices. It leaves open a shape-only search with
-a bound that covers multiple modes. The [rational check](local_check.py)
+one conditional mode suffices. A [finite sweep](mode_profile.md) covers all modes
+and verifies two separated local maxima throughout $[-1,-15/16]^2$. The [rational check](local_check.py)
 verifies the numerical inequalities above.
 
 ## Where the log density is concave

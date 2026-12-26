@@ -43,7 +43,9 @@ quadrant used shape splits alone. For negative shapes, a
 can eliminate both coordinates even when some observations are in
 nonconcave tails. The bound applies down to −1. A
 [conditional nonuniqueness example](conditional.md#multiple-conditional-maximizers)
-shows why the worker must cover competing location-scale modes. See the [five heavy-tail examples](tail_sweep.R). A partial search can narrow
+shows why the worker must cover competing location-scale modes. A separate
+[shape-only sweep](mode_profile.md) covers all such modes and proves
+that two persist over a square of unequal and equal shapes. See the [five heavy-tail examples](tail_sweep.R). A partial search can narrow
 the likelihood interval before it proves uniqueness. For a maximum at a sample endpoint,
 the [contact search](contact_fit.md) also checks competitors arbitrarily
 close to the edge. Try `nodes=150000L` for the examples. Check

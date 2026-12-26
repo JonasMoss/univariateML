@@ -12,7 +12,7 @@ inline I log_interval(I t) { return {log_positive(t.l).l, log_positive(t.h).h}; 
 
 // Probability bins cover a shape rectangle, including degenerate edge slices.
 template <int bins, bool clustered> struct ProbabilityTable {
-  static_assert(bins == 256 || bins == 1024);
+  static_assert(bins >= 16 && bins <= 1024 && (bins & (bins - 1)) == 0);
   // Dyadic knots and complements are exactly representable. Concentrate
   // the smaller table near 0 and 1, where the denominator varies fastest.
   static double grid(int i) {
@@ -48,8 +48,8 @@ template <int bins, bool clustered> struct ProbabilityTable {
     for (int k = bins - 2; k >= 0; --k)
       lower[k] = min(lower[k], lower[k + 1]);
     for (int k = 0; k < bins; ++k) {
-      I x = expi((a.h - 1) * logp(grid(k + 1)));
-      I y = expi((b.h - 1) * logp(grid(bins - k)));
+      I x = expi((I(a.h) - 1) * logp(grid(k + 1)));
+      I y = expi((I(b.h) - 1) * logp(grid(bins - k)));
       penalty[k] = log_interval(x + y).l;
     }
     // Monotone minorants allow constant-time range minima after lookup.

@@ -110,6 +110,9 @@ as a fallback. For negative shapes a joint quadratic can offset
 positive tail curvature against the center and the log rate term.
 The bound extends to −1. At fixed shapes (−1, −1), even four distinct
 observations can have [multiple location-scale maxima](../../../../../dev/research/fkml/conditional.md#multiple-conditional-maximizers).
+A separate [shape-only bound](../../../../../dev/research/fkml/mode_profile.md)
+uses a finite sweep over affine parameters. It verifies two conditional
+local maxima throughout $[-1,-15/16]^2$ for that sample.
 The [negative-shape sweep](../../../../../dev/research/fkml/tail_sweep.R)
 checks five samples with one or both fitted shapes negative.
 The search can certify global uniqueness, including on normal and logistic

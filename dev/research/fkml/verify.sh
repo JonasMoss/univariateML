@@ -4,7 +4,7 @@ set -euo pipefail
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 LEAN_NUM_THREADS=1
 dir=dev/research/fkml
 tmp=$(mktemp -d)
-trap 'rm -f "$tmp"/{sample,holds,mle,restricted,peaks,boundary,interior,exclude,edge}; rmdir "$tmp"' EXIT
+trap 'rm -f "$tmp"/{sample,holds,mle,restricted,peaks,mode_profile,boundary,interior,exclude,edge}; rmdir "$tmp"' EXIT
 for name in sample holds mle restricted; do
     c++ -std=c++17 -IunivariateML-cpp/include -O2 -Wall -Wextra -Werror \
         "$dir/${name}_test.cpp" -o "$tmp/$name"
@@ -20,6 +20,9 @@ python3 -B "$dir/local_check.py"
 c++ -std=c++17 -O3 -ffp-contract=off -Wall -Wextra -Werror \
     "$dir/boundary_test.cpp" -o "$tmp/boundary"
 "$tmp/boundary"
+c++ -std=c++17 -O3 -ffp-contract=off -Wall -Wextra -Werror \
+    "$dir/mode_profile_test.cpp" -o "$tmp/mode_profile"
+"$tmp/mode_profile"
 c++ -std=c++17 -O3 -ffp-contract=off -Wall -Wextra -Werror \
     "$dir/peaks_test.cpp" -o "$tmp/peaks"
 "$tmp/peaks"
@@ -43,6 +46,7 @@ python3 "$dir/joint_check.py"
 python3 "$dir/corner_check.py"
 python3 "$dir/review.py"
 Rscript "$dir/test.R"
+Rscript "$dir/mode_sweep.R"
 lean dev/lean/UnivariateML/Family/FKMLSpacing.lean
 lean dev/lean/UnivariateML/Family/FKML.lean
 for module in FKMLExtremes FKMLGaussian FKMLContact; do

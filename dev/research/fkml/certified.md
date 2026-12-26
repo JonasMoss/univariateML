@@ -3,6 +3,8 @@
 Run from the repository root with Rcpp, Python 3.9+ and a C++17 compiler
 on the path. This is a research interface for the fitted square
 $[-1,1]^2$. It accepts unsorted binary64 observations.
+For a separate upper bound over a shape rectangle covering all conditional
+modes, see [fkml_profile_bound](mode_profile.md).
 
 ```r
 source("dev/research/fkml/fkml.R")
