@@ -58,12 +58,10 @@ private theorem locate {f g : ℝ → ℝ} {p l r : ℝ}
     exact sr.not_ge h.le
   exact ⟨left,right⟩
 
-theorem bracket (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, x i ∈ Ioo 0 1)
+theorem at_maximum (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, x i ∈ Ioo 0 1)
     {p : ℝ × ℝ} (hp : p ∈ domain)
     (best : IsMaxOn (fun q ↦ logLik x q.1 q.2) domain p)
-    {l r : ℝ} (hl : 0 < l) (hr : 0 < r)
-    (sl : 0 < score x l) (sr : score x r < 0) :
-    p.1 ∈ Icc l r ∧ p.2 ∈ Icc (shape x l) (shape x r) := by
+    : p.2 = shape x p.1 ∧ IsMaxOn (profile x) (Ioi 0) p.1 := by
   obtain ⟨pos, strict⟩ := held_a hn hx hp.1
   have eq : p.2 = shape x p.1 := by
     by_contra ne
@@ -74,6 +72,15 @@ theorem bracket (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, x i ∈ Ioo 0 1)
     have h := best (show (a, shape x a) ∈ domain from ⟨ha, (held_a hn hx ha).1⟩)
     change profile x a ≤ logLik x p.1 p.2 at h
     rwa [eq] at h
+  exact ⟨eq, mx⟩
+
+theorem bracket (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, x i ∈ Ioo 0 1)
+    {p : ℝ × ℝ} (hp : p ∈ domain)
+    (best : IsMaxOn (fun q ↦ logLik x q.1 q.2) domain p)
+    {l r : ℝ} (hl : 0 < l) (hr : 0 < r)
+    (sl : 0 < score x l) (sr : score x r < 0) :
+    p.1 ∈ Icc l r ∧ p.2 ∈ Icc (shape x l) (shape x r) := by
+  obtain ⟨eq, mx⟩ := at_maximum hn hx hp best
   obtain ⟨left, right⟩ := locate (profile_strictConcave hn hx)
     (g := score x) (fun ha ↦ profile_deriv hn hx ha) hp.1 mx hl hr sl sr
   rw [eq]
@@ -108,6 +115,37 @@ instance (p : Probe n) (m d : ℕ) (z : Fin n → Box) : Decidable (p.Valid m d 
   unfold Probe.Valid
   infer_instance
 
+theorem Probe.enclose_of_bounds {p : Probe n} {z : Fin n → Box} {x : Fin n → ℝ}
+    (hgpos : 0 < p.g.lo) (hcpos : ∀ i, 0 < (diff one (p.q i)).lo)
+    (hz : ∀ i, (z i).Has (log (x i)))
+    (hq : ∀ i, (p.q i).Has (exp (-(p.a * t x i))))
+    (hy : ∀ i, (p.y i).Has (log (1 - exp (-(p.a * t x i))))) :
+    p.b.Has (shape x p.a) ∧
+      ∀ {b : Box} {u : ℝ}, b.Has u → (p.eval z b).Has (fixedScore x u p.a) := by
+  have hc (i : Fin n) := diff_has one_has (hq i)
+  have hg : p.g.Has (G x p.a) := by
+    simpa only [Probe.g, G, Rat.cast_zero, zero_sub, Finset.sum_neg_distrib]
+      using diff_has (point 0) (total_has hy)
+  have hb : p.b.Has (shape x p.a) := by
+    simpa only [Probe.b, shape, div_eq_mul_inv, Rat.cast_natCast] using
+      product_has (point (n : ℚ)) (inverse_has hgpos hg)
+  have slope (i : Fin n) :
+      (product (product (z i) (p.q i)) (inverse (diff one (p.q i)))).Has (g₁ (t x i) p.a) := by
+    simpa only [g₁, div_eq_mul_inv, show -t x i = log (x i) by simp [t]] using
+      product_has (product_has (hz i) (hq i)) (inverse_has (hcpos i) (hc i))
+  refine ⟨hb, ?_⟩
+  have ht : (diff (pointBox 0) (total z)).Has (∑ i, t x i) := by
+    simpa only [t, Finset.sum_neg_distrib, Rat.cast_zero, zero_sub] using
+      diff_has (point 0) (total_has hz)
+  intro b u hu
+  have r := diff_has (diff_has (point (n / p.a))
+    (product_has (diff_has hu one_has) (total_has slope))) ht
+  convert r using 1
+  · rfl
+  unfold fixedScore G₁
+  push_cast
+  ring
+
 theorem Probe.enclose {p : Probe n} {z : Fin n → Box} {x : Fin n → ℝ}
     (h : p.Valid m d z) (hz : ∀ i, (z i).Has (log (x i))) :
     p.b.Has (shape x p.a) ∧
@@ -123,28 +161,7 @@ theorem Probe.enclose {p : Probe n} {z : Fin n → Box} {x : Fin n → ℝ}
         ((bounds_correct lo).2.trans ((Rat.cast_le.mpr left).trans (hc i).1)),
       (log_le_iff_le_exp hp).mpr
         ((hc i).2.trans ((Rat.cast_le.mpr right).trans (bounds_correct hi).1))⟩
-  have hg : p.g.Has (G x p.a) := by
-    simpa only [Probe.g, G, q, Rat.cast_zero, zero_sub, Finset.sum_neg_distrib]
-      using diff_has (point 0) (total_has hy)
-  have hb : p.b.Has (shape x p.a) := by
-    simpa only [Probe.b, shape, div_eq_mul_inv, Rat.cast_natCast] using
-      product_has (point (n : ℚ)) (inverse_has h.2.1 hg)
-  have slope (i : Fin n) :
-      (product (product (z i) (p.q i)) (inverse (diff one (p.q i)))).Has (g₁ (t x i) p.a) := by
-    simpa only [g₁, q, div_eq_mul_inv, show -t x i = log (x i) by simp [t]] using
-      product_has (product_has (hz i) (hq i)) (inverse_has (h.2.2 i).2.1 (hc i))
-  refine ⟨hb, ?_⟩
-  have ht : (diff (pointBox 0) (total z)).Has (∑ i, t x i) := by
-    simpa only [t, Finset.sum_neg_distrib, Rat.cast_zero, zero_sub] using
-      diff_has (point 0) (total_has hz)
-  intro b u hu
-  have r := diff_has (diff_has (point (n / p.a))
-    (product_has (diff_has hu one_has) (total_has slope))) ht
-  convert r using 1
-  · rfl
-  unfold fixedScore G₁
-  push_cast
-  ring
+  exact Probe.enclose_of_bounds h.2.1 (fun i ↦ (h.2.2 i).2.1) hz hq hy
 
 theorem Probe.correct {p : Probe n} {z : Fin n → Box} {x : Fin n → ℝ}
     (h : p.Valid m d z) (hz : ∀ i, (z i).Has (log (x i))) :
@@ -156,7 +173,7 @@ theorem Probe.correct {p : Probe n} {z : Fin n → Box} {x : Fin n → ℝ}
     ring]
   exact hs hb
 
-private theorem inputs {xs : Fin n → ℕ} {z : Fin n → Box}
+theorem inputs {xs : Fin n → ℕ} {z : Fin n → Box}
     (inp : ∀ i, finite (xs i) ∧ 0 < rational (xs i) ∧ rational (xs i) < 1 ∧
       LogCheck m d (rational (xs i)) (z i)) :
     (∀ k, (decode ∘ xs) k ∈ Ioo (0 : ℝ) 1) ∧

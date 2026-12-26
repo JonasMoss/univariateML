@@ -94,8 +94,10 @@ uses the C++ words and fresh untrusted Python witnesses. It accepted
 four joint pairs and ten held fits. It rejected 36 neighbouring free
 words and six corrupted checks. This includes the one-step discrepancy
 from plugging a rounded first shape into the second-shape formula.
-Lean checks selected finite fits. The C++ arithmetic and overflow
-decisions have separate mathematical and differential-test evidence.
+The [Lean overflow replay](../../../research/joint-profiles.md#lean-overflow-replay)
+independently checked all 31 overflows and both coefficients of nine
+finite pairs near the transition. These are per-input certificates.
+The C++ implementation itself remains outside the Lean proofs.
 
 ## Reproduce
 

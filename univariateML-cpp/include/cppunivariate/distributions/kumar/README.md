@@ -194,3 +194,7 @@ bracket into the second shape. The package fitter is unchanged.
 The [native coefficient pilot](../../../../../dev/validation/rounding/native/kumar64.md)
 checks all three configurations using integer enclosures and reports
 overflow separately from budget exhaustion.
+
+[Lean overflow replay](../../../../../dev/research/joint-profiles.md#lean-overflow-replay)
+certifies all 31 recorded second-shape overflows and nine nearby finite
+pairs, including the adjacent observations on opposite sides of overflow.

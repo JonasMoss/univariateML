@@ -19,6 +19,24 @@ It does not establish that compiled C++ implements these operations.
 
 namespace UnivariateML.Generic.Binary64.Search
 
+private theorem outer_closer {a b c x : ℝ} (ab : a ≤ b) (ac : a < c)
+    (h : (b + c) / 2 ≤ x) : (x - c)^2 ≤ (x - a)^2 := by
+  have h' : 0 ≤ 2*x - a - c := by linarith
+  nlinarith only [mul_nonneg (sub_nonneg.mpr ac.le) h']
+
+/-- At the last midpoint the even virtual successor owns the tie.
+Beyond that midpoint it beats every finite magnitude strictly. -/
+theorem no_rounds_of_overflow {v : ℝ} (h : (cut (stop - 1) : ℝ) * unit ≤ |v|) :
+    ∀ w, ¬ rounds v w := by
+  intro w hw
+  have lt := hw.1.2
+  have a := point_strict unit_pos lt
+  have b := (point_strict unit_pos).monotone (show mag w ≤ stop - 1 by omega)
+  rw [cut_value, show stop - 1 + 1 = stop by decide] at h
+  rcases hw.2.2 stop le_rfl lt.ne' with closer | tie
+  · exact (outer_closer b a h).not_gt closer
+  · exact (by decide : stop % 2 ≠ 1) tie.2.2
+
 /-- Only cuts below the overflow sentinel can be queried. -/
 def ExactCmp (cmp : ℕ → Ordering) (v : ℝ) : Prop :=
   ∀ w < stop, (cmp (cut w) = .gt ↔ (cut w : ℝ) * unit < |v|) ∧

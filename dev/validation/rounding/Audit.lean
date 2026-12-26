@@ -1,3 +1,4 @@
+import UnivariateML.Family.KumaraswamyOverflow
 import UnivariateML.Family.KumaraswamyCheck
 import UnivariateML.Family.NegBinomialCut
 import UnivariateML.Family.PigCut
@@ -385,3 +386,10 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Kumaraswamy.Check.certified
 #print axioms UnivariateML.Kumaraswamy.Check.held_a_certified
 #print axioms UnivariateML.Kumaraswamy.Check.held_b_certified
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.power
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.log_gap
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.enclose
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.overflow
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.held_overflow
+#print axioms UnivariateML.Kumaraswamy.Check.Tail.certified
+#print axioms UnivariateML.Generic.Binary64.Search.no_rounds_of_overflow
