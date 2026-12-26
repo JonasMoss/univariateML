@@ -328,7 +328,8 @@ struct Peaks {
     } else {
       // Try one dual bound for the whole shape cell. The size and depth
       // cutoffs only control when this extra work is likely to pay off.
-      if (concave || (level >= 5 && (shape_only || parent.boxes.size() >= 5 || level >= 7))) {
+      bool try_dual = shape_only ? level >= 6 : level >= 5 && (parent.boxes.size() >= 5 || level >= 7);
+      if (concave || try_dual) {
         check(--search.remaining >= 0);
         ++attempts;
         try {

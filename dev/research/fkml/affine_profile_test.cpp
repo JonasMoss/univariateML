@@ -35,6 +35,11 @@ int main() {
           for (int i = -160; i <= 160; ++i) {
             long double p = 1 / (1 + expl(-i * .1L));
             check(h(p) <= polygon_value(poly, q(p)) + 1e-11L);
+            // Independent curvature check from the quantile derivatives.
+            long double u = 1 - p, x = powl(p, l - 1), y = powl(u, r - 1);
+            long double D = x + y, D1 = (l - 1) * x / p - (r - 1) * y / u;
+            long double D2 = (l - 1) * (l - 2) * x / (p * p) + (r - 1) * (r - 2) * y / (u * u);
+            check(2 * D1 * D1 - D * D2 <= .25L * D * D * D * D);
             ++points;
           }
           for (double p : {.005, .1, .5, .8, .995}) {
@@ -71,7 +76,12 @@ int main() {
         Box box{I(double(m)) + sym(.03), I(double(1 / rate)) + sym(.001)};
         check(!poly.exclude(data, threshold, limit, box));
         check(box.m.l <= m && m <= box.m.h && box.s.l <= 1 / rate && 1 / rate <= box.s.h);
-        ++hulls;
+        // A point-size inherited hull typically contains no bend.
+        // The adjacent rays must still cover this competitive witness.
+        Box point{hull(double(m), double(m)), hull(double(1 / rate), double(1 / rate))};
+        check(!poly.exclude(data, threshold, limit, point));
+        check(point.m.l <= m && m <= point.m.h && point.s.l <= 1 / rate && 1 / rate <= point.s.h);
+        hulls += 2;
       }
     }
 

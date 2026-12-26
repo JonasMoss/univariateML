@@ -3,16 +3,20 @@
 source("dev/research/fkml/fkml.R")
 cases <- commandArgs(TRUE)
 if (!length(cases)) cases <- c("30","50","100","250","500","tails")
+# Compile the worker outside the timed calls.
+set.seed(114)
+invisible(suppressWarnings(mlfkml_certified(rnorm(30), shape_only=TRUE, nodes=1L)))
+cat("family n status checks depth sweeps pruned splits seconds hybrid_checks hybrid_seconds\n")
 compare <- function(family,x) {
   t <- system.time(fit <- mlfkml_certified(x, shape_only=TRUE))["elapsed"]
-  cat(family,length(x),fit$status,fit$exclusion$nodes,fit$peaks$depth,
-      fit$peaks$sweep,fit$peaks$tails["splits"],t,"\n")
   stopifnot(fit$certified, fit$exclusion$stage=="unique", fit$peaks$shape_only,
             fit$peaks$excluded, fit$boundary$nodes==0,
             fit$peaks$concave_fallbacks==0, fit$peaks$tails["splits"]==0,
             fit$peaks$sweep["pruned"]>0, fit$peaks$sweep["attempts"]>=fit$peaks$sweep["pruned"],
             fit$exclusion$nodes==fit$peaks$nodes, fit$exclusion$nodes<=100000)
-  baseline <- mlfkml_certified(x, nodes=225000L)
+  hybrid <- system.time(baseline <- mlfkml_certified(x, nodes=225000L))["elapsed"]
+  cat(family,length(x),fit$status,fit$exclusion$nodes,fit$peaks$depth,
+      fit$peaks$sweep,fit$peaks$tails["splits"],t,baseline$exclusion$nodes,hybrid,"\n")
   stopifnot(baseline$certified, identical(fit$bounds,baseline$bounds),
             identical(fit$logLik_supremum,baseline$logLik_supremum))
   if (family=="normal" && length(x)==30) {

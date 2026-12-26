@@ -285,22 +285,37 @@ struct Curvature {
     double l, h, d, c;
   };
   vector<Band> bands;
+  struct Grid {
+    double lo, hi;
+    I L, R;
+  };
   Curvature(I a, I b) {
-    double lo = 0;
-    for (int i = -64; i <= 65; ++i) {
-      double hi = i == 65 ? 1 : 1 / (1 + exp(-i * .125));
+    static const auto grid = [] {
+      vector<Grid> result;
+      double lo = 0;
+      for (int i = -64; i <= 65; ++i) {
+        double hi = i == 65 ? 1 : 1 / (1 + exp(-i * .125));
+        I p(lo, hi);
+        if (lo == 0 || hi == 1)
+          result.push_back({lo, hi, 0, 0});
+        else
+          result.push_back({lo, hi, ln(p), ln(1 - p)});
+        lo = hi;
+      }
+      return result;
+    }();
+    bands.reserve(grid.size());
+    for (auto [lo, hi, L, R] : grid) {
       if (lo == 0 || hi == 1)
-        bands.push_back({lo, hi, 2, -2});
+        bands.push_back({lo, hi, 2, -.25});
       else {
-        I p(lo, hi), L = ln(p), R = ln(1 - p);
         I X = expi((0 - a) * L), Y = expi((0 - b) * R);
         I w = inv(1 + expi((b - 1) * R - (a - 1) * L)), v = 1 - w;
         I f = (1 - a) * w * X + (1 - b) * v * Y;
         I c = a * (1 - a) * w * sq(w * X) + b * (1 - b) * v * sq(v * Y) + 2 * w * v * sq(f);
         I D = expi((a - 1) * L) + expi((b - 1) * R);
-        bands.push_back({lo, hi, D.l, max(-2., c.l)});
+        bands.push_back({lo, hi, D.l, max(-.25, c.l)});
       }
-      lo = hi;
     }
   }
   double bound(double p, I dist) const {
@@ -328,7 +343,7 @@ struct Curvature {
           break;
       }
       if (covered < length)
-        total = total - 2 * sq(1 - I(covered) / length);
+        total = total - .25 * sq(1 - I(covered) / length);
       result = min(result, total.l);
     }
     return result == 1e20 ? -2 : result;

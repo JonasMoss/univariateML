@@ -12,15 +12,17 @@ struct Knot {
 
 struct Event {
   double rate;
-  I jump;
+  double jump;
   bool operator<(const Event &o) const { return rate < o.rate; }
 };
 
 struct Polygon {
   vector<Knot> knots;
+  double group_width;
   // Use a trial logit mesh, with anchors between adjacent knots.
   Polygon(I a, I b, double step) {
     check(a.mag() <= 1 && b.mag() <= 1 && step >= .125 && step <= 1);
+    group_width = min(max(a.rad(), b.rad()) * 1.25, .08);
     double inf = numeric_limits<double>::infinity();
     auto prob = [](double u) { return 1 / (1 + exp(-u)); };
     auto q = [&](double u) {
@@ -133,13 +135,13 @@ struct Polygon {
     if (limit < start)
       return true;
     int n = data.size(), m = knots.size();
-    // Jensen with curvature bounded by 1/2. Charge the within-group variance
+    // Jensen with curvature bounded by 1/4. Charge the within-group variance
     // once as a quadratic in rate. Round group means to points
     // and compensate with the Lipschitz constant of the polygon.
     vector<I> x;
     vector<int> weight;
     I quadratic;
-    double width = n <= 30 ? 0. : min(1. / 28, 6. / limit);
+    double width = min(max(group_width, n <= 30 ? 0. : .032), 5. / limit);
     for (int i = 0; i < n;) {
       int j = i + 1;
       while (j < n && data[j].h - data[i].l <= width)
@@ -150,7 +152,7 @@ struct Polygon {
           mean = mean + data[t];
         mean = mean / (j - i);
         for (int t = i; t < j; ++t)
-          quadratic = quadratic + .25 * sq(data[t] - mean);
+          quadratic = quadratic + .125 * sq(data[t] - mean);
       }
       x.push_back(mean);
       weight.push_back(j - i);
@@ -173,10 +175,31 @@ struct Polygon {
     for (int k = 1; k < m - 1; ++k)
       if (knots[k - 1].slope.h > knots[k].slope.l)
         active.push_back(k);
+    vector<double> changes(m);
+    for (int j = 0; j < m; ++j)
+      changes[j] = (knots[j].slope - (j ? knots[j - 1].slope : I(0))).h;
+    vector<I> gaps(m);
     for (size_t id = 0; id < active.size(); ++id) {
       int k = active[id];
+      for (int j = 0; j < m; ++j)
+        gaps[j] = j > k ? I(knots[j].z) - knots[k].z : I(knots[k].z) - knots[j].z;
       for (int i = 0; i < groups; ++i) {
         I pivot = x[i];
+        auto neighbors = [&](I scale) {
+          double low = -1, high = 2;
+          if (id + 1 < active.size())
+            low = (I(pivot.mid()) - knots[active[id + 1]].z * scale).l;
+          if (id)
+            high = (I(pivot.mid()) - knots[active[id - 1]].z * scale).h;
+          if (i > 0 && x[i - 1].mid() < pivot.mid())
+            low = max(low, (I(x[i - 1].mid()) - knots[k].z * scale).l);
+          if (i + 1 < groups && x[i + 1].mid() > pivot.mid())
+            high = min(high, (I(x[i + 1].mid()) - knots[k].z * scale).h);
+          return make_pair(low, high);
+        };
+        auto range = neighbors(inv(I(start, limit)));
+        if (range.first > box.m.h || range.second < box.m.l)
+          continue;
         events.clear();
         double slope = error.h, base = (I(n) * knots[k].h).h;
         for (int t = 0; t < groups; ++t) {
@@ -185,17 +208,28 @@ struct Polygon {
             continue;
           bool right = y.mid() > pivot.mid();
           I d = right ? I(y.mid()) - pivot.mid() : I(pivot.mid()) - y.mid();
+          check(d.l > 0);
           I weighted = d * weight[t];
-          slope = up(slope + (weighted * (right ? knots[k].slope : 0 - knots[k - 1].slope)).h);
-          for (int j = k + (right ? 1 : -1); j >= 0 && j < m; j += right ? 1 : -1) {
-            I dz = right ? I(knots[j].z) - knots[k].z : I(knots[k].z) - knots[j].z;
+          int dir = right ? 1 : -1, j = k + dir;
+          I initial = I(knots[k].z) + dir * d * start;
+          while (j >= 0 && j < m && (right ? knots[j].z < initial.l : knots[j].z > initial.h))
+            j += dir;
+          int anchor = j - dir;
+          I gradient = right ? knots[anchor].slope : j < 0 ? I(0) : knots[j].slope;
+          if (anchor != k) {
+            I offset =
+                I(knots[anchor].h) - knots[k].h + gradient * (I(knots[k].z) - knots[anchor].z);
+            base = up(base + (weight[t] * offset).h);
+          }
+          slope = up(slope + (weighted * (right ? gradient : 0 - gradient)).h);
+          for (; j >= 0 && j < m; j += dir) {
+            I dz = gaps[j];
             if (dz.l > up(limit * d.h))
               break;
             // Increase the hinge coefficient, then move the bend
             // earlier for a gain and later for a loss.
-            I jump = weighted * (knots[j].slope - (j ? knots[j - 1].slope : I(0)));
-            I t = dz / d;
-            double rate = jump.h > 0 ? t.l : t.h;
+            double jump = up(changes[j] * (changes[j] > 0 ? weighted.h : weighted.l));
+            double rate = jump > 0 ? dn(dz.l / d.h) : up(dz.h / d.l);
             if (rate < limit)
               events.push_back({rate, jump});
           }
@@ -206,23 +240,18 @@ struct Polygon {
           if (hi < lo)
             return;
           double r = slope >= 0 ? hi : clamp(-n / slope, lo, hi);
-          double cap = (base + n * log_positive(r) - n + (I(slope) + I(n) / r) * I(lo, hi) +
-                        quadratic * sq(I(hi)))
-                           .h;
+          // Tangent to n log(rate) at r. Only upper endpoints
+          // are needed because all rates are positive.
+          double linear = up(slope + up(n / r));
+          double constant = up(up(base + up(n * log_positive(r).h)) - n);
+          double cap = up(up(constant + up(linear * (linear > 0 ? hi : lo))) +
+                          up(quadratic.h * up(hi * hi)));
           if (cap >= threshold) {
             // A competitive point can be between bends. Include
             // both neighboring intervals using any known bend on
             // each side, then intersect with the inherited hull.
             I scale = inv(I(lo, hi));
-            double low = -1, high = 2;
-            if (id + 1 < active.size())
-              low = (I(pivot.mid()) - knots[active[id + 1]].z * scale).l;
-            if (id)
-              high = (I(pivot.mid()) - knots[active[id - 1]].z * scale).h;
-            if (i > 0 && x[i - 1].mid() < pivot.mid())
-              low = max(low, (I(x[i - 1].mid()) - knots[k].z * scale).l);
-            if (i + 1 < groups && x[i + 1].mid() > pivot.mid())
-              high = min(high, (I(x[i + 1].mid()) - knots[k].z * scale).h);
+            auto [low, high] = neighbors(scale);
             if (low <= box.m.h && high >= box.m.l) {
               min_m = min(min_m, low);
               max_m = max(max_m, high);
@@ -234,8 +263,8 @@ struct Polygon {
         };
         for (auto e : events) {
           possible(e.rate);
-          slope = up(slope + e.jump.h);
-          base = up(base - dn(e.jump.h * e.rate));
+          slope = up(slope + e.jump);
+          base = up(base - dn(e.jump * e.rate));
         }
         possible(limit);
       }

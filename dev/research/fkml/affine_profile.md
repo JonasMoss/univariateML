@@ -75,7 +75,7 @@ at either infinite shift is below threshold.
 
 ## Grouping observations safely
 
-The uniform curvature bound $h''\le1/2$ lets a single polygon term
+The uniform curvature bound $h''\le1/4$ lets a single polygon term
 represent several neighboring observations. In the
 [derivative notation](conditional.md#where-the-log-density-is-concave),
 drop the negative cross term to get
@@ -85,25 +85,33 @@ $$
 $$
 with $k_b$ defined symmetrically. Here $s$ inside the formula denotes
 the right score component. At most one term is positive. For the
-left term put $k=k_a$ and $x=p^{1-a}$. Then $2v\ge x$, so the
-positive part is at most $x^{2k}(k-x)_+/(1-k)^2$. For $k\le1/4$
-this is at most $4/9$. Up to $3/8$ use
-$\sqrt x(3/8-x)_+/(5/8)^2$, maximized at $x=1/8$.
-For $3/8\le k\le1/2$ use $4x^{3/4}(1/2-x)_+$, maximized at
-$x=3/14$. Both maxima are below $1/2$. Reflect on the right.
+left term put $k=k_a$ and $x=p^{1-a}$. Since $v/w\ge x$,
+$2v\ge2x/(1+x)$. Positivity requires $x<k/(2-k)\le1/3$, so
+$2v\ge3x/2$. Using $w\le1$ bounds the positive part by
+$$
+ x^{2k}(k-3x/2)_+/(1-k)^2.
+$$
+For $k\le1/6$ this is at most $6/25$. On each remaining interval
+$[L,U]$ with successive endpoints $1/6,1/4,3/8,7/16,1/2$,
+replace the exponent by $2L$ and the other occurrences of $k$ by
+$U$. The resulting maximum occurs at $x=4LU/(3(1+2L))$.
+Substitution gives upper bounds $0.116,0.185,0.167,0.210$ respectively
+(check by raising to the denominator of $2L$). Reflect on the right.
 
-For a group with mean $\bar y$, apply Jensen to $h(z)-z^2/4$.
+For a group with mean $\bar y$, apply Jensen to $h(z)-z^2/8$.
 The mean is supported whenever all observations are supported.
 Replacing the mean by an interval midpoint $u$ costs at most
 $r\,\mathrm{Lip}(P)|u-\bar y|$ per observation. Summing over groups
 of size $w_j$ gives the majorant
 $$
  F(m,r)=n\log r+\sum_j w_j P((u_j-m)r)+E r+V r^2,
- \qquad V=\tfrac14\sum_j\sum_{i\in j}(y_i-\bar y_j)^2.
+ \qquad V=\tfrac18\sum_j\sum_{i\in j}(y_i-\bar y_j)^2.
 $$
 Here $E$ sums the Lipschitz errors with multiplicity. The worker uses
-individual points for samples up to 30 and groups nearby points on
-larger samples. Group choice does not affect validity.
+wider groups on coarse shape cells and limits group width by the
+inherited rate ceiling. For samples up to 30 the target width tends
+to zero as the shape cells shrink. Larger samples keep a floor on
+the target before the rate cap. Group choice affects tightness only.
 
 ## Finite maximization and retaining every mode
 
@@ -126,7 +134,13 @@ Along each ray the polygon sum starts at $nP(c)$ with a known
 one-sided slope. A group at distance $d=|u_j-u_i|>0$ changes slope
 at a crossed knot $c'$ at rate $|c'-c|/d$. Its contribution to the
 change is $w_jd$ times the jump in polygon slope in either direction.
-Equal positions stay at the anchor. Each hinge $J(r-r_*)_+$ is
+Equal positions stay at the anchor. At the inherited lower rate, skip
+knots proved strictly behind the group and initialize directly on the
+resulting segment. If its starting knot is $c_0$ and slope is $g$,
+the contribution is
+$w_j[P(c_0)+g(c-c_0)+g(u_j-u_i)r]$ up to the next crossing.
+For a constant exterior use the outermost knot and zero slope.
+Retain uncertain crossings. Each hinge $J(r-r_*)_+$ is
 bounded above by increasing $J$ to its upper endpoint, then rounding
 $r_*$ down for positive jumps and up for negative jumps. Sort these
 events, updating the affine intercept and slope outward. Ties are
@@ -140,7 +154,10 @@ both neighboring intervals as well. The next marked knot for the
 same pivot and the adjacent distinct group for the same knot each
 give an outer bound on the nearest bend on that side. Use the tighter
 available bound, or the original location limit when neither exists.
-Intersect with the inherited enclosure and take **one interval hull**
+Test the same neighbor bounds over the full inherited rate range
+before sorting events. Skip a ray only if neither adjacent interval
+can meet the inherited location range. For each surviving event
+intersect with the inherited enclosure and take **one interval hull**
 over all surviving events. This step protects separated modes even
 when one mode has a higher likelihood. An empty hull excludes the cell.
 With $G$ groups and $K$ knots the sweep takes
@@ -155,8 +172,9 @@ bands. A probability width times the lower bound on $Q'$ is a
 guaranteed length in standardized position. Moving away from the
 anchor in either direction, use the running minimum of the curvature
 bounds and shorten each band to its guaranteed length. This can only
-move a decrease earlier. Use the conservative lower bound $-2$ on
-the outer bands and any remainder.
+move a decrease earlier. Use the conservative lower bound $-1/4$ proved above on
+the outer bands and any remainder. Cache the probability bands and
+their interval logarithms across shape cells.
 
 The resulting step function $C$ is nonincreasing. For displacement
 at most $D$ in that direction the Taylor coefficient is at least
@@ -178,34 +196,46 @@ nuisance subdivisions. The counts below are charged checks.
 
 | Size | Normal | Half-shape | Logistic |
 |---:|---:|---:|---:|
-| 30 | 5,165 | 1,299 | 2,085 |
-| 50 | 5,356 | 3,301 | 3,238 |
-| 100 | 2,516 | 2,937 | 3,700 |
-| 250 | 2,385 | 1,865 | 2,641 |
-| 500 | 2,319 | 1,854 | 5,088 |
+| 30 | 5,378 | 1,244 | 1,820 |
+| 50 | 4,332 | 2,964 | 2,788 |
+| 100 | 2,088 | 2,840 | 2,994 |
+| 250 | 1,998 | 1,760 | 2,236 |
+| 500 | 1,920 | 1,740 | 3,972 |
 
 | Size | Generating shapes | Checks | Maximum shape depth |
 |---:|---|---:|---:|
-| 30 | −0.125, −0.125 | 11,105 | 14 |
-| 50 | −0.125, 0.2 | 7,888 | 16 |
-| 100 | −0.125, −0.125 | 8,882 | 13 |
-| 30 | −0.25, 0.2 | 10,042 | 19 |
-| 30 | −0.375, 0.2 | 12,518 | 23 |
+| 30 | −0.125, −0.125 | 11,850 | 14 |
+| 50 | −0.125, 0.2 | 5,894 | 16 |
+| 100 | −0.125, −0.125 | 5,976 | 13 |
+| 30 | −0.25, 0.2 | 10,434 | 19 |
+| 30 | −0.375, 0.2 | 14,212 | 23 |
 
-Across these searches the polygon excluded 11,926 cells in 21,574
+Across these searches the polygon excluded 12,824 cells in 22,496
 attempts. One check short of the normal size-30 proof, the search
 retained an upper bound and left the global fit uncertified. The
-[C++ challenges](affine_profile_test.cpp) cover 72,225 polygon values,
-6,750 integrated curvature inequalities, 50 competitive hulls, exact
+[C++ challenges](affine_profile_test.cpp) cover 72,225 polygon values and pointwise curvature bounds,
+6,750 integrated curvature inequalities, 100 competitive hulls, exact
 uniform contact and the two off-center witnesses from the
 [multiple-mode example](mode_profile.md). These checks complement
 the proof under the [interval assumptions](exclusion.md).
 
-Checks differ in cost. On the normal sample of size 30 the search
-used 5,165 checks versus 94,060 in hybrid mode. Median elapsed times
-on this machine were 6.214 s and 2.076 s respectively. To repeat,
-warm the worker with one fit, then time the full calls with
-`system.time` on the same sample, setting `shape_only` successively
+## Timing the two searches
+
+On this machine the shape-only search was faster in 17 of 20 pairs.
+Elapsed times summed to 75.9 s for shape-only and 104.0 s for hybrid.
+Hybrid won on the normal sample of size 50, the half-shape sample
+of size 100 and the symmetric negative-shape sample of size 30.
+The last case took 5.45 s for shape-only and 3.18 s for hybrid.
+These are single paired measurements with the worker already compiled.
+We ran three batches concurrently, using arguments `30 50 100`,
+`250 500` and `tails`, with one thread per numerical library.
+The sums measure elapsed time per fit added across batches.
+
+On the normal sample of size 30 the search used 5,378 checks versus
+94,060 in hybrid mode. Median elapsed times were 1.871 s and 2.155 s
+respectively. The earlier shape-only implementation took 6.214 s.
+To repeat, warm the worker with one fit, then time the full calls
+with `system.time` on the same sample, setting `shape_only` successively
 to false, true, true, false, false and true. Compare the three
 elapsed values per mode. These selected cases give no guarantee of
 speed or successful certification on other samples.

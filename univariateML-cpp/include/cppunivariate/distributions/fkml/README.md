@@ -109,8 +109,12 @@ is available via `mlfkml_certified(x, shape_only=TRUE)`. The polygon
 sweep and integrated curvature bound keep one enclosure per shape cell.
 All 15 ordinary and five heavy-tail examples certified without location
 or scale splits and returned the same coefficient and likelihood bounds
-as the hybrid fitter. The hybrid search remains the default because its
-individual checks can be faster.
+as the hybrid fitter. A uniform upper bound of $1/4$ on standardized
+log-density curvature lets the sweep group nearby observations.
+Skipping irrelevant rays and earlier crossings helped the shape-only
+search run faster in [17 of 20 paired timings](../../../../../dev/research/fkml/affine_profile.md#timing-the-two-searches).
+The hybrid search remains the default. It was faster on three samples,
+including one with both shapes negative.
 A [conditional concavity check](../../../../../dev/research/fkml/conditional.md)
 can eliminate both coordinates in one step, with interval subdivision
 as a fallback. For negative shapes a joint quadratic can offset
