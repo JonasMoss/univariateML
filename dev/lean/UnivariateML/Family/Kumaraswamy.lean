@@ -50,17 +50,17 @@ def profile (x : Fin n → ℝ) (a : ℝ) : ℝ := logLik x a (shape x a)
 
 def domain : Set (ℝ × ℝ) := Ioi 0 ×ˢ Ioi 0
 
-private theorem t_pos {x : Fin n → ℝ} (hx : ∀ i, x i ∈ Ioo 0 1) (i : Fin n) :
+theorem t_pos {x : Fin n → ℝ} (hx : ∀ i, x i ∈ Ioo 0 1) (i : Fin n) :
     0 < t x i := neg_pos.mpr (log_neg (hx i).1 (hx i).2)
 
-private theorem q_lt_one {a s : ℝ} (ha : 0 < a) (hs : 0 < s) :
+theorem q_lt_one {a s : ℝ} (ha : 0 < a) (hs : 0 < s) :
     exp (-(a * s)) < 1 := exp_lt_one_iff.mpr (neg_neg_of_pos (mul_pos ha hs))
 
 private theorem q_le_neg_log {q : ℝ} (hq : q < 1) : q ≤ -log (1 - q) := by
   have h := log_le_sub_one_of_pos (sub_pos.mpr hq)
   linarith
 
-private theorem G_pos (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, x i ∈ Ioo 0 1)
+theorem G_pos (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, x i ∈ Ioo 0 1)
     {a : ℝ} (ha : 0 < a) : 0 < G x a := by
   let : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
   exact Finset.sum_pos (fun i _ ↦ (exp_pos _).trans_le
@@ -97,7 +97,7 @@ theorem held_a (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, x i ∈ Ioo 0 1)
   unfold profile logLik
   linarith only [h', he]
 
-private def g₁ (s a : ℝ) : ℝ := -s * exp (-(a * s)) / (1 - exp (-(a * s)))
+def g₁ (s a : ℝ) : ℝ := -s * exp (-(a * s)) / (1 - exp (-(a * s)))
 
 private def g₂ (s a : ℝ) : ℝ := s ^ 2 * exp (-(a * s)) / (1 - exp (-(a * s))) ^ 2
 
@@ -121,7 +121,7 @@ private theorem g₁_deriv {s a : ℝ} (hs : 0 < s) (ha : 0 < a) :
   · unfold g₂
     ring
 
-private def G₁ (x : Fin n → ℝ) (a : ℝ) : ℝ := ∑ i, g₁ (t x i) a
+def G₁ (x : Fin n → ℝ) (a : ℝ) : ℝ := ∑ i, g₁ (t x i) a
 
 private def G₂ (x : Fin n → ℝ) (a : ℝ) : ℝ := ∑ i, g₂ (t x i) a
 
@@ -211,22 +211,30 @@ private theorem deriv2_neg_of_calculation {f score : ℝ → ℝ}
   change deriv (deriv f) a < 0
   rwa [he.deriv_eq, hd.deriv]
 
+def score (x : Fin n → ℝ) (a : ℝ) :=
+  n * a⁻¹ - n * (G₁ x a / G x a) - (∑ i, t x i) + G₁ x a
+
+theorem profile_deriv (hn : 0 < n) {x : Fin n → ℝ}
+    (hx : ∀ i, x i ∈ Ioo 0 1) {a : ℝ} (ha : 0 < a) :
+    HasDerivAt (profile x) (score x a) a := by
+  unfold score
+  have hG := G_pos hn hx ha
+  have hd := ((((hasDerivAt_log ha.ne').const_mul (n : ℝ)).sub
+    (((G_deriv hx ha).log hG.ne').const_mul (n : ℝ))).sub
+    ((hasDerivAt_id a).mul_const (∑ i, t x i))).add (G_deriv hx ha)
+  have he : (fun y ↦ n * log y - n * log (G x y) - y * (∑ i, t x i) + G x y +
+    (n * log n + (∑ i, t x i) - n)) =ᶠ[𝓝 a] profile x :=
+    (show ∀ᶠ y in 𝓝 a, y ∈ Ioi (0 : ℝ) from Ioi_mem_nhds ha).mono fun y hy ↦
+      (profile_eq hn hx hy).symm
+  simpa using (hd.add_const _).congr_of_eventuallyEq he.symm
+
 /-- The profile is strictly concave on the positive shape axis,
 including for constant samples. -/
 theorem profile_strictConcave (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, x i ∈ Ioo 0 1) : StrictConcaveOn ℝ (Ioi 0) (profile x) := by
   have hN : (0 : ℝ) < n := by exact_mod_cast hn
-  apply deriv2_neg_of_calculation (score := fun a ↦
-    n * a⁻¹ - n * (G₁ x a / G x a) - (∑ i, t x i) + G₁ x a)
-  · intro a ha
-    have hG := G_pos hn hx ha
-    have hd := ((((hasDerivAt_log ha.ne').const_mul (n : ℝ)).sub
-      (((G_deriv hx ha).log hG.ne').const_mul (n : ℝ))).sub
-      ((hasDerivAt_id a).mul_const (∑ i, t x i))).add (G_deriv hx ha)
-    have he : (fun y ↦ n * log y - n * log (G x y) - y * (∑ i, t x i) + G x y +
-      (n * log n + (∑ i, t x i) - n)) =ᶠ[𝓝 a] profile x :=
-      (show ∀ᶠ y in 𝓝 a, y ∈ Ioi (0 : ℝ) from Ioi_mem_nhds ha).mono fun y hy ↦ (profile_eq hn hx hy).symm
-    simpa using (hd.add_const _).congr_of_eventuallyEq he.symm
+  apply deriv2_neg_of_calculation (score := score x)
+  · exact fun _ ha ↦ profile_deriv hn hx ha
   · intro a ha
     have hG := G_pos hn hx ha
     have hd := ((((hasDerivAt_inv ha.ne').const_mul (n : ℝ)).sub
@@ -282,7 +290,8 @@ theorem profile_tendsto_zero (hn : 0 < n) {x : Fin n → ℝ}
     have h := R_eq hx ha
     dsimp
     linarith
-  have h := (tendsto_neg_atTop_atBot.comp ((tendsto_log_atTop.comp hG).const_mul_atTop hN)).atBot_add
+  have h :=
+    (tendsto_neg_atTop_atBot.comp ((tendsto_log_atTop.comp hG).const_mul_atTop hN)).atBot_add
     ((((linear_tendsto_zero (∑ i, t x i)).neg.sub (R_tendsto hx))).const_add
       ((n : ℝ) * log n + (∑ i, t x i) - n))
   refine h.congr' ?_
@@ -335,16 +344,23 @@ theorem profile_tendsto_atTop (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, x i 
   dsimp [δ] at *
   nlinarith only [hla, hh]
 
-private theorem held_b_strictConcave (hn : 0 < n) {x : Fin n → ℝ}
+def fixedScore (x : Fin n → ℝ) (b a : ℝ) :=
+  n * a⁻¹ - (∑ i, t x i) - (b - 1) * G₁ x a
+
+theorem fixed_deriv {x : Fin n → ℝ} (hx : ∀ i, x i ∈ Ioo 0 1)
+    (b : ℝ) {a : ℝ} (ha : 0 < a) :
+    HasDerivAt (fun u ↦ logLik x u b) (fixedScore x b a) a := by
+  unfold fixedScore
+  simpa [logLik, Pi.sub_def] using ((((hasDerivAt_log ha.ne').add_const (log b)).const_mul
+    (n : ℝ)).sub (((hasDerivAt_id a).sub_const 1).mul_const (∑ i, t x i))).sub
+    ((G_deriv hx ha).const_mul (b - 1))
+
+theorem held_b_strictConcave (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, x i ∈ Ioo 0 1) {b : ℝ} (hb : 0 < b) :
     StrictConcaveOn ℝ (Ioi 0) (fun a ↦ logLik x a b) := by
   have hN : (0 : ℝ) < n := by exact_mod_cast hn
-  apply deriv2_neg_of_calculation (score := fun a ↦
-    n * a⁻¹ - (∑ i, t x i) - (b - 1) * G₁ x a)
-  · intro a ha
-    simpa [logLik, Pi.sub_def] using ((((hasDerivAt_log ha.ne').add_const (log b)).const_mul
-      (n : ℝ)).sub (((hasDerivAt_id a).sub_const 1).mul_const (∑ i, t x i))).sub
-      ((G_deriv hx ha).const_mul (b - 1))
+  apply deriv2_neg_of_calculation (score := fixedScore x b)
+  · exact fun _ ha ↦ fixed_deriv hx b ha
   · intro a ha
     have hd := (((hasDerivAt_inv ha.ne').const_mul (n : ℝ)).sub_const
       (∑ i, t x i)).sub ((G₁_deriv hx ha).const_mul (b - 1))

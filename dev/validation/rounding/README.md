@@ -153,6 +153,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck \
   UnivariateML.Family.PortableRational UnivariateML.Family.CauchyDisk UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricTailProfile UnivariateML.Family.AsymmetricHuge UnivariateML.Family.AsymmetricPairOverflow \
   UnivariateML.Family.AsymmetricScaledPair UnivariateML.Family.AsymmetricSymmetry UnivariateML.Family.AsymmetricCounts UnivariateML.Family.AsymmetricRank \
+  UnivariateML.Family.KumaraswamyCheck \
   UnivariateML.Family.PigProfile UnivariateML.Family.PigJoint \
   UnivariateML.Family.PigCut UnivariateML.Family.NegBinomialCut \
   UnivariateML.Family.HuberCheck UnivariateML.Family.GompertzScaledCheck \
@@ -171,9 +172,9 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/NegBinomialCutChecks.lean)
 ```
 
-The reproduction commands list 73 targets for Lean 4.36.0. The
+The reproduction commands list 76 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 301 audited theorems.
+`Classical.choice` and `Quot.sound` for the 308 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
@@ -240,7 +241,8 @@ coefficient held in Gompertz, Lomax and Kumaraswamy.
 
 [Joint profiles](../../research/joint-profiles.md) cover Gompertz and Kumaraswamy with
 both coefficients free and transformed gamma in either direction with
-only `shape1` held.
+only `shape1` held. [Kumaraswamy Lean replay](../../research/joint-profiles.md#lean-replay-for-both-shapes-and-each-hold)
+checks the joint fit and each single hold.
 
 [Joint Lomax](../../research/lomax-rounding.md) enumerates stationary
 rates and compares all peaks with the optimized exponential limit.

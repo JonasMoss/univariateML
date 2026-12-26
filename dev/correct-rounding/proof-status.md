@@ -21,8 +21,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 258 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 65
+[Audit.lean](../validation/rounding/Audit.lean) lists 308 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 76
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -34,6 +34,7 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [ScoreBracket](../lean/UnivariateML/Generic/ScoreBracket.lean) and [AsymmetricLogisticBracket](../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | `Score.bracket`, `existsUnique_mle`, `bracket` | Unique maximum for the transformed objective and localization given inequalities over four full sides. The numerical checker below uses these real inequalities. |
 | [FatigueCuts](../lean/UnivariateML/Family/FatigueCuts.lean) and [FatigueSearch](../lean/UnivariateML/Family/FatigueSearch.lean) | `joint_score_sign`, `joint_shape_cut_rat`, `Search.fit_correct` | From positive nonconstant rational excesses to both nearest-even words of the unique Birnbaum–Saunders maximum, with overflow sentinels. |
 | [Huber](../lean/UnivariateML/Family/Huber.lean) | `joint_of_scores` | At fixed cutoff any joint score zero is a global maximum. See the active-set results below. |
+| [KumaraswamyCheck](../lean/UnivariateML/Family/KumaraswamyCheck.lean) | `certified`, `held_a_certified`, `held_b_certified` | Check both free shapes or either single hold using rational log and power bounds. |
 | [HuberCheck](../lean/UnivariateML/Family/HuberCheck.lean) | `certified`, `multiple`, `unbounded` | Recompute the scale quadratic from tagged observations and prove both words for a unique fit, or classify a flat interval or divergence. |
 | [GompertzScaledCheck](../lean/UnivariateML/Family/GompertzScaledCheck.lean) | `endpoint`, `certified`, `invalid`, `unbounded`, `unattained` | Scaled exponential bounds, nearest-even hazard and growth, and exact boundary outcomes. |
 | [HuberActive](../lean/UnivariateML/Family/HuberActive.lean) | `joint_all_tail`, `joint_active`, `joint_active_singleton`, `quadratic_cut`, `Active.test_correct`, `Active.word_correct` | Maximizing intervals, sufficient split conditions and nearest-even signed affine comparisons given the quadratic root. The standalone C++ search constructs the split. |
@@ -131,7 +132,7 @@ A successful rigorous interval inclusion stands on its own.
 | Log-logistic shape and scale | [LogLogistic.jointMLE](../lean/UnivariateML/Family/LogLogistic.lean) for positive nonconstant data | [Equal opposite-pair products](../validation/rounding/llogistic.md) give scale equal to their square root, excluding scale ties on binary64 data. Asymmetric scale and general shape ties remain open here. Log inputs need not be rational. |
 | Joint Poisson–inverse Gaussian | [Profile concavity](../../univariateML-cpp/include/cppunivariate/distributions/pig/README.md#shape-profile-certificate) and the sample mean reduction | [Python cut tests](../validation/rounding/count_fit.md) use rational means and quadratic-field shape signs. [PigCut.certified](../lean/UnivariateML/Family/PigJoint.lean) proves strict global optimality over positive means and shapes and both nearest-even roundings from executable acceptance. |
 | Negative binomial size and probability | [NegBinomial.jointMLE_iff](../lean/UnivariateML/Family/NegBinomial.lean) for positive mean requires variance with divisor $n$ above the mean | [Joint count checks](../validation/rounding/count_fit.md) use rational sums and log bounds at public cuts. [NegBinomial.Cut.certified](../lean/UnivariateML/Family/NegBinomialCut.lean) proves uniqueness and both roundings from executable acceptance. Both coordinates are transcendental by the written Hermite–Lindemann argument. The separate Lean theorem [transcendental_shape](../lean/UnivariateML/Family/TranscendenceNegBinomial.lean) takes SC explicitly. Holding size gives a different, rational probability test. |
-| Kumaraswamy shapes | [Kumaraswamy.existsUnique_joint](../lean/UnivariateML/Family/Kumaraswamy.lean) for nonconstant samples in $(0,1)$ | [Profile checks](../research/joint-profiles.md) enclose both coordinates. General midpoint exclusion and formal numerical verification remain open here. |
+| Kumaraswamy shapes | [Kumaraswamy.existsUnique_joint](../lean/UnivariateML/Family/Kumaraswamy.lean) for nonconstant samples in $(0,1)$ | [Profile checks](../research/joint-profiles.md) enclose both coordinates. [Lean replay](../research/joint-profiles.md#lean-replay-for-both-shapes-and-each-hold) proves unique optimality and rounding for accepted joint and single-hold fits. General midpoint exclusion remains open. |
 | Lomax shape and scale | [LomaxPeaks.enumerate](../lean/UnivariateML/Family/LomaxEnumeration.lean) reduces positive samples to finitely many comparisons | [Peak comparison](../research/lomax-rounding.md) uses strict enclosures. For algebraic data, excluding ties between distinct stationary rates uses a two-exponent form of SC. Excluding a finite versus exponential tie is unconditional. Neither result excludes coefficient midpoints. |
 
 ### Held fits and exact controls

@@ -222,3 +222,58 @@ Both real maximizers exist and are unique. In the first sample the rounded
 second shape has bits `7fefffffffff95f1`. In the second it exceeds the
 round-to-nearest overflow threshold. The interval calculations are part of
 the Python pilot and have no Lean verification of their own.
+
+### Lean replay for both shapes and each hold
+
+[The checker](../lean/UnivariateML/Family/KumaraswamyCheck.lean) starts
+from binary64 input words. It checks support, distinctness for the joint
+fit, and the proposed log enclosures for the decoded observations.
+At each positive rational probe $a$, set $z_i=\log x_i$,
+$q_i=\exp(a z_i)$ and $y_i=\log(1-q_i)$. Scaled Taylor bounds check
+the power enclosures. To validate a box $[l_i,h_i]$ for $y_i$, check
+that the upper bound on $\exp(l_i)$ is below the lower bound on
+$1-q_i$, and conversely for $h_i$, allowing equality. This checks the
+whole input interval at each step. The sums give
+
+$$
+G=-\sum_i y_i,\qquad G'=\sum_i z_i q_i/(1-q_i),\qquad
+S(a,b)=n/a+\sum_i z_i-(b-1)G'.
+$$
+
+| Free shapes | Lean result in `Kumaraswamy.Check` | Acceptance argument |
+| --- | --- | --- |
+| Both | `certified` | Bracket the root of $S(a,n/G(a))$ by strict signs. The first bracket must fit one rounding cell. Since $n/G$ increases, its two outer endpoint bounds must fit the second cell. |
+| Only b | `held_a_certified` | Match the probe to the exact held word. Enclose $n/G(a)$ directly. |
+| Only a | `held_b_certified` | Use the exact held word in $S(a,b)$ and bracket its root by strict signs. |
+
+Each theorem derives unique global optimality on the positive parameter
+domain and nearest-even rounding of every free coordinate. The held
+checks allow constant samples. The theorem hypotheses contain no
+transcendence or midpoint-exclusion assumption. Acceptance is sufficient.
+Failure can reflect an inadequate witness or an unsupported argument.
+The checks use the original unscaled sums, so the extreme overflow
+examples above remain separate Python evidence.
+
+**Rounding the first shape too early changes the answer.** For observations
+$(3/8,5/8)$ the accepted joint words are `40122425656608cc` and
+`402cf8e43a98bced`. Holding the first shape at exactly that rounded word
+gives second shape `402cf8e43a98bcee`. The two adjacent second words
+each fail the other check.
+
+[Replay](../validation/rounding/replay_kumar.py) uses the existing Arb
+verifier for proposed words and brackets, then mpmath at 200 bits for
+untrusted witness boxes. Lean checks the boxes with reduction factor 5
+and 34 Taylor terms. The fixed test margins are chosen for these samples.
+Four joint and ten held checks pass. All 36 adjacent free-word changes
+and six corruptions of inputs, probes or the held word fail. To reproduce
+in the [cloud Lean setup](../lean/README.md) with the
+[Python dependencies](../validation/rounding/README.md), run from the root.
+
+```sh
+cd dev/lean
+export LEAN_NUM_THREADS=1
+lake --packages=/workspace/lean-cloud/packages.json build UnivariateML.Family.KumaraswamyCheck
+lake --packages=/workspace/lean-cloud/packages.json env python3 ../validation/rounding/replay_kumar.py
+```
+
+Pass `--emit` to inspect the generated Lean checks without running them.

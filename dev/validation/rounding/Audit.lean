@@ -1,3 +1,4 @@
+import UnivariateML.Family.KumaraswamyCheck
 import UnivariateML.Family.NegBinomialCut
 import UnivariateML.Family.PigCut
 import UnivariateML.Family.PigProfile
@@ -377,3 +378,10 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.PigCut.prof_best
 #print axioms UnivariateML.PigCut.reduce
 #print axioms UnivariateML.PigCut.certified
+#print axioms UnivariateML.Kumaraswamy.profile_deriv
+#print axioms UnivariateML.Kumaraswamy.Check.shape_mono
+#print axioms UnivariateML.Kumaraswamy.Check.bracket
+#print axioms UnivariateML.Kumaraswamy.Check.Probe.correct
+#print axioms UnivariateML.Kumaraswamy.Check.certified
+#print axioms UnivariateML.Kumaraswamy.Check.held_a_certified
+#print axioms UnivariateML.Kumaraswamy.Check.held_b_certified

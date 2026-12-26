@@ -108,6 +108,7 @@ public import UnivariateML.Family.PigJoint
 public import UnivariateML.Family.TranscendenceNegBinomial
 public import UnivariateML.Family.Discrete
 public import UnivariateML.Family.Kumaraswamy
+public import UnivariateML.Family.KumaraswamyCheck
 public import UnivariateML.Generic.LocationScale
 public import UnivariateML.Generic.ScoreBracket
 public import UnivariateML.Family.LocScaleInstances

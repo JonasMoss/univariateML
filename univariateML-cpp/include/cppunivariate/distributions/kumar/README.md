@@ -185,3 +185,8 @@ The [conditional binary64 experiment](../../../../../dev/validation/rounding/con
 covers holding either coefficient to fit the other.
 
 See the [joint binary64 experiment](../../../../../dev/research/joint-profiles.md#kumaraswamy) for the scaled score and adjacent overflow examples.
+
+The [Lean replay](../../../../../dev/research/joint-profiles.md#lean-replay-for-both-shapes-and-each-hold)
+proves unique optimality and nearest-even rounding for accepted joint and
+single-hold certificates. The joint check propagates the full first-shape
+bracket into the second shape. The package fitter is unchanged.
