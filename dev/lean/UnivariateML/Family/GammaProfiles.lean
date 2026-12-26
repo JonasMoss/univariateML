@@ -159,7 +159,6 @@ theorem joint (f : Family) (hn : 0 < n) (hx : Support f x) (hl : 0 < l) (hr : 0 
     ∃ t ∈ Ioo l r, ∀ p : ℝ × ℝ,
       p ∈ domain ∧ IsMaxOn (fun q : ℝ × ℝ ↦ logLik f x q.1 q.2) domain p ↔
       p = (t, second f (avg (y f x)) t) := by
-
   have hd := fun t (ht : 0 < t) ↦ hasDerivAt_profile hn (y_pos f hx) ht
   have anti : StrictAntiOn (fun t ↦ scoreGap t - jensenGap (y f x)) (Ioi 0) :=
     fun _ ha _ hb hab ↦ sub_lt_sub_right (scoreGap_strictAnti ha hb hab) _
@@ -186,7 +185,6 @@ theorem joint (f : Family) (hn : 0 < n) (hx : Support f x) (hl : 0 < l) (hr : 0 
 theorem heldShape (f : Family) (hn : 0 < n) (hx : Support f x) (hk : 0 < k) :
     ∀ u, u ∈ Ioi 0 ∧ IsMaxOn (logLik f x k) (Ioi 0) u ↔
       u = second f (avg (y f x)) k := by
-
   obtain ⟨hb, he, lt⟩ := optimal f hn hx hk
   refine strict_iff (s := Ioi 0) (v := logLik f x k) hb ?_
   intro b hbb ne
