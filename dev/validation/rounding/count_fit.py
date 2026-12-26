@@ -34,16 +34,37 @@ def _regime(family, xs):
     return regime
 
 
-def _round(sign):
+def _round(sign, seed=None):
     """Bisect positive words, including exact ties, within the pilot budget."""
     # Both power-of-two endpoints own their outer midpoint.
     if sign(cell(LOW).lower) < 0 or sign(cell(HIGH).upper) > 0:
         raise ArithmeticError("root outside search budget")
     lo, hi = int(bits(LOW), 16), int(bits(HIGH), 16)
+
+    def above(word):
+        c = sign(cell(decode(f"{word:016x}")).upper)
+        return c > 0 or (c == 0 and word % 2 == 1)
+
+    # Only comparisons move the bracket. A native word changes the order
+    # of probes, never the acceptance condition.
+    if type(seed) is float and LOW <= seed <= HIGH:
+        pivot = int(bits(seed), 16)
+        step = 1
+        if above(pivot):
+            lo = pivot + 1
+            while pivot + step < hi and above(pivot + step):
+                lo = pivot + step + 1
+                step *= 2
+            hi = min(hi, pivot + step)
+        else:
+            hi = pivot
+            while pivot - step >= lo and not above(pivot - step):
+                hi = pivot - step
+                step *= 2
+            lo = max(lo, pivot - step + 1)
     while lo < hi:
         mid = (lo+hi)//2
-        c = sign(cell(decode(f"{mid:016x}")).upper)
-        if c > 0 or (c == 0 and mid % 2):
+        if above(mid):
             lo = mid+1
         else:
             hi = mid
@@ -73,13 +94,15 @@ def verify(family, xs, candidate):
     return "certified"
 
 
-def fit(family, xs):
+def fit(family, xs, seed=None):
     """Return status and (mean, shape) or (size, prob) only after replay."""
     regime = _regime(family, xs)
     if regime != "finite":
         return regime, None
     try:
-        pair = tuple(_round(sign) for sign in _comparators(family, xs))
+        if not isinstance(seed, tuple) or len(seed) != 2:
+            seed = (None, None)
+        pair = tuple(_round(sign, z) for sign, z in zip(_comparators(family, xs), seed))
     except ArithmeticError:
         return "inconclusive", None
     if verify(family, xs, pair) != "certified":

@@ -62,6 +62,17 @@ class CountFit(unittest.TestCase):
             with self.assertRaises(ArithmeticError):
                 _round(lambda q: (target > q) - (target < q))
 
+    def test_seed_order_does_not_change_cell(self):
+        for z in (LOW, 1., 1.5, HIGH):
+            for target in (cell(z).lower, cell(z).upper):
+                for seed in (LOW, HIGH, z, math.nextafter(z, 0.), math.nextafter(z, math.inf)):
+                    self.assertEqual(_round(lambda q: (target > q) - (target < q), seed), z)
+        for family in FAMILIES:
+            xs = (0, 4)
+            expected = fit(family, xs)
+            for seed in ((LOW, HIGH), (HIGH, LOW), (math.nan, math.inf), (1.,), expected[1]):
+                self.assertEqual(fit(family, xs, seed), expected)
+
     def test_pig_rational_roots(self):
         for xs, target in (((0,)*13 + (2,)*3, (3/8, 3/32)),
                            ((0,)*13 + (3,)*7, (21/20, 21/50))):

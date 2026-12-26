@@ -548,3 +548,9 @@ The [Lean model](../../../../../dev/lean/UnivariateML/Family/NegBinomialFit.lean
 proves the outcome and nearest-even rounding for unique fits.
 The [replay](../../../../../dev/validation/rounding/native/exact64.md#final-three-configurations)
 checks agreement with C++ on selected inputs.
+
+## Joint binary64 validation
+
+The [paired count pilot](../../../../../dev/validation/rounding/count_fit.md)
+checks both free coefficients using exact harmonic sums and bounded logarithms at size and transformed probability cuts.
+It is a separate bounded Python verifier. The package fitting contract is unchanged.

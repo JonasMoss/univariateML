@@ -5,6 +5,9 @@
 [Statistical outcomes](../../../univariateML-cpp/include/cppunivariate/core/outcome.hpp) ·
 [Existing accuracy contract](../../design/accuracy-contract.md)
 
+The [joint count pilot](count_fit.md) compares exact PIG and bounded-log
+negative binomial cut checks on identical integer samples.
+
 The [portable certificate replay](certificates/README.md)
 covers **45 configurations** in a separate Lean process. These include
 all 37 configurations in the header-only fitter. The standalone C++
