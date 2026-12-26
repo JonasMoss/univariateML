@@ -30,6 +30,9 @@ remain outside this arithmetic proof. The separate [analytic Lean results](../fk
 establish boundedness exactly for samples without a strict majority in the
 all-free model. The [half-tie proof](../fkml/subsets.md#exact-half-ties)
 settles the all-free attainment criterion including equality at the ceiling.
+The [held-coordinate modules](../fkml/subsets.md#held-coordinates-in-lean)
+prove the real support and collapse criteria across all 15 subsets.
+They do not certify floating-point comparisons at the critical height.
 
 ## Coefficient rounding
 

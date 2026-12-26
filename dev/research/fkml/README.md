@@ -162,13 +162,13 @@ their existing certification status.
 * [Adversarial checks and proof review](review.md)
 * [Actual uniform fits on paired samples](uniform_fit.md)
 
-The analytic results are written proofs. Lean checks the
+The notes include written proofs. Lean checks the
 [integer spacing implication](../../lean/UnivariateML/Family/FKMLSpacing.lean)
 and [selected arithmetic lemmas](../../lean/UnivariateML/Family/FKML.lean)
 for support, collapse, capacity and the uniform plateau.
 The [likelihood proofs](subsets.md#lean-coverage-of-existence) also cover
-all-free boundedness, [exact half ties](subsets.md#exact-half-ties) and fixed-scale
-attainment given feasibility. None of the asymptotic
+[exact half ties](subsets.md#exact-half-ties) and the
+[existence and failure criteria for all 15 free subsets](subsets.md#held-coordinates-in-lean). None of the asymptotic
 laws certifies the output of the numerical search.
 
 ## Lean coverage of estimator limits

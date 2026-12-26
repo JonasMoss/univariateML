@@ -162,7 +162,11 @@ The [finite-sample Lean proofs](../../../../../dev/research/fkml/subsets.md#lean
 settle the all-free boundedness and attainment criteria, including the
 [sharp half-tie ceiling](../../../../../dev/research/fkml/subsets.md#exact-half-ties).
 A numerical comparison with that ceiling can still be undecided.
-With fixed scale the proofs reduce positive attainment to feasibility.
+The [held-coordinate theorems](../../../../../dev/research/fkml/subsets.md#held-coordinates-in-lean)
+cover all 15 nonempty free subsets. Fixed scale uses a support intersection.
+Free scale uses the collapse exponents, followed at zero by a comparison
+with every admissible limiting height. The numerical fitter can leave
+that comparison unresolved.
 
 The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lean.md)
 verify the centered power criterion and its limiting maximizer in Lean.

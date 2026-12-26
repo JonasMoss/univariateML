@@ -112,12 +112,64 @@ The standardized quantile is $1/(1-u)-1/u$. Each tie contributes
 $1/(8\sigma)$, and each other observation contributes at least a positive
 sample-dependent constant times $\sigma$ for $0<\sigma\le1$.
 
-For closed restrictions in the ambient coordinates, `subhalf_restricted`
-requires a positive trial. At fixed scale `fixed_scale_iff` equates positive
-attainment with positive feasibility at every multiplicity. Neither result
-supplies the explicit support test for every held mask. General held-shape
-exponents and generic uniqueness remain written arguments under
-[#114](https://github.com/JonasMoss/univariateML/issues/114).
+## Held coordinates in Lean
+
+The [15 free subsets](#all-15-subsets) use two theorem families in
+`Asymptotics.FKMLGlobal`. The arguments of `holds` are location, scale,
+left shape and right shape. Use `none` for a free coordinate and
+`some y` for a held value. The assumptions are a nonempty finite sample,
+valid held shapes in $[-1,1]$ and positive scale. Repeated observations
+are allowed. The results use real arithmetic and the inclusive endpoint
+density. Generic uniqueness remains a written argument.
+
+| Free coordinates | Attainment | Failure |
+|---|---|---|
+| Any nonempty subset of $\{\mu,a,b\}$ (7 fits) | `fixed_support` | `fixed_failure_iff` |
+| $\sigma$ with any subset of $\{a,b\}$ (4 fits) | `Collapse.attainment_iff` at the held center | `Collapse.unbounded_of_neg` or `Collapse.finite_escape` |
+| $\mu,\sigma$ with any subset of $\{a,b\}$ (4 fits) | `Collapse.attainment_iff` over observed levels | Same two failure theorems |
+
+[FKMLSupport](../../lean/Asymptotics/Families/FKMLSupport.lean) proves
+`density_pos_iff` from the quantile, including the two support contacts.
+At fixed scale only the smallest and largest observations constrain the
+location. Free shapes can be set to $-1$ to exhibit feasibility.
+`free_location_overlap` eliminates free location explicitly. When the two
+bounds coincide both shapes must be one. If the support test fails,
+every admissible likelihood product is zero. With free scale a sufficiently
+large scale always gives a positive trial.
+
+[FKMLCollapse](../../lean/Asymptotics/Families/FKMLCollapse.lean) proves
+`Collapse.bounded_iff` using the [exponents below](#existence-rules).
+`Collapse.observed` reduces all nonpositive exponents to sample levels.
+If an occupied side has held nonnegative shape, its contribution to the
+exponent is represented by $n+1$. This forces positive total exponent.
+A positive shape eventually excludes the remote observation, while at
+zero the tail beats every power. For a fixed negative shape $-A$ the
+remote density divided by $\sigma^{1/A}$ tends to
+$(A|x_i-t|)^{-1-1/A}$. A free side uses the sharp rate-one bound from
+the [all-free argument](#exact-half-ties).
+
+At exponent zero the Lean criterion compares one finite trial with every
+admissible `Collapse.Face`. Occupied sides take their heaviest allowed
+shape. A held center forces offset zero, while a free center allows every
+offset $r$ through $\mu=t+\sigma r$. The central height is the density
+at zero for location $r$ and scale one. The statement ranges over all
+allowed shapes on empty sides. This avoids needing a separate formula
+for their optimum. `Collapse.sharp` approaches each height, and
+`Collapse.finite_escape` identifies a height equal to the least upper bound
+whenever the bounded likelihood fails to attain it. Equality at a finite
+trial suffices. `Collapse.log_attainment_iff` gives the extended log version.
+The critical comparison may still be numerically undecided.
+
+As a check, the module uses $(0,0,1)$ with location fixed at zero and
+left shape free. Holding the right shape at $-1,-1/2,-1/4$ gives exponents
+$-1,0,2$ respectively. Lean checks unboundedness in the first case, the
+critical exponent in the second and attainment in the third.
+
+Rebuild from the repository root with the [Lean setup](../../lean/README.md).
+
+~~~sh
+python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLSupport Asymptotics.Families.FKMLCollapse
+~~~
 
 ## Exact half ties
 
