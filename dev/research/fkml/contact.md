@@ -216,9 +216,61 @@ Along any subsequence with $Z_n\to z>0$ and $\max(L_n,R_n)\to g<z^2/J$,
 almost surely every global maximizer eventually has both shapes below
 one (`interior_of_score_gap`). Use $v=z/J$ and choose the expansion
 tolerance small enough to preserve the strict gap. This test spends
-the whole score gain competing with the boundary. To settle the full
-selection law in Lean (#114), one still needs the contribution from
-moving the endpoints separately and control of off-path maximizers.
+the whole score gain competing with the boundary.
+
+### Moving both endpoints at held location
+
+[Lean](../../lean/Asymptotics/Families/FKMLUniformMotion.lean) constructs a
+trial that recovers the two endpoint contributions up to an explicit
+remainder. Write $r_L=m-X_{(1)}$, $r_R=X_{(n)}-m$ and fix $v>0$. Set
+
+$$
+ s=1-v/\sqrt n,\qquad R_j=r_j+n^{-2},\qquad
+ a_j=Ss/R_j,\qquad q_n=(m,Ss,a_L,a_R).
+$$
+
+On any increasing subsequence with $n(S-r_j)\to e_j$ finite, the trial
+eventually has strictly positive likelihood and both shapes in $(0,1)$.
+Each endpoint clears its extreme by $n^{-2}$. In particular
+$n(a_j-s)\to e_j/S$, $\sqrt n(1-a_j)\to v$ and
+$n(a_L-a_R)\to(e_L-e_R)/S$ (`moving_trial`, `moving_shift`).
+The separate lemma `shape_rates` transfers radius and scale limits to
+shape limits for arbitrary fits with positive scale.
+
+Write $d_n=(m,Ss,s,s)$ and define
+
+$$
+ D_n(v)=\sum_i\left[
+ \log f_{q_n}(X_i)-\log f_{d_n}(X_i)
+ -\tfrac12(a_L-s+a_R-s)\right].
+$$
+
+Almost surely, along every such subsequence with $Z_n\to z$, the trial's
+log likelihood gain over truth satisfies (`moving_expansion`)
+
+$$
+ G_n(q_n)-D_n(v)\to vz-Jv^2/2+(e_L+e_R)/(2S).
+$$
+
+The endpoint term cancels against the better one-shape fit on the same
+sample (`excess_limit`). At $z>0$ take $v=z/J$. If $D_n(v)$ eventually
+stays above a constant strictly greater than $-z^2/(2J)$, every global
+centered maximizer eventually has both shapes below one
+(`interior_of_motion`). **This error bound is a hypothesis.**
+
+For a route to that bound, let $p,u$ be the ranks of one observation under
+$q_n,d_n$ respectively. The log density difference is bounded below by
+the weighted mean of
+
+$$
+ (a_j-s)(-\log p_j)+(1-s)(\log p_j-\log u_j),
+$$
+
+with $(p_L,p_R)=(p,1-p)$, similarly for $u$, and weights proportional to
+$p_j^{a_j-1}$. This follows from the tangent inequality for log-sum-exp
+(`rank_lower`). Lean verifies the summed bound with existence of all
+interior ranks (`motion_lower`). Controlling that sum near the extremes
+and bounding competing global fits remain open in Lean (#114).
 
 ### Direct test of uniform selection at held location
 

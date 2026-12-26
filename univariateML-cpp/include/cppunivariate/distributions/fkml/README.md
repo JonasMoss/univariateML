@@ -97,7 +97,10 @@ forces its free shape below one in every global fit almost surely
 eventually. Each side wins with limiting probability one half. A
 [common-shape trial](../../../../../dev/research/fkml/contact.md#common-shape-at-fixed-endpoints)
 at fixed endpoints can exclude both faces when the positive score
-gain exceeds the better boundary gain. This is a sufficient condition.
+gain exceeds the better boundary gain. A
+[trial with separate endpoints](../../../../../dev/research/fkml/contact.md#moving-both-endpoints-at-held-location)
+also yields a positive-score test conditional on a log-density error bound.
+The full two-shape selection probabilities remain open in Lean (#114).
 
 For unequal shapes the median generally differs from $\mu$. To compare
 shapes at a common median $m$ and interquartile range $s>0$, use
