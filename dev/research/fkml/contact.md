@@ -315,8 +315,8 @@ equals one or exceeds it. The pathwise result preserves the weak limit
 of this statistic. Its limit is positive with probability one half,
 since both exponential spacings are positive almost surely and the
 Gaussian score is centered and nondegenerate. The open-set inequality
-gives the lower bound. The matching upper bound and the joint MLE law
-remain open in Lean (#114).
+gives the lower bound. The negative-score argument below supplies the
+matching upper bound.
 
 ### Negative score and localization at held location
 
@@ -361,10 +361,55 @@ better boundary gain forces both support inequalities to be tight
 in the limit and the scaled common displacement to vanish. The two
 one-shape laws handle subsequences on the faces.
 
-The rates permit both shapes to be strictly below one at every finite
-sample size. To obtain exact selection in Lean (#114), the remaining
-step on negative-score paths is to exclude such interior maxima by a
-fixed-endpoint directional comparison.
+### Exact shape selection with both shapes free
+
+At uniform truth with location held and scale and both shapes free,
+[Lean](../../lean/Asymptotics/Families/FKMLUniformChoice.lean) proves
+the following limits for every measurable sequence of fits that almost
+surely maximizes globally eventually (`shape_selection_probability`).
+
+| Fitted shapes | Limiting probability | Limiting event |
+|---|---:|---|
+| Both below one | $1/2$ | $Z>0$ |
+| Left alone equals one | $1/4$ | $Z<0$, $e_L>e_R$ |
+| Right alone equals one | $1/4$ | $Z<0$, $e_R>e_L$ |
+
+The [fixed-endpoint comparison](../../lean/Asymptotics/Families/FKMLUniformLift.lean)
+is finite-sample. Suppose all observations are strictly inside the true
+support, $s=\hat\sigma/S\ge1/2$ and $s\le a,b<1$. A global maximizer
+must have positive likelihood. Multiply its scale and both shapes by
+$k=1/\max(a,b)$ to reach a face with the same endpoints. If $p$ and $u$
+are the old and new ranks, equality of the two quantiles gives
+
+$$
+ \frac{p^a-u^{ka}}{a}
+ =\frac{(1-p)^b-(1-u)^{kb}}{b}.
+$$
+
+For $p>u$ the right numerator is at most $(k-1)u$. Consequently
+$\log p-\log u\le4(k-1)$, with the same bound for complementary ranks.
+This bound survives arbitrarily small endpoint clearance. Applying the
+log-sum-exp tangent at the new ranks and using
+$(-\log u)(-\log(1-u))\le1$ gives a lower bound on the log gain
+per observation of $(k-1)[-s\,\mathrm{common}(x)-13(1-s)]$, where
+$\mathrm{common}(x)$ is the summand in $Z_n$. Global optimality gives
+(`interior_score`)
+
+$$
+ -s Z_n\le 13\sqrt n(1-s).
+$$
+
+Along the negative-score paths above with $e_L,e_R>0$, both endpoints
+eventually lie inside the true support, so $s\le a,b$. The right side
+vanishes and the left side tends to $-z>0$. Thus at least one shape must
+equal one eventually. The limiting shape contrast identifies which one
+when the spacings differ (`negative_choice`).
+
+The score and spacing limits assign zero probability to the exceptional
+events of a zero score, a zero spacing or equal spacings. The probability
+proof uses a continuous signed function vanishing on those events and
+the joint weak limit. The joint parameter and likelihood gain law for
+this fit remains open in Lean (#114).
 
 ### Direct test of uniform selection at held location
 
@@ -375,8 +420,8 @@ maximizing the ideal likelihood with probability tending to one,
 `selection_probability` gives the limit of the probability that **both**
 fitted shapes equal one. It is $1/2$ with either shape free alone and
 zero with both free. `exists_centered_mle` constructs a measurable
-maximizer almost surely for all $n\ge3$. This result leaves the
-individual face probabilities with two free shapes open in Lean.
+maximizer almost surely for all $n\ge3$. The individual face
+result above uses almost sure eventual maximization.
 
 The [formal comparison](../../lean/Asymptotics/Families/FKMLUniformTrial.lean)
 uses physical distance units. Let $R>r>0$ be the farther and nearer

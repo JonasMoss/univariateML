@@ -60,6 +60,8 @@ public import Asymptotics.Families.FKMLUniformRank
 public import Asymptotics.Families.FKMLUniformPositive
 public import Asymptotics.Families.FKMLUniformUpper
 public import Asymptotics.Families.FKMLUniformNegative
+public import Asymptotics.Families.FKMLUniformLift
+public import Asymptotics.Families.FKMLUniformChoice
 public import Asymptotics.Families.FKMLCollapse
 public import Asymptotics.Families.FKMLGlobalBase
 public import Asymptotics.Families.FKMLGlobalBridge

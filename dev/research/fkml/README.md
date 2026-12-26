@@ -205,6 +205,10 @@ laws certifies the output of the numerical search.
   [Negative-score localization](contact.md#negative-score-and-localization-at-held-location)
   gives the two endpoint limits, vanishing root-n scale and shape
   displacements, and the finer shape difference for all global selections.
+* [Exact two-shape selection](contact.md#exact-shape-selection-with-both-shapes-free)
+  at held location and free scale has limiting probabilities $1/2$ for
+  both shapes below one and $1/4$ for each single upper face. Lean verifies
+  the fixed-endpoint likelihood comparison and all three probabilities.
 * [Exact uniform selection](contact.md#direct-test-of-uniform-selection-at-held-location)
   with held location and free scale has limiting probability one half
   with one shape free and zero with both free. Lean also verifies
@@ -239,7 +243,8 @@ python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLHalf Asymptotics.
   Asymptotics.Families.FKMLUniformFaces Asymptotics.Families.FKMLUniformSlice \
   Asymptotics.Families.FKMLUniformMotion Asymptotics.Families.FKMLUniformRank \
   Asymptotics.Families.FKMLUniformPositive Asymptotics.Families.FKMLUniformUpper \
-  Asymptotics.Families.FKMLUniformNegative \
+  Asymptotics.Families.FKMLUniformNegative Asymptotics.Families.FKMLUniformLift \
+  Asymptotics.Families.FKMLUniformChoice \
   Asymptotics.Families.FKMLFractionalDensity Asymptotics.Families.FKMLUniformSingle \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \
   UnivariateML.Family.FKMLContact
