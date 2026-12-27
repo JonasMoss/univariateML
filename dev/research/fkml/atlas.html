@@ -118,7 +118,7 @@ let n=+(A>=.5)+(B>=.5),joint=['Location, scale and both shapes share the √n bl
 if(Math.min(A,B)===-1||Math.max(A,B)===1)joint+=' Project the Gaussian fit onto the allowed shape directions.'
 let mixed=Math.min(A,B)<.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
 let lean=n===0||(Math.min(A,B)>.5&&Math.max(A,B)<1)||(A===1&&B===1)
-el('joint').innerHTML=joint+' <b>'+(lean?'Joint law in Lean · 15/15.':mixed?'Lean proves the local optimizer law for all 15 fits. The global law is proved for location alone, with scale and both shapes fixed. The other 7 free-location fits still require score and likelihood bounds. The 7 fits with location fixed remain open globally.':'Written joint law · consistency in Lean.')+'</b>'
+el('joint').innerHTML=joint+' <b>'+(lean?'Joint law in Lean · 15/15.':mixed?'Lean proves the local optimizer law for all 15 fits. The global law is proved for location alone, with scale and both shapes fixed. '+(Math.min(A,B)>0?'With location and scale free and both shapes fixed, Lean also proves the √n scale rate. The joint limit remains open. ':'')+'The other 7 free-location fits still require score and likelihood bounds. The 7 fits with location fixed remain open globally.':'Written joint law · consistency in Lean.')+'</b>'
 el('rows').innerHTML=rules.map((r,i)=>'<tr class="'+([group(a),group(b)].includes(i)?'active':'')+'"><td>'+r.join('</td><td>')+'</td></tr>').join('')}
 function pick(e){
 let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse()),snap=t=>{let v=Math.max(-1,Math.min(1,Math.round(t*100)/100));return Math.abs(v*2-Math.round(v*2))<.056?Math.round(v*2)/2:v}

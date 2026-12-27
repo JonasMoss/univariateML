@@ -837,6 +837,40 @@ $Y_n$ from above, so the reverse drift bound now applies with arbitrarily
 high probability. The score identity gives $D_n=o_P(1)$ and hence the
 endpoint limit for $Y_n$ itself.
 
+**Location and scale free, both endpoints finite.** For $0<r<1/2<t<1$
+in either orientation, [`scale_control` and `scale_tight`](../../lean/Asymptotics/Families/FKMLMixedScale.lean)
+prove that every measurable, almost surely eventually global fit with
+both shapes held at truth satisfies
+
+$$
+\sqrt n\,|\hat\sigma/\sigma-1|
+\le |\Delta_{n,\log\sigma}|+o_P(1).
+$$
+
+Here $\Delta_{n,\log\sigma}$ is the normalized scale score at truth
+with the fractional endpoint fixed. The relative and log-scale errors
+agree to first order by `log_scale_equivalent`.
+
+The proof chooses a location-only reference fit at the true scale.
+Write $g_i$ for its fitted gaps and $y_i=k g_i+c$ for the joint fit's
+gaps, each in its own units, with $k=\sigma/\hat\sigma$.
+The shift score $A$ decreases with gap, so
+$\sum_i(y_i-g_i)(A(y_i)-A(g_i))\le0$. Both location score sums vanish.
+The scale score $S(g)=-1-gA(g)$ sums to zero at the joint fit.
+Substitution gives the finite-sample comparison
+
+$$
+(k-1)\left[n(k-1)+k\sum_i S(g_i)\right]\le0,
+\qquad n|1/k-1|\le\left|\sum_i S(g_i)\right|.
+$$
+
+The pole cancels in $S$. An integrable bound on its increments and
+the location-only rate $O_P(n^{-t})$ make replacing the reference gaps
+by the true gaps cost $o_P(\sqrt n)$ in the sum. This proves root-$n$
+localization of scale without an assumed rate for the joint endpoint.
+The Gaussian limit for scale and its joint law with the fitted endpoint
+remain open here.
+
 The general free-location theorem still assumes both estimates. The seven
 patterns with location held require a separate argument for the global fit.
 
