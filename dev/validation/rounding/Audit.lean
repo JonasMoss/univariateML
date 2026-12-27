@@ -26,6 +26,12 @@ import UnivariateML.Family.ExtremeValueCheck
 import UnivariateML.Family.BBinomTrials
 import UnivariateML.Family.ShiftedGompertzCheck
 import UnivariateML.Family.GEDLocationCheck
+import UnivariateML.Family.GammaPrimitive
+import UnivariateML.Family.GammaRatioShift
+import UnivariateML.Family.GammaRatioCheck
+import UnivariateML.Family.GEDLossBox
+import UnivariateML.Family.GEDScaleCheck
+import UnivariateML.Family.GEDJointCheck
 import UnivariateML.Family.GEDMedianCheck
 import UnivariateML.Family.GEDNormal
 import UnivariateML.Family.GenGammaLocationCheck
@@ -583,6 +589,15 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.ShiftedGompertzCheck.Escape.rate
 #print axioms UnivariateML.ShiftedGompertzCheck.Escape.joint
 #print axioms UnivariateML.GEDLocationCheck.Accept.correct
+#print axioms UnivariateML.GammaPrimitive.bounds
+#print axioms UnivariateML.GammaRatioShift.shift
+#print axioms UnivariateML.GammaRatioCheck.Valid.sound
+#print axioms UnivariateML.GEDLossBox.sound
+#print axioms UnivariateML.GEDLocationCheck.Bracket.correct
+#print axioms UnivariateML.GEDScaleCheck.Valid.sound
+#print axioms UnivariateML.GEDScaleCheck.Held.correct
+#print axioms UnivariateML.GEDJointCheck.Knots.correct
+#print axioms UnivariateML.GEDJointCheck.Joint.correct
 #print axioms UnivariateML.GEDMedianCheck.Middle.correct
 #print axioms UnivariateML.GEDMedianCheck.Scale.correct
 #print axioms UnivariateML.GEDMedianCheck.joint

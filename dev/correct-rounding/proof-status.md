@@ -196,6 +196,10 @@ scale comparisons, and shape two by the normal likelihood identity.
 Below one it compares [knot losses](../lean/UnivariateML/Family/GEDKnotCheck.lean)
 and proves ties by reflection. At shape ½ the [scale proof](../lean/UnivariateML/Family/GEDHalfCheck.lean)
 uses exact root bounds and the gamma recurrence.
+At other positive shapes the [scale checker](../lean/UnivariateML/Family/GEDScaleCheck.lean)
+bounds a shifted log gamma ratio and the loss across the entire location
+bracket. [Joint replay](../lean/UnivariateML/Family/GEDJointCheck.lean)
+checks the maximizing set and a shared finite positive scale with strict cuts.
 
 [TriangularCheck](../lean/UnivariateML/Family/TriangularCheck.lean)
 checks all [three triangular fits](../validation/rounding/native/triang64.md).

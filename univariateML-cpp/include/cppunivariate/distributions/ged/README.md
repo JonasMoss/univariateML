@@ -155,7 +155,10 @@ The generalized error (exponential power) distribution is a symmetric location-s
 The [fixed-shape pilot](../../../../../dev/validation/rounding/native/ged64.md)
 checks free mean, free standard deviation or both using Arb. It retains
 median intervals and discrete ties for [#90](https://github.com/JonasMoss/univariateML/issues/90).
-Lean checks locations above and below shape one, including reflected ties, and all three calls at shapes ½, 1 and 2.
+Lean checks locations above and below shape one, including reflected ties.
+For fixed positive shape, [shifted gamma ratios](../../../../../dev/research/arb-exponential-replay.md#shifted-gamma-ratios-and-ged-scale)
+give scale and joint checks for positive finite scales with strict rounding
+cuts. Shapes ½, 1 and 2 have specialized checks.
 
 ## Details
 

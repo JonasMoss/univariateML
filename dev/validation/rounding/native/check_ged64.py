@@ -40,6 +40,21 @@ def cases(campaign):
     yield "sd", 2., -top, [top]
 
 
+def scale_stress():
+    # Exercise the general ratio path even one binary64 step from Gaussian.
+    for p, exponent, sample in [
+        (.625, -1000, [-3., 3.]),
+        (.8, 980, [1., 1., 2., 4.]),
+        (math.nextafter(2., 1.), 0, [-5., 0., 2., 4.]),
+        (math.nextafter(2., 3.), 0, [-5., 0., 2., 4.]),
+        (math.pi, -970, [-2., 1., 5.]),
+        (17.25, 990, [-4., 0., 4.]),
+    ]:
+        u = 2.**exponent
+        for mode in ("sd", "joint"):
+            yield mode, p, u, [x*u for x in sample]
+
+
 def real(q):
     return mp.mpf(q.numerator)/q.denominator
 
@@ -104,11 +119,13 @@ def check(row, line):
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("exe", type=Path)
-    parser.add_argument("--campaign", action="store_true")
+    suite = parser.add_mutually_exclusive_group()
+    suite.add_argument("--campaign", action="store_true")
+    suite.add_argument("--scale-stress", action="store_true")
     parser.add_argument("--lean", type=Path, metavar="POWER_EXE")
     args = parser.parse_args()
     mp.prec = 256
-    samples = list(cases(args.campaign))
+    samples = list(scale_stress() if args.scale_stress else cases(args.campaign))
     lines = [" ".join([mode,bits(p),bits(h),*map(bits,xs)]) for mode,p,h,xs in samples]
     out = subprocess.check_output([args.exe.resolve()], text=True, input="\n".join(lines)+"\n")
     for row, result in zip(samples,out.splitlines(),strict=True):
@@ -119,13 +136,17 @@ if __name__=="__main__":
     print(len(samples), Counter(line.split()[0] for line in out.splitlines()))
     if args.lean:
         from ged_knots import replay_knots
+        from ged_scale import replay_scales
         from ged_median import replay_median
         from ged_normal import replay_normal
         from power_cut import exact_zero, ged
 
         results = out.splitlines()
-        exact_zero(samples, results)
-        replay_median(samples, results)
-        ged(args.lean.resolve(), samples, results)
-        replay_normal(samples, results)
-        replay_knots(args.lean.resolve(), samples, results)
+        if not args.scale_stress:
+            exact_zero(samples, results)
+            replay_median(samples, results)
+            ged(args.lean.resolve(), samples, results)
+            replay_normal(samples, results)
+            replay_knots(args.lean.resolve(), samples, results)
+        for mode in ("sd", "joint"):
+            replay_scales(args.lean.resolve(), samples, results, mode)

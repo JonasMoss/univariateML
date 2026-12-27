@@ -68,6 +68,8 @@ and add `--lean` to the numerical checks.
 g++ -std=c++17 -O2 -Wall -Wextra -fno-fast-math -ffp-contract=off check_power_cut.cpp -lflint -lgmp -o /tmp/power90
 python3 check_ged64.py /tmp/check_ged64 --lean /tmp/power90
 python3 check_ged64.py /tmp/check_ged64 --lean /tmp/power90 --campaign
+python3 check_ged64.py /tmp/check_ged64 --lean /tmp/power90 --scale-stress
+python3 gamma_ratio.py /tmp/power90
 ```
 
 * Shape one uses [median ranks](ged_median.py) and squared scale cuts,
@@ -82,12 +84,23 @@ python3 check_ged64.py /tmp/check_ged64 --lean /tmp/power90 --campaign
 * Below one the [knot driver](ged_knots.py) compares all distinct
   observations. It covers a single winner or two winners exchanged by
   reflection. At shape ½ it also verifies scale with either a held or
-  fitted location. Outside shapes ½, 1 and 2 the pilot still relies on Arb
-  for free scale. For partial joint checks Python tests nonconstancy and
-  Lean checks the locations, leaving the scale word unchecked.
+  fitted location.
+* For the other positive shapes [scale replay](ged_scale.py) verifies
+  the shifted log gamma ratio and normalized loss. Above one the joint
+  driver refines the location cell by 32 bisections and checks both
+  score signs, or proves zero by symmetry. Below one it checks the
+  winning knots and their common scale. The general scale path requires
+  a finite positive word and strict separation from both cuts. The
+  fixed shift of 128 and the bracket refinement can fail to separate
+  very close cuts. Non-reflection ties remain outside the driver.
 
-Lean accepted 141 complete requests (33 median, 46 normal, 25 signed power
-checks, one reflection and 36 below shape one) and nine additional
-joint location sets. It rejected 195 mutations. Input conversion
-for the rational checks and execution of C++ are external. See the
-[proof notes](../../../research/arb-exponential-replay.md#ged-below-shape-one).
+Lean accepted 43 of 56 fixed requests and all 168 seeded requests,
+rejecting 291 mutations. The 13 omitted fixed requests are ten invalid
+inputs and three sample-limit deferrals. The scale stress suite adds 12
+accepted fits and 18 rejected mutations. It includes a reflected pair,
+shapes immediately adjacent to two and units from 2⁻¹⁰⁰⁰ to 2⁹⁹⁰.
+The separate [ratio tests](gamma_ratio.py) compare nine enclosures with
+384-bit mpmath and reject 27 changed inputs, shifts or log bounds.
+
+Input conversion for rational checks and execution of C++ are external.
+See the [proof notes](../../../research/arb-exponential-replay.md#shifted-gamma-ratios-and-ged-scale).

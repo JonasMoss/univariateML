@@ -13,10 +13,11 @@ set_option linter.style.header false
 
 ## Deviations
 
-This checker requires shape above one, nonzero residuals at both signed
-binary64 cell boundaries and strict score signs. In particular, it may
-reject a correctly rounded midpoint tie or an exact zero. It checks the
-supplied rational inputs independently of their conversion.
+This checker requires shape above one, nonzero residuals at both ends
+of the proposed bracket and strict score signs. The bracket may be the
+full signed binary64 cell or a subinterval for joint scale verification.
+The test may reject a correctly rounded midpoint tie or an exact zero.
+It checks the supplied rational inputs independently of their conversion.
 -/
 
 @[expose] public section
@@ -38,6 +39,18 @@ instance : Decidable (Probe x p q u lo) := by unfold Probe; infer_instance
 def boundsAt (x : Fin n → ℚ) (q : ℚ) (e : Fin n → PowerBall) : Box :=
   ⟨∑ i, if x i < q then (e i).value.lo else -(e i).value.hi,
    ∑ i, if x i < q then (e i).value.hi else -(e i).value.lo⟩
+
+/-- A narrower bracket retains location precision for a subsequent scale check. -/
+def Bracket (x : Fin n → ℚ) (p : ℚ) (w : ℕ) (u : ℚ) (b : Box)
+    (lo hi : Fin n → PowerBall) :=
+  0 < n ∧ 1 < p ∧ 0 < u ∧ finite w ∧
+  boundary (left w) ≤ b.lo ∧ b.hi ≤ boundary (right w) ∧
+  Probe x p b.lo u lo ∧ Probe x p b.hi u hi ∧
+  (boundsAt x b.lo lo).hi < 0 ∧ 0 < (boundsAt x b.hi hi).lo
+
+instance {b : Box} : Decidable (Bracket x p w u b lo hi) := by
+  unfold Bracket finite
+  infer_instance
 
 def Accept (x : Fin n → ℚ) (p s : ℚ) (w : ℕ) (u : ℚ) (lo hi : Fin n → PowerBall) :=
   0 < n ∧ 1 < p ∧ 0 < s ∧ 0 < u ∧ finite w ∧
@@ -87,21 +100,20 @@ private theorem probe_sound (h : Probe x p q u lo) (hu : (0 : ℝ) < u) :
         unfold data
         exact_mod_cast ne)
 
-theorem Accept.correct (ok : Accept x p s w u lo hi) :
-    ∃ t : ℝ, IsMaxOn (fun m ↦ logLik p (data x) (m,s)) univ t ∧
-      (∀ v, IsMaxOn (fun m ↦ logLik p (data x) (m,s)) univ v → v = t) ∧ rounds t w := by
-  obtain ⟨hn,hp,hs,hunit,hw,hl,hr,neg,pos⟩ := ok
+theorem Bracket.correct {b : Box} (ok : Bracket x p w u b lo hi) :
+    ∃ t : ℝ, IsMinOn (residualSum p (data x)) univ t ∧
+      (∀ v, IsMinOn (residualSum p (data x)) univ v → v = t) ∧ b.Has t ∧ rounds t w := by
+  obtain ⟨hn,hp,hunit,hw,leftCut,rightCut,hl,hr,neg,pos⟩ := ok
   have hp' : (1 : ℝ) < p := by exact_mod_cast hp
   have hp0 := zero_lt_one.trans hp'
-  have hs' : (0 : ℝ) < s := Rat.cast_pos.mpr hs
   have pu : (0 : ℝ) < u := Rat.cast_pos.mpr hunit
   have pdv := Real.rpow_pos_of_pos pu ((p : ℝ)-1)
-  obtain ⟨t,ht,hu⟩ := heldScale_existsUnique hp' hn (data x) hs'
-  have best := (heldScale _ _ hp0 hs').mp ht
+  have unique := heldScale_existsUnique hp' hn (data x) zero_lt_one
+  simp_rw [heldScale _ _ hp0 zero_lt_one] at unique
+  obtain ⟨t,best,hu⟩ := unique
   have cv := (strictConvex_residualSum hp' hn (data x)).convexOn
   have eq (z : ℤ) : (boundary z : ℝ) = (z : ℝ) * unit := by simp [boundary,unit]
-  refine ⟨t,ht,hu,signed_cell hw ⟨Or.inl ?_,Or.inl ?_⟩⟩
-  · rw [← eq]
+  have lowerBound : (b.lo : ℝ) < t := by
     obtain ⟨d,hd,der⟩ := probe_sound hl pu
     have dn : d < 0 := by
       simpa using (div_lt_iff₀ pdv).mp (hd.2.trans_lt (Rat.cast_lt_zero.mpr neg))
@@ -114,7 +126,7 @@ theorem Accept.correct (ok : Accept x p s w u lo hi) :
     rw [slope_def_field,der.deriv] at sl
     exact nd.not_ge (le_trans (div_nonneg (sub_nonneg.mpr (best (mem_univ _)))
       (sub_nonneg.mpr lt.le)) sl)
-  · rw [← eq]
+  have upperBound : t < (b.hi : ℝ) := by
     obtain ⟨d,hd,der⟩ := probe_sound hr pu
     have pd := mul_pos hp0 ((div_pos_iff_of_pos_right pdv).mp
       ((Rat.cast_pos.mpr pos).trans_le hd.1))
@@ -126,5 +138,23 @@ theorem Accept.correct (ok : Accept x p s w u lo hi) :
     rw [slope_def_field,der.deriv] at sl
     exact pd.not_ge (sl.trans (div_nonpos_of_nonpos_of_nonneg
       (sub_nonpos.mpr (best (mem_univ _))) (sub_nonneg.mpr lt.le)))
+  refine ⟨t,best,hu,⟨lowerBound.le,upperBound.le⟩,signed_cell hw ⟨Or.inl ?_,Or.inl ?_⟩⟩
+  · rw [← eq]
+    exact lt_of_le_of_lt (Rat.cast_le.mpr leftCut) lowerBound
+  · rw [← eq]
+    exact upperBound.trans_le (Rat.cast_le.mpr rightCut)
+
+theorem Accept.correct (ok : Accept x p s w u lo hi) :
+    ∃ t : ℝ, IsMaxOn (fun m ↦ logLik p (data x) (m,s)) univ t ∧
+      (∀ v, IsMaxOn (fun m ↦ logLik p (data x) (m,s)) univ v → v = t) ∧ rounds t w := by
+  obtain ⟨hn,hp,hs,hunit,hw,hl,hr,neg,pos⟩ := ok
+  have hp' : (1 : ℝ) < p := by exact_mod_cast hp
+  have hs' : (0 : ℝ) < s := Rat.cast_pos.mpr hs
+  simp_rw [heldScale _ _ (zero_lt_one.trans hp') hs']
+  obtain ⟨t,best,hu,_,round⟩ := Bracket.correct
+    (x := x) (p := p) (w := w) (u := u) (lo := lo) (hi := hi)
+    (b := ⟨boundary (left w),boundary (right w)⟩)
+    ⟨hn,hp,hunit,hw,le_rfl,le_rfl,hl,hr,neg,pos⟩
+  exact ⟨t,best,hu,round⟩
 
 end UnivariateML.GEDLocationCheck

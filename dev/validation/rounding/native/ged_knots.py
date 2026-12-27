@@ -25,18 +25,18 @@ def evidence(exe, checks, tag, xs, p, u):
         checks.append(f"def {name} : UnivariateML.Generic.ArbReplay.PowerBall := {ball}")
         names[d] = "some " + name
     matrix = vector(vector(names[abs(x-y)] for y in xs) for x in xs)
-    checks.append(f"def evidence{tag} : Evidence {len(xs)} := {matrix}")
+    checks.append(f"def evidence{tag} : UnivariateML.GEDKnotCheck.Evidence {len(xs)} := {matrix}")
     return f"evidence{tag}"
 
 
 def replay_knots(exe, rows, lines):
     checks = []
-    full = partial = 0
+    full = 0
     for i,((mode,p,h,sample),line) in enumerate(zip(rows,lines,strict=True)):
         status,_,*words = line.split()
         if not 0 < p < 1 or status not in ("certified","multiple"):
             continue
-        if mode=="sd" and p!=.5:
+        if mode!="mean" and p!=.5:
             continue
         xs = list(map(Q,sample))
         data = vector(map(rat,xs))
@@ -59,13 +59,9 @@ def replay_knots(exe, rows, lines):
             # Drop a tied winner, or change the reported location.
             wrong = a if a<b else max(xs)+1
             checks.append(f"#guard !decide ({prefix} {rat(a)} {rat(wrong)} {rat(u)} {r} {e})")
-            if mode=="mean" or p!=.5:
+            if mode=="mean":
                 checks.append(f"#guard decide ({prefix} {args})")
-                if mode=="mean":
-                    full += 1
-                else:
-                    assert min(xs)!=max(xs)
-                    partial += 1
+                full += 1
                 continue
             call = f"Joint {data} {args}"
         z = vector(root_box(abs(x-a)) for x in xs)
@@ -73,6 +69,6 @@ def replay_knots(exe, rows, lines):
         checks.append(f"#guard !decide (Scale {data} {rat(a)} {z} (some {w^1}))")
         full += 1
     if checks:
-        print("Subunit GED:",full,"full outcomes,",partial,"joint locations only")
+        print("Subunit GED:",full,"full outcomes")
         replay("UnivariateML.Family.GEDHalfCheck",
                "UnivariateML.GEDKnotCheck UnivariateML.GEDHalfCheck",checks)

@@ -181,6 +181,12 @@ public import UnivariateML.Family.ShapeFacesShiftedGompertz
 public import UnivariateML.Generic.ArbReplay
 public import UnivariateML.Family.ShiftedGompertzCheck
 public import UnivariateML.Family.GEDLocationCheck
+public import UnivariateML.Family.GammaPrimitive
+public import UnivariateML.Family.GammaRatioShift
+public import UnivariateML.Family.GammaRatioCheck
+public import UnivariateML.Family.GEDLossBox
+public import UnivariateML.Family.GEDScaleCheck
+public import UnivariateML.Family.GEDJointCheck
 public import UnivariateML.Family.GEDMedianCheck
 public import UnivariateML.Family.GEDNormal
 public import UnivariateML.Family.GenGammaLocationCheck

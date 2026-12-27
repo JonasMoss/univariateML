@@ -50,7 +50,8 @@ replays exponential, logarithm and power proposals in Lean.
 both holds. Lean also checks the joint fit with at least half zeros.
 
 [Fixed-shape GED](../validation/rounding/native/ged64.md) has replay for
-location on either side of shape one and all three calls at shapes ½, 1 and 2.
+all three calls, using shifted gamma ratios for general positive shapes
+and specialized checks at ½, 1 and 2.
 [Prentice generalized gamma](../validation/rounding/native/gengamma64.md)
 has replay for both holds and the joint fit, including the lognormal case.
 

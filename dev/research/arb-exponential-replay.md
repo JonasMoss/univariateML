@@ -178,3 +178,47 @@ the squared public standard deviation is
 $120(\sum_i\sqrt{|x_i-a|}/(2n))^4$ because $\Gamma(6)/\Gamma(2)=120$.
 The verifier checks nonnegative root bounds by squaring. Reflection
 preserves the sum and hence the same scale serves both winners.
+
+## Shifted gamma ratios and GED scale
+
+For rational $0<x\le y$, choose an integer $k\ge1$. Put $a=x+k$,
+$b=y+k$ and $C=\prod_{i=0}^{k-1}(x+i)/(y+i)$.
+[Recurrence](../lean/UnivariateML/Family/GammaRatioShift.lean) gives
+
+$$
+\log(\Gamma(y)/\Gamma(x))=\log\Gamma(b)-\log\Gamma(a)+\log C.
+$$
+
+Define
+$$
+M(z)=(z-1/2)\log z-z+\frac1{12z}-\frac1{360z^3}
++\frac1{1260z^5}-\frac1{1680z^7}+\frac1{1188z^9},
+\qquad E(z)=\frac{691}{360360z^{11}}.
+$$
+
+The [digamma bounds](../lean/UnivariateML/Family/GammaPrimitive.lean)
+give $M'\le (\log\Gamma)'\le (M-E)'$ on the positive axis.
+Thus $M(b)-M(a)+\log C$ is a lower bound, and adding $E(a)-E(b)$
+gives an upper bound. The unknown additive constant cancels.
+The [checker](../lean/UnivariateML/Family/GammaRatioCheck.lean) recomputes
+$C$ exactly and checks the three logarithms. Both shifted arguments
+exceed one, so their logarithm coefficients are positive.
+
+For GED shape $p>0$ and unit $u>0$, write
+$D(m)=\frac pn\sum_i(|x_i-m|/u)^p$. At positive loss the public
+standard deviation satisfies
+
+$$
+\log(\sigma/u)=\tfrac12\log(\Gamma(3/p)/\Gamma(1/p))+\log D(m)/p.
+$$
+
+The [loss enclosure](../lean/UnivariateML/Family/GEDLossBox.lean)
+uses minimum and maximum distances to the whole location bracket.
+This includes a zero minimum for any observation inside it. Substituting
+the rounded location for the real minimizer could change the scale word.
+The [scale checker](../lean/UnivariateML/Family/GEDScaleCheck.lean)
+compares the resulting interval strictly with both logged rounding cuts
+in the same unit. The [joint proof](../lean/UnivariateML/Family/GEDJointCheck.lean)
+uses a refined signed bracket or exact symmetry above shape one.
+Below one, a reflected pair of optimal knots has the same loss and
+therefore the same optimal scale.

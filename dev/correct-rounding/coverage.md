@@ -82,7 +82,8 @@ at nonzero shape and via lognormal at shape zero. The driver omits extreme
 shapes for the nonzero scale and joint checks.
 GED checks location below shape one with a single winning knot or a
 reflected pair and above shape one with signed cuts or exact reflection.
-All three calls have replay at shapes ½, 1 and 2.
+Beyond the special checks at ½, 1 and 2, held-location and joint
+fits use gamma ratios for finite positive scales with strict cuts.
 These six configurations count restricted checks.
 Shifted Gompertz has Lean replay
 for both holds and the restricted joint fit. Shifted Gompertz and Skellam

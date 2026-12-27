@@ -43,7 +43,7 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Held scale](../validation/rounding/native/paralogis_shape64.md) | 42 fixed cases and 120 certified seeded fits. | Includes competing maxima. |
 | [Urn laws](../validation/rounding/native/urn64.md) | 45 fixed and 519 campaign requests, including 44 finite ties in the campaign. | Lean accepted 28 fixed and 211 campaign outcomes and rejected 553 alterations. |
 | [Beta count laws](../validation/rounding/native/betacount64.md) | 78 fixed and 320 seeded requests. | Lean accepted 51 trial-count fits and two overflows and rejected 181 mutations. |
-| [GED](../validation/rounding/native/ged64.md) | 56 fixed and 168 seeded. | Lean accepted 141 complete requests and nine additional joint location sets. It rejected 195 mutations. |
+| [GED](../validation/rounding/native/ged64.md) | 56 fixed, 168 seeded and 12 scale stress cases. | Lean accepted 43 fixed, all seeded and all stress requests. It rejected 309 mutations. |
 | [Folded normal](../validation/rounding/native/foldnorm64.md) | 50 fixed and 240 seeded. | 239 certified and one unbounded in the campaign. |
 | [Triangular](../validation/rounding/native/triang64.md) | 63 fixed and 320 seeded. | Lean accepted 362 outcomes, including 75 tied sets, and rejected 619 mutations. |
 | [GPD and GEV](../validation/rounding/native/extremevalue64.md) | 110 fixed and 288 seeded. | Lean accepted 321 outcomes and rejected 634 mutations across both families. |

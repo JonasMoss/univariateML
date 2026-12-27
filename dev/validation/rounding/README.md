@@ -189,6 +189,9 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.CMPCheck UnivariateML.Family.CMBCheck UnivariateML.Family.UrnCheck \
   UnivariateML.Family.UrnPopulationCheck \
   UnivariateML.Generic.ArbReplay UnivariateML.Family.ShiftedGompertzCheck \
+  UnivariateML.Family.GammaPrimitive UnivariateML.Family.GammaRatioShift \
+  UnivariateML.Family.GammaRatioCheck UnivariateML.Family.GEDLossBox \
+  UnivariateML.Family.GEDScaleCheck UnivariateML.Family.GEDJointCheck \
   UnivariateML.Family.GEDLocationCheck UnivariateML.Family.GEDMedianCheck UnivariateML.Family.GEDNormal \
   UnivariateML.Family.GenGammaLocationCheck UnivariateML.Family.PowerLocationZero \
   UnivariateML.Family.GEDKnotCheck UnivariateML.Family.GEDHalfCheck \
@@ -239,9 +242,9 @@ With [scale free](native/powergamma64.md) it uses the powered mean.
 [Double Pareto](native/doublepareto64.md) checks rates at fixed scale and
 returns the complete maximizing scale interval with both rates held.
 
-The reproduction commands list 127 targets for Lean 4.36.0. The
+The reproduction commands list 133 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 474 audited theorems.
+`Classical.choice` and `Quot.sound` for the 483 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
@@ -266,7 +269,8 @@ The first six pilots below provide C++ fits with selected Lean replays.
 The [shared interval certificate](native/arb64.md#exponential-certificates)
 checks exponentials, logarithms and powers. [GED](native/ged64.md)
 and [generalized gamma](native/gengamma64.md) use powers for signed
-location cuts. Both have separate checks for special shapes. [Shifted Gompertz](native/sgomp64.md)
+location cuts. GED also uses shifted log gamma ratios for scale and joint
+replay. Both have separate checks for special shapes. [Shifted Gompertz](native/sgomp64.md)
 uses the exponential checker for both holds and exact comparisons for the joint subset.
 
 The following C++ pilots use [FLINT Arb](native/arb64.md) without Lean numerical replay.
