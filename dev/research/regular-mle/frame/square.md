@@ -346,6 +346,9 @@ calculations of P and B when the edge does not move.
 
 ### Moving powers
 
+The [beta endpoint pilot](beta-power.md) checks the normalized
+two-point bound for moving NSBeta and genbeta edges in Lean.
+
 Near a feature at $m(h)$ with Lipschitz constant at most $K\ge1$,
 put $d_h=|x-m(h)|$ and $d=d_0$. After subtracting a smooth common
 height, suppose the remainder satisfies $|g_h|\le C d_h^a$ and its
