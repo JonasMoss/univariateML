@@ -9,10 +9,10 @@ import Mathlib.Tactic
 set_option linter.style.header false
 
 /-!
-# Opposite tail bounds with the fast shape held fixed
+# Opposite tail bounds with one fast shape
 
 ## Deviations
-Issue #114. The left fractional shape is fixed. Only the right tail is used.
+Issue #114. The truth has a fractional left shape. Only the right tail is used.
 The upper bound applies to any nearby competitor of positive density.
 The two-sided bound uses a probability-dependent radius.
 -/
@@ -69,11 +69,11 @@ private theorem right_local {c : ℝ} (hc : 0 < c) (hbc : q.2.2 < c) :
   rw [mul_pow, mul_pow, sq_abs] at hsq
   linarith only [hsq, sq_nonneg (‖h‖ / s)]
 
-/-- The location, scale and slow shape may vary simultaneously. -/
-theorem right_bounds_fixed :
+/-- At the slow end all four coordinates may vary simultaneously. -/
+theorem right_bounds_all :
     ∃ w B : ℝ → ℝ, Measurable w ∧ MemLp w 2 unitLaw ∧ Measurable B ∧
       Integrable B unitLaw ∧ (∀ p, 0 ≤ B p) ∧
-      ∃ δ > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, 1 - p < δ → ∀ h : ScoreSpace, h 2 = 0 →
+      ∃ δ > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, 1 - p < δ → ∀ h : ScoreSpace,
         (‖h‖ * |w p| < 1 → |residual q h p| ≤ ‖h‖ ^ 2 * B p) ∧
         (‖h‖ ≤ 1 → move q h ∈ domain → 0 < density (physical q p) (move q h) →
           residual q h p ≤ ‖h‖ ^ 2 * B p) := by
@@ -97,19 +97,26 @@ theorem right_bounds_fixed :
     (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 0).measurable.comp
       (FKMLMixed.measurable_score _ _)
   have hT₂ : MemLp T 2 unitLaw := FKMLMixed.components ha hb 0
-  let A := fun p ↦ |U p| + 2 + (|T p| + 2 * (|U p| + 2)) + |S p|
+  let F := fun p : ℝ ↦ FKMLMixed.score q.2.1 q.2.2 p 1
+  have hF : Measurable F :=
+    (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 1).measurable.comp
+      (FKMLMixed.measurable_score _ _)
+  have hF₂ : MemLp F 2 unitLaw := FKMLMixed.components ha hb 1
+  let A := fun p ↦ |U p| + 2 + (|T p| + 2 * (|U p| + 2)) +
+    (|F p| + 4 * (|U p| + 2)) + |S p|
   have hu : Measurable U := by unfold U contribution; fun_prop
   have hu₂ : MemLp U 2 unitLaw :=
     (contribution_memLp (b := q.2.1) hb.2).comp_measurePreserving reflection
   have hA : Measurable A := by unfold A; fun_prop
   have hA₂ : MemLp A 2 unitLaw := by
     have hloc := hu₂.abs.add (memLp_const (2 : ℝ))
-    exact (hloc.add (hT₂.abs.add (hloc.const_mul 2))).add h₂.abs
+    have hbase := hloc.add (hT₂.abs.add (hloc.const_mul 2))
+    exact (hbase.add (hF₂.abs.add (hloc.const_mul 4))).add h₂.abs
   refine ⟨W, fun p ↦ W p ^ 2 + (12 * V p ^ 2 + ‖A p‖ ^ 2), hw, powerWeight_L2 hc' hc' 100,
     (hw.pow_const 2).add ((measurable_const.mul (hm.pow_const 2)).add (hA.norm.pow_const 2)),
     (powerWeight_L2 hc' hc' 100).integrable_sq.add ((hi.const_mul 12).add hA₂.norm.integrable_sq),
     fun p ↦ by positivity, min (min t z) (1 / 2), lt_min (lt_min ht hz) (by norm_num), ?_⟩
-  intro p hp hn h hfix
+  intro p hp hn h
   obtain ⟨hh',hp'⟩ := lt_min_iff.mp hn
   have hu' := (lt_min_iff.mp hh').1
   have hx := hlog (show min p (1 - p) ∈ Ioo 0 z from
@@ -143,21 +150,46 @@ theorem right_bounds_fixed :
     apply add_le_add le_rfl
     rw [abs_div, abs_of_pos ht0, div_le_iff₀ ht0]
     linarith only [hloc, mul_le_mul_of_nonneg_left ha.1.le (show 0 ≤ |U p| + 2 by positivity)]
+  have hfast : |leftScore q.2.1 q.2.2 p| ≤ |F p| + 4 * (|U p| + 2) := by
+    have ht : (1 / 2 : ℝ) ^ 2 ≤ q.2.1 ^ 2 := pow_le_pow_left₀ (by norm_num) ha.1.le _
+    have ht0 : 0 < q.2.1 ^ 2 := by linarith
+    have he : leftScore q.2.1 q.2.2 p = F p + locationScore q.2.1 q.2.2 p / q.2.1 ^ 2 := by
+      simp [F, FKMLMixed.score]
+    rw [he]
+    apply (abs_add_le _ _).trans
+    apply add_le_add le_rfl
+    rw [abs_div, abs_of_pos ht0, div_le_iff₀ ht0]
+    linarith only [hloc, mul_le_mul_of_nonneg_left ht (show 0 ≤ |U p| + 2 by positivity)]
   have hj : |⟪scoreVector q.2.1 q.2.2 p, h⟫| ≤ ‖A p‖ * ‖h‖ := by
-    rw [vector_inner, fullScore, projection, hfix, zero_mul, add_zero, mul_comm ‖A p‖,
+    rw [vector_inner, fullScore, projection, mul_comm ‖A p‖,
       norm_eq_abs, abs_of_nonneg (show 0 ≤ A p by unfold A; positivity)]
     unfold A
-    rw [mul_add, mul_add ‖h‖ (|U p| + 2)]
+    rw [mul_add, mul_add ‖h‖ (_ + _), mul_add ‖h‖ (|U p| + 2)]
     apply (abs_add_le _ _).trans
     apply add_le_add
     · apply (abs_add_le _ _).trans
-      rw [abs_mul, abs_mul]
-      exact add_le_add (mul_le_mul (PiLp.norm_apply_le h 0) hloc (by positivity) (by positivity))
-        (mul_le_mul (PiLp.norm_apply_le h 1) hscale (by positivity) (by positivity))
+      apply add_le_add
+      · apply (abs_add_le _ _).trans
+        rw [abs_mul, abs_mul]
+        exact add_le_add (mul_le_mul (PiLp.norm_apply_le h 0) hloc (by positivity) (by positivity))
+          (mul_le_mul (PiLp.norm_apply_le h 1) hscale (by positivity) (by positivity))
+      rw [abs_mul]
+      exact mul_le_mul (PiLp.norm_apply_le h 2) hfast (by positivity) (by positivity)
     rw [abs_mul]
     exact mul_le_mul_of_nonneg_right (PiLp.norm_apply_le h 3) (abs_nonneg _)
   unfold residual
   linarith only [(abs_le.mp hj).1, crude hdom hp hh hq hf]
+
+/-- The location, scale and slow shape may vary simultaneously. -/
+theorem right_bounds_fixed :
+    ∃ w B : ℝ → ℝ, Measurable w ∧ MemLp w 2 unitLaw ∧ Measurable B ∧
+      Integrable B unitLaw ∧ (∀ p, 0 ≤ B p) ∧
+      ∃ δ > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, 1 - p < δ → ∀ h : ScoreSpace, h 2 = 0 →
+        (‖h‖ * |w p| < 1 → |residual q h p| ≤ ‖h‖ ^ 2 * B p) ∧
+        (‖h‖ ≤ 1 → move q h ∈ domain → 0 < density (physical q p) (move q h) →
+          residual q h p ≤ ‖h‖ ^ 2 * B p) := by
+  obtain ⟨w, B, hw, hw₂, hB, hi, hpos, δ, hδ, H⟩ := right_bounds_all hs ha hb
+  exact ⟨w, B, hw, hw₂, hB, hi, hpos, δ, hδ, fun p hp h v _ ↦ H p hp h v⟩
 
 theorem right_bounds :
     ∃ w B : ℝ → ℝ, Measurable w ∧ MemLp w 2 unitLaw ∧ Measurable B ∧

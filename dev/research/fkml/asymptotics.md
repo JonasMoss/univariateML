@@ -1201,10 +1201,67 @@ now gives the same inequality for $X,Y,D_i$ as in the location proof.
 Consequently $n^t(m-b)$ and $X-Y$ vanish in probability, with neither
 fitted rate assumed.
 
-The global count is **7/15 throughout both mixed regions**. Lean covers
-the four single-parameter fits and all three pairs among location, scale
-and the slow shape. The other eight fits still require analytic bounds
-in Lean (#114).
+**Both shapes, throughout the mixed regime.** Hold location and scale at
+truth. Let $t$ be the fast shape and $r$ the slow shape. For
+$-1\le r<1/2<t<1$ in either orientation,
+[both_shapes_limit](../../lean/Asymptotics/Families/FKMLBothLimit.lean)
+proves that every measurable fit that almost surely eventually maximizes
+the likelihood globally satisfies
+
+$$
+\left(n^t(\hat t-t),\sqrt n(\hat r-r)\right)
+\Rightarrow \left(-t H_{1/t},\Pi_r(Z/J_r)\right),\qquad
+Z\sim N(0,J_r),\quad Z\perp H_{1/t}.
+$$
+
+Estimating both shapes together preserves both single-shape laws. In
+particular, the slow limit has variance $1/J_r$ in the interior. At
+$r=-1$ it has half its probability at zero and the other half on the
+positive half-line. This describes the limit, with no claim about exact
+boundary selection. The companion
+[existence theorem](../../lean/Asymptotics/Families/FKMLBothLimit.lean)
+supplies a measurable, strongly consistent estimator attaining the global
+maximum almost surely for every $n\ge3$.
+
+Orient the fast end to the left. Write $m=\hat t-t$ and let $b$ be the
+fast-shape error of the [reference fit](../../lean/Asymptotics/Families/FKMLBothPeak.lean)
+with $r$ held at truth. For a fixed standardized observation $z$ the
+fast gap at shape $a$ is $g_a=1+az$. Near that endpoint, with the
+opposite shape fixed, the [curvature limit](../../lean/Asymptotics/Families/FKMLFastNear.lean)
+is
+$$
+g_a^2\,\partial_a^2\ell(a,r;z)\longrightarrow (t-1)/t^3<0
+$$
+as $a\to t$ and the corresponding probability decreases to zero.
+On the segment joining $t+b$ to $t+m$, the gap is positive and at most
+$g_t+2(|m|+|b|)$ for observations near the fast end. The
+[tangent inequality](../../lean/Asymptotics/Families/FKMLBothPenalty.lean)
+therefore retains a fixed multiple of
+$D_i=((m-b)/(g_{t,i}+|m|+|b|))^2$. The summed tangent term is zero by
+[reference stationarity](../../lean/Asymptotics/Families/FKMLBothStationary.lean).
+
+The [slow score at a fixed observation](../../lean/Asymptotics/Families/FKMLBothSlope.lean)
+changes by at most $C|m|$ near that end. The
+[slow Taylor bound](../../lean/Asymptotics/Families/FKMLBothNear.lean)
+is uniform over a neighborhood of the fast shape. Together they bound
+the cost of changing the slow shape by $x$, after removing its linear
+term at truth, by a constant times $m^2+x^2$. Away from the fast end,
+the [fast score increment](../../lean/Asymptotics/Families/FKMLBothReference.lean)
+at the reference is bounded by $C_d|b|$ for true probabilities above
+any fixed $d>0$.
+
+Compare to the [feasible pair](../../lean/Asymptotics/Families/FKMLBothTrial.lean)
+$(t+b,r+Y/\sqrt n)$ with $Y$ as in the location proof.
+The [summed bound](../../lean/Asymptotics/Families/FKMLBothSum.lean) gives
+the same inequality for $X,Y,D_i$ as above. This forces
+$n^t(m-b)=o_P(1)$ and $X-Y=o_P(1)$ without assuming either fitted
+rate. The exact relation $\hat t-t=-\hat t h$ between shape and outward
+endpoint displacement explains the minus sign and the factor $t$.
+
+The global count is **8/15 throughout both mixed regions**. Lean covers
+the four single-parameter fits, all three pairs among location, scale
+and the slow shape, and the pair of shapes. The other seven fits still
+require analytic bounds in Lean (#114).
 
 **Global mixed fits with location held.**
 [held_joint and held_joint_control](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)
@@ -1219,7 +1276,7 @@ the bounds used in each reduction from the status of the global law.
 | Slow shape | | ✓ | Proved |
 | Scale and fast shape | ✓ | ✓ | Conditional |
 | Scale and slow shape | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLStretchLimit.lean) |
-| Both shapes | ✓ | ✓ | Conditional |
+| Both shapes | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLBothLimit.lean) |
 | All three | ✓ | ✓ | Conditional |
 
 With location fixed, the oriented endpoint fixes $\sigma/t$. When
