@@ -63,7 +63,8 @@ private theorem multi_control (s : IIDSample P unitLaw) (k : Bool) (hq : q ∈ d
 fractional endpoint converges at rate n^t independently of the projected
 Gaussian block. The central entries are log scale, fast shape and slow
 shape at rate √n. With location held, the log scale tangent is the fast
-shape error divided by t. -/
+shape error divided by t. The physical errors, including the actual
+scale error with location held, are recovered in `mixed_physical_limit`. -/
 theorem mixed_global_limit (s : IIDSample P unitLaw) (d : Bool) (m : MultiMask)
     (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
