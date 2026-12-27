@@ -1,0 +1,56 @@
+module
+
+public import Asymptotics.Families.FKMLScaleOnly
+import all Asymptotics.Families.FKMLMixedDrift
+import all Asymptotics.Families.FKMLMixedResidual
+import Mathlib.Tactic
+
+set_option linter.style.header false
+
+/-!
+# Scale score at a moving reference fit
+
+## Deviations
+Issue #114. The fractional endpoint is on the left and the reference
+varies only scale. The increment estimate is uniform outside a fixed
+neighborhood of that endpoint. The absolute score sum at truth uses
+the entire sample.
+-/
+
+@[expose] public section
+noncomputable section
+open Real Set Filter Topology MeasureTheory
+open Asymptotics.FKMLFractional Asymptotics.FKMLRegular Asymptotics.FKMLGlobal
+namespace Asymptotics.FKMLMixed
+
+local notation "A" => FKMLFractionalDensity.score
+variable {t r p b d : ℝ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+
+private theorem linear_sum (s : IIDSample P unitLaw) {W : ℝ → ℝ}
+    (hm : Measurable W) (hi : Integrable W unitLaw) :
+    ∃ K > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop,
+      (∑ i ∈ Finset.range n, W (s.obs i w)) ≤ K * n := by
+  let K := |∫ p, W p ∂unitLaw| + 1
+  have hK : (∫ p, W p ∂unitLaw) < K := (le_abs_self _).trans_lt (lt_add_one _)
+  refine ⟨K, by unfold K; positivity, ?_⟩
+  filter_upwards [s.empiricalMean_tendsto_ae hm hi] with w hw
+  filter_upwards [hw.eventually (ge_mem_nhds hK), eventually_gt_atTop 0] with n hn hn'
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.mpr hn'
+  simp only [empiricalMean, smul_eq_mul, inv_mul_le_iff₀ hn0] at hn
+  rwa [mul_comm K]
+
+/-- The ordinary scale score has a finite absolute moment in both mixed
+tail regimes even though its second moment need not exist. -/
+theorem stretch_score_sum (s : IIDSample P unitLaw) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
+    ∃ K > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop,
+      (∑ i ∈ Finset.range n, |scaleScore t r (s.obs i w)|) ≤ K * n := by
+  have hm : Measurable (scaleScore t r) := by
+    unfold scaleScore locationScore contribution quantile tail
+    fun_prop
+  have hl := loc_int ht.2 (show r < 1 by linarith [hr.2])
+  have hs := (components ht hr 0).integrable (by norm_num)
+  have hi : Integrable (scaleScore t r) unitLaw := by
+    apply (hs.sub (hl.div_const t)).congr
+    exact ae_of_all _ fun p ↦ by simp [score]
+  exact linear_sum s (continuous_abs.measurable.comp hm) hi.abs
