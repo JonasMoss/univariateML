@@ -18,6 +18,9 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
 
 ## Workflow
 
+The commit rule applies everywhere. Cloud sessions replace the local-branch
+and push rules below with [Cloud agents](#cloud-agents).
+
 - Work on `main` by default. For parallel jobs and experiments, start
   temporary local branches or worktrees from `main`. Verify the changes
   and merge back locally, using a fast-forward when possible.
@@ -28,8 +31,8 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
   push `main` directly to `origin`. Check the remote first and verify the
   resulting commit on GitHub. Never force-push `main`.
 - Reserve pull requests for external contributions or requested reviews.
-  Publishing a separate branch, opening or merging a PR, and releasing
-  to CRAN each require an explicit request.
+  Publishing a separate branch (except a cloud agent's own), opening or merging
+  a PR, and releasing to CRAN each require an explicit request.
 - After merging, remove temporary worktrees only when `git status --short`
   is clean. Delete merged job branches with `git branch -d`. Keep unmerged work
   until Jonas decides.
@@ -44,6 +47,30 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
   issue links to. Settled choices go in the [decision log](dev/roadmap/decisions.md).
   Historical `TASK-…` references identify the former local board.
 - Start from the current `origin/main`: fetch and fast-forward before new work.
+
+### Cloud agents
+
+A cloud checkout can disappear without warning, along with every commit,
+staged file and worktree that is not on GitHub. Only pushed work is saved.
+
+- **Work on your own branch, never directly on `main`.** Use the branch the
+  session assigns, or create `claude/<topic>` or `codex/<topic>` from the current
+  `origin/main`. One agent per branch. Parallel jobs each push their own branch.
+- **Publish the branch before substantial work** with `git push -u origin <branch>`.
+  Pushing your own branch is always allowed and needs no request.
+- **Commit and push after each coherent step**, before any long build or run,
+  and before ending a turn. Never let more than about 30 minutes of work exist
+  only in the container. Unfinished work is fine on the branch: start the
+  subject with `WIP:` and say what is unverified.
+- **Check that the push arrived.** `git status -sb` must show a clean tree with
+  nothing ahead of the upstream. If a push fails, fix that before doing more
+  work, or tell Jonas what is unsaved.
+- **Do not rewrite pushed history.** To catch up, merge `origin/main` into the branch.
+- **Land on `main` only when Jonas asks.** Fetch, merge `origin/main` into the
+  branch and verify the result. Then push it to `main` as a fast-forward
+  (`git push origin HEAD:main`), check the commit on GitHub and delete the branch.
+  If `main` moved, repeat. Open a PR only when asked.
+- End with the branch name, its last pushed commit and what remains unverified.
 
 ## Working rules
 
