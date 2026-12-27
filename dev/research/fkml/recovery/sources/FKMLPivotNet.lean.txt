@@ -1,0 +1,35 @@
+module
+
+public import Asymptotics.Families.FKMLPivotBasic
+public import Asymptotics.Families.FKMLPivotWeak
+public import Asymptotics.Families.FKMLStretchCost
+import Mathlib.Tactic
+
+set_option linter.style.header false
+
+/-!
+# Centered comparison for the two fast-shape pairs
+
+## Deviations
+Issue #114. Fragment. The decomposition and norm bounds remain to be restored.
+-/
+
+@[expose] public section
+noncomputable section
+open Real Set MeasureTheory Filter Topology RealInnerProductSpace
+open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLRegular
+namespace Asymptotics.FKMLMixed
+
+def pivotNet (k : Bool) (q : Chart) (p u m b x : ℝ) :=
+  logAt q p (pivotStep k q.2.1 m x) - logAt q p (pivotStep k q.2.1 b 0) -
+    pivotFactor k q.2.1 m b * pivotRef k q.2.1 q.2.2 u - x * pivotScore k q.2.1 q.2.2 p
+
+def pivotA (k : Bool) (t m : ℝ) :=
+  if k then log (1 + m) else -m / t
+
+def pivotB (k : Bool) (t x : ℝ) :=
+  if k then log (1 + x / t) - x / t else 1 / (t + x) - 1 / t + x / t ^ 2
+
+def pivotUnit (k : Bool) := if k then scaleAxisSS else locAxis
+
+end Asymptotics.FKMLMixed
