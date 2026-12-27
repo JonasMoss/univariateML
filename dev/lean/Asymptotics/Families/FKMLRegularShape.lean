@@ -175,7 +175,7 @@ theorem measurable_leftScore (a b : ℝ) : Measurable (leftScore a b) := by
   unfold leftScore displacement locationScore contribution
   fun_prop
 
-theorem leftScore_memLp (ha : a < 1 / 2) (hb : b < 1 / 2) :
+theorem leftScore_memLp_of_lt_one (ha : a < 1 / 2) (hb : b < 1) :
     MemLp (leftScore a b) 2 unitLaw := by
   obtain ⟨c, K, hc, hK, hk⟩ := weighted_bound ha
   have hl := Asymptotics.FKMLJoint.log_memLp.abs
@@ -208,7 +208,11 @@ theorem leftScore_memLp (ha : a < 1 / 2) (hb : b < 1 / 2) :
   rw [Real.norm_eq_abs, leftScore, locationScore, mul_sub]
   exact (abs_add_le _ _).trans (add_le_add h₁ ((abs_sub _ _).trans (add_le_add h₂ h₃)))
 
-private theorem shapeFlux_left (ha : a < 1 / 2) :
+theorem leftScore_memLp (ha : a < 1 / 2) (hb : b < 1 / 2) :
+    MemLp (leftScore a b) 2 unitLaw :=
+  leftScore_memLp_of_lt_one ha (by linarith)
+
+theorem shapeFlux_left (ha : a < 1 / 2) :
     Tendsto (shapeFlux a b) (𝓝[>] 0) (𝓝 0) := by
   obtain ⟨c, K, hc, hK, hk⟩ := weighted_bound ha
   have he : 0 < 1 - c := by linarith
@@ -229,7 +233,7 @@ private theorem shapeFlux_left (ha : a < 1 / 2) :
     show 1 - c = -c + 1 by ring, rpow_add hx, rpow_one, ← mul_assoc, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (hk u hu) hx.le
 
-private theorem shapeFlux_right (hb : b < 1 / 2) :
+theorem shapeFlux_right (hb : b < 1) :
     Tendsto (shapeFlux a b) (𝓝[<] 1) (𝓝 0) := by
   have hf : Tendsto (fun x : ℝ ↦ 1 - x) (𝓝[<] 1) (𝓝[>] 0) := by
     rw [tendsto_nhdsWithin_iff]; constructor
@@ -257,7 +261,7 @@ theorem leftScore_mean (ha : a < 1 / 2) (hb : b < 1 / 2) :
     rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one]
     exact (leftScore_memLp ha hb).integrable (by norm_num)
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto zero_lt_one
-    (fun _ hu ↦ shapeFlux_deriv hu) hi (shapeFlux_left ha) (shapeFlux_right hb)
+    (fun _ hu ↦ shapeFlux_deriv hu) hi (shapeFlux_left ha) (shapeFlux_right (by linarith))
   rwa [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo, sub_zero] at h
 
 theorem rightScore_mean (ha : a < 1 / 2) (hb : b < 1 / 2) :
@@ -296,7 +300,7 @@ theorem rightScore_integral (ha : a < 1 / 2) (hb : b < 1 / 2) (hp : p ∈ Ioo (0
     · simpa using ((show Continuous (fun x : ℝ ↦ 1 - x) by fun_prop).continuousAt
         (x := 0)).continuousWithinAt (s := Ioi 0) |>.tendsto
     · filter_upwards [self_mem_nhdsWithin] with x hx using sub_lt_self _ hx
-  have hl := ((shapeFlux_right (a := b) ha).comp hf).neg
+  have hl := ((shapeFlux_right (a := b) (b := a) (by linarith)).comp hf).neg
   rw [neg_zero] at hl
   have hr := (hd p hp).continuousAt.continuousWithinAt (s := Iio p) |>.tendsto
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto hp.1

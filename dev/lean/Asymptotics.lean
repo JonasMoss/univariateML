@@ -169,6 +169,8 @@ public import Asymptotics.Families.FKMLJointLinear
 public import Asymptotics.Families.FKMLJointLog
 public import Asymptotics.Families.FKMLJointMLE
 public import Asymptotics.Families.FKMLJointMarks
+public import Asymptotics.Families.FKMLMixedRecords
+public import Asymptotics.Families.FKMLMixedScore
 public import Asymptotics.Families.FKMLJointMixed
 public import Asymptotics.Families.FKMLJointMixedBound
 public import Asymptotics.Families.FKMLJointMovement

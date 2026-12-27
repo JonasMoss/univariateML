@@ -689,6 +689,31 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
+**One fractional side and one regular side (verified in Lean).**
+Orient the quantile from the fractional endpoint, with shape
+$t\in(1/2,1)$ there and $r\in[-1,1/2)$ opposite. Holding the left endpoint
+$m-\sigma/t$ fixed gives the three scores for log scale, $t$ and $r$
+
+$$
+S=(S_{\log\sigma}+S_m/t,\ S_t-S_m/t^2,\ S_r),
+$$
+
+where $S_m$ uses standardized location. The two corrections cancel
+the singular location term. In particular, the coefficient of $S_m$
+in the adjusted shape score is $p^t(\log p/t-1/t^2)$.
+[`moments`](../../lean/Asymptotics/Families/FKMLMixedScore.lean)
+proves square integrability, centering and positive-definite covariance
+$I$ even at $r=-1$. Reflection exchanges the physical left and right shapes.
+
+For any fixed finite list of endpoint trials, `left_joint` and `right_joint`
+give joint convergence of the fractional model's feasibility and log
+likelihood records and $n^{-1/2}\sum_i S_i$. The limit records share
+one Poisson process of exponent $1/t$, independent of $N_3(0,I)$.
+The [record proof](../../lean/Asymptotics/Families/FKMLMixedRecords.lean)
+first restricts to a rare window and then removes the cutoff.
+This result does not yet transfer the fractional model to the full FKML
+likelihood or its global maximizer.
+
 For the second-order increments work on bounded scaled boxes.
 On a fractional side require $\min_i Y_i+z\ge\delta>0$.
 When integrating along the segment from zero use clearance

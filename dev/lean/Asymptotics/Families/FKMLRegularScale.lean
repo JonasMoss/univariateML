@@ -126,10 +126,11 @@ theorem scaleFlux_deriv (hp : p ∈ Ioo (0 : ℝ) 1) :
   rw [scaleScore, displacement, mul_neg, mul_inv_cancel₀ hn]
   ring
 
-variable (ha : a ∈ Ico (-1 : ℝ) (1 / 2)) (hb : b ∈ Ico (-1 : ℝ) (1 / 2))
+section
+variable (ha : a ∈ Ico (-1 : ℝ) 1) (hb : b ∈ Ico (-1 : ℝ) 1)
 include ha hb
 
-private theorem flux_left : Tendsto (scaleFlux a b) (𝓝[>] 0) (𝓝 0) := by
+theorem flux_left : Tendsto (scaleFlux a b) (𝓝[>] 0) (𝓝 0) := by
   have hl := left_limit (a := a) (b := b) (by linarith [ha.2])
   have hs : Tendsto (fun u ↦ scaleFlux a b u ^ 2) (𝓝[>] 0) (𝓝 0) := by
     apply squeeze_zero' (Eventually.of_forall fun u ↦ sq_nonneg _)
@@ -150,7 +151,7 @@ private theorem flux_left : Tendsto (scaleFlux a b) (𝓝[>] 0) (𝓝 0) := by
   apply tendsto_zero_iff_norm_tendsto_zero.mpr
   simpa [Real.sqrt_sq_eq_abs, Real.norm_eq_abs] using hs.sqrt
 
-private theorem flux_right : Tendsto (scaleFlux a b) (𝓝[<] 1) (𝓝 0) := by
+theorem flux_right : Tendsto (scaleFlux a b) (𝓝[<] 1) (𝓝 0) := by
   have hf : Tendsto (fun x : ℝ ↦ 1 - x) (𝓝[<] 1) (𝓝[>] 0) := by
     rw [tendsto_nhdsWithin_iff]; constructor
     · simpa using ((show Continuous (fun x : ℝ ↦ 1 - x) by fun_prop).continuousAt
@@ -163,12 +164,19 @@ private theorem flux_right : Tendsto (scaleFlux a b) (𝓝[<] 1) (𝓝 0) := by
   rw [add_comm ((1 - u) ^ (b - 1))]
   ring
 
+end
+
+variable (ha : a ∈ Ico (-1 : ℝ) (1 / 2)) (hb : b ∈ Ico (-1 : ℝ) (1 / 2))
+include ha hb
+
 theorem scaleScore_mean : ∫ u, scaleScore a b u ∂unitLaw = 0 := by
   have hi : IntervalIntegrable (scaleScore a b) volume 0 1 := by
     rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one]
     exact (scaleScore_memLp ha.2 hb.2).integrable (by norm_num)
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto zero_lt_one
-    (fun _ hu ↦ scaleFlux_deriv hu) hi (flux_left ha hb) (flux_right ha hb)
+    (fun _ hu ↦ scaleFlux_deriv hu) hi
+    (flux_left ⟨ha.1, by linarith [ha.2]⟩ ⟨hb.1, by linarith [hb.2]⟩)
+    (flux_right ⟨ha.1, by linarith [ha.2]⟩ ⟨hb.1, by linarith [hb.2]⟩)
   rwa [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo, sub_zero] at h
 
 theorem scaleScore_integral (hp : p ∈ Ioo (0 : ℝ) 1) :
@@ -181,7 +189,8 @@ theorem scaleScore_integral (hp : p ∈ Ioo (0 : ℝ) 1) :
   have hr := (scaleFlux_deriv (a := a) (b := b) hp).continuousAt.continuousWithinAt
     (s := Iio p) |>.tendsto
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto hp.1
-    (fun _ hu ↦ scaleFlux_deriv ⟨hu.1, hu.2.trans hp.2⟩) hi (flux_left ha hb) hr
+    (fun _ hu ↦ scaleFlux_deriv ⟨hu.1, hu.2.trans hp.2⟩) hi
+    (flux_left ⟨ha.1, by linarith [ha.2]⟩ ⟨hb.1, by linarith [hb.2]⟩) hr
   rwa [intervalIntegral.integral_of_le hp.1.le, integral_Ioc_eq_integral_Ioo, sub_zero] at h
 
 def projection (a b x y u : ℝ) := x * locationScore a b u + y * scaleScore a b u
