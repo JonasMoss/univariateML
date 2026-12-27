@@ -384,6 +384,164 @@ inline QgaussResult pair_joint(span x, double lo, double hi, double eta, double 
   return evaluate(x, m, s, eta);
 }
 
+// lst's subunit reflection proof can return a pair of improving witnesses
+// before solving at either one. Ascend from each witness by the Student
+// EM update before asking the same Newton gate to verify local accuracy.
+inline bool refine_joint(span x, double eta, double tol, int maxit, LstResult& trial) {
+  if (eta > 1) {
+    for (int it = 0; it < maxit; ++it) {
+      const auto weight = [&](double v) {
+        const ExtendedReal z = (static_cast<ExtendedReal>(v) - trial.mu) / trial.sigma;
+        return (1 + eta) / (1 + eta * z * z);
+      };
+      ExtendedReal sw = 0, sx = 0;
+      for (double v : x) {
+        const auto w = weight(v);
+        sw += w;
+        sx += w * (static_cast<ExtendedReal>(v) - trial.mu);
+      }
+      const auto mu = trial.mu + sx / sw;
+      ExtendedReal ss = 0;
+      for (double v : x) ss += weight(v) * (v - mu) * (v - mu);
+      const auto scale = std::sqrt(ss / x.size());
+      if (!(std::isfinite(mu) && std::isfinite(scale) && scale > 0)) return false;
+      const auto update = std::max(std::abs(sx / sw), std::abs(scale - trial.sigma)) / scale;
+      trial.mu = static_cast<double>(mu);
+      trial.sigma = static_cast<double>(scale);
+      trial.iterations = it + 1;
+      if (update < 1e-6) break;
+    }
+  }
+  return t_local_accuracy::refine(trial, x, NAN, NAN, trial.df, tol, maxit, false, trial.df);
+}
+
+// Strict mass and df below one. At fixed m the scale score has one
+// positive root, increasing in every squared residual. Work in units of
+// the nominee's scale, with its location at zero. For D=s^2+eta*(m-x)^2,
+// the derivative of the profile loss divided by 1+eta is G=sum (m-x)/D.
+// Implicit differentiation of the scale score gives
+//   G' = sum (s^2-eta*(m-x)^2)/D^2 - 2*s^2*B^2/C,
+//   B = sum (m-x)/D^2, C = sum (m-x)^2/D^2.
+// Intervals use the same practical arithmetic margins as lst.
+struct SubunitProfile {
+  struct Bounds {
+    t_cert_detail::I score = t_cert_detail::bad(), slope = t_cert_detail::bad();
+    t_cert_detail::I value = t_cert_detail::bad();
+  };
+  double eta;
+  int maxit;
+  std::vector<t_cert_detail::I> data, squares;
+
+  // Bracket the two extreme scale roots independently. A zero lower
+  // bracket is harmless. Split the location box before dividing by it.
+  double scale_squared(bool upper, double high) const {
+    double low = 0;
+    for (int it = 0; it < maxit && high - low > 1e-8 * low; ++it) {
+      const double mid = low / 2 + high / 2;
+      if (!(mid > low && mid < high)) break;
+      ExtendedReal g = 0;
+      for (auto q : squares) {
+        const ExtendedReal v = upper ? q.hi : q.lo;
+        g += (mid - v) / (mid + eta * v);
+      }
+      const double fuzz = t_cert_detail::eps * squares.size() * (1 + squares.size());
+      if (g < -fuzz) low = mid;
+      else if (g > fuzz) high = mid;
+      else break;
+    }
+    return upper ? high : low;
+  }
+
+  Bounds bounds(t_cert_detail::I m, bool nominee = false) {
+    namespace tc = t_cert_detail;
+    squares.clear();
+    double high = 0;
+    for (auto x : data) {
+      auto q = sq(m - x);
+      if (!q.valid()) return {};
+      q.lo = std::max(0., q.lo);
+      high = std::max(high, q.hi);
+      squares.push_back(q);
+    }
+    const tc::I s = nominee ? tc::I(1) :
+        tc::I(scale_squared(false, high), scale_squared(true, high));
+    if (!(s.valid() && s.lo > 0)) return {};
+    tc::Sum score, a, b, c, loss;
+    for (std::size_t i = 0; i < data.size(); ++i) {
+      const auto d = s + squares[i] * eta, r = m - data[i];
+      const auto d2 = sq(d);
+      if (!(d2.valid() && d2.lo > 0)) return {};
+      score.add(r / d);
+      a.add((s - eta * squares[i]) / d2);
+      b.add(r / d2);
+      c.add(squares[i] / d2);
+      loss.add(log(d));
+    }
+    // Twice eta times the log likelihood, up to a common additive term.
+    return {score.get(), a.get() - 2 * s * sq(b.get()) / c.get(),
+            data.size() * log(s) - (1 + tc::I(eta)) * loss.get()};
+  }
+};
+
+inline void certify_subunit(span x, span sorted, QgaussResult& r, int maxit) {
+  namespace tc = t_cert_detail;
+  SubunitProfile profile{r.eta, maxit, {}, {}};
+  for (double v : sorted) {
+    const auto z = (tc::I(v) - r.mu) / r.sigma;
+    if (!z.valid()) return;
+    profile.data.push_back(z);
+  }
+  const auto nominee = profile.bounds(0, true);
+  if (!nominee.value.valid()) return;
+  double left = profile.data.front().lo, right = profile.data.back().hi;
+  const double center = interval_midpoint(sorted[0], sorted[sorted.size() - 1]);
+  const auto middle = (tc::I(center) - r.mu) / r.sigma;
+  const bool reflect = middle.valid() && (middle.hi < -.1 || middle.lo > .1) &&
+                       t_symmetry_detail::symmetric(sorted, center);
+  if (reflect) {
+    if (center < r.mu) left = middle.lo;
+    else right = middle.hi;
+  }
+  // A neighborhood containing the accurate nomination has exactly one
+  // profile root if G changes sign there and G' stays positive.
+  double radius = .05;
+  auto budget = certificate_budget(maxit);
+  while (true) {
+    if (budget < 3 || radius < 1e-8) return;
+    budget -= 3;
+    const auto slope = profile.bounds({-radius, radius}).slope;
+    if (slope.valid() && slope.lo > 0) {
+      const auto a = profile.bounds(-radius).score, b = profile.bounds(radius).score;
+      if (!(a.valid() && b.valid() && a.hi < 0 && b.lo > 0)) return;
+      break;
+    }
+    radius /= 2;
+  }
+  std::vector<tc::I> pending;
+  if (left < -radius) pending.emplace_back(left, -radius);
+  if (right > radius) pending.emplace_back(radius, right);
+  while (!pending.empty()) {
+    if (--budget < 0) return;
+    const auto box = pending.back();
+    pending.pop_back();
+    const auto bounds = profile.bounds(box);
+    if (bounds.score.valid() && (bounds.score.hi < 0 || bounds.score.lo > 0)) continue;
+    if (bounds.slope.valid() && bounds.slope.hi < 0) continue;
+    if (bounds.value.valid() && bounds.value.hi < nominee.value.lo) continue;
+    const double mid = box.mid();
+    if (!(box.lo < mid && mid < box.hi)) return;
+    pending.emplace_back(box.lo, mid);
+    pending.emplace_back(mid, box.hi);
+  }
+  if (reflect) {
+    const double other = center + (center - r.mu);
+    auto pair = two_locations(x, std::min(r.mu, other), std::max(r.mu, other), r.sigma, r.eta);
+    if (pair.status != QgaussStatus::Ok) return;
+    pair.iterations = r.iterations;
+    r = pair;
+  } else r.certified = r.singleton_proved = true;
+}
+
 inline QgaussResult student_joint(span x, double lo, double hi, double eta, double tol, int maxit) {
   if (lo == hi) return stop(eta, QgaussStatus::Unbounded);
   std::vector<double> y(x.begin(), x.end());
@@ -417,11 +575,12 @@ inline QgaussResult student_joint(span x, double lo, double hi, double eta, doub
     for (const auto& c : fit.stop_detail.candidates) {
       if (c.coef.size() != 3 || c.model != StopModel::Lst) continue;
       LstResult trial{c.coef[0], c.coef[1], 1 / eta, NAN, fit.iterations, LstStatus::Ok};
-      if (t_local_accuracy::refine(trial, x, NAN, NAN, trial.df, tol, maxit, false, trial.df) &&
+      if (refine_joint(x, eta, tol, maxit, trial) &&
           (fit.status != LstStatus::Ok || trial.logLik > fit.logLik)) {
         fit.mu = trial.mu;
         fit.sigma = trial.sigma;
         fit.logLik = trial.logLik;
+        fit.iterations = trial.iterations;
         fit.status = LstStatus::Ok;
         fit.certified = false;
       }
@@ -435,6 +594,8 @@ inline QgaussResult student_joint(span x, double lo, double hi, double eta, doub
   auto r = evaluate(x, fit.mu, fit.sigma, eta, fit.iterations);
   r.certified = fit.certified;
   r.singleton_proved = eta <= 1;
+  if (r.status == QgaussStatus::Ok && delta > 0 && eta > 1)
+    certify_subunit(x, {y.data(), y.size()}, r, maxit);
   if (delta == 0 && eta > 1) {
     // With subunit df a finite maximizer may beat the zero-scale face.
     // Never return a local fit already dominated by an equality envelope.
