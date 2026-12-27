@@ -933,8 +933,43 @@ Tightness removes the window restriction. The joint law now follows from
 This proves two of the 15 global laws here. For $r\le 0$ only the
 location-only case is covered in the mixed region.
 
-The general free-location theorem still assumes both estimates. The seven
-patterns with location held require a separate argument for the global fit.
+**Global mixed fits with location held (conditional in Lean).**
+[`held_joint`](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)
+covers the seven nonempty choices of free parameters among scale, fast
+shape $t$ and slow shape $r$, in either orientation. The table records
+which analytic hypotheses enter the theorem for an eventual global fit.
+A check marks a required hypothesis, not a completed proof.
+
+| Free parameters | Vanishing pole score | Quadratic comparison on the fitted endpoint |
+|---|---|---|
+| Scale | ✓ | |
+| Fast shape | ✓ | |
+| Slow shape | | ✓ |
+| Scale and fast shape | ✓ | ✓ |
+| Scale and slow shape | ✓ | ✓ |
+| Both shapes | ✓ | ✓ |
+| All three | ✓ | ✓ |
+
+With location fixed, the oriented endpoint fixes $\sigma/t$. When
+both scale and fast shape are free, put $u=\sqrt n(\hat t-t)$.
+Otherwise put $u=0$. The exact central coordinates are
+$(u/t,u,\sqrt n(\hat r-r))$. The first coordinate describes variation
+along a fixed endpoint, rather than the full log-scale error.
+Together with the endpoint these coordinates determine the fitted chart
+whenever $n>0$ and the fitted fast shape is positive (`slice_injective`).
+
+For a bounded trial $v$ in the cone, take $t'=t+v_1/\sqrt n$ and
+$\sigma'=(\hat\sigma/\hat t)t'$ when both can vary. Otherwise keep
+both at their fitted values. In either case take $r'=r+v_2/\sqrt n$.
+This realizes every bounded trial exactly for all sufficiently large
+$n$, including at $r=-1$ (`slice_recover`). Consistency and optimality
+give eventual strict support. No fitted convergence rate is assumed.
+The resulting conditional limit pairs the Poisson root (zero for a
+fixed endpoint) with the independent Gaussian criterion optimizer.
+
+Together with `joint_mle` for free location, this provides conditional
+reductions for all 15 fits. Only the global laws with their analytic
+hypotheses discharged count toward the atlas totals.
 
 For the second-order increments work on bounded scaled boxes.
 On a fractional side require $\min_i Y_i+z\ge\delta>0$.
