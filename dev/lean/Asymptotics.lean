@@ -182,6 +182,7 @@ public import Asymptotics.Families.FKMLMixedCurvature
 public import Asymptotics.Families.FKMLMixedDrift
 public import Asymptotics.Families.FKMLMixedLocation
 public import Asymptotics.Families.FKMLMixedScale
+public import Asymptotics.Families.FKMLMixedScalePeak
 public import Asymptotics.Families.FKMLJointMixed
 public import Asymptotics.Families.FKMLJointMixedBound
 public import Asymptotics.Families.FKMLJointMovement

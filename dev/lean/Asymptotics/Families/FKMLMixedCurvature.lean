@@ -31,8 +31,8 @@ private theorem piece {a x : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1) (hx : 0 < x) :
   rw [show (a-2)*2 = a-3+(a-1) by ring, ← mul_assoc]
   exact mul_le_mul_of_nonneg_right (by nlinarith [ha.1,ha.2]) (by positivity)
 
-theorem curvature_nonpos (ht : t ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1)
-    (hp : p ∈ Ioo (0 : ℝ) 1) : curvature t r p ≤ 0 := by
+theorem curvature_neg (ht : t ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1)
+    (hp : p ∈ Ioo (0 : ℝ) 1) : curvature t r p < 0 := by
   have ht0 := ht.1
   have hx := hp.1
   have hy := sub_pos.mpr hp.2
@@ -41,19 +41,23 @@ theorem curvature_nonpos (ht : t ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 
   have hc : 0 < 2-t := by linarith
   have hd : 0 < 2-r := by linarith
   unfold curvature FKMLFractionalDensity.score
-  rw [sub_nonpos, div_pow, mul_pow, ← pow_mul, ← mul_div_assoc, div_le_div_iff₀
+  rw [sub_neg, div_pow, mul_pow, ← pow_mul, ← mul_div_assoc, div_lt_div_iff₀
     (by positivity) (by positivity)]
   let D := p^(t-1) + (1-p)^(r-1)
-  have he : 2 * ((1-t)*p^(t-2) - (1-r)*(1-p)^(r-2))^2 ≤
+  have he : 2 * ((1-t)*p^(t-2) - (1-r)*(1-p)^(r-2))^2 <
       ((1-t)*(2-t)*p^(t-3) + (1-r)*(2-r)*(1-p)^(r-3))*D := by
     unfold D
     nlinarith only [piece ht hx, piece hr hy,
-      show 0 ≤ ((1-t)*p^(t-2))*((1-r)*(1-p)^(r-2)) by positivity,
+      show 0 < ((1-t)*p^(t-2))*((1-r)*(1-p)^(r-2)) by positivity,
       show 0 ≤ (1-t)*(2-t)*p^(t-3)*(1-p)^(r-1) by positivity,
       show 0 ≤ (1-r)*(2-r)*(1-p)^(r-3)*p^(t-1) by positivity]
-  convert mul_le_mul_of_nonneg_right he (show 0 ≤ t^2*D^3 by unfold D; positivity) using 1
+  convert mul_lt_mul_of_pos_right he (show 0 < t^2*D^3 by unfold D; positivity) using 1
   unfold D
   ring
+
+theorem curvature_nonpos (ht : t ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1)
+    (hp : p ∈ Ioo (0 : ℝ) 1) : curvature t r p ≤ 0 :=
+  (curvature_neg ht hr hp).le
 
 private theorem piece_upper {a x D : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1) (hx : 0 < x)
     (hd : x ^ (a - 1) ≤ D) :

@@ -868,8 +868,41 @@ The pole cancels in $S$. An integrable bound on its increments and
 the location-only rate $O_P(n^{-t})$ make replacing the reference gaps
 by the true gaps cost $o_P(\sqrt n)$ in the sum. This proves root-$n$
 localization of scale without an assumed rate for the joint endpoint.
-The Gaussian limit for scale and its joint law with the fitted endpoint
-remain open here.
+
+[**Endpoint limit with scale fitted**](../../lean/Asymptotics/Families/FKMLMixedScalePeak.lean).
+In the same finite mixed region, `scale_peak` proves convergence of the
+global fit's scaled endpoint shift and compensated power gain jointly
+with the independent Gaussian score at truth. In particular,
+`scale_small_drift` discharges the first hypothesis of `joint_mle`.
+The Gaussian limit for the **estimated** scale still requires the central
+comparison.
+
+Write $b$ and $h$ for the reference and joint endpoint shifts in true
+gap units, $\rho=\hat\sigma/\sigma$, and $L=1+t/r$. If $g$ is a true gap,
+the two fitted gaps are $g+b$ and $y=(g+h)/\rho$. Both lie in $(0,L)$.
+The shift score decreases strictly, and both fitted score sums vanish.
+Thus the gaps cannot be strictly ordered across the sample. Since
+$y-(g+b)=h-b-(\rho-1)y$, this gives
+
+$$
+|h-b|\le L|\rho-1|,\qquad |y-g|\le |b|+2L|\rho-1|.
+$$
+
+The right side is $O_P(n^{-1/2})$ uniformly over observations. On a fixed
+root-$n$ window, the opposite gap is therefore protected by the same
+maximum bound used for the reference fit. For any small $k>0$, the
+single-observation score error is bounded by
+
+$$
+k\,|\beta/(g+h)-\beta/g|+C n^{-1/2} W_k(p),
+\qquad E W_k(p)<\infty.
+$$
+
+Here the error is $A(y)-[A(g)+\beta/(g+h)-\beta/g]$ and $C$ depends on
+the window. The second term sums to $o_P(n^t)$. The reciprocal changes
+all have the same sign, so the fitted equation absorbs the first term
+using tightness of the true pole score. This yields `scale_accurate`,
+without imposing a minimum fitted gap at the fractional end.
 
 The general free-location theorem still assumes both estimates. The seven
 patterns with location held require a separate argument for the global fit.
