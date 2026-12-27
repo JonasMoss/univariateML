@@ -1089,9 +1089,72 @@ without assuming a fitted rate. The pathwise form of this argument
 (`SliceControl`) passes to high probability only for the measurable
 comparison with the optimizer.
 
-The global count is **5/15 throughout both mixed regions**. This covers
-all four single-parameter fits and the joint location and scale fit.
-The other ten fits still require analytic bounds in Lean (#114).
+**Location and slow shape, throughout the mixed regime.** Hold scale
+and the fast shape at truth. For $-1\le r<1/2<t<1$, in either orientation,
+[location_slow_limit](../../lean/Asymptotics/Families/FKMLShiftLimit.lean)
+proves that any measurable, almost surely eventually global fit satisfies
+
+$$
+\big(n^t h,\sqrt n(\hat r-r)\big)
+\Rightarrow \big(H_{1/t},\Pi_r(Z/J_r)\big),\qquad
+Z\sim N(0,J_r),\quad Z\perp H_{1/t}.
+$$
+
+Here $h$ is the outward displacement of the fast endpoint in units of
+$\sigma/t$. The map $\Pi_r$ is the identity for $r>-1$ and the positive
+part at $r=-1$. Estimating location leaves the slow shape's limit
+unchanged. In the interior, `location_slow_interior` gives an independent
+normal law with variance $1/J_r$. At the lower face, `location_slow_boundary`
+gives the limiting probability of $A\times\{0\}$ as $P(H_{1/t}\in A)/2$.
+This concerns the limiting law alone. Exact boundary selection by the
+finite-sample fit requires a separate argument.
+
+Reflect if necessary to put the fast end on the left. Write
+$m=(\hat\mu-\mu)/\sigma$, so $h=-tm$, and let $b$ be the corresponding
+error of a [location-only fit](../../lean/Asymptotics/Families/FKMLMixedLocation.lean).
+Write $X=\sqrt n(\hat r-r)$ and
+$Y=\Pi_r(\sum_i S_r(p_i)/(\sqrt n J_r))$.
+The pair $(-tn^t b,Y)$ already has the desired joint limit. Compare
+the fitted likelihood against a
+[feasible trial](../../lean/Asymptotics/Families/FKMLShiftTrial.lean)
+at location error $b$ and shape error $Y/\sqrt n$.
+
+For each observation, subtract the log likelihood at the location-only
+fit and its linear location term. The latter sums to zero by
+[stationarity](../../lean/Asymptotics/Families/FKMLShiftStationary.lean).
+Near the fast end, [negative curvature](../../lean/Asymptotics/Families/FKMLShiftPenalty.lean)
+gives a penalty proportional to
+$D_i=((m-b)/(g_i+|m|+|b|))^2$, where $g_i$ is the true standardized gap.
+The [slow score](../../lean/Asymptotics/Families/FKMLShiftSlope.lean)
+has bounded slope there. On a
+[central interval](../../lean/Asymptotics/Families/FKMLShiftCore.lean),
+use the slow information identity and bound the mixed term by a multiple
+of $m^2$ plus an arbitrarily small multiple of the squared shape error.
+At the [slow end](../../lean/Asymptotics/Families/FKMLShiftRight.lean)
+a one-sided bound suffices for the fit, with a two-sided bound for the trial.
+
+Since $2t>1$, a [fixed band near the fast end](../../lean/Asymptotics/Families/FKMLShiftCharge.lean)
+makes $\sum_i D_i$ dominate any prescribed multiple of $n(m-b)^2$ for
+sufficiently small errors, almost surely eventually. After absorbing this
+term, [summation and optimality](../../lean/Asymptotics/Families/FKMLShiftSum.lean)
+give, on bounded windows for $n^t b$ and $Y$, for any $\epsilon>0$,
+
+$$
+c\left((X-Y)^2+\sum_i D_i\right)
+\le \epsilon(X^2+Y^2)+K_\epsilon n b^2.
+$$
+
+Since $nb^2=o_P(1)$ and $Y$ is tight, this forces $X-Y=o_P(1)$ and
+$\sum_i D_i=o_P(1)$. The term at the smallest gap and tightness of
+$n^t\min_i g_i$ then give
+[$n^t(m-b)=o_P(1)$](../../lean/Asymptotics/Families/FKMLShiftClose.lean).
+This [transfers the joint law](../../lean/Asymptotics/Families/FKMLShiftWeak.lean)
+without assuming either fitted rate.
+
+The global count is **6/15 throughout both mixed regions**. This covers
+all four single-parameter fits and the two joint fits pairing location
+with scale or with the slow shape. The other nine fits still require
+analytic bounds in Lean (#114).
 
 **Global mixed fits with location held.**
 [held_joint and held_joint_control](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)

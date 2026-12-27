@@ -20,7 +20,9 @@ open Real Set Filter Topology MeasureTheory ProbabilityTheory
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal
 namespace Asymptotics.FKMLMixed
 
-private theorem slow_normal_law {t r : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+/-- Away from the lower face the projected score is Gaussian with
+variance equal to the reciprocal of the slow shape information. -/
+theorem slow_normal_law {t r : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : r ∈ Ioo (-1 : ℝ) (1 / 2)) :
     (gaussianReal 0 (info t r 2 2).toNNReal).map (slowProjection t r) =
       gaussianReal 0 ((info t r 2 2)⁻¹).toNNReal := by
