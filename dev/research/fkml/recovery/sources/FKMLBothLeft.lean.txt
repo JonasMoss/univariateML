@@ -1,0 +1,50 @@
+module
+
+public import Asymptotics.Families.FKMLBothNear
+public import Asymptotics.Families.FKMLBothSlope
+public import Asymptotics.Families.FKMLBothPenalty
+import all Asymptotics.Families.FKMLBothPenalty
+import all Asymptotics.Families.FKMLShiftLeft
+import all Asymptotics.Families.FKMLFastPath
+import Mathlib.Tactic
+
+set_option linter.style.header false
+
+/-!
+# Likelihood comparison near the fast endpoint with both shapes free
+
+## Deviations
+Issue #114. Location and scale are fixed. The competing left endpoint
+may be arbitrarily close to an observation.
+-/
+
+@[expose] public section
+noncomputable section
+open Real Set Filter Topology RealInnerProductSpace
+open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLRegular
+namespace Asymptotics.FKMLMixed
+
+variable {q : Chart} {t r p u v m b x : ℝ}
+
+private theorem gap_both (ht : 0 < t) (r p : ℝ) :
+    gap t r p = 1 + t * quantile t r p :=
+  gap_eq ht (by simp [std, physical, quantile])
+
+/-- Existence of a nearby fast-only probability uses just positivity of
+the fitted fast gap. Its position does not depend on the fitted slow shape. -/
+private theorem fast_only (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
+    {e : ℝ} (he : e ∈ Ioo (0 : ℝ) 1) :
+    ∃ d ∈ Ioc (0 : ℝ) e, ∀ p ∈ Ioo (0 : ℝ) d, ∀ m : ℝ, |m| ≤ d →
+      0 < t + m ∧ (0 < 1 + (t + m) * quantile t r p →
+        ∃ v ∈ Ioo (0 : ℝ) e, quantile (t + m) r v = quantile t r p) := by
+  obtain ⟨d, hd, h⟩ := fast_radius ht hr he.1
+  have h0 : 0 < e := he.1
+  refine ⟨min d ((1 - t) / 2), ⟨lt_min hd.1 (half_pos (sub_pos.mpr ht.2)),
+    (min_le_left _ _).trans (by linarith [hd.2])⟩, ?_⟩
+  intro p hp m hm
+  have hm' := (le_min_iff.mp hm).1
+  have ha : 0 < t + m := by linarith [ht.1, (abs_le.mp hm').1, hd.2, he.2]
+  have ha' : t + m ≤ 1 := by linarith [ht.2, (abs_le.mp (le_min_iff.mp hm).2).2]
+  refine ⟨ha, fun hpos ↦ ?_⟩
+  obtain ⟨_, hsmall, hx⟩ := h p ⟨hp.1, (lt_min_iff.mp hp.2).1⟩
+  have hmQ : m * quantile t r p ≤ d * 2 := by
