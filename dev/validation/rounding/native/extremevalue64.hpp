@@ -89,7 +89,8 @@ inline Result<1> gpd_scale(const Data& x, double mu, double xi) {
 
 inline Result<2> gpd_joint(const Data& x, double xi) {
   if (!detail::valid(x)) return {Status::Invalid};
-  const double m=*std::min_element(x.begin(),x.end());
+  const double minimum=*std::min_element(x.begin(),x.end());
+  const double m=minimum==0 ? 0.0 : minimum;  // Exact zero rounds to +0.
   return detail::pair({Status::Certified,std::array<double,1>{m}},gpd_scale(x,m,xi));
 }
 

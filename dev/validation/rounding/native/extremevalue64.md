@@ -10,7 +10,8 @@ values. The likelihood uses the exact real support at binary64 inputs.
 The returned free coordinates follow location, scale, shape order.
 `Certified` gives nearest-even words. Check `in_domain` separately for
 positive scale and positive likelihood on the sample after rounding.
-There is no numerical Lean replay.
+[Lean replay](../../../lean/UnivariateML/Family/ExtremeValueCheck.lean)
+covers finite outputs with shape held at −1.
 
 ## GPD scale and joint threshold–scale
 
@@ -82,20 +83,42 @@ at $k=-1$ by the [GEV two-point theorem](../../../../univariateML-cpp/include/cp
 A strict majority at the minimum gives collapse at shape one.
 Other samples with more than two distinct values defer.
 
+## Lean replay at shape −1
+
+The driver passes exact rational data and held values, a proposed sample
+maximum and the returned binary64 words. Lean checks the maximum and
+proves the unique global fit with each free coefficient in its signed
+nearest-even cell. For uniform GPD, maximizing the likelihood amounts
+to choosing the smallest positive width covering the data. A free
+threshold must equal the minimum, including when an observation has
+zero excess. The native pilot converts an exact zero minimum to +0.
+
+For GEV with location held, let $d=m-\bar x$ and $s=\max(M-m,d)>0$.
+Every feasible scale $t$ satisfies $(s-d)(t-s)\ge0$. This and
+$\log(s/t)<s/t-1$ give a strict likelihood comparison for every
+$t\ne s$, including when the maximum occurs at the support boundary.
+
+The proofs assume exact input conversion. The support flag after rounding,
+non-fit statuses and comparisons across shapes are outside these checks.
+
 ## Reproduction
 
-With Boost, FLINT 3 (tested with 3.1.3), GMP and mpmath installed, run
+With Boost, FLINT 3 (tested with 3.1.3), GMP and mpmath installed and Lean configured as in the
+[audit instructions](../README.md), run
 from this directory
 
 ```sh
 g++ -std=c++17 -Wall -Wextra -O2 -fno-fast-math -ffp-contract=off \
   check_extremevalue64.cpp -lflint -lgmp -o /tmp/ext
-python3 check_extremevalue64.py /tmp/ext
-python3 check_extremevalue64.py /tmp/ext --campaign
+python3 check_extremevalue64.py /tmp/ext --lean
+python3 check_extremevalue64.py /tmp/ext --lean --campaign
 ```
 
-Optimized and UBSan builds matched 73 fixed and 288 seeded requests.
+Optimized and UBSan builds matched 79 fixed and 288 seeded requests.
 The campaign had 282 unique fits, five unbounded and one unattained.
 The controls check both rounding cuts by rational arithmetic or
 320-bit numerical differentiation of log likelihoods. They also check
 support separately and include half-subnormal, overflow and collapse cases.
+Lean accepted 23 fixed and 105 seeded fits and rejected 42 and 157
+mutations respectively. Tests include sign changes at zero and ties
+between adjacent normal words of both parities.

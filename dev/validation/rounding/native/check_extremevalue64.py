@@ -9,7 +9,7 @@ import sys
 from mpmath import mp
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from verifier import cell, OVERFLOW
+from verifier import bits, cell, OVERFLOW
 
 T, H = math.ulp(0.), sys.float_info.max
 
@@ -38,6 +38,12 @@ def cases(campaign):
         yield op, -H, -1, [-H, H]
         yield op, 0, 0, [0]*2
         yield op, 0, .5, [1]*129
+    for k in (-1, 0):
+        yield 'j', 0, k, [-0., 1.]
+    # Halfway between consecutive normal words, both parities.
+    for y in (1., math.nextafter(1., 2.)):
+        yield 'p', -2.**-53, -1, [0., y]
+        yield 'r', 0, -1, [y, math.nextafter(y, 2.)]
     yield 'p', 1, 1, [0]
     yield 'p', 0, math.inf, [1]
     for k in [-2, -1, -.5, 0, .25, 1, 2]:
@@ -87,7 +93,7 @@ def check(op, a, k, xs, words, domain):
         if k==-1 and M-a>=OVERFLOW:
             return 'overflow'
         if op=='j':
-            assert Q(words.pop(0))==a
+            assert bits(words.pop(0))==bits(float(a))
         w,=words
         def score(c):
             if k==-1:
@@ -147,12 +153,45 @@ def check(op, a, k, xs, words, domain):
     return exact(mu,M-mu,*([-1] if op=='t' else []))
 
 
+def guards(row, words):
+    op, a, k, xs = row
+    if op == 't' or k != -1:
+        return
+
+    def rat(z):
+        return f"({Q(z)} : ℚ)"
+
+    sample = "![" + ", ".join(map(rat, xs)) + "]"
+    args = f"{sample} {rat(max(xs))}"
+
+    def predicate(ws):
+        if op == 'r':
+            return f"Joint {args} {ws[0]} {ws[1]}"
+        if op in 'ls':
+            name = 'Location' if op == 'l' else 'Scale'
+            return f"{name} {args} {rat(a)} {ws[0]}"
+        if op == 'p':
+            return f"Pareto {args} {rat(a)} none {ws[0]}"
+        return f"Pareto {args} {rat(min(xs))} (some {ws[0]}) {ws[1]}"
+
+    ws = [int(bits(float.fromhex(w)), 16) for w in words]
+    yield f"#guard decide ({predicate(ws)})"
+    for i, w in enumerate(ws):
+        # Change each free word independently, including the sign of rounded zero.
+        for mask in ([1, 1 << 63] if w % (1 << 63) == 0 else [1]):
+            bad = ws.copy()
+            bad[i] ^= mask
+            yield f"#guard !decide ({predicate(bad)})"
+
+
 if __name__=='__main__':
     mp.prec=320
     rows=list(cases('--campaign' in sys.argv))
     requests=[' '.join([op, *[float(d).hex() for d in (a,k,*x)]]) for op,a,k,x in rows]
     lines=subprocess.check_output([sys.argv[1]],input='\n'.join(requests)+'\n',text=True).splitlines()
     stats=Counter()
+    checks = ["import UnivariateML.Family.ExtremeValueCheck",
+              "open UnivariateML.ExtremeValueCheck"]
     for row,line in zip(rows,lines,strict=True):
         status, flag, *words=line.split()
         assert bool(words)==(status=='certified') and (words or flag=='0')
@@ -162,4 +201,12 @@ if __name__=='__main__':
             print(row,line)
             raise
         stats[status]+=1
+        if '--lean' in sys.argv and status == 'certified':
+            checks.extend(guards(row, words))
     print(len(rows),stats)
+
+    if '--lean' in sys.argv:
+        src = "\n".join(checks)+"\n"
+        subprocess.run(["lean", "--stdin"], input=src, text=True, check=True,
+                       cwd=Path(__file__).resolve().parents[3]/"lean")
+        print("Lean:", src.count("#guard decide"), "accepted,", src.count("#guard !"), "rejected")

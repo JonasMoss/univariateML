@@ -188,10 +188,15 @@ uniqueness theorem in addition to the numerical root enclosure.
 
 The [folded normal](../validation/rounding/native/foldnorm64.md) uses
 existing Lean global results for each hold. Its numerical cuts, the
-[GED](../validation/rounding/native/ged64.md) enclosures, the
-[triangular](../validation/rounding/native/triang64.md) comparisons and the
-[GEV and GPD](../validation/rounding/native/extremevalue64.md) checks
-have no Lean replay. The GEV two-point fit relies on the global theorem
+[GED](../validation/rounding/native/ged64.md) enclosures and the
+[triangular](../validation/rounding/native/triang64.md) comparisons
+have no Lean replay.
+
+[ExtremeValueCheck](../lean/UnivariateML/Family/ExtremeValueCheck.lean)
+proves global uniqueness and checks signed binary64 words for three GEV
+and two GPD fits at shape −1. Other fixed shapes and the all-free
+[GEV two-point fit](../validation/rounding/native/extremevalue64.md)
+lack numerical replay. The latter relies on the global theorem
 for the restricted shape range from −1 to 1.
 
 [Generalized gamma](../validation/rounding/native/gengamma64.md)

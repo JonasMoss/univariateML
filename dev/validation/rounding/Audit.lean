@@ -22,6 +22,7 @@ import UnivariateML.Family.ParetoIICheck
 import UnivariateML.Family.CMBCheck
 import UnivariateML.Family.UrnCheck
 import UnivariateML.Family.UrnPopulationCheck
+import UnivariateML.Family.ExtremeValueCheck
 import UnivariateML.Family.CMPCheck
 import UnivariateML.Family.YuleSimonCheck
 import UnivariateML.Family.ZetaCheck
@@ -518,3 +519,7 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Urn.Check.Joint.correct
 #print axioms UnivariateML.Urn.Check.ZeroHyper.correct
 #print axioms UnivariateML.Urn.Check.ZeroNegative.correct
+#print axioms UnivariateML.ExtremeValueCheck.Location.correct
+#print axioms UnivariateML.ExtremeValueCheck.Scale.correct
+#print axioms UnivariateML.ExtremeValueCheck.Joint.correct
+#print axioms UnivariateML.ExtremeValueCheck.Pareto.correct
