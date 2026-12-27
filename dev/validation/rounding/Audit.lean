@@ -23,6 +23,7 @@ import UnivariateML.Family.CMBCheck
 import UnivariateML.Family.UrnCheck
 import UnivariateML.Family.UrnPopulationCheck
 import UnivariateML.Family.ExtremeValueCheck
+import UnivariateML.Family.GPDCheck
 import UnivariateML.Family.CMPCheck
 import UnivariateML.Family.YuleSimonCheck
 import UnivariateML.Family.ZetaCheck
@@ -523,3 +524,7 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.ExtremeValueCheck.Scale.correct
 #print axioms UnivariateML.ExtremeValueCheck.Joint.correct
 #print axioms UnivariateML.ExtremeValueCheck.Pareto.correct
+#print axioms UnivariateML.LocScaleGPD.held_scale_root
+#print axioms UnivariateML.GPDCheck.Accept.correct
+#print axioms UnivariateML.GPDCheck.Unbounded.correct
+#print axioms UnivariateML.GPDCheck.Critical.correct

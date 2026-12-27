@@ -12,6 +12,8 @@ The returned free coordinates follow location, scale, shape order.
 positive scale and positive likelihood on the sample after rounding.
 [Lean replay](../../../lean/UnivariateML/Family/ExtremeValueCheck.lean)
 covers finite outputs with shape held at −1.
+[GPDCheck](../../../lean/UnivariateML/Family/GPDCheck.lean) extends
+both GPD configurations to arbitrary held shapes.
 
 ## GPD scale and joint threshold–scale
 
@@ -83,6 +85,27 @@ at $k=-1$ by the [GEV two-point theorem](../../../../univariateML-cpp/include/cp
 A strict majority at the minimum gives collapse at shape one.
 Other samples with more than two distinct values defer.
 
+## Lean replay for GPD at arbitrary held shapes
+
+For $k>-1$, `Accept.correct` checks the attainment criterion and proves
+the unique real optimum lies in the submitted signed binary64 cells.
+The driver converts the original sample and held inputs to exact rationals.
+Lean checks the supplied threshold against every observation. A free
+threshold must also occur in the sample and round to the submitted word.
+The scale check uses the two exact score signs, allowing equality at a
+midpoint only when the submitted word owns it. No approximate root is needed.
+
+`Unbounded.correct` proves that every finite bound can be exceeded at
+the specified threshold, which also suffices when the threshold is free.
+`Critical.correct` proves a finite least upper bound and strict inequality
+for every feasible fit. For example, with data $(0,0,1)$ and threshold
+zero or free, the shape immediately below $1/2$ has a unique fit,
+$1/2$ gives an unattained supremum, and the next shape above gives
+unbounded likelihood. All three cases are replayed for both holds.
+
+The checks exclude invalid requests, overflow and resource deferrals.
+The driver checks the support flag separately.
+
 ## Lean replay at shape −1
 
 The driver passes exact rational data and held values, a proposed sample
@@ -99,7 +122,7 @@ $\log(s/t)<s/t-1$ give a strict likelihood comparison for every
 $t\ne s$, including when the maximum occurs at the support boundary.
 
 The proofs assume exact input conversion. The support flag after rounding,
-non-fit statuses and comparisons across shapes are outside these checks.
+GEV non-fit statuses and comparisons across shapes are outside these checks.
 
 ## Reproduction
 
@@ -114,11 +137,12 @@ python3 check_extremevalue64.py /tmp/ext --lean
 python3 check_extremevalue64.py /tmp/ext --lean --campaign
 ```
 
-Optimized and UBSan builds matched 79 fixed and 288 seeded requests.
+Optimized and UBSan builds matched 103 fixed and 288 seeded requests.
 The campaign had 282 unique fits, five unbounded and one unattained.
 The controls check both rounding cuts by rational arithmetic or
 320-bit numerical differentiation of log likelihoods. They also check
 support separately and include half-subnormal, overflow and collapse cases.
-Lean accepted 23 fixed and 105 seeded fits and rejected 42 and 157
-mutations respectively. Tests include sign changes at zero and ties
+Lean accepted 65 fixed and 195 seeded outcomes and rejected 108 and 286
+mutations respectively. GPD accounts for 120 finite fits, 20 unbounded
+likelihoods and five unattained suprema. Tests include sign changes at zero and ties
 between adjacent normal words of both parities.

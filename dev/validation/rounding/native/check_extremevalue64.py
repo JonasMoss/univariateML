@@ -33,7 +33,19 @@ def cases(campaign):
     for op in 'pj':
         for k in [-2, -1, -.5, 0, 1, 2, 3]:
             yield op, 0, k, [0, 1, 2]
+        # Repeated minima straddling the exact collapse threshold.
+        for k in (math.nextafter(.5, 0.), .5, math.nextafter(.5, 1.)):
+            yield op, 0, k, [0, 0, 1]
+        for k in (math.nextafter(-1., -2.), math.nextafter(-1., 0.), -T, T):
+            yield op, 0, k, [0, T, 1]
         yield op, 0, 0, [0, T]
+        yield op, 0, 0, [0, 3*T]
+        yield op, 0, -.5, [0, T]
+        yield op, 0, -.75, [0, 0]
+        yield op, 0, H, [0, 1]
+    yield 'p', 0, H, [T, 1]
+    yield 'p', 0, 0, [1., math.nextafter(1., 2.)]
+    for op in 'pj':
         yield op, -T, -1, [-T, 1]
         yield op, -H, -1, [-H, H]
         yield op, 0, 0, [0]*2
@@ -153,16 +165,32 @@ def check(op, a, k, xs, words, domain):
     return exact(mu,M-mu,*([-1] if op=='t' else []))
 
 
-def guards(row, words):
+def guards(row, status, words):
     op, a, k, xs = row
-    if op == 't' or k != -1:
+    if op in 'pj':
+        if status not in ('certified', 'unattained', 'unbounded'):
+            return
+        if op == 'j':
+            a = min(xs)
+    elif op == 't' or k != -1 or status != 'certified':
         return
 
     def rat(z):
         return f"({Q(z)} : ℚ)"
 
     sample = "![" + ", ".join(map(rat, xs)) + "]"
+    if len(set(xs)) == 1:
+        sample = f"(fun _ : Fin {len(xs)} => {rat(xs[0])})"
     args = f"{sample} {rat(max(xs))}"
+
+    base = f"{sample} {rat(a)} {rat(k)}"
+    if status != 'certified':
+        critical = f"GPDCheck.Critical {base} {str(op == 'j').lower()}"
+        diverges = f"GPDCheck.Unbounded {base}"
+        good, bad = (critical, diverges) if status == 'unattained' else (diverges, critical)
+        yield f"#guard decide ({good})"
+        yield f"#guard !decide ({bad})"
+        return
 
     def predicate(ws):
         if op == 'r':
@@ -170,6 +198,9 @@ def guards(row, words):
         if op in 'ls':
             name = 'Location' if op == 'l' else 'Scale'
             return f"{name} {args} {rat(a)} {ws[0]}"
+        if k != -1:
+            threshold = 'none' if op == 'p' else f'(some {ws[0]})'
+            return f"GPDCheck.Accept {base} {threshold} {ws[-1]}"
         if op == 'p':
             return f"Pareto {args} {rat(a)} none {ws[0]}"
         return f"Pareto {args} {rat(min(xs))} (some {ws[0]}) {ws[1]}"
@@ -190,7 +221,7 @@ if __name__=='__main__':
     requests=[' '.join([op, *[float(d).hex() for d in (a,k,*x)]]) for op,a,k,x in rows]
     lines=subprocess.check_output([sys.argv[1]],input='\n'.join(requests)+'\n',text=True).splitlines()
     stats=Counter()
-    checks = ["import UnivariateML.Family.ExtremeValueCheck",
+    checks = ["import UnivariateML.Family.GPDCheck", "open UnivariateML",
               "open UnivariateML.ExtremeValueCheck"]
     for row,line in zip(rows,lines,strict=True):
         status, flag, *words=line.split()
@@ -201,8 +232,8 @@ if __name__=='__main__':
             print(row,line)
             raise
         stats[status]+=1
-        if '--lean' in sys.argv and status == 'certified':
-            checks.extend(guards(row, words))
+        if '--lean' in sys.argv:
+            checks.extend(guards(row, status, words))
     print(len(rows),stats)
 
     if '--lean' in sys.argv:

@@ -33,7 +33,7 @@ keep all integer winners, with Lean replay for fixed and unknown populations.
 exact trial counts and six real fits. [Triangular](../validation/rounding/native/triang64.md) fits
 compare integer products. The [extreme-value pilot](../validation/rounding/native/extremevalue64.md)
 covers fixed-shape GPD, conditional GEV and two-point all-free GEV.
-Lean checks all five fixed-shape configurations at shape −1.
+Lean checks both GPD fits for arbitrary held shapes and three GEV fits at shape −1.
 
 [Tukey lambda](../validation/rounding/native/tlambda64.md) has restricted
 cases for all seven free subsets using integer arithmetic.

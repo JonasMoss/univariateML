@@ -194,7 +194,11 @@ have no Lean replay.
 
 [ExtremeValueCheck](../lean/UnivariateML/Family/ExtremeValueCheck.lean)
 proves global uniqueness and checks signed binary64 words for three GEV
-and two GPD fits at shape −1. Other fixed shapes and the all-free
+and two GPD fits at shape −1.
+[GPDCheck](../lean/UnivariateML/Family/GPDCheck.lean) covers all other
+held GPD shapes, using exact score comparisons for finite fits and separate
+checks for unboundedness and finite nonattainment. GEV location at
+other fixed shapes and the all-free
 [GEV two-point fit](../validation/rounding/native/extremevalue64.md)
 lack numerical replay. The latter relies on the global theorem
 for the restricted shape range from −1 to 1.
