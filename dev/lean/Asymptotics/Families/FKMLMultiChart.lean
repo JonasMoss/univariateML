@@ -143,7 +143,7 @@ theorem multiCoord_mem (hq : q ∈ domain) (ht : 0 < q.2.1)
     field_simp
   · have hl : f.loc = true := by
       cases e : f.loc with
-      | false => exact (hf e).1.symm.trans h |>.symm
+      | false => exact h.symm.trans (hf e).1
       | true => rfl
     simp [multiCoord, hl, hs h, hq.1.ne']
   · simp [multiCoord, ha h]

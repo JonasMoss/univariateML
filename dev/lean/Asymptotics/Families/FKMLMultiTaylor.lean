@@ -29,9 +29,9 @@ def input (k : Bool) (t r g : ℝ) (v : V) : ℝ × ℝ × ℝ × ℝ × ℝ :=
     if k then 1 else (t + v 1) / (t * exp (v 0)))
 
 private def power (t : ℝ) (v : V) := 1 / (t + v 1) - 1
-private def base (t g : ℝ) (v : V) : D := (v, g, g ^ power t v)
+private def liftBase (t g : ℝ) (v : V) : D := (v, g, g ^ power t v)
 private def augment (t g : ℝ) (v : V) : P :=
-  (base t g v, g ^ power t v * log g)
+  (liftBase t g v, g ^ power t v * log g)
 
 private def pack (k : Bool) (t r : ℝ) (z : D) : ℝ × ℝ × ℝ × ℝ × ℝ :=
   (t + z.1 1, r + z.1 2, z.2.1, z.2.2,
@@ -99,16 +99,16 @@ private theorem limits (ht : t ∈ Ioo (1 / 2 : ℝ) 1) :
 
 private theorem base_deriv {g : ℝ} {v : V} (hg : 0 < g)
     (h : DifferentiableAt ℝ (power t) v) :
-    HasFDerivAt (base t g) (jacobian t (augment t g v)) v := by
+    HasFDerivAt (liftBase t g) (jacobian t (augment t g v)) v := by
   have hd := (hasFDerivAt_id (𝕜 := ℝ) v).prodMk ((hasFDerivAt_const g v).prodMk
     (h.hasFDerivAt.const_rpow hg))
   apply hd.congr_fderiv
-  ext x <;> simp [jacobian, augment, base]
+  ext x <;> simp [jacobian, augment, liftBase]
 
 private theorem bounded_aug (ht : t ∈ Ioo (1 / 2 : ℝ) 1) :
     ∃ C > (0 : ℝ), ∀ᶠ z : V × ℝ in near, DifferentiableAt ℝ (augment t z.2) z.1 ∧
       ‖fderiv ℝ (augment t z.2) z.1‖ ≤ C ∧
-      HasFDerivAt (base t z.2) (jacobian t (augment t z.2 z.1)) z.1 := by
+      HasFDerivAt (liftBase t z.2) (jacobian t (augment t z.2 z.1)) z.1 := by
   have ht₀ : 0 < t := by linarith [ht.1]
   have hs := smooth_power ht₀
   have hv : Tendsto (fun z : V × ℝ ↦ z.1) near (𝓝 0) := tendsto_fst
@@ -137,14 +137,14 @@ private theorem bounded_aug (ht : t ∈ Ioo (1 / 2 : ℝ) 1) :
 private theorem gradient (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     {H : D → ℝ} (hH : ContDiffAt ℝ 2 H 0) :
     ∃ J : P → V →L[ℝ] ℝ, ContDiffAt ℝ 1 J 0 ∧
-      ∀ᶠ z : V × ℝ in near, HasFDerivAt (H ∘ base t z.2) (J (augment t z.2 z.1)) z.1 := by
+      ∀ᶠ z : V × ℝ in near, HasFDerivAt (H ∘ liftBase t z.2) (J (augment t z.2 z.1)) z.1 := by
   have ht₀ : 0 < t := by linarith [ht.1]
   let J := fun z : P ↦ (fderiv ℝ H z.1).comp (jacobian t z)
   have h : ContDiffAt ℝ 1 (fun z : P ↦ fderiv ℝ H z.1) 0 :=
     (hH.fderiv_right (m := 1) (by norm_num)).comp (f := fun z : P ↦ z.1) 0 contDiffAt_fst
   refine ⟨J, h.clm_comp (smooth_jacobian ht₀), ?_⟩
   obtain ⟨_,_,hd⟩ := bounded_aug ht
-  have hb : Tendsto (fun z : V × ℝ ↦ base t z.2 z.1) near (𝓝 0) :=
+  have hb : Tendsto (fun z : V × ℝ ↦ liftBase t z.2 z.1) near (𝓝 0) :=
     (limits ht).1.fst_nhds
   filter_upwards [hd, hb.eventually (hH.eventually (by norm_num))] with z hz h
   exact (h.differentiableAt (by norm_num)).hasFDerivAt.comp z.1 hz.2.2
@@ -158,7 +158,7 @@ theorem uniform_taylor (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
   have ht₀ : 0 < t := by linarith [ht.1]
   let A := pack k t r
   have ha := smooth_pack k ht₀ r
-  have he : A 0 = (t,r,0,0,1) := by simp [A,pack,ht₀.ne']
+  have he : pack k t r 0 = (t,r,0,0,1) := by simp [pack,ht₀.ne']
   have hH : ContDiffAt ℝ 2 (F ∘ A) 0 := by
     apply ContDiffAt.comp 0 _ ha
     rw [he]
@@ -190,7 +190,7 @@ theorem uniform_taylor (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     mul_le_mul_of_nonneg_right (by linarith [show (0 : ℝ) ≤ L by positivity]) hB.le
   have hL' : (L : ℝ) * B ≤ C :=
     mul_le_mul_of_nonneg_right (by linarith [show (0 : ℝ) ≤ K by positivity]) hB.le
-  let T := (F ∘ A) ∘ base t g
+  let T := (F ∘ A) ∘ liftBase t g
   have hd (x : V) (hx : x ∈ S) : HasFDerivAt T (J (augment t g x)) x := (h x hx).1.2
   constructor
   · have hgrad (x : V) (hx : x ∈ S) :
@@ -206,7 +206,7 @@ theorem uniform_taylor (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     rw [sub_zero, Real.norm_eq_abs, mul_assoc, ← sq] at HH
     exact HH
   refine (hL.norm_sub_le (h v hv').2.2 (h 0 h0).2.2).trans ?_
-  have hb' : ‖base t g v - base t g 0‖ ≤ B * ‖v‖ :=
+  have hb' : ‖liftBase t g v - liftBase t g 0‖ ≤ B * ‖v‖ :=
     (norm_fst_le (augment t g v - augment t g 0)).trans (hbound v hv')
   refine (mul_le_mul_of_nonneg_left hb' (by positivity : 0 ≤ (L : ℝ))).trans ?_
   rw [← mul_assoc]

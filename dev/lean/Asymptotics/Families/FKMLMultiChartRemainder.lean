@@ -36,14 +36,13 @@ theorem multiStep_decomp (k : Bool) (ht : 0 < t) (m : ℝ)
   cases k
   · ext i
     fin_cases i <;>
-      simp [multiStep, pivotA, multiB, pivotB, pivotUnit, multiAxis, scaleAxisSS,
-        locAxis, fastAxisBoth, slowAxis] <;> ring
+      simp [multiStep, pivotA, multiB, pivotB, pivotUnit, multiAxis, locAxis]
+    ring
   have he : v 0 = v 1 / t := by rw [← hk rfl, mul_div_cancel_left₀ _ ht.ne']
   have hg : (t + v 1) / t = 1 + v 1 / t := by rw [add_div, div_self ht.ne']
   ext i
   fin_cases i <;>
-    simp [multiStep, pivotA, multiB, pivotB, pivotUnit, multiAxis, scaleAxisSS,
-      locAxis, fastAxisBoth, slowAxis, he, hg] <;> ring
+    simp [multiStep, pivotA, multiB, pivotB, pivotUnit, multiAxis, scaleAxisSS, he, hg] <;> ring
 
 theorem multiB_bound (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hv : ‖v‖ ≤ 1 / 4) :
     |multiB k t v| ≤ 28 * ‖v‖ ^ 2 := by
@@ -104,7 +103,7 @@ theorem multiStep_norm (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1) {δ : ℝ} (h
     refine (norm_add_le _ _).trans ?_
     refine (add_le_add_left (norm_add_le _ _) _).trans ?_
     refine (add_le_add_left (add_le_add_left (norm_add_le _ _) _) _).trans ?_
-    simp [norm_smul, locAxis, scaleAxisSS, fastAxisBoth, slowAxis]
+    simp [norm_smul]
     linarith only [hh 0, hh 1, hh 2, (abs_sub _ _).trans (add_le_add hl hx)]
   refine (norm_le_norm_sub_add _ (multiAxis t v)).trans ?_
   linarith only [hδ, hm, hv, he, multiStep_sub k ht (hm.trans hd) (hv.trans hd) hk,
