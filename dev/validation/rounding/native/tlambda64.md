@@ -1,0 +1,85 @@
+# Tukey lambda via exact cuts and support bounds
+
+[Issue #90](https://github.com/JonasMoss/univariateML/issues/90) ·
+[Header](tlambda64.hpp) · [Controls](check_tlambda64.py) ·
+[Family dossier](../../../../univariateML-cpp/include/cppunivariate/distributions/tlambda/README.md#details)
+
+The research call `tlambda::fit(xs, mu, sigma, lambda)` takes optional
+binary64 holds. All seven nonempty free subsets have a route, each with
+restrictions. The pilot uses Boost integers without numerical Lean replay.
+
+| Free | Covered positive-likelihood cases |
+| --- | --- |
+| Location | Held shape 1/2, 1 or 2 |
+| Scale | Held shape 1/2, 1 or 2 |
+| Location and scale | Held shape 1 or 2, or shape 1/2 with reflection-symmetric data |
+| Shape | The unit-shape uniform covers all observations |
+| Location and shape | Some unit-shape uniform at the held scale covers all observations |
+| Scale and shape | All distances to held location are equal and positive |
+| All three | Two distinct observations with equal multiplicities |
+
+Free words follow the order of the holds. A maximizing location interval
+gives `Multiple` and its two rounded ends first, even if they coincide
+after rounding. Check `in_domain` for positive scale and positive sample
+likelihood at the rounded words, including both ends of any interval.
+Results outside the output range give `OutOfRange`.
+
+## A nonuniform member with rational scores
+
+For shape $1/2$ put $t=(x-\mu)/(2\sigma)$. The quantile equation
+$t=\sqrt u-\sqrt{1-u}$ gives standardized density
+$(1-t^2)/(2\sqrt{2-t^2})$ on $|t|<1$. The negative log density
+derivative with respect to $t$ is
+
+$$
+g(t)=\frac{t(3-t^2)}{(1-t^2)(2-t^2)}.
+$$
+
+It increases strictly since $g(t)=t/(1-t^2)+t/((1-t^2)(2-t^2))$.
+The location score has sign $\sum g(t)$, and the scale score has sign
+$\sum t g(t)-n$. Each comparison decreases through its unique zero
+on the feasible interval, with the scale comparison requiring a nonzero
+residual. The location interval must have positive width. Symmetry
+forces the sample midrange for every feasible scale, so the joint
+fit then uses the same scale comparison at the **real** midrange.
+The search clears denominators and limits this case to 32 observations.
+
+## Uniform and free-shape cases
+
+Shapes 1 and 2 are uniforms of half-width $\sigma/\lambda$.
+Minimize this width if free. Otherwise all covering locations win.
+The family dossier shows that every shape below one has peak density
+strictly below $1/(2\sigma)$. Thus when scale is held a covering
+uniform with shape one wins over the entire fitted shape range.
+
+With location held, shape can extend below $-1$. For any $\lambda<1$,
+$D=Q'_\lambda$ increases strictly on the upper half of the unit interval.
+At $u>1/2$, $Q_\lambda(u)/D(u)<u-1/2<1/2$ by integration, and
+reflection gives the lower side. For a common positive distance $d$
+this bounds every density strictly below $1/(2d)$, reached by the
+uniform at scale $d$. Any match to the held location instead permits
+collapse by choosing sufficiently negative shape.
+
+For free location and free shape the fitted range is $[-1,1]$.
+The dossier's distinct-pair theorem gives the unique uniform on the
+sample range. Equal replication raises its likelihood to a positive
+integer power, preserving the maximizer. An unequal split across two
+levels permits scale collapse at shape $-1$ by centering on the majority.
+A constant sample likewise gives divergence for free scale and location.
+
+## Validation
+
+The integer grid has unit $2^{-1075}$ for data, exact midranges,
+uniform contacts and nearest-even midpoint tests including overflow.
+Run with Boost headers and Python from this directory
+
+```sh
+g++ -std=c++17 -O2 -Wall -Wextra check_tlambda64.cpp -o /tmp/tl90
+python3 check_tlambda64.py /tmp/tl90
+python3 check_tlambda64.py /tmp/tl90 --campaign
+```
+
+Optimized and UBSan builds matched 97 fixed checks and 320 seeded
+requests. The campaign contained 256 unique fits and 64 location
+intervals. Independent rational controls evaluate both cuts by
+partial fractions and check the rounded support separately.
