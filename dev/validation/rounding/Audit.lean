@@ -30,6 +30,11 @@ import UnivariateML.Family.GEDMedianCheck
 import UnivariateML.Family.GEDNormal
 import UnivariateML.Family.GenGammaLocationCheck
 import UnivariateML.Family.PowerLocationZero
+import UnivariateML.Family.GEDKnotCheck
+import UnivariateML.Family.GEDHalfCheck
+import UnivariateML.Family.GenGammaScaleCheck
+import UnivariateML.Family.GenGammaProfile
+import UnivariateML.Family.GenGammaJointCheck
 import UnivariateML.Family.GPDCheck
 import UnivariateML.Family.TriangularCheck
 import UnivariateML.Family.TukeyCheck
@@ -589,3 +594,15 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.GenGammaLocationCheck.Accept.correct
 #print axioms UnivariateML.PowerLocationZero.Symmetric.correct
 #print axioms UnivariateML.PowerLocationZero.UnitMean.correct
+#print axioms UnivariateML.GEDKnotCheck.Reflection.eq_loss
+#print axioms UnivariateML.GEDKnotCheck.Accept.correct
+#print axioms UnivariateML.GEDKnotCheck.Accept.joint
+#print axioms UnivariateML.GEDHalfCheck.Scale.correct
+#print axioms UnivariateML.GEDHalfCheck.Joint.correct
+#print axioms UnivariateML.GenGammaScaleCheck.Accept.correct
+#print axioms UnivariateML.GenGammaScaleCheck.Escape.correct
+#print axioms UnivariateML.Shape2GenGamma.held_Q_sigma_location_profile
+#print axioms UnivariateML.Shape2GenGamma.fixed_nonzero_shape_mle
+#print axioms UnivariateML.GenGammaProfile.profile
+#print axioms UnivariateML.GenGammaJointCheck.Accept.correct
+#print axioms UnivariateML.GenGammaJointCheck.Escape.correct

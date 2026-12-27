@@ -53,9 +53,11 @@ private theorem normal_seam (hn : 0 < n) (x : Fin n → ℝ) (μ : ℝ)
 
 /-- With scale and shape held, every nonempty positive sample has a
 unique location maximizer, including the normal seam. -/
-theorem held_Q_sigma_location_mle (hn : 0 < n) {x : Fin n → ℝ}
+theorem held_Q_sigma_location_profile (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) {σ : ℝ} (hσ : 0 < σ) (Q : ℝ) :
-    ∃! μ, IsMaxOn (fun m ↦ sampleLogLik x (m, σ, Q)) univ μ := by
+    ∃ μ, IsMaxOn (fun m ↦ sampleLogLik x (m, σ, Q)) univ μ ∧
+      (∀ u, IsMaxOn (fun m ↦ sampleLogLik x (m, σ, Q)) univ u → u = μ) ∧
+      exp (Q / σ * μ) * n = ∑ i, exp (Q / σ * log (x i)) := by
   have hN : (0 : ℝ) < n := by exact_mod_cast hn
   by_cases hQ : Q = 0
   · subst Q
@@ -72,7 +74,7 @@ theorem held_Q_sigma_location_mle (hn : 0 < n) {x : Fin n → ℝ}
         rw [← normal_seam hn x t hσ, ← normal_seam hn x m hσ] at h'
         exact le_of_mul_le_mul_left h' hN
     exact ⟨μ, (he μ).2 ((Lognormal.heldSd hn x hx hσ μ).2 rfl),
-      fun t ht ↦ (Lognormal.heldSd hn x hx hσ t).1 ((he t).1 ht)⟩
+      (fun t ht ↦ (Lognormal.heldSd hn x hx hσ t).1 ((he t).1 ht)), by simp⟩
   · let r := Q / σ
     let k := 1 / Q ^ 2
     let E (m : ℝ) := ∑ i, exp (r * (log (x i) - m))
@@ -127,15 +129,25 @@ theorem held_Q_sigma_location_mle (hn : 0 < n) {x : Fin n → ℝ}
       have hnz : r * (m₀ - m) ≠ 0 := mul_ne_zero hr (sub_ne_zero.mpr hm.symm)
       have h := mul_neg_of_pos_of_neg hk (sub_neg.mpr (add_one_lt_exp hnz))
       linarith only [hdiff m, h]
-    refine ⟨m₀, fun m _ ↦ ?_, fun m hm ↦ ?_⟩
+    refine ⟨m₀, fun m _ ↦ ?_, ?_, ?_⟩
     · rcases eq_or_ne m m₀ with rfl | h
       · exact le_rfl
       · exact (hlt m h).le
-    · by_contra h
+    · intro m hm
+      by_contra h
       exact (hlt m h).not_ge (hm (mem_univ m₀))
+    · change exp (r * (log S / r)) * n = _
+      rw [mul_div_cancel₀ _ hr, exp_log hS]
+      exact div_mul_cancel₀ _ hN.ne'
+
+theorem held_Q_sigma_location_mle (hn : 0 < n) {x : Fin n → ℝ}
+    (hx : ∀ i, 0 < x i) {σ : ℝ} (hσ : 0 < σ) (Q : ℝ) :
+    ∃! μ, IsMaxOn (fun m ↦ sampleLogLik x (m, σ, Q)) univ μ := by
+  obtain ⟨μ,hm,hu,_⟩ := held_Q_sigma_location_profile hn hx hσ Q
+  exact ⟨μ,hm,hu⟩
 
 
-private theorem fixed_nonzero_shape_mle (hn : 0 < n) {x : Fin n → ℝ}
+theorem fixed_nonzero_shape_mle (hn : 0 < n) {x : Fin n → ℝ}
     (hx : ∀ i, 0 < x i) (hne : ∃ i j, x i ≠ x j) {Q : ℝ} (hQ : Q ≠ 0) :
     ∃! p : ℝ × ℝ, p ∈ Normal.domain ∧
       IsMaxOn (fun s ↦ sampleLogLik x (s.1, s.2, Q)) Normal.domain p := by

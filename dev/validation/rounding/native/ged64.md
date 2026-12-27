@@ -78,10 +78,16 @@ python3 check_ged64.py /tmp/check_ged64 --lean /tmp/power90 --campaign
   likelihood identity includes the normalizing constant.
 * For other shapes above one, [the location checker](power_cut.py)
   verifies scaled residual powers at both signed cuts or an exact
-  reflection for zero. Strict signs exclude ties. Scale and joint fits
-  here and all fits below shape one still rely on Arb.
+  reflection for zero. Strict signs exclude midpoint ties.
+* Below one the [knot driver](ged_knots.py) compares all distinct
+  observations. It covers a single winner or two winners exchanged by
+  reflection. At shape ½ it also verifies scale with either a held or
+  fitted location. Outside shapes ½, 1 and 2 the pilot still relies on Arb
+  for free scale. For partial joint checks Python tests nonconstancy and
+  Lean checks the locations, leaving the scale word unchecked.
 
-Lean accepted 105 requests (33 median, 46 normal, 25 signed power
-checks and one reflection) and rejected 141 mutations. Input conversion
+Lean accepted 141 complete requests (33 median, 46 normal, 25 signed power
+checks, one reflection and 36 below shape one) and nine additional
+joint location sets. It rejected 195 mutations. Input conversion
 for the rational checks and execution of C++ are external. See the
-[proof notes](../../../research/arb-exponential-replay.md#signed-location-cuts).
+[proof notes](../../../research/arb-exponential-replay.md#ged-below-shape-one).

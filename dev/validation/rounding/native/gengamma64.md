@@ -92,10 +92,20 @@ the [location adapter](power_cut.py) checks powers and exponentials for
 both signs of shape and location. It also checks zero exactly for all-one
 data or an arithmetic mean of one when shape equals scale.
 
-Lean accepted 87 requests (30 lognormal, 52 strict location brackets and
-five exact zeros) and rejected 176 mutations. The nonzero-shape scale
-and joint searches remain outside replay. The strict location test can
-miss ties. The driver skips nonzero location proposals for
+The [profile adapter](gengamma_profile.py) checks the scale score at
+both cuts for held location. For joint fits it proposes a tighter
+scale bracket with 40 bisections, then encloses the location over that
+entire bracket. Lean verifies both signs against exact rational inputs.
+It also checks scale collapse for constant joint samples and all-one
+samples at held location zero. See the [profile proof](../../../research/arb-exponential-replay.md#prentice-scale-and-joint-certificates).
+
+Lean accepted 200 requests (30 lognormal, 52 strict location brackets,
+five exact zeros, 56 held-location and 57 joint checks) and rejected
+341 mutations. All 150 seeded requests passed. Strict signs can miss
+ties. For nonzero shape the scale and joint driver tests finite estimates
+at $2^{-20}\le |Q|\le32$ and handles collapse separately. The smallest
+subnormal and largest finite shapes in the fixed controls remain outside
+the scale and joint numerical replay. The driver skips nonzero location proposals for
 $|Q/s|<2^{-60}$ or $|(Q/s)\log x_i|>1000$ for any observation.
 Conversion to rationals and C++ execution are external. See the
 [proof notes](../../../research/arb-exponential-replay.md#signed-location-cuts).

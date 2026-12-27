@@ -185,6 +185,11 @@ public import UnivariateML.Family.GEDMedianCheck
 public import UnivariateML.Family.GEDNormal
 public import UnivariateML.Family.GenGammaLocationCheck
 public import UnivariateML.Family.PowerLocationZero
+public import UnivariateML.Family.GEDKnotCheck
+public import UnivariateML.Family.GEDHalfCheck
+public import UnivariateML.Family.GenGammaScaleCheck
+public import UnivariateML.Family.GenGammaProfile
+public import UnivariateML.Family.GenGammaJointCheck
 public import UnivariateML.Family.ShapeFacesPGW
 public import UnivariateML.Family.ShapeFacesFellerPareto
 public import UnivariateML.Family.SkewLSGaussian

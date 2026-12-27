@@ -26,6 +26,10 @@ int main() {
     std::string witness;
     if (op=="power" && read_rational(y)) witness=replay::power(x,y);
     else if (op=="exp") witness=replay::exponential(x);
+    else if (op=="log") {
+      balls::Ball lo,hi;
+      witness=replay::logarithm(x,lo,hi);
+    }
     else return 1;
     if (witness.empty()) return 1;
     std::cout<<witness<<'\n';

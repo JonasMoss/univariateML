@@ -77,10 +77,13 @@ and fits slant, scale at zero slant, or scale and slant on paired data.
 Lean covers the two scale calls and slant-only samples with paired,
 one-sided or all-zero residuals. General unpaired slant fits still use Arb.
 
-Prentice generalized gamma has Lean replay for all three calls at shape
-zero via lognormal, and for location at other shapes with scale held.
-GED has replay for all three calls at shapes one and two, plus location
-above shape one. These six configurations count restricted checks.
+Prentice generalized gamma has Lean replay for both holds and joint fits
+at nonzero shape and via lognormal at shape zero. The driver omits extreme
+shapes for the nonzero scale and joint checks.
+GED checks location below shape one with a single winning knot or a
+reflected pair and above shape one with signed cuts or exact reflection.
+All three calls have replay at shapes ½, 1 and 2.
+These six configurations count restricted checks.
 Shifted Gompertz has Lean replay
 for both holds and the restricted joint fit. Shifted Gompertz and Skellam
 each fit either parameter alone. Their joint fits cover samples with

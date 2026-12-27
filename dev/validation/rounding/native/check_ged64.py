@@ -118,6 +118,7 @@ if __name__=="__main__":
             raise AssertionError((row,result)) from e
     print(len(samples), Counter(line.split()[0] for line in out.splitlines()))
     if args.lean:
+        from ged_knots import replay_knots
         from ged_median import replay_median
         from ged_normal import replay_normal
         from power_cut import exact_zero, ged
@@ -127,3 +128,4 @@ if __name__=="__main__":
         replay_median(samples, results)
         ged(args.lean.resolve(), samples, results)
         replay_normal(samples, results)
+        replay_knots(args.lean.resolve(), samples, results)

@@ -130,7 +130,7 @@ For $|Q|>10^{-2.5}$ the inverse uses the shared two-word log gamma quantile (see
 The [fixed-shape pilot](../../../../../dev/validation/rounding/native/gengamma64.md)
 rounds either or both free coordinates with Prentice shape held.
 See [#90](https://github.com/JonasMoss/univariateML/issues/90).
-Lean checks location at nonzero shape and all three calls at shape zero via lognormal.
+Lean checks both holds and the joint fit at nonzero shape with strict signs. Shape zero uses the lognormal checker.
 
 ## Details
 

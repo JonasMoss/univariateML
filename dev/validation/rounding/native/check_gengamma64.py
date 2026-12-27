@@ -123,12 +123,15 @@ def main():
             assert b.compare(target-real(b.lower),target-real(b.upper)), (row,line,target)
     print(len(out),Counter(line.split()[0] for line in out))
     if args.lean:
+        from gengamma_profile import replay_profile
         from gengamma_zero import replay_zero
         from power_cut import exact_zero, gengamma
 
         exact_zero(rows, out)
         gengamma(args.lean.resolve(), rows, out)
         replay_zero(rows, out)
+        for mode in ("mu", "joint"):
+            replay_profile(args.lean.resolve(), rows, out, mode)
 
 
 if __name__=="__main__":

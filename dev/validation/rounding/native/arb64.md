@@ -65,7 +65,7 @@ for the independent Taylor estimate and powering. Lean rechecks the
 [enclosure inequalities](../../../research/arb-exponential-replay.md)
 from the original rational argument. A narrower proposal may fail.
 
-[The rational driver](check_power_cut.cpp) accepts `exp x` or `power x y`
+[The rational driver](check_power_cut.cpp) accepts `exp x`, `log x` or `power x y`
 with integer or fraction arguments. It passes 384-bit Arb enclosures to
 the producer. Lean verifies the original rational arguments. The 60-term
 Taylor check and absolute log padding of $2^{-170}$ cover the adjacent

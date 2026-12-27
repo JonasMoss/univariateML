@@ -121,3 +121,60 @@ absolute deviation from the held center or lower median. This eliminates
 the square root while preserving signs at positive cuts. At shape two,
 [the normal identity](../lean/UnivariateML/Family/GEDNormal.lean) includes
 the normalizing constant and transports all three optimization problems.
+
+## Prentice scale and joint certificates
+
+Write $y_i=\log x_i$ and fix $Q\ne0$. At [held location](../lean/UnivariateML/Family/GenGammaScaleCheck.lean)
+put $a_i=Q(y_i-\mu)$. For inverse scale $r=1/s$, the increasing score
+
+$$
+\sum_i a_i(\exp(a_i r)-1)-nQ^2/r
+$$
+
+vanishes at the unique optimum when some residual is nonzero. A checked
+log interval separated from $\mu$ suffices. The verifier uses rational
+products and exponential enclosures at the reciprocal rounding cuts.
+
+For a [joint fit](../lean/UnivariateML/Family/GenGammaProfile.lean), at
+trial scale $s$ put $t=Q/s$ and take the conditional maximizing location
+$m$. Then $d=\exp(tm)=\sum_i\exp(ty_i)/n$. Define
+
+$$
+S(s)=\sum_i [t(ny_i-\sum_j y_j)-nQ^2]\exp(ty_i).
+$$
+
+For any competing pair $(b,u)$ the tangent inequalities for log and exp
+bound the gain in **summed** log likelihood multiplied by $dQ^2$ by
+$-(s/u-1)S(s)/n$. The coefficient of the location difference cancels
+by the identity for $d$. At the global maximizer the gain is nonnegative.
+Thus $S(s)>0$ implies $s\le u$, and $S(s)<0$ implies $u\le s$.
+Continuity lets us move a positive probe slightly right or a negative
+one slightly left, so both comparisons are strict.
+
+The [numerical proof](../lean/UnivariateML/Family/GenGammaJointCheck.lean)
+first brackets the true scale strictly inside its rounding cell. Over
+that entire bracket it encloses $t$ and the weights and checks the sign
+of $t(\sum_i\exp(ty_i)-n\exp(tc))$ at each signed location cut $c$.
+This sign equals the sign of $m-c$ for either sign of $Q$. Using the
+rounded scale in the conditional formula would lose that guarantee.
+
+In the seeded campaign a binary64 square of the held value 0.7 shifted
+five proposed scale brackets away from the root. Lean rejected those
+proposals. Squaring after converting the input to multiprecision keeps
+the same binary64 shape throughout the search.
+
+## GED below shape one
+
+The [knot checker](../lean/UnivariateML/Family/GEDKnotCheck.lean)
+uses strict concavity between observations to reduce the location
+search to the observed knots. For $0<p<1$ and a positive common unit
+$u$ it bounds $\sum_j (|x_i-x_j|/u)^p$ at each candidate $x_i$.
+Zero distances contribute exactly zero. For two winners $a,b$, an
+injective permutation with $x_{r(i)}=a+b-x_i$ proves exact equality.
+The common upper bound must beat every distinct losing knot.
+
+At [shape one half](../lean/UnivariateML/Family/GEDHalfCheck.lean)
+the squared public standard deviation is
+$120(\sum_i\sqrt{|x_i-a|}/(2n))^4$ because $\Gamma(6)/\Gamma(2)=120$.
+The verifier checks nonnegative root bounds by squaring. Reflection
+preserves the sum and hence the same scale serves both winners.

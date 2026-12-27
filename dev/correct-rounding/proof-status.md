@@ -193,6 +193,9 @@ existing Lean global results for each hold. Its numerical cuts lack Lean replay.
 [GED](../validation/rounding/native/ged64.md) checks location above shape
 one by strict convexity, shape one by median ranks and exact squared
 scale comparisons, and shape two by the normal likelihood identity.
+Below one it compares [knot losses](../lean/UnivariateML/Family/GEDKnotCheck.lean)
+and proves ties by reflection. At shape ½ the [scale proof](../lean/UnivariateML/Family/GEDHalfCheck.lean)
+uses exact root bounds and the gamma recurrence.
 
 [TriangularCheck](../lean/UnivariateML/Family/TriangularCheck.lean)
 checks all [three triangular fits](../validation/rounding/native/triang64.md).
@@ -215,7 +218,10 @@ still lacks numerical replay.
 [Generalized gamma](../validation/rounding/native/gengamma64.md)
 uses one scale bracket at fixed shape. Lean replays the lognormal
 specialization for all three calls. At nonzero shape it checks location
-at held scale using the exponential tangent inequality and signed cuts. [Both Weibull extensions](../validation/rounding/native/weibullextra64.md)
+at held scale using the exponential tangent inequality and signed cuts.
+The [scale checker](../lean/UnivariateML/Family/GenGammaScaleCheck.lean)
+uses a monotone inverse-scale score. The [joint checker](../lean/UnivariateML/Family/GenGammaJointCheck.lean)
+uses a profile score and verifies location over the entire scale bracket. [Both Weibull extensions](../validation/rounding/native/weibullextra64.md)
 use strict concavity and Krawczyk inclusion for a joint fit at held
 exponent. [Skellam](../validation/rounding/native/skellam64.md) uses
 existing Lean results for the held fits. [ArbReplay](../lean/UnivariateML/Generic/ArbReplay.lean)

@@ -191,6 +191,8 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Generic.ArbReplay UnivariateML.Family.ShiftedGompertzCheck \
   UnivariateML.Family.GEDLocationCheck UnivariateML.Family.GEDMedianCheck UnivariateML.Family.GEDNormal \
   UnivariateML.Family.GenGammaLocationCheck UnivariateML.Family.PowerLocationZero \
+  UnivariateML.Family.GEDKnotCheck UnivariateML.Family.GEDHalfCheck \
+  UnivariateML.Family.GenGammaScaleCheck UnivariateML.Family.GenGammaProfile UnivariateML.Family.GenGammaJointCheck \
   UnivariateML.Family.BBinomTrials UnivariateML.Family.ExtremeValueCheck \
   UnivariateML.Family.GPDCheck \
   UnivariateML.Family.TriangularCheck UnivariateML.Family.TukeyCheck \
@@ -237,9 +239,9 @@ With [scale free](native/powergamma64.md) it uses the powered mean.
 [Double Pareto](native/doublepareto64.md) checks rates at fixed scale and
 returns the complete maximizing scale interval with both rates held.
 
-The reproduction commands list 122 targets for Lean 4.36.0. The
+The reproduction commands list 127 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 462 audited theorems.
+`Classical.choice` and `Quot.sound` for the 474 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
