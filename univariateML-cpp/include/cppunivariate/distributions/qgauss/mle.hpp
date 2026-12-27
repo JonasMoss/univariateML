@@ -80,7 +80,8 @@ inline QgaussResult qgauss_mle(span x, double tol = 1e-10, int maxit = 200,
   }
   r.restricted = r.eta == -1 ? 16u : (location && scale && r.eta == 1 ? 32u : 0u);
   r.iterations = search.evaluations;
-  r.certified = r.singleton_proved = search.complete;
+  r.certified = search.complete;
+  r.singleton_proved = r.certified && !r.maximizers.size;
   record_accuracy(r,tol,{r.mu,r.sigma,r.eta},{location ? std::max(std::abs(r.mu),r.sigma) : 0,
                                              scale ? r.sigma : 0,std::max(1.,std::abs(r.eta))});
   if (r.stop_detail.accuracy_stop != AccuracyStop::None) r.status = QgaussStatus::NumericalFailure;

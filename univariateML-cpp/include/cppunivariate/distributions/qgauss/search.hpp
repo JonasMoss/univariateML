@@ -15,6 +15,7 @@ struct Search {
   double witness = -INFINITY, collapse = -INFINITY;
   QgaussResult best{};
   bool complete = true;
+  double symmetry = NAN;
 
   bool charge() {
     if (evaluations >= certificate_budget(maxit)) return complete = false;
@@ -28,9 +29,15 @@ struct Search {
   bool excluded(double upper) const {
     return std::isfinite(upper) && upper+margin(upper) < level();
   }
-  void accept(const QgaussResult& p) {
-    if (p.status == QgaussStatus::Ok && std::isfinite(p.logLik) &&
-        (best.status != QgaussStatus::Ok || p.logLik > best.logLik)) best = p;
+  void accept(QgaussResult p) {
+    if (p.status != QgaussStatus::Ok || !std::isfinite(p.logLik)) return;
+    if (best.status == QgaussStatus::Ok && p.logLik <= best.logLik+margin(best.logLik)) return;
+    if (p.mu > symmetry) {
+      p.mu = symmetry+(symmetry-p.mu);
+      p.logLik = likelihood(x,p);
+      if (!std::isfinite(p.logLik)) return;
+    }
+    best = p;
   }
   void propose(QgaussResult p) {
     if (p.status != QgaussStatus::Ok || !std::isfinite(p.logLik)) return;
@@ -84,6 +91,8 @@ struct Search {
     if (std::isnan(mu)) {
       sorted.assign(x.begin(),x.end());
       std::sort(sorted.begin(),sorted.end());
+      const double center = interval_midpoint(sorted.front(),sorted.back());
+      if (t_symmetry_detail::symmetric({sorted.data(),sorted.size()},center)) symmetry = center;
     }
     double e = 1;
     for (int i = 0; i < maxit && charge(); ++i) {
@@ -236,9 +245,13 @@ struct Search {
   // residual, the minimum prefactor and the minimum log1p ratio.
   struct Region { double low, high, a, b; };
   bool dominated(Region r) const {
+    bool possible_peak = r.a <= 0;
     ExtendedReal bound = x.size()*(qgauss_log_mode(r.a)-std::log(sigma));
     for (double v : x) {
       const double z = special::scaled_difference(v,std::clamp(v,r.low,r.high),sigma);
+      // A positive-shape location maximum needs a nonnegative
+      // contribution to its observed location information.
+      if ((r.a*z)*z <= 1+1e-12) possible_peak = true;
       const double u = (r.b*z)*z;
       if (u < -1-1e-12) return true;
       if (!std::isfinite(u)) return false;
@@ -249,7 +262,7 @@ struct Search {
         penalty = std::max(penalty,.5*(1+1/r.b)*std::log1p((r.a*z)*z));
       bound -= penalty;
     }
-    return excluded(static_cast<double>(bound));
+    return !possible_peak || excluded(static_cast<double>(bound));
   }
 
   bool isolated(Region r) const {
@@ -272,6 +285,20 @@ struct Search {
 
   void cover_scale(double lo, double hi, double end) {
     if (std::isfinite(mu)) lo = hi = mu;
+    // Every stationary point above an exact reflection center has a
+    // partner below it. Work on one half and restore both at the end.
+    if (std::isfinite(symmetry)) {
+      hi = symmetry;
+      if (best.mu > symmetry) {
+        best.mu = symmetry+(symmetry-best.mu);
+        best.logLik = likelihood(x,best);
+      }
+    }
+    std::vector<double> knots;
+    if (std::isnan(mu)) {
+      knots.assign(x.begin(),x.end());
+      std::sort(knots.begin(),knots.end());
+    }
     std::queue<Region> todo;
     todo.push({lo,hi,-1,0});
     // Keep the shape ratio bounded before splitting a potentially
@@ -284,7 +311,8 @@ struct Search {
       const auto r = todo.front();
       todo.pop();
       if (dominated(r) || isolated(r)) continue;
-      const double m = interval_midpoint(r.low,r.high), e = interval_midpoint(r.a,r.b);
+      double m = interval_midpoint(r.low,r.high);
+      const double e = interval_midpoint(r.a,r.b);
       const double dm = special::scaled_difference(r.high,r.low,sigma);
       const double de = (r.b-r.a)/std::max(1.,std::abs(e));
       if (std::max(dm,de) < 1e-11) {
@@ -292,6 +320,11 @@ struct Search {
         continue;
       }
       propose(qgauss_fixed_detail::evaluate(x,m,sigma,e));
+      if (dm > 4) {
+        const auto first = std::upper_bound(knots.begin(),knots.end(),r.low);
+        const auto last = std::lower_bound(knots.begin(),knots.end(),r.high);
+        if (first < last) m = first[(last-first)/2];
+      }
       if (dm > de && r.low < m && m < r.high) {
         todo.push({r.low,m,r.a,r.b});
         todo.push({m,r.high,r.a,r.b});
@@ -299,6 +332,26 @@ struct Search {
         todo.push({r.low,r.high,r.a,e});
         todo.push({r.low,r.high,e,r.b});
       } else complete = false;
+    }
+    if (complete && best.status == QgaussStatus::Ok && std::isfinite(symmetry)) {
+      const double gap = symmetry-best.mu;
+      if (gap > tol*std::max(sigma,std::abs(symmetry))) {
+        auto pair = qgauss_fixed_detail::two_locations(x,best.mu,symmetry+gap,sigma,best.eta);
+        if (pair.status == QgaussStatus::Ok) best = pair;
+        else complete = false;
+      } else {
+        // A strictly convex hull containing a root and its reflection
+        // forces equality, even when the represented root is off-center.
+        t_cert_detail::System point, box;
+        const double radius = (std::abs(gap)+2*tol*std::max(sigma,std::abs(symmetry)))/sigma;
+        if (!enclose(x,symmetry,sigma,0,0,best.eta,true,false,point) ||
+            !enclose(x,symmetry,sigma,{-radius,radius},0,best.eta,true,false,box) ||
+            !t_cert_detail::positive(box,point)) complete = false;
+        else {
+          best.mu = symmetry;
+          best.logLik = likelihood(x,best);
+        }
+      }
     }
   }
 };
