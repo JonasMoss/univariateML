@@ -34,7 +34,7 @@ def exponential_balls(line, count):
     balls = []
     for i in range(0, len(fields), 8):
         m, n, *ends = fields[i:i+8]
-        if not (0 <= m <= 1025 and 0 <= n <= 64):
+        if not (0 <= m <= 1025 and (0 <= n <= 64 or (m == 0 and n == 4096))):
             raise ValueError("reduction exceeds replay budget")
         base = interval(*ends[:3])
         value = interval(*ends[3:])
@@ -47,3 +47,11 @@ def replay(module, namespace, checks):
     subprocess.run(["lean", "--stdin"], input=src, text=True, check=True,
                    cwd=Path(__file__).resolve().parents[3]/"lean")
     print("Lean:", src.count("#guard decide"), "accepted,", src.count("#guard !"), "rejected")
+
+
+def power_ball(line):
+    fields = line.split()
+    value = interval(*map(int, fields[:3]))
+    a, b, c, d = exponential_balls(" ".join(fields[3:]), 4)
+    log = f"⟨{value},{a.lean()},{b.lean()}⟩"
+    return log, f"⟨{log},{c.lean()},{d.lean()}⟩"

@@ -565,3 +565,10 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.TukeyCheck.Radius.correct
 #print axioms UnivariateML.TukeyCheck.Balanced.correct
 #print axioms UnivariateML.TukeyCheck.Collapse.correct
+#print axioms UnivariateML.Generic.ArbReplay.LogBall.sound
+#print axioms UnivariateML.Generic.ArbReplay.PowerBall.sound
+#print axioms UnivariateML.ShapeFacesShiftedGompertz.held_shape_rate_score
+#print axioms UnivariateML.ShiftedGompertzCheck.Rate.correct
+#print axioms UnivariateML.ShiftedGompertzCheck.Joint.correct
+#print axioms UnivariateML.ShiftedGompertzCheck.Escape.rate
+#print axioms UnivariateML.ShiftedGompertzCheck.Escape.joint

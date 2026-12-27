@@ -58,12 +58,16 @@ For instance, $(0,1)$ gives $(2,0)$. Constant samples have unbounded
 joint likelihood by the dossier argument. Other samples with fewer than
 half zeros defer because distinct joint maxima are possible.
 
-## Lean replay at held rate
+## Lean replay
 
 The [driver](check_sgomp64.py) requests [exponential witnesses](arb64.md#exponential-certificates)
 from the same executable after the fit. [Lean](../../../lean/UnivariateML/Family/ShiftedGompertzCheck.lean)
 checks each proposal against the exact rational product of the original
-data and rate, then verifies the shape score at the binary64 cuts.
+data and rate for the shape fit. The rate fit uses separate proposals
+at each binary64 cut. At shape zero no proposals are needed. The joint
+checker verifies the zero count and both output words. For constant
+joint data and all-zero data at held shape, Lean proves divergence
+along an explicit path.
 The [proof](../../../research/arb-exponential-replay.md) covers the zero
 boundary and overflow. It requires strict signs at positive cuts. Input
 conversion, invalidity and resource deferrals are outside this checker.
@@ -85,5 +89,6 @@ certified all 240 seeded requests. Python checks adjacent cell signs
 using rational arithmetic and high-precision mpmath score evaluation.
 The controls include rates on opposite sides of $\log 2$ for one unit
 observation, shape overflow and the joint half-zero threshold.
-Lean accepted 16 fixed and 80 seeded held-rate outcomes. It rejected
-96 changed results and 96 forged exponential intervals.
+Lean accepted all 37 fixed estimates, overflows and unbounded cases
+and all 240 seeded estimates. It rejected 455 mutations of results,
+constant data claims and exponential witnesses.

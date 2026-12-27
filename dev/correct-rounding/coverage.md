@@ -3,10 +3,10 @@
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
 Across the C++ research pilots, **222 configurations across 87 families**
-have native code. **155 configurations** have a Lean route for checking
+have native code. **157 configurations** have a Lean route for checking
 individual results. For CMP and CMB the interior replay covers integer
 dispersion. Both GPD fits support arbitrary held shapes. GEV location has replay only at shape −1.
-All 67 configurations without Lean numerical replay use [FLINT Arb](../validation/rounding/native/arb64.md).
+All 65 configurations without Lean numerical replay use [FLINT Arb](../validation/rounding/native/arb64.md).
 Only the U1 rows use a common portable certificate format.
 
 | Interface | Additional configurations | Cumulative configurations | Cumulative families |
@@ -78,7 +78,7 @@ Lean covers the two scale calls and slant-only samples with paired,
 one-sided or all-zero residuals. General unpaired slant fits still use Arb.
 
 Prentice generalized gamma holds shape. Shifted Gompertz has Lean replay
-for shape at held rate. Shifted Gompertz and Skellam
+for both holds and the restricted joint fit. Shifted Gompertz and Skellam
 each fit either parameter alone. Their joint fits cover samples with
 at least half zeros and samples with one absolute count respectively.
 Both Weibull extensions fit scale and shape at fixed exponent or any

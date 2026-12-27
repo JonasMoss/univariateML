@@ -138,6 +138,43 @@ def replay_shapes(exe, rows, lines):
     replay("UnivariateML.Family.ShiftedGompertzCheck","UnivariateML.ShiftedGompertzCheck",checks)
 
 
+def replay_rates(exe, rows, lines):
+    from arb_replay import exponential_balls, rat, replay
+    checks = []
+    for (held,a,xs),line in zip(rows,lines,strict=True):
+        if held=="b" or line in ("invalid","deferred"):
+            continue
+        sample = "![" + ",".join(map(rat,xs)) + "]"
+        if line=="unbounded":
+            c = xs[0] if held=="joint" else 0
+            checks.append(f"#guard decide (Escape {sample} {rat(c)})")
+            checks.append(f"#guard !decide (Escape {sample} {rat(c+1)})")
+            continue
+        word = int(line.split()[2],16) if line.startswith("certified") else None
+        top = 0x7fefffffffffffff
+        if held=="joint":
+            predicate = f"Joint {sample}"
+            suffix = f" {int(line.split()[3],16) if word is not None else 0}"
+        else:
+            probes = "none"
+            if a:
+                cuts = [top] if word is None else [max(0,word-1),word]
+                query = "".join(" ".join(["cut",f"{w:016x}",*map(bits,xs)])+"\n" for w in cuts)
+                raw = subprocess.check_output([exe],input=query,text=True).splitlines()
+                values = ["![" + ",".join(b.lean() for b in exponential_balls(row,len(xs))) + "]"
+                          for row in raw]
+                probes = f"(some ({values[0]},{values[-1]}))"
+            predicate = f"Rate {sample} {rat(a)} {probes}"
+            suffix = ""
+        out = "none" if word is None else f"(some {word})"
+        wrong = top if word is None else word ^ 1
+        checks.append(f"#guard decide ({predicate} {out}{suffix})")
+        if held=="joint" and word is not None:
+            checks.append(f"#guard !decide ({predicate} {out} 1)")
+        checks.append(f"#guard !decide ({predicate} (some {wrong}){suffix})")
+    replay("UnivariateML.Family.ShiftedGompertzCheck","UnivariateML.ShiftedGompertzCheck",checks)
+
+
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("exe", type=Path)
@@ -151,4 +188,5 @@ if __name__=="__main__":
         assert line.split()[0]==check(row,line), (row,line)
     print(len(lines),Counter(line.split()[0] for line in lines))
     if args.lean:
+        replay_rates(args.exe.resolve(), rows, lines)
         replay_shapes(args.exe.resolve(), rows, lines)

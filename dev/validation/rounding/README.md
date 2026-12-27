@@ -237,7 +237,7 @@ returns the complete maximizing scale interval with both rates held.
 
 The reproduction commands list 117 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 443 audited theorems.
+`Classical.choice` and `Quot.sound` for the 450 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
@@ -259,8 +259,9 @@ The first six pilots below provide C++ fits with selected Lean replays.
 - [CMP with dispersion held](native/cmp64.md#lean-replay)
 - [CMB with size and dispersion held](native/cmb64.md#lean-replay)
 
-The [shared exponential certificate](native/arb64.md#exponential-certificates)
-checks Arb proposals for [shifted Gompertz shape](native/sgomp64.md).
+The [shared interval certificate](native/arb64.md#exponential-certificates)
+checks exponentials, logarithms and powers. [Shifted Gompertz](native/sgomp64.md)
+uses the exponential checker for both holds and exact comparisons for the joint subset.
 
 The following C++ pilots use [FLINT Arb](native/arb64.md) without Lean numerical replay.
 

@@ -24,6 +24,18 @@ out of the calculation. A separate rule for $x\le-1024$ uses
 $0<\exp(x)\le 2^{-1024}$ from $e\ge2$. It avoids forming a dyadic
 denominator with exponentially many bits when the argument is enormous.
 
+For $x\le-4096$ the same argument gives $2^{-4096}$. The stronger
+bound can matter when both data and a coefficient are near overflow.
+
+## Logarithms and powers
+
+For $x>0$, propose $[l,h]$ for $\log x$. Verify $\exp(l)\le x$ using
+the upper endpoint of the first exponential enclosure and $x\le\exp(h)$
+using the lower endpoint of the second. Monotonicity proves inclusion.
+For rational $y$, order $ly$ and $hy$ before enclosing their exponentials.
+This covers either sign of $y$ and zero. The theorem encloses the real
+power $x^y$. Rounding a fitted coefficient still needs a family argument.
+
 ## From signs to a word
 
 For a nonnegative optimum $t$, a family supplies an enclosure of $S(q)$
@@ -44,5 +56,25 @@ two score bounds. The same exponential witnesses work at both cuts.
 The shape score is nonincreasing and is zero at an interior optimum or
 nonpositive at a boundary optimum. This proves both sign implications,
 including the all-zero sample.
+
+At held shape $a\ge0$ and positive exposure, the rate score
+
+$$
+S(q)=n/q-\sum_i x_i+a\sum_i x_i v_i
+\left(1+\frac{1}{1+a(1-v_i)}\right),\qquad v_i=\exp(-q x_i)
+$$
+
+is strictly decreasing with a unique zero. Each correction increases with
+$v_i$ on $[0,1]$. Each cut needs its own witnesses. For $z=q x_i$,
+intersect the proposal with $[\max(0,1-z),1/(1+z)]$, using the tangent
+inequality for $\exp$ at both signs of $z$. This preserves information
+about $1-v_i$ even when $z$ is tiny. Missing or invalid proposals leave
+the elementary bounds alone. At $a=0$ the correction vanishes.
+
+When at least half the data are zero the survival sum is at least $n/2$
+at every positive rate. The best shape is zero throughout, so the same
+rate proof and an exact positive-zero word suffice for the joint result
+when exposure is positive. Constant joint samples and all-zero samples
+at held shape have separate divergence proofs.
 
 See the [wire format and replay commands](../validation/rounding/native/arb64.md#exponential-certificates).

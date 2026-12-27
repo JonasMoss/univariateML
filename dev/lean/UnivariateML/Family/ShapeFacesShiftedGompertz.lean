@@ -238,10 +238,10 @@ theorem exponential_strict_local_below_crossing {x : Fin n → ℝ} (hx : ∀ i,
     exact ⟨j, Finset.mem_univ _, exp_lt_exp.mpr (by nlinarith [mul_pos (sub_pos.mpr hb) hj])⟩
 
 
-private def rateCorrection (x η b : ℝ) : ℝ :=
+def rateCorrection (x η b : ℝ) : ℝ :=
   x * exp (-b * x) * (1 + (1 + η * (1 - exp (-b * x)))⁻¹)
 
-private def rateScore (x : Fin n → ℝ) (η b : ℝ) : ℝ :=
+def rateScore (x : Fin n → ℝ) (η b : ℝ) : ℝ :=
   (n : ℝ) / b - (∑ i, x i) + η * ∑ i, rateCorrection (x i) η b
 
 private theorem rate_den_ge_one {x η b : ℝ} (hx : 0 ≤ x) (hη : 0 ≤ η) (hb : 0 ≤ b) :
@@ -314,9 +314,11 @@ private theorem correction_anti {x η s t : ℝ} (hx : 0 ≤ x) (hη : 0 ≤ η)
     (mul_nonneg hx (exp_pos _).le)
   exact add_le_add_right (inv_anti₀ hp hd') _
 
-theorem held_shape_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
+theorem held_shape_rate_score (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
     {η : ℝ} (hη : 0 ≤ η) (hS : 0 < ∑ i, x i) :
-    ∃! b, b ∈ Ioi (0 : ℝ) ∧ IsMaxOn (fun t ↦ logLik x t η) (Ioi 0) b := by
+    StrictAntiOn (rateScore x η) (Ioi 0) ∧
+    (∃! b, b ∈ Ioi (0 : ℝ) ∧ rateScore x η b = 0) ∧
+    ∀ b ∈ Ioi (0 : ℝ), IsMaxOn (fun t ↦ logLik x t η) (Ioi 0) b ↔ rateScore x η b = 0 := by
   have hN : 0 < (n : ℝ) := by exact_mod_cast hn
   let S := ∑ i, x i
   let a := (n : ℝ) / (2 * S)
@@ -370,6 +372,12 @@ theorem held_shape_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 �
   obtain ⟨⟨r, hr, hu⟩, hm⟩ := Generic.existsUnique_score_zero_of_signs
     (convex_Ioi (0 : ℝ)) (fun _ ht ↦ rate_hasDerivAt hx hη ht) hcont hanti
     (show a ∈ Ioi 0 from ha) (show b ∈ Ioi 0 from hb) hab hsa hsb
+  exact ⟨hanti, ⟨r,hr,hu⟩,hm⟩
+
+theorem held_shape_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
+    {η : ℝ} (hη : 0 ≤ η) (hS : 0 < ∑ i, x i) :
+    ∃! b, b ∈ Ioi (0 : ℝ) ∧ IsMaxOn (fun t ↦ logLik x t η) (Ioi 0) b := by
+  obtain ⟨_,⟨r,hr,hu⟩,hm⟩ := held_shape_rate_score hn hx hη hS
   exact ⟨r, ⟨hr.1, (hm r hr.1).2 hr.2⟩, fun q hq ↦ hu q ⟨hq.1, (hm q hq.1).1 hq.2⟩⟩
 
 

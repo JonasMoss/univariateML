@@ -1,11 +1,12 @@
-"""Exercise the shared exponential certificate independently of a score."""
+"""Exercise the shared interval certificates independently of a score."""
 from dataclasses import replace
+from fractions import Fraction as Q
 import math
 from pathlib import Path
 import subprocess
 import sys
 
-from arb_replay import exponential_balls, rat, replay
+from arb_replay import exponential_balls, power_ball, rat, replay
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from verifier import bits
@@ -29,6 +30,19 @@ def check(exe):
             bad.append(replace(ball,pieces=1))
         for proposal in bad:
             checks.append(f"#guard !decide ({valid(proposal)})")
+    for x,y in [(1.,-1.),(2.,0.),(2.,.5),(.125,-1.5),(math.nextafter(1.,2.),3.),
+                (math.ulp(0.),-.5),(sys.float_info.max,.75)]:
+        query = f"power {bits(y)} {bits(x)}\n"
+        log, power = power_ball(subprocess.check_output([exe],input=query,text=True))
+        checks.extend([
+            f"#guard decide (LogBall.Valid {log} {rat(x)})",
+            f"#guard decide (PowerBall.Valid {power} {rat(x)} {rat(y)})",
+            f"#guard !decide (LogBall.Valid {log} 0)",
+            f"#guard !decide (PowerBall.Valid {power} {rat(-x)} {rat(y)})",
+            f"#guard !decide (LogBall.Valid {log} {rat(Q(x)*2)})",
+        ])
+        if x!=1:
+            checks.append(f"#guard !decide (PowerBall.Valid {power} {rat(x)} {rat(y+1)})")
     replay("UnivariateML.Generic.ArbReplay","UnivariateML.Generic.ArbReplay",checks)
 
 

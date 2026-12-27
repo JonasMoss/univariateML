@@ -213,13 +213,12 @@ still lacks numerical replay.
 [Generalized gamma](../validation/rounding/native/gengamma64.md)
 uses one scale bracket at fixed shape. [Both Weibull extensions](../validation/rounding/native/weibullextra64.md)
 use strict concavity and Krawczyk inclusion for a joint fit at held
-exponent. [Skellam](../validation/rounding/native/skellam64.md) and
-[shifted Gompertz](../validation/rounding/native/sgomp64.md) use existing
-Lean results for the held fits. Their restricted joint arguments are
-given in the linked notes. [ArbReplay](../lean/UnivariateML/Generic/ArbReplay.lean)
-checks proposed exponential intervals and nonnegative binary64 results
+exponent. [Skellam](../validation/rounding/native/skellam64.md) uses
+existing Lean results for the held fits. [ArbReplay](../lean/UnivariateML/Generic/ArbReplay.lean)
+checks exponential, logarithm and power enclosures and nonnegative binary64 results
 by strict score signs. [ShiftedGompertzCheck](../lean/UnivariateML/Family/ShiftedGompertzCheck.lean)
-uses it for shape at held rate, including overflow. The other 16
+uses it for both holds, including overflow. Lean also checks the half-zero
+joint fit and the unbounded cases. The other 14
 configurations in this group lack Lean numerical replay.
 
 The [two-piece normal and GED](../validation/rounding/native/skewged64.md)

@@ -37,16 +37,33 @@ int main() {
     std::string name;
     std::uint64_t w;
     if (!(in>>name>>std::hex>>w)) return 1;
+    const auto held_word=w;
     const double fixed=sgomp::detail::value(w);
     sgomp::Data xs;
     while (!(in>>std::ws).eof()) {
       if (!(in>>w)) return 1;
       xs.push_back(sgomp::detail::value(w));
     }
-    if (name=="exp") {
+    if (name=="power") {
+      for (double x:xs) {
+        const auto cert=replay::power(balls::Ball::binary(x),balls::Ball::binary(fixed));
+        if (cert.empty()) return 1;
+        std::cout<<cert<<" ";
+      }
+      std::cout<<"\n";
+      continue;
+    }
+    if (name=="exp" || name=="cut") {
       balls::Precision exact(192);
+      auto b=balls::Ball::binary(fixed);
+      if (name=="cut") {
+        if (held_word>=sgomp::detail::infinity) return 1;
+        const auto next=held_word+1==sgomp::detail::infinity ? balls::pow2(1024)
+          : balls::Ball::binary(sgomp::detail::value(held_word+1));
+        b=(b+next)/2;
+      }
       for (double x : xs) {
-        const auto cert = replay::exponential(-balls::Ball::binary(fixed)*balls::Ball::binary(x));
+        const auto cert = replay::exponential(-b*balls::Ball::binary(x));
         if (cert.empty()) return 1;
         std::cout<<cert<<" ";
       }

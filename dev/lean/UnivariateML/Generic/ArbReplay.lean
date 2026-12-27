@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import UnivariateML.Generic.RationalExp
 public import UnivariateML.Generic.Binary64Search
 import Mathlib.Tactic
@@ -31,7 +32,8 @@ structure ExpBall where
 
 def ExpBall.Valid (e : ExpBall) (x : ℚ) :=
   if e.pieces = 0 then
-    x ≤ -1024 ∧ e.value.lo ≤ 0 ∧ (2^1024 : ℚ)⁻¹ ≤ e.value.hi
+    let k : ℕ := if e.terms = 4096 then 4096 else 1024
+    x ≤ -(k : ℚ) ∧ e.value.lo ≤ 0 ∧ (2^k : ℚ)⁻¹ ≤ e.value.hi
   else
     let y := x / e.pieces
     let z := bounds 1 e.terms y
@@ -46,14 +48,20 @@ theorem ExpBall.sound {e : ExpBall} {x : ℚ} (h : e.Valid x) :
     e.value.Has (exp x) := by
   unfold ExpBall.Valid at h
   split at h
-  · obtain ⟨hx,hl,hu⟩ := h
+  · let k : ℕ := if e.terms = 4096 then 4096 else 1024
+    obtain ⟨hx,hl,hu⟩ := h
+    change x ≤ -(k : ℚ) at hx
+    change ((2 : ℚ)^k)⁻¹ ≤ e.value.hi at hu
     refine ⟨(Rat.cast_nonpos.mpr hl).trans (exp_pos _).le,?_⟩
     have two : (2 : ℝ) ≤ exp 1 := by linarith [add_one_le_exp (1 : ℝ)]
     calc
-      exp x ≤ exp (-(↑(1024 : ℕ) * 1 : ℝ)) := exp_le_exp.mpr (by norm_num; exact_mod_cast hx)
-      _ = ((exp 1)^1024)⁻¹ := by rw [exp_neg,exp_nat_mul]
-      _ ≤ ((2 : ℝ)^1024)⁻¹ := by gcongr
-      _ ≤ e.value.hi := by simpa using (Rat.cast_le (K := ℝ)).mpr hu
+      exp x ≤ exp (-(↑k * 1 : ℝ)) := exp_le_exp.mpr (by
+        rw [mul_one]
+        simpa only [Rat.cast_neg,Rat.cast_natCast] using (Rat.cast_le (K := ℝ)).mpr hx)
+      _ = ((exp 1)^k)⁻¹ := by rw [exp_neg,exp_nat_mul]
+      _ ≤ ((2 : ℝ)^k)⁻¹ := by gcongr
+      _ ≤ e.value.hi := by
+        simpa only [Rat.cast_inv,Rat.cast_pow,Rat.cast_ofNat] using (Rat.cast_le (K := ℝ)).mpr hu
   · rename_i hm
     obtain ⟨hc,hp,hl,hu,lo,hi⟩ := h
     have bound := bounds_correct hc
@@ -66,6 +74,60 @@ theorem ExpBall.sound {e : ExpBall} {x : ℚ} (h : e.Valid x) :
     exact ⟨(by exact_mod_cast lo : (e.value.lo : ℝ) ≤ (e.base.lo : ℝ)^e.pieces).trans
       (pow_le_pow_left₀ (Rat.cast_nonneg.mpr hp) lower _),
       (pow_le_pow_left₀ (exp_pos _).le upper _).trans (by exact_mod_cast hi)⟩
+
+/-- Exponentiate the proposed endpoints to certify a logarithm. -/
+structure LogBall where
+  value : Box
+  low : ExpBall
+  high : ExpBall
+
+def LogBall.Valid (l : LogBall) (x : ℚ) :=
+  0 < x ∧ l.low.Valid l.value.lo ∧ l.high.Valid l.value.hi ∧
+  l.low.value.hi ≤ x ∧ x ≤ l.high.value.lo
+
+instance (l : LogBall) (x : ℚ) : Decidable (l.Valid x) := by
+  unfold LogBall.Valid
+  infer_instance
+
+theorem LogBall.sound {l : LogBall} {x : ℚ} (ok : l.Valid x) :
+    l.value.Has (log x) := by
+  obtain ⟨hx,a,b,h,k⟩ := ok
+  have pos : (0 : ℝ) < x := Rat.cast_pos.mpr hx
+  exact ⟨(le_log_iff_exp_le pos).mpr ((ExpBall.sound a).2.trans (Rat.cast_le.mpr h)),
+    (log_le_iff_le_exp pos).mpr ((Rat.cast_le.mpr k).trans (ExpBall.sound b).1)⟩
+
+/-- Positive base and any rational exponent, including negative exponents. -/
+structure PowerBall where
+  logarithm : LogBall
+  low : ExpBall
+  high : ExpBall
+
+def PowerBall.value (p : PowerBall) : Box := ⟨p.low.value.lo,p.high.value.hi⟩
+
+def PowerBall.Valid (p : PowerBall) (x y : ℚ) :=
+  let l := p.logarithm.value
+  p.logarithm.Valid x ∧ p.low.Valid (min (l.lo*y) (l.hi*y)) ∧
+    p.high.Valid (max (l.lo*y) (l.hi*y))
+
+instance (p : PowerBall) (x y : ℚ) : Decidable (p.Valid x y) := by
+  unfold PowerBall.Valid
+  infer_instance
+
+theorem PowerBall.sound {p : PowerBall} {x y : ℚ} (ok : p.Valid x y) :
+    p.value.Has ((x : ℝ) ^ (y : ℝ)) := by
+  obtain ⟨l,a,b⟩ := ok
+  have h := LogBall.sound l
+  have low := (ExpBall.sound a).1
+  have high := (ExpBall.sound b).2
+  simp only [Rat.cast_min,Rat.cast_max,Rat.cast_mul] at low high
+  rw [rpow_def_of_pos (Rat.cast_pos.mpr l.1)]
+  refine ⟨low.trans (exp_le_exp.mpr ?_), (exp_le_exp.mpr ?_).trans high⟩
+  · rcases le_total (0 : ℝ) y with pos|neg
+    · exact min_le_of_left_le (mul_le_mul_of_nonneg_right h.1 pos)
+    · exact min_le_of_right_le (mul_le_mul_of_nonpos_right h.2 neg)
+  · rcases le_total (0 : ℝ) y with pos|neg
+    · exact le_max_of_le_right (mul_le_mul_of_nonneg_right h.2 pos)
+    · exact le_max_of_le_left (mul_le_mul_of_nonpos_right h.1 neg)
 
 def edge (w : ℕ) : ℚ := cut w * (2^1075 : ℚ)⁻¹
 

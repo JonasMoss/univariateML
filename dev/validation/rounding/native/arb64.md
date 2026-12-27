@@ -57,7 +57,8 @@ argument and emits eight decimal integers per exponential.
 | 6–8 | The same three fields for the final exponential |
 
 Each triple $(l,h,e)$ denotes $[l2^e,h2^e]$. Reduction factor zero
-selects a checked negative-tail bound. The adapter caps the reduction
+selects a checked negative-tail bound. In this mode field two selects
+4096 bits if equal to 4096 and 1024 bits otherwise. The adapter caps the reduction
 factor at 1025, the series length at 64 and the absolute exponent at 4096.
 The producer uses 192-bit arithmetic and widens both intervals to allow
 for the independent Taylor estimate and powering. Lean rechecks the
@@ -67,15 +68,23 @@ from the original rational argument. A narrower proposal may fail.
 The first consumer is [shifted Gompertz](sgomp64.md). Its test executable
 also accepts a row starting with `exp`, followed by a hexadecimal binary64
 word for $b$ and one for each $x_i$. It emits proposals for $\exp(-b x_i)$
-in input order. After building that executable following the linked instructions,
+in input order. The `cut` mode replaces the rate with the exact midpoint
+above the given word, including the overflow cut. The `power` mode takes
+an exponent word followed by positive bases. Each base produces a
+logarithm triple and two exponential witnesses for its endpoints, then
+two more for the ordered products with the exponent (35 integers total).
+Positive exponential arguments must be below 1025 in this producer.
+
+After building that executable following the linked instructions,
 run the independent checks from this directory.
 
 ```sh
 python3 check_arb_replay.py /tmp/sg90
 ```
 
-Lean accepted 12 exponential proposals and rejected 34 corruptions.
+Lean accepted 26 proposals and rejected 61 mutations.
 Cases include positive arguments, subnormals, the negative-tail cutoff
-and the next more negative binary64 number. This covers the exponential
-primitive and nonnegative strict score cuts. It does not verify arbitrary
+and the next more negative binary64 number. The tests include logarithms and
+powers of the smallest subnormal and largest finite binary64 values.
+The checker does not verify arbitrary
 Arb operations, a compiled fit, or the joint inclusion test above.

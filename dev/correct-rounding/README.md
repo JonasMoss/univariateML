@@ -44,11 +44,12 @@ all seven, including the all-free fit for two distinct values with equal counts.
 scale at zero slant, paired joint fits and selected slant-only cases.
 General unpaired mixed-sign slant searches still rely on Arb.
 
-The [shared exponential checker](../validation/rounding/native/arb64.md#exponential-certificates)
-replays Arb proposals in Lean. Its first application checks shifted
-Gompertz shape at a held rate.
+The [shared interval checker](../validation/rounding/native/arb64.md#exponential-certificates)
+replays exponential, logarithm and power proposals in Lean.
+[Shifted Gompertz](../validation/rounding/native/sgomp64.md) uses it for
+both holds. Lean also checks the joint fit with at least half zeros.
 
-Sixty-seven configurations
+Sixty-five configurations
 use [FLINT Arb](../validation/rounding/native/arb64.md) without Lean numerical
 replay. These cover [Bhattacharjee](../validation/rounding/native/bhatt64.md),
 [EMG](../validation/rounding/native/emg64.md),
@@ -58,7 +59,6 @@ replay. These cover [Bhattacharjee](../validation/rounding/native/bhatt64.md),
 [standardized skew Student](../validation/rounding/native/sstd64.md),
 [Azzalini skew normal](../validation/rounding/native/sn64.md),
 [Prentice generalized gamma](../validation/rounding/native/gengamma64.md),
-[shifted Gompertz rate and joint fits](../validation/rounding/native/sgomp64.md),
 [Skellam](../validation/rounding/native/skellam64.md),
 [two Weibull extensions](../validation/rounding/native/weibullextra64.md),
 [fixed-shape GED](../validation/rounding/native/ged64.md),
