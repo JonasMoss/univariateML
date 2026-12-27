@@ -24,7 +24,7 @@ main{max-width:1320px}.maps{display:grid;grid-template-columns:repeat(3,1fr);gap
 <section><h2>Reading the Lean map</h2><div class=three>
 <div><small>Across the square</small><h3>Existence and strong consistency</h3><p>These apply to all 15 ways to choose at least one free parameter from μ, σ, a and b. Each held parameter is fixed at truth. For iid samples, existence holds almost surely from n = 3.</p></div>
 <div><small>Intermediate results</small><h3>Scores and support</h3><p>Below both ½ lines, the log-likelihood gradient divided by √n has a Gaussian limit with positive-definite information. For every fixed R, almost surely all allowed changes within R/√n eventually keep every observation inside the support.</p></div>
-<div><small>Full joint estimator laws</small><h3>15/15 in three regimes</h3><p>The large square includes the edges at −1. The small square excludes its edges. The dot at (1, 1) is the uniform case. Gray indicates that the full set of joint laws remains open in Lean.</p></div></div>
+<div><small>Full joint estimator laws</small><h3>15/15 in three regimes</h3><p>The large square includes the edges at −1. The small square excludes its edges. The dot at (1, 1) is the uniform case. In the mixed regions, one shape lies below ½ and the other strictly between ½ and 1. The global limit is proved for location alone.</p></div></div>
 <details><summary>What happens at −1 in the regular region?</summary><p>With both shapes below ½, Lean proves the joint √n limit for measurable fits that eventually maximize the likelihood almost surely, including tied maxima. Held coordinates stay fixed at truth.</p><p>With all coordinates free and both shapes above −1, the limit is Gaussian with inverse Fisher covariance. At −1, a free shape can only move upward. The closest allowed fit in the Fisher metric may also shift the other coordinates.</p><p>Try the logistic preset. A small positive shape introduces a finite endpoint where the true distribution has an exponential tail. The support guarantee covers this case too. Changes are measured in standardized location, log scale and the two shapes.</p></details></section>
 <section><div class=row><h2>One rule for each side</h2><small>Fixed iid truth &nbsp; · &nbsp; all four parameters free</small></div>
 <div class=scroll><table><thead><tr><th>Shape t</th><th>Density near that end</th><th>Error multiplier</th><th>Pointwise MLE limit</th></tr></thead><tbody id=rows></tbody></table></div>
@@ -64,7 +64,7 @@ let s='',rect=(a,b,c,d,f)=>'<rect x="'+x(a)+'" y="'+y(d)+'" width="'+(c-a)*170+'
 let labels=v===0?['Two power|tails','Left finite|Right power','Left power|Right finite','Two finite|ends']:['Root n|Gaussian block','Left|fast','Right fast','Both|fast']
 if(v===2){
  s+=rect(-1,-1,1,1,'#e6edea')+rect(-1,-1,.5,.5,'#08765f')+rect(.52,.52,.98,.98,'#08765f')
- labels=['Regular|15/15','','Foundations','15/15']
+ labels=['Regular|15/15','Mixed|1/15','Mixed · 1/15','15/15']
 }else for(let i=0;i<4;i++)s+=rect(i%2?h:-1,i>1?h:-1,i%2?1:h,i>1?1:h,['#dfecea','#f6dab9','#cadfeb','#a1dccc'][i])
 for(let t of [-1,-.5,0,.5,1]){s+=line(x(t),21,x(t),361,'#fff',1.2)+line(75,y(t),415,y(t),'#fff',1.2)+txt(x(t),383,fmt(t))+txt(49,y(t)+5,fmt(t))}
 s+='<path d="M75 361L415 21" stroke="#51665c" stroke-dasharray="4 5" opacity=".5"/>'
@@ -83,7 +83,7 @@ const names=['power','power','exponential','finite','finite','finite','jump'], r
 el('out0').textContent='Left '+names[group(A)]+' · Right '+names[group(B)]
 el('out1').innerHTML='Left '+rates[group(A)]+' · Right '+(group(B)===5?'n<sup>'+fmt(B)+'</sup>':rates[group(B)])
 const mixed=Math.min(A,B)<.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
-el('out2').textContent=A===1&&B===1?'Uniform · 15/15 joint laws':Math.min(A,B)>.5&&Math.max(A,B)<1?'Fractional pair · 15/15 joint laws':Math.max(A,B)<.5?'Regular pair · 15/15 joint laws':mixed?(Math.min(A,B)<=0?'Global location-only law · 1/15':'Local optimum proved · global law conditional'):'Finite endpoint gap results · joint law pending'
+el('out2').textContent=A===1&&B===1?'Uniform · 15/15 joint laws':Math.min(A,B)>.5&&Math.max(A,B)<1?'Fractional pair · 15/15 joint laws':Math.max(A,B)<.5?'Regular pair · 15/15 joint laws':mixed?'Global location-only law · 1/15':'Finite endpoint gap results · joint law pending'
 }
 function density(){
 const T=(t,l)=>t===0?l:Math.expm1(t*l)/t,q=u=>T(A,Math.log(u))-T(B,Math.log1p(-u)),D=q(.75)-q(.25),m=q(.5),L=A>0?(-1/A-m)/D:-Infinity,R=B>0?(1/B-m)/D:Infinity
@@ -118,7 +118,7 @@ let n=+(A>=.5)+(B>=.5),joint=['Location, scale and both shapes share the √n bl
 if(Math.min(A,B)===-1||Math.max(A,B)===1)joint+=' Project the Gaussian fit onto the allowed shape directions.'
 let mixed=Math.min(A,B)<.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
 let lean=n===0||(Math.min(A,B)>.5&&Math.max(A,B)<1)||(A===1&&B===1)
-el('joint').innerHTML=joint+' <b>'+(lean?'Joint law in Lean · 15/15.':mixed?'Lean proves the local optimizer law for all 15 fits. '+(Math.min(A,B)<=0?'The global law is proved for location alone, with scale and both shapes fixed. The other 7 free-location fits still require score and likelihood bounds.':'For the 8 fits with free location the global theorem still assumes score and likelihood bounds.'):'Written joint law · consistency in Lean.')+'</b>'
+el('joint').innerHTML=joint+' <b>'+(lean?'Joint law in Lean · 15/15.':mixed?'Lean proves the local optimizer law for all 15 fits. The global law is proved for location alone, with scale and both shapes fixed. The other 7 free-location fits still require score and likelihood bounds. The 7 fits with location fixed remain open globally.':'Written joint law · consistency in Lean.')+'</b>'
 el('rows').innerHTML=rules.map((r,i)=>'<tr class="'+([group(a),group(b)].includes(i)?'active':'')+'"><td>'+r.join('</td><td>')+'</td></tr>').join('')}
 function pick(e){
 let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse()),snap=t=>{let v=Math.max(-1,Math.min(1,Math.round(t*100)/100));return Math.abs(v*2-Math.round(v*2))<.056?Math.round(v*2)/2:v}

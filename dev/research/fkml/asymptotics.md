@@ -791,33 +791,51 @@ Here is how the two analytic hypotheses enter.
    for large $n$. Choose location last to preserve the endpoint.
    Optimality and positive curvature then give $U_n-T(\Delta_n)=o_P(1)$.
 
-**Location only, with an unbounded opposite tail.** For $1/2<t<1$ and
-$-1\le r\le0$, in either orientation,
+**Location only, throughout the mixed regime.** For $1/2<t<1$ and
+$-1\le r<1/2$, in either orientation,
 [`location_small_drift` and `location_peak`](../../lean/Asymptotics/Families/FKMLMixedLocation.lean)
 prove the endpoint law for a measurable, almost surely eventually global
 MLE with scale and both shapes held at truth. There is no central parameter
 left to fit. The limit includes the compensated power gain and the
 independent Gaussian central score.
 
-The key [relative drift estimate](../../lean/Asymptotics/Families/FKMLMixedDrift.lean)
-holds almost surely eventually for each $\epsilon>0$. With $D_n$ denoting
-the last scaled sum in the score identity,
+Write $D_n$ for the last scaled sum in the score identity. For each
+$\epsilon>0$ the [signed drift bound](../../lean/Asymptotics/Families/FKMLMixedDrift.lean)
+holds almost surely eventually,
 
 $$
-|D_n|\le\epsilon |F_n'(Y_n)-F_n'(0)|.
+D_n\le\epsilon |F_n'(Y_n)-F_n'(0)|.
 $$
 
-Indeed, the derivative of $R$ in gap units is bounded in absolute value by
-$C_\epsilon+\epsilon\beta/g^2$. Integrating gives a linear error and a
-small multiple of the change in the pole. All pole changes have the same
-sign. For small fixed $c$, eventually at least $nc/2$ observations have
-oriented probability below $c$. Their original and fitted gaps are at most
-$3c^t$ and $4c^t$ by consistency. Their pole changes alone therefore sum in
-absolute value to at least $\beta n|\hat h|c^{1-2t}/24$. Since $1-2t<0$,
-this absorbs the linear error with arbitrarily small relative cost.
-Tightness of $F_n'(0)$ from the Poisson crossing law and the exact score
-identity then give $D_n=o_P(1)$. No fitted clearance or preliminary
-convergence rate is required.
+The same bound holds for $-D_n$ when $r\le0$. For $0<r<1/2$, it holds
+on $Y_n\le L$ for each fixed $L>0$. Only shifts toward the second
+endpoint need this restriction.
+
+To see why, the derivative of $R$ in gap units near the fractional end
+is bounded in absolute value by $C_\epsilon+\epsilon\beta/g^2$.
+At a finite opposite end, [nonpositive curvature](../../lean/Asymptotics/Families/FKMLMixedCurvature.lean)
+bounds the derivative from above. For the other direction the error
+can grow like $(1-p)^{-2r}$. This weight is integrable. The sample
+maximum of $(1-p)^{-r}$ is almost surely $o(\sqrt n)$, so shifts up to
+$L n^{-t}$ toward that end eventually preserve at least half of every
+opposite gap. This lets us use the weight at truth along the whole segment.
+
+After integration the linear error sums to $O(n|\hat h|)$ almost surely.
+All pole changes have the same sign. For small fixed $c$, eventually at
+least $nc/2$ observations have oriented probability below $c$. Their
+original and fitted gaps are at most $3c^t$ and $4c^t$ by consistency.
+Their pole changes alone therefore sum in absolute value to at least
+$\beta n|\hat h|c^{1-2t}/24$. Since $1-2t<0$, this absorbs the linear
+error with arbitrarily small relative cost.
+
+To establish the upper bound on $Y_n$ without assuming its rate, take
+$Z_n=\max(Y_n,H_n)$, where $H_n$ is the exact pole root. Then
+$F_n'(Z_n)\le0$. When $Y_n>H_n$, the signed bound, the score identity
+and tightness of $F_n'(0)$ give $F_n'(Z_n)=o_P(1)$. Otherwise the score
+is zero. The approximate-root theorem makes $Z_n$ tight. This controls
+$Y_n$ from above, so the reverse drift bound now applies with arbitrarily
+high probability. The score identity gives $D_n=o_P(1)$ and hence the
+endpoint limit for $Y_n$ itself.
 
 The general free-location theorem still assumes both estimates. The seven
 patterns with location held require a separate argument for the global fit.
