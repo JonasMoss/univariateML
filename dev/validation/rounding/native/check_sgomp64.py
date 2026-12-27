@@ -1,0 +1,125 @@
+"""Check shifted Gompertz likelihood signs at adjacent binary64 cuts."""
+import argparse
+from collections import Counter
+from fractions import Fraction as Q
+import math
+from pathlib import Path
+import random
+import subprocess
+import sys
+
+from mpmath import mp
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from verifier import bits, cell, decode, OVERFLOW
+
+TINY, TOP = math.ulp(0.), sys.float_info.max
+
+
+def cases(campaign):
+    if campaign:
+        rng = random.Random(90642)
+        for _ in range(80):
+            e = rng.randrange(-1000, 1001)
+            xs = [math.ldexp(rng.randrange(1, 33), e) for _ in range(rng.randrange(1, 9))]
+            yield "b", math.ldexp(rng.uniform(.01, .5), -e), xs
+            yield "eta", 2.**rng.uniform(-20., 30.), xs
+            yield "joint", 0., [0.]*len(xs)+xs
+        return
+    for hold in ("b", "eta", "joint"):
+        for xs in ([], [-1.], [math.nan], [math.inf], [0.], [1.], [0., 1.],
+                   [0., 0., TOP], [0., TINY], [1., 2., 3.], [1.]*4097):
+            yield hold, 1., xs
+    for hold in ("b", "eta"):
+        for fixed, xs in [(-1., [1.]), (math.inf, [2.]), (math.nan, [1.]),
+                          (0., [1., 2.]), (TINY, [TOP]), (TOP, [TINY]),
+                          (TOP, [TOP]), (TINY, [TINY]), (TOP, [0., 1., TOP])]:
+            yield hold, fixed, xs
+    yield "b", math.log(2.), [1.]
+    yield "b", math.nextafter(math.log(2.), 1.), [1.]
+    for x in (709., 710., 1000.):
+        yield "b", 1., [x]
+    yield "eta", 0., [TOP]
+    yield "eta", 0., [TINY]
+    yield "eta", 0., [1., 1., TINY]
+    yield "eta", TINY, [1.]
+    yield "joint", 0., [0., 1., 1.]
+
+
+def real(x):
+    return mp.mpf(x.numerator)/x.denominator
+
+
+def check(row, line):
+    held, fixed, xs = row
+    if (not xs or not all(math.isfinite(x) and x>=0 for x in [fixed]+xs)
+            or (held=="b" and not fixed)):
+        return "invalid"
+    n = len(xs)
+    if n > 4096:
+        return "deferred"
+    if held=="joint":
+        if min(xs)==max(xs):
+            return "unbounded"
+        if 2*xs.count(0.) < n:
+            return "deferred"
+        fixed = 0.
+    rate = held!="b"
+    if rate and max(xs)==0:
+        return "unbounded"
+    data = list(map(Q, xs))
+    total = sum(data)
+
+    def sign(c):
+        if c==0:
+            # The real maximizer is nonnegative, and rate is strictly positive.
+            return int(rate)
+        b, eta = (c,Q(fixed)) if rate else (Q(fixed),c)
+        if rate and not eta:
+            return n-b*total
+        if rate and n>=b*total:
+            return 1
+        if not rate and 2*data.count(0)>=n:
+            return -1
+        # Log derivatives with the density factors combined over a common
+        # denominator. Recompute at high precision on near-cancellation.
+        for bits_ in (256, 4608):
+            with mp.workprec(bits_):
+                terms = []
+                h = real(eta)
+                for x in data:
+                    z = real(b*x)
+                    v = mp.exp(-z)
+                    u = -mp.expm1(-z)
+                    d = 1+h*u
+                    if rate:
+                        terms.extend([1, -z, z*h*v*(2+h*u)/d])
+                    else:
+                        terms.extend([u/d, -v/d, -h*v*u/d])
+                val = mp.fsum(terms)
+                if abs(val)>1024*mp.eps*mp.fsum(map(abs, terms)):
+                    return mp.sign(val)
+        raise ArithmeticError((row, c))
+
+    if sign(OVERFLOW)>=0:
+        return "overflow"
+    _, valid, word, *rest = line.split()
+    assert rest==([bits(0.)] if held=="joint" else [])
+    result = decode(word)
+    assert not word.startswith("8") and int(valid)==(not rate or result>0)
+    c = cell(result)
+    assert c.compare(sign(c.lower), sign(c.upper)), (row,line)
+    return "certified"
+
+
+if __name__=="__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("exe", type=Path)
+    parser.add_argument("--campaign", action="store_true")
+    args = parser.parse_args()
+    rows = list(cases(args.campaign))
+    query = "".join(" ".join([h, bits(f), *map(bits,xs)])+"\n" for h,f,xs in rows)
+    lines = subprocess.check_output([args.exe.resolve()], input=query, text=True).splitlines()
+    for row,line in zip(rows,lines,strict=True):
+        assert line.split()[0]==check(row,line), (row,line)
+    print(len(lines),Counter(line.split()[0] for line in lines))
