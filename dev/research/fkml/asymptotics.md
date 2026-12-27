@@ -743,9 +743,56 @@ therefore imposes $ty=z$. Held central coordinates vanish, and a free
 slow shape at $-1$ has nonnegative increment. The central optimizer
 maximizes $Z^\top v-v^\top I v/2$ over this cone.
 
-These results use the true gap distribution and the score at truth.
-For the global FKML MLE one still needs to control the endpoint score
-error and compare the fitted central likelihood with this quadratic.
+**Global mixed fits with free location (conditional in Lean).**
+For either orientation, [`joint_mle`](../../lean/Asymptotics/Families/FKMLMixedJoint.lean)
+covers the eight choices with location free and any subset of scale and
+shapes held at truth. Assume an a.e. measurable selection that almost
+surely eventually maximizes the extended likelihood. With the two
+estimates below, its scaled outward endpoint displacement $Y_n=n^t\hat h$
+and root-$n$ log scale and shape increments $U_n$ satisfy
+$(Y_n,U_n)\Rightarrow(H,T(Z))$, where $T$ is the constrained Gaussian
+optimizer above. The endpoint and central limit are independent.
+The theorem does not assume tightness of either scaled estimate.
+
+Here is how the two analytic hypotheses enter.
+
+1. **Change in the regular part of the endpoint score.** Write $g$ for
+   the gap in units $d=\sigma/t$, $\beta=1/t-1$ and $A$ for the score
+   of a unit outward shift at fixed scale and shapes. Put
+   $R=A-\beta/g$ and $R_c=R+\beta E(1/g)$ at truth.
+   [`remainder_moment`](../../lean/Asymptotics/Families/FKMLMixedResidual.lean)
+   proves $ER_c=0$ and a finite moment of some order $q>1/t$.
+   The bounds at the fast and slow ends are respectively
+   $O(p^{1-2t})$ and $O((1-p)^{-1/2})$. Consequently
+   $n^{-t}\sum_i R_{c,i}=o_P(1)$, including when $r=-1$.
+   Consistency, strict support and location stationarity give the
+   [exact identity](../../lean/Asymptotics/Families/FKMLMixedStationary.lean)
+   eventually almost surely
+
+   $$
+   F_n'(Y_n)+n^{-t}\sum_i R_{c,i}+
+   n^{-t}\sum_i\left(\frac{d\beta}{\hat d\hat\beta}\hat R_i-R_i\right)=0.
+   $$
+
+   Hats evaluate the score at the fitted parameters and fitted quantile
+   probabilities. [`SmallDrift`](../../lean/Asymptotics/Families/FKMLMixedGlobal.lean)
+   requires that the last sum including its scaling tends to zero in
+   probability. This alone suffices for the global endpoint limit jointly
+   with the central score.
+2. **Central comparison at the fitted endpoint.** Write
+   $B_n(v)=v^\top I v/2-\Delta_n^\top v$.
+   [`CentralBound`](../../lean/Asymptotics/Families/FKMLMixedJoint.lean)
+   requires finite log likelihoods and the one-sided bound
+   $\ell_n(\hat q)-\ell_n(q_v)\le B_n(v)-B_n(U_n)+
+   \epsilon(1+\|U_n\|^2)$ with probability tending to one, for each
+   $\epsilon>0$ uniformly over bounded admissible trials $v$ sharing
+   the fitted endpoint. [`recover`](../../lean/Asymptotics/Families/FKMLMixedRecovery.lean)
+   proves every bounded cone point can be realized by such a parameter
+   for large $n$. Choose location last to preserve the endpoint.
+   Optimality and positive curvature then give $U_n-T(\Delta_n)=o_P(1)$.
+
+Both estimates remain hypotheses. The seven patterns with location
+held require a separate argument for the global fit.
 
 For the second-order increments work on bounded scaled boxes.
 On a fractional side require $\min_i Y_i+z\ge\delta>0$.
