@@ -1,6 +1,6 @@
 module
 
-public import Asymptotics.Families.FKMLMultiLimit
+public import Asymptotics.Families.FKMLMultiPhysical
 import Asymptotics.Families.FKMLMultiSum
 import Asymptotics.Families.FKMLMultiPath
 import Asymptotics.Families.FKMLMultiLeft
@@ -51,6 +51,7 @@ theorem MultiMask.valid (m : MultiMask) :
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {q : Chart} {Q : ℕ → Ω → Chart}
 
+omit [IsProbabilityMeasure P] in
 private theorem multi_control (s : IIDSample P unitLaw) (k : Bool) (hq : q ∈ domain)
     (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1) (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) :
     MultiBound k s q := by
@@ -96,5 +97,21 @@ theorem exists_mixed_global_limit (s : IIDSample P unitLaw) (d : Bool) (m : Mult
         (multivariateGaussian 0 (info (orient d q).2.1 (orient d q).2.2))) :=
   exists_multi_limit s d m.free hq ht hr m.valid
     (multi_control (fromSide s d) _ (orient_domain d hq) ht hr)
+
+/-- Joint endpoint and physical coefficient laws. Both location and scale
+errors are in units of true scale. The location coordinate is reflected
+when the right end is fractional. -/
+theorem mixed_physical_limit (s : IIDSample P unitLaw) (d : Bool) (m : MultiMask)
+    (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    (hm : ∀ n, AEMeasurable (Q n) P) (hfit : MultiFit s hq d m.free Q) :
+    TendstoInDistribution (physicalErrors d q Q) atTop
+      (fun z : PoissonSpace × V ↦ physicalTangent (orient d q).2.1
+        (poissonRoot (1 / (orient d q).2.1) z.1) (optimizer ht hr m.free z.2)) (fun _ ↦ P)
+      ((poissonLaw (1 / (orient d q).2.1)).prod
+        (multivariateGaussian 0 (info (orient d q).2.1 (orient d q).2.2))) :=
+  multi_physical_of_limit s d m.free hq ht hr hm hfit
+    (mixed_global_limit s d m hq ht hr hm hfit)
 
 end Asymptotics.FKMLMixed
