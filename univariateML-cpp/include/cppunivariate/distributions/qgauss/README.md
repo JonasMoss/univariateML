@@ -113,7 +113,8 @@ fit:
   certified: "partial"
   note: >-
     qgauss/fixed.hpp and qgauss/mle.hpp implement conditional fits and shape comparisons.
-    Exact uniform cases and ordinary normal fits admit global certificates.
+    With scale free, profile bounds compare the uniform, bounded, normal and Student fits.
+    With scale held, a joint search covers shape and any free location.
     Accurate estimates without a completed global comparison carry a false certification flag.
 existence:
   uniqueness: unknown
@@ -211,7 +212,11 @@ in $1/h$ and $-\mu/h$. The normal and uniform fits have closed forms.
 Positive shapes use the Student likelihood. Neither the sign of excess
 kurtosis nor the presence of a local shape maximum decides the global
 comparison. The certification flag records whether the fit establishes
-global optimality.
+global optimality. The search bounds the likelihood between fitted
+shapes when scale is free. With scale held it searches over shape and
+any free location together, since a Student location likelihood can
+have several peaks. An uncertified estimate can occur when the work
+limit is reached or competing peaks cannot be separated numerically.
 
 When scale is held and the sample fits inside a uniform interval,
 the uniform shape is optimal. Every location between
@@ -235,5 +240,5 @@ member, approached from both the bounded and Student branches.
 
 The [model and fitting contract](../../../../dev/research/evaluations/2026-11-12-qgauss-theory-report.md)
 establishes the restrictions, conditional likelihood geometry, attainment
-and inference regimes. The [implementation plan](../../../../dev/roadmap/2026-11-15-qgauss-family.md)
-tracks the symmetric family in [#131](https://github.com/JonasMoss/univariateML/issues/131).
+and inference regimes. The [search bounds](../../../../dev/research/evaluations/2026-12-27-qgauss-fit.md)
+give the numerical checks for [#131](https://github.com/JonasMoss/univariateML/issues/131).
