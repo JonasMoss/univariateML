@@ -791,8 +791,36 @@ Here is how the two analytic hypotheses enter.
    for large $n$. Choose location last to preserve the endpoint.
    Optimality and positive curvature then give $U_n-T(\Delta_n)=o_P(1)$.
 
-Both estimates remain hypotheses. The seven patterns with location
-held require a separate argument for the global fit.
+**Location only, with an unbounded opposite tail.** For $1/2<t<1$ and
+$-1\le r\le0$, in either orientation,
+[`location_small_drift` and `location_peak`](../../lean/Asymptotics/Families/FKMLMixedLocation.lean)
+prove the endpoint law for a measurable, almost surely eventually global
+MLE with scale and both shapes held at truth. There is no central parameter
+left to fit. The limit includes the compensated power gain and the
+independent Gaussian central score.
+
+The key [relative drift estimate](../../lean/Asymptotics/Families/FKMLMixedDrift.lean)
+holds almost surely eventually for each $\epsilon>0$. With $D_n$ denoting
+the last scaled sum in the score identity,
+
+$$
+|D_n|\le\epsilon |F_n'(Y_n)-F_n'(0)|.
+$$
+
+Indeed, the derivative of $R$ in gap units is bounded in absolute value by
+$C_\epsilon+\epsilon\beta/g^2$. Integrating gives a linear error and a
+small multiple of the change in the pole. All pole changes have the same
+sign. For small fixed $c$, eventually at least $nc/2$ observations have
+oriented probability below $c$. Their original and fitted gaps are at most
+$3c^t$ and $4c^t$ by consistency. Their pole changes alone therefore sum in
+absolute value to at least $\beta n|\hat h|c^{1-2t}/24$. Since $1-2t<0$,
+this absorbs the linear error with arbitrarily small relative cost.
+Tightness of $F_n'(0)$ from the Poisson crossing law and the exact score
+identity then give $D_n=o_P(1)$. No fitted clearance or preliminary
+convergence rate is required.
+
+The general free-location theorem still assumes both estimates. The seven
+patterns with location held require a separate argument for the global fit.
 
 For the second-order increments work on bounded scaled boxes.
 On a fractional side require $\min_i Y_i+z\ge\delta>0$.
