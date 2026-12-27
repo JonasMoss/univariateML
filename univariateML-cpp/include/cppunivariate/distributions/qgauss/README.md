@@ -238,7 +238,7 @@ member, approached from both the bounded and Student branches.
 
 ## Decision history
 
-The [model and fitting contract](../../../../dev/research/evaluations/2026-11-12-qgauss-theory-report.md)
+The [model and fitting contract](../../../../../dev/research/evaluations/2026-11-12-qgauss-theory-report.md)
 establishes the restrictions, conditional likelihood geometry, attainment
-and inference regimes. The [search bounds](../../../../dev/research/evaluations/2026-12-27-qgauss-fit.md)
+and inference regimes. The [search bounds](../../../../../dev/research/evaluations/2026-12-27-qgauss-fit.md)
 give the numerical checks for [#131](https://github.com/JonasMoss/univariateML/issues/131).
