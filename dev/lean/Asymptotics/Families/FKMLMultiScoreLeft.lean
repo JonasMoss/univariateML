@@ -91,7 +91,7 @@ theorem multi_flux_left (hs : 0 < q.1.2)
       (x := 0)).continuousWithinAt (s := Ioi 0) |>.tendsto
   have hd := left_limit (b := q.2.2) ht.2
   have he := (hw.mul (hh.log one_ne_zero)).mul
-    ((hh.rpow_const (Or.inl one_ne_zero) (r := q.2.2 - 1)).mul hd)
+    ((hh.rpow_const (Or.inl one_ne_zero) (p := q.2.2 - 1)).mul hd)
   have h₁ := ((((hV.const_mul (v 2)).sub (hv.const_mul (v 3))).const_mul
     (v 1)).const_add (-v 1 * v 0)).add
       (((accel_lim ht0).const_mul (v 2 ^ 2)).sub (ha.const_mul (v 3 ^ 2)))
