@@ -190,6 +190,13 @@ laws certifies the output of the numerical search.
   holds at every fixed truth on the closed square. All correctly held
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
+* In either mixed region, $-1\le r<1/2<t<1$, Lean proves 5 of the 15
+  global MLE laws. These cover [location](../../lean/Asymptotics/Families/FKMLMixedLocation.lean),
+  [scale](../../lean/Asymptotics/Families/FKMLScaleOnly.lean),
+  [fast shape](../../lean/Asymptotics/Families/FKMLFastLimit.lean) and
+  [slow shape](../../lean/Asymptotics/Families/FKMLSlowLimit.lean) separately,
+  plus [location and scale jointly](../../lean/Asymptotics/Families/FKMLScaleUnboundedJoint.lean).
+  The [other ten global laws](asymptotics.md) remain conditional (#114).
 * [Uniform truth with holds](contact.md#uniform-truth-with-holds)
   covers all 15 nonempty free subsets in Lean. The joint laws include both ends
   of the maximizing location interval when scale is held. With location

@@ -174,9 +174,8 @@ theorem held_measurable (d : Bool) (q : Chart) (σ a b : Option ℝ)
 
 /-- One-sided relative error bound for the likelihood contrast between
 the fit and bounded trials at exactly its fractional endpoint. -/
-def SliceBound (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
-    (m : ℝ) (σ a b : Option ℝ) (Q : ℕ → Ω → Chart) : Prop :=
-  ∀ R > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ᶠ i in highProbability P,
+def SliceAt (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (m : ℝ) (σ a b : Option ℝ) (Q : ℕ → Ω → Chart) (R ε : ℝ) (i : ℕ × Ω) : Prop :=
     let x := orient d q
     let L := extendedTotal (FKMLRegular.observed s hq) logE i.1 i.2
     let B := criterion (Matrix.toEuclideanCLM (𝕜 := ℝ) (info x.2.1 x.2.2)) (central s d q i.1 i.2)
@@ -186,6 +185,24 @@ def SliceBound (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
       let v := slice (fixed d σ a b) x (orient d z) i.1
       ‖v‖ ≤ R → ∃ l m : ℝ, L (Q i.1 i.2) = ↑l ∧ L z = ↑m ∧
         l - m ≤ B v - B u + ε * (1 + ‖u‖ ^ 2)
+
+def SliceBound (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (m : ℝ) (σ a b : Option ℝ) (Q : ℕ → Ω → Chart) : Prop :=
+  ∀ R > (0 : ℝ), ∀ ε > (0 : ℝ), ∀ᶠ i in highProbability P,
+    SliceAt s d hq m σ a b Q R ε i
+
+/-- A pathwise bound may be restricted to events of high probability.
+This avoids a measurability requirement on the supremum over trials. -/
+def SliceControl (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (m : ℝ) (σ a b : Option ℝ) (Q : ℕ → Ω → Chart) : Prop :=
+  ∀ R > (0 : ℝ), ∀ ε > (0 : ℝ), ∃ D : ℕ × Ω → Prop,
+    (∀ᶠ i in highProbability P, D i) ∧
+    ∀ᵐ w ∂P, ∀ᶠ n in atTop, D (n, w) → SliceAt s d hq m σ a b Q R ε (n, w)
+
+theorem SliceBound.control {s : IIDSample P unitLaw} {d : Bool} {hq : q ∈ domain}
+    (h : SliceBound s d hq m σ a b Q) : SliceControl s d hq m σ a b Q :=
+  fun R hR ε he ↦ ⟨_, h R hR ε he, Eventually.of_forall fun _ ↦
+    Eventually.of_forall fun _ h' ↦ h'⟩
 
 variable [IsProbabilityMeasure P]
 
@@ -206,11 +223,11 @@ theorem tangent_zero {f : Free} {t r : ℝ} {v : V} (ht : 0 < t)
   ext i
   fin_cases i <;> simp [ha, hσ, hv.2.2.2.1 hs]
 
-theorem slice_comparison (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+theorem slice_comparison_control (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (hk : q ∈ holds (some m) σ a b)
     (hm : ∀ n, AEMeasurable (Q n) P) (hf : HeldFit s hq m σ a b Q)
-    (hc : (fixed d σ a b).tangent = true → SliceBound s d hq m σ a b Q) :
+    (hc : (fixed d σ a b).tangent = true → SliceControl s d hq m σ a b Q) :
     TendstoInMeasure P (fun n w ↦ heldBlock d q σ a b Q n w -
       optimizer ht hr (fixed d σ a b) (central s d q n w)) atTop (fun _ ↦ 0) := by
   let H := matrixInformation (moments ht hr).posDef
@@ -239,7 +256,8 @@ theorem slice_comparison (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain
     have hv' : v n w = 0 :=
       tangent_zero ht0 rfl htan (optimizer_spec ht hr f (central s d q n w)).1
     simp [hu, hv', he.le]
-  refine highProbability_of_ae_imp (hc htan R hR ε he) ?_ ?_
+  obtain ⟨D, hD, hpath⟩ := hc htan R hR ε he
+  refine highProbability_of_ae_imp hD ?_ ?_
   · intro n
     have h₁ := held_measurable d q σ a b hm n
     have h₂ : AEMeasurable (v n) P := hv.forall_aemeasurable n
@@ -247,13 +265,14 @@ theorem slice_comparison (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain
     exact (nullMeasurableSet_le h₂.norm aemeasurable_const).compl.union
       (nullMeasurableSet_le (by fun_prop) (by fun_prop))
   have ht0 : 0 < (orient d q).2.1 := by linarith [ht.1]
-  filter_upwards [hf, Strong.held_mle hq (FKMLRegular.observed s hq)] with w hw hw'
+  filter_upwards [hf, Strong.held_mle hq (FKMLRegular.observed s hq), hpath] with w hw hw' hwc
   have hq' := (hw' (some m) σ a b hk).2 (fun n ↦ Q n w) hw
   have hp : ∀ᶠ n in atTop, 0 < (orient d (Q n w)).2.1 := by
     cases d
     · exact hq'.snd_nhds.fst_nhds.eventually_const_lt ht0
     exact hq'.snd_nhds.snd_nhds.eventually_const_lt ht0
-  filter_upwards [hw, hp, slice_recover d hk ht hr R] with n hn hnpos hrec hcomp hR'
+  filter_upwards [hw, hp, slice_recover d hk ht hr R, hwc] with n hn hnpos hrec hc' hD' hR'
+  have hcomp := hc' hD'
   have hu := slice_mem d hk hn.1 ht0 n
   obtain ⟨hmem, hmin⟩ := optimizer_spec ht hr f (central s d q n w)
   obtain ⟨z, hz, hl, hz'⟩ := hrec (Q n w) hn.1 hnpos _ hmem hR'
@@ -264,6 +283,15 @@ theorem slice_comparison (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain
   apply (growth (cone_convex _ _ f) H hmem hu hmin).trans
   unfold heldBlock at hle ⊢
   linarith only [hmax, hle]
+
+theorem slice_comparison (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (hk : q ∈ holds (some m) σ a b)
+    (hm : ∀ n, AEMeasurable (Q n) P) (hf : HeldFit s hq m σ a b Q)
+    (hc : (fixed d σ a b).tangent = true → SliceBound s d hq m σ a b Q) :
+    TendstoInMeasure P (fun n w ↦ heldBlock d q σ a b Q n w -
+      optimizer ht hr (fixed d σ a b) (central s d q n w)) atTop (fun _ ↦ 0) :=
+  slice_comparison_control s d hq ht hr hk hm hf (fun ht ↦ (hc ht).control)
 
 /-- Report zero displacement when the only free parameter is the slow
 shape. Otherwise use the observed endpoint displacement. -/
@@ -321,14 +349,14 @@ theorem held_accurate (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
   exact mul_pos (rpow_pos_of_pos (Nat.cast_pos.mpr hn') _)
     (div_pos (mul_pos (div_pos hz.1 hy) hg) (div_pos hx.1 ht0))
 
-theorem held_joint (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+theorem held_joint_control (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (hk : q ∈ holds (some m) σ a b)
     (hm : ∀ n, AEMeasurable (Q n) P) (hf : HeldFit s hq m σ a b Q)
     (ha : (fixed d σ a b).active = true →
       Tendsto (fun i ↦ residualAt (gaps s d q) i.1 i.2 (scaledShift d q Q i.1 i.2))
         (highProbability P) (𝓝 0))
-    (hc : (fixed d σ a b).tangent = true → SliceBound s d hq m σ a b Q) :
+    (hc : (fixed d σ a b).tangent = true → SliceControl s d hq m σ a b Q) :
     TendstoInDistribution (fun n w ↦ (moving (fixed d σ a b) (scaledShift d q Q n w),
       heldBlock d q σ a b Q n w)) atTop
       (fun z : PoissonSpace × V ↦ (moving (fixed d σ a b) (poissonRoot (1 / (orient d q).2.1) z.1),
@@ -365,7 +393,7 @@ theorem held_joint (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
   refine limit_of_sub_tendstoInMeasure hj (fun n ↦
     (hd.measurable.comp_aemeasurable (shift_measurable d q hm n)).prodMk
       (held_measurable d q σ a b hm n)) ?_
-  have he := slice_comparison s d hq ht hr hk hm hf hc
+  have he := slice_comparison_control s d hq ht hr hk hm hf hc
   have h0 : TendstoInMeasure P (fun (_ : ℕ) (_ : Ω) ↦ (0 : ℝ)) atTop (fun _ ↦ 0) := by
     rw [tendstoInMeasure_iff_norm]
     intro ε hε
@@ -374,5 +402,21 @@ theorem held_joint (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     unfold moving Y
     split <;> rfl
   simpa only [Function.comp_def, Prod.mk_sub_mk, hY, sub_self, f] using pair_small h0 he
+
+theorem held_joint (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (hk : q ∈ holds (some m) σ a b)
+    (hm : ∀ n, AEMeasurable (Q n) P) (hf : HeldFit s hq m σ a b Q)
+    (ha : (fixed d σ a b).active = true →
+      Tendsto (fun i ↦ residualAt (gaps s d q) i.1 i.2 (scaledShift d q Q i.1 i.2))
+        (highProbability P) (𝓝 0))
+    (hc : (fixed d σ a b).tangent = true → SliceBound s d hq m σ a b Q) :
+    TendstoInDistribution (fun n w ↦ (moving (fixed d σ a b) (scaledShift d q Q n w),
+      heldBlock d q σ a b Q n w)) atTop
+      (fun z : PoissonSpace × V ↦ (moving (fixed d σ a b) (poissonRoot (1 / (orient d q).2.1) z.1),
+        optimizer ht hr (fixed d σ a b) z.2)) (fun _ ↦ P)
+      ((poissonLaw (1 / (orient d q).2.1)).prod
+        (multivariateGaussian 0 (info (orient d q).2.1 (orient d q).2.2))) :=
+  held_joint_control s d hq ht hr hk hm hf ha (fun ht ↦ (hc ht).control)
 
 end Asymptotics.FKMLMixed

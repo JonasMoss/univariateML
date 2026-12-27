@@ -1037,27 +1037,77 @@ gives $|F'-P'|\le kP'+C$ uniformly in the probability.
 [Comparison along the shape interval](../../lean/Asymptotics/Families/FKMLFastPath.lean)
 yields the required bound since $|\hat t-t|\le |h|$.
 
-The global count is **4/15 throughout both mixed regions**. The free
-parameters are location alone, scale alone, location and scale together,
-or fast shape alone. The other eleven fits still require analytic bounds
-in Lean (#114).
+**Slow shape alone, throughout the mixed regime.** For $-1\le r<1/2<t<1$
+in either orientation, hold location, scale and the fast shape $t$ at truth.
+Write $S_r$ for the slow shape score and $J_r=E[S_r^2]>0$. For any
+measurable fit that almost surely eventually maximizes the likelihood,
+[slow_shape_limit](../../lean/Asymptotics/Families/FKMLSlowLimit.lean) gives
 
-**Global mixed fits with location held (conditional in Lean).**
-[`held_joint`](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)
-covers the seven nonempty choices of free parameters among scale, fast
-shape $t$ and slow shape $r$, in either orientation. The table records
-which analytic hypotheses enter the theorem for an eventual global fit.
-A check marks a required hypothesis, not a completed proof.
+$$
+\sqrt n(\hat r-r)\Rightarrow
+\begin{cases}
+Z/J_r & r>-1,\\
+\max(0,Z/J_r) & r=-1,
+\end{cases}
+\qquad Z\sim N(0,J_r).
+$$
 
-| Free parameters | Vanishing pole score | Quadratic comparison on the fitted endpoint |
-|---|---|---|
-| Scale | ✓ | |
-| Fast shape | ✓ | |
-| Slow shape | | ✓ |
-| Scale and fast shape | ✓ | ✓ |
-| Scale and slow shape | ✓ | ✓ |
-| Both shapes | ✓ | ✓ |
-| All three | ✓ | ✓ |
+The [interior Gaussian law](../../lean/Asymptotics/Families/FKMLSlowNormal.lean)
+has variance $1/J_r$. At $-1$ the limiting distribution has an
+[atom of mass $1/2$ at zero](../../lean/Asymptotics/Families/FKMLSlowAtom.lean).
+Weak convergence alone does not establish the probability of fitting
+$r=-1$ exactly. The fast endpoint stays fixed when only $r$ varies,
+so there is no Poisson term in this law.
+
+Orient the fast end to the left. Near $p=0$ only the right tail changes
+with $r$, and its quantile increment is bounded by a constant times
+$p|x|$ for a small shape change $x$. The
+[inverse bound](../../lean/Asymptotics/Families/FKMLSlowInverse.lean)
+therefore works with a common exponent $\max(0,r)<c<1/2$ at both ends.
+This yields a [quadratic error](../../lean/Asymptotics/Families/FKMLSlowTails.lean)
+bounded on the tails by $x^2 W(p)^2$ for $|x|W(p)<1$, with
+$W(p)=100(p^{-c}+(1-p)^{-c})$. Only the slow directional curvature
+needs to be integrable. The [information identity](../../lean/Asymptotics/Families/FKMLSlowInfo.lean)
+gives $E[\partial_r^2\ell]=-J_r$ since the probability flux tends to
+zero at both ends. A separate [upper bound](../../lean/Asymptotics/Families/FKMLSlowUpper.lean)
+covers positive-likelihood competitors outside the Taylor window.
+
+Let $E_n(x)=\ell_n(r+x)-\ell_n(r)-x\sum_i S_r(p_i)+nJ_rx^2/2$.
+For every $R,\epsilon>0$, the
+[sample expansion](../../lean/Asymptotics/Families/FKMLSlowExpansion.lean)
+gives a deterministic radius on which, almost surely eventually,
+
+* $E_n(x)\le\epsilon n x^2$ for every admissible positive-likelihood competitor,
+* $-E_n(x)\le\epsilon n x^2$ for $|x|\le R/\sqrt n$.
+
+Consistency puts the fit in the first comparison. The
+[support bound](../../lean/Asymptotics/Families/FKMLSlowWindow.lean)
+keeps every bounded admissible trial in the second comparison feasible.
+Together they yield the relative comparison with the
+[projected Gaussian optimizer](../../lean/Asymptotics/Families/FKMLSlowOptimizer.lean)
+without assuming a fitted rate. The pathwise form of this argument
+(`SliceControl`) passes to high probability only for the measurable
+comparison with the optimizer.
+
+The global count is **5/15 throughout both mixed regions**. This covers
+all four single-parameter fits and the joint location and scale fit.
+The other ten fits still require analytic bounds in Lean (#114).
+
+**Global mixed fits with location held.**
+[held_joint and held_joint_control](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)
+cover the seven nonempty choices of free parameters among scale, fast
+shape $t$ and slow shape $r$, in either orientation. The table distinguishes
+the bounds used in each reduction from the status of the global law.
+
+| Free parameters | Vanishing pole score | Quadratic comparison on the fitted endpoint | Global law in Lean |
+|---|---|---|---|
+| Scale | ✓ | | Proved |
+| Fast shape | ✓ | | Proved |
+| Slow shape | | ✓ | Proved |
+| Scale and fast shape | ✓ | ✓ | Conditional |
+| Scale and slow shape | ✓ | ✓ | Conditional |
+| Both shapes | ✓ | ✓ | Conditional |
+| All three | ✓ | ✓ | Conditional |
 
 With location fixed, the oriented endpoint fixes $\sigma/t$. When
 both scale and fast shape are free, put $u=\sqrt n(\hat t-t)$.
