@@ -1,7 +1,8 @@
 module
 
 public import Asymptotics.Families.FKMLMultiChart
-public import Asymptotics.Families.FKMLPivotData
+public import Asymptotics.Families.FKMLPivotBasic
+public import Asymptotics.Families.FKMLShiftBasic
 import Mathlib.Tactic
 
 set_option linter.style.header false

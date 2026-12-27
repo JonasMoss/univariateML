@@ -48,8 +48,7 @@ private theorem score_split_bound {p u M A B D h : ℝ} (ht : t ∈ Ioo (1 / 2 :
     ← sub_mul, ← sub_mul, ← sub_mul]
   apply (mul_le_mul_of_nonneg_right ((abs_add_le _ _).trans
     (add_le_add (abs_add_le _ _) le_rfl)) hM.le).trans
-  simp only [abs_mul, abs_of_pos ht0]
-  rw [abs_mul, abs_of_pos ht0] at hv₀
+  rw [abs_mul (_ - _), abs_mul (_ - _), abs_mul (_ - _)]
   have bound {a b x y : ℝ} (ha : |a| * M ≤ x) (hb : |b| ≤ y) :
       |a| * |b| * M ≤ x * y := by
     rw [mul_right_comm]

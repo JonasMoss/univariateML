@@ -77,6 +77,7 @@ private theorem absorb_multi {c k R : ℝ} (hc : 0 < c) (hk : 0 < k) :
 
 variable [IsProbabilityMeasure P]
 
+omit [IsProbabilityMeasure P] in
 private theorem multi_close (s : IIDSample P unitLaw) (d : Bool) (f : Free)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
@@ -166,7 +167,7 @@ theorem multi_limit_of_compare (s : IIDSample P unitLaw) (d : Bool) (f : Free)
   let F (n : ℕ) (w : Ω) := (scaledShift d q Q n w, multiError d (!f.loc) q Q n w) -
     (scaledShift d q B n w, optimizer ht hr f (central s d q n w))
   suffices ∀ᶠ i in highProbability P, ‖F i.1 i.2‖ < ε by
-    simpa only [sub_zero, not_lt] using highProbability_iff.mp this
+    simpa only [F, Function.comp_apply, sub_zero, not_lt] using highProbability_iff.mp this
   let g := gaps s d q
   let t := (orient d q).2.1
   have hr' : (orient d q).2.2 ∈ Icc (-1 : ℝ) 1 := ⟨hr.1, by linarith [hr.2]⟩

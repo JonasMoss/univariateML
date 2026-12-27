@@ -39,7 +39,7 @@ theorem multiRegion_self (d : Bool) (f : Free) (q : Chart) : q ∈ multiRegion d
 
 theorem multiRegion_closed (d : Bool) (f : Free) (q : Chart) :
     IsClosed (multiRegion d f q) := by
-  have hc : Continuous (orient d) := by
+  have hc : Continuous (fun z ↦ orient d z) := by
     cases d <;> simp only [orient, Bool.false_eq_true, ↓reduceIte] <;> fun_prop
   exact (holds_closed _ _ _ _).preimage hc
 
@@ -126,7 +126,7 @@ theorem multi_trial_data (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q
     hconv.2.1.eventually_lt_const zero_lt_one,
     hA.eventually_const_lt ht0, hA.eventually_lt_const ht.2,
     hconv.1.snd_nhds.snd_nhds.eventually_lt_const hr1, multiChart_trial hz ht hr hf R]
-    with n hn hF href hW hlim' hm ha ha' hr' htrial hBR Y hY hT
+    with n hn hF href hW hlim' hm ha ha' hr' htrial hBR _z Y hY hT
   let v := orient d (Q n w)
   let m := shift z v
   let b := shift z (orient d (B n w))
@@ -163,7 +163,7 @@ theorem multi_trial_data (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q
   obtain ⟨u,hu,hsum⟩ := href
   have hx : k = true → z.2.1 * x 0 = x 1 := by
     intro hk
-    simp [x, multiCoord, hk, ht0.ne']
+    simp [x, multiCoord, hk, mul_div_cancel₀ _ ht0.ne']
   have hy : k = true → z.2.1 * y 0 = y 1 := by
     intro hk
     simp [y, ← hY.1 (hloc hk)]
@@ -214,7 +214,9 @@ theorem multi_trial_data (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q
       rw [sub_lt_comm]
       exact (multiChart_support k hz.1 ht0 hb hya _).mpr hgc
     obtain ⟨v',hv',hev⟩ := hW _ hnorm hyD.1 i hi (.inr hleft)
-    rw [← slow_density s d hq hw Z hZ hmove' i, ← hev, density_on hyD.1 hv']
+    rw [← slow_density s d hq hw Z hZ hmove' i, ← hev]
+    change 0 < density (physical (multiChart k z b y) v') (multiChart k z b y)
+    rw [density_on hyD.1 hv']
     exact weight_pos hyD.1 hv'
   have hcmp := isMaxOn_iff.mp hF.2 Z ⟨hZ, hyH⟩
   rw [slow_total s d hq hw Z hZ hmove' hypos,slow_total s d hq hw _ hF.1.1 hmove hpos,
