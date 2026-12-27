@@ -39,7 +39,7 @@ private theorem velocity_joint {a : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) :
   filter_upwards [hp', (isOpen_analyticAt ℝ F).mem_nhds h] with z hz hF
   have he : HasDerivAt (fun x : ℝ ↦ (x, z.2)) e z.1 :=
     (hasDerivAt_id' _).prodMk (hasDerivAt_const _ _)
-  exact (hF.differentiableAt.hasFDerivAt.comp_hasDerivAt z.1 he).unique
+  exact (hF.differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq z.1 he rfl).unique
     (shape_deriv ⟨hz.1, hz.2.le⟩ z.1)
 
 private theorem velocity_along {a x y : ℝ} {U : ℝ → ℝ}
@@ -49,17 +49,17 @@ private theorem velocity_along {a x y : ℝ} {U : ℝ → ℝ}
   let F := fun z : ℝ × ℝ ↦ velocity z.1 z.2
   have h := (velocity_joint (a := a) hp).hasFDerivAt
   have ha : fderiv ℝ F (a, p) (1, 0) = acceleration a p :=
-    (h.comp_hasDerivAt a ((hasDerivAt_id' a).prodMk (hasDerivAt_const a p))).unique
+    (h.comp_hasDerivAt_of_eq a ((hasDerivAt_id' a).prodMk (hasDerivAt_const a p)) rfl).unique
       (velocity_shape_deriv ⟨hp.1, hp.2.le⟩ a)
   have hb : fderiv ℝ F (a, p) (0, 1) = p ^ (a - 1) * log p :=
-    (h.comp_hasDerivAt p ((hasDerivAt_const p a).prodMk (hasDerivAt_id' p))).unique
+    (h.comp_hasDerivAt_of_eq p ((hasDerivAt_const p a).prodMk (hasDerivAt_id' p)) rfl).unique
       (velocity_deriv ⟨hp.1, hp.2.le⟩ a)
   have hx : HasDerivAt (fun s : ℝ ↦ a + s * x) x 0 :=
     (((hasDerivAt_id' _).mul_const x).const_add a).congr_deriv (by simp)
   apply (h.comp_hasDerivAt_of_eq 0 (hx.prodMk hU) (by simp [hu])).congr_deriv
   change fderiv ℝ F (a, p) (x, y) = _
   rw [show (x, y) = x • ((1, 0) : ℝ × ℝ) + y • ((0, 1) : ℝ × ℝ) by simp,
-    map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul]
+    map_add, map_smul, map_smul, ha, hb, smul_eq_mul, smul_eq_mul]
 
 private def multiNum (q : Chart) (p : ℝ) (v : ScoreSpace) (s : ℝ) :=
   v 0 + v 1 * (quantile q.2.1 q.2.2 p - s * v 0) +
@@ -81,12 +81,12 @@ private theorem multi_dir (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1) :
       quantile q.2.1 q.2.2 p - s * v 0 := by
     apply mul_left_cancel₀ hs.ne'
     have h := hu.2
-    simp only [move, physical, PiLp.smul_apply, smul_eq_mul, mul_one, mul_zero,
-      add_zero] at h
+    simp only [move, physical, PiLp.smul_apply, smul_eq_mul] at h
     unfold quantile
     linarith only [h]
   simp [multiNum, move, speed, rescaleDir, ← he]
-  field_simp <;> ring
+  field_simp
+  ring
 
 set_option maxHeartbeats 800000 in
 theorem multi_flux_formula (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1) (v : ScoreSpace) :

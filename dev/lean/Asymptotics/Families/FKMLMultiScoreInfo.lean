@@ -30,10 +30,10 @@ theorem multiInfo_eq {r : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) (v : V) :
     multiInfo t r v = ∫ p, ⟪score t r p, v⟫ ^ 2 ∂unitLaw := by
   have hm := moments ht hr
-  have h := (show Continuous (fun w : V ↦ ⟪w, v⟫) from
+  have h : Measurable (fun p ↦ ⟪score t r p, v⟫) := (show Continuous (fun w : V ↦ ⟪w, v⟫) from
     continuous_id.inner continuous_const).measurable.comp (measurable_score t r)
   rw [multiInfo, ← hm.variance v, ProbabilityTheory.variance_eq_integral h.aemeasurable]
-  simp [Function.comp_def, hm.centered v]
+  simp [hm.centered v]
 
 theorem multi_information (v : V) (hs : 0 < q.1.2)
     (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1) (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) :

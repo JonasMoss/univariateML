@@ -45,7 +45,7 @@ private theorem quadratic_perturbation (H : Curvature) (A : V →L[ℝ] ScoreSpa
       (mul_le_mul_of_nonneg_left (A.le_opNorm v) (norm_nonneg _)) (norm_nonneg _))
   have h₃ := (le_abs_self _).trans (mixed_term he M ‖e‖ ‖v‖)
   rw [heq]
-  refine (abs_add _ _).trans ((add_le_add ((abs_add _ _).trans (add_le_add (hb e e) h₁)) h₂).trans ?_)
+  refine (abs_add_le _ _).trans ((add_le_add ((abs_add_le _ _).trans (add_le_add (hb e e) h₁)) h₂).trans ?_)
   change _ ≤ (‖H‖ + M ^ 2 / ε + 1) * ‖e‖ ^ 2 + ε * ‖v‖ ^ 2
   unfold M at *
   linarith only [h₃, sq_nonneg ‖e‖]
