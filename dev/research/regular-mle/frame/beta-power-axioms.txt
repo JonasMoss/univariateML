@@ -1,0 +1,6 @@
+'Asymptotics.Intrinsic.BetaPower.Bound.edge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.BetaPower.Bound.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.BetaPower.nsbeta_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.BetaPower.genbeta_chart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.BetaPower.nsbeta_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Asymptotics.Intrinsic.BetaPower.genbeta_regular' depends on axioms: [propext, Classical.choice, Quot.sound]
