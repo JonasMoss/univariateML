@@ -439,6 +439,8 @@ Face comparisons retain the family tolerance but stop with the existing numerica
 The [binary64 skew-t pilot](../../../../../dev/validation/rounding/native/st64.md)
 checks slant at fixed location, scale and df, symmetric scale and
 paired joint scale and slant for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+Lean verifies [exact scale and slant comparisons](../../../../../dev/research/skew-t-rounding.md)
+for both scale calls and the paired, one-sided and flat slant cases.
 
 ## Conditional skew certificate
 

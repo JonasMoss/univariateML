@@ -57,6 +57,7 @@ import UnivariateML.Family.AsymmetricLogisticCheck
 import UnivariateML.Family.GompertzCheck
 import UnivariateML.Family.AsymmetricLogisticBracket
 import UnivariateML.Family.StudentScaleCheck
+import UnivariateML.Family.StudentSkewCheck
 import UnivariateML.Family.FatigueSearch
 import UnivariateML.Family.Huber
 import UnivariateML.Family.ScaledCheck
@@ -308,6 +309,14 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.TDist.Check.ordinary
 #print axioms UnivariateML.TDist.Check.standardized
 #print axioms UnivariateML.TDist.Check.boundary_cases
+#print axioms UnivariateML.StudentSkew.Check.Scale.correct
+#print axioms UnivariateML.StudentSkew.Check.Joint.correct
+#print axioms UnivariateML.StudentSkew.Check.Critical.correct
+#print axioms UnivariateML.StudentSkew.Check.JointCritical.correct
+#print axioms UnivariateML.StudentSkew.Check.Collapse.correct
+#print axioms UnivariateML.StudentSkew.Check.Slant.correct
+#print axioms UnivariateML.StudentSkew.Check.Flat.correct
+#print axioms UnivariateML.StudentSkew.Check.OneSide.correct
 
 #print axioms UnivariateML.Cauchy.joint_of_scores
 #print axioms UnivariateML.Cauchy.joint_of_moment_zero

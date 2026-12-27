@@ -9,7 +9,7 @@ import sys
 from mpmath import mp
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from verifier import cell, OVERFLOW
+from verifier import bits, cell, OVERFLOW
 
 T, H = math.ulp(0.), sys.float_info.max
 
@@ -50,6 +50,9 @@ def cases(campaign):
         yield mode,0,1,1,[-T,0,T]
         yield mode,1,1,1,[0,1,1,1,2]
         yield mode,0,1,3,[-1,0,0,1]
+        # Two ties and df=2 make the optimum exactly half the outer distance.
+        for d in (T,3*T):
+            yield mode,0,1,2,[d,0,-d,0]
 
 
 def check(row,words):
@@ -104,12 +107,69 @@ def check(row,words):
     return 'certified'
 
 
+def guards(row, status, words):
+    op,m,w,nu,x = row
+    if status in ('invalid','deferred'):
+        return
+    def rat(z):
+        return f"({Q(z)} : ℚ)"
+    sample = "![" + ",".join(map(rat,x)) + "]"
+    base = f"{sample} {rat(m)} {rat(nu)}"
+    order = sorted(range(len(x)),key=x.__getitem__)
+    pair = [0]*len(x)
+    for i,j in zip(order,reversed(order)):
+        pair[i] = j
+    if op == 'a':
+        if status == 'multiple':
+            yield f"#guard decide (Flat {base} {rat(w)})"
+            yield f"#guard !decide (Flat {base} 0)"
+            return
+        if status == 'unattained':
+            right = min(x) >= m
+            yield f"#guard decide (OneSide {base} {rat(w)} {str(right).lower()})"
+            yield f"#guard !decide (OneSide {base} {rat(w)} {str(not right).lower()})"
+            return
+        if not all(Q(x[i])+Q(x[j])==2*Q(m) for i,j in enumerate(pair)):
+            return
+    if status == 'unbounded':
+        yield f"#guard decide (Collapse {base})"
+        yield f"#guard !decide (Critical {base})"
+        return
+    if status == 'unattained':
+        pred = f"JointCritical {base} !{pair}" if op=='j' else f"Critical {base}"
+        yield f"#guard decide ({pred})"
+        yield f"#guard !decide (Collapse {base})"
+        return
+
+    def predicate(ws):
+        if op == 'a':
+            return f"Slant {base} {rat(w)} !{pair} {ws[0]}"
+        out = f"(some {ws[0]})" if ws else "none"
+        if op == 's':
+            return f"Scale {base} {out}"
+        return f"Joint {base} !{pair} {out} {ws[1] if ws else 0}"
+
+    ws = [int(bits(y),16) for y in words]
+    yield f"#guard decide ({predicate(ws)})"
+    if not ws:
+        yield f"#guard !decide ({predicate([0x7fefffffffffffff,0])})"
+    for i,word in enumerate(ws):
+        for mask in ([1,1<<63] if word == 0 else [1]):
+            bad = ws.copy()
+            bad[i] ^= mask
+            yield f"#guard !decide ({predicate(bad)})"
+    if op in 'aj':
+        wrong = predicate(ws).replace(f"!{pair}", "(fun i => i)")
+        yield f"#guard !decide ({wrong})"
+
+
 if __name__=='__main__':
     mp.prec=320
     rows=list(cases('--campaign' in sys.argv))
     data=[' '.join([op,*[float(v).hex() for v in (m,w,n,*x)]]) for op,m,w,n,x in rows]
     lines=subprocess.check_output([sys.argv[1]],input='\n'.join(data)+'\n',text=True).splitlines()
     stats=Counter()
+    checks=["import UnivariateML.Family.StudentSkewCheck", "open UnivariateML.StudentSkew.Check"]
     for row,line in zip(rows,lines,strict=True):
         status,flag,*raw=line.split()
         words=list(map(float.fromhex,raw))
@@ -121,4 +181,11 @@ if __name__=='__main__':
             print(row,line)
             raise
         stats[status]+=1
+        if '--lean' in sys.argv:
+            checks.extend(guards(row,status,words))
     print(len(rows),stats)
+    if '--lean' in sys.argv:
+        src="\n".join(checks)+"\n"
+        subprocess.run(["lean", "--stdin"],input=src,text=True,check=True,
+                       cwd=Path(__file__).resolve().parents[3]/"lean")
+        print("Lean:",src.count("#guard decide"),"accepted,",src.count("#guard !"),"rejected")

@@ -271,6 +271,7 @@ public import UnivariateML.Family.StudentHalf
 public import UnivariateML.Family.StudentHeldShape
 public import UnivariateML.Family.StudentLocation
 public import UnivariateML.Family.StudentSkew
+public import UnivariateML.Family.StudentSkewCheck
 public import UnivariateML.Family.StudentSlash
 public import UnivariateML.Generic.Endpoint2BetaWidth
 public import UnivariateML.Family.Endpoint2FellerParetoFreeScale

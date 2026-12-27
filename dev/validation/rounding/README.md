@@ -18,7 +18,8 @@ trial comparisons with Lean replay and Arb enclosures for the real shapes.
 add conditional searches and a two-point all-free GEV fit.
 Lean checks all three triangular fits, including complete mode ties, endpoint overflow and width collapse.
 Lean replays finite words for GEV at shape −1, the all-free two-level
-GEV fit and GPD at arbitrary held shapes.
+GEV fit and GPD at arbitrary held shapes. [Skew-t](native/st64.md)
+reuses the Student scale comparison and checks exact residual pairing.
 
 [Generalized gamma](native/gengamma64.md) and [two Weibull extensions](native/weibullextra64.md)
 include joint fits at fixed shape or exponent. [Skellam](native/skellam64.md)
@@ -199,7 +200,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.HuberCheck UnivariateML.Family.GompertzScaledCheck \
   UnivariateML.Family.CauchyChord UnivariateML.Family.HuberActive \
   UnivariateML.Family.AsymmetricLogisticCheck UnivariateML.Family.GompertzCheck \
-  UnivariateML.Family.StudentScaleCheck UnivariateML.Family.FatigueCuts UnivariateML.Family.FatigueSearch \
+  UnivariateML.Family.StudentSkewCheck UnivariateML.Family.StudentScaleCheck UnivariateML.Family.FatigueCuts UnivariateML.Family.FatigueSearch \
   UnivariateML.Family.Huber UnivariateML.Generic.ScoreBracket UnivariateML.Family.AsymmetricLogisticBracket \
   UnivariateML.Generic.NativeWord UnivariateML.Family.ExactCapacity UnivariateML.Family.Certificate UnivariateML.Family.PortableExact
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
@@ -233,9 +234,9 @@ With [scale free](native/powergamma64.md) it uses the powered mean.
 [Double Pareto](native/doublepareto64.md) checks rates at fixed scale and
 returns the complete maximizing scale interval with both rates held.
 
-The reproduction commands list 114 targets for Lean 4.36.0. The
+The reproduction commands list 115 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 432 audited theorems.
+`Classical.choice` and `Quot.sound` for the 440 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

@@ -223,10 +223,13 @@ The [two-piece normal and GED](../validation/rounding/native/skewged64.md)
 and [standardized skew Student](../validation/rounding/native/sstd64.md)
 check public moments, including interval and isolated ties respectively.
 [Azzalini skew normal](../validation/rounding/native/sn64.md) uses normal
-tail bounds. [Azzalini skew-t](../validation/rounding/native/st64.md) uses
-a tail bound and interval subdivision for slant, with exact Student scale
-comparisons for zero slant and paired samples. The 17 skew configurations
-have no numerical Lean replay.
+tail bounds. These 14 configurations lack numerical Lean replay.
+For [Azzalini skew-t](../validation/rounding/native/st64.md),
+[StudentSkewCheck](../lean/UnivariateML/Family/StudentSkewCheck.lean)
+checks scale at zero slant and paired joint fits, including collapse,
+nonattainment and overflow. It also checks paired, one-sided and all-zero
+slant-only cases. General mixed-sign slant fits without pairing still
+depend on the Arb interval cover.
 
 [Bhattacharjee](../validation/rounding/native/bhatt64.md),
 [EMG](../validation/rounding/native/emg64.md),

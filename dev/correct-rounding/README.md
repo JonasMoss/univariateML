@@ -40,7 +40,11 @@ at shape −1, plus the all-free GEV fit on two levels.
 cases for all seven free subsets using integer arithmetic. Lean checks
 all seven, including the all-free fit for two distinct values with equal counts.
 
-Sixty-nine configurations
+[Azzalini skew-t](../validation/rounding/native/st64.md) has Lean replay for
+scale at zero slant, paired joint fits and selected slant-only cases.
+General unpaired mixed-sign slant searches still rely on Arb.
+
+Sixty-eight configurations
 use [FLINT Arb](../validation/rounding/native/arb64.md) without Lean numerical
 replay. These cover [Bhattacharjee](../validation/rounding/native/bhatt64.md),
 [EMG](../validation/rounding/native/emg64.md),
@@ -49,7 +53,6 @@ replay. These cover [Bhattacharjee](../validation/rounding/native/bhatt64.md),
 [standardized skew normal and GED](../validation/rounding/native/skewged64.md),
 [standardized skew Student](../validation/rounding/native/sstd64.md),
 [Azzalini skew normal](../validation/rounding/native/sn64.md),
-[Azzalini skew-t slant](../validation/rounding/native/st64.md),
 [Prentice generalized gamma](../validation/rounding/native/gengamma64.md),
 [shifted Gompertz](../validation/rounding/native/sgomp64.md),
 [Skellam](../validation/rounding/native/skellam64.md),

@@ -54,7 +54,7 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Skew normal and GED](../validation/rounding/native/skewged64.md) | 104 fixed and 240 seeded. | Six fixed intervals and all seeded fits certified. |
 | [Skew Student](../validation/rounding/native/sstd64.md) | 43 fixed and 144 seeded. | One fixed pair of tied means and all seeded fits certified. |
 | [Azzalini skew normal](../validation/rounding/native/sn64.md) | 58 fixed and 200 seeded. | All seeded fits certified across five configurations. |
-| [Azzalini skew-t](../validation/rounding/native/st64.md) | 63 fixed and 192 seeded. | All seeded fits certified, including paired joint fits. |
+| [Azzalini skew-t](../validation/rounding/native/st64.md) | 67 fixed and 192 seeded. | Lean accepted 163 outcomes and rejected 388 mutations. |
 | [Bhattacharjee](../validation/rounding/native/bhatt64.md) | 66 fixed and 200 seeded. | All seeded fits certified across five configurations. |
 | [EMG](../validation/rounding/native/emg64.md) | 54 fixed and 216 seeded. | All seeded fits certified. |
 | [NIG](../validation/rounding/native/nig64.md) and [slash](../validation/rounding/native/slash64.md) | 88 fixed and 204 seeded. | 60 NIG and 144 slash seeded fits certified. |

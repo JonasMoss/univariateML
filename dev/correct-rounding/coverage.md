@@ -3,11 +3,10 @@
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
 Across the C++ research pilots, **222 configurations across 87 families**
-have native code. **151 configurations** have a Lean route for checking
+have native code. **154 configurations** have a Lean route for checking
 individual results. For CMP and CMB the interior replay covers integer
 dispersion. Both GPD fits support arbitrary held shapes. GEV location has replay only at shape −1.
-Of the 71 without Lean numerical replay, 69 use [FLINT Arb](../validation/rounding/native/arb64.md)
-and two use exact integer or rational comparisons.
+All 68 configurations without Lean numerical replay use [FLINT Arb](../validation/rounding/native/arb64.md).
 Only the U1 rows use a common portable certificate format.
 
 | Interface | Additional configurations | Cumulative configurations | Cumulative families |
@@ -75,6 +74,8 @@ They free the public mean, SD or both, subject to the sample restrictions
 in the linked notes. Azzalini skew normal frees one parameter or holds
 location or slant. Azzalini skew-t holds location and degrees of freedom
 and fits slant, scale at zero slant, or scale and slant on paired data.
+Lean covers the two scale calls and slant-only samples with paired,
+one-sided or all-zero residuals. General unpaired slant fits still use Arb.
 
 Prentice generalized gamma holds shape. Shifted Gompertz and Skellam
 each fit either parameter alone. Their joint fits cover samples with

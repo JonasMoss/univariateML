@@ -158,9 +158,31 @@ def collapseTrace {n : ℕ} (x : Fin n → ℝ) (μ ν α : ℝ) : ℝ :=
     ∏ i, 2 * studentCDF (ν+1)
       (α * (x i-μ) * sqrt ((ν+1)/(x i-μ)^2))
 
-private theorem zero_slant {n : ℕ} (x : Fin n → ℝ) (μ a : ℝ) {ν : ℝ} (hν : 0 < ν) :
+theorem zero_slant {n : ℕ} (x : Fin n → ℝ) (μ a : ℝ) {ν : ℝ} (hν : 0 < ν) :
     likelihood x μ ν 0 a = TDist.likelihood x μ ν a := by
   simp [likelihood, cdf_zero (by positivity : 0 < ν+1)]
+
+/-- Every finite slant is strictly below the half-t envelope if there
+is a nonzero residual. One-sided samples approach this envelope. -/
+theorem slant_cap {n : ℕ} (x : Fin n → ℝ) (μ α s : ℝ) {ν : ℝ} (hv : 0 < ν)
+    (hx : ∃ i, x i ≠ μ) :
+    likelihood x μ ν α s <
+      TDist.likelihood x μ ν s * ∏ i, (if x i = μ then (1 : ℝ) else 2) := by
+  have h : 0 < ν+1 := by positivity
+  let z (i : Fin n) := α * (x i-μ) * sqrt ((ν+1)/(ν*s^2+(x i-μ)^2))
+  have lt (i) : 2 * studentCDF (ν+1) (z i) < 2 := by
+    have hp := cdf_pos h (-(z i))
+    rw [cdf_reflect h] at hp
+    linarith
+  obtain ⟨j,hj⟩ := hx
+  unfold likelihood
+  apply mul_lt_mul_of_pos_left _ (show 0 < TDist.likelihood x μ ν s from exp_pos _)
+  refine Finset.prod_lt_prod₀ (fun i _ ↦ mul_pos two_pos (cdf_pos h _)) ?_
+    ⟨j,Finset.mem_univ _,by rw [ite_eq_right hj]; exact lt j⟩
+  intro i _
+  split
+  · next eq => norm_num [eq,cdf_zero h]
+  · exact (lt i).le
 
 private theorem argument_limit {ν : ℝ} (α r : ℝ) :
     Tendsto (fun a : ℝ ↦ α*r*sqrt ((ν+1)/(ν*a^2+r^2))) (𝓝[>] 0)
@@ -688,7 +710,7 @@ theorem skew_cauchy_arc (p : ℝ × ℝ) :
     · by_contra! hh
       nlinarith [mul_nonneg (show 0 ≤ p.1-1 by linarith) (show 0 ≤ p.1+1 by linarith)]
 
-private theorem paired_slant_strict {n : ℕ} (x : Fin n → ℝ) (μ : ℝ)
+theorem paired_slant_strict {n : ℕ} (x : Fin n → ℝ) (μ : ℝ)
     (σ : Equiv.Perm (Fin n)) (hpair : ∀ i, x (σ i) - μ = -(x i-μ))
     (hx : ∃ i, x i ≠ μ) {ν α s : ℝ} (hν : 0 < ν) (hs : 0 < s) (hα : α ≠ 0) :
     likelihood x μ ν α s < likelihood x μ ν 0 s := by
