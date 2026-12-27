@@ -186,8 +186,44 @@ $$
 
 This covers the entire sample including both tails. The result is
 pointwise in the true shapes. The mean Hessian is integrable in
-operator norm. Its identification with minus the information and
-localization of global maximizers remain separate steps.
+operator norm and equals minus the Fisher information.
+
+### Information identity and local asymptotic normality
+
+The [Bartlett identity](../../lean/Asymptotics/Families/FKMLRegularBartlett.lean)
+`information_identity` establishes $H=-I$ for the full four-dimensional
+operator, including the mixed entries. The theorem `fisher_expansion`
+therefore gives, almost surely and uniformly on every bounded set of $v$,
+
+$$
+\ell_n(v/\sqrt n)-\ell_n(0)
+=\langle\Delta_n,v\rangle-\tfrac12\langle Iv,v\rangle+o(1),
+\qquad \Delta_n=n^{-1/2}\sum_i S(u_i).
+$$
+
+The score CLT gives $\Delta_n\Rightarrow N(0,I)$. At a true shape of
+$-1$ these derivatives are taken in the ambient chart. Local alternatives
+in the fitted model must respect the lower bound.
+
+Moving support makes the boundary terms important. For a direction $v$,
+define $G(t,p)$ by $Q_{tv}(G(t,p))=Q_0(p)$ near $t=0$. The
+[transport proof](../../lean/Asymptotics/Families/FKMLRegularFlux.lean)
+shows $\partial_p G=\exp(L(tv,p)-L(0,p))$. Analyticity permits commuting
+the probability derivative with the two directional derivatives. Thus
+$A_v(p)=\partial_t^2G(0,p)$ satisfies
+
+$$
+A_v'(p)=\langle H(p)v,v\rangle+\langle S(p),v\rangle^2.
+$$
+
+For any $\max(0,a,b)<c<1/2$, the inverse remainder bound implies
+$|A_v(p)|\le34\|v\|^2 m^{1-2c}$ near either end, where
+$m=\min(p,1-p)$. Both limits vanish since $1-2c>0$. Integration
+therefore gives the directional identity, and symmetry plus polarization
+gives the operator equality. This proof does not require a common support
+for nearby parameters.
+
+### Central and tail estimates for the expansion
 
 The [central expansion](../../lean/Asymptotics/Families/FKMLRegularCentral.lean)
 controls the total approximation error for observations in any fixed compact
@@ -394,8 +430,7 @@ preserving the norm. This gives the right bound with $1-p,\beta$.
 Choose $c$ at least both reciprocal radii and both square roots of the
 remainder constants to obtain the hypothesis of `power_tail_windows`.
 
-Issue #114 still needs identification of $H$ with minus the information
-and localization of global maximizers in Lean.
+Issue #114 still needs localization of global maximizers in Lean.
 At $-1$ the ambient gradient remains
 Gaussian and the fitted shape must respect the one-sided constraint.
 
