@@ -711,8 +711,41 @@ likelihood records and $n^{-1/2}\sum_i S_i$. The limit records share
 one Poisson process of exponent $1/t$, independent of $N_3(0,I)$.
 The [record proof](../../lean/Asymptotics/Families/FKMLMixedRecords.lean)
 first restricts to a rare window and then removes the cutoff.
-This result does not yet transfer the fractional model to the full FKML
-likelihood or its global maximizer.
+
+**Optimizing the mixed experiment (verified in Lean).**
+Let $F_n$ denote the compensated power criterion, $H_n$ its score root
+and $\Delta_n=n^{-1/2}\sum_i S_i$. The [peak theorems](../../lean/Asymptotics/Families/FKMLMixedPeak.lean)
+`left_peak` and `right_peak` give
+
+$$
+((H_n,F_n(H_n)),\Delta_n)\Rightarrow ((H,F(H)),Z).
+$$
+
+Here $H$ maximizes the Poisson log criterion $F$. The pair $(H,F(H))$
+is independent of $Z\sim N_3(0,I)$. The same conclusion holds for any
+a.e. measurable shift $Y_n$ feasible with probability tending to one
+and satisfying $F_n'(Y_n)=o_P(1)$. Indeed, subtracting $F_n'(Y_n)x$
+from $F_n(x)$ makes $Y_n$ a maximizer by concavity. At every fixed
+trial $x$ the likelihood ratio changes by a factor converging to one.
+The random-domain argmax theorem gives tightness of the shift, so
+the correction at the maximum also vanishes. No preliminary tightness
+assumption on $Y_n$ is needed for this transfer.
+
+The [optimizer theorems](../../lean/Asymptotics/Families/FKMLMixedOptimizer.lean)
+`left_report` and `right_report` retain the joint limit of the endpoint,
+the constrained Gaussian optimizer and the total gain for all choices
+of holds in this separated experiment. Write $(x,y,z)$ for oriented
+standardized location, log scale and fast shape increments. The endpoint
+differential is $y-tx-z/t$. It can move precisely when at least one of
+these three parameters is free. Otherwise the endpoint and its gain are
+zero. On the root-$n$ scale this differential vanishes. Holding location
+therefore imposes $ty=z$. Held central coordinates vanish, and a free
+slow shape at $-1$ has nonnegative increment. The central optimizer
+maximizes $Z^\top v-v^\top I v/2$ over this cone.
+
+These results use the true gap distribution and the score at truth.
+For the global FKML MLE one still needs to control the endpoint score
+error and compare the fitted central likelihood with this quadratic.
 
 For the second-order increments work on bounded scaled boxes.
 On a fractional side require $\min_i Y_i+z\ge\delta>0$.

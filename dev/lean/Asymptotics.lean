@@ -171,6 +171,8 @@ public import Asymptotics.Families.FKMLJointMLE
 public import Asymptotics.Families.FKMLJointMarks
 public import Asymptotics.Families.FKMLMixedRecords
 public import Asymptotics.Families.FKMLMixedScore
+public import Asymptotics.Families.FKMLMixedPeak
+public import Asymptotics.Families.FKMLMixedOptimizer
 public import Asymptotics.Families.FKMLJointMixed
 public import Asymptotics.Families.FKMLJointMixedBound
 public import Asymptotics.Families.FKMLJointMovement

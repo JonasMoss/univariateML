@@ -83,7 +83,7 @@ const names=['power','power','exponential','finite','finite','finite','jump'], r
 el('out0').textContent='Left '+names[group(A)]+' · Right '+names[group(B)]
 el('out1').innerHTML='Left '+rates[group(A)]+' · Right '+(group(B)===5?'n<sup>'+fmt(B)+'</sup>':rates[group(B)])
 const mixed=Math.min(A,B)<.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
-el('out2').textContent=A===1&&B===1?'Uniform · 15/15 joint laws':Math.min(A,B)>.5&&Math.max(A,B)<1?'Fractional pair · 15/15 joint laws':Math.max(A,B)<.5?'Regular pair · 15/15 joint laws':mixed?'Poisson trials + Gaussian score · fit pending':'Finite endpoint gap results · joint law pending'
+el('out2').textContent=A===1&&B===1?'Uniform · 15/15 joint laws':Math.min(A,B)>.5&&Math.max(A,B)<1?'Fractional pair · 15/15 joint laws':Math.max(A,B)<.5?'Regular pair · 15/15 joint laws':mixed?'Local optimum proved · global fit pending':'Finite endpoint gap results · joint law pending'
 }
 function density(){
 const T=(t,l)=>t===0?l:Math.expm1(t*l)/t,q=u=>T(A,Math.log(u))-T(B,Math.log1p(-u)),D=q(.75)-q(.25),m=q(.5),L=A>0?(-1/A-m)/D:-Infinity,R=B>0?(1/B-m)/D:Infinity
@@ -118,7 +118,7 @@ let n=+(A>=.5)+(B>=.5),joint=['Location, scale and both shapes share the √n bl
 if(Math.min(A,B)===-1||Math.max(A,B)===1)joint+=' Project the Gaussian fit onto the allowed shape directions.'
 let mixed=Math.min(A,B)<.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
 let lean=n===0||(Math.min(A,B)>.5&&Math.max(A,B)<1)||(A===1&&B===1)
-el('joint').innerHTML=joint+' <b>'+(lean?'Joint law in Lean · 15/15.':mixed?'Lean proves independence of the limiting Poisson trials and Gaussian score. The fitted law remains open in Lean.':'Written joint law · consistency in Lean.')+'</b>'
+el('joint').innerHTML=joint+' <b>'+(lean?'Joint law in Lean · 15/15.':mixed?'Lean proves the joint limit of the fractional endpoint, constrained Gaussian fit and gain in the local experiment. Transfer to the global MLE remains open.':'Written joint law · consistency in Lean.')+'</b>'
 el('rows').innerHTML=rules.map((r,i)=>'<tr class="'+([group(a),group(b)].includes(i)?'active':'')+'"><td>'+r.join('</td><td>')+'</td></tr>').join('')}
 function pick(e){
 let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse()),snap=t=>{let v=Math.max(-1,Math.min(1,Math.round(t*100)/100));return Math.abs(v*2-Math.round(v*2))<.056?Math.round(v*2)/2:v}
