@@ -172,6 +172,23 @@ for every fixed $R>0$, eventually all admissible trials with
 $\|h\|\le R/\sqrt n$ have positive likelihood. This includes perturbations
 that create finite endpoints at either logarithmic shape.
 
+**Full regular expansion verified in Lean.** For positive scale and
+$a,b\in[-1,1/2)$ the [expansion proof](../../lean/Asymptotics/Families/FKMLRegularExpansion.lean)
+establishes `regular_hessian_integrable` and `regular_expansion`.
+On a single probability-one event, for every $R>0$,
+
+$$
+\sup_{\|h\|\le R/\sqrt n}
+\left|\ell_n(h)-\ell_n(0)-\left\langle\sum_{i=1}^n S(u_i),h\right\rangle
+-\frac n2\langle Hh,h\rangle\right|\longrightarrow0,
+\qquad H=\int_0^1 D_h^2 L(0,u)\,du.
+$$
+
+This covers the entire sample including both tails. The result is
+pointwise in the true shapes. The mean Hessian is integrable in
+operator norm. Its identification with minus the information and
+localization of global maximizers remain separate steps.
+
 The [central expansion](../../lean/Asymptotics/Families/FKMLRegularCentral.lean)
 controls the total approximation error for observations in any fixed compact
 set $K\subset(0,1)$ of true quantile probabilities. Write $L(h,u)$ for one
@@ -204,7 +221,7 @@ This controls the support guards. A separate estimate is needed to
 control the actual change in log density.
 
 Second, let $D(h,u)=L(h,u)-L(0,u)-\langle S(u),h\rangle$.
-The theorem `full_windows` assumes an integrable Hessian at zero and
+The intermediate theorem `full_windows` assumes an integrable Hessian at zero and
 measurable functions $w\in L^2$, $0\le B\in L^1$ such that
 
 $$
@@ -287,9 +304,37 @@ The theorem `inverseAt.log_bound` transfers the two log bounds to log
 density. With $B$ denoting the displayed upper bound, the absolute change
 is at most $|h_1|$ plus the larger of
 $|a+h_2-1|B+|h_2\log p|$ and $|b+h_3-1|B+|h_3\log(1-p)|$.
-The change after subtracting the score still needs a quadratic estimate.
 
-#### Endpoint Taylor remainder (written argument, partially formalized)
+#### Quadratic tail remainder (verified in Lean)
+
+The [remainder proof](../../lean/Asymptotics/Families/FKMLRegularRemainder.lean)
+uses differences of the quantile equation. It avoids differentiating
+the inverse twice. Choose $\max(0,a,b)<\alpha<1/2$, write
+$m=\min(p,1-p)$, $E=\|h\|/m^\alpha$ and let $D_0=Q'(p)$.
+For sufficiently small $m$ and $E\le 1/100$, the inverse log changes
+are bounded by $E$, and the forward error bound above is at most
+$E m D_0$. The following estimates explain the constants in the proof.
+
+1. At fixed probability, integrate $|e^z-1-z|\le z^2$ with
+   $z=h_1+h_2\log t$ on the left and $z=h_1+h_3\log t$ on the right.
+   This bounds the combined remainder by $E^2 m D_0$.
+2. Between $p$ and $u$, each scaled slope changes by at most $8E$
+   times its original value. Since $|u-p|\le2Em$, moving the inverse
+   adds at most $16E^2mD_0$ to the error. Dividing by $D_0$ gives
+   $|u-p-d|\le17E^2m$, where $d$ is the linear inverse displacement.
+3. Each unscaled slope term has relative error at most $53E^2$ after
+   subtracting its linear part. Taking the logarithm of the sum adds
+   at most $128E^2$. The linear part of the log density equals the
+   score contribution, giving $|D(h,p)|\le181E^2$.
+
+Consequently `quadratic_tails` works with
+$w(p)=100(p^{-\alpha}+(1-p)^{-\alpha})$ and $B=w^2$ near either
+endpoint. The condition $\|h\|w(p)<1$ implies $E<1/100$.
+The proof of `regular_envelopes` adds constants for the compact middle
+interval, preserving $w\in L^2$ and $B\in L^1$. These estimates discharge
+all analytic hypotheses of `full_windows`.
+
+#### Alternative proof by implicit differentiation (on paper)
 
 Fix true shapes $a,b<1/2$. Choose $\max(a,0)<\alpha<1/2$ and
 $\max(b,0)<\beta<1/2$. At the left end write $p=u$, $s=p^\alpha$,
@@ -349,8 +394,8 @@ preserving the norm. This gives the right bound with $1-p,\beta$.
 Choose $c$ at least both reciprocal radii and both square roots of the
 remainder constants to obtain the hypothesis of `power_tail_windows`.
 
-Issue #114 still needs the endpoint estimate in Lean, identification
-of $H$ with minus the information and localization of global maximizers.
+Issue #114 still needs identification of $H$ with minus the information
+and localization of global maximizers in Lean.
 At $-1$ the ambient gradient remains
 Gaussian and the fitted shape must respect the one-sided constraint.
 

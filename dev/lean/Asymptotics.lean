@@ -11,6 +11,8 @@ public import Asymptotics.Families.FKMLRegularCentral
 public import Asymptotics.Families.FKMLRegularTail
 public import Asymptotics.Families.FKMLRegularTaylor
 public import Asymptotics.Families.FKMLRegularInverse
+public import Asymptotics.Families.FKMLRegularRemainder
+public import Asymptotics.Families.FKMLRegularExpansion
 public import Asymptotics.Families.FKMLFractionalAbsorb
 public import Asymptotics.Families.FKMLFractionalAffinity
 public import Asymptotics.Families.FKMLFractionalCentered
