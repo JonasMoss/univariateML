@@ -80,6 +80,7 @@ field names remain internal.
 | pig        | Poisson-inverse Gaussian | mean, shape       | dpig      | [0, ∞) integer   |
 | pois       | Poisson                 | lambda             | stats::dpois              | [0, ∞) integer   |
 | power      | Power                   | alpha, beta        | dpower        | [0, ∞)           |
+| qgauss | Symmetric q-Gaussian | mu, sigma, eta | dqgauss | Closed interval for eta < 0, otherwise real |
 | rayleigh   | Rayleigh                | sigma              | drayleigh     | [0, ∞)           |
 | sged       | Skew Generalized Error  | mean, sd, nu, xi   | dsged             | (-∞, ∞) open     |
 | skellam | Skellam | mu1, mu2 | dskellam (package-defined) | (-∞, ∞) integer |
