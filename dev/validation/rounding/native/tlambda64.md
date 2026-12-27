@@ -6,7 +6,10 @@
 
 The research call `tlambda::fit(xs, mu, sigma, lambda)` takes optional
 binary64 holds. All seven nonempty free subsets have a route, each with
-restrictions. The pilot uses Boost integers without numerical Lean replay.
+restrictions. The pilot uses Boost integers.
+[Lean replay](../../../lean/UnivariateML/Family/TukeyCheck.lean) covers
+finite outputs for the first five rows and constant-data collapse at
+positive held shape.
 
 | Free | Covered positive-likelihood cases |
 | --- | --- |
@@ -67,19 +70,54 @@ integer power, preserving the maximizer. An unequal split across two
 levels permits scale collapse at shape $-1$ by centering on the majority.
 A constant sample likewise gives divergence for free scale and location.
 
+## What Lean checks
+
+For the two uniform shapes, Lean checks the tight scale against all feasible
+competitors, or identifies the full maximizing interval at held scale.
+The interval endpoints are compared before rounding. For example, at
+shape 1 with observation 1 and scale $2^{-1074}$, both ends round to 1
+and the answer is still multiple. If shape is free and scale held,
+the unit-shape comparison also covers shapes below −1 when location is held.
+
+[TukeyHalf](../../../lean/UnivariateML/Family/TukeyHalf.lean) eliminates
+the probability from the quantile equation and relates the resulting
+log likelihood to the product on the closed quantile graph. A support
+contact has zero likelihood. On the interior, use location or reciprocal
+scale as the variable. Each standardized half-residual is affine in that
+variable. The derivative of the log likelihood decreases strictly when
+at least one affine slope is nonzero.
+
+The driver proposes rational points inside the returned rounding cell
+and the open support. Lean recomputes both score signs, proves existence
+and uniqueness between the points, and checks that the entire interval
+fits the signed nearest-even cell. Reciprocal-scale brackets are inverted
+before testing the cell. For a joint fit, Lean verifies an involution
+pairing the original observations about the exact center. This makes
+the location score zero at that center for every feasible scale.
+The scale proof uses the real center even if its word rounds elsewhere.
+
+Input conversion, the rounded support flag, overflow, invalid requests,
+deferrals and fits with both scale and shape free remain outside replay.
+
 ## Validation
 
 The integer grid has unit $2^{-1075}$ for data, exact midranges,
 uniform contacts and nearest-even midpoint tests including overflow.
-Run with Boost headers and Python from this directory
+Run from this directory with Boost headers, Python and Lean configured
+as in the [audit instructions](../README.md)
 
 ```sh
 g++ -std=c++17 -O2 -Wall -Wextra check_tlambda64.cpp -o /tmp/tl90
-python3 check_tlambda64.py /tmp/tl90
-python3 check_tlambda64.py /tmp/tl90 --campaign
+python3 check_tlambda64.py /tmp/tl90 --lean
+python3 check_tlambda64.py /tmp/tl90 --lean --campaign
 ```
 
-Optimized and UBSan builds matched 97 fixed checks and 320 seeded
+Optimized and UBSan builds matched 102 fixed checks and 320 seeded
 requests. The campaign contained 256 unique fits and 64 location
 intervals. Independent rational controls evaluate both cuts by
 partial fractions and check the rounded support separately.
+
+Lean accepted 66 fixed and 256 seeded outcomes, including 116 half-shape
+fits, 200 uniform fits and six collapses. It rejected 142 fixed and 577
+seeded mutations. These include changed output words, flipped zero signs,
+missing interval ends and incorrect reflection pairings.

@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from verifier import cell, OVERFLOW
+from verifier import bits, cell, OVERFLOW
 
 H,T=sys.float_info.max,math.ulp(0.)
 
@@ -44,6 +44,12 @@ def cases(campaign):
     yield None,None,.25,[1,2]
     yield None,H,1,[H]
     yield None,T,2,[0]
+    # Distinct optimal endpoints that both round to 1.
+    for k in (1,2,None):
+        yield None,T,k,[1]
+    # A negative half-subnormal midpoint and a nonsorted reflection pairing.
+    yield None,1,.5,[-T,0]
+    yield None,None,.5,[4,0,1,3,4,0]
     yield None,None,.5,[1,2]*17
     yield None,1,.5,[0,1,3]
     yield None,1,.5,[-2,2]
@@ -116,10 +122,102 @@ def check(row,words,domain):
     return 'multiple' if len(means)>1 else 'certified'
 
 
+def half_bracket(x, m, s, word):
+    """Find two feasible points in the proposed rounding cell."""
+    box = cell(word)
+    lo, hi = box.lower, box.upper
+    if s is None:
+        lo = max(lo, max(abs(y-m) for y in x)/2)
+    else:
+        lo, hi = max(lo, max(x)-2*s), min(hi, min(x)+2*s)
+
+    def sign(z):
+        a, b = (m, z) if s is None else (z, s)
+        if b <= 0 or max(abs(y-a) for y in x) >= 2*b:
+            return None
+        ts = [(y-a)/(2*b) for y in x]
+        gs = [2*t/(1-t*t)-t/(2-t*t) for t in ts]
+        return sum(gs) if s is not None else sum(t*g-1 for t,g in zip(ts,gs))
+
+    left = lo if box.owns_lower and sign(lo) is not None else None
+    right = hi if box.owns_upper and sign(hi) is not None else None
+    while left is None or right is None:
+        z = (lo+hi)/2
+        assert lo < z < hi
+        score = sign(z)
+        assert score is not None
+        if score >= 0:
+            left = lo = z
+        if score <= 0:
+            right = hi = z
+    return (left,right) if s is not None else (1/right,1/left)
+
+
+def guards(row, status, words):
+    mu, sigma, k, xs = row
+    if status == 'unbounded' and k is not None and sigma is None:
+        a = Q(xs[0] if mu is None else mu)
+        sample = "!["+", ".join(f"({Q(y)} : ℚ)" for y in xs)+"]"
+        yield f"#guard decide (Collapse {sample} ({a} : ℚ) ({Q(k)} : ℚ))"
+        yield f"#guard !decide (Collapse {sample} ({a+1} : ℚ) ({Q(k)} : ℚ))"
+        return
+    if status not in ('certified','multiple') or (k is None and sigma is None):
+        return
+    x = list(map(Q,xs))
+    m = Q(mu) if mu is not None else (min(x)+max(x))/2
+    s = Q(sigma) if sigma is not None else None
+    ws = [int(bits(float.fromhex(w)),16) for w in words]
+
+    def rat(q):
+        return f"({Q(q)} : ℚ)"
+
+    sample = "!["+", ".join(map(rat,x))+"]"
+    bounds = f"{sample} {rat(min(x))} {rat(max(x))}"
+    if k == .5:
+        a,b = half_bracket(x,m,s,float.fromhex(words[-1]))
+        bracket = f"{rat(a)} {rat(b)}"
+        if mu is None and s is None:
+            order = sorted(range(len(x)), key=x.__getitem__)
+            pair = [0]*len(x)
+            for i,j in zip(order,reversed(order)):
+                pair[i] = j
+
+    def predicate(out):
+        if k == .5:
+            if s is not None:
+                return f"Location {sample} {rat(s)} {bracket} {out[0]}"
+            if mu is not None:
+                return f"Scale {sample} {rat(m)} {bracket} {out[0]}"
+            return f"Joint {sample} !{pair} {rat(m)} {bracket} {out[0]} {out[1]}"
+        if s is None:
+            d = max(abs(y-m) for y in x)
+            center = "none" if mu is not None else f"(some {out[0]})"
+            return f"Smallest {sample} {rat(k)} {rat(m)} {rat(d)} {center} {out[-1]}"
+        if mu is not None:
+            return f"Shape {sample} {rat(m)} {rat(s)} {out[0]}"
+        end = f"(some {out[1]})" if status == 'multiple' else "none"
+        if k is None:
+            return f"Cover {bounds} {rat(s)} {out[0]} {end} {out[-1]}"
+        return f"Interval {bounds} {rat(s)} {rat(k)} {out[0]} {end}"
+
+    yield f"#guard decide ({predicate(ws)})"
+    for i,w in enumerate(ws):
+        for mask in ([1,2**63] if w % 2**63 == 0 else [1]):
+            bad = ws.copy()
+            bad[i] ^= mask
+            yield f"#guard !decide ({predicate(bad)})"
+    if k == .5 and mu is None and s is None:
+        wrong = predicate(ws).replace(f"!{pair}", "(fun i => i)")
+        yield f"#guard !decide ({wrong})"
+    if status == 'multiple':
+        yield f"#guard !decide ({predicate(ws).replace(f'(some {ws[1]})','none')})"
+
+
 if __name__=='__main__':
     rows=list(cases('--campaign' in sys.argv))
     requests=[' '.join('*' if v is None else float(v).hex() for v in [a,b,c,*xs]) for a,b,c,xs in rows]
     lines=subprocess.check_output([sys.argv[1]],input='\n'.join(requests)+'\n',text=True).splitlines()
+    checks = ["import UnivariateML.Family.TukeyCheck", "open UnivariateML.TukeyCheck"]
     counts=Counter()
     for row,line in zip(rows,lines,strict=True):
         status,d,*w=line.split()
@@ -129,5 +227,12 @@ if __name__=='__main__':
         except Exception:
             print(row,line)
             raise
+        if '--lean' in sys.argv:
+            checks.extend(guards(row,status,w))
         counts[status]+=1
     print(len(rows),counts)
+    if '--lean' in sys.argv:
+        src = "\n".join(checks)+"\n"
+        subprocess.run(["lean", "--stdin"], input=src, text=True, check=True,
+                       cwd=Path(__file__).resolve().parents[3]/"lean")
+        print("Lean:", src.count("#guard decide"), "accepted,", src.count("#guard !"), "rejected")

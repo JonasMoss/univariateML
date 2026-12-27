@@ -231,9 +231,15 @@ have no numerical Lean replay.
 [slash](../validation/rounding/native/slash64.md) share the
 [Arb midpoint search](../validation/rounding/native/arbsearch64.hpp)
 for scalar scores. Family-specific arguments establish the required signs.
-[Tukey lambda](../validation/rounding/native/tlambda64.md) uses exact
-integer comparisons for selected shapes and samples. These 21 calls
-have no numerical Lean replay.
+These 14 calls have no numerical Lean replay.
+
+[TukeyCheck](../lean/UnivariateML/Family/TukeyCheck.lean) replays
+finite words for the [Tukey lambda pilot](../validation/rounding/native/tlambda64.md)
+at held shapes 1 and 2, at shape ½ (joint fits require reflection symmetry),
+and with free shape when a unit-shape uniform covers the data at the held scale.
+[TukeyHalf](../lean/UnivariateML/Family/TukeyHalf.lean) derives the half-shape
+density from the quantile graph and proves strict score monotonicity.
+The two configurations freeing both shape and scale lack numerical replay.
 
 ### Held fits and exact controls
 

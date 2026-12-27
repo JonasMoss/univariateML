@@ -29,7 +29,8 @@ and [skew-t](native/st64.md) pilots use location, scale and slant.
 
 [Bhattacharjee](native/bhatt64.md), [EMG](native/emg64.md),
 [NIG](native/nig64.md) and [slash](native/slash64.md) share scalar
-rounding checks. [Tukey lambda](native/tlambda64.md) uses exact integers.
+rounding checks. [Tukey lambda](native/tlambda64.md) uses exact integers
+and replays uniform and half-shape fits in Lean.
 
 The [portable certificate replay](certificates/README.md)
 covers **45 configurations** in a separate Lean process. These include
@@ -187,7 +188,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.UrnPopulationCheck \
   UnivariateML.Family.ExtremeValueCheck \
   UnivariateML.Family.GPDCheck \
-  UnivariateML.Family.TriangularCheck \
+  UnivariateML.Family.TriangularCheck UnivariateML.Family.TukeyCheck \
   UnivariateML.Family.ParetoIICheck \
   UnivariateML.Family.InvParetoCheck UnivariateML.Family.YuleSimonCheck UnivariateML.Family.ZetaCheck \
   UnivariateML.Family.LomaxHeldCheck UnivariateML.Family.LomaxMidpoint \
@@ -231,9 +232,9 @@ With [scale free](native/powergamma64.md) it uses the powered mean.
 [Double Pareto](native/doublepareto64.md) checks rates at fixed scale and
 returns the complete maximizing scale interval with both rates held.
 
-The reproduction commands list 112 targets for Lean 4.36.0. The
+The reproduction commands list 113 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 415 audited theorems.
+`Classical.choice` and `Quot.sound` for the 426 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

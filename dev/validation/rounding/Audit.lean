@@ -25,6 +25,7 @@ import UnivariateML.Family.UrnPopulationCheck
 import UnivariateML.Family.ExtremeValueCheck
 import UnivariateML.Family.GPDCheck
 import UnivariateML.Family.TriangularCheck
+import UnivariateML.Family.TukeyCheck
 import UnivariateML.Family.CMPCheck
 import UnivariateML.Family.YuleSimonCheck
 import UnivariateML.Family.ZetaCheck
@@ -533,3 +534,14 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.TriangularCheck.Upper.correct
 #print axioms UnivariateML.TriangularCheck.Lower.correct
 #print axioms UnivariateML.TriangularCheck.Collapse.correct
+#print axioms UnivariateML.TukeyHalf.weight_formula
+#print axioms UnivariateML.TukeyHalf.graph_log
+#print axioms UnivariateML.TukeyHalf.graph_best
+#print axioms UnivariateML.TukeyCheck.Location.correct
+#print axioms UnivariateML.TukeyCheck.Scale.correct
+#print axioms UnivariateML.TukeyCheck.Joint.correct
+#print axioms UnivariateML.TukeyCheck.Interval.correct
+#print axioms UnivariateML.TukeyCheck.Smallest.correct
+#print axioms UnivariateML.TukeyCheck.Cover.correct
+#print axioms UnivariateML.TukeyCheck.Shape.correct
+#print axioms UnivariateML.TukeyCheck.Collapse.correct

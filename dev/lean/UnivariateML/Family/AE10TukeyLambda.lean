@@ -486,7 +486,7 @@ private theorem graph_probability {n : ℕ} {x : Fin n → ℝ} {l s : ℝ}
   · rw [graph, ite_eq_right h] at hq
     exact (hq j).1
 
-private theorem uniform_compatible {n : ℕ} {x : Fin n → ℝ} {m s : ℝ}
+theorem uniform_compatible {n : ℕ} {x : Fin n → ℝ} {m s : ℝ}
     (hs : 0 < s) :
     (∃ p : Fin n → ℝ, (m,p) ∈ graph x 1 s) ↔ ∀ i, |x i-m| ≤ s := by
   rw [graph,ite_eq_right (by norm_num : ¬ (1 : ℝ) ≤ 0)]
@@ -500,6 +500,31 @@ private theorem uniform_compatible {n : ℕ} {x : Fin n → ℝ} {m s : ℝ}
     constructor <;> nlinarith [mul_nonneg hs.le hb.1,mul_nonneg hs.le (sub_nonneg.mpr hb.2)]
   · intro h
     exact (H.mpr (by simpa using h)).exists
+
+/-- With scale fixed the uniform height strictly dominates every smaller
+shape, including shapes below the free-location floor. -/
+theorem subuniform_lt {n : ℕ} {x : Fin n → ℝ} (hn : 0 < n) {s l : ℝ} (hs : 0 < s)
+    {q : ℝ × (Fin n → ℝ)} (hq : q ∈ graph x l s) (hl : l < 1) :
+    graphLikelihood l s q < ∏ _ : Fin n, (1/2 : ℝ)/s := by
+  let C := ∏ _ : Fin n, (1/2 : ℝ)/s
+  let f : Fin n → ℝ := fun j ↦ weight l (q.2 j) / s
+  change (∏ j, f j) < C
+  have hnneg (j : Fin n) : 0 ≤ f j := by
+    have hp := graph_probability hq j
+    unfold f
+    rw [weight, ite_eq_left hl]
+    have ha := rpow_nonneg hp.1 (1-l)
+    have hb := rpow_nonneg (sub_nonneg.mpr hp.2) (1-l)
+    exact div_nonneg (div_nonneg (mul_nonneg ha hb) (add_nonneg ha hb)) hs.le
+  have hstrict (j : Fin n) : f j < (1/2 : ℝ)/s :=
+    div_lt_div_of_pos_right (weight_lt_uniform hl (graph_probability hq j)) hs
+  by_cases hzero : ∃ j, f j = 0
+  · obtain ⟨j,hj⟩ := hzero
+    rw [Finset.prod_eq_zero (Finset.mem_univ j) hj]
+    exact Finset.prod_pos (fun _ _ ↦ by positivity)
+  · exact Finset.prod_lt_prod_of_nonempty₀
+      (fun j _ ↦ lt_of_le_of_ne (hnneg j) (fun h ↦ hzero ⟨j,h.symm⟩))
+      (fun j _ ↦ hstrict j) ⟨⟨0,hn⟩, Finset.mem_univ _⟩
 
 /-- If the closed uniform support is feasible at the held positive scale,
 the full fitted graph has exactly the uniform maximizing locations.
@@ -522,24 +547,7 @@ theorem held_scale_uniform {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) {s : ℝ} 
     simp [fittedLikelihood, graphLikelihood, weight, C]
   have hlt {q : ℝ × (ℝ × (Fin n → ℝ))} (hq : q ∈ fittedGraph x s) (hl : q.1 < 1) :
       fittedLikelihood s q < C := by
-    let f : Fin n → ℝ := fun j ↦ weight q.1 (q.2.2 j) / s
-    change (∏ j, f j) < C
-    have hnneg (j : Fin n) : 0 ≤ f j := by
-      have hp := graph_probability hq.2 j
-      unfold f
-      rw [weight, ite_eq_left hl]
-      have ha := rpow_nonneg hp.1 (1-q.1)
-      have hb := rpow_nonneg (sub_nonneg.mpr hp.2) (1-q.1)
-      exact div_nonneg (div_nonneg (mul_nonneg ha hb) (add_nonneg ha hb)) hs.le
-    have hstrict (j : Fin n) : f j < (1/2 : ℝ)/s :=
-      div_lt_div_of_pos_right (weight_lt_uniform hl (graph_probability hq.2 j)) hs
-    by_cases hzero : ∃ j, f j = 0
-    · obtain ⟨j,hj⟩ := hzero
-      rw [Finset.prod_eq_zero (Finset.mem_univ j) hj]
-      exact Finset.prod_pos (fun _ _ ↦ by positivity)
-    · exact Finset.prod_lt_prod_of_nonempty₀
-        (fun j _ ↦ lt_of_le_of_ne (hnneg j) (fun h ↦ hzero ⟨j,h.symm⟩))
-        (fun j _ ↦ hstrict j) ⟨⟨0,hn⟩, Finset.mem_univ _⟩
+    exact subuniform_lt hn hs hq.2 hl
   constructor
   · rintro ⟨p,hp,hm⟩
     obtain ⟨a,ha⟩ := hfeasible

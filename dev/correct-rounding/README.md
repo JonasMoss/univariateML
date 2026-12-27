@@ -36,9 +36,11 @@ covers fixed-shape GPD, conditional GEV and two-point all-free GEV.
 Lean checks both GPD fits for arbitrary held shapes and three GEV fits at shape −1.
 
 [Tukey lambda](../validation/rounding/native/tlambda64.md) has restricted
-cases for all seven free subsets using integer arithmetic.
+cases for all seven free subsets using integer arithmetic. Lean checks
+five, including the uniform and half-shape fits and covering uniforms
+with held scale and free shape.
 
-Seventy configurations
+Sixty-nine configurations
 use [FLINT Arb](../validation/rounding/native/arb64.md) without Lean numerical
 replay. These cover [Bhattacharjee](../validation/rounding/native/bhatt64.md),
 [EMG](../validation/rounding/native/emg64.md),

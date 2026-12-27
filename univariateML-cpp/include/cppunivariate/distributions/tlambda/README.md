@@ -169,6 +169,10 @@ The Tukey lambda family describes symmetric measurements through location $\mu$,
 The [Tukey lambda rounding pilot](../../../../../dev/validation/rounding/native/tlambda64.md)
 covers restricted cases of all seven free subsets with exact integer
 comparisons for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+Lean verifies finite words for the uniform shapes and shape ½, including
+joint fits on reflection-symmetric samples at ½. It also verifies covering
+uniforms at held scale with free shape. These checks apply to the research
+pilot and do not change the package fitter.
 
 ## Details
 
