@@ -179,6 +179,10 @@ public import Asymptotics.Families.FKMLMixedGlobal
 public import Asymptotics.Families.FKMLMixedRecovery
 public import Asymptotics.Families.FKMLMixedJoint
 public import Asymptotics.Families.FKMLMixedHeld
+public import Asymptotics.Families.FKMLMixedHeldScale
+public import Asymptotics.Families.FKMLMixedHeldBound
+public import Asymptotics.Families.FKMLMixedHeldPole
+public import Asymptotics.Families.FKMLMixedHeldFast
 public import Asymptotics.Families.FKMLMixedCurvature
 public import Asymptotics.Families.FKMLMixedDrift
 public import Asymptotics.Families.FKMLMixedLocation

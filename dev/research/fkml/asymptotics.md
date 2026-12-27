@@ -930,8 +930,45 @@ $$
 
 Tightness removes the window restriction. The joint law now follows from
 `scale_peak` and first-order equivalence of relative and log-scale errors.
-This proves two of the 15 global laws here. For $r\le 0$ only the
-location-only case is covered in the mixed region.
+
+**Scale alone, both endpoints finite.**
+For $0<r<1/2<t<1$, with location and both shapes held at truth,
+[`held_scale_limit`](../../lean/Asymptotics/Families/FKMLMixedHeldPole.lean)
+proves in either orientation that
+
+$$
+n^t(\hat\sigma/\sigma-1)\Rightarrow H_{1/t}.
+$$
+
+Holding location makes the relative scale error exactly the outward
+endpoint shift $h$. This removes the Gaussian scale direction. In true
+gap units a fitted gap is $y=(g+h)/(1+h)$.
+[Scale stationarity](../../lean/Asymptotics/Families/FKMLMixedHeldScale.lean)
+sets the sum of $A(y)+S(y)$ to zero. Subtract the corresponding score
+at truth and the pole change $D=\beta/(g+h)-\beta/g$.
+[The remaining error](../../lean/Asymptotics/Families/FKMLMixedHeldBound.lean)
+is bounded by $k|D|+|h|W_k(p)$ for arbitrarily small $k>0$ with
+$E W_k<\infty$. For $h<0$ this uses clearance at the opposite end.
+Feasibility gives $-h<\min_i g_i$, so tightness of the scaled minimum
+and $r<1/2$ provide that clearance with high probability.
+
+The common sign of the pole changes and `pole_dominates` absorb the
+summed error into an arbitrarily small multiple of the total pole change.
+The centered remainder and central scale score are negligible on the
+$n^t$ scale. This yields the fitted pole equation to $o_P(1)$ after
+normalization, without assuming a rate. The finite mixed region thus
+has three global laws. For $r\le 0$ only location alone is covered.
+
+**Fast shape alone (conditional in Lean).**
+[`held_fast_equation`](../../lean/Asymptotics/Families/FKMLMixedHeldFast.lean)
+proves the score decomposition with location held and fast shape free.
+With scale also held, $\hat t-t=-\hat t h$ exactly. Thus
+$n^t(\hat t-t)\Rightarrow -tH_{1/t}$ if the normalized regular drift
+vanishes. With the slow shape held, `fast_shape_of_envelope` reduces
+this to a single-observation bound, `FastEnvelope`. It requires that
+the absolute change in the regular part of the rescaled fast score
+is at most $k|D|+|h|W_k(p)$ uniformly for nearby fast shapes. This
+inequality remains an assumption.
 
 **Global mixed fits with location held (conditional in Lean).**
 [`held_joint`](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)

@@ -98,13 +98,14 @@ private theorem error_algebra {D X Y ρ k W δ : ℝ} (hk : 0 < k) (hk' : k ≤ 
 
 /-- Scale perturbations cost an integrable weight times the gap window, plus
 an arbitrarily small multiple of the change in the inverse-gap score. -/
-theorem scale_pole_error (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem scale_pole_error_of_guard (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : q.2.2 ∈ Ioo (0 : ℝ) (1 / 2)) {k : ℝ} (hk : 0 < k) (hk' : k ≤ 1 / 2) :
     ∃ W : ℝ → ℝ, Measurable W ∧ Integrable W unitLaw ∧
       ∀ p ∈ Ioo (0 : ℝ) 1, ∀ u ∈ Ioo (0 : ℝ) 1, ∀ ρ H δ : ℝ,
         0 < ρ → |ρ-1| ≤ k/4 → |ρ-1| ≤ δ →
         gap q.2.1 q.2.2 p + H = ρ * gap q.2.1 q.2.2 u →
-        |gap q.2.1 q.2.2 u - gap q.2.1 q.2.2 p| ≤ δ → δ ≤ (1-p)^q.2.2 / 2 →
+        |gap q.2.1 q.2.2 u - gap q.2.1 q.2.2 p| ≤ δ →
+        gap q.2.1 q.2.2 u - gap q.2.1 q.2.2 p ≤ (1-p)^q.2.2 / 2 →
         |A q.2.1 q.2.2 u - (poleTerm q.2.1 q.2.2 p H + remainder q.2.1 q.2.2 p)| ≤
           k * |poleTerm q.2.1 q.2.2 p H - basePole q.2.1 q.2.2 p| + δ * W p := by
   let t := q.2.1
@@ -146,12 +147,26 @@ theorem scale_pole_error (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
   rw [heq]
   apply error_algebra hk hk' hρ hs hδ
   have h₁ := h p hp u hu 1 (.inl rfl) (.inl rfl)
-  have h₂ := h p hp u hu (-1) (.inr rfl) (.inr (.inr ((le_abs_self _).trans (hg.trans hw))))
+  have h₂ := h p hp u hu (-1) (.inr rfl) (.inr (.inr hw))
   rw [one_mul,hb] at h₁
   rw [neg_one_mul,hb] at h₂
   have hw' : 0 ≤ weight r p := sq_nonneg _
   exact (abs_le.mpr ⟨neg_le.mp h₂,h₁⟩).trans
     (add_le_add_left (mul_le_mul_of_nonneg_left hg (by positivity)) _)
+
+/-- A symmetric gap window suffices for the one-sided guard. -/
+theorem scale_pole_error (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : q.2.2 ∈ Ioo (0 : ℝ) (1 / 2)) {k : ℝ} (hk : 0 < k) (hk' : k ≤ 1 / 2) :
+    ∃ W : ℝ → ℝ, Measurable W ∧ Integrable W unitLaw ∧
+      ∀ p ∈ Ioo (0 : ℝ) 1, ∀ u ∈ Ioo (0 : ℝ) 1, ∀ ρ H δ : ℝ,
+        0 < ρ → |ρ-1| ≤ k/4 → |ρ-1| ≤ δ →
+        gap q.2.1 q.2.2 p + H = ρ * gap q.2.1 q.2.2 u →
+        |gap q.2.1 q.2.2 u - gap q.2.1 q.2.2 p| ≤ δ → δ ≤ (1-p)^q.2.2 / 2 →
+        |A q.2.1 q.2.2 u - (poleTerm q.2.1 q.2.2 p H + remainder q.2.1 q.2.2 p)| ≤
+          k * |poleTerm q.2.1 q.2.2 p H - basePole q.2.1 q.2.2 p| + δ * W p := by
+  obtain ⟨W,hW,hWi,h⟩ := scale_pole_error_of_guard ht hr hk hk'
+  refine ⟨W,hW,hWi,fun p hp u hu ρ H δ hρ hs hδ he hg hw ↦ ?_⟩
+  exact h p hp u hu ρ H δ hρ hs hδ he hg ((le_abs_self _).trans (hg.trans hw))
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {Q B : ℕ → Ω → Chart}
