@@ -32,7 +32,7 @@ attribute [local instance] poissonLaw_probability
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {q : Chart} {Q B : ℕ → Ω → Chart}
 
-private theorem multi_cost {c D C S A F T L M : ℝ} (hc : 0 < c) (hD : 0 < D)
+private theorem multi_cost {c D C S A F T L M : ℝ} (_hc : 0 < c) (_hD : 0 < D)
     (hS : 0 ≤ S) (hA : 0 ≤ A) (hle : T ≤ F) (hg : D * A ≤ L - M)
     (h : F - T + c * S ≤ M - L + C) :
     min c D * (A + S) ≤ C := by
