@@ -21,6 +21,9 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
 - Work on `main` by default. For parallel jobs and experiments, start
   temporary local branches or worktrees from `main`. Verify the changes
   and merge back locally, using a fast-forward when possible.
+- **Always commit your work locally before finishing.** Include new files
+  and check `git status --short` after committing. Leave no changes from
+  your work uncommitted. Preserve unrelated changes by others.
 - **Push only on explicit request.** Unless Jonas specifies another target,
   push `main` directly to `origin`. Check the remote first and verify the
   resulting commit on GitHub. Never force-push `main`.
