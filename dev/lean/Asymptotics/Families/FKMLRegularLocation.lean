@@ -64,15 +64,17 @@ theorem contribution_bound (ha : a < 1) (hp : p ∈ Ioo (0 : ℝ) 1) :
       ring_nf
       simp
 
+theorem power_memLp (ha : a < 1 / 2) : MemLp (fun u : ℝ ↦ u ^ (-a)) 2 unitLaw := by
+  apply (memLp_two_iff_integrable_sq (by fun_prop)).mpr
+  have h : Integrable (fun u : ℝ ↦ u ^ ((-a) * (↑(2 : ℕ) : ℝ))) unitLaw :=
+    (intervalIntegral.integrableOn_Ioo_rpow_iff one_pos).mpr (by norm_num; linarith)
+  apply h.congr
+  unfold unitLaw
+  filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
+  exact Real.rpow_mul_natCast hu.1.le _ _
+
 theorem contribution_memLp (ha : a < 1 / 2) : MemLp (contribution a b) 2 unitLaw := by
-  have hi : MemLp (fun u : ℝ ↦ u ^ (-a)) 2 unitLaw := by
-    apply (memLp_two_iff_integrable_sq (by fun_prop)).mpr
-    have h : Integrable (fun u : ℝ ↦ u ^ ((-a)*(↑(2 : ℕ) : ℝ))) unitLaw :=
-      (intervalIntegral.integrableOn_Ioo_rpow_iff one_pos).mpr (by norm_num; linarith)
-    apply h.congr
-    unfold unitLaw
-    filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
-    exact Real.rpow_mul_natCast hu.1.le _ _
+  have hi := power_memLp ha
   apply (hi.const_mul (1 - a)).mono' (by
     apply Measurable.aestronglyMeasurable
     unfold contribution
@@ -82,7 +84,7 @@ theorem contribution_memLp (ha : a < 1 / 2) : MemLp (contribution a b) 2 unitLaw
   rw [Real.norm_eq_abs]
   exact contribution_bound (by linarith) hu
 
-private theorem reflection : MeasurePreserving (fun p : ℝ ↦ 1 - p) unitLaw unitLaw := by
+theorem reflection : MeasurePreserving (fun p : ℝ ↦ 1 - p) unitLaw unitLaw := by
   have hm := (volume.measurePreserving_sub_left (1 : ℝ)).restrict_preimage
     (measurableSet_Ioo (a := (0 : ℝ)) (b := 1))
   have he : (fun x : ℝ ↦ 1 - x) ⁻¹' Ioo (0 : ℝ) 1 = Ioo 0 1 := by
@@ -97,7 +99,7 @@ theorem locationScore_memLp (ha : a < 1 / 2) (hb : b < 1 / 2) :
   ((contribution_memLp (b := a) hb).comp_measurePreserving reflection).sub
     (contribution_memLp ha)
 
-private theorem left_limit (ha : a < 1) :
+theorem left_limit (ha : a < 1) :
     Tendsto (displacement a b) (𝓝[>] 0) (𝓝 0) := by
   have h : Tendsto (fun p : ℝ ↦ p ^ (1 - a)) (𝓝[>] 0) (𝓝 0) := by
     simpa [Real.zero_rpow (sub_pos.mpr ha).ne'] using
@@ -167,17 +169,14 @@ theorem locationInformation_pos (ha : a < 1 / 2) (hb : b < 1 / 2) :
 
 open ProbabilityTheory
 
-/-- Gaussian limit of the location score at truth in the common iid quantile sample. -/
-theorem locationScore_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] (s : IIDSample P unitLaw) (ha : a < 1 / 2) (hb : b < 1 / 2) :
-    TendstoInDistribution (normalizedScore s (locationScore a b)) atTop id (fun _ ↦ P)
-      (gaussianReal 0 (∫ u, (locationScore a b u) ^ 2 ∂unitLaw).toNNReal) := by
-  let f := locationScore a b
+theorem centered_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (s : IIDSample P unitLaw) {f : ℝ → ℝ}
+    (hf : Measurable f) (h₂ : MemLp f 2 unitLaw) (hzero : ∫ u, f u ∂unitLaw = 0) :
+    TendstoInDistribution (normalizedScore s f) atTop id (fun _ ↦ P)
+      (gaussianReal 0 (∫ u, (f u) ^ 2 ∂unitLaw).toNNReal) := by
   let X := fun i ω ↦ f (s.obs i ω)
-  have hf : Measurable f := by unfold f locationScore contribution; fun_prop
-  have h₂ := locationScore_memLp ha hb
   have hm : (∫ ω, X 0 ω ∂P) = 0 :=
-    ((s.law 0).integral_comp h₂.aestronglyMeasurable).trans (locationScore_mean ha hb)
+    ((s.law 0).integral_comp h₂.aestronglyMeasurable).trans hzero
   have hv : Var[X 0; P] = ∫ u, (f u) ^ 2 ∂unitLaw := by
     have hx : AEMeasurable (X 0) P := hf.comp_aemeasurable (s.law 0).aemeasurable
     rw [variance_eq_integral hx, hm]
@@ -191,6 +190,14 @@ theorem locationScore_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (s.independent.comp (fun _ ↦ f) (fun _ ↦ hf)) (fun i ↦ (s.identDistrib i 0).comp hf)
   rw [hm] at h
   refine h.congr (fun n ↦ ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
-  simp [normalizedScore, X, f, smul_eq_mul]
+  simp [normalizedScore, X, smul_eq_mul]
+
+/-- Gaussian limit of the location score at truth in the common iid quantile sample. -/
+theorem locationScore_clt {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (s : IIDSample P unitLaw) (ha : a < 1 / 2) (hb : b < 1 / 2) :
+    TendstoInDistribution (normalizedScore s (locationScore a b)) atTop id (fun _ ↦ P)
+      (gaussianReal 0 (∫ u, (locationScore a b u) ^ 2 ∂unitLaw).toNNReal) := by
+  exact centered_clt s (by unfold locationScore contribution; fun_prop)
+    (locationScore_memLp ha hb) (locationScore_mean ha hb)
 
 end Asymptotics.FKMLRegular

@@ -86,9 +86,25 @@ n^{-1/2}\sum_{i=1}^n S_\mu(U_i)
 0<I_{\mu\mu}=\int_0^1 S_\mu(u)^2\,du<\infty.
 $$
 
-This concerns the score at truth. With other parameters free, joint
-information and likelihood control at the optimizer are needed for the
-estimator law.
+The [location and log-scale calculation](../../lean/Asymptotics/Families/FKMLRegularScale.lean)
+extends this to every fixed projection of those two scores. For the
+standardized quantile $q$ the log-scale displacement is $-q/D$ and its
+derivative is $S_{\log\sigma}=q S_\mu-1$. To control an unbounded left
+tail write $T_a(u)=(1-u^a)/a$ with $T_0(u)=-\log u$ in this calculation.
+The identity $T_a(u)u^{-a}=T_{-a}(u)$ bounds its own score term in
+$L^2$. The other tail obeys $T_b(1-u)\le u(1-u)^{b-1}$ by the mean
+value theorem, so its contribution to the left term stays bounded.
+Reflect to control the right term. The radial bound $q^2\le 32D$ makes
+the log-scale displacement vanish at both ends, giving mean zero.
+
+For $S=x S_\mu+y S_{\log\sigma}$, the integral up to $p$ equals
+$-(x+yq(p))/D(p)$. If $S$ vanished almost everywhere, two distinct
+quantiles would force $x=y=0$. Thus the two-dimensional information
+block is positive definite (`projection_information_pos`). Lean proves
+the Gaussian limit for every such normalized score sum at truth
+(`projection_clt`), even when the observations lack a finite mean.
+The full four-parameter estimator law also needs the shape directions
+and likelihood control at the optimizer.
 
 See the [Lean results and residual test](fractional_lean.md) for the
 precise scope of the machine-checked fractional endpoint laws. The
