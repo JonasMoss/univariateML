@@ -2421,6 +2421,7 @@ public import Asymptotics.Intrinsic.Strict
 public import Asymptotics.Intrinsic.Graph
 public import Asymptotics.Intrinsic.Brackets
 public import Asymptotics.Intrinsic.Oscillation
+public import Asymptotics.Intrinsic.SquareModulus
 public import Asymptotics.Intrinsic.CellSelector
 public import Asymptotics.Intrinsic.RawOscillation
 public import Asymptotics.Intrinsic.RawKernel

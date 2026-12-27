@@ -58,10 +58,27 @@ uses kernel width $w>0$, $b=1/(2w^a)$, the actual normalizing constant
 and translation by the true location. It concerns a fixed exponent
 and width, including fixed exponents below the free-fit constraint.
 
+## Two displaced trials
+
+The [square-root test](square.md) uses a second displacement. For either
+power above and $1/2\le a\le1$, Lean proves, for every $x\ne0$,
+$$
+ |g(x-h)-g(x-k)|^2
+ \le 3 |x|^{2a-2} (|h|+|k|)|h-k|.
+$$
+Anchor the secant at the larger of the two displaced distances, $z$.
+Write $D=|h-k|$ and $R=|h|+|k|$. The case $z=0$ is trivial.
+If $z\ge|x|$, use $D\le R$. Otherwise use $D\le2z$ and
+$|x|\le z+R$ to get $D|x|\le3Rz$. Then $z^{2a-1}\le|x|^{2a-1}$
+gives the bound. The radial necessity proof still applies with $k=0$.
+The same exponential secant as above gives the two-point GED bound
+with three times the displayed squared envelope.
+
 ## Compression decision
 
-The generic module adds 187 code lines including its umbrella import.
-The research specialization adds 36 including checks. At the compression baseline,
+Before the two-point extension the generic module added 187 code lines
+including its umbrella import and the research specialization added 36.
+The [new comparison](square.md#compression-measurement) includes both changes. At the compression baseline,
 GedCuspL2, GedCuspMean and GedCuspLocationLimit contain 205, 123 and 279
 code lines respectively. They also prove score path results, population
 expansions and explicit information limits. GenBetaJointRegular and
@@ -69,6 +86,6 @@ NSBetaJointRegular (137 and 37 lines) already delegate most analytic
 work to earlier modules. None of these counts are deletion estimates.
 The [GED cluster audit](ged.md) records the subsequent production reduction.
 
-Checked PowerFeature and Power.lean in Lean 4.36.0. All nine audited
+Checked PowerFeature and Power.lean in Lean 4.36.0. All twelve audited
 declarations use only propext, Classical.choice and Quot.sound. The full
 umbrella was not rebuilt.

@@ -49,13 +49,13 @@ theorem FirstChart.changeVersion (H : FirstChart μ p Q f A D)
   have heq : D x = D' x := ContinuousLinearMap.ext fun h ↦ LinearMap.congr_fun hd h
   rwa [← heq]
 
-theorem FirstChart.gaussian_of_injective [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 2 μ)]
+theorem FirstChart.gaussian_of_rank_complexity [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 2 μ)]
     [SecondCountableTopology (Lp ℝ 2 μ)]
     (H : FirstChart μ p Q f A D) (hi : Function.Injective A)
     (hl : ν = μ.withDensity fun x ↦ ENNReal.ofReal (p x))
     (hq : ∀ q ∈ Q, Measurable q ∧ Integrable q μ ∧ (∀ x, 0 ≤ q x) ∧ (∫ x, q x ∂μ) = 1)
     (S : IIDSample P ν)
-    (h : LocalVC μ p Q)
+    (h : RootComplexity μ ν p Q)
     {fit : ℕ → Ω → X → ℝ}
     (hcons : ∀ ρ η : ℝ, 0 < ρ → 0 < η → ∀ᶠ n : ℕ in atTop,
       P.real {ω | ρ ^ 2 < hellingerSq μ p (fit n ω)} < η)
@@ -76,6 +76,25 @@ theorem FirstChart.gaussian_of_injective [MeasurableSpace (Lp ℝ 2 μ)] [BorelS
   have H' := H.changeVersion
     (D' := fun x ↦ √(p x) • (innerSL ℝ (s x)).comp B.toContinuousLinearMap)
     (fun y ↦ hj (B y))
-  exact ⟨B,J,rfl,FirstChart.gaussian B J hj H' hl hq hs hmom hiso S hc h hcons hf hm⟩
+  exact ⟨B,J,rfl,FirstChart.gaussian_of_complexity B J hj H' hl hq hs hmom hiso S hc h hcons hf hm⟩
+
+theorem FirstChart.gaussian_of_injective [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 2 μ)]
+    [SecondCountableTopology (Lp ℝ 2 μ)]
+    (H : FirstChart μ p Q f A D) (hi : Function.Injective A)
+    (hl : ν = μ.withDensity fun x ↦ ENNReal.ofReal (p x))
+    (hq : ∀ q ∈ Q, Measurable q ∧ Integrable q μ ∧ (∀ x, 0 ≤ q x) ∧ (∫ x, q x ∂μ) = 1)
+    (S : IIDSample P ν)
+    (h : LocalVC μ p Q)
+    {fit : ℕ → Ω → X → ℝ}
+    (hcons : ∀ ρ η : ℝ, 0 < ρ → 0 < η → ∀ᶠ n : ℕ in atTop,
+      P.real {ω | ρ ^ 2 < hellingerSq μ p (fit n ω)} < η)
+    (hf : ∀ δ η : ℝ, 0 < δ → 0 < η → ∀ᶠ n : ℕ in atTop,
+      P.real {ω | ¬ Compares S p Q n ω (fit n ω) δ} < η)
+    (hm : ∀ n, AEMeasurable (fun ω ↦ scaled μ p n (fit n ω)) P) :
+    ∃ (B : E ≃L[ℝ] V) (J : V →ₗᵢ[ℝ] L),
+      A = J.toContinuousLinearMap.comp B.toContinuousLinearMap ∧
+      TendstoInDistribution (fun n ω ↦ scaled μ p n (fit n ω)) atTop J (fun _ ↦ P)
+      (multivariateGaussian (0 : V) 1) :=
+  H.gaussian_of_rank_complexity hi hl hq S h.complexity hcons hf hm
 
 end Asymptotics.Intrinsic

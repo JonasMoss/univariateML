@@ -25,8 +25,12 @@ def BallNets (V : Type*) [NormedAddCommGroup V] (c : ℝ) : Prop :=
   ∀ R : ℝ, 0 < R → ∀ k : ℕ, ∃ F : Finset V, (F.card : ℝ) ≤ Real.exp (c * 2 ^ k) ∧
     ∀ x : V, ‖x‖ ≤ R → ∃ y ∈ F, ‖x - y‖ ≤ R / 16 ^ k
 
-theorem finite_dimensional_nets (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V]
-    [FiniteDimensional ℝ V] : ∃ c : ℝ, 0 ≤ c ∧ BallNets V c := by
+/-- A mesh of radius R / 16^k with log cardinality linear in the depth.
+This rate also works for classes with a square-root modulus. -/
+theorem finite_dimensional_mesh (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [FiniteDimensional ℝ V] : ∃ c : ℝ, 0 ≤ c ∧ ∀ R : ℝ, 0 < R → ∀ k : ℕ,
+    ∃ F : Finset V, (F.card : ℝ) ≤ Real.exp (c * (k + 1 : ℝ)) ∧
+      ∀ x : V, ‖x‖ ≤ R → ∃ y ∈ F, ‖x - y‖ ≤ R / 16 ^ k := by
   classical
   obtain ⟨s,_,hs,hd⟩ := (isCompact_closedBall (0 : V) 1).finite_cover_balls
     (show (0 : ℝ) < 1 / 16 by norm_num)
@@ -45,12 +49,11 @@ theorem finite_dimensional_nets (V : Type*) [NormedAddCommGroup V] [NormedSpace 
     refine ⟨(F ×ˢ E).image (fun z ↦ z.1 + r • z.2),?_,?_⟩
     · refine (Nat.cast_le.mpr card_image_le).trans ?_
       rw [card_product,Nat.cast_mul]
-      have hE : (E.card : ℝ) ≤ Real.exp (c * 2 ^ k) := by
-        have ht : 1 ≤ (2 : ℝ) ^ k := one_le_pow₀ (by norm_num)
+      have hE : (E.card : ℝ) ≤ Real.exp c := by
         change c ≤ _
-        linarith [mul_le_mul_of_nonneg_left ht hc,Real.add_one_le_exp (c * 2 ^ k)]
+        linarith [Real.add_one_le_exp c]
       refine (mul_le_mul hF hE (by positivity) (Real.exp_pos _).le).trans_eq ?_
-      rw [← Real.exp_add,pow_succ]
+      rw [← Real.exp_add,Nat.cast_succ]
       congr 1
       ring
     intro x hx
@@ -66,6 +69,17 @@ theorem finite_dimensional_nets (V : Type*) [NormedAddCommGroup V] [NormedSpace 
     rw [← Real.norm_of_nonneg hr.le,← norm_smul,smul_sub,Real.norm_of_nonneg hr.le,
       smul_inv_smul₀ hr.ne',sub_sub] at hl
     exact hl.trans_eq (by unfold r; rw [pow_succ]; ring)
+
+theorem finite_dimensional_nets (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [FiniteDimensional ℝ V] : ∃ c : ℝ, 0 ≤ c ∧ BallNets V c := by
+  obtain ⟨c,hc,hn⟩ := finite_dimensional_mesh V
+  refine ⟨c,hc,fun R hR k ↦ ?_⟩
+  obtain ⟨F,hF,hcov⟩ := hn R hR k
+  refine ⟨F,hF.trans (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left ?_ hc)),hcov⟩
+  clear hF hcov
+  induction k with
+  | zero => norm_num
+  | succ k ih => rw [Nat.cast_succ,pow_succ]; linarith [Nat.cast_nonneg (α := ℝ) k]
 
 /-- A common envelope on the full class and oscillation control inside
 each parameter ball. Centers need not themselves index a trial. -/

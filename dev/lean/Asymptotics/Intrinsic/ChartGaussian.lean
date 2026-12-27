@@ -28,8 +28,8 @@ variable {s : X → EuclideanSpace ℝ (Fin d)}
 theorem scoreFrame (hl : ν = μ.withDensity fun x ↦ ENNReal.ofReal (p x))
     (hp : Measurable p) (hn : ∀ x, 0 ≤ p x) (hs : Measurable s) (hmom : MemLp s 2 ν)
     (hiso : (∫ x, gram s x ∂ν) = ContinuousLinearMap.id ℝ V) :
-    ∃ J : V →ₗᵢ[ℝ] Lp ℝ 2 μ, ∀ v, ⇑(J v) =ᵐ[μ] fun x ↦ √(p x)*⟪s x,v⟫ := by
-  let F (v : V) (x : X) := √(p x)*⟪s x,v⟫
+    ∃ J : V →ₗᵢ[ℝ] Lp ℝ 2 μ, ∀ v, ⇑(J v) =ᵐ[μ] fun x ↦ √(p x) * ⟪s x, v⟫ := by
+  let F (v : V) (x : X) := √(p x) * ⟪s x, v⟫
   have hm (v : V) : MemLp (F v) 2 μ := by
     have hcont : Continuous (fun y : V ↦ ⟪y,v⟫) := continuous_id.inner continuous_const
     have hi : MemLp (fun x ↦ ⟪s x,v⟫) 2 ν :=
@@ -40,7 +40,8 @@ theorem scoreFrame (hl : ν = μ.withDensity fun x ↦ ENNReal.ofReal (p x))
       (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)] at hi'
     apply (memLp_two_iff_integrable_sq
       (hp.sqrt.mul (hcont.measurable.comp hs)).aestronglyMeasurable).mpr
-    simpa only [Function.comp_apply,Pi.mul_apply,mul_pow,sq_sqrt (hn _),ENNReal.toReal_ofReal (hn _),
+    simpa only [Function.comp_apply,Pi.mul_apply,mul_pow,sq_sqrt (hn _),
+      ENNReal.toReal_ofReal (hn _),
       smul_eq_mul] using hi'
   let j (v : V) := (hm v).toLp (F v)
   have hj (v : V) : ⇑(j v) =ᵐ[μ] F v := (hm v).coeFn_toLp
@@ -78,15 +79,16 @@ theorem scoreFrame (hl : ν = μ.withDensity fun x ↦ ENNReal.ofReal (p x))
     apply integral_congr_ae
     filter_upwards [hj v] with x hx
     change (j v x)^2 = _
-    simp only [hx,real_inner_comm v,F,mul_pow,sq_sqrt (hn _),smul_eq_mul,ENNReal.toReal_ofReal (hn _)]
+    simp only [hx,real_inner_comm v,F,mul_pow,sq_sqrt (hn _),smul_eq_mul,
+      ENNReal.toReal_ofReal (hn _)]
   exact ⟨⟨J,he⟩,hj⟩
 
 variable [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
-theorem FirstChart.gaussian [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 2 μ)]
+theorem FirstChart.gaussian_of_complexity [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 2 μ)]
     [SecondCountableTopology (Lp ℝ 2 μ)]
     {f : E → X → ℝ} (B : E ≃L[ℝ] V) (J : V →ₗᵢ[ℝ] Lp ℝ 2 μ)
-    (hj : ∀ v, ⇑(J v) =ᵐ[μ] fun x ↦ √(p x)*⟪s x,v⟫)
+    (hj : ∀ v, ⇑(J v) =ᵐ[μ] fun x ↦ √(p x) * ⟪s x, v⟫)
     (H : FirstChart μ p Q f (J.toContinuousLinearMap.comp B.toContinuousLinearMap)
       (fun x ↦ √(p x) • (innerSL ℝ (s x)).comp B.toContinuousLinearMap))
     (hl : ν = μ.withDensity fun x ↦ ENNReal.ofReal (p x))
@@ -95,7 +97,7 @@ theorem FirstChart.gaussian [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 
     (hiso : (∫ x, gram s x ∂ν) = ContinuousLinearMap.id ℝ V)
     (S : IIDSample P ν)
     (hc : ∀ u : V, (∫ x, ⟪s x, u⟫ ∂ν) = 0)
-    (h : LocalVC μ p Q)
+    (h : RootComplexity μ ν p Q)
     {fit : ℕ → Ω → X → ℝ}
     (hcons : ∀ ρ η : ℝ, 0 < ρ → 0 < η → ∀ᶠ n : ℕ in atTop,
       P.real {ω | ρ ^ 2 < hellingerSq μ p (fit n ω)} < η)
@@ -125,7 +127,8 @@ theorem FirstChart.gaussian [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 
     ext y
     simp [ev,smul_apply,he]
   have hd : RootDense μ p Q (tangentValue p s a) := H.dense hq' ev
-  refine ht.gaussian (T:=T) (H.rootBound hq' hi) hd hl hq hs hmom hiso ?_ S H.truth J hc ?_
+  refine ht.gaussian_of_complexity (T:=T) (H.rootBound hq' hi) hd hl hq
+    hs hmom hiso ?_ S H.truth J hc ?_
     (fun v ↦ ⟨v,rfl⟩) (fun q _ ↦ ha q) h hcons hf hm
   · intro q _
     rw [← ha q]
@@ -134,6 +137,29 @@ theorem FirstChart.gaussian [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 
     simpa only [ContinuousLinearMap.comp_apply,ContinuousLinearEquiv.coe_coe,
       B.apply_symm_apply,LinearIsometry.coe_toContinuousLinearMap] using
       H.reach hq' (B.symm u) δ hδ
+
+theorem FirstChart.gaussian [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 2 μ)]
+    [SecondCountableTopology (Lp ℝ 2 μ)]
+    {f : E → X → ℝ} (B : E ≃L[ℝ] V) (J : V →ₗᵢ[ℝ] Lp ℝ 2 μ)
+    (hj : ∀ v, ⇑(J v) =ᵐ[μ] fun x ↦ √(p x) * ⟪s x, v⟫)
+    (H : FirstChart μ p Q f (J.toContinuousLinearMap.comp B.toContinuousLinearMap)
+      (fun x ↦ √(p x) • (innerSL ℝ (s x)).comp B.toContinuousLinearMap))
+    (hl : ν = μ.withDensity fun x ↦ ENNReal.ofReal (p x))
+    (hq : ∀ q ∈ Q, Measurable q ∧ Integrable q μ ∧ (∀ x, 0 ≤ q x) ∧ (∫ x, q x ∂μ) = 1)
+    (hs : Measurable s) (hmom : MemLp s 2 ν)
+    (hiso : (∫ x, gram s x ∂ν) = ContinuousLinearMap.id ℝ V)
+    (S : IIDSample P ν)
+    (hc : ∀ u : V, (∫ x, ⟪s x, u⟫ ∂ν) = 0)
+    (h : LocalVC μ p Q)
+    {fit : ℕ → Ω → X → ℝ}
+    (hcons : ∀ ρ η : ℝ, 0 < ρ → 0 < η → ∀ᶠ n : ℕ in atTop,
+      P.real {ω | ρ ^ 2 < hellingerSq μ p (fit n ω)} < η)
+    (hf : ∀ δ η : ℝ, 0 < δ → 0 < η → ∀ᶠ n : ℕ in atTop,
+      P.real {ω | ¬ Compares S p Q n ω (fit n ω) δ} < η)
+    (hm : ∀ n, AEMeasurable (fun ω ↦ scaled μ p n (fit n ω)) P) :
+    TendstoInDistribution (fun n ω ↦ scaled μ p n (fit n ω)) atTop J (fun _ ↦ P)
+      (multivariateGaussian (0 : V) 1) :=
+  FirstChart.gaussian_of_complexity B J hj H hl hq hs hmom hiso S hc h.complexity hcons hf hm
 
 end Asymptotics.Intrinsic
 end

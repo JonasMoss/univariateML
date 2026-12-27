@@ -1,7 +1,6 @@
 import frame.Power
 import Mathlib.MeasureTheory.Measure.SeparableMeasure
 import Asymptotics.Families.GedCuspCoordinates
-import Asymptotics.Intrinsic.Crossing
 import Asymptotics.Intrinsic.ScoreChart
 import Asymptotics.Intrinsic.Efficiency
 
@@ -19,49 +18,20 @@ local notation "U" => EuclideanSpace ℝ (Fin 1)
 local notation "op" => Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin 1)
 private noncomputable def trial (p : Parameter) (t : ℝ) := density (t,p.2.1,p.2.2)
 
-private theorem location_vc {p : Parameter} (hp : p ∈ domain) {ι : Type*} (t : ι → ℝ) :
-    VCSubgraph (fun i x ↦ √(trial p (t i) x)) 2 := by
-  apply AlternationBound.vc
-  have closer {x a b : ℝ} (h : √(trial p a x) < √(trial p b x)) :
-      (x-b)^2 < (x-a)^2 := by
-    apply sq_lt_sq.mpr
-    by_contra! he
-    apply h.not_ge
-    apply Real.sqrt_le_sqrt
-    apply Real.exp_le_exp.mpr
-    exact sub_le_sub_left (Real.rpow_le_rpow (div_nonneg (abs_nonneg _) hp.1.le)
-      (div_le_div_of_nonneg_right he hp.1.le) hp.2.le) _
-  intro a b n x hx hh
-  by_contra! hn
-  let i : Fin n := ⟨0,by omega⟩
-  let j : Fin n := ⟨1,by omega⟩
-  let k : Fin n := ⟨2,by omega⟩
-  have h₀ := closer (x := x i) (a := t b) (b := t a) (by simpa [i] using hh i)
-  have h₁ := closer (x := x j) (a := t a) (b := t b) (by simpa [j] using hh j)
-  have h₂ := closer (x := x k) (a := t b) (b := t a) (by simpa [k] using hh k)
-  rcases le_total (t a) (t b) with h|h
-  · nlinarith [mul_nonneg (sub_nonneg.mpr (hx (show j < k by exact Nat.lt_succ_self 1)).le)
-      (sub_nonneg.mpr h)]
-  · nlinarith [mul_nonneg (sub_nonneg.mpr (hx (show i < j by exact Nat.lt_succ_self 0)).le)
-      (sub_nonneg.mpr h)]
-
 private noncomputable def shift (p : Parameter) (h : U) := trial p (p.1+h 0)
 
 private theorem at_truth (p : Parameter) : shift p 0 = density p := by
   simp [shift,trial]
 
-private theorem patch {p : Parameter} (hp : p ∈ domain) (hv : 1/2<p.2.2) (hv1 : p.2.2≤1) :
-    RootPatch volume (density p) (range (trial p)) (shift p) := by
-  obtain ⟨W,hw,he⟩ := Ged.location_root_envelope hp.1 hv hv1 one_pos p.1
-  refine ⟨1,W,one_pos,hw,fun _ _ ↦ ⟨_,rfl⟩,ae_of_all _ fun x ↦ ?_,?_⟩
-  · have hc : Continuous (fun h : U ↦ |x-(p.1+h 0)|/p.2.1) :=
-      (continuous_const.sub (continuous_const.add (PiLp.continuous_apply 2 _ 0))).abs.div_const _
-    change ContinuousOn (fun h : U ↦ exp (-log (2*p.2.1*Gamma (1+1/p.2.2))-
-      (|x-(p.1+h 0)|/p.2.1)^p.2.2)) _
-    exact (continuous_exp.comp (continuous_const.sub ((continuous_rpow_const hp.2.le).comp hc))).continuousOn
-  intro h hh
-  rw [norm_coord] at hh ⊢
-  exact he (h 0) hh
+private theorem modulus {p : Parameter} (hp : p ∈ domain) (hv : 1/2<p.2.2) (hv1 : p.2.2≤1) :
+    SquareModulus volume (shift p) := by
+  obtain ⟨r,W,hr,hW,h⟩ := Ged.location_square_modulus hp.1 hv hv1 p.1
+  refine ⟨r,W,hr,hW,?_⟩
+  filter_upwards [h] with x hx
+  intro u v hu hv
+  rw [norm_coord] at hu hv
+  rw [norm_coord,norm_coord,norm_coord]
+  exact hx (u 0) (v 0) hu hv
 
 private theorem deriv_shift {p : Parameter} (hp : p ∈ domain) :
     ∀ᵐ x ∂(volume : Measure ℝ), HasFDerivAt
@@ -140,10 +110,11 @@ theorem intrinsic_location_mle_limit {p : Parameter} (hp : p∈domain) (hv : 1/2
     simp only [dist_eq_norm,norm_coord]
     rfl
   let : Fact ((2 : ENNReal) ≠ ⊤) := ⟨by norm_num⟩
-  refine ⟨hc,(patch hp hv hv1).efficient (m := m.estimate) (θ := Held.scalar p.1)
-    (ν := law p) (P := P) (I := info p) (at_truth p)
+  refine ⟨hc,(modulus hp hv hv1).efficient (m := m.estimate) (θ := Held.scalar p.1)
+    (ν := law p) (P := P) (I := info p) (Q := range (trial p)) (at_truth p)
+    ⟨1,one_pos,fun _ _ ↦ ⟨_,rfl⟩⟩
     ((deriv_shift hp).mono fun _ h ↦ h.differentiableAt) ?_ (gram hp hv) rfl ?_ sample
-    ⟨1,one_pos,2,location_vc hp (fun h : Metric.closedBall (0 : U) 1 ↦ p.1+h.val 0)⟩ hc ?_
+    hc ?_
     (fun n ↦ (m.measurable_estimate n).aemeasurable)⟩
   · intro v h
     have he := gram hp hv v v
