@@ -103,8 +103,399 @@ quantiles would force $x=y=0$. Thus the two-dimensional information
 block is positive definite (`projection_information_pos`). Lean proves
 the Gaussian limit for every such normalized score sum at truth
 (`projection_clt`), even when the observations lack a finite mean.
-The full four-parameter estimator law also needs the shape directions
-and likelihood control at the optimizer.
+
+### Four regular scores in Lean
+
+The [shape calculation](../../lean/Asymptotics/Families/FKMLRegularShape.lean)
+uses the quantile velocity
+
+$$
+V_a(p)=\int_1^p u^{a-1}\log u\,du,\qquad V_0(p)=\tfrac12(\log p)^2.
+$$
+
+It differentiates the left quantile term in shape under the integral,
+including at zero. The right velocity is $-V_b(1-p)$. Differentiating
+$-V_a/D$ in probability gives the left score. Reflection gives the
+right score. For the singular term at the left end,
+$|V_a(p)|p^{-a}\le |\log p|T_{-a}(p)\le Kp^{-c}$ for some
+$\max(a,0)<c<1/2$. The opposite contribution is bounded by
+$(1-b)|\log p|$. These bounds give square integrability and the
+vanishing endpoint displacements give centering.
+
+The [information proof](../../lean/Asymptotics/Families/FKMLRegularInformation.lean)
+uses standardized location, log scale, left shape and right shape, in that
+order. A zero-variance projection forces its integrated score to vanish,
+so $x+yq(p)+zV_a(p)-wV_b(1-p)=0$ on the whole open interval. Differentiate
+in $p$ and divide by $p^{a-1}$. The right contribution vanishes at zero,
+forcing $y+z\log p\to0$ and hence $z=y=0$. Reflection gives $w=0$ and the
+original identity gives $x=0$.
+
+For $a,b\in[-1,1/2)$, `information_posDef`, `vector_clt` and
+`inverse_clt` therefore give, for the iid quantile sample,
+
+$$
+I\succ0,\qquad Z_n=n^{-1/2}\sum_i S(U_i)\Rightarrow N_4(0,I),
+\qquad I^{-1}Z_n\Rightarrow N_4(0,I^{-1}).
+$$
+
+### Fixed observations and moving supports in Lean
+
+The [likelihood proof](../../lean/Asymptotics/Families/FKMLRegularLikelihood.lean)
+uses the parameter change
+$(\mu+\sigma h_0,\sigma e^{h_1},a+h_2,b+h_3)$ and holds each
+observation $Q_0(u_i)$ fixed. The analytic inverse of the quantile
+moves with $h$. Its derivative contributes the probability displacement
+in the score. The divided difference of the exponential keeps this
+argument valid at either zero shape.
+
+For every finite sample with $0<u_i<1$, the extended log likelihood
+is finite in a neighborhood of zero and `sample_taylor` gives
+
+$$
+\ell_n(h)-\ell_n(0)
+=\langle\textstyle\sum_i S(u_i),h\rangle+B_n(h,h)+O_n(\|h\|^3).
+$$
+
+Here $B_n$ is bilinear. Both the neighborhood and the remainder constant
+may depend on the whole sample. In the [window proof](../../lean/Asymptotics/Families/FKMLRegularWindow.lean),
+`sample_gradient` identifies the actual gradient and `gradient_clt`
+gives its joint Gaussian limit after division by $\sqrt n$.
+
+For any true side $t<1/2$, put
+$G_t(p)=2p^{-t}+T_{-t}(p)=(2+T_t(p))p^{-t}$, with the positive tail
+convention above. This function is square integrable. The simultaneous
+support conditions follow if $\|h\|G_a(u_i)<1$ and
+$\|h\|G_b(1-u_i)<1$ for every observation. The strong law applied to
+squares implies that both sample maxima are $o(\sqrt n)$ almost surely.
+Thus `all_regular_windows` gives a single probability-one event on which,
+for every fixed $R>0$, eventually all admissible trials with
+$\|h\|\le R/\sqrt n$ have positive likelihood. This includes perturbations
+that create finite endpoints at either logarithmic shape.
+
+**Full regular expansion verified in Lean.** For positive scale and
+$a,b\in[-1,1/2)$ the [expansion proof](../../lean/Asymptotics/Families/FKMLRegularExpansion.lean)
+establishes `regular_hessian_integrable` and `regular_expansion`.
+On a single probability-one event, for every $R>0$,
+
+$$
+\sup_{\|h\|\le R/\sqrt n}
+\left|\ell_n(h)-\ell_n(0)-\left\langle\sum_{i=1}^n S(u_i),h\right\rangle
+-\frac n2\langle Hh,h\rangle\right|\longrightarrow0,
+\qquad H=\int_0^1 D_h^2 L(0,u)\,du.
+$$
+
+This covers the entire sample including both tails. The result is
+pointwise in the true shapes. The mean Hessian is integrable in
+operator norm and equals minus the Fisher information.
+
+### Information identity and local asymptotic normality
+
+The [Bartlett identity](../../lean/Asymptotics/Families/FKMLRegularBartlett.lean)
+`information_identity` establishes $H=-I$ for the full four-dimensional
+operator, including the mixed entries. The theorem `fisher_expansion`
+therefore gives, almost surely and uniformly on every bounded set of $v$,
+
+$$
+\ell_n(v/\sqrt n)-\ell_n(0)
+=\langle\Delta_n,v\rangle-\tfrac12\langle Iv,v\rangle+o(1),
+\qquad \Delta_n=n^{-1/2}\sum_i S(u_i).
+$$
+
+The score CLT gives $\Delta_n\Rightarrow N(0,I)$. At a true shape of
+$-1$ these derivatives are taken in the ambient chart. Local alternatives
+in the fitted model must respect the lower bound.
+
+Moving support makes the boundary terms important. For a direction $v$,
+define $G(t,p)$ by $Q_{tv}(G(t,p))=Q_0(p)$ near $t=0$. The
+[transport proof](../../lean/Asymptotics/Families/FKMLRegularFlux.lean)
+shows $\partial_p G=\exp(L(tv,p)-L(0,p))$. Analyticity permits commuting
+the probability derivative with the two directional derivatives. Thus
+$A_v(p)=\partial_t^2G(0,p)$ satisfies
+
+$$
+A_v'(p)=\langle H(p)v,v\rangle+\langle S(p),v\rangle^2.
+$$
+
+For any $\max(0,a,b)<c<1/2$, the inverse remainder bound implies
+$|A_v(p)|\le34\|v\|^2 m^{1-2c}$ near either end, where
+$m=\min(p,1-p)$. Both limits vanish since $1-2c>0$. Integration
+therefore gives the directional identity, and symmetry plus polarization
+gives the operator equality. This proof does not require a common support
+for nearby parameters.
+
+### Global root-n localization (verified in Lean)
+
+Fix a true chart $q=(m,\sigma,a,b)$ with $\sigma>0$ and
+$a,b\in[-1,1/2)$. For a competitor $z$, write
+$h=((m_z-m)/\sigma,\log(\sigma_z/\sigma),a_z-a,b_z-b)$.
+The [global comparison](../../lean/Asymptotics/Families/FKMLRegularGlobal.lean)
+`global_radius` gives a deterministic $k>0$ such that, almost surely for
+all sufficiently large $n$, **every** admissible $z$ satisfying
+$\ell_n(z)\ge\ell_n(q)$ obeys
+
+$$
+k\sqrt n\,\|h\|\le\|\Delta_n\|.
+$$
+
+The comparison uses the extended physical log likelihood for observations
+$X_i=Q_q(U_i)$ with iid uniform $U_i$. The theorem `physical_law` identifies
+the sampling law. The pathwise bound is simultaneous over competitors.
+By the score CLT, `restricted_mle_localization` gives
+$\sqrt n\,h=O_P(1)$ for every almost-everywhere measurable selection that
+eventually maximizes over the domain intersected with a fixed set containing
+truth. This covers all 15 nonempty free-coordinate patterns with correctly
+specified holds, even if the maximum is tied.
+
+The proof needs an upper bound beyond the windows where the two-sided
+Taylor estimate holds. A zero likelihood cannot compete. For positive
+likelihood and $\|h\|\le1$, the scale bound on density gives
+$L(h,p)-L(0,p)\le2(1+|\log\min(p,1-p)|)$. Outside the Taylor radius,
+$\|h\|w(p)\ge1$. Increasing the power in $w$ slightly while keeping it
+below $1/2$ absorbs the logarithm. The squared score is integrable as well.
+This gives the [one-sided tail bound](../../lean/Asymptotics/Families/FKMLRegularUpper.lean)
+`upper_tails` throughout the unit ball. Combining it with the central
+expansion and positive definite information gives the
+[local penalty](../../lean/Asymptotics/Families/FKMLRegularLocalize.lean)
+$\ell_n(z)-\ell_n(q)\le\sqrt n\langle\Delta_n,h\rangle-nk\|h\|^2$
+in a fixed neighborhood, eventually almost surely. Strong global exclusion
+handles its complement.
+
+### Regular joint MLE law (verified in Lean)
+
+Fix $-1\le a,b<1/2$. In the coordinates of the expansion, let $C$ be the
+[cone](../../lean/Asymptotics/Families/FKMLRegularCone.lean) of displacements
+with zero in each held coordinate and a nonnegative entry for each free
+shape equal to $-1$ at truth. Every feasible displacement belongs to $C$.
+Conversely, every bounded portion of $C$ gives feasible perturbations
+after division by $\sqrt n$ for all sufficiently large $n$.
+
+Write $I$ for the full Fisher information in these coordinates and put
+$T(z)=\arg\max_{v\in C}\{z^\top v-v^\top I v/2\}$. For any a.e. measurable
+selection that almost surely eventually maximizes the global likelihood
+with correctly specified holds, [`regular_mle`](../../lean/Asymptotics/Families/FKMLRegularMLE.lean)
+proves both
+
+$$
+\sqrt n\,\hat h_n - T(\Delta_n) \to_P 0,
+\qquad \sqrt n\,\hat h_n \Rightarrow T(Z),\quad Z\sim N_4(0,I).
+$$
+
+Localization and score tightness put both candidates in a common bounded
+window with arbitrarily high probability. There the uniform expansion
+bounds their quadratic objective gap. Positive curvature bounds the squared
+distance by a constant times that gap. This works for all 15 choices of
+free coordinates and does not require uniqueness of the sample maximum.
+
+For all coordinates free and both shapes strictly above $-1$, `interior_mle`
+gives $N_4(0,I^{-1})$ directly. At a lower boundary, $T$ projects $I^{-1}Z$
+onto $C$ in the Fisher metric. Correlation can move other coordinates too.
+
+### Central and tail estimates for the expansion
+
+The [central expansion](../../lean/Asymptotics/Families/FKMLRegularCentral.lean)
+controls the total approximation error for observations in any fixed compact
+set $K\subset(0,1)$ of true quantile probabilities. Write $L(h,u)$ for one
+log density and $H_K=\int_K D_h^2 L(0,u)\,du$. For each such $K$,
+`central_windows` proves almost surely, for every $R>0$,
+
+$$
+\sup_{\|h\|\le R/\sqrt n}
+\left|\sum_{i:u_i\in K}
+  [L(h,u_i)-L(0,u_i)-\langle S(u_i),h\rangle]
+  -\frac n2\langle H_K h,h\rangle\right|\longrightarrow 0.
+$$
+
+Joint analyticity gives a common neighborhood by compactness. The strong
+law controls the empirical Hessian at zero. The factor $n$ counts the
+whole sample because the integral already includes the mass of $K$.
+This step works for any positive scale, even outside the regular region.
+
+The [tail proof](../../lean/Asymptotics/Families/FKMLRegularTail.lean)
+gives two different conclusions. First, for $a,b<1/2$, put
+$W(u)=|G_a(u)|+|G_b(1-u)|$. On a single probability-one event,
+`shrinking_energy` gives
+
+$$
+\frac1n\sum_{i:u_i\notin[t_n,1-t_n]}W(u_i)^2\longrightarrow0
+$$
+
+for every $t_n\to0$, including cutoffs selected from the sample.
+This controls the support guards. A separate estimate is needed to
+control the actual change in log density.
+
+Second, let $D(h,u)=L(h,u)-L(0,u)-\langle S(u),h\rangle$.
+The intermediate theorem `full_windows` assumes an integrable Hessian at zero and
+measurable functions $w\in L^2$, $0\le B\in L^1$ such that
+
+$$
+\|h\|\,|w(u)|<1\quad\Longrightarrow\quad
+|D(h,u)|\le \|h\|^2 B(u)\qquad (0<u<1).
+$$
+
+Under these assumptions, for each fixed $R,\varepsilon>0$, almost surely
+for all sufficiently large $n$,
+
+$$
+\sup_{\|h\|\le R/\sqrt n}\left|\sum_{i=1}^n D(h,u_i)
+-\frac n2\langle Hh,h\rangle\right|\le\varepsilon,
+\qquad H=\int_0^1 D_h^2 L(0,u)\,du.
+$$
+
+The proof subtracts each score before bounding the absolute tail error.
+The central and tail scores can have nonzero means that cancel only in
+the full sample.
+
+### One-observation Taylor bound and integrability
+
+The [Lean Taylor proof](../../lean/Asymptotics/Families/FKMLRegularTaylor.lean)
+gives a sharper reduction. For any positive scale and $0<u<1$,
+`observation_taylor` proves
+
+$$
+D(h,u)=\tfrac12\langle H(u)h,h\rangle+o(\|h\|^2),
+\qquad H(u)=D_h^2 L(0,u).
+$$
+
+For fixed $u$, take $h=tv$ and let $t\downarrow0$. Any local bound
+$|D(h,u)|\le B(u)\|h\|^2$ implies
+$|\langle H(u)v,v\rangle|\le2B(u)\|v\|^2$. Symmetry and the Rayleigh
+quotient give $\|H(u)\|\le2B(u)$, so an integrable scalar bound also
+proves Hessian integrability (`TailBound.integrable`). The neighborhood
+can depend arbitrarily on $u$ for this implication.
+
+For the stochastic expansion, `core_taylor` and `patch_tails` handle
+any fixed compact middle interval. The theorem `power_tail_windows`
+therefore needs just the displayed bound on $D$ near the two ends with
+$w(u)=c(u^{-\alpha}+(1-u)^{-\beta})$ and $B=w^2$, where
+$\alpha,\beta<1/2$. It proves both integrability and the expansion.
+Lean also verifies a moving-shape estimate for the quantile itself.
+For $|x\log p|\le1$, `velocity_shape_deriv` and `moving_acceleration` give
+
+$$
+|\partial_a^2 T_{a+x}(p)|\le |\log p|^3(1+e\,p^a).
+$$
+
+This holds through shape zero.
+
+#### Inverse displacement (verified in Lean)
+
+The [inverse proof](../../lean/Asymptotics/Families/FKMLRegularInverse.lean)
+holds the observation fixed. Let $p$ be the true left probability,
+$u$ the probability of that observation under the perturbed parameters,
+and $r=\|h\|$. For $a<1$ and $\alpha>\max(0,a)$, `inverse_left`
+proves that for each $\varepsilon>0$ and all sufficiently small $p>0$,
+simultaneously for all $r\le p^\alpha$, there is an interior solution with
+
+$$
+\max\{|\log u-\log p|,|\log(1-u)-\log(1-p)|\}
+\le \varepsilon\,r/p^\alpha.
+$$
+
+Positive scale makes the solution unique by strict monotonicity.
+The theorem `inverse_right` gives the same conclusion with true probability
+$1-p$ and $\alpha>\max(0,b)$ for $b<1$. All four coordinates may move.
+
+In standardized units, the forward error at $p$ is bounded by
+$r[1+C_a(p)+C_b(1-p)]$ where
+$C_a(p)=2(1+|\log p|)|\log p|(1+p^a)$. Multiplication of the bracket
+by $p^{\alpha-a}$ gives a quantity tending to zero. On $[p/2,2p]$
+the trial quantile derivative is at least $e^{-1}2^{a-1}p^{a-1}$
+for sufficiently small $p$. These bounds bracket the inverse and
+give $|u-p|\le\varepsilon p\,r/p^\alpha$ (`left_trial`).
+
+The theorem `inverseAt.log_bound` transfers the two log bounds to log
+density. With $B$ denoting the displayed upper bound, the absolute change
+is at most $|h_1|$ plus the larger of
+$|a+h_2-1|B+|h_2\log p|$ and $|b+h_3-1|B+|h_3\log(1-p)|$.
+
+#### Quadratic tail remainder (verified in Lean)
+
+The [remainder proof](../../lean/Asymptotics/Families/FKMLRegularRemainder.lean)
+uses differences of the quantile equation. It avoids differentiating
+the inverse twice. Choose $\max(0,a,b)<\alpha<1/2$, write
+$m=\min(p,1-p)$, $E=\|h\|/m^\alpha$ and let $D_0=Q'(p)$.
+For sufficiently small $m$ and $E\le 1/100$, the inverse log changes
+are bounded by $E$, and the forward error bound above is at most
+$E m D_0$. The following estimates explain the constants in the proof.
+
+1. At fixed probability, integrate $|e^z-1-z|\le z^2$ with
+   $z=h_1+h_2\log t$ on the left and $z=h_1+h_3\log t$ on the right.
+   This bounds the combined remainder by $E^2 m D_0$.
+2. Between $p$ and $u$, each scaled slope changes by at most $8E$
+   times its original value. Since $|u-p|\le2Em$, moving the inverse
+   adds at most $16E^2mD_0$ to the error. Dividing by $D_0$ gives
+   $|u-p-d|\le17E^2m$, where $d$ is the linear inverse displacement.
+3. Each unscaled slope term has relative error at most $53E^2$ after
+   subtracting its linear part. Taking the logarithm of the sum adds
+   at most $128E^2$. The linear part of the log density equals the
+   score contribution, giving $|D(h,p)|\le181E^2$.
+
+Consequently `quadratic_tails` works with
+$w(p)=100(p^{-\alpha}+(1-p)^{-\alpha})$ and $B=w^2$ near either
+endpoint. The condition $\|h\|w(p)<1$ implies $E<1/100$.
+The proof of `regular_envelopes` adds constants for the compact middle
+interval, preserving $w\in L^2$ and $B\in L^1$. These estimates discharge
+all analytic hypotheses of `full_windows`.
+
+#### Alternative proof by implicit differentiation (on paper)
+
+Fix true shapes $a,b<1/2$. Choose $\max(a,0)<\alpha<1/2$ and
+$\max(b,0)<\beta<1/2$. At the left end write $p=u$, $s=p^\alpha$,
+$h=sz$, $v=pe^y$ and $Q_{a,b}(v)=T_b(1-v)-T_a(v)$, with
+$T_a(v)=\int_v^1 t^{a-1}\,dt$. Use the scaled inverse equation
+
+$$
+F_p(z,y)=p^{-a}\{sz_0+e^{sz_1}Q_{a+sz_2,b+sz_3}(v)-Q_{a,b}(p)\}=0.
+$$
+
+On $\|z\|,|y|\le1$ and for sufficiently small $p$, the derivative
+
+$$
+\partial_yF_p=e^{sz_1}\left[
+ e^{ay+sz_2(\log p+y)}+p^{-a}v(1-v)^{b+sz_3-1}\right]
+$$
+
+is bounded below by a positive constant independent of $p$. It and its
+first derivatives are bounded above in absolute value, since
+$s|\log p|$ is bounded, $v\asymp p$, and $1-a>0$.
+For the remaining derivatives use, for $0\le j\le2$,
+
+$$
+|\partial_A^j T_A(v)|\le
+ C(1+|\log p|^{j+1})(1+p^a),\qquad A=a+sz_2.
+$$
+
+Indeed $t^{sz_2}$ stays bounded on $[v,1]$ and the substitution
+$t=e^{-r}$ bounds the integral by its interval length times the
+maximum of $r^j e^{-ar}$ there. This covers $a=0$ as well.
+The opposite tail and its shape derivatives are bounded since
+$1-v$ stays away from zero. Each first or second pure $z$ derivative
+(including mixed coordinates) contains at least one factor $s$.
+Thus their bounds involve at most
+$C(p^{\alpha-a}+p^\alpha)(1+|\log p|^3)$, uniformly bounded.
+
+Since $F_p(0,0)=0$, the bound on $\partial_z F_p$ and the lower bound
+on $\partial_y F_p$ give opposite signs at $y=\pm1$ for $\|z\|\le r$
+with one $r>0$ independent of $p$. The unique root $y_p(z)$ stays inside
+the interval. Implicit differentiation gives uniformly bounded first and
+second derivatives, dividing by $\partial_y F_p$ at each step.
+
+Up to a constant independent of $z$, the log density there is
+
+$$
+-sz_1-\log\left[
+ e^{(a-1)y+sz_2(\log p+y)}
+ +p^{1-a}(1-pe^y)^{b+sz_3-1}\right],\qquad y=y_p(z).
+$$
+
+The first summand inside the logarithm is uniformly positive. Both
+summands and their first two derivatives are bounded by the preceding
+estimates. Taylor's theorem in $z$ now gives
+$|D(h,p)|\le C p^{-2\alpha}\|h\|^2$ for $\|h\|\le r p^\alpha$.
+Reflection exchanges the shapes and reverses the location shift,
+preserving the norm. This gives the right bound with $1-p,\beta$.
+Choose $c$ at least both reciprocal radii and both square roots of the
+remainder constants to obtain the hypothesis of `power_tail_windows`.
 
 See the [Lean results and residual test](fractional_lean.md) for the
 precise scope of the machine-checked fractional endpoint laws. The
@@ -297,6 +688,31 @@ and integrability of $\|S\|^2$, with the critical poles absent there.
 Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
+
+**One fractional side and one regular side (verified in Lean).**
+Orient the quantile from the fractional endpoint, with shape
+$t\in(1/2,1)$ there and $r\in[-1,1/2)$ opposite. Holding the left endpoint
+$m-\sigma/t$ fixed gives the three scores for log scale, $t$ and $r$
+
+$$
+S=(S_{\log\sigma}+S_m/t,\ S_t-S_m/t^2,\ S_r),
+$$
+
+where $S_m$ uses standardized location. The two corrections cancel
+the singular location term. In particular, the coefficient of $S_m$
+in the adjusted shape score is $p^t(\log p/t-1/t^2)$.
+[`moments`](../../lean/Asymptotics/Families/FKMLMixedScore.lean)
+proves square integrability, centering and positive-definite covariance
+$I$ even at $r=-1$. Reflection exchanges the physical left and right shapes.
+
+For any fixed finite list of endpoint trials, `left_joint` and `right_joint`
+give joint convergence of the fractional model's feasibility and log
+likelihood records and $n^{-1/2}\sum_i S_i$. The limit records share
+one Poisson process of exponent $1/t$, independent of $N_3(0,I)$.
+The [record proof](../../lean/Asymptotics/Families/FKMLMixedRecords.lean)
+first restricts to a rare window and then removes the cutoff.
+This result does not yet transfer the fractional model to the full FKML
+likelihood or its global maximizer.
 
 For the second-order increments work on bounded scaled boxes.
 On a fractional side require $\min_i Y_i+z\ge\delta>0$.
