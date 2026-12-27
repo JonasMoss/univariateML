@@ -956,19 +956,42 @@ The common sign of the pole changes and `pole_dominates` absorb the
 summed error into an arbitrarily small multiple of the total pole change.
 The centered remainder and central scale score are negligible on the
 $n^t$ scale. This yields the fitted pole equation to $o_P(1)$ after
-normalization, without assuming a rate. The finite mixed region thus
-has three global laws. For $r\le 0$ only location alone is covered.
+normalization, without assuming a rate.
 
-**Fast shape alone (conditional in Lean).**
-[`held_fast_equation`](../../lean/Asymptotics/Families/FKMLMixedHeldFast.lean)
-proves the score decomposition with location held and fast shape free.
-With scale also held, $\hat t-t=-\hat t h$ exactly. Thus
-$n^t(\hat t-t)\Rightarrow -tH_{1/t}$ if the normalized regular drift
-vanishes. With the slow shape held, `fast_shape_of_envelope` reduces
-this to a single-observation bound, `FastEnvelope`. It requires that
-the absolute change in the regular part of the rescaled fast score
-is at most $k|D|+|h|W_k(p)$ uniformly for nearby fast shapes. This
-inequality remains an assumption.
+**Fast shape alone, throughout the mixed regime.**
+For $-1\le r<1/2<t<1$, in either orientation, with location, scale
+and the slow shape held at truth,
+[`fast_shape_limit`](../../lean/Asymptotics/Families/FKMLFastLimit.lean)
+proves the pointwise global MLE law
+
+$$
+n^t(\hat t-t)\Rightarrow -tH_{1/t}.
+$$
+
+The exact identity is $\hat t-t=-\hat t h$. The
+[score decomposition](../../lean/Asymptotics/Families/FKMLMixedHeldFast.lean)
+and the same absorption argument as for scale reduce the proof to
+`FastEnvelope`. For each $k>0$ sufficiently small, the regular error
+must be bounded by $k|D|+C_k|h|$ for nearby fits. Here $C_k$ can be
+chosen independently of the observation.
+
+To see the cancellation, fix the standardized observation $x$ and
+vary the fast shape $a$. Let $p_a$ be its fitted probability and
+$g_a=1+ax$. Write $S_a$ for the log likelihood derivative in $a$ at
+fixed $x$, and $F(a)=-a^3 S_a/(1-a)$. The comparison pole is
+$P(a)=a/g_a$, so $P'(a)=1/g_a^2$. The
+[fixed-observation derivative](../../lean/Asymptotics/Families/FKMLFastDerivative.lean)
+and [fast-end limits](../../lean/Asymptotics/Families/FKMLFastNear.lean)
+give $g_a^2 F'(a)\to1$ jointly as $a\to t$ and $p_a\downarrow0$.
+At the [opposite end](../../lean/Asymptotics/Families/FKMLFastFar.lean)
+both $S_a$ and its derivative tend to zero. Thus
+[compactness](../../lean/Asymptotics/Families/FKMLFastCompact.lean)
+gives $|F'-P'|\le kP'+C$ uniformly in the probability.
+[Comparison along the shape interval](../../lean/Asymptotics/Families/FKMLFastPath.lean)
+yields the required bound since $|\hat t-t|\le |h|$.
+
+This brings the global count to 4/15 when $r>0$ and 2/15 when
+$r\le0$. The latter two cases are location alone and fast shape alone.
 
 **Global mixed fits with location held (conditional in Lean).**
 [`held_joint`](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)

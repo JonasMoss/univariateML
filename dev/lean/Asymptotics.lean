@@ -183,6 +183,12 @@ public import Asymptotics.Families.FKMLMixedHeldScale
 public import Asymptotics.Families.FKMLMixedHeldBound
 public import Asymptotics.Families.FKMLMixedHeldPole
 public import Asymptotics.Families.FKMLMixedHeldFast
+public import Asymptotics.Families.FKMLFastDerivative
+public import Asymptotics.Families.FKMLFastNear
+public import Asymptotics.Families.FKMLFastFar
+public import Asymptotics.Families.FKMLFastPath
+public import Asymptotics.Families.FKMLFastCompact
+public import Asymptotics.Families.FKMLFastLimit
 public import Asymptotics.Families.FKMLMixedCurvature
 public import Asymptotics.Families.FKMLMixedDrift
 public import Asymptotics.Families.FKMLMixedLocation
