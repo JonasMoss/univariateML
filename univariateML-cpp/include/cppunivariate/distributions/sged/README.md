@@ -156,6 +156,7 @@ The skew generalized error distribution extends the exponential-power family wit
 The [fixed-skew pilot](../../../../../dev/validation/rounding/native/skewged64.md)
 estimates public mean, SD or both with shape parameters held for
 [#90](https://github.com/JonasMoss/univariateML/issues/90).
+Lean also checks the [standardized half-GED moment](../../../../../dev/validation/rounding/native/skew_gamma.md) as a standalone binary64 constant.
 
 ## Details
 

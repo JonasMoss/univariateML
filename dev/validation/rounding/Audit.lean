@@ -29,6 +29,7 @@ import UnivariateML.Family.GEDLocationCheck
 import UnivariateML.Family.GammaPrimitive
 import UnivariateML.Family.GammaRatioShift
 import UnivariateML.Family.GammaRatioCheck
+import UnivariateML.Family.SkewGammaCheck
 import UnivariateML.Family.GEDLossBox
 import UnivariateML.Family.GEDScaleCheck
 import UnivariateML.Family.GEDJointCheck
@@ -592,6 +593,10 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.GammaPrimitive.bounds
 #print axioms UnivariateML.GammaRatioShift.shift
 #print axioms UnivariateML.GammaRatioCheck.Valid.sound
+#print axioms UnivariateML.SkewGammaCheck.Inside.sound
+#print axioms UnivariateML.SkewGammaCheck.SGED.sound
+#print axioms UnivariateML.SkewGammaCheck.SSTD.sound
+#print axioms UnivariateML.SkewGammaCheck.ST.sound
 #print axioms UnivariateML.GEDLossBox.sound
 #print axioms UnivariateML.GEDLocationCheck.Bracket.correct
 #print axioms UnivariateML.GEDScaleCheck.Valid.sound

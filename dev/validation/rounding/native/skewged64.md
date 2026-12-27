@@ -4,6 +4,8 @@
 [Header](skewged64.hpp) · [Checks](check_skewged64.py) ·
 [Moment equations](../../../../univariateML-cpp/include/cppunivariate/distributions/sged/README.md#details)
 
+A separate [Lean check](skew_gamma.md) verifies rounding of the standardized half-GED moment.
+
 `snorm` holds skew $r>0$. `sged` also holds shape $p>0$.
 Both fit public mean and SD, either jointly or holding one fixed.
 Normal is the case $p=2$. The symmetric case delegates to the

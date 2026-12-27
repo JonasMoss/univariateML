@@ -222,3 +222,25 @@ in the same unit. The [joint proof](../lean/UnivariateML/Family/GEDJointCheck.le
 uses a refined signed bracket or exact symmetry above shape one.
 Below one, a reflected pair of optimal knots has the same loss and
 therefore the same optimal scale.
+
+## Skew-family constants
+
+Write $R(x,y)=\log(\Gamma(y)/\Gamma(x))$ and
+$H=R(1/2,1)=-\log\sqrt{\pi}$. The latter identity allows the same
+ratio checker to handle the Gaussian factor. For the three pilots,
+[SkewGammaCheck](../lean/UnivariateML/Family/SkewGammaCheck.lean)
+encloses the log of each constant as follows.
+
+| Pilot | Positive constant | Log enclosure formula |
+|---|---|---|
+| SGED, $p>0$ | $\Gamma(2/p)/\sqrt{\Gamma(1/p)\Gamma(3/p)}$ | $(R(1/p,2/p)-R(2/p,3/p))/2$ |
+| Standardized skew Student, $\nu>2$ | $\Gamma((\nu-1)/2)\sqrt{(\nu-2)/\pi}/\Gamma(\nu/2)$ | $H-R((\nu-1)/2,\nu/2)+\log(\nu-2)/2$ |
+| Azzalini skew-t, $\nu>0$ | $\Gamma((\nu+2)/2)/(\Gamma((\nu+1)/2)\sqrt{\pi})$ | $H+R((\nu+1)/2,(\nu+2)/2)$ |
+
+For a positive finite binary64 candidate, strict inequalities against
+both logged midpoint cuts prove nearest rounding. The first two
+quantities set the shift and spread in the standardized models. The last
+normalizes the density used in the slant score. A downstream enclosure
+must propagate uncertainty in these quantities. Substituting a rounded
+intermediate as an exact constant could change the fitted word.
+See the [standalone checks](../validation/rounding/native/skew_gamma.md).

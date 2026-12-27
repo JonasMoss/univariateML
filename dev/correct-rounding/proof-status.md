@@ -190,6 +190,11 @@ uniqueness theorem in addition to the numerical root enclosure.
 
 The [folded normal](../validation/rounding/native/foldnorm64.md) uses
 existing Lean global results for each hold. Its numerical cuts lack Lean replay.
+
+[SkewGammaCheck](../validation/rounding/native/skew_gamma.md) verifies
+standalone binary64 moments for SGED and SSTD and the skew-t slant
+normalizer. These checks add no fitted configurations to the inventory.
+
 [GED](../validation/rounding/native/ged64.md) checks location above shape
 one by strict convexity, shape one by median ranks and exact squared
 scale comparisons, and shape two by the normal likelihood identity.

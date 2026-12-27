@@ -3,11 +3,13 @@
 [Issue #90](https://github.com/JonasMoss/univariateML/issues/90) ·
 [Header](sstd64.hpp) · [Dossier](../../../../univariateML-cpp/include/cppunivariate/distributions/sstd/README.md#held-shape-scalar-certificates)
 
+A separate [Lean check](skew_gamma.md) verifies rounding of the standardized half-Student moment.
+
 The pilot estimates public mean $M$, standard deviation $S$ or both,
 holding $\nu>2$ and $\xi>0$. All three configurations have restrictions.
 The dossier gives counterexamples to unrestricted conditional uniqueness.
 The arguments below and FLINT Arb enclosures supply the checks. There is
-no numerical Lean replay.
+no numerical Lean replay for the fitted coefficients.
 
 Write $h=m_u$ and $d=s_u$ for the standardized core mean and SD in
 the dossier. At $z=(x-M)d/S+h$ let $c=\sqrt{\nu-2}\,\xi^{\operatorname{sign}(z)}$

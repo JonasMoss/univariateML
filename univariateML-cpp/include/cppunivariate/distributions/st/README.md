@@ -441,6 +441,7 @@ checks slant at fixed location, scale and df, symmetric scale and
 paired joint scale and slant for [#90](https://github.com/JonasMoss/univariateML/issues/90).
 Lean verifies [exact scale and slant comparisons](../../../../../dev/research/skew-t-rounding.md)
 for both scale calls and the paired, one-sided and flat slant cases.
+Lean also checks the [slant density normalizer](../../../../../dev/validation/rounding/native/skew_gamma.md) as a standalone binary64 constant.
 
 ## Conditional skew certificate
 
