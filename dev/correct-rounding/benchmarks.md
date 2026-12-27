@@ -26,6 +26,42 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Log-logistic](../validation/rounding/llogistic.md#reproduction-and-observations) | 1,064 of 1,136 runs certified natively. All 72 retries matched the profile. | As for logistic, the scalar and vector builds reuse samples. |
 | [Log-normal and logit-normal](../validation/rounding/native/logtransform64.md) | 206 requests matched Python. | Lean accepted 169 finite fits and ten unbounded cases and rejected 397 alterations. |
 | [Logarithmic series](../validation/rounding/native/lgser64.md) | 90 requests matched Python. | Lean accepted 80 finite fits and five unattained suprema and rejected 298 alterations. |
+| [Gamma, inverse gamma, log-gamma and Nakagami](../validation/rounding/native/gamma64.md) | 188 requests matched Python. | Lean verified 104 finite fits, ten overflows and nine unbounded likelihoods and rejected 219 alterations. |
+| [Beta](../validation/rounding/native/beta64.md) | 51 requests and 315 campaign fits matched Python. | Lean verified 31 finite fits and two unbounded likelihoods and rejected 95 alterations. |
+| [Five fixed beta maps](../validation/rounding/native/betatransfer64.md) | 80 requests and 141 comparison fits matched Arb. | Lean accepted 32 pairs and five unbounded cases and rejected 133 alterations. |
+| [Transformed and inverse transformed gamma](../validation/rounding/native/trgamma64.md) | 48 requests and 80 comparison fits matched Arb. | Lean accepted 14 finite fits and two overflows and rejected 64 alterations. |
+| [Fixed power with scale free](../validation/rounding/native/powergamma64.md) | 78 requests and a 130-case comparison matched Arb. | Lean accepted 22 fits and two unbounded cases and rejected 72 alterations. |
+| [Burr and inverse Burr](../validation/rounding/native/burrrate64.md) | 46 requests and 88 campaign cases matched Arb. | Lean accepted 14 fits and rejected 56 alterations. |
+| [Conditional Gompertz](../validation/rounding/native/gompertzheld64.md) | 33 requests and 88 comparison cases matched Arb. | Lean accepted 15 outcomes and rejected 35 alterations. |
+| [Yule–Simon](../validation/rounding/native/yule64.md) | 82 seeded fits passed exact comparisons. | Lean accepted 13 checks and rejected 22 changes. |
+| [Zeta](../validation/rounding/native/zeta64.md) | 46 fits matched Arb at both cuts. | Lean replayed one high exponent and an all-ones boundary. |
+| [Inverse Pareto](../validation/rounding/native/invpareto64.md) | 178 fits, 17 overflows and 22 invalid requests. | Lean accepted 90 fits and rejected 94 alterations. |
+| [Pareto II](../validation/rounding/native/pareto264.md) | 47 fixed and 192 seeded requests checked. | Lean accepted 19 fits and rejected 19 alterations. |
+| [CMP](../validation/rounding/native/cmp64.md) and [CMB](../validation/rounding/native/cmb64.md) | All 200 seeded fits certified with dispersion held. | CMB also holds size. Lean accepted 22 fixed examples and rejected 22 alterations. |
+| [Pareto III](../validation/rounding/native/pareto364.md) | 58 fixed cases and 120 certified seeded fits. | Fixed threshold throughout. |
+| [Paralogistic and inverse](../validation/rounding/native/paralogis64.md) | 90 fixed cases and 160 certified seeded fits. | Joint and held shape. |
+| [Held scale](../validation/rounding/native/paralogis_shape64.md) | 42 fixed cases and 120 certified seeded fits. | Includes competing maxima. |
+| [Urn laws](../validation/rounding/native/urn64.md) | 45 fixed and 519 campaign requests, including 44 finite ties in the campaign. | Lean accepted 28 fixed and 211 campaign outcomes and rejected 553 alterations. |
+| [Beta count laws](../validation/rounding/native/betacount64.md) | 78 fixed and 320 seeded requests. | Lean accepted 51 trial-count fits and two overflows and rejected 181 mutations. |
+| [GED](../validation/rounding/native/ged64.md) | 56 fixed, 168 seeded and 12 scale stress cases. | Lean accepted 43 fixed, all seeded and all stress requests. It rejected 309 mutations. |
+| [Folded normal](../validation/rounding/native/foldnorm64.md) | 50 fixed and 240 seeded. | 239 certified and one unbounded in the campaign. |
+| [Triangular](../validation/rounding/native/triang64.md) | 63 fixed and 320 seeded. | Lean accepted 362 outcomes, including 75 tied sets, and rejected 619 mutations. |
+| [GPD and GEV](../validation/rounding/native/extremevalue64.md) | 110 fixed and 288 seeded. | Lean accepted 321 outcomes and rejected 634 mutations across both families. |
+| [Generalized gamma](../validation/rounding/native/gengamma64.md) | 82 fixed and 150 seeded. | Lean accepted 200 requests including all 150 seeded fits and rejected 341 mutations. |
+| [Shifted Gompertz](../validation/rounding/native/sgomp64.md) | 61 fixed and 240 seeded. | Lean accepted 277 outcomes and rejected 455 mutations. |
+| [Skellam](../validation/rounding/native/skellam64.md) | 57 fixed and 240 seeded. | All seeded fits certified, including 80 joint single-magnitude fits. |
+| [Two Weibull extensions](../validation/rounding/native/weibullextra64.md) | 98 fixed and 256 seeded. | All seeded fits certified, including 64 joint scale and shape pairs. |
+| [Skew normal and GED](../validation/rounding/native/skewged64.md) | 104 fixed and 240 seeded. | Six fixed intervals and all seeded fits certified. Separate shape-one replay accepted 47 fits and rejected 241 mutations. |
+| [Skew Student](../validation/rounding/native/sstd64.md) | 43 fixed and 144 seeded. | One fixed pair of tied means and all seeded fits certified. |
+| [Azzalini skew normal](../validation/rounding/native/sn64.md) | 58 fixed and 200 seeded. | All seeded fits certified across five configurations. |
+| [Azzalini skew-t](../validation/rounding/native/st64.md) | 67 fixed and 192 seeded. | Lean accepted 163 outcomes and rejected 388 mutations. |
+| [Bhattacharjee](../validation/rounding/native/bhatt64.md) | 66 fixed and 200 seeded. | All seeded fits certified across five configurations. |
+| [EMG](../validation/rounding/native/emg64.md) | 54 fixed and 216 seeded. | All seeded fits certified. |
+| [NIG](../validation/rounding/native/nig64.md) and [slash](../validation/rounding/native/slash64.md) | 88 fixed and 204 seeded. | 60 NIG and 144 slash seeded fits certified. |
+| [Tukey lambda](../validation/rounding/native/tlambda64.md) | 109 fixed and 320 seeded. | Lean accepted 399 outcomes and rejected 1,065 mutations. |
+| Native [discretized normal](../validation/rounding/native/dnorm64.md), [gamma](../validation/rounding/native/dgamma64.md) and [discrete Weibull](../validation/rounding/native/dweibull64.md) | 311 certified pairs and 19 unattained suprema across 330 seeded cases. | Conditional moments recovered the Python gamma deferral. |
+| Python [Discretized normal](../validation/rounding/dnorm_joint.md), [gamma](../validation/rounding/dgamma_joint.md) and [discrete Weibull](../validation/rounding/dweibull_joint.md) | 310 certified pairs, 19 unattained suprema and one deferral across 330 seeded cases. | Arb verification only. |
+| [Double Pareto](../validation/rounding/native/doublepareto64.md) | 41 requests and 160 campaign cases matched rational rank or high-precision rate checks. | Lean accepted 14 outcomes and rejected 35 alterations. |
 | [Digamma](../validation/rounding/native/digamma.md) | 63 enclosures matched Arb. | Lean checked all 63 and rejected 126 alterations. |
 | [Inverse exponential and inverse Gaussian](../validation/rounding/native/inverse64.md) | 196 requests matched exact fractions. | Lean accepted 143 finite fits, 19 unbounded cases and two overflows. |
 | [Continuous and discrete uniform](../validation/rounding/native/uniform64.md) | 273 requests matched Python. | Lean accepted 176 fits, six collapses and 70 incompatible holds. |

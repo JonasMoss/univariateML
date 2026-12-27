@@ -125,6 +125,13 @@ With free $\mu$ and a relative spread $(\max x-\min x)/\min x$ below $10^{-6}$ (
 
 For $|Q|>10^{-2.5}$ the inverse uses the shared two-word log gamma quantile (see the [gamma dossier](../gamma/README.md)), with $a=1/Q^2$ itself in two words. For smaller $|Q|$, including zero, it solves for $w=(\log X-\mu)/\sigma$ on the centered integral and takes the last Newton residual with a two-word deviance. The exponent $\mu+\sigma w$ is rounded only by the final exponential. Shapes above $10^{10}$, and $\sigma/|Q|\ge10^8$, keep the one-word limits.
 
+## Correct rounding research
+
+The [fixed-shape pilot](../../../../../dev/validation/rounding/native/gengamma64.md)
+rounds either or both free coordinates with Prentice shape held.
+See [#90](https://github.com/JonasMoss/univariateML/issues/90).
+Lean checks both holds and the joint fit at nonzero shape with strict signs. Shape zero uses the lognormal checker.
+
 ## Details
 
 At fixed finite $Q$, holding scale permits a unique location estimate even for

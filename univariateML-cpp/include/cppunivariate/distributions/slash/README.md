@@ -113,6 +113,11 @@ existence:
 The slash distribution is a normal variate divided by an independent uniform variate, with location $\mu$ and positive scale $\sigma$. The random denominator
 produces heavy tails; $\sigma$ describes scale rather than a standard deviation.
 
+## Correct rounding research
+
+The [native pilot for conditional fits and balanced pairs](../../../../../dev/validation/rounding/native/slash64.md)
+records the global arguments and numerical checks for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 With location free, [varying frequencies](../../../../../dev/research/evaluations/2026-12-16-slash.md)

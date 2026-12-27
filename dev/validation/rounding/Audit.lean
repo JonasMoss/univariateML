@@ -1,10 +1,54 @@
+import UnivariateML.Family.DoubleParetoScaleCheck
+import UnivariateML.Family.DoubleParetoRateCheck
+import UnivariateML.Family.GompertzHazardCheck
+import UnivariateML.Family.GompertzGrowthCheck
 import UnivariateML.Family.LogTransformCheck
 import UnivariateML.Family.LogSeriesCheck
 import UnivariateML.Family.DigammaBounds
+import UnivariateML.Family.GammaProfiles
+import UnivariateML.Family.GammaCheck
+import UnivariateML.Family.BetaCheck
+import UnivariateML.Family.BetaTransferCheck
+import UnivariateML.Family.TrGammaCheck
+import UnivariateML.Family.PowerGammaExact
+import UnivariateML.Family.BurrRateCheck
+import UnivariateML.Family.GammaCollapse
 import UnivariateML.Family.InverseCheck
 import UnivariateML.Family.UniformCheck
 import UnivariateML.Family.ParetoPowerCheck
 import UnivariateML.Family.LomaxHeldCheck
+import UnivariateML.Family.InvParetoCheck
+import UnivariateML.Family.ParetoIICheck
+import UnivariateML.Family.CMBCheck
+import UnivariateML.Family.UrnCheck
+import UnivariateML.Family.UrnPopulationCheck
+import UnivariateML.Family.ExtremeValueCheck
+import UnivariateML.Family.BBinomTrials
+import UnivariateML.Family.ShiftedGompertzCheck
+import UnivariateML.Family.GEDLocationCheck
+import UnivariateML.Family.GammaPrimitive
+import UnivariateML.Family.GammaRatioShift
+import UnivariateML.Family.GammaRatioCheck
+import UnivariateML.Family.SkewGammaCheck
+import UnivariateML.Family.SGEDLaplaceCheck
+import UnivariateML.Family.GEDLossBox
+import UnivariateML.Family.GEDScaleCheck
+import UnivariateML.Family.GEDJointCheck
+import UnivariateML.Family.GEDMedianCheck
+import UnivariateML.Family.GEDNormal
+import UnivariateML.Family.GenGammaLocationCheck
+import UnivariateML.Family.PowerLocationZero
+import UnivariateML.Family.GEDKnotCheck
+import UnivariateML.Family.GEDHalfCheck
+import UnivariateML.Family.GenGammaScaleCheck
+import UnivariateML.Family.GenGammaProfile
+import UnivariateML.Family.GenGammaJointCheck
+import UnivariateML.Family.GPDCheck
+import UnivariateML.Family.TriangularCheck
+import UnivariateML.Family.TukeyCheck
+import UnivariateML.Family.CMPCheck
+import UnivariateML.Family.YuleSimonCheck
+import UnivariateML.Family.ZetaCheck
 import UnivariateML.Family.LomaxMidpoint
 import UnivariateML.Family.KumaraswamyOverflow
 import UnivariateML.Family.KumaraswamyCheck
@@ -32,6 +76,7 @@ import UnivariateML.Family.AsymmetricLogisticCheck
 import UnivariateML.Family.GompertzCheck
 import UnivariateML.Family.AsymmetricLogisticBracket
 import UnivariateML.Family.StudentScaleCheck
+import UnivariateML.Family.StudentSkewCheck
 import UnivariateML.Family.FatigueSearch
 import UnivariateML.Family.Huber
 import UnivariateML.Family.ScaledCheck
@@ -283,6 +328,14 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.TDist.Check.ordinary
 #print axioms UnivariateML.TDist.Check.standardized
 #print axioms UnivariateML.TDist.Check.boundary_cases
+#print axioms UnivariateML.StudentSkew.Check.Scale.correct
+#print axioms UnivariateML.StudentSkew.Check.Joint.correct
+#print axioms UnivariateML.StudentSkew.Check.Critical.correct
+#print axioms UnivariateML.StudentSkew.Check.JointCritical.correct
+#print axioms UnivariateML.StudentSkew.Check.Collapse.correct
+#print axioms UnivariateML.StudentSkew.Check.Slant.correct
+#print axioms UnivariateML.StudentSkew.Check.Flat.correct
+#print axioms UnivariateML.StudentSkew.Check.OneSide.correct
 
 #print axioms UnivariateML.Cauchy.joint_of_scores
 #print axioms UnivariateML.Cauchy.joint_of_moment_zero
@@ -437,3 +490,146 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.Gamma.Bounds.shift_eq
 #print axioms UnivariateML.Gamma.Bounds.enclosure_correct
 #print axioms UnivariateML.Gamma.Bounds.Accept.correct
+
+#print axioms UnivariateML.Gamma.Profiles.joint
+#print axioms UnivariateML.Gamma.Profiles.heldShape
+#print axioms UnivariateML.Gamma.Profiles.heldOther
+
+#print axioms UnivariateML.Gamma.Check.Accept.joint
+#print axioms UnivariateML.Gamma.Check.Accept.heldShape
+#print axioms UnivariateML.Gamma.Check.Accept.heldOther
+#print axioms UnivariateML.Gamma.Check.Constant.joint
+#print axioms UnivariateML.Gamma.Check.NakaConstant.unbounded
+#print axioms UnivariateML.Beta.rectangle
+#print axioms UnivariateML.Beta.Check.Accept.joint
+#print axioms UnivariateML.Beta.Check.Accept.heldFirst
+#print axioms UnivariateML.Beta.Check.Accept.heldSecond
+#print axioms UnivariateML.Beta.Check.Constant.unbounded
+#print axioms UnivariateML.Beta.Transfer.Good.correct
+#print axioms UnivariateML.Beta.Transfer.Accept.joint
+#print axioms UnivariateML.Beta.Transfer.Accept.heldFirst
+#print axioms UnivariateML.Beta.Transfer.Accept.heldSecond
+#print axioms UnivariateML.Beta.Transfer.Constant.unbounded
+#print axioms UnivariateML.TrGamma.Check.Accept.correct
+#print axioms UnivariateML.PowerGamma.joint
+#print axioms UnivariateML.PowerGamma.heldShape
+#print axioms UnivariateML.PowerGamma.constant_unbounded
+#print axioms UnivariateML.PowerGamma.Check.Accept.joint
+#print axioms UnivariateML.PowerGamma.Check.Accept.heldShape
+#print axioms UnivariateML.PowerGamma.Check.Constant.unbounded
+#print axioms UnivariateML.PowerGamma.Check.Exact.correct
+#print axioms UnivariateML.BurrRate.Check.Accept.correct
+#print axioms UnivariateML.Gompertz.GrowthCheck.Accept.correct
+#print axioms UnivariateML.Gompertz.GrowthCheck.Face.correct
+#print axioms UnivariateML.Gompertz.GrowthCheck.Flat.correct
+#print axioms UnivariateML.Gompertz.HazardCheck.Accept.correct
+#print axioms UnivariateML.Gompertz.HazardCheck.Zero.correct
+#print axioms UnivariateML.DoublePareto.RateCheck.Missing.correct
+#print axioms UnivariateML.DoublePareto.RateCheck.Accept.correct
+#print axioms UnivariateML.DoublePareto.RateCheck.Boundary.pareto
+#print axioms UnivariateML.DoublePareto.RateCheck.Boundary.power
+#print axioms UnivariateML.DoublePareto.RateCheck.Boundary.unbounded
+#print axioms UnivariateML.DoublePareto.ScaleCheck.Accept.correct
+#print axioms UnivariateML.Transfer.InvPareto.Check.HeldScale.certified
+#print axioms UnivariateML.Transfer.InvPareto.Check.HeldShape.certified
+#print axioms UnivariateML.YuleSimon.Check.Accept.correct
+#print axioms UnivariateML.YuleSimon.Check.Boundary.unattained
+#print axioms UnivariateML.Zeta.Check.tail
+#print axioms UnivariateML.Zeta.Check.Valid.correct
+#print axioms UnivariateML.Zeta.Check.Accept.correct
+#print axioms UnivariateML.Zeta.Check.AllOnes.correct
+#print axioms UnivariateML.Transfer.ParetoII.Check.HeldScale.certified
+#print axioms UnivariateML.Transfer.ParetoII.Check.HeldShape.certified
+#print axioms UnivariateML.CMP.Check.Accept.correct
+#print axioms UnivariateML.CMP.Check.Geometric.correct
+#print axioms UnivariateML.CMP.Check.Zero.correct
+#print axioms UnivariateML.CMB.Check.Accept.correct
+#print axioms UnivariateML.CMB.Check.Endpoint.correct
+#print axioms UnivariateML.Urn.Check.Accept.correct
+#print axioms UnivariateML.Urn.Check.Hyper.correct
+#print axioms UnivariateML.Urn.Check.Negative.correct
+#print axioms UnivariateML.Urn.Check.Joint.correct
+#print axioms UnivariateML.Urn.Check.ZeroHyper.correct
+#print axioms UnivariateML.Urn.Check.ZeroNegative.correct
+#print axioms UnivariateML.ExtremeValueCheck.Location.correct
+#print axioms UnivariateML.ExtremeValueCheck.Scale.correct
+#print axioms UnivariateML.ExtremeValueCheck.Joint.correct
+#print axioms UnivariateML.BBinomTrials.Accept.correct
+#print axioms UnivariateML.Generic.ArbReplay.ExpBall.sound
+#print axioms UnivariateML.Generic.ArbReplay.Cuts.sound
+#print axioms UnivariateML.ShiftedGompertzCheck.Accept.correct
+#print axioms UnivariateML.BBinomTrials.Overflow.correct
+#print axioms UnivariateML.ExtremeValueCheck.TwoLevel.correct
+#print axioms UnivariateML.ExtremeValueCheck.Majority.correct
+#print axioms UnivariateML.ExtremeValueCheck.Pareto.correct
+#print axioms UnivariateML.LocScaleGPD.held_scale_root
+#print axioms UnivariateML.GPDCheck.Accept.correct
+#print axioms UnivariateML.GPDCheck.Unbounded.correct
+#print axioms UnivariateML.GPDCheck.Critical.correct
+#print axioms UnivariateML.TriangularCheck.Modes.correct
+#print axioms UnivariateML.TriangularCheck.Upper.correct
+#print axioms UnivariateML.TriangularCheck.Lower.correct
+#print axioms UnivariateML.TriangularCheck.Collapse.correct
+#print axioms UnivariateML.TukeyHalf.weight_formula
+#print axioms UnivariateML.TukeyHalf.graph_log
+#print axioms UnivariateML.TukeyHalf.graph_best
+#print axioms UnivariateML.TukeyCheck.Location.correct
+#print axioms UnivariateML.TukeyCheck.Scale.correct
+#print axioms UnivariateML.TukeyCheck.Joint.correct
+#print axioms UnivariateML.TukeyCheck.Interval.correct
+#print axioms UnivariateML.TukeyCheck.Smallest.correct
+#print axioms UnivariateML.TukeyCheck.Cover.correct
+#print axioms UnivariateML.TukeyCheck.Shape.correct
+#print axioms UnivariateML.TukeyCheck.Radius.correct
+#print axioms UnivariateML.TukeyCheck.Balanced.correct
+#print axioms UnivariateML.TukeyCheck.Collapse.correct
+#print axioms UnivariateML.Generic.ArbReplay.LogBall.sound
+#print axioms UnivariateML.Generic.ArbReplay.PowerBall.sound
+#print axioms UnivariateML.ShapeFacesShiftedGompertz.held_shape_rate_score
+#print axioms UnivariateML.ShiftedGompertzCheck.Rate.correct
+#print axioms UnivariateML.ShiftedGompertzCheck.Joint.correct
+#print axioms UnivariateML.ShiftedGompertzCheck.Escape.rate
+#print axioms UnivariateML.ShiftedGompertzCheck.Escape.joint
+#print axioms UnivariateML.GEDLocationCheck.Accept.correct
+#print axioms UnivariateML.GammaPrimitive.bounds
+#print axioms UnivariateML.GammaRatioShift.shift
+#print axioms UnivariateML.GammaRatioCheck.Valid.sound
+#print axioms UnivariateML.SkewGammaCheck.Inside.sound
+#print axioms UnivariateML.SkewGammaCheck.SGED.sound
+#print axioms UnivariateML.SkewGammaCheck.SSTD.sound
+#print axioms UnivariateML.SkewGammaCheck.ST.sound
+#print axioms UnivariateML.SGEDLaplaceCheck.Modes.sound
+#print axioms UnivariateML.SGEDLaplaceCheck.held
+#print axioms UnivariateML.SGEDLaplaceCheck.joint
+#print axioms UnivariateML.SGEDLaplaceCheck.Word.sound
+#print axioms UnivariateML.SGEDLaplaceCheck.Held.correct
+#print axioms UnivariateML.SGEDLaplaceCheck.Joint.correct
+#print axioms UnivariateML.GEDLossBox.sound
+#print axioms UnivariateML.GEDLocationCheck.Bracket.correct
+#print axioms UnivariateML.GEDScaleCheck.Valid.sound
+#print axioms UnivariateML.GEDScaleCheck.Held.correct
+#print axioms UnivariateML.GEDJointCheck.Knots.correct
+#print axioms UnivariateML.GEDJointCheck.Joint.correct
+#print axioms UnivariateML.GEDMedianCheck.Middle.correct
+#print axioms UnivariateML.GEDMedianCheck.Scale.correct
+#print axioms UnivariateML.GEDMedianCheck.joint
+#print axioms UnivariateML.Ged.logLik_two
+#print axioms UnivariateML.Ged.joint_two
+#print axioms UnivariateML.Ged.heldScale_two
+#print axioms UnivariateML.Ged.heldLocation_two
+#print axioms UnivariateML.GenGammaLocationCheck.location
+#print axioms UnivariateML.GenGammaLocationCheck.Accept.correct
+#print axioms UnivariateML.PowerLocationZero.Symmetric.correct
+#print axioms UnivariateML.PowerLocationZero.UnitMean.correct
+#print axioms UnivariateML.GEDKnotCheck.Reflection.eq_loss
+#print axioms UnivariateML.GEDKnotCheck.Accept.correct
+#print axioms UnivariateML.GEDKnotCheck.Accept.joint
+#print axioms UnivariateML.GEDHalfCheck.Scale.correct
+#print axioms UnivariateML.GEDHalfCheck.Joint.correct
+#print axioms UnivariateML.GenGammaScaleCheck.Accept.correct
+#print axioms UnivariateML.GenGammaScaleCheck.Escape.correct
+#print axioms UnivariateML.Shape2GenGamma.held_Q_sigma_location_profile
+#print axioms UnivariateML.Shape2GenGamma.fixed_nonzero_shape_mle
+#print axioms UnivariateML.GenGammaProfile.profile
+#print axioms UnivariateML.GenGammaJointCheck.Accept.correct
+#print axioms UnivariateML.GenGammaJointCheck.Escape.correct

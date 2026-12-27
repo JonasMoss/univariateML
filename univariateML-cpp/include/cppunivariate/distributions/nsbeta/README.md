@@ -194,6 +194,12 @@ Supply each endpoint as a finite held value or pass NULL to estimate it. With mi
 
 The quantile is measured from the endpoint nearer to it. Measured from `min`, a quantile next to `max` would carry the rounding of `min`.
 
+## Correct rounding research
+
+The [binary64 pilot](../../../../../dev/validation/rounding/native/betatransfer64.md)
+uses Lean to verify both beta shapes or either single free shape with the transform fixed.
+It runs separately from the installed fitter.
+
 ## Decision history
 
 ### Diagnostic status contract (2026-10-31)

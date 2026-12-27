@@ -333,6 +333,12 @@ A stalled held-power fit on concentrated excesses can retain the
 conditional two-shape solution at a trial scale as a finite likelihood
 witness while the joint search remains unresolved. Faces are compared within $10^{-8}n$ log-likelihood units; this numerical tolerance can reject a tied or slightly better finite fit. Errors name the shifted limiting fit where available. All-held fits evaluate the supplied density.
 
+## Correct rounding research
+
+The [binary64 pilot](../../../../../dev/validation/rounding/native/betatransfer64.md)
+uses Lean to verify both beta shapes or either single free shape with the transform fixed.
+It runs separately from the installed fitter.
+
 ## Decision history
 
 The 2026-10-31 GB2 member-seed subsampling for samples larger than 1000

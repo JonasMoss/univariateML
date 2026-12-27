@@ -434,6 +434,15 @@ require the relevant held coefficients to be supplied in the new model.
 
 Face comparisons retain the family tolerance but stop with the existing numerical-failure status when `core/face_compare.hpp` cannot resolve the decision after its floating-point rounding allowance. This allowance concerns computed likelihood comparisons, not optimizer convergence or global optimality; see the [comparison analysis](../../../../../dev/research/evaluations/2026-11-02-face-compare-report.md).
 
+## Correct rounding research
+
+The [binary64 skew-t pilot](../../../../../dev/validation/rounding/native/st64.md)
+checks slant at fixed location, scale and df, symmetric scale and
+paired joint scale and slant for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+Lean verifies [exact scale and slant comparisons](../../../../../dev/research/skew-t-rounding.md)
+for both scale calls and the paired, one-sided and flat slant cases.
+Lean also checks the [slant density normalizer](../../../../../dev/validation/rounding/native/skew_gamma.md) as a standalone binary64 constant.
+
 ## Conditional skew certificate
 
 When location, scale and df are held, `certificate.hpp` certifies the

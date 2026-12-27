@@ -1,0 +1,41 @@
+{"free": "rates", "held": ["4000000000000000"], "inputs": ["3ff0000000000000", "4008000000000000", "401c000000000000"], "precision": 160, "status": "certified", "words": ["4000000000000000", "4000000000000000", "3ffb3111aac7266f", "3ff1948f4fd59b56"]}
+{"free": "rates", "held": ["3ff0000000000000"], "inputs": ["3fe0000000000000", "3ff0000000000000", "4000000000000000"], "precision": 160, "status": "certified", "words": ["3ff0000000000000", "3ff0000000000000", "40014ff58be0a23f", "40014ff58be0a23f"]}
+{"free": "rates", "held": ["3ff0000000000000"], "inputs": ["3fefffffffffffff", "3ff0000000000001"], "precision": 160, "status": "certified", "words": ["3ff0000000000000", "3ff0000000000000", "433a827999fcef32", "4332bec333018867"]}
+{"free": "rates", "held": ["3ff0000000000000"], "inputs": ["0000000000000001", "7fefffffffffffff"], "precision": 160, "status": "certified", "words": ["3ff0000000000000", "3ff0000000000000", "3f564551db85512f", "3f56ceda6f99b257"]}
+{"free": "rates", "held": ["4000000000000000"], "inputs": ["4000000000000000", "4000000000000000"], "precision": 0, "status": "unbounded", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["4000000000000000"], "inputs": ["4000000000000000", "4008000000000000"], "precision": 0, "status": "pareto_limit", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["4000000000000000"], "inputs": ["3ff0000000000000", "4000000000000000"], "precision": 0, "status": "power_limit", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["3ff0000000000000", "4008000000000000"], "inputs": ["3ff0000000000000"], "precision": 0, "status": "certified", "words": ["3ff0000000000000", "3ff0000000000000", "3ff0000000000000", "4008000000000000"]}
+{"free": "scale", "held": ["3ff0000000000000", "3ff0000000000000"], "inputs": ["4000000000000000", "3ff0000000000000", "4010000000000000", "4000000000000000"], "precision": 0, "status": "certified", "words": ["4000000000000000", "4000000000000000", "3ff0000000000000", "3ff0000000000000"]}
+{"free": "scale", "held": ["3ff0000000000000", "3ff0000000000000"], "inputs": ["3ff0000000000000", "4008000000000000", "4000000000000000", "4010000000000000"], "precision": 0, "status": "multiple", "words": ["4000000000000000", "4008000000000000", "3ff0000000000000", "3ff0000000000000"]}
+{"free": "scale", "held": ["3ff0000000000000", "4000000000000000"], "inputs": ["4000000000000000", "4010000000000000", "4020000000000000"], "precision": 0, "status": "multiple", "words": ["4010000000000000", "4020000000000000", "3ff0000000000000", "4000000000000000"]}
+{"free": "scale", "held": ["3ff0000000000000", "3ff0000000000000"], "inputs": ["3ff0000000000000", "3ff0000000000001"], "precision": 0, "status": "multiple", "words": ["3ff0000000000000", "3ff0000000000001", "3ff0000000000000", "3ff0000000000000"]}
+{"free": "scale", "held": ["7fefffffffffffff", "0000000000000001"], "inputs": ["0000000000000001", "7fefffffffffffff"], "precision": 0, "status": "certified", "words": ["0000000000000001", "0000000000000001", "7fefffffffffffff", "0000000000000001"]}
+{"free": "scale", "held": ["0000000000000001", "7fefffffffffffff"], "inputs": ["7fefffffffffffff", "0000000000000001"], "precision": 0, "status": "certified", "words": ["7fefffffffffffff", "7fefffffffffffff", "0000000000000001", "7fefffffffffffff"]}
+{"free": "scale", "held": ["3ff0000000000000", "4000000000000000"], "inputs": [], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["3ff0000000000000", "4000000000000000"], "inputs": ["3ff0000000000000", "0000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["0000000000000000", "4000000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["3ff0000000000000", "0000000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["3ff0000000000000", "4000000000000000"], "inputs": ["3ff0000000000000", "8000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["8000000000000000", "4000000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["3ff0000000000000", "8000000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["3ff0000000000000", "4000000000000000"], "inputs": ["3ff0000000000000", "bff0000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["bff0000000000000", "4000000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["3ff0000000000000", "bff0000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["3ff0000000000000", "4000000000000000"], "inputs": ["3ff0000000000000", "7ff0000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["7ff0000000000000", "4000000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["3ff0000000000000", "7ff0000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["3ff0000000000000", "4000000000000000"], "inputs": ["3ff0000000000000", "7ff8000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["7ff8000000000000", "4000000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "scale", "held": ["3ff0000000000000", "7ff8000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["3ff0000000000000"], "inputs": [], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["3ff0000000000000"], "inputs": ["3ff0000000000000", "0000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["0000000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["3ff0000000000000"], "inputs": ["3ff0000000000000", "8000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["8000000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["3ff0000000000000"], "inputs": ["3ff0000000000000", "bff0000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["bff0000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["3ff0000000000000"], "inputs": ["3ff0000000000000", "7ff0000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["7ff0000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["3ff0000000000000"], "inputs": ["3ff0000000000000", "7ff8000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}
+{"free": "rates", "held": ["7ff8000000000000"], "inputs": ["3fe0000000000000", "4000000000000000"], "precision": 0, "status": "invalid_input", "words": ["-", "-", "-", "-"]}

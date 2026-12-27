@@ -153,6 +153,15 @@ existence:
 
 The generalized extreme value distribution models maxima. A positive shape $\xi$ gives a heavy right tail, a negative one a finite upper end point, and $\xi = 0$ is the Gumbel distribution.
 
+## Correct rounding research
+
+[GEV location, reverse exponential and two-point cases](../../../../../dev/validation/rounding/native/extremevalue64.md)
+describes a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+At shape −1 Lean checks the unique global optimum and nearest-even rounding of each finite free coefficient.
+The [weighted pair proof](../../../../../dev/research/gev-two-level.md) also
+covers all-free two-level fits and strict minimum majorities over the fitted
+shape range.
+
 ## Details
 
 At fixed shape $-1<\xi\le0$, the standard log density is strictly concave. A positive feasible, noncollapsing location–scale slice has one maximizing point. [Proof](../../../../../dev/research/evaluations/2026-11-25-transfer-math-report.md#appendix-dossier-ready-existence-and-uniqueness-text).

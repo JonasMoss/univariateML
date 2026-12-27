@@ -160,6 +160,10 @@ Pareto type III models sizes above a threshold $\mu$ with log-logistic excesses.
 
 When min=-scale, rounding an unshifted quantile and then adding min loses its leading displacement. The inverse uses two-word centered log odds and transports expm1(log-odds/shape) directly. Forward evaluation preserves the addition residual of min+scale before multiplying the log ratio by the shape.
 
+## Correct rounding research
+
+[Fixed threshold](../../../../../dev/validation/rounding/native/pareto364.md) · C++ pilot using FLINT.
+
 ## Details
 
 Fitting requires finite observations strictly above a held threshold. On $\log(x_i-\mu)$ the problem is a logistic location-scale fit, so existence and uniqueness transfer from [log-logistic](../llogis/README.md). The log-logistic shape and scale are unchanged; in rate coordinates the rate is $1/\sigma$.

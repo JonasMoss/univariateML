@@ -29,6 +29,45 @@ EXTRA = {
     "power64.hpp": ["pareto", "power"] * 3,
     "logtransform64.hpp": ["lnorm", "logitnorm"] * 3,
     "lgser64.hpp": ["lgser"],
+    "gamma64.hpp": ["gamma", "invgamma", "lgamma", "naka"] * 3,
+    "beta64.hpp": ["beta"] * 3,
+    "betatransfer64.hpp": ["betapr", "nsbeta", "genbeta", "gb2", "fpareto"] * 3,
+    "trgamma64.hpp": ["trgamma", "invtrgamma"],
+    "powergamma64.hpp": ["trgamma", "invtrgamma"] * 2,
+    "burrrate64.hpp": ["burr", "invburr"],
+    "gompertzheld64.hpp": ["gompertz"] * 2,
+    "doublepareto64.hpp": ["dblpareto"] * 2,
+    "yule64.hpp": ["yulesimon"],
+    "zeta64.hpp": ["zeta"],
+    "invpareto64.hpp": ["invpareto"] * 2,
+    "pareto264.hpp": ["pareto2"] * 2,
+    "dnorm64.hpp": ["dnorm"],
+    "dgamma64.hpp": ["dgamma"],
+    "dweibull64.hpp": ["dweibull"],
+    "cmp64.hpp": ["cmp"],
+    "cmb64.hpp": ["cmb"],
+    "pareto364.hpp": ["pareto3"] * 3,  # fixed threshold
+    "paralogis64.hpp": ["paralogis", "invparalogis"] * 2,  # joint and fixed shape
+    "paralogis_shape64.hpp": ["paralogis", "invparalogis"],  # fixed scale
+    "urn64.hpp": ["hyper"] * 4 + ["nhyper"] * 5,
+    "betacount64.hpp": ["bbinom"] * 4 + ["bnbinom"] * 3,
+    "ged64.hpp": ["ged"] * 3,
+    "foldnorm64.hpp": ["foldnorm"] * 2,
+    "triang64.hpp": ["triang"] * 3,
+    "extremevalue64.hpp": ["gpd"] * 2 + ["gev"] * 4,  # restricted GEV slices
+    "gengamma64.hpp": ["gengamma"] * 3,
+    "sgomp64.hpp": ["sgomp"] * 3,  # restricted joint
+    "skellam64.hpp": ["skellam"] * 3,  # restricted joint
+    "weibullextra64.hpp": ["pgw", "expweibull"] * 4,
+    "skewged64.hpp": ["snorm", "sged"] * 3,
+    "sstd64.hpp": ["sstd"] * 3,
+    "sn64.hpp": ["sn"] * 5,
+    "st64.hpp": ["st"] * 3,
+    "bhatt64.hpp": ["bhatt"] * 5,
+    "emg64.hpp": ["emg"] * 3,
+    "nig64.hpp": ["nig"] * 3,
+    "slash64.hpp": ["slash"] * 3,
+    "tlambda64.hpp": ["tlambda"] * 7,
 }
 
 
@@ -46,6 +85,8 @@ def main():
     covered = Counter()
 
     def add(label, families):
+        if label.endswith(".hpp") and not (DEV / "validation/rounding/native" / label).is_file():
+            raise ValueError(f"Missing native header {label}")
         covered.update(families)
         print(f"{label:16} {sum(covered.values())} configurations, {len(covered)} family IDs cumulative")
 
@@ -56,8 +97,10 @@ def main():
     if unknown := covered.keys() - atlas:
         raise ValueError(f"Unknown family IDs {unknown}")
     # The zero-threshold Fréchet specialization has no extra native call.
+    if not {"frechet", "frechet_scale", "frechet_shape"} <= set(tokens):
+        raise ValueError("Check the zero-threshold inverse Weibull specialization")
     remaining = atlas - covered.keys() - {"invweibull"}
-    print(f"{len(atlas)} atlas IDs including invweibull as a specialization")
+    print(f"{len(atlas)-len(remaining)}/{len(atlas)} atlas IDs including invweibull as a specialization")
     print(f"{len(remaining)} remaining", *sorted(remaining))
 
 

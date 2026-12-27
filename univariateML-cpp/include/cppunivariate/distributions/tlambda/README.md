@@ -164,6 +164,19 @@ existence:
 
 The Tukey lambda family describes symmetric measurements through location $\mu$, scale $\sigma$, and shape $\lambda$. Shape controls tail weight and whether support is bounded. Its quantile function spans heavy-tailed, logistic, approximately normal and uniform shapes.
 
+## Correct rounding research
+
+The [Tukey lambda rounding pilot](../../../../../dev/validation/rounding/native/tlambda64.md)
+covers restricted cases of all seven free subsets with exact integer
+comparisons for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+Lean verifies finite words for the uniform shapes and shape ½, including
+joint fits on reflection-symmetric samples at ½. It also verifies covering
+uniforms at held scale with free shape. With location held and all distances
+equal to a positive $d$, Lean proves the unique scale and shape are $d$ and 1
+and verifies both words. The [pair bound](../../../../../dev/research/tukey-pair.md)
+also certifies all three free parameters for two distinct values with
+equal counts. The package fitter is unchanged.
+
 ## Details
 
 At held shape $2$ the density is uniform. At $2<\lambda\le8/3$ the standardized log density is strictly concave on the closed support. [Proof](../../../../../dev/research/evaluations/2026-11-25-transfer-math-report.md#appendix-dossier-ready-existence-and-uniqueness-text).

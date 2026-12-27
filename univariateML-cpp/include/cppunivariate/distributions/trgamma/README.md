@@ -200,6 +200,14 @@ scale cannot be represented, the error reports its logarithm.
 A near-lognormal fitted scale below the smallest positive normal double stops
 and reports the log scale.
 
+## Correct rounding research
+
+The [binary64 pilot](../../../../../dev/validation/rounding/native/trgamma64.md)
+uses Lean to verify the first shape with scale and power held.
+The [free-scale pilot](../../../../../dev/validation/rounding/native/powergamma64.md)
+verifies scale with power fixed and shape1 either held or fitted jointly.
+Both pilots run separately from the installed fitter.
+
 ## Decision history
 
 The C++ face helper `trgamma_faces_log` accepts logarithms of observations

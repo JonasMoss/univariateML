@@ -108,6 +108,12 @@ A rate with no positive log distance on its side tends to infinity. If the other
 
 The comparisons use positive accumulations of adjacent log gaps to avoid subtracting nearly equal absolute logs. A margin of $128\epsilon(1+|s_1|+|s_2|)$ in the compared profile coordinates gives a practical separation test in binary64. Unseparated comparisons retain a finite closed-form candidate when one is available and report undetermined uniqueness. Exact reciprocal reflection can establish a tied pair, with exact kinks and relative rate enclosures of width $2\times10^{-11}$. Held-rate flat intervals are recognized by comparing the exact products of the rates and the integer counts.
 
+## Correct rounding research
+
+The [conditional pilot](../../../../../dev/validation/rounding/native/doublepareto64.md)
+checks both rates with scale fixed and the full optimal scale interval
+with both rates fixed. It runs separately from the installed fitter.
+
 ## Numerical inference
 
 Fitted-Hessian validation is open. The sample-kink likelihood has one-sided derivatives, and a flat weighted-quantile interval gives no unique estimate.

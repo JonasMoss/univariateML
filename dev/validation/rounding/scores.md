@@ -30,6 +30,9 @@ in that order.
 
 ## Beta
 
+The [C++ pilot](native/beta64.md) uses a two-corner certificate with
+Lean replay. The Python joint fit below provides an independent comparison.
+
 Take nonempty binary64 inputs strictly between zero and one. Define
 $u=\operatorname{mean}\log x$, $v=\operatorname{mean}\log(1-x)$,
 using log1p on the original negative input for the second term.
@@ -106,6 +109,8 @@ parameter to dyadic cuts, or checks a proposed word directly.
   less than $1/(2n)$, below the empirical log mean. This guard avoids
   evaluating zeta at enormous trial arguments. No general midpoint
   exclusion is assumed here.
+
+See also the [native Zeta bounds and separate Lean replay](native/zeta64.md).
 
 ## Independent evidence
 

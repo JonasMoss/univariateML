@@ -188,6 +188,12 @@ For adjacent values `k` and `k + 1`, `mlbinom(x - k, size = 1)` fits the
 limiting Bernoulli probabilities. Both held coefficients evaluate the
 likelihood without fitting.
 
+## Correct rounding research
+
+[Joint discretized normal](../../../../../dev/validation/rounding/dnorm_joint.md) · Python verifier using Arb intervals.
+
+[Joint discretized normal](../../../../../dev/validation/rounding/native/dnorm64.md) · C++ pilot using FLINT.
+
 ## Decision history
 
 2026-10-30 (TASK-125): log interval probabilities use the shared normal log-tail helper, whose Mills expansion starts before the backend tail becomes subnormal. The first omitted term bounds the alternating expansion in the selected large-tail regime; truth rows check the resulting interval differences.

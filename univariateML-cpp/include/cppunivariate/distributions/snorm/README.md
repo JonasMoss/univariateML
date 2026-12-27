@@ -137,6 +137,12 @@ For t = min(xi, 1/xi), normalize the centering moment and standard deviation bef
 
 The practical centering margin is 64 epsilon² (1+|w|), with eight epsilon times the standardized radius reserved for its final rounding. Density and tail evaluations return NaN when this propagated margin exceeds 1e-11 in the applicable forward-error metric, or when the compensated location/scale coordinate overflows. These are stated precision regions, not a claim that a wider arithmetic implementation is impossible. On the broad side, the opposite probability is evaluated as (t²+erf(|v|/sqrt(2)))/(1+t²), retaining the thin-side probability at the mode.
 
+## Correct rounding research
+
+The [fixed-skew pilot](../../../../../dev/validation/rounding/native/skewged64.md)
+estimates public mean, SD or both with shape parameters held for
+[#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 Fully free constant finite samples, including a singleton, report unbounded likelihood before profile construction: the normal member with mean at the observation has density proportional to $1/\sigma$. Empty or nonfinite samples remain invalid.

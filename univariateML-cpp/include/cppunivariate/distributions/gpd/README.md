@@ -162,6 +162,14 @@ existence:
 
 The generalized Pareto distribution models exceedances above a chosen threshold $\mu$. Positive shape $\xi$ gives a heavy right tail, zero shape gives an exponential distribution with scale $\sigma$, and negative shape gives a finite upper endpoint $\mu-\sigma/\xi$.
 
+## Correct rounding research
+
+[GPD fixed-shape scale and threshold fits](../../../../../dev/validation/rounding/native/extremevalue64.md)
+describes a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+For arbitrary held shapes, Lean checks the unique global fit and nearest-even finite words,
+as well as unbounded likelihoods and unattained finite suprema. This covers both held
+and free thresholds, including repeated sample minima.
+
 ## Details
 
 For $k$ distinct positive excesses at a held threshold, the [sharp bound](../../../../../dev/research/evaluations/2026-12-16-pareto-peaks.md)

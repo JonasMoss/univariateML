@@ -1,5 +1,6 @@
 module
 
+public import UnivariateML.Family.HeldSweepGEV
 public import UnivariateML.Family.Base9GEV
 public import UnivariateML.Family.AllFreeGEV
 
@@ -127,10 +128,36 @@ def logCell (ξ x : ℝ) (p : ℝ × ℝ) : ℝ :=
   else -log p.2 + (-1 / ξ - 1) * log (GEV.supportArg ξ x p) -
     GEV.supportArg ξ x p ^ (-1 / ξ)
 
-private theorem physical_strict_pair {ξ x y : ℝ} {p : ℝ × ℝ}
+/-- A lower observation of frequency w at most half. The extra upper
+mass reduces both the log-rate term and the normalized likelihood. -/
+private theorem weighted_rate {ξ u v d s w : ℝ} (hξ : ξ ∈ Icc (-1 : ℝ) 1)
+    (hu : 0 ≤ u) (hd : 0 < d) (hs : 0 < s)
+    (hgap : d = 2 * s * exp (-ξ * v) * distanceFactor ξ u)
+    (hw : 0 < w) (half : 2 * w ≤ 1) :
+    w * (-log s + (1+ξ)*(v+u) - exp (v+u)) +
+      (1-w) * (-log s + (1+ξ)*(v-u) - exp (v-u)) < -log (w*d) - 1 := by
+  have hpos : 0 < distanceFactor ξ u := by
+    by_contra! h
+    rw [hgap] at hd
+    exact (mul_nonpos_of_nonneg_of_nonpos (by positivity) h).not_gt hd
+  have hlog := log_lt_log hpos (factor_lt_cosh (abs_le.mpr hξ) hu)
+  have hc := cosh_pos u
+  have hnorm := log_le_sub_one_of_pos (show 0 < w * (2 * (exp v * cosh u)) by positivity)
+  rw [log_mul hw.ne' (by positivity), log_mul two_ne_zero (by positivity),
+    log_mul (exp_pos _).ne' hc.ne', log_exp] at hnorm
+  have hsum : 2 * (exp v * cosh u) = exp (v+u) + exp (v-u) := by
+    rw [cosh_eq, exp_add, sub_eq_add_neg, exp_add]; ring
+  rw [hsum] at hnorm
+  rw [log_mul hw.ne' hd.ne', hgap, log_mul (by positivity) hpos.ne',
+    log_mul (by positivity) (exp_pos _).ne', log_mul two_ne_zero hs.ne', log_exp]
+  have rem := sub_nonneg.mpr half
+  linarith only [hlog, hnorm, mul_nonneg rem (exp_pos (v-u)).le,
+    mul_nonneg rem (mul_nonneg (show 0 ≤ 1+ξ by linarith [hξ.1]) hu)]
+
+theorem weighted_strict_pair {w : ℝ} (hw : 0 < w) (half : 2 * w ≤ 1) {ξ x y : ℝ} {p : ℝ × ℝ}
     (hξ : ξ ∈ Icc (-1 : ℝ) 1) (hxy : x < y) (hs : 0 < p.2)
     (hx : 0 < GEV.supportArg ξ x p) (hy : 0 < GEV.supportArg ξ y p) :
-    logCell ξ x p + logCell ξ y p < 2 * (log 2 - 1 - log (y - x)) := by
+    w * logCell ξ x p + (1-w) * logCell ξ y p < -log (w * (y-x)) - 1 := by
   by_cases hz : ξ = 0
   · subst ξ
     let v := (-((x - p.1) / p.2) - (y - p.1) / p.2) / 2
@@ -141,10 +168,10 @@ private theorem physical_strict_pair {ξ x y : ℝ} {p : ℝ × ℝ}
       field_simp
     have h₁ : v + u = -((x - p.1) / p.2) := by dsimp [v, u]; ring
     have h₂ : v - u = -((y - p.1) / p.2) := by dsimp [v, u]; ring
-    have hb := strict_pair_rate_bound hξ hu (sub_pos.mpr hxy) hs hgap
+    have hb := weighted_rate hξ hu (sub_pos.mpr hxy) hs hgap hw half
     rw [h₁, h₂] at hb
     simp only [logCell, ite_true]
-    dsimp [v] at hb
+    simp only [add_zero, one_mul] at hb
     linarith only [hb]
   · let a := log (GEV.supportArg ξ x p) * (-1 / ξ)
     let b := log (GEV.supportArg ξ y p) * (-1 / ξ)
@@ -187,15 +214,80 @@ private theorem physical_strict_pair {ξ x y : ℝ} {p : ℝ × ℝ}
       unfold GEV.supportArg
       field_simp
       ring
-    have hbnd := strict_pair_rate_bound hξ hu (sub_pos.mpr hxy) hs hgap
+    have hbnd := weighted_rate hξ hu (sub_pos.mpr hxy) hs hgap hw half
     rw [h₁, h₂] at hbnd
     simp only [logCell, ite_eq_right hz, rpow_def_of_pos hx, rpow_def_of_pos hy]
-    change -log p.2 + (-1 / ξ - 1) * log (GEV.supportArg ξ x p) - exp a +
-      (-log p.2 + (-1 / ξ - 1) * log (GEV.supportArg ξ y p) - exp b) < _
-    have hcoef : (-1 / ξ - 1) * log (GEV.supportArg ξ x p) +
-        (-1 / ξ - 1) * log (GEV.supportArg ξ y p) = 2 * (1 + ξ) * v := by
-      dsimp [v, a, b]; field_simp; ring
-    linarith only [hbnd, hcoef]
+    have coef (z : ℝ) : (-1 / ξ - 1) * z = (1+ξ) * (z * (-1/ξ)) := by
+      field_simp; ring
+    rw [coef, coef (log (GEV.supportArg ξ y p))]
+    exact hbnd
+
+/-- For two levels, a minimum frequency at most half makes the reverse
+exponential uniquely optimal over the entire fitted shape interval. -/
+theorem two_level {n : ℕ} {x : Fin n → ℝ} {m M : ℝ} (lt : m < M)
+    (levels : ∀ i, x i = m ∨ x i = M) (lo : ∃ i, x i = m) (upper : ∃ j, x j = M)
+    (half : 2 * Frechet.minimumCount (GEV.lowerGaps x m) ≤ n) :
+    let p := ((∑ i, x i) / n, M - (∑ i, x i) / n)
+    GEV.IsMLE x (-1) p ∧ ∀ ξ ∈ Icc (-1 : ℝ) 1, ∀ q ∈ GEV.domain x ξ,
+      (ξ,q) ≠ (-1,p) → GEV.logLik x ξ q < GEV.logLik x (-1) p := by
+  classical
+  intro p
+  obtain ⟨i,hi⟩ := lo
+  obtain ⟨j,hj⟩ := upper
+  have hn : 0 < (n : ℝ) := by exact_mod_cast Nat.zero_lt_of_lt i.isLt
+  have top (r) : x r ≤ M := (levels r).elim (fun h ↦ h.trans_le lt.le) Eq.le
+  obtain ⟨best,unique⟩ := GEV.reverse_exponential_unique
+    (x := x) ⟨i,j,by rw [hi,hj]; exact lt.ne⟩ top ⟨j,hj⟩
+  refine ⟨best,fun ξ hξ q hq ne ↦ ?_⟩
+  by_cases rev : ξ = -1
+  · subst ξ
+    apply lt_of_le_of_ne (best.2 hq)
+    intro eq
+    have win : GEV.IsMLE x (-1) q := ⟨hq,fun r hr ↦ (best.2 hr).trans_eq eq.symm⟩
+    exact ne (Prod.ext rfl (unique q win))
+  let S := Finset.univ.filter fun r ↦ x r = m
+  have count : Frechet.minimumCount (GEV.lowerGaps x m) = S.card := by
+    simp [Frechet.minimumCount,GEV.lowerGaps,S,sub_eq_zero]
+  rw [count] at half
+  have hc : 0 < S.card := Finset.card_pos.mpr ⟨i,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi⟩⟩
+  let w := (S.card : ℝ) / n
+  have hw : 0 < w := by unfold w; positivity
+  have wh : 2 * w ≤ 1 := by
+    rw [show 2 * w = 2 * S.card / (n : ℝ) by unfold w; ring, div_le_iff₀ hn,one_mul]
+    exact_mod_cast half
+  have split (f : ℝ → ℝ) :
+      ∑ r, f (x r) = (n : ℝ) * (w * f m + (1-w) * f M) := by
+    have eq (r) : f (x r) = (if x r = m then f m - f M else 0) + f M := by
+      rcases levels r with h|h
+      · simp [h]
+      · simp [h,lt.ne']
+    simp only [eq, Finset.sum_add_distrib, ← Finset.sum_filter, Finset.sum_const,
+      nsmul_eq_mul,Finset.card_univ,Fintype.card_fin]
+    change (S.card : ℝ) * _ + _ = _
+    unfold w
+    field_simp
+    ring
+  have support (r) : 0 < GEV.supportArg ξ (x r) q := by simpa [rev] using hq.2 r
+  have bound := weighted_strict_pair hw wh hξ lt hq.1
+    (hi ▸ support i : 0 < GEV.supportArg ξ m q) (hj ▸ support j : 0 < GEV.supportArg ξ M q)
+  have mean : (∑ r, x r) / n = w*m + (1-w)*M :=
+    (div_eq_iff hn.ne').mpr (by simpa [mul_comm] using split (fun t ↦ t))
+  have scale : M - (∑ r, x r) / n = w * (M-m) := by rw [mean]; ring
+  change (∑ r, logCell ξ (x r) q) < _
+  rw [split (fun t ↦ logCell ξ t q)]
+  refine (mul_lt_mul_of_pos_left bound hn).trans_eq ?_
+  unfold p
+  rw [HeldSweepGEV.reverse_value,scale,mul_div_cancel₀ _ hn.ne',sub_self,zero_div]
+  ring
+
+private theorem physical_strict_pair {ξ x y : ℝ} {p : ℝ × ℝ}
+    (hξ : ξ ∈ Icc (-1 : ℝ) 1) (hxy : x < y) (hs : 0 < p.2)
+    (hx : 0 < GEV.supportArg ξ x p) (hy : 0 < GEV.supportArg ξ y p) :
+    logCell ξ x p + logCell ξ y p < 2 * (log 2 - 1 - log (y - x)) := by
+  have b := weighted_strict_pair (w := 1/2) (by norm_num) (by norm_num) hξ hxy hs hx hy
+  rw [log_mul (by norm_num) (sub_pos.mpr hxy).ne', log_div one_ne_zero two_ne_zero,
+    log_one] at b
+  linarith
 
 private theorem physical_pair {ξ x y : ℝ} {p : ℝ × ℝ}
     (hξ : ξ ∈ Icc (-1 : ℝ) 1) (hxy : x < y) (hs : 0 < p.2)

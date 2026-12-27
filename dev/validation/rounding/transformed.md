@@ -83,6 +83,9 @@ ties. Finite precision budgets can still run out.
 
 ## Four gamma fits
 
+The [C++ pilot and Lean replay](native/gamma64.md) cover the twelve
+joint and single-hold configurations below.
+
 [Gamma engine](transformed_gamma.py). Let k be shape, m the arithmetic
 mean of the transformed observations y, and L the mean of their logs.
 The transformations have parameter-independent Jacobians.

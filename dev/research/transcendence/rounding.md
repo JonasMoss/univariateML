@@ -39,6 +39,21 @@ The product is rational and greater than one. Hermite–Lindemann makes
 the logarithm transcendental, hence the shape is transcendental too.
 This last argument is written evidence.
 
+## Pareto II with fixed threshold
+
+With fixed scale, the same logarithm argument applies to the rational
+factors $1+(x_i-m)/s$ when all observations are at least $m$ and some
+exceed it. This unconditionally excludes a midpoint for the fitted shape.
+
+With fixed shape, even a single observation can give a normal scale tie.
+The score equation gives $s=k(x-m)$. Set $k=x=1$. Thresholds
+$-2^{-53}$ and $-3\cdot 2^{-53}$ put the exact scale halfway between
+adjacent binary64 words. Nearest-even chooses $1$ in the first example
+and $1+2^{-51}$ in the second. Rounding the excess first would erase
+the evidence of equality. The [conditional checker](../../lean/UnivariateML/Family/ParetoIICheck.lean)
+compares exact rational signs at both cuts. The [replay](../../validation/rounding/native/pareto264.md)
+includes both examples. The transcendence argument above is written evidence.
+
 ## Checks on the arguments
 
 **Logistic.** The grid elimination fixes the hypothesized algebraic scale

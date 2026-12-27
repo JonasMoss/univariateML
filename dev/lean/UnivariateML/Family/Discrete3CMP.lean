@@ -167,6 +167,10 @@ private theorem moment_one_pos {ν : ℝ} (hν : 0 < ν) (η : ℝ) :
 /-- CMP mean at held dispersion and log rate. -/
 @[no_expose] def modelMean (ν η : ℝ) : ℝ := moment 1 ν η / moment 0 ν η
 
+theorem modelMean_eq (ν η : ℝ) : modelMean ν η =
+    (∑' k : ℕ, (k : ℝ) * CMP.weight η ν k) / (∑' k : ℕ, CMP.weight η ν k) := by
+  simp [modelMean, moment, momentTerm]
+
 private theorem modelMean_pos {ν : ℝ} (hν : 0 < ν) (η : ℝ) : 0 < modelMean ν η :=
   div_pos (moment_one_pos hν η) (moment_zero_pos hν η)
 

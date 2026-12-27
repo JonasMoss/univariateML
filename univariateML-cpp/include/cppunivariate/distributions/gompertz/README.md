@@ -147,6 +147,12 @@ With $h=-\log S$, the quantile is $\log(1+hb/a)/b$, formed in two words. The rat
 
 When the exponential face wins, fitting stops with advice to use `mlexp`. If `a` is held and all observations are zero, the fitter returns `b = 1` as one of the equally good values.
 
+## Correct rounding research
+
+The [conditional pilot](../../../../../dev/validation/rounding/native/gompertzheld64.md)
+checks either hold, including the exponential limit and all-zero outcomes.
+It runs separately from the installed fitter.
+
 ## Decision history
 
 2026-10-30 (adapter independence): The fully free constant-sample rejection moved into the core fitter with status `Unbounded`, preserving the former adapter decision. Conditional all-zero handling also remains in the core.

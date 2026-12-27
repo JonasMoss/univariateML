@@ -185,6 +185,12 @@ to the held subset.
 A detected limiting model stops with advice to fit that model. A small score
 checks stationarity of a returned fit; it does not certify global optimality.
 
+## Correct rounding research
+
+The [binary64 pilot](../../../../../dev/validation/rounding/native/betatransfer64.md)
+uses Lean to verify both beta shapes or either single free shape with the transform fixed.
+It runs separately from the installed fitter.
+
 ## Decision history
 
 For samples larger than 1000, the 2026-10-31 fit-speed revision forms the Burr,

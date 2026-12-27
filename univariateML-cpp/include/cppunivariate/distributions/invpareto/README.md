@@ -107,6 +107,10 @@ existence:
 
 The inverse Pareto distribution models positive heavy-tailed data as the reciprocal of a Lomax variable.
 
+## Correct rounding research
+
+[Conditional inverse Pareto](../../../../../dev/validation/rounding/native/invpareto64.md) · C++ pilot and Lean replay.
+
 ## Details
 
 When shape and scale are free, the [power path](../../../../../dev/research/evaluations/2026-12-16-pareto-peaks.md)

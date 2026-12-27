@@ -25,14 +25,14 @@ namespace UnivariateML.HeldSweepGEV
 
 open GEV
 
-private theorem reverse_support {n : ℕ} {x : Fin n → ℝ} {m s : ℝ} (hs : 0 < s) :
+theorem reverse_support {n : ℕ} {x : Fin n → ℝ} {m s : ℝ} (hs : 0 < s) :
     (m, s) ∈ domain x (-1) ↔ ∀ i, x i ≤ m + s := by
   change (0 < s ∧ ∀ i, (if (-1 : ℝ) = -1 then
     0 ≤ supportArg (-1) (x i) (m, s) else 0 < supportArg (-1) (x i) (m, s))) ↔ _
   simp only [ite_true, hs, true_and, supportArg, neg_one_mul, ← sub_eq_add_neg,
     sub_nonneg, div_le_iff₀ hs, one_mul, sub_le_iff_le_add, add_comm s m]
 
-private theorem reverse_value {n : ℕ} (x : Fin n → ℝ) (m s : ℝ) :
+theorem reverse_value {n : ℕ} (x : Fin n → ℝ) (m s : ℝ) :
     logLik x (-1) (m, s) =
       -(n : ℝ) * log s - n + ((∑ i, x i) - n * m) / s := by
   have h (i : Fin n) :

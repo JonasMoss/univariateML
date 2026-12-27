@@ -102,6 +102,14 @@ existence:
 
 The shifted Gompertz distribution models nonnegative waiting times, including diffusion and adoption times. The coefficient $b$ sets the time scale through a rate, and $\eta$ changes the shape; there is no location coefficient.
 
+## Correct rounding research
+
+The [binary64 pilot](../../../../../dev/validation/rounding/native/sgomp64.md)
+covers both holds and a joint fit for samples with at least half zeros
+under [#90](https://github.com/JonasMoss/univariateML/issues/90).
+Lean checks the unique maximizer and its binary64 result for both holds
+and this joint subset. The held fits use [verified exponential bounds](../../../../../dev/research/arb-exponential-replay.md).
+
 ## Details
 
 At fixed shape $\eta$, the standard log density is concave. At positive total exposure the anchored inverse-scale fit is unique, including the exponential member. [Proof](../../../../../dev/research/evaluations/2026-11-25-transfer-math-report.md#appendix-dossier-ready-existence-and-uniqueness-text).

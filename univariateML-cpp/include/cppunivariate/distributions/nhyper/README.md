@@ -123,6 +123,11 @@ position exceeds $N-3$ with probability $60/[N(N-1)(N-2)]$. This tail is
 sensitive to subtracting large gamma normalizers. A finite product over the
 marked positions retains it without enumerating the position support.
 
+## Correct rounding research
+
+[Exact urn winners and Lean checks for all nine fits](../../../../../dev/validation/rounding/native/urn64.md)
+describes a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 With a positive stopping count held and both urn counts free, the population-tail bound reduces the comparison with the negative-binomial face to finitely many eligible populations. A finite tie with the face gives attainment. Strict exclusion on the finite list and in the tail proves escape. [Proof](../../../../../dev/research/evaluations/2026-11-25-nhyper-math-report.md#an-exact-finite-test-including-equality-and-escape).

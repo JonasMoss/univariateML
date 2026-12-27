@@ -457,7 +457,7 @@ private theorem reflect_width_domain (x : Fin n → ℝ) (c : ℝ) (p : ℝ × �
   · exact ⟨h₂,h₁,by linarith,fun j ↦ by obtain ⟨hl,hu⟩ := h j; exact ⟨by linarith,by linarith⟩⟩
   · exact ⟨h₂,h₁,by linarith,fun j ↦ by obtain ⟨hl,hu⟩ := h j; exact ⟨by linarith,by linarith⟩⟩
 
-private theorem reflect_width_value (x : Fin n → ℝ) (c : ℝ) (p : ℝ × ℝ) :
+theorem reflect_width_value (x : Fin n → ℝ) (c : ℝ) (p : ℝ × ℝ) :
     widthLikelihood (fun j ↦ -x j) (-c) p.swap = widthLikelihood x c p := by
   rw [widthFormula,widthFormula]
   simp only [Prod.fst_swap,Prod.snd_swap,add_comm p.2 p.1]
@@ -475,7 +475,7 @@ private theorem reflect_width_value (x : Fin n → ℝ) (c : ℝ) (p : ℝ × �
     congr 1
     ring
 
-private theorem reflect_upper_lower (x : Fin n → ℝ) (b c : ℝ) :
+theorem reflect_upper_lower (x : Fin n → ℝ) (b c : ℝ) :
     BijOn Prod.swap (heldUpperModeDomain x b c)
       (heldLowerModeDomain (fun j ↦ -x j) (-b) (-c)) := by
   have he (p : ℝ × ℝ) :
@@ -728,7 +728,7 @@ theorem held_upper_winner_is_knot (hn : 0 < n) (x : Fin n → ℝ) {b : ℝ}
   obtain ⟨j,hj⟩ := held_lower_winner_is_knot hn y (he.mapsTo hp) (hval.symm ▸ hpos) hmax
   exact ⟨j,neg_injective hj⟩
 
-private theorem positive_right_slack {x : Fin n → ℝ} {c : ℝ} {p : ℝ × ℝ}
+theorem positive_right_slack {x : Fin n → ℝ} {c : ℝ} {p : ℝ × ℝ}
     (hp : p ∈ widthDomain x c) (hL : 0 < widthLikelihood x c p) {j : Fin n} (hj : c < x j) :
     x j-c < p.2 := by
   have h := (hp.2.2.2 j).2
@@ -738,7 +738,7 @@ private theorem positive_right_slack {x : Fin n → ℝ} {c : ℝ} {p : ℝ × �
   have hh := (likelihood_pos_iff hb.1 hb.2.2 hb.2.1).mp hL
   exact hj.ne' (he.trans (hh.2 j he).symm)
 
-private noncomputable def rightTerms (x : Fin n → ℝ) (c v : ℝ) : ℝ :=
+noncomputable def rightTerms (x : Fin n → ℝ) (c v : ℝ) : ℝ :=
   ∑ j, if c < x j then (x j-c)/(v-(x j-c)) else 0
 
 private theorem right_log_derivative (x : Fin n → ℝ) (c u : ℝ) {v : ℝ}
@@ -800,7 +800,7 @@ private theorem right_log_derivative (x : Fin n → ℝ) (c u : ℝ) {v : ℝ}
         Real.log_div (sub_pos.mpr (hright j hr)).ne' ht.ne']
     · simp [hl,hr]
 
-private theorem right_score_at_winner {x : Fin n → ℝ} {a c : ℝ} {p : ℝ × ℝ}
+theorem right_score_at_winner {x : Fin n → ℝ} {a c : ℝ} {p : ℝ × ℝ}
     (hp : p ∈ heldLowerModeDomain x a c) (hL : 0 < widthLikelihood x c p)
     (hm : IsMaxOn (widthLikelihood x c) (heldLowerModeDomain x a c) p)
     (hv : 0 < p.2) : rightTerms x c p.2 = (n : ℝ)*p.2/(p.1+p.2) := by
@@ -848,7 +848,7 @@ private theorem right_score_at_winner {x : Fin n → ℝ} {a c : ℝ} {p : ℝ �
   field_simp [hv.ne', (show 0 < p.1+p.2 from hp.1.2.2.1).ne'] at hzero ⊢
   linarith
 
-private theorem rightTerms_decrease {x : Fin n → ℝ} {c v w : ℝ}
+theorem rightTerms_decrease {x : Fin n → ℝ} {c v w : ℝ}
     (hw : v < w) (hslack : ∀ j, c < x j → x j-c < v) (hside : ∃ j, c < x j) :
     rightTerms x c w < rightTerms x c v := by
   obtain ⟨i,hi⟩ := hside
@@ -863,7 +863,7 @@ private theorem rightTerms_decrease {x : Fin n → ℝ} {c v w : ℝ}
     · simp [hj]
   · simpa only [hi,ite_true] using h i hi
 
-private theorem unused_right_zero (hn : 0 < n) {x : Fin n → ℝ} {a c : ℝ} {p : ℝ × ℝ}
+theorem unused_right_zero (hn : 0 < n) {x : Fin n → ℝ} {a c : ℝ} {p : ℝ × ℝ}
     (hp : p ∈ heldLowerModeDomain x a c) (hL : 0 < widthLikelihood x c p)
     (hm : IsMaxOn (widthLikelihood x c) (heldLowerModeDomain x a c) p)
     (hside : ∀ j, x j ≤ c) : p.2 = 0 := by
