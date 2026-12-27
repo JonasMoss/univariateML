@@ -18,6 +18,8 @@ public import Asymptotics.Families.FKMLRegularBartlett
 public import Asymptotics.Families.FKMLRegularUpper
 public import Asymptotics.Families.FKMLRegularLocalize
 public import Asymptotics.Families.FKMLRegularGlobal
+public import Asymptotics.Families.FKMLRegularCone
+public import Asymptotics.Families.FKMLRegularMLE
 public import Asymptotics.Families.FKMLFractionalAbsorb
 public import Asymptotics.Families.FKMLFractionalAffinity
 public import Asymptotics.Families.FKMLFractionalCentered

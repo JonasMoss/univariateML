@@ -260,6 +260,36 @@ $\ell_n(z)-\ell_n(q)\le\sqrt n\langle\Delta_n,h\rangle-nk\|h\|^2$
 in a fixed neighborhood, eventually almost surely. Strong global exclusion
 handles its complement.
 
+### Regular joint MLE law (verified in Lean)
+
+Fix $-1\le a,b<1/2$. In the coordinates of the expansion, let $C$ be the
+[cone](../../lean/Asymptotics/Families/FKMLRegularCone.lean) of displacements
+with zero in each held coordinate and a nonnegative entry for each free
+shape equal to $-1$ at truth. Every feasible displacement belongs to $C$.
+Conversely, every bounded portion of $C$ gives feasible perturbations
+after division by $\sqrt n$ for all sufficiently large $n$.
+
+Write $I$ for the full Fisher information in these coordinates and put
+$T(z)=\arg\max_{v\in C}\{z^\top v-v^\top I v/2\}$. For any a.e. measurable
+selection that almost surely eventually maximizes the global likelihood
+with correctly specified holds, [`regular_mle`](../../lean/Asymptotics/Families/FKMLRegularMLE.lean)
+proves both
+
+$$
+\sqrt n\,\hat h_n - T(\Delta_n) \to_P 0,
+\qquad \sqrt n\,\hat h_n \Rightarrow T(Z),\quad Z\sim N_4(0,I).
+$$
+
+Localization and score tightness put both candidates in a common bounded
+window with arbitrarily high probability. There the uniform expansion
+bounds their quadratic objective gap. Positive curvature bounds the squared
+distance by a constant times that gap. This works for all 15 choices of
+free coordinates and does not require uniqueness of the sample maximum.
+
+For all coordinates free and both shapes strictly above $-1$, `interior_mle`
+gives $N_4(0,I^{-1})$ directly. At a lower boundary, $T$ projects $I^{-1}Z$
+onto $C$ in the Fisher metric. Correlation can move other coordinates too.
+
 ### Central and tail estimates for the expansion
 
 The [central expansion](../../lean/Asymptotics/Families/FKMLRegularCentral.lean)
@@ -466,10 +496,6 @@ Reflection exchanges the shapes and reverses the location shift,
 preserving the norm. This gives the right bound with $1-p,\beta$.
 Choose $c$ at least both reciprocal radii and both square roots of the
 remainder constants to obtain the hypothesis of `power_tail_windows`.
-
-The next step for issue #114 is to transfer the quadratic argmax law to the localized estimators.
-At $-1$ the ambient gradient remains
-Gaussian and the fitted shape must respect the one-sided constraint.
 
 See the [Lean results and residual test](fractional_lean.md) for the
 precise scope of the machine-checked fractional endpoint laws. The
