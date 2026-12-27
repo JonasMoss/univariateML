@@ -874,8 +874,7 @@ In the same finite mixed region, `scale_peak` proves convergence of the
 global fit's scaled endpoint shift and compensated power gain jointly
 with the independent Gaussian score at truth. In particular,
 `scale_small_drift` discharges the first hypothesis of `joint_mle`.
-The Gaussian limit for the **estimated** scale still requires the central
-comparison.
+The fitted scale can be handled directly through its score equation.
 
 Write $b$ and $h$ for the reference and joint endpoint shifts in true
 gap units, $\rho=\hat\sigma/\sigma$, and $L=1+t/r$. If $g$ is a true gap,
@@ -903,6 +902,36 @@ the window. The second term sums to $o_P(n^t)$. The reciprocal changes
 all have the same sign, so the fitted equation absorbs the first term
 using tightness of the true pole score. This yields `scale_accurate`,
 without imposing a minimum fitted gap at the fractional end.
+
+[**Joint endpoint and log-scale law**](../../lean/Asymptotics/Families/FKMLMixedScaleJoint.lean).
+With $0<r<1/2<t<1$ and both shapes held at truth, let
+$J=E[S(g)^2]$. For any measurable sequence of eventual global fits,
+`scale_joint` gives
+
+$$
+(n^t h,\sqrt n\log\rho)\Rightarrow (H_{1/t}, Z/J),
+\qquad Z\sim N(0,J),\quad Z\perp H_{1/t},
+$$
+
+where $H_{1/t}$ is the Poisson root. Thus the limiting variance of the
+second coordinate is $1/J$. This covers either orientation.
+
+The [information identity](../../lean/Asymptotics/Families/FKMLMixedScaleInfo.lean)
+is $E[g S'(g)]=J>0$. Integration by parts uses $S/(1+cS^2)$ to control
+the boundary terms, then dominated convergence lets $c$ decrease to zero.
+On bounded windows for both rescaled errors, $y-g=h-(\rho-1)y$ and
+$\sqrt n h=o(1)$. The opposite endpoint bound allows an integrable
+envelope for the linearization error with arbitrarily small mean.
+Summing and using $\sum_i S(y_i)=0$ gives `scale_linear`,
+
+$$
+\Delta_{n,\log\sigma}-J\sqrt n(\rho-1)=o_P(1).
+$$
+
+Tightness removes the window restriction. The joint law now follows from
+`scale_peak` and first-order equivalence of relative and log-scale errors.
+This proves two of the 15 global laws here. For $r\le 0$ only the
+location-only case is covered in the mixed region.
 
 The general free-location theorem still assumes both estimates. The seven
 patterns with location held require a separate argument for the global fit.
