@@ -6,7 +6,7 @@
 
 The pilot accepts finite binary64 data and a positive finite held shape
 $p$. Fit the mean, the standard deviation or both. It uses FLINT Arb
-enclosures with written statistical arguments and has no Lean replay.
+enclosures. Selected results have independent Lean checks.
 
 ## Global optimum
 
@@ -57,3 +57,31 @@ ties. Controls recompute minimizers at 256 bits and use log gamma for
 scale. These are numerical regression checks. Fixed cases cover adjacent
 observations, signed zero, scale underflow ties, overflow, scale collapse
 and sample limits.
+
+
+## Lean replay
+
+With [Lean](../README.md) configured, build the rational proposal driver
+and add `--lean` to the numerical checks.
+
+```sh
+g++ -std=c++17 -O2 -Wall -Wextra -fno-fast-math -ffp-contract=off check_power_cut.cpp -lflint -lgmp -o /tmp/power90
+python3 check_ged64.py /tmp/check_ged64 --lean /tmp/power90
+python3 check_ged64.py /tmp/check_ged64 --lean /tmp/power90 --campaign
+```
+
+* Shape one uses [median ranks](ged_median.py) and squared scale cuts,
+  including overflow. Exact rational endpoints represent the entire
+  maximizing interval. The adapter checks the interval flag.
+* Shape two uses the [normal word models](ged_normal.py), including
+  invalidity, collapse, overflow and nearest-even ties. The Lean
+  likelihood identity includes the normalizing constant.
+* For other shapes above one, [the location checker](power_cut.py)
+  verifies scaled residual powers at both signed cuts or an exact
+  reflection for zero. Strict signs exclude ties. Scale and joint fits
+  here and all fits below shape one still rely on Arb.
+
+Lean accepted 105 requests (33 median, 46 normal, 25 signed power
+checks and one reflection) and rejected 141 mutations. Input conversion
+for the rational checks and execution of C++ are external. See the
+[proof notes](../../../research/arb-exponential-replay.md#signed-location-cuts).

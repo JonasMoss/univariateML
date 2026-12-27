@@ -189,8 +189,10 @@ The six real fits have no Lean replay. The joint beta-binomial argument uses a w
 uniqueness theorem in addition to the numerical root enclosure.
 
 The [folded normal](../validation/rounding/native/foldnorm64.md) uses
-existing Lean global results for each hold. Its numerical cuts and the
-[GED](../validation/rounding/native/ged64.md) enclosures have no Lean replay.
+existing Lean global results for each hold. Its numerical cuts lack Lean replay.
+[GED](../validation/rounding/native/ged64.md) checks location above shape
+one by strict convexity, shape one by median ranks and exact squared
+scale comparisons, and shape two by the normal likelihood identity.
 
 [TriangularCheck](../lean/UnivariateML/Family/TriangularCheck.lean)
 checks all [three triangular fits](../validation/rounding/native/triang64.md).
@@ -211,14 +213,16 @@ over shapes from −1 to 1. `Majority.correct` proves unboundedness at shape
 still lacks numerical replay.
 
 [Generalized gamma](../validation/rounding/native/gengamma64.md)
-uses one scale bracket at fixed shape. [Both Weibull extensions](../validation/rounding/native/weibullextra64.md)
+uses one scale bracket at fixed shape. Lean replays the lognormal
+specialization for all three calls. At nonzero shape it checks location
+at held scale using the exponential tangent inequality and signed cuts. [Both Weibull extensions](../validation/rounding/native/weibullextra64.md)
 use strict concavity and Krawczyk inclusion for a joint fit at held
 exponent. [Skellam](../validation/rounding/native/skellam64.md) uses
 existing Lean results for the held fits. [ArbReplay](../lean/UnivariateML/Generic/ArbReplay.lean)
 checks exponential, logarithm and power enclosures and nonnegative binary64 results
 by strict score signs. [ShiftedGompertzCheck](../lean/UnivariateML/Family/ShiftedGompertzCheck.lean)
 uses it for both holds, including overflow. Lean also checks the half-zero
-joint fit and the unbounded cases. The other 14
+joint fit and the unbounded cases. The other 11
 configurations in this group lack Lean numerical replay.
 
 The [two-piece normal and GED](../validation/rounding/native/skewged64.md)

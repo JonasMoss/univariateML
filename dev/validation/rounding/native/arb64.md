@@ -60,10 +60,16 @@ Each triple $(l,h,e)$ denotes $[l2^e,h2^e]$. Reduction factor zero
 selects a checked negative-tail bound. In this mode field two selects
 4096 bits if equal to 4096 and 1024 bits otherwise. The adapter caps the reduction
 factor at 1025, the series length at 64 and the absolute exponent at 4096.
-The producer uses 192-bit arithmetic and widens both intervals to allow
+The producer uses 256-bit arithmetic and widens both intervals to allow
 for the independent Taylor estimate and powering. Lean rechecks the
 [enclosure inequalities](../../../research/arb-exponential-replay.md)
 from the original rational argument. A narrower proposal may fail.
+
+[The rational driver](check_power_cut.cpp) accepts `exp x` or `power x y`
+with integer or fraction arguments. It passes 384-bit Arb enclosures to
+the producer. Lean verifies the original rational arguments. The 60-term
+Taylor check and absolute log padding of $2^{-170}$ cover the adjacent
+generalized gamma example in the [proof notes](../../../research/arb-exponential-replay.md#signed-location-cuts).
 
 The first consumer is [shifted Gompertz](sgomp64.md). Its test executable
 also accepts a row starting with `exp`, followed by a hexadecimal binary64

@@ -41,20 +41,20 @@ inline std::string exponential(const balls::Ball& x) {
   if (x < -4096) return "0 4096 0 0 0 0 1 -4096";
   if (x < -1024) return "0 0 0 0 0 0 1 -1024";
   if (!(x > -1025)) return {};
-  balls::Precision guard(192);
+  balls::Precision guard(256);
   const slong m = std::max<slong>(1, arf_get_si(arb_midref(x.abs_upper().raw()), ARF_RND_CEIL));
   const auto base = balls::exp(x/m);
   const auto value = balls::exp(x);
-  return std::to_string(m)+" 42 "+detail::interval(base,150)+" "+detail::interval(value,128);
+  return std::to_string(m)+" 60 "+detail::interval(base,215)+" "+detail::interval(value,180);
 }
 
 // Absolute slack lets the two independently certified exponentials
 // separate the base even when its logarithm is close to zero.
 inline std::string logarithm(const balls::Ball& x, balls::Ball& lo, balls::Ball& hi) {
   if (!x.finite() || !(x>0)) return {};
-  balls::Precision guard(192);
+  balls::Precision guard(256);
   auto l=balls::log(x);
-  if (!arb_is_zero(l.raw())) arb_add_error_2exp_si(l.raw(),-100);
+  if (!arb_is_zero(l.raw())) arb_add_error_2exp_si(l.raw(),-170);
   const auto fields=detail::interval(l,0,&lo,&hi);
   const auto a=exponential(lo), b=exponential(hi);
   if (a.empty() || b.empty()) return {};

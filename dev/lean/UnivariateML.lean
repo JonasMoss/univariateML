@@ -180,6 +180,11 @@ public import UnivariateML.Family.ShapeFacesExpWeibull
 public import UnivariateML.Family.ShapeFacesShiftedGompertz
 public import UnivariateML.Generic.ArbReplay
 public import UnivariateML.Family.ShiftedGompertzCheck
+public import UnivariateML.Family.GEDLocationCheck
+public import UnivariateML.Family.GEDMedianCheck
+public import UnivariateML.Family.GEDNormal
+public import UnivariateML.Family.GenGammaLocationCheck
+public import UnivariateML.Family.PowerLocationZero
 public import UnivariateML.Family.ShapeFacesPGW
 public import UnivariateML.Family.ShapeFacesFellerPareto
 public import UnivariateML.Family.SkewLSGaussian

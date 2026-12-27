@@ -155,6 +155,7 @@ The generalized error (exponential power) distribution is a symmetric location-s
 The [fixed-shape pilot](../../../../../dev/validation/rounding/native/ged64.md)
 checks free mean, free standard deviation or both using Arb. It retains
 median intervals and discrete ties for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+Lean checks location for shapes above one and all three calls at shapes one and two.
 
 ## Details
 

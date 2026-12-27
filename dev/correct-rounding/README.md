@@ -49,7 +49,12 @@ replays exponential, logarithm and power proposals in Lean.
 [Shifted Gompertz](../validation/rounding/native/sgomp64.md) uses it for
 both holds. Lean also checks the joint fit with at least half zeros.
 
-Sixty-five configurations
+[Fixed-shape GED](../validation/rounding/native/ged64.md) has replay for
+location above shape one and all three calls at shapes one and two.
+[Prentice generalized gamma](../validation/rounding/native/gengamma64.md)
+has replay for location at nonzero shape and all three lognormal cases.
+
+Fifty-nine configurations
 use [FLINT Arb](../validation/rounding/native/arb64.md) without Lean numerical
 replay. These cover [Bhattacharjee](../validation/rounding/native/bhatt64.md),
 [EMG](../validation/rounding/native/emg64.md),
@@ -58,10 +63,8 @@ replay. These cover [Bhattacharjee](../validation/rounding/native/bhatt64.md),
 [standardized skew normal and GED](../validation/rounding/native/skewged64.md),
 [standardized skew Student](../validation/rounding/native/sstd64.md),
 [Azzalini skew normal](../validation/rounding/native/sn64.md),
-[Prentice generalized gamma](../validation/rounding/native/gengamma64.md),
 [Skellam](../validation/rounding/native/skellam64.md),
 [two Weibull extensions](../validation/rounding/native/weibullextra64.md),
-[fixed-shape GED](../validation/rounding/native/ged64.md),
 [conditional folded normal](../validation/rounding/native/foldnorm64.md),
 GEV location, the six real beta count fits, joint discretized normal, discretized gamma and discrete
 Weibull, [Pareto III at fixed threshold](../validation/rounding/native/pareto364.md)

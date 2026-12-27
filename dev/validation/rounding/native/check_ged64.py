@@ -105,6 +105,7 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("exe", type=Path)
     parser.add_argument("--campaign", action="store_true")
+    parser.add_argument("--lean", type=Path, metavar="POWER_EXE")
     args = parser.parse_args()
     mp.prec = 256
     samples = list(cases(args.campaign))
@@ -116,3 +117,13 @@ if __name__=="__main__":
         except (AssertionError, IndexError, ValueError) as e:
             raise AssertionError((row,result)) from e
     print(len(samples), Counter(line.split()[0] for line in out.splitlines()))
+    if args.lean:
+        from ged_median import replay_median
+        from ged_normal import replay_normal
+        from power_cut import exact_zero, ged
+
+        results = out.splitlines()
+        exact_zero(samples, results)
+        replay_median(samples, results)
+        ged(args.lean.resolve(), samples, results)
+        replay_normal(samples, results)

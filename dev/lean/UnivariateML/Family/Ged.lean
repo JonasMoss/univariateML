@@ -248,7 +248,7 @@ theorem heldScale (ν : ℝ) (x : Fin n → ℝ) {σ μ : ℝ} (hν : 0 < ν) (h
     rw [logLik_eq x m hσ, logLik_eq x μ hσ, sub_le_sub_iff_left, mul_le_mul_iff_right₀ hC]
   exact ⟨fun h m hm ↦ (hcmp m).mp (h hm), fun h m hm ↦ (hcmp m).mpr (h hm)⟩
 
-private theorem strictConvex_residualSum {ν : ℝ} (hν : 1 < ν) (hn : 0 < n)
+theorem strictConvex_residualSum {ν : ℝ} (hν : 1 < ν) (hn : 0 < n)
     (x : Fin n → ℝ) : StrictConvexOn ℝ univ (residualSum ν x) := by
   refine ⟨convex_univ, ?_⟩
   intro m _ t _ hmt a b ha hb hab

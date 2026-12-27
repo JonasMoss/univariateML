@@ -7,7 +7,7 @@
 $Q$ and optionally a finite location or a positive finite scale.
 The nonempty sample consists of positive finite binary64 observations.
 Only free coordinates are returned. The pilot relies on the mathematical
-argument below and FLINT Arb enclosures. There is no numerical Lean replay.
+argument below and FLINT Arb enclosures. Selected results have independent Lean checks.
 
 ## A single scale bracket
 
@@ -74,3 +74,28 @@ log-scale bisection. Optimized and UBSan builds matched 82 fixed requests
 (51 certified, 21 invalid, seven unbounded, two deferred and one overflow)
 and all 150 seeded fits certified. The mpmath checks are numerical
 regressions, separate from the enclosure argument.
+
+
+## Lean replay
+
+With [Lean](../README.md) and python-flint available, run
+
+```sh
+g++ -std=c++17 -O2 -Wall -Wextra -fno-fast-math -ffp-contract=off check_power_cut.cpp -lflint -lgmp -o /tmp/power90
+python3 check_gengamma64.py /tmp/gg90 --lean /tmp/power90
+python3 check_gengamma64.py /tmp/gg90 --lean /tmp/power90 --campaign
+```
+
+At zero shape the [lognormal adapter](gengamma_zero.py) uses the existing
+word checker in the same coordinates. At nonzero shape and held scale
+the [location adapter](power_cut.py) checks powers and exponentials for
+both signs of shape and location. It also checks zero exactly for all-one
+data or an arithmetic mean of one when shape equals scale.
+
+Lean accepted 87 requests (30 lognormal, 52 strict location brackets and
+five exact zeros) and rejected 176 mutations. The nonzero-shape scale
+and joint searches remain outside replay. The strict location test can
+miss ties. The driver skips nonzero location proposals for
+$|Q/s|<2^{-60}$ or $|(Q/s)\log x_i|>1000$ for any observation.
+Conversion to rationals and C++ execution are external. See the
+[proof notes](../../../research/arb-exponential-replay.md#signed-location-cuts).

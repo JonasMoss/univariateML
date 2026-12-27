@@ -78,3 +78,46 @@ when exposure is positive. Constant joint samples and all-zero samples
 at held shape have separate divergence proofs.
 
 See the [wire format and replay commands](../validation/rounding/native/arb64.md#exponential-certificates).
+
+## Signed location cuts
+
+[GED](../lean/UnivariateML/Family/GEDLocationCheck.lean) at held standard
+deviation and shape $p>1$ minimizes a strictly convex sum. At each signed
+cut $c$, enclose
+
+$$
+\sum_i \operatorname{sign}(c-x_i)(|x_i-c|/u)^{p-1}.
+$$
+
+Multiplication by $p u^{p-1}>0$ recovers the derivative. Taking $u$ equal
+to the largest absolute observation keeps the powers manageable across
+binary64 exponents. A negative upper bound at the left cut and a positive
+lower bound at the right cut place the unique global minimum inside the
+cell. This test requires nonzero residuals at the cuts.
+
+[Prentice generalized gamma](../lean/UnivariateML/Family/GenGammaLocationCheck.lean)
+at held scale $s$ and nonzero shape $Q$ has $t=Q/s$ and optimal location
+$m$ satisfying $n\exp(tm)=\sum_i x_i^t$. The strict inequality
+$\exp(z)>1+z$ for nonzero $z$ proves global optimality by taking
+$z=t(m-u)$ for a competing location $u$. Compare the same sum to
+$n\exp(tc)$ at both signed cuts, reversing order when $t<0$. The
+certificate preserves the exact rational quotient $Q/s$.
+
+With $Q=s=1$ and observations $1,1+2^{-52}$, the answer is
+$\log(1+2^{-53})$. Its distance above the lower cut of $2^{-53}$ is
+about $2^{-159}/3$, from the cubic term of the series. A log proposal
+padded by $2^{-145}$ failed here. Padding by $2^{-170}$ with 256-bit
+working precision gives strict separation in the replay.
+
+[Exact zero](../lean/UnivariateML/Family/PowerLocationZero.lean) has
+separate checks. A reflection permutation sends the unique GED optimum
+to its negative. In the Prentice equation all-one data, or $Q=s$ with
+sample mean one, force $\exp(tm)=1$. Both checks require positive zero.
+
+At GED shape one, [the median checker](../lean/UnivariateML/Family/GEDMedianCheck.lean)
+verifies a sorting permutation and both endpoints of the maximizing
+interval. Its scale comparisons use $2D^2-c^2$, where $D$ is mean
+absolute deviation from the held center or lower median. This eliminates
+the square root while preserving signs at positive cuts. At shape two,
+[the normal identity](../lean/UnivariateML/Family/GEDNormal.lean) includes
+the normalizing constant and transports all three optimization problems.

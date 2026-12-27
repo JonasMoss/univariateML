@@ -25,6 +25,11 @@ import UnivariateML.Family.UrnPopulationCheck
 import UnivariateML.Family.ExtremeValueCheck
 import UnivariateML.Family.BBinomTrials
 import UnivariateML.Family.ShiftedGompertzCheck
+import UnivariateML.Family.GEDLocationCheck
+import UnivariateML.Family.GEDMedianCheck
+import UnivariateML.Family.GEDNormal
+import UnivariateML.Family.GenGammaLocationCheck
+import UnivariateML.Family.PowerLocationZero
 import UnivariateML.Family.GPDCheck
 import UnivariateML.Family.TriangularCheck
 import UnivariateML.Family.TukeyCheck
@@ -572,3 +577,15 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.ShiftedGompertzCheck.Joint.correct
 #print axioms UnivariateML.ShiftedGompertzCheck.Escape.rate
 #print axioms UnivariateML.ShiftedGompertzCheck.Escape.joint
+#print axioms UnivariateML.GEDLocationCheck.Accept.correct
+#print axioms UnivariateML.GEDMedianCheck.Middle.correct
+#print axioms UnivariateML.GEDMedianCheck.Scale.correct
+#print axioms UnivariateML.GEDMedianCheck.joint
+#print axioms UnivariateML.Ged.logLik_two
+#print axioms UnivariateML.Ged.joint_two
+#print axioms UnivariateML.Ged.heldScale_two
+#print axioms UnivariateML.Ged.heldLocation_two
+#print axioms UnivariateML.GenGammaLocationCheck.location
+#print axioms UnivariateML.GenGammaLocationCheck.Accept.correct
+#print axioms UnivariateML.PowerLocationZero.Symmetric.correct
+#print axioms UnivariateML.PowerLocationZero.UnitMean.correct

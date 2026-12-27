@@ -1,4 +1,5 @@
 """Check native fixed-Q fits with independent high-precision controls."""
+import argparse
 from collections import Counter
 from pathlib import Path
 import math
@@ -98,10 +99,15 @@ def real(x):
 
 
 def main():
-    rows = list(cases("--campaign" in sys.argv))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("exe", type=Path)
+    parser.add_argument("--campaign", action="store_true")
+    parser.add_argument("--lean", type=Path, metavar="POWER_EXE")
+    args = parser.parse_args()
+    rows = list(cases(args.campaign))
     data = "".join(" ".join([op,*[float(v).hex() for v in [q,h,*xs]]])+"\n"
                    for op,q,h,xs in rows)
-    out = subprocess.check_output([sys.argv[1]], input=data, text=True).splitlines()
+    out = subprocess.check_output([args.exe.resolve()], input=data, text=True).splitlines()
     for row,line in zip(rows,out,strict=True):
         op,q,h,xs = row
         mp.prec = 2600 if q in (T,H) else 320
@@ -116,6 +122,13 @@ def main():
             b = cell(float.fromhex(word))
             assert b.compare(target-real(b.lower),target-real(b.upper)), (row,line,target)
     print(len(out),Counter(line.split()[0] for line in out))
+    if args.lean:
+        from gengamma_zero import replay_zero
+        from power_cut import exact_zero, gengamma
+
+        exact_zero(rows, out)
+        gengamma(args.lean.resolve(), rows, out)
+        replay_zero(rows, out)
 
 
 if __name__=="__main__":
