@@ -1151,10 +1151,60 @@ $n^t\min_i g_i$ then give
 This [transfers the joint law](../../lean/Asymptotics/Families/FKMLShiftWeak.lean)
 without assuming either fitted rate.
 
-The global count is **6/15 throughout both mixed regions**. This covers
-all four single-parameter fits and the two joint fits pairing location
-with scale or with the slow shape. The other nine fits still require
-analytic bounds in Lean (#114).
+**Scale and slow shape, throughout the mixed regime.** Hold location
+and the fast shape at truth. For $-1\le r<1/2<t<1$ in either orientation,
+[scale_slow_limit](../../lean/Asymptotics/Families/FKMLStretchLimit.lean)
+gives the following law for any measurable fit that almost surely
+eventually maximizes the likelihood globally.
+
+$$
+\left(n^t\left(\frac{\hat\sigma}{\sigma}-1\right),\sqrt n(\hat r-r)\right)
+\Rightarrow \left(H_{1/t},\Pi_r(Z/J_r)\right),\qquad
+Z\sim N(0,J_r),\quad Z\perp H_{1/t}.
+$$
+
+The relative scale error is exactly the outward endpoint error in units
+of $\sigma/t$. The same projection as above gives an atom of mass $1/2$
+at zero when $r=-1$. The companion theorem
+[exists_scale_slow_limit](../../lean/Asymptotics/Families/FKMLStretchLimit.lean)
+provides a measurable, strongly consistent selector attaining the global
+maximum almost surely for every $n\ge3$ and satisfying this law.
+
+Let $m=\hat\sigma/\sigma-1$ and let $b$ be the relative error of the
+[scale-only reference](../../lean/Asymptotics/Families/FKMLStretchPeak.lean).
+For a true gap $g$, the gaps at those two scales are
+$v=(g+m)/(1+m)$ and $u=(g+b)/(1+b)$. Their difference is exactly
+
+$$
+v-u=\frac{m-b}{1+m}(1-u).
+$$
+
+This identity keeps the singular term in the
+[fast-end comparison](../../lean/Asymptotics/Families/FKMLStretchLeft.lean)
+under control even when the reference gap is tiny. Write $A$ for the
+log density derivative in the gap and $S_\sigma$ for the log-scale score.
+Then $(1-u)A(u)=S_\sigma(u)+1$. The linear term in $S_\sigma(u)$ sums to
+zero by [stationarity](../../lean/Asymptotics/Families/FKMLStretchStationary.lean).
+The Jacobian contributes $-\log((1+m)/(1+b))$, which cancels the remaining
+linear term up to a nonpositive error. The curvature penalty retains a
+fixed positive multiple of $D_i$ with the new $m,b$.
+
+Away from the fast end, the [log scale correction](../../lean/Asymptotics/Families/FKMLStretchCost.lean)
+is bounded by $8(m^2+b^2)$ times the absolute score at truth. Its sum
+is $O(n(m^2+b^2))$ almost surely. The
+[reference score increments](../../lean/Asymptotics/Families/FKMLStretchReference.lean)
+sum in absolute value to $O(n|b|)$ there, even for $r=-1$.
+The [feasible trial](../../lean/Asymptotics/Families/FKMLStretchTrial.lean)
+uses scale $\sigma(1+b)$ and shape $r+Y/\sqrt n$. The
+[sample comparison](../../lean/Asymptotics/Families/FKMLStretchSum.lean)
+now gives the same inequality for $X,Y,D_i$ as in the location proof.
+Consequently $n^t(m-b)$ and $X-Y$ vanish in probability, with neither
+fitted rate assumed.
+
+The global count is **7/15 throughout both mixed regions**. Lean covers
+the four single-parameter fits and all three pairs among location, scale
+and the slow shape. The other eight fits still require analytic bounds
+in Lean (#114).
 
 **Global mixed fits with location held.**
 [held_joint and held_joint_control](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)
@@ -1168,7 +1218,7 @@ the bounds used in each reduction from the status of the global law.
 | Fast shape | ✓ | | Proved |
 | Slow shape | | ✓ | Proved |
 | Scale and fast shape | ✓ | ✓ | Conditional |
-| Scale and slow shape | ✓ | ✓ | Conditional |
+| Scale and slow shape | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLStretchLimit.lean) |
 | Both shapes | ✓ | ✓ | Conditional |
 | All three | ✓ | ✓ | Conditional |
 

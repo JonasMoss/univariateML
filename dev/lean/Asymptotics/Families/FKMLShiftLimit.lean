@@ -35,23 +35,20 @@ private theorem measurable_slowProjection (t r : ℝ) : Measurable (slowProjecti
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {q : Chart}
 variable {a b : Option ℝ} {Q : ℕ → Ω → Chart} [IsProbabilityMeasure P]
 
-/-- The outward endpoint error at rate n^t and slow-shape error at rate
-√n have independent limits. The second is projected at the lower face. -/
-theorem location_slow_limit (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+/-- A joint endpoint and central score limit for a reference fit transfers
+to the joint MLE after the two errors have been compared. -/
+theorem slow_limit_of_peak_close (s : IIDSample P unitLaw) (d : Bool)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
-    (hd : side d a b = some (orient d q).2.1) (hr' : side d b a = none)
-    (hm : ∀ n, AEMeasurable (Q n) P) (hf : GlobalFit s hq (some q.1.2) a b Q) :
+    {B : ℕ → Ω → Chart} (hm : ∀ n, AEMeasurable (Q n) P)
+    (hpB : PeakLaw (gaps s d q) (scaledShift d q B) (central s d q))
+    (hc : CloseLS s d q Q B) :
     TendstoInDistribution (fun n w ↦ (scaledShift d q Q n w, slowError d q Q n w)) atTop
       (Prod.map (poissonRoot (1 / (orient d q).2.1))
         (slowProjection (orient d q).2.1 (orient d q).2.2)) (fun _ ↦ P)
       ((poissonLaw (1 / (orient d q).2.1)).prod
         (gaussianReal 0 (info (orient d q).2.1 (orient d q).2.2 2 2).toNNReal)) := by
-  obtain ⟨B, hmB, hfB⟩ := location_reference s hq
-  have h := bound_ls (fromSide s d) (orient_domain d hq) ht hr
-  have hcompare := compare_ls s d hq ht hr hd hr' hf hfB h
-  have hclose := close_of_compare s d hq ht hr hd hf hfB hcompare
-  have hj := weak_of_close s d hq ht hr hm hmB hfB hclose
+  have hj := weak_of_peak_close s d ht hr hm hpB hc
   let t := (orient d q).2.1
   let r := (orient d q).2.2
   have hg : MeasurePreserving (fun z : V ↦ z 2) (multivariateGaussian 0 (info t r))
@@ -74,6 +71,24 @@ theorem location_slow_limit (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ dom
   unfold t r at he
   rw! [he] at hl
   exact hl
+
+/-- The outward endpoint error at rate n^t and slow-shape error at rate
+√n have independent limits. The second is projected at the lower face. -/
+theorem location_slow_limit (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    (hd : side d a b = some (orient d q).2.1) (hr' : side d b a = none)
+    (hm : ∀ n, AEMeasurable (Q n) P) (hf : GlobalFit s hq (some q.1.2) a b Q) :
+    TendstoInDistribution (fun n w ↦ (scaledShift d q Q n w, slowError d q Q n w)) atTop
+      (Prod.map (poissonRoot (1 / (orient d q).2.1))
+        (slowProjection (orient d q).2.1 (orient d q).2.2)) (fun _ ↦ P)
+      ((poissonLaw (1 / (orient d q).2.1)).prod
+        (gaussianReal 0 (info (orient d q).2.1 (orient d q).2.2 2 2).toNNReal)) := by
+  obtain ⟨B, hmB, hfB⟩ := location_reference s hq
+  have h := bound_ls (fromSide s d) (orient_domain d hq) ht hr
+  have hcompare := compare_ls s d hq ht hr hd hr' hf hfB h
+  have hclose := close_of_compare s d hq ht hr hd hf hfB hcompare
+  exact slow_limit_of_peak_close s d ht hr hm (location_peak s d hq ht hr hmB hfB) hclose
 
 /-- The interior joint limit factors into the endpoint law and a normal
 law with variance equal to the reciprocal of the slow information. -/

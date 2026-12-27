@@ -12,7 +12,7 @@ set_option linter.style.header false
 
 ## Deviations
 Issue #114. This transfer takes the bounded-window comparison with a
-location-only reference as a hypothesis. It retains the projected
+reference with a joint endpoint and score limit as a hypothesis. It retains the projected
 Gaussian limit at the lower shape constraint.
 -/
 
@@ -29,18 +29,17 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
   {q : Chart} {Q B : ℕ → Ω → Chart}
 
 /-- The endpoint and slow-shape limits are independent in either orientation. -/
-theorem weak_of_close (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+theorem weak_of_peak_close (s : IIDSample P unitLaw) (d : Bool)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
-    (hm : ∀ n, AEMeasurable (Q n) P) (hmB : ∀ n, AEMeasurable (B n) P)
-    (hfB : GlobalFit s hq (some q.1.2) (some q.2.1) (some q.2.2) B)
+    (hm : ∀ n, AEMeasurable (Q n) P)
+    (hp : PeakLaw (gaps s d q) (scaledShift d q B) (central s d q))
     (hc : CloseLS s d q Q B) :
     TendstoInDistribution (fun n w ↦ (scaledShift d q Q n w, slowError d q Q n w)) atTop
       (fun z : PoissonSpace × V ↦ (poissonRoot (1 / (orient d q).2.1) z.1,
         slowProjection (orient d q).2.1 (orient d q).2.2 (z.2 2))) (fun _ ↦ P)
       ((poissonLaw (1 / (orient d q).2.1)).prod
         (multivariateGaussian 0 (info (orient d q).2.1 (orient d q).2.2))) := by
-  have hp := location_peak s d hq ht hr hmB hfB
   unfold PeakLaw at hp
   let x := orient d q
   have hπ : Continuous (slowProjection x.2.1 x.2.2) := by
@@ -88,5 +87,19 @@ theorem weak_of_close (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
   unfold F
   rw [Prod.mk_sub_mk, Prod.norm_def, max_lt_iff, Real.norm_eq_abs, Real.norm_eq_abs]
   exact hn (hs.trans (by linarith)) (ht'.trans (by linarith)) (hr'.trans (by linarith))
+
+/-- The endpoint and slow-shape limits are independent in either orientation. -/
+theorem weak_of_close (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    (hm : ∀ n, AEMeasurable (Q n) P) (hmB : ∀ n, AEMeasurable (B n) P)
+    (hfB : GlobalFit s hq (some q.1.2) (some q.2.1) (some q.2.2) B)
+    (hc : CloseLS s d q Q B) :
+    TendstoInDistribution (fun n w ↦ (scaledShift d q Q n w, slowError d q Q n w)) atTop
+      (fun z : PoissonSpace × V ↦ (poissonRoot (1 / (orient d q).2.1) z.1,
+        slowProjection (orient d q).2.1 (orient d q).2.2 (z.2 2))) (fun _ ↦ P)
+      ((poissonLaw (1 / (orient d q).2.1)).prod
+        (multivariateGaussian 0 (info (orient d q).2.1 (orient d q).2.2))) := by
+  exact weak_of_peak_close s d ht hr hm (location_peak s d hq ht hr hmB hfB) hc
 
 end Asymptotics.FKMLMixed
