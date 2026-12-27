@@ -16,6 +16,7 @@ struct Search {
   QgaussResult best{};
   bool complete = true;
   double symmetry = NAN;
+  double student_level = -INFINITY;
 
   bool charge() {
     if (evaluations >= certificate_budget(maxit)) return complete = false;
@@ -41,8 +42,8 @@ struct Search {
   }
   void propose(QgaussResult p) {
     if (p.status != QgaussStatus::Ok || !std::isfinite(p.logLik)) return;
-    if (p.logLik < witness) return;
-    witness = p.logLik;
+    if (p.logLik < witness && witness <= level()) return;
+    witness = std::max(witness,p.logLik);
     if (p.logLik >= level() && refine(x,mu,sigma,tol,maxit,p)) accept(p);
   }
 
@@ -56,7 +57,10 @@ struct Search {
       p.logLik = likelihood(x,p);
       if (std::isfinite(p.logLik)) {
         accept(p);
-        if (t.certified) return true;
+        if (t.certified) {
+          student_level = p.logLik;
+          return true;
+        }
       }
     }
     if (t.status == LstStatus::NormalBoundary && t.certified) return true;
@@ -146,13 +150,15 @@ struct Search {
     return r.logLik + static_cast<double>(correction);
   }
 
-  struct Node { double eta, upper; };
-  Node at(double e) {
+  struct Node { double eta, upper; bool no_root = false; };
+  Node at(double e, double a = 0, double b = 0) {
     if (!charge()) return {e,INFINITY};
     auto r = qgauss_fixed(x,e,mu,sigma,tol,maxit);
     if (r.status != QgaussStatus::Ok) return {e,INFINITY};
     propose(r);
-    return {e,conditional_upper(r)};
+    const bool no_root = a < b && b-a < 1e-5 &&
+                         resolved_panel(x,r,a,b,std::isnan(mu),false);
+    return {e,conditional_upper(r),no_root};
   }
 
   // With scale free the profile, minus its log normalizer in half-width
@@ -222,14 +228,15 @@ struct Search {
       todo.pop();
       if (excluded(p.bound)) continue;
       const double a = p.a.eta, b = p.b.eta;
-      if (best.status == QgaussStatus::Ok && covers_root(x,best,a,b,std::isnan(mu))) continue;
+      if (best.status == QgaussStatus::Ok && resolved_panel(x,best,a,b,std::isnan(mu),true)) continue;
       const double mid = interval_midpoint(a,b);
       if (!(a < mid && mid < b) || b-a < 32*std::numeric_limits<double>::epsilon()*
                                             std::max(1.,std::abs(mid))) {
         complete = false;
         continue;
       }
-      const auto point = at(mid);
+      const auto point = at(mid,a,b);
+      if (point.no_root) continue;
       if (!std::isfinite(point.upper)) {
         complete = false;
         continue;

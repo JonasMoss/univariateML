@@ -80,6 +80,11 @@ inline QgaussResult qgauss_mle(span x, double tol = 1e-10, int maxit = 200,
   }
   r.restricted = r.eta == -1 ? 16u : (location && scale && r.eta == 1 ? 32u : 0u);
   r.iterations = search.evaluations;
+  // A shape branch can win by less than the comparison margin even
+  // when its internal maximizer has been isolated. Keep that tie open.
+  if (scale && ((r.eta != -1 && uniform.status == QgaussStatus::Ok && !search.excluded(uniform.logLik)) ||
+                (r.eta < 0 && std::isfinite(search.student_level) && !search.excluded(search.student_level))))
+    search.complete = false;
   r.certified = search.complete;
   r.singleton_proved = r.certified && !r.maximizers.size;
   record_accuracy(r,tol,{r.mu,r.sigma,r.eta},{location ? std::max(std::abs(r.mu),r.sigma) : 0,

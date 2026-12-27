@@ -318,3 +318,21 @@ TEST_CASE("qgauss: analytic normal information agrees with both shape branches")
     CHECK(bounds.h[2][2].hi >= j.h[10]);
   }
 }
+
+TEST_CASE("qgauss: resolve the shape score near a steep bounded endpoint") {
+  // Equal probability bins from the semicircle density. Near the peak
+  // endpoint sensitivity makes separate shape and scale bounds too wide.
+  std::vector<double> x;
+  for (int i = 0; i < 40; ++i) {
+    const double v = cppunivariate::distributions::qqgauss((i+.5)/80,0,1,-.5,true,false);
+    x.push_back(v);
+    x.push_back(-v);
+  }
+  for (double mu : {0.,static_cast<double>(NAN)}) {
+    const auto r = cppunivariate::qgauss_mle(mltest::as_span(x),1e-10,200,mu);
+    REQUIRE(r.status == cppunivariate::QgaussStatus::Ok);
+    CHECK(r.certified);
+    CHECK(r.eta == doctest::Approx(-.637986962702264).epsilon(1e-11));
+    CHECK(r.sigma == doctest::Approx(1.087741263660425).epsilon(1e-11));
+  }
+}

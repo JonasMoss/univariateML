@@ -89,7 +89,8 @@ inline bool enclose(span x, double center, double unit, t_cert_detail::I m,
 // inverse-affine coordinates. With location held, log scale alone has
 // a unique root on either branch. Prove those roots stay inside a ball
 // by a positive outward derivative, then use joint strict convexity.
-inline bool covers_root(span x, const QgaussResult& r, double lo, double hi, bool free_mu) {
+inline bool resolved_panel(span x, const QgaussResult& r, double lo, double hi,
+                           bool free_mu, bool incumbent) {
   namespace tc = t_cert_detail;
   if (!(r.eta > -1 && (r.eta <= 0 || !free_mu))) return false;
   const double width = std::max(std::abs(lo-r.eta), std::abs(hi-r.eta));
@@ -106,7 +107,21 @@ inline bool covers_root(span x, const QgaussResult& r, double lo, double hi, boo
     return false;
   const double force = std::hypot(point.g[0].mag(),point.g[1].mag()) +
                        width*std::hypot(box.h[0][2].mag(),box.h[1][2].mag());
-  return tc::nuisance_lower(box)*radius > force && tc::positive(box,point);
+  if (!(tc::nuisance_lower(box)*radius > force)) return false;
+  if (incumbent) return tc::positive(box,point);
+
+  // At an arbitrary conditional fit, rule out a stationary shape instead.
+  // Taylor-expand the joint gradient with the mean Hessian along the
+  // segment to the conditional root. Eliminate both nuisance increments
+  // before bounding the shape score, retaining their cancellation.
+  const auto& h = box.h;
+  const auto det = h[0][0]*h[1][1]-sq(h[0][1]);
+  if (!(det.lo > 0)) return false;
+  const auto u = (h[1][1]*h[0][2]-h[0][1]*h[1][2])/det;
+  const auto v = (h[0][0]*h[1][2]-h[0][1]*h[0][2])/det;
+  const auto score = point.g[2]-u*point.g[0]-v*point.g[1] +
+                     (shapes-r.eta)*(h[2][2]-u*h[0][2]-v*h[1][2]);
+  return score.valid() && (score.lo > 0 || score.hi < 0);
 }
 
 }  // namespace qgauss_profile
