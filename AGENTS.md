@@ -69,7 +69,8 @@ staged file and worktree that is not on GitHub. Only pushed work is saved.
 - **Land on `main` only when Jonas asks.** Fetch, merge `origin/main` into the
   branch and verify the result. Then push it to `main` as a fast-forward
   (`git push origin HEAD:main`), check the commit on GitHub and delete the branch.
-  If `main` moved, repeat. Open a PR only when asked.
+  If `main` moved, repeat. Some cloud sessions cannot delete remote branches (403).
+  List those for Jonas instead of working around it. Open a PR only when asked.
 - End with the branch name, its last pushed commit and what remains unverified.
 
 ## Working rules
