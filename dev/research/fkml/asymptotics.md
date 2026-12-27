@@ -711,8 +711,673 @@ likelihood records and $n^{-1/2}\sum_i S_i$. The limit records share
 one Poisson process of exponent $1/t$, independent of $N_3(0,I)$.
 The [record proof](../../lean/Asymptotics/Families/FKMLMixedRecords.lean)
 first restricts to a rare window and then removes the cutoff.
-This result does not yet transfer the fractional model to the full FKML
-likelihood or its global maximizer.
+
+**Optimizing the mixed experiment (verified in Lean).**
+Let $F_n$ denote the compensated power criterion, $H_n$ its score root
+and $\Delta_n=n^{-1/2}\sum_i S_i$. The [peak theorems](../../lean/Asymptotics/Families/FKMLMixedPeak.lean)
+`left_peak` and `right_peak` give
+
+$$
+((H_n,F_n(H_n)),\Delta_n)\Rightarrow ((H,F(H)),Z).
+$$
+
+Here $H$ maximizes the Poisson log criterion $F$. The pair $(H,F(H))$
+is independent of $Z\sim N_3(0,I)$. The same conclusion holds for any
+a.e. measurable shift $Y_n$ feasible with probability tending to one
+and satisfying $F_n'(Y_n)=o_P(1)$. Indeed, subtracting $F_n'(Y_n)x$
+from $F_n(x)$ makes $Y_n$ a maximizer by concavity. At every fixed
+trial $x$ the likelihood ratio changes by a factor converging to one.
+The random-domain argmax theorem gives tightness of the shift, so
+the correction at the maximum also vanishes. No preliminary tightness
+assumption on $Y_n$ is needed for this transfer.
+
+The [optimizer theorems](../../lean/Asymptotics/Families/FKMLMixedOptimizer.lean)
+`left_report` and `right_report` retain the joint limit of the endpoint,
+the constrained Gaussian optimizer and the total gain for all choices
+of holds in this separated experiment. Write $(x,y,z)$ for oriented
+standardized location, log scale and fast shape increments. The endpoint
+differential is $y-tx-z/t$. It can move precisely when at least one of
+these three parameters is free. Otherwise the endpoint and its gain are
+zero. On the root-$n$ scale this differential vanishes. Holding location
+therefore imposes $ty=z$. Held central coordinates vanish, and a free
+slow shape at $-1$ has nonnegative increment. The central optimizer
+maximizes $Z^\top v-v^\top I v/2$ over this cone.
+
+**Global mixed fits with free location (conditional in Lean).**
+For either orientation, [`joint_mle`](../../lean/Asymptotics/Families/FKMLMixedJoint.lean)
+covers the eight choices with location free and any subset of scale and
+shapes held at truth. Assume an a.e. measurable selection that almost
+surely eventually maximizes the extended likelihood. With the two
+estimates below, its scaled outward endpoint displacement $Y_n=n^t\hat h$
+and root-$n$ log scale and shape increments $U_n$ satisfy
+$(Y_n,U_n)\Rightarrow(H,T(Z))$, where $T$ is the constrained Gaussian
+optimizer above. The endpoint and central limit are independent.
+The theorem does not assume tightness of either scaled estimate.
+
+Here is how the two analytic hypotheses enter.
+
+1. **Change in the regular part of the endpoint score.** Write $g$ for
+   the gap in units $d=\sigma/t$, $\beta=1/t-1$ and $A$ for the score
+   of a unit outward shift at fixed scale and shapes. Put
+   $R=A-\beta/g$ and $R_c=R+\beta E(1/g)$ at truth.
+   [`remainder_moment`](../../lean/Asymptotics/Families/FKMLMixedResidual.lean)
+   proves $ER_c=0$ and a finite moment of some order $q>1/t$.
+   The bounds at the fast and slow ends are respectively
+   $O(p^{1-2t})$ and $O((1-p)^{-1/2})$. Consequently
+   $n^{-t}\sum_i R_{c,i}=o_P(1)$, including when $r=-1$.
+   Consistency, strict support and location stationarity give the
+   [exact identity](../../lean/Asymptotics/Families/FKMLMixedStationary.lean)
+   eventually almost surely
+
+   $$
+   F_n'(Y_n)+n^{-t}\sum_i R_{c,i}+
+   n^{-t}\sum_i\left(\frac{d\beta}{\hat d\hat\beta}\hat R_i-R_i\right)=0.
+   $$
+
+   Hats evaluate the score at the fitted parameters and fitted quantile
+   probabilities. [`SmallDrift`](../../lean/Asymptotics/Families/FKMLMixedGlobal.lean)
+   requires that the last sum including its scaling tends to zero in
+   probability. This alone suffices for the global endpoint limit jointly
+   with the central score.
+2. **Central comparison at the fitted endpoint.** Write
+   $B_n(v)=v^\top I v/2-\Delta_n^\top v$.
+   [`CentralBound`](../../lean/Asymptotics/Families/FKMLMixedJoint.lean)
+   requires finite log likelihoods and the one-sided bound
+   $\ell_n(\hat q)-\ell_n(q_v)\le B_n(v)-B_n(U_n)+
+   \epsilon(1+\|U_n\|^2)$ with probability tending to one, for each
+   $\epsilon>0$ uniformly over bounded admissible trials $v$ sharing
+   the fitted endpoint. [`recover`](../../lean/Asymptotics/Families/FKMLMixedRecovery.lean)
+   proves every bounded cone point can be realized by such a parameter
+   for large $n$. Choose location last to preserve the endpoint.
+   Optimality and positive curvature then give $U_n-T(\Delta_n)=o_P(1)$.
+
+**Location only, throughout the mixed regime.** For $1/2<t<1$ and
+$-1\le r<1/2$, in either orientation,
+[`location_small_drift` and `location_peak`](../../lean/Asymptotics/Families/FKMLMixedLocation.lean)
+prove the endpoint law for a measurable, almost surely eventually global
+MLE with scale and both shapes held at truth. There is no central parameter
+left to fit. The limit includes the compensated power gain and the
+independent Gaussian central score.
+
+Write $D_n$ for the last scaled sum in the score identity. For each
+$\epsilon>0$ the [signed drift bound](../../lean/Asymptotics/Families/FKMLMixedDrift.lean)
+holds almost surely eventually,
+
+$$
+D_n\le\epsilon |F_n'(Y_n)-F_n'(0)|.
+$$
+
+The same bound holds for $-D_n$ when $r\le0$. For $0<r<1/2$, it holds
+on $Y_n\le L$ for each fixed $L>0$. Only shifts toward the second
+endpoint need this restriction.
+
+To see why, the derivative of $R$ in gap units near the fractional end
+is bounded in absolute value by $C_\epsilon+\epsilon\beta/g^2$.
+At a finite opposite end, [nonpositive curvature](../../lean/Asymptotics/Families/FKMLMixedCurvature.lean)
+bounds the derivative from above. For the other direction the error
+can grow like $(1-p)^{-2r}$. This weight is integrable. The sample
+maximum of $(1-p)^{-r}$ is almost surely $o(\sqrt n)$, so shifts up to
+$L n^{-t}$ toward that end eventually preserve at least half of every
+opposite gap. This lets us use the weight at truth along the whole segment.
+
+After integration the linear error sums to $O(n|\hat h|)$ almost surely.
+All pole changes have the same sign. For small fixed $c$, eventually at
+least $nc/2$ observations have oriented probability below $c$. Their
+original and fitted gaps are at most $3c^t$ and $4c^t$ by consistency.
+Their pole changes alone therefore sum in absolute value to at least
+$\beta n|\hat h|c^{1-2t}/24$. Since $1-2t<0$, this absorbs the linear
+error with arbitrarily small relative cost.
+
+To establish the upper bound on $Y_n$ without assuming its rate, take
+$Z_n=\max(Y_n,H_n)$, where $H_n$ is the exact pole root. Then
+$F_n'(Z_n)\le0$. When $Y_n>H_n$, the signed bound, the score identity
+and tightness of $F_n'(0)$ give $F_n'(Z_n)=o_P(1)$. Otherwise the score
+is zero. The approximate-root theorem makes $Z_n$ tight. This controls
+$Y_n$ from above, so the reverse drift bound now applies with arbitrarily
+high probability. The score identity gives $D_n=o_P(1)$ and hence the
+endpoint limit for $Y_n$ itself.
+
+**Location and scale free, both endpoints finite.** For $0<r<1/2<t<1$
+in either orientation, [`scale_control` and `scale_tight`](../../lean/Asymptotics/Families/FKMLMixedScale.lean)
+prove that every measurable, almost surely eventually global fit with
+both shapes held at truth satisfies
+
+$$
+\sqrt n\,|\hat\sigma/\sigma-1|
+\le |\Delta_{n,\log\sigma}|+o_P(1).
+$$
+
+Here $\Delta_{n,\log\sigma}$ is the normalized scale score at truth
+with the fractional endpoint fixed. The relative and log-scale errors
+agree to first order by `log_scale_equivalent`.
+
+The proof chooses a location-only reference fit at the true scale.
+Write $g_i$ for its fitted gaps and $y_i=k g_i+c$ for the joint fit's
+gaps, each in its own units, with $k=\sigma/\hat\sigma$.
+The shift score $A$ decreases with gap, so
+$\sum_i(y_i-g_i)(A(y_i)-A(g_i))\le0$. Both location score sums vanish.
+The scale score $S(g)=-1-gA(g)$ sums to zero at the joint fit.
+Substitution gives the finite-sample comparison
+
+$$
+(k-1)\left[n(k-1)+k\sum_i S(g_i)\right]\le0,
+\qquad n|1/k-1|\le\left|\sum_i S(g_i)\right|.
+$$
+
+The pole cancels in $S$. An integrable bound on its increments and
+the location-only rate $O_P(n^{-t})$ make replacing the reference gaps
+by the true gaps cost $o_P(\sqrt n)$ in the sum. This proves root-$n$
+localization of scale without an assumed rate for the joint endpoint.
+
+[**Endpoint limit with scale fitted**](../../lean/Asymptotics/Families/FKMLMixedScalePeak.lean).
+In the same finite mixed region, `scale_peak` proves convergence of the
+global fit's scaled endpoint shift and compensated power gain jointly
+with the independent Gaussian score at truth. In particular,
+`scale_small_drift` discharges the first hypothesis of `joint_mle`.
+The fitted scale can be handled directly through its score equation.
+
+Write $b$ and $h$ for the reference and joint endpoint shifts in true
+gap units, $\rho=\hat\sigma/\sigma$, and $L=1+t/r$. If $g$ is a true gap,
+the two fitted gaps are $g+b$ and $y=(g+h)/\rho$. Both lie in $(0,L)$.
+The shift score decreases strictly, and both fitted score sums vanish.
+Thus the gaps cannot be strictly ordered across the sample. Since
+$y-(g+b)=h-b-(\rho-1)y$, this gives
+
+$$
+|h-b|\le L|\rho-1|,\qquad |y-g|\le |b|+2L|\rho-1|.
+$$
+
+The right side is $O_P(n^{-1/2})$ uniformly over observations. On a fixed
+root-$n$ window, the opposite gap is therefore protected by the same
+maximum bound used for the reference fit. For any small $k>0$, the
+single-observation score error is bounded by
+
+$$
+k\,|\beta/(g+h)-\beta/g|+C n^{-1/2} W_k(p),
+\qquad E W_k(p)<\infty.
+$$
+
+Here the error is $A(y)-[A(g)+\beta/(g+h)-\beta/g]$ and $C$ depends on
+the window. The second term sums to $o_P(n^t)$. The reciprocal changes
+all have the same sign, so the fitted equation absorbs the first term
+using tightness of the true pole score. This yields `scale_accurate`,
+without imposing a minimum fitted gap at the fractional end.
+
+[**Joint endpoint and log-scale law**](../../lean/Asymptotics/Families/FKMLMixedScaleJoint.lean).
+With $0<r<1/2<t<1$ and both shapes held at truth, let
+$J=E[S(g)^2]$. For any measurable sequence of eventual global fits,
+`scale_joint` gives
+
+$$
+(n^t h,\sqrt n\log\rho)\Rightarrow (H_{1/t}, Z/J),
+\qquad Z\sim N(0,J),\quad Z\perp H_{1/t},
+$$
+
+where $H_{1/t}$ is the Poisson root. Thus the limiting variance of the
+second coordinate is $1/J$. This covers either orientation.
+
+The [information identity](../../lean/Asymptotics/Families/FKMLMixedScaleInfo.lean)
+is $E[g S'(g)]=J>0$. Integration by parts uses $S/(1+cS^2)$ to control
+the boundary terms, then dominated convergence lets $c$ decrease to zero.
+On bounded windows for both rescaled errors, $y-g=h-(\rho-1)y$ and
+$\sqrt n h=o(1)$. The opposite endpoint bound allows an integrable
+envelope for the linearization error with arbitrarily small mean.
+Summing and using $\sum_i S(y_i)=0$ gives `scale_linear`,
+
+$$
+\Delta_{n,\log\sigma}-J\sqrt n(\rho-1)=o_P(1).
+$$
+
+Tightness removes the window restriction. The joint law now follows from
+`scale_peak` and first-order equivalence of relative and log-scale errors.
+
+**Scale alone, both endpoints finite.**
+For $0<r<1/2<t<1$, with location and both shapes held at truth,
+[`held_scale_limit`](../../lean/Asymptotics/Families/FKMLMixedHeldPole.lean)
+proves in either orientation that
+
+$$
+n^t(\hat\sigma/\sigma-1)\Rightarrow H_{1/t}.
+$$
+
+Holding location makes the relative scale error exactly the outward
+endpoint shift $h$. This removes the Gaussian scale direction. In true
+gap units a fitted gap is $y=(g+h)/(1+h)$.
+[Scale stationarity](../../lean/Asymptotics/Families/FKMLMixedHeldScale.lean)
+sets the sum of $A(y)+S(y)$ to zero. Subtract the corresponding score
+at truth and the pole change $D=\beta/(g+h)-\beta/g$.
+[The remaining error](../../lean/Asymptotics/Families/FKMLMixedHeldBound.lean)
+is bounded by $k|D|+|h|W_k(p)$ for arbitrarily small $k>0$ with
+$E W_k<\infty$. For $h<0$ this uses clearance at the opposite end.
+Feasibility gives $-h<\min_i g_i$, so tightness of the scaled minimum
+and $r<1/2$ provide that clearance with high probability.
+
+The common sign of the pole changes and `pole_dominates` absorb the
+summed error into an arbitrarily small multiple of the total pole change.
+The centered remainder and central scale score are negligible on the
+$n^t$ scale. This yields the fitted pole equation to $o_P(1)$ after
+normalization, without assuming a rate.
+
+**Both scale laws, throughout the mixed regime.**
+For $-1\le r<1/2<t<1$ in either orientation,
+[mixed_held_scale_limit](../../lean/Asymptotics/Families/FKMLScaleOnly.lean)
+and [mixed_scale_joint](../../lean/Asymptotics/Families/FKMLScaleUnboundedJoint.lean)
+give the preceding limits for any measurable fit that almost surely
+eventually maximizes the likelihood with both shapes fixed at truth.
+If location is held too, $n^t(\rho-1)$ converges to $H_{1/t}$. If
+location is free, $(n^t h,\sqrt n\log\rho)$ converges to the independent
+pair $(H_{1/t},Z/J)$. The distinction comes from whether location can
+offset a change of scale at the fast endpoint.
+
+For $-1\le r\le0$, the opposite end is unbounded. The key is to measure
+the change from true gap $g$ to fitted gap $y=(g+h)/\rho$ by
+$|y-g|/(1+g)$. This stays small even for very large observations.
+[Far-tail bounds](../../lean/Asymptotics/Families/FKMLScaleFar.lean)
+give an [integrable weight](../../lean/Asymptotics/Families/FKMLScaleIncrement.lean)
+for increments of $S$ in these units. Passing to the derivative gives
+$E[(1+g)|S'(g)|]<\infty$ and hence the
+[information identity](../../lean/Asymptotics/Families/FKMLScaleUnboundedInfo.lean)
+even at $r=-1$, where the gap has infinite mean.
+
+Write $z=\rho-1$. For sufficiently small $k>0$, the
+[error after subtracting the pole change](../../lean/Asymptotics/Families/FKMLScaleUnboundedError.lean)
+satisfies, for nearby fits,
+
+$$
+|A(y)-A(g)-D|+|S(y)-S(g)|
+\le k|D|+(|h|+|z|)W_k(p),\qquad E W_k<\infty.
+$$
+
+With location held, $z=h$ and the scale-only absorption proof applies.
+With location free, the [scale equation](../../lean/Asymptotics/Families/FKMLScaleLinear.lean)
+gives, for each $\eta>0$ and some $M_\eta$, almost surely eventually,
+
+$$
+\left|\sum_i S(g_i)-nJz\right|\le n(M_\eta|h|+\eta|z|).
+$$
+
+First choose $\eta=J/2$. This bounds $n|z|$ by a constant times
+$n|h|+|\sum_i S(g_i)|$. The central score sum is $O_P(\sqrt n)$.
+The pole changes all have the same sign and dominate any fixed multiple
+of $n|h|$ with high probability. This gives the
+[endpoint law](../../lean/Asymptotics/Families/FKMLScaleUnboundedPeak.lean)
+jointly with the central score, without presupposing either rate.
+Now $\sqrt n h=o_P(1)$. Reapplying the scale equation with arbitrarily
+small $\eta$ yields $\sqrt n\log\rho=\Delta_{n,\log\sigma}/J+o_P(1)$.
+
+**Fast shape alone, throughout the mixed regime.**
+For $-1\le r<1/2<t<1$, in either orientation, with location, scale
+and the slow shape held at truth,
+[`fast_shape_limit`](../../lean/Asymptotics/Families/FKMLFastLimit.lean)
+proves the pointwise global MLE law
+
+$$
+n^t(\hat t-t)\Rightarrow -tH_{1/t}.
+$$
+
+The exact identity is $\hat t-t=-\hat t h$. The
+[score decomposition](../../lean/Asymptotics/Families/FKMLMixedHeldFast.lean)
+and the same absorption argument as for scale reduce the proof to
+`FastEnvelope`. For each $k>0$ sufficiently small, the regular error
+must be bounded by $k|D|+C_k|h|$ for nearby fits. Here $C_k$ can be
+chosen independently of the observation.
+
+To see the cancellation, fix the standardized observation $x$ and
+vary the fast shape $a$. Let $p_a$ be its fitted probability and
+$g_a=1+ax$. Write $S_a$ for the log likelihood derivative in $a$ at
+fixed $x$, and $F(a)=-a^3 S_a/(1-a)$. The comparison pole is
+$P(a)=a/g_a$, so $P'(a)=1/g_a^2$. The
+[fixed-observation derivative](../../lean/Asymptotics/Families/FKMLFastDerivative.lean)
+and [fast-end limits](../../lean/Asymptotics/Families/FKMLFastNear.lean)
+give $g_a^2 F'(a)\to1$ jointly as $a\to t$ and $p_a\downarrow0$.
+At the [opposite end](../../lean/Asymptotics/Families/FKMLFastFar.lean)
+both $S_a$ and its derivative tend to zero. Thus
+[compactness](../../lean/Asymptotics/Families/FKMLFastCompact.lean)
+gives $|F'-P'|\le kP'+C$ uniformly in the probability.
+[Comparison along the shape interval](../../lean/Asymptotics/Families/FKMLFastPath.lean)
+yields the required bound since $|\hat t-t|\le |h|$.
+
+**Slow shape alone, throughout the mixed regime.** For $-1\le r<1/2<t<1$
+in either orientation, hold location, scale and the fast shape $t$ at truth.
+Write $S_r$ for the slow shape score and $J_r=E[S_r^2]>0$. For any
+measurable fit that almost surely eventually maximizes the likelihood,
+[slow_shape_limit](../../lean/Asymptotics/Families/FKMLSlowLimit.lean) gives
+
+$$
+\sqrt n(\hat r-r)\Rightarrow
+\begin{cases}
+Z/J_r & r>-1,\\
+\max(0,Z/J_r) & r=-1,
+\end{cases}
+\qquad Z\sim N(0,J_r).
+$$
+
+The [interior Gaussian law](../../lean/Asymptotics/Families/FKMLSlowNormal.lean)
+has variance $1/J_r$. At $-1$ the limiting distribution has an
+[atom of mass $1/2$ at zero](../../lean/Asymptotics/Families/FKMLSlowAtom.lean).
+Weak convergence alone does not establish the probability of fitting
+$r=-1$ exactly. The fast endpoint stays fixed when only $r$ varies,
+so there is no Poisson term in this law.
+
+Orient the fast end to the left. Near $p=0$ only the right tail changes
+with $r$, and its quantile increment is bounded by a constant times
+$p|x|$ for a small shape change $x$. The
+[inverse bound](../../lean/Asymptotics/Families/FKMLSlowInverse.lean)
+therefore works with a common exponent $\max(0,r)<c<1/2$ at both ends.
+This yields a [quadratic error](../../lean/Asymptotics/Families/FKMLSlowTails.lean)
+bounded on the tails by $x^2 W(p)^2$ for $|x|W(p)<1$, with
+$W(p)=100(p^{-c}+(1-p)^{-c})$. Only the slow directional curvature
+needs to be integrable. The [information identity](../../lean/Asymptotics/Families/FKMLSlowInfo.lean)
+gives $E[\partial_r^2\ell]=-J_r$ since the probability flux tends to
+zero at both ends. A separate [upper bound](../../lean/Asymptotics/Families/FKMLSlowUpper.lean)
+covers positive-likelihood competitors outside the Taylor window.
+
+Let $E_n(x)=\ell_n(r+x)-\ell_n(r)-x\sum_i S_r(p_i)+nJ_rx^2/2$.
+For every $R,\epsilon>0$, the
+[sample expansion](../../lean/Asymptotics/Families/FKMLSlowExpansion.lean)
+gives a deterministic radius on which, almost surely eventually,
+
+* $E_n(x)\le\epsilon n x^2$ for every admissible positive-likelihood competitor,
+* $-E_n(x)\le\epsilon n x^2$ for $|x|\le R/\sqrt n$.
+
+Consistency puts the fit in the first comparison. The
+[support bound](../../lean/Asymptotics/Families/FKMLSlowWindow.lean)
+keeps every bounded admissible trial in the second comparison feasible.
+Together they yield the relative comparison with the
+[projected Gaussian optimizer](../../lean/Asymptotics/Families/FKMLSlowOptimizer.lean)
+without assuming a fitted rate. The pathwise form of this argument
+(`SliceControl`) passes to high probability only for the measurable
+comparison with the optimizer.
+
+**Location and slow shape, throughout the mixed regime.** Hold scale
+and the fast shape at truth. For $-1\le r<1/2<t<1$, in either orientation,
+[location_slow_limit](../../lean/Asymptotics/Families/FKMLShiftLimit.lean)
+proves that any measurable, almost surely eventually global fit satisfies
+
+$$
+\big(n^t h,\sqrt n(\hat r-r)\big)
+\Rightarrow \big(H_{1/t},\Pi_r(Z/J_r)\big),\qquad
+Z\sim N(0,J_r),\quad Z\perp H_{1/t}.
+$$
+
+Here $h$ is the outward displacement of the fast endpoint in units of
+$\sigma/t$. The map $\Pi_r$ is the identity for $r>-1$ and the positive
+part at $r=-1$. Estimating location leaves the slow shape's limit
+unchanged. In the interior, `location_slow_interior` gives an independent
+normal law with variance $1/J_r$. At the lower face, `location_slow_boundary`
+gives the limiting probability of $A\times\{0\}$ as $P(H_{1/t}\in A)/2$.
+This concerns the limiting law alone. Exact boundary selection by the
+finite-sample fit requires a separate argument.
+
+Reflect if necessary to put the fast end on the left. Write
+$m=(\hat\mu-\mu)/\sigma$, so $h=-tm$, and let $b$ be the corresponding
+error of a [location-only fit](../../lean/Asymptotics/Families/FKMLMixedLocation.lean).
+Write $X=\sqrt n(\hat r-r)$ and
+$Y=\Pi_r(\sum_i S_r(p_i)/(\sqrt n J_r))$.
+The pair $(-tn^t b,Y)$ already has the desired joint limit. Compare
+the fitted likelihood against a
+[feasible trial](../../lean/Asymptotics/Families/FKMLShiftTrial.lean)
+at location error $b$ and shape error $Y/\sqrt n$.
+
+For each observation, subtract the log likelihood at the location-only
+fit and its linear location term. The latter sums to zero by
+[stationarity](../../lean/Asymptotics/Families/FKMLShiftStationary.lean).
+Near the fast end, [negative curvature](../../lean/Asymptotics/Families/FKMLShiftPenalty.lean)
+gives a penalty proportional to
+$D_i=((m-b)/(g_i+|m|+|b|))^2$, where $g_i$ is the true standardized gap.
+The [slow score](../../lean/Asymptotics/Families/FKMLShiftSlope.lean)
+has bounded slope there. On a
+[central interval](../../lean/Asymptotics/Families/FKMLShiftCore.lean),
+use the slow information identity and bound the mixed term by a multiple
+of $m^2$ plus an arbitrarily small multiple of the squared shape error.
+At the [slow end](../../lean/Asymptotics/Families/FKMLShiftRight.lean)
+a one-sided bound suffices for the fit, with a two-sided bound for the trial.
+
+Since $2t>1$, a [fixed band near the fast end](../../lean/Asymptotics/Families/FKMLShiftCharge.lean)
+makes $\sum_i D_i$ dominate any prescribed multiple of $n(m-b)^2$ for
+sufficiently small errors, almost surely eventually. After absorbing this
+term, [summation and optimality](../../lean/Asymptotics/Families/FKMLShiftSum.lean)
+give, on bounded windows for $n^t b$ and $Y$, for any $\epsilon>0$,
+
+$$
+c\left((X-Y)^2+\sum_i D_i\right)
+\le \epsilon(X^2+Y^2)+K_\epsilon n b^2.
+$$
+
+Since $nb^2=o_P(1)$ and $Y$ is tight, this forces $X-Y=o_P(1)$ and
+$\sum_i D_i=o_P(1)$. The term at the smallest gap and tightness of
+$n^t\min_i g_i$ then give
+[$n^t(m-b)=o_P(1)$](../../lean/Asymptotics/Families/FKMLShiftClose.lean).
+This [transfers the joint law](../../lean/Asymptotics/Families/FKMLShiftWeak.lean)
+without assuming either fitted rate.
+
+**Scale and slow shape, throughout the mixed regime.** Hold location
+and the fast shape at truth. For $-1\le r<1/2<t<1$ in either orientation,
+[scale_slow_limit](../../lean/Asymptotics/Families/FKMLStretchLimit.lean)
+gives the following law for any measurable fit that almost surely
+eventually maximizes the likelihood globally.
+
+$$
+\left(n^t\left(\frac{\hat\sigma}{\sigma}-1\right),\sqrt n(\hat r-r)\right)
+\Rightarrow \left(H_{1/t},\Pi_r(Z/J_r)\right),\qquad
+Z\sim N(0,J_r),\quad Z\perp H_{1/t}.
+$$
+
+The relative scale error is exactly the outward endpoint error in units
+of $\sigma/t$. The same projection as above gives an atom of mass $1/2$
+at zero when $r=-1$. The companion theorem
+[exists_scale_slow_limit](../../lean/Asymptotics/Families/FKMLStretchLimit.lean)
+provides a measurable, strongly consistent selector attaining the global
+maximum almost surely for every $n\ge3$ and satisfying this law.
+
+Let $m=\hat\sigma/\sigma-1$ and let $b$ be the relative error of the
+[scale-only reference](../../lean/Asymptotics/Families/FKMLStretchPeak.lean).
+For a true gap $g$, the gaps at those two scales are
+$v=(g+m)/(1+m)$ and $u=(g+b)/(1+b)$. Their difference is exactly
+
+$$
+v-u=\frac{m-b}{1+m}(1-u).
+$$
+
+This identity keeps the singular term in the
+[fast-end comparison](../../lean/Asymptotics/Families/FKMLStretchLeft.lean)
+under control even when the reference gap is tiny. Write $A$ for the
+log density derivative in the gap and $S_\sigma$ for the log-scale score.
+Then $(1-u)A(u)=S_\sigma(u)+1$. The linear term in $S_\sigma(u)$ sums to
+zero by [stationarity](../../lean/Asymptotics/Families/FKMLStretchStationary.lean).
+The Jacobian contributes $-\log((1+m)/(1+b))$, which cancels the remaining
+linear term up to a nonpositive error. The curvature penalty retains a
+fixed positive multiple of $D_i$ with the new $m,b$.
+
+Away from the fast end, the [log scale correction](../../lean/Asymptotics/Families/FKMLStretchCost.lean)
+is bounded by $8(m^2+b^2)$ times the absolute score at truth. Its sum
+is $O(n(m^2+b^2))$ almost surely. The
+[reference score increments](../../lean/Asymptotics/Families/FKMLStretchReference.lean)
+sum in absolute value to $O(n|b|)$ there, even for $r=-1$.
+The [feasible trial](../../lean/Asymptotics/Families/FKMLStretchTrial.lean)
+uses scale $\sigma(1+b)$ and shape $r+Y/\sqrt n$. The
+[sample comparison](../../lean/Asymptotics/Families/FKMLStretchSum.lean)
+now gives the same inequality for $X,Y,D_i$ as in the location proof.
+Consequently $n^t(m-b)$ and $X-Y$ vanish in probability, with neither
+fitted rate assumed.
+
+**Both shapes, throughout the mixed regime.** Hold location and scale at
+truth. Let $t$ be the fast shape and $r$ the slow shape. For
+$-1\le r<1/2<t<1$ in either orientation,
+[both_shapes_limit](../../lean/Asymptotics/Families/FKMLBothLimit.lean)
+proves that every measurable fit that almost surely eventually maximizes
+the likelihood globally satisfies
+
+$$
+\left(n^t(\hat t-t),\sqrt n(\hat r-r)\right)
+\Rightarrow \left(-t H_{1/t},\Pi_r(Z/J_r)\right),\qquad
+Z\sim N(0,J_r),\quad Z\perp H_{1/t}.
+$$
+
+Estimating both shapes together preserves both single-shape laws. In
+particular, the slow limit has variance $1/J_r$ in the interior. At
+$r=-1$ it has half its probability at zero and the other half on the
+positive half-line. This describes the limit, with no claim about exact
+boundary selection. The companion
+[existence theorem](../../lean/Asymptotics/Families/FKMLBothLimit.lean)
+supplies a measurable, strongly consistent estimator attaining the global
+maximum almost surely for every $n\ge3$.
+
+Orient the fast end to the left. Write $m=\hat t-t$ and let $b$ be the
+fast-shape error of the [reference fit](../../lean/Asymptotics/Families/FKMLBothPeak.lean)
+with $r$ held at truth. For a fixed standardized observation $z$ the
+fast gap at shape $a$ is $g_a=1+az$. Near that endpoint, with the
+opposite shape fixed, the [curvature limit](../../lean/Asymptotics/Families/FKMLFastNear.lean)
+is
+$$
+g_a^2\,\partial_a^2\ell(a,r;z)\longrightarrow (t-1)/t^3<0
+$$
+as $a\to t$ and the corresponding probability decreases to zero.
+On the segment joining $t+b$ to $t+m$, the gap is positive and at most
+$g_t+2(|m|+|b|)$ for observations near the fast end. The
+[tangent inequality](../../lean/Asymptotics/Families/FKMLBothPenalty.lean)
+therefore retains a fixed multiple of
+$D_i=((m-b)/(g_{t,i}+|m|+|b|))^2$. The summed tangent term is zero by
+[reference stationarity](../../lean/Asymptotics/Families/FKMLBothStationary.lean).
+
+The [slow score at a fixed observation](../../lean/Asymptotics/Families/FKMLBothSlope.lean)
+changes by at most $C|m|$ near that end. The
+[slow Taylor bound](../../lean/Asymptotics/Families/FKMLBothNear.lean)
+is uniform over a neighborhood of the fast shape. Together they bound
+the cost of changing the slow shape by $x$, after removing its linear
+term at truth, by a constant times $m^2+x^2$. Away from the fast end,
+the [fast score increment](../../lean/Asymptotics/Families/FKMLBothReference.lean)
+at the reference is bounded by $C_d|b|$ for true probabilities above
+any fixed $d>0$.
+
+Compare to the [feasible pair](../../lean/Asymptotics/Families/FKMLBothTrial.lean)
+$(t+b,r+Y/\sqrt n)$ with $Y$ as in the location proof.
+The [summed bound](../../lean/Asymptotics/Families/FKMLBothSum.lean) gives
+the same inequality for $X,Y,D_i$ as above. This forces
+$n^t(m-b)=o_P(1)$ and $X-Y=o_P(1)$ without assuming either fitted
+rate. The exact relation $\hat t-t=-\hat t h$ between shape and outward
+endpoint displacement explains the minus sign and the factor $t$.
+
+**Fast shape with either location or scale, throughout the mixed regime.**
+Fix the opposite shape $-1\le r<1/2$ and let $1/2<t<1$ be the fast shape.
+Write $h$ for the outward displacement of the fast endpoint divided by
+$\sigma/t$. For either choice of the fast end and either row below,
+[pivot_limit](../../lean/Asymptotics/Families/FKMLPivotLimit.lean) gives
+
+$$
+   \left(n^t\hat h,\sqrt n(\hat t-t)\right)
+   \Rightarrow (H_{1/t},G),\qquad
+   G\sim N(0,1/J),\quad G\perp H_{1/t}.
+$$
+
+This holds for every measurable fit that almost surely eventually maximizes
+the likelihood globally. The same file proves that a measurable strongly
+consistent choice exists and attains the maximum almost surely at every
+$n\ge3$. The theorem includes $r=-1$. Since $r$ stays fixed, its constraint
+does not truncate the Gaussian.
+
+For the table, reflect a fast right end to the left and write $\mu_*$ for
+the oriented location, equal to $\mu$ for a fast left end and $-\mu$ for a
+fast right end. In these coordinates $S_\mu$ is the score for location in
+scale units, $S_\sigma$ the log-scale score and $S_t$ the ordinary fast-shape
+score. The [information](../../lean/Asymptotics/Families/FKMLPivotVariance.lean)
+is $J=E[S^2]>0$ for the indicated tangent score $S$. The last column holds
+[jointly](../../lean/Asymptotics/Families/FKMLPivotLimit.lean) with the
+endpoint and shape law above.
+
+| Free parameters | Tangent score $S$ | Other root-$n$ error and limit |
+|---|---|---|
+| Location and fast shape | $S_t-S_\mu/t^2$ | $\sqrt n(\hat\mu_*-\mu_*)/\sigma\Rightarrow-G/t^2$ |
+| Scale and fast shape | $S_t+S_\sigma/t$ | $\sqrt n(\hat\sigma/\sigma-1)\Rightarrow G/t$ |
+
+In each fit the two parameter errors share a single Gaussian at the
+root-$n$ scale. Their leading terms cancel in the endpoint. For example,
+at $t=0.8$ a freely fitted location in the original scale units has
+multiplier $-1.5625$ on the left and $+1.5625$ on the right. The relative
+scale multiplier is $1.25$ on either side. The variance of $G$ depends on
+which parameter is free.
+
+To see the cancellation exactly, set $a=t+x$ and let $m$ denote the
+candidate outward displacement. The [coordinate maps](../../lean/Asymptotics/Families/FKMLPivotBasic.lean)
+are
+$$
+  \frac{\mu_*'-\mu_*}{\sigma}=-\frac{m}{t}+\frac1a-\frac1t
+  \quad\text{at fixed scale},\qquad
+  \frac{\sigma'}{\sigma}=(1+m)\frac{a}{t}
+  \quad\text{at fixed location}.
+$$
+For an observation with true normalized gap $g$, the new gap is
+$(a/t)(g+m)$ or $(g+m)/(1+m)$ respectively. Both stay positive along a
+shape change at fixed $m$ whenever $g+m>0$ and the chart remains local.
+
+Use the [reference fit](../../lean/Asymptotics/Families/FKMLPivotPeak.lean)
+with $t$ fixed and let $b$ be its displacement. With arbitrarily high
+probability $g_i+b\ge c g_i$ for all observations, for some $c>0$.
+The [clearance argument](../../lean/Asymptotics/Families/FKMLPivotWeakLimit.lean)
+uses the nearest gap. When $b<0$, all changes in the reciprocal gaps have
+the same sign. The nearest change is bounded by the sum, controlled by
+the pole scores at truth and at the reference. Tightness of the scaled
+minimum then gives the relative bound.
+
+Near the fast end, first [vary the shape](../../lean/Asymptotics/Families/FKMLPivotPath.lean)
+at displacement $b$. Then move the endpoint at shape $a$. A
+[uniform curvature estimate](../../lean/Asymptotics/Families/FKMLPivotPenalty.lean)
+retains a positive multiple of
+$D_i=((m-b)/(g_i+|m|+|b|))^2$ for every positive competing gap.
+The [error bound](../../lean/Asymptotics/Families/FKMLPivotLeft.lean) has
+integrable envelope $C_c p^{-t}$ multiplying $m^2+b^2+x^2$, where $p$
+is the true probability measured from the fast end.
+On the central interval the [integrated tangent Hessian](../../lean/Asymptotics/Families/FKMLPivotInfo.lean)
+tends to $-J$ as the interval expands. The nonlinear coordinate correction
+multiplies a [centered nuisance score](../../lean/Asymptotics/Families/FKMLPivotReference.lean).
+
+Compare to the [feasible trial](../../lean/Asymptotics/Families/FKMLPivotTrial.lean)
+with endpoint $b$ and shape increment $Y/\sqrt n$, where
+$Y=\sum_i S_i/(\sqrt n J)$. The
+[summed bound](../../lean/Asymptotics/Families/FKMLPivotSum.lean) controls
+$(\sqrt n x-Y)^2+\sum_i D_i$. It forces $n^t(\hat h-b)=o_P(1)$ and
+$\sqrt n(\hat t-t)-Y=o_P(1)$ without assuming either fitted rate.
+
+The global count is **10/15 throughout both mixed regions**. Lean covers
+all four single-parameter fits and all six pairs. The four triples and
+the full four-parameter fit still require analytic bounds in Lean (#114).
+
+**Global mixed fits with location held.**
+[held_joint and held_joint_control](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)
+cover the seven nonempty choices of free parameters among scale, fast
+shape $t$ and slow shape $r$, in either orientation. The table distinguishes
+the bounds used in each reduction from the status of the global law.
+
+| Free parameters | Vanishing pole score | Quadratic comparison on the fitted endpoint | Global law in Lean |
+|---|---|---|---|
+| Scale | ✓ | | Proved |
+| Fast shape | ✓ | | Proved |
+| Slow shape | | ✓ | Proved |
+| Scale and fast shape | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLPivotLimit.lean) |
+| Scale and slow shape | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLStretchLimit.lean) |
+| Both shapes | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLBothLimit.lean) |
+| All three | ✓ | ✓ | Conditional |
+
+With location fixed, the oriented endpoint fixes $\sigma/t$. When
+both scale and fast shape are free, put $u=\sqrt n(\hat t-t)$.
+Otherwise put $u=0$. The exact central coordinates are
+$(u/t,u,\sqrt n(\hat r-r))$. The first coordinate describes variation
+along a fixed endpoint, rather than the full log-scale error.
+Together with the endpoint these coordinates determine the fitted chart
+whenever $n>0$ and the fitted fast shape is positive (`slice_injective`).
+
+For a bounded trial $v$ in the cone, take $t'=t+v_1/\sqrt n$ and
+$\sigma'=(\hat\sigma/\hat t)t'$ when both can vary. Otherwise keep
+both at their fitted values. In either case take $r'=r+v_2/\sqrt n$.
+This realizes every bounded trial exactly for all sufficiently large
+$n$, including at $r=-1$ (`slice_recover`). Consistency and optimality
+give eventual strict support. No fitted convergence rate is assumed.
+The resulting conditional limit pairs the Poisson root (zero for a
+fixed endpoint) with the independent Gaussian criterion optimizer.
+
+Together with `joint_mle` for free location, this provides conditional
+reductions for all 15 fits. Only the global laws with their analytic
+hypotheses discharged count toward the atlas totals.
 
 For the second-order increments work on bounded scaled boxes.
 On a fractional side require $\min_i Y_i+z\ge\delta>0$.
