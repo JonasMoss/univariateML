@@ -62,6 +62,12 @@ It is distinct from the adapted power generalized Weibull.
 At $c=1$ it is [Weibull](../weibull/README.md) with shape $b$ and scale $a$;
 at $b=c=1$ it is [exponential](../exp/README.md) with rate $1/a$.
 
+## Correct rounding research
+
+The [Weibull extensions pilot](../../../../../dev/validation/rounding/native/weibullextra64.md)
+fits scale and shape at held exponent or any single free coefficient
+for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Numerical domain
 
 Quantiles conservatively return NaN when the computed

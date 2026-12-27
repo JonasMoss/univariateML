@@ -17,6 +17,10 @@ trial comparisons and Arb enclosures for the real shapes.
 [triangular](native/triang64.md) and [GPD and GEV](native/extremevalue64.md)
 add conditional searches and a two-point all-free GEV fit.
 
+[Generalized gamma](native/gengamma64.md) and [two Weibull extensions](native/weibullextra64.md)
+include joint fits at fixed shape or exponent. [Skellam](native/skellam64.md)
+and [shifted Gompertz](native/sgomp64.md) include restricted joint samples.
+
 The [portable certificate replay](certificates/README.md)
 covers **45 configurations** in a separate Lean process. These include
 all 37 configurations in the header-only fitter. The standalone C++

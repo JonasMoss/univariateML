@@ -124,6 +124,12 @@ With $H=-\log(F)/c$, the quantile is $s\exp\{\log(-\log(1-e^{-H}))/b\}$. The exp
 The exponent $b\log(x/s)$ takes the logarithm of a two-word ratio. A difference of two rounded logarithms loses their common size when both $x$ and $s$ are far from one, and a large $c$ multiplies that loss.
 References at the extremes come from [closed.py](../../../../../dev/validation/silent-failures/closed.py).
 
+## Correct rounding research
+
+The [Weibull extensions pilot](../../../../../dev/validation/rounding/native/weibullextra64.md)
+fits scale and shape at held exponent or any single free coefficient
+for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 Writing $y=\log x$ and $t=\exp\{b(y-\log a)\}$ profiles the CDF

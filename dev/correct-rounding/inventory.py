@@ -55,6 +55,10 @@ EXTRA = {
     "foldnorm64.hpp": ["foldnorm"] * 2,
     "triang64.hpp": ["triang"] * 3,
     "extremevalue64.hpp": ["gpd"] * 2 + ["gev"] * 4,  # restricted GEV slices
+    "gengamma64.hpp": ["gengamma"] * 3,
+    "sgomp64.hpp": ["sgomp"] * 3,  # restricted joint
+    "skellam64.hpp": ["skellam"] * 3,  # restricted joint
+    "weibullextra64.hpp": ["pgw", "expweibull"] * 4,
 }
 
 

@@ -47,6 +47,10 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Folded normal](../validation/rounding/native/foldnorm64.md) | 50 fixed and 240 seeded. | 239 certified and one unbounded in the campaign. |
 | [Triangular](../validation/rounding/native/triang64.md) | 63 fixed and 320 seeded. | 247 unique and 73 multiple in the campaign. |
 | [GPD and GEV](../validation/rounding/native/extremevalue64.md) | 73 fixed and 288 seeded. | 282 certified, five unbounded and one unattained in the campaign. |
+| [Generalized gamma](../validation/rounding/native/gengamma64.md) | 82 fixed and 150 seeded. | All 150 seeded fits certified at fixed shape. |
+| [Shifted Gompertz](../validation/rounding/native/sgomp64.md) | 61 fixed and 240 seeded. | All seeded fits certified, including the restricted joint fit. |
+| [Skellam](../validation/rounding/native/skellam64.md) | 57 fixed and 240 seeded. | All seeded fits certified, including 80 joint single-magnitude fits. |
+| [Two Weibull extensions](../validation/rounding/native/weibullextra64.md) | 98 fixed and 256 seeded. | All seeded fits certified, including 64 joint scale and shape pairs. |
 | Native [discretized normal](../validation/rounding/native/dnorm64.md), [gamma](../validation/rounding/native/dgamma64.md) and [discrete Weibull](../validation/rounding/native/dweibull64.md) | 311 certified pairs and 19 unattained suprema across 330 seeded cases. | Conditional moments recovered the Python gamma deferral. |
 | Python [Discretized normal](../validation/rounding/dnorm_joint.md), [gamma](../validation/rounding/dgamma_joint.md) and [discrete Weibull](../validation/rounding/dweibull_joint.md) | 310 certified pairs, 19 unattained suprema and one deferral across 330 seeded cases. | Arb verification only. |
 | [Double Pareto](../validation/rounding/native/doublepareto64.md) | 41 requests and 160 campaign cases matched rational rank or high-precision rate checks. | Lean accepted 14 outcomes and rejected 35 alterations. |

@@ -191,6 +191,15 @@ existing Lean global results for each hold. Its numerical cuts, the
 have no Lean replay. The GEV two-point fit relies on the global theorem
 for the restricted shape range from −1 to 1.
 
+[Generalized gamma](../validation/rounding/native/gengamma64.md)
+uses one scale bracket at fixed shape. [Both Weibull extensions](../validation/rounding/native/weibullextra64.md)
+use strict concavity and Krawczyk inclusion for a joint fit at held
+exponent. [Skellam](../validation/rounding/native/skellam64.md) and
+[shifted Gompertz](../validation/rounding/native/sgomp64.md) use existing
+Lean results for the held fits. Their restricted joint arguments are
+given in the linked notes. These 17 configurations use native arithmetic
+without Lean numerical replay.
+
 ### Held fits and exact controls
 
 * [Ten single-free profile fits](../validation/rounding/held.md) share an

@@ -2,10 +2,10 @@
 
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
-Across the C++ research pilots, **167 configurations across 72 families**
+Across the C++ research pilots, **184 configurations across 77 families**
 have native code. **131 configurations** have a Lean route for checking
 individual results. For CMP and CMB the interior replay covers integer
-dispersion. Of the 36 without Lean numerical replay, 24 use [FLINT Arb](../validation/rounding/native/arb64.md)
+dispersion. Of the 53 without Lean numerical replay, 41 use [FLINT Arb](../validation/rounding/native/arb64.md)
 and 12 use exact integer or rational comparisons.
 Only the U1 rows use a common portable certificate format.
 
@@ -47,6 +47,16 @@ Only the U1 rows use a common portable certificate format.
 | [foldnorm64.hpp](../validation/rounding/native/foldnorm64.md) | 2 | 158 | 69 |
 | [triang64.hpp](../validation/rounding/native/triang64.md) | 3 | 161 | 70 |
 | [extremevalue64.hpp](../validation/rounding/native/extremevalue64.md) | 6 | 167 | 72 |
+| [gengamma64.hpp](../validation/rounding/native/gengamma64.md) | 3 | 170 | 73 |
+| [sgomp64.hpp](../validation/rounding/native/sgomp64.md) | 3 | 173 | 74 |
+| [skellam64.hpp](../validation/rounding/native/skellam64.md) | 3 | 176 | 75 |
+| [weibullextra64.hpp](../validation/rounding/native/weibullextra64.md) | 8 | 184 | 77 |
+
+Prentice generalized gamma holds shape. Shifted Gompertz and Skellam
+each fit either parameter alone. Their joint fits cover samples with
+at least half zeros and samples with one absolute count respectively.
+Both Weibull extensions fit scale and shape at fixed exponent or any
+single free coefficient.
 
 GED holds shape, folded normal holds either parent parameter and triangular
 holds any two coordinates. GPD holds shape with scale free and threshold
@@ -219,8 +229,8 @@ inference outside its scope.
 ## Where to extend coverage
 
 The [base existence atlas](../research/existence-atlas/atlas.csv) lists
-88 family IDs. In addition to the 72 above, `invweibull` uses the
-zero-threshold Fréchet calls, leaving **15 IDs without a native route**
+88 family IDs. In addition to the 77 above, `invweibull` uses the
+zero-threshold Fréchet calls, leaving **10 IDs without a native route**
 in this inventory. A family counts as soon as one configuration is covered.
 For example, free-size binomial and free-threshold Fréchet remain outside
 the pilot. The atlas includes all-held rows and uses different groupings
@@ -237,8 +247,7 @@ when the all-free problem has no solution.
 | Families | First useful check |
 | --- | --- |
 | `sged`, `snorm`, `sstd`, `sn`, `st`, `tlambda` | Identify fixed-shape or fixed-location subproblems before handling support boundaries, multiple modes or skew limits. |
-| `pgw`, `expweibull`, `gengamma`, `sgomp` | Start with fixed endpoints or powers where available. Account for endpoint contacts and parameter limits before using stationary points. |
-| `emg`, `nig`, `skellam`, `slash`, `bhatt` | Develop bounds for the individual likelihood kernels and their derivatives. Assess global optimality separately for each hold. |
+| `emg`, `nig`, `slash`, `bhatt` | Develop bounds for the individual likelihood kernels and their derivatives. Assess global optimality separately for each hold. |
 
 Some families need separate treatment even when a held fit is simple.
 [Joint Lomax](../research/lomax-rounding.md) requires comparing all
