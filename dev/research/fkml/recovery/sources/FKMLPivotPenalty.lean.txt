@@ -1,0 +1,57 @@
+    (hm : 0 < 1 + m) (ha : 0 < q.2.1 + x) (hu : u ∈ Ioo (0 : ℝ) 1)
+    (he : gap (q.2.1 + x) q.2.2 u = (if k then 1 else (q.2.1 + x) / q.2.1) *
+      pivotGap k (gap q.2.1 q.2.2 p) m) :
+    logAt q p (pivotStep k q.2.1 m x) =
+      logDensity (q.2.1 + x) q.2.2 u - log q.1.2 -
+      (if k then log (1 + m) + log (1 + x / q.2.1) else 0) := by
+  have h := pivot_physical k ht hm ha he
+  rw [pivotChart, add_sub_cancel_left] at h
+  rw [log_at_formula hq.1 hu h]
+  cases k <;> simp [pivotStep, scaleAxisSS, locAxis, fastAxisBoth, logDensity, slopeQ] <;> ring
+
+private theorem loc_charge {g U V : ℝ} (ht : 0 < t) (ha : 0 < a)
+    (hu : U = a / t * (g + b)) (hv : V = a / t * (g + m)) (hu₀ : 0 < U) :
+    ((m - b) / (g + |m| + |b|)) ^ 2 ≤ 64 * ((V - U) / max V U) ^ 2 := by
+  have h₁ : max V U ≤ (a / t) * (g + |m| + |b|) := by
+    rw [hu, hv, max_le_iff]
+    constructor <;> apply mul_le_mul_of_nonneg_left _ (by positivity : 0 ≤ a / t) <;>
+      linarith [le_abs_self m, le_abs_self b, abs_nonneg m, abs_nonneg b]
+  have h₂ := hu₀.trans_le (le_max_right V U)
+  have h₃ := h₂.trans_le h₁
+  have he : (m - b) / (g + |m| + |b|) =
+      (V - U) / (a / t * (g + |m| + |b|)) := by
+    rw [hv, hu, ← mul_sub, add_sub_add_left_eq_sub, mul_div_mul_left _ _ (by positivity)]
+  rw [he, div_pow, div_pow]
+  refine le_trans (div_le_div_of_nonneg_left (sq_nonneg _) (sq_pos_of_pos h₂)
+    (pow_le_pow_left₀ h₂.le h₁ 2)) ?_
+  exact le_mul_of_one_le_left (by positivity) (by norm_num)
+
+theorem pivot_penalty (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) :
+    ∃ C > (0 : ℝ), ∃ d > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) d,
+      ∀ m b x : ℝ, |m| ≤ d → |b| ≤ d → |x| ≤ d →
+      0 < gap q.2.1 q.2.2 p + m → 0 < gap q.2.1 q.2.2 p + b →
+      ∀ u ∈ Ioo (0 : ℝ) 1, gap (q.2.1 + x) q.2.2 u =
+        (if k then 1 else (q.2.1 + x) / q.2.1) * pivotGap k (gap q.2.1 q.2.2 p) b →
+      logAt q p (pivotStep k q.2.1 m x) - logAt q p (pivotStep k q.2.1 b x) -
+        pivotFactor k q.2.1 m b * pivotRef k (q.2.1 + x) q.2.2 u +
+        C * charge q.2.1 q.2.2 p m b ≤ 0 := by
+  have ht₀ : 0 < q.2.1 := by linarith [ht.1]
+  obtain ⟨c,hc,e,he,hcurv⟩ := uniform_curvature ht hr
+  obtain ⟨d,hd,hpath⟩ := pivot_path k hq ht hr e he
+  obtain ⟨f,hf,hf',hsmall⟩ := path_radius ht hr he
+  refine ⟨c / 64, by positivity, min d f, lt_min hd hf.1, ?_⟩
+  intro p hp m b x hm hb hx hgm hgb u hu hu'
+  have hp' : p ∈ Ioo (0 : ℝ) d := ⟨hp.1, (lt_min_iff.mp hp.2).1⟩
+  have hm' := (le_min_iff.mp hm).2.trans hf'
+  have hb' := (le_min_iff.mp hb).2.trans hf'
+
+    change scaleScore a q.2.2 u + locationScore a q.2.2 u / a = _ at h
+    rw [gap_diff hm₀ hub hvm, shift_eq]
+    rw [shift_eq] at h
+    linear_combination (-(m - b) / (1 + m)) * h
+  rw [htang] at hpen
+  unfold a at *
+  linarith only [hc', hpen, stretch_log_lower hm₀ hb₀]
+
+end Asymptotics.FKMLMixed

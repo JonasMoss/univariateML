@@ -8,10 +8,11 @@ import Mathlib.Tactic
 set_option linter.style.header false
 
 /-!
-# Centered comparison for the two fast-shape pairs
+# Endpoint and shape tangents for mixed FKML fits
 
 ## Deviations
-Issue #114. Fragment. The decomposition and norm bounds remain to be restored.
+Issue #114. The fast shape varies in the interior. The normalized endpoint
+shift is additive in units of the true scale divided by the fast shape.
 -/
 
 @[expose] public section
@@ -20,16 +21,45 @@ open Real Set MeasureTheory Filter Topology RealInnerProductSpace
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLRegular
 namespace Asymptotics.FKMLMixed
 
+
 def pivotNet (k : Bool) (q : Chart) (p u m b x : ℝ) :=
   logAt q p (pivotStep k q.2.1 m x) - logAt q p (pivotStep k q.2.1 b 0) -
     pivotFactor k q.2.1 m b * pivotRef k q.2.1 q.2.2 u - x * pivotScore k q.2.1 q.2.2 p
 
-def pivotA (k : Bool) (t m : ℝ) :=
-  if k then log (1 + m) else -m / t
+def pivotA (k : Bool) (t m : ℝ) := if k then log (1 + m) else -m / t
 
 def pivotB (k : Bool) (t x : ℝ) :=
   if k then log (1 + x / t) - x / t else 1 / (t + x) - 1 / t + x / t ^ 2
 
 def pivotUnit (k : Bool) := if k then scaleAxisSS else locAxis
 
-end Asymptotics.FKMLMixed
+variable {t m x : ℝ}
+
+theorem pivotB_bound (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hx : |x| ≤ 1 / 4) :
+    |pivotB k t x| ≤ 16 * x ^ 2 := by
+  have ht₀ : 0 < t := by linarith [ht.1]
+  have ha : 1 / 4 ≤ t + x := by linarith [ht.1, (abs_le.mp hx).1]
+  have ha₀ : 0 < t + x := by linarith
+  have ht' : 1 / 4 ≤ t ^ 2 := by nlinarith [ht.1]
+  cases k
+  · simp only [pivotB, Bool.false_eq_true, ↓reduceIte]
+    rw [show 1 / (t + x) - 1 / t + x / t ^ 2 = x ^ 2 / ((t + x) * t ^ 2) by
+      field_simp; ring, abs_of_nonneg (by positivity : 0 ≤ x ^ 2 / ((t + x) * t ^ 2)),
+      div_le_iff₀ (by positivity)]
+    linarith only [mul_le_mul_of_nonneg_left (mul_le_mul ha ht' (by norm_num) ha₀.le)
+      (sq_nonneg x)]
+  have hg : 0 < 1 + x / t := by field_simp; linarith
+  have hh := stretch_log_lower hg (show (0 : ℝ) < 1 + 0 by norm_num)
+  simp only [sub_zero, add_zero, log_one] at hh
+  simp only [pivotB, ↓reduceIte]
+  rw [abs_of_nonpos (by linarith [log_le_sub_one_of_pos hg] :
+    log (1 + x / t) - x / t ≤ 0)]
+  have heq : x / t - x / t / (1 + x / t) = x ^ 2 / ((t + x) * t) := by field_simp; ring
+  have hh' : x ^ 2 / ((t + x) * t) ≤ 16 * x ^ 2 := by
+    rw [div_le_iff₀ (by positivity)]
+    linarith only [mul_le_mul_of_nonneg_left (mul_le_mul ha ht.1.le (by norm_num) ha₀.le)
+      (sq_nonneg x), sq_nonneg x]
+  linarith only [hh, heq, hh']
+
+theorem pivotA_bound (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hm : |m| ≤ 1 / 4) :
+    |pivotA k t m| ≤ 2 * |m| := by

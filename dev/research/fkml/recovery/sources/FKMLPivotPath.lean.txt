@@ -1,0 +1,85 @@
+  have hz : h a = 0 := by simp [h, pivotStep]
+  have heq (z : ℝ) (hz : 0 < z) : move y (h z) = pivotChart k q m z :=
+    pivot_relative k ht hm ha.1 hz
+  constructor
+  · obtain ⟨G,hg,h₀,hG⟩ := local_inverse hy.1 hu
+    have hl : HasDerivAt (fun z : ℝ ↦ z • v) v 0 := by
+      simpa using (hasDerivAt_id (0 : ℝ)).smul_const v
+    have hv := (hg.differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq 0 hl
+      (by simp)).unique (inverse_speed hy.1 hu hg h₀ (hG.mono fun _ hz ↦ hz.2) v)
+    rw [hya] at hv
+    have hd' := hg.differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq a hd hz.symm
+    rw [hv, show speed a q.2.2 u v * displacement a q.2.2 u =
+      u * pivotSpeed k a q.2.2 u from pivot_speed k ha.1 hu _] at hd'
+    apply hd'.congr_of_eventuallyEq
+    have ht' := hd.continuousAt.tendsto
+    rw [hz] at ht'
+    filter_upwards [ht'.eventually hG, Ioo_mem_nhds ha.1 ha.2] with z hgz haz
+    apply choose_prob (pivot_mem k hq ht hm haz) hgz.1
+    rw [← heq z haz.1, hgz.2, he]
+  have hd' := (logAt_analytic hy.1 hu).differentiableAt.hasFDerivAt.comp_hasDerivAt_of_eq a hd hz.symm
+  rw [logAt_fderiv hy.1 hu, hya, show ⟪scoreVector a q.2.2 u, v⟫ = pivotScore k a q.2.2 u
+    from pivot_inner k ha.1 _ _] at hd'
+  apply hd'.congr_of_eventuallyEq
+  filter_upwards [lt_mem_nhds ha.1] with z hz'
+  change log (density (physical q p) (pivotChart k q m z)) =
+    log (density (physical y u) (move y (h z)))
+  rw [heq z hz', he]
+
+private theorem path_radius (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) {e : ℝ} (he : e ∈ Ioo (0 : ℝ) 1) :
+    ∃ d ∈ Ioc (0 : ℝ) e, d ≤ 1 / 2 ∧ ∀ p ∈ Ioo (0 : ℝ) d,
+      2 * (gap t r p + d) < min e (1 / 2) := by
+  have ht0 : 0 < t := by linarith [ht.1]
+  have hr' : r ∈ Icc (-1 : ℝ) 1 := ⟨hr.1, by linarith [hr.2]⟩
+  let M := min e (1 / 2) / 4
+  have hM : 0 < M := div_pos (lt_min he.1 (by norm_num)) (by norm_num)
+  have hl : Tendsto (fun p : ℝ ↦ p ^ t + t * (2 * p)) (𝓝 0) (𝓝 0) := by
+    have h : Continuous (fun p : ℝ ↦ p ^ t + t * (2 * p)) :=
+
+theorem pivot_path (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (e : ℝ) (he : e ∈ Ioo (0 : ℝ) 1) :
+    ∃ d > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) d, ∀ b : ℝ, |b| ≤ d → 0 < gap q.2.1 q.2.2 p + b →
+      ∃ v : ℝ → ℝ, ∀ a : ℝ, |a - q.2.1| ≤ d → v a ∈ Ioo (0 : ℝ) e ∧
+        gap a q.2.2 (v a) = (if k then 1 else a / q.2.1) * pivotGap k (gap q.2.1 q.2.2 p) b ∧
+        HasDerivAt v (v a * pivotSpeed k a q.2.2 (v a)) a ∧
+        HasDerivAt (fun z ↦ logAt q p (pivotStep k q.2.1 b (z - q.2.1)))
+          (pivotScore k a q.2.2 (v a)) a := by
+  obtain ⟨d, hd, hd', hsmall⟩ := path_radius ht hr he
+  refine ⟨min d ((1 - q.2.1) / 2), lt_min hd.1 (by linarith [ht.2]), ?_⟩
+  intro p hp b hb hg
+  refine ⟨fun z ↦ fittedProb (pivotChart k q b z) (physical q p), ?_⟩
+  intro a ha
+  have ht₀ : 0 < q.2.1 := by linarith [ht.1]
+  have ha' : a ∈ Ioo (0 : ℝ) 1 := by
+    obtain ⟨h,h'⟩ := le_min_iff.mp ha
+    constructor <;> linarith [ht.1, ht.2, abs_le.mp h, abs_le.mp h']
+  have hb' := (le_min_iff.mp hb).1
+  have hb₀ : 0 < 1 + b := by linarith [(abs_le.mp hb').1]
+  let G := gap q.2.1 q.2.2 p
+  have h₀ : 0 < (if k then 1 else a / q.2.1) * pivotGap k G b := by
+    have := ha'.1
+    cases k <;> simp only [pivotGap, Bool.false_eq_true, ↓reduceIte, G] <;> positivity
+  have h₁ : (if k then 1 else a / q.2.1) * pivotGap k G b < gap a q.2.2 e := by
+    have h₁ := hsmall p ⟨hp.1, (lt_min_iff.mp hp.2).1⟩
+    have hb₁ : b ≤ d := (le_abs_self b).trans hb'
+    have h₂ : e ≤ gap a q.2.2 e := by
+      apply le_trans _ (power_le_gap ha'.1 hq.2.2 ⟨he.1.le, he.2⟩)
+      simpa using rpow_le_rpow_of_exponent_ge he.1 he.2.le ha'.2.le
+    have hg' : 0 < G + b := hg
+    refine lt_of_le_of_lt ?_ ((lt_min_iff.mp h₁).1.trans_le h₂)
+    cases k
+    · have h₃ : a / q.2.1 ≤ 2 := (div_le_iff₀ ht₀).mpr (by linarith [ht.1, ha'.2])
+      exact (mul_le_mul_of_nonneg_right h₃ hg'.le).trans (by unfold G; linarith)
+    simp only [pivotGap, ↓reduceIte, one_mul, div_le_iff₀ hb₀]
+    have h₃ : 1 / 2 ≤ 1 + b := by linarith [(abs_le.mp hb').1]
+    unfold G at *
+    linarith only [hb₁, mul_le_mul_of_nonneg_left h₃ hg'.le, mul_le_mul_of_nonneg_right hb₁ hb₀.le]
+  obtain ⟨u,hu,hu'⟩ := shifted_exists ha'.1 q.2.2 he h₀ h₁
+  have hu₁ : u ∈ Ioo (0 : ℝ) 1 := ⟨hu.1, hu.2.trans he.2⟩
+  have hp' := pivot_physical k ht₀ hb₀ ha'.1 hu'
+  dsimp only
+  rw [choose_prob (pivot_mem k hq ht₀ hb₀ ha') hu₁ hp']
+  exact ⟨hu, hu', pivot_derivs k hq ht₀ hb₀ ha' hu₁ hp'⟩
+
+end Asymptotics.FKMLMixed

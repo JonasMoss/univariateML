@@ -7,10 +7,11 @@ import Mathlib.Tactic
 set_option linter.style.header false
 
 /-!
-# A fast shape with location or scale
+# Coordinates for a free fractional shape and one nuisance parameter
 
 ## Deviations
-Issue #114. Orient the fast end to the left. The flag k is true for a free scale.
+Issue #114. The left shape is fractional. The Boolean selects free scale
+when true and free location otherwise. The slow shape stays fixed.
 -/
 
 @[expose] public section
@@ -19,9 +20,11 @@ open Real Set MeasureTheory Filter Topology RealInnerProductSpace
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLRegular
 namespace Asymptotics.FKMLMixed
 
+
 def pivotAxis (k : Bool) (t : ℝ) : ScoreSpace :=
   if k then t⁻¹ • scaleAxisSS + fastAxisBoth else -(1 / t ^ 2) • locAxis + fastAxisBoth
 
+/-- At a fixed normalized outward displacement m, vary the fractional shape by x. -/
 def pivotStep (k : Bool) (t m x : ℝ) : ScoreSpace :=
   if k then (log (1 + m) + log (1 + x / t)) • scaleAxisSS + x • fastAxisBoth
   else (-m / t + (1 / (t + x) - 1 / t)) • locAxis + x • fastAxisBoth
@@ -32,12 +35,10 @@ def pivotFactor (k : Bool) (t m b : ℝ) :=
 def pivotRef (k : Bool) (t r u : ℝ) :=
   if k then scaleScore t r u else locationScore t r u
 
-def pivotGap (k : Bool) (g m : ℝ) :=
-  if k then (g + m) / (1 + m) else g + m
+def pivotGap (k : Bool) (g m : ℝ) := if k then (g + m) / (1 + m) else g + m
 
 def pivotSpeed (k : Bool) (a r p : ℝ) :=
-  ((if k then 1 / a - gap a r p / (a * p ^ a) else 1 / a) - log p) /
-    (a * (1 + p ^ (1 - a) * (1 - p) ^ (r - 1)))
+  ((if k then 1/a - gap a r p / (a*p^a) else 1/a) - log p) / (a * (1 + p^(1-a)*(1-p)^(r-1)))
 
 theorem pivotStep_move (k : Bool) (q : Chart) {m x : ℝ}
     (hm : 0 < 1 + m) (hx : 0 < 1 + x / q.2.1) :

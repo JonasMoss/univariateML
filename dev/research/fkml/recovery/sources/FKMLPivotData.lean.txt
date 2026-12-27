@@ -6,10 +6,11 @@ import Mathlib.Tactic
 set_option linter.style.header false
 
 /-!
-# Comparison data for the two fast-shape pairs
+# Global comparison for a free fractional shape
 
 ## Deviations
-Issue #114. The bound uses clearance only for the reference endpoint.
+Issue #114. The reference varies just one nuisance parameter. Its endpoint
+must have clearance on the bounded windows used for comparison.
 -/
 
 @[expose] public section
@@ -35,7 +36,8 @@ def PivotBase (s : IIDSample P unitLaw) (hq : q ∈ domain) (k : Bool)
   let H := holds (if k then some q.1.1 else none) (if k then none else some q.1.2)
     (some q.2.1) (some q.2.2)
   ∀ᵐ w ∂P, ∀ᶠ n in atTop, B n w ∈ domain ∩ H ∧
-    IsMaxOn (extendedTotal (FKMLRegular.observed s hq) logE n w) (domain ∩ H) (B n w)
+    IsMaxOn (extendedTotal (FKMLRegular.observed s hq) logE n w)
+      (domain ∩ H) (B n w)
 
 def pivotCompare (s : IIDSample P unitLaw) (d : Bool) (q : Chart)
     (k : Bool) (Q B : ℕ → Ω → Chart) : Prop :=
