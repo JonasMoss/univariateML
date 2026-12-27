@@ -60,13 +60,14 @@ $\sigma/t$. For either choice of the fast end and either row below,
 the recorded statement of `pivot_limit` in `FKMLPivotLimit` gives
 
 $$
-   \left(n^t\hat h,\sqrt n(\hat t-t)\right)
+   \left(n^th,\sqrt n(\hat t-t)\right)
    \Rightarrow (H_{1/t},G),\qquad
    G\sim N(0,1/J),\quad G\perp H_{1/t}.
 $$
 
 This holds for every measurable fit that almost surely eventually maximizes
-the likelihood globally. The corresponding `exists_pivot_limit` states that a measurable strongly
+the likelihood globally. The corresponding `exists_pivot_limit` states
+that a measurable strongly
 consistent choice exists and attains the maximum almost surely at every
 $n\ge3$. The theorem includes $r=-1$. Since $r$ stays fixed, its constraint
 does not truncate the Gaussian.
@@ -77,8 +78,9 @@ fast right end. In these coordinates $S_\mu$ is the score for location in
 scale units, $S_\sigma$ the log-scale score and $S_t$ the ordinary fast-shape
 score. The information (`FKMLPivotVariance`)
 is $J=E[S^2]>0$ for the indicated tangent score $S$. The last column holds
-jointly (`FKMLPivotLimit`) with the
-endpoint and shape law above.
+jointly (`FKMLPivotLimit`) with the endpoint and shape law above.
+In the notation of the first table the two information values are
+$I_{11}$ and $I_{11}+2I_{01}/t+I_{00}/t^2$, respectively.
 
 | Free parameters | Tangent score $S$ | Other root-$n$ error and limit |
 |---|---|---|
@@ -130,8 +132,13 @@ Compare to the feasible trial (`FKMLPivotTrial`)
 with endpoint $b$ and shape increment $Y/\sqrt n$, where
 $Y=\sum_i S_i/(\sqrt n J)$. The
 summed bound (`FKMLPivotSum`) controls
-$(\sqrt n x-Y)^2+\sum_i D_i$. It forces $n^t(\hat h-b)=o_P(1)$ and
+$(\sqrt n x-Y)^2+\sum_i D_i$. It forces $n^t(h-b)=o_P(1)$ and
 $\sqrt n(\hat t-t)-Y=o_P(1)$ without assuming either fitted rate.
+
+The [archived statement](sources/FKMLPivotLimit.lean.txt) uses a Boolean
+`k` for the free nuisance coordinate. False selects location and true
+selects scale. The direction `d` reflects the physical right endpoint
+into the left-hand chart when true.
 
 The four triples and the full four-parameter fit still require analytic
 bounds in Lean. See the [proposed next comparison](next-comparison.md) for #114.
