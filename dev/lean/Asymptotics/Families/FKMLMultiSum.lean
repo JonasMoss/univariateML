@@ -133,6 +133,7 @@ theorem multi_bound (k : Bool) (s : IIDSample P unitLaw) (hq : q ∈ domain)
   dsimp only
   rw [multi_criterion s q hn', multi_criterion s q hn']
   unfold L at hcost ⊢
+  unfold multiCut at hsum
   linarith only [hsum, h₁, h₂, hcorr, hcost,
     mul_le_mul_of_nonneg_left hs.1 (show 0 ≤ 8 * (m ^ 2 + b ^ 2) by positivity)]
 

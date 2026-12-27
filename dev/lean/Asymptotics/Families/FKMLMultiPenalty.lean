@@ -51,7 +51,7 @@ theorem multi_physical (k : Bool) (ht : 0 < q.2.1)
   cases k <;> simp only [multiGap, Bool.false_eq_true, ↓reduceIte] at he ⊢ <;>
     rw [he] <;> field_simp <;> ring
 
-private theorem multi_log (k : Bool) (hq : q ∈ domain) (ht : 0 < q.2.1)
+theorem multi_log (k : Bool) (hq : q ∈ domain) (ht : 0 < q.2.1)
     (hm : 0 < 1 + m) (ha : 0 < q.2.1 + x 1) (hu : u ∈ Ioo (0 : ℝ) 1)
     (he : gap (q.2.1 + x 1) (q.2.2 + x 2) u =
       multiGap k q.2.1 (gap q.2.1 q.2.2 p) m x) :
@@ -61,7 +61,8 @@ private theorem multi_log (k : Bool) (hq : q ∈ domain) (ht : 0 < q.2.1)
   have h := multi_physical k ht hm ha he
   unfold multiChart at h
   rw [log_at_formula hq.1 hu h]
-  simp [multiStep, logDensity, slopeQ] <;> ring
+  simp [multiStep, logDensity, slopeQ]
+  ring
 
 theorem multi_small_gap (k : Bool) {t g d : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     (ha : t + x 1 ∈ Ioo (1 / 2 : ℝ) 1) (hx : ‖x‖ ≤ 1 / 2)
@@ -82,8 +83,7 @@ theorem multi_small_gap (k : Bool) {t g d : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1
       mul_le_mul hf (by linarith) hg.le (by norm_num)⟩
   have hp : 0 < 1 + m := by linarith
   simp only [multiGap, ↓reduceIte, div_le_iff₀ hp]
-  exact ⟨div_pos hg hp, by linarith [mul_le_mul_of_nonneg_left hm₀
-    (show 0 ≤ g + d by linarith)]⟩
+  exact ⟨div_pos hg hp, by linarith [mul_le_mul_of_nonneg_left hm₀ (show 0 ≤ g + d by linarith)]⟩
 
 /-- The same small probability neighborhood works for all the perturbed
 shapes, including the lower constraint at the opposite end. -/
@@ -153,9 +153,9 @@ theorem multi_penalty (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 
     have htan : FKMLFractionalDensity.score a r u * (gap a r v - gap a r u) =
         -(m - b) / q.2.1 * (locationScore a r u / exp (x 0)) := by
       rw [shift_eq, hv₁, hu']
-      unfold a
+      unfold a at ha₀ ⊢
       field_simp
-      <;> ring
+      ring
     rw [htan] at hpen
     unfold a r at *
     linarith only [hc', hpen]
