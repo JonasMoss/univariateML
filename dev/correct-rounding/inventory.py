@@ -63,6 +63,11 @@ EXTRA = {
     "sstd64.hpp": ["sstd"] * 3,
     "sn64.hpp": ["sn"] * 5,
     "st64.hpp": ["st"] * 3,
+    "bhatt64.hpp": ["bhatt"] * 5,
+    "emg64.hpp": ["emg"] * 3,
+    "nig64.hpp": ["nig"] * 3,
+    "slash64.hpp": ["slash"] * 3,
+    "tlambda64.hpp": ["tlambda"] * 7,
 }
 
 
@@ -80,6 +85,8 @@ def main():
     covered = Counter()
 
     def add(label, families):
+        if label.endswith(".hpp") and not (DEV / "validation/rounding/native" / label).is_file():
+            raise ValueError(f"Missing native header {label}")
         covered.update(families)
         print(f"{label:16} {sum(covered.values())} configurations, {len(covered)} family IDs cumulative")
 
@@ -90,8 +97,10 @@ def main():
     if unknown := covered.keys() - atlas:
         raise ValueError(f"Unknown family IDs {unknown}")
     # The zero-threshold Fréchet specialization has no extra native call.
+    if not {"frechet", "frechet_scale", "frechet_shape"} <= set(tokens):
+        raise ValueError("Check the zero-threshold inverse Weibull specialization")
     remaining = atlas - covered.keys() - {"invweibull"}
-    print(f"{len(atlas)} atlas IDs including invweibull as a specialization")
+    print(f"{len(atlas)-len(remaining)}/{len(atlas)} atlas IDs including invweibull as a specialization")
     print(f"{len(remaining)} remaining", *sorted(remaining))
 
 

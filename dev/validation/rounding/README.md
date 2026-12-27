@@ -25,6 +25,10 @@ and [shifted Gompertz](native/sgomp64.md) include restricted joint samples.
 report standardized moments. The Azzalini [skew-normal](native/sn64.md)
 and [skew-t](native/st64.md) pilots use location, scale and slant.
 
+[Bhattacharjee](native/bhatt64.md), [EMG](native/emg64.md),
+[NIG](native/nig64.md) and [slash](native/slash64.md) share scalar
+rounding checks. [Tukey lambda](native/tlambda64.md) uses exact integers.
+
 The [portable certificate replay](certificates/README.md)
 covers **45 configurations** in a separate Lean process. These include
 all 37 configurations in the header-only fitter. The standalone C++

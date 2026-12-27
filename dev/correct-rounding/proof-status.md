@@ -209,6 +209,16 @@ a tail bound and interval subdivision for slant, with exact Student scale
 comparisons for zero slant and paired samples. The 17 skew configurations
 have no numerical Lean replay.
 
+[Bhattacharjee](../validation/rounding/native/bhatt64.md),
+[EMG](../validation/rounding/native/emg64.md),
+[NIG](../validation/rounding/native/nig64.md) and
+[slash](../validation/rounding/native/slash64.md) share the
+[Arb midpoint search](../validation/rounding/native/arbsearch64.hpp)
+for scalar scores. Family-specific arguments establish the required signs.
+[Tukey lambda](../validation/rounding/native/tlambda64.md) uses exact
+integer comparisons for selected shapes and samples. These 21 calls
+have no numerical Lean replay.
+
 ### Held fits and exact controls
 
 * [Ten single-free profile fits](../validation/rounding/held.md) share an

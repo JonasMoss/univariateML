@@ -6,8 +6,12 @@
 
 [What it takes to round a maximum likelihood estimate](lessons.md) follows the project from a two-observation example through the joint audit and the lessons for new families.
 
-The [native inventory](coverage.md) counts **201 configurations across 82 families**,
-including separate count, Kumaraswamy, [held Lomax](../validation/rounding/native/lomax64.md),
+The [native inventory](coverage.md) counts **222 configurations across 87 families**.
+Inverse Weibull uses Fréchet with threshold zero, giving at least one
+research route for **all 88 atlas families**. Coverage includes restricted
+data and held parameters. See the inventory for the limits of each fit.
+
+The pilots include separate count, Kumaraswamy, [held Lomax](../validation/rounding/native/lomax64.md),
 [inverse](../validation/rounding/native/inverse64.md), [uniform](../validation/rounding/native/uniform64.md), [Pareto and power](../validation/rounding/native/power64.md),
 [transformed normal](../validation/rounding/native/logtransform64.md),
 [logarithmic series](../validation/rounding/native/lgser64.md),
@@ -30,9 +34,16 @@ exact trial counts and six real fits. [Triangular](../validation/rounding/native
 compare integer products. The [extreme-value pilot](../validation/rounding/native/extremevalue64.md)
 covers fixed-shape GPD, conditional GEV and two-point all-free GEV.
 
-Fifty-six configurations
+[Tukey lambda](../validation/rounding/native/tlambda64.md) has restricted
+cases for all seven free subsets using integer arithmetic.
+
+Seventy configurations
 use [FLINT Arb](../validation/rounding/native/arb64.md) without Lean numerical
-replay. These cover [standardized skew normal and GED](../validation/rounding/native/skewged64.md),
+replay. These cover [Bhattacharjee](../validation/rounding/native/bhatt64.md),
+[EMG](../validation/rounding/native/emg64.md),
+[NIG](../validation/rounding/native/nig64.md),
+[slash](../validation/rounding/native/slash64.md),
+[standardized skew normal and GED](../validation/rounding/native/skewged64.md),
 [standardized skew Student](../validation/rounding/native/sstd64.md),
 [Azzalini skew normal](../validation/rounding/native/sn64.md),
 [Azzalini skew-t slant](../validation/rounding/native/st64.md),

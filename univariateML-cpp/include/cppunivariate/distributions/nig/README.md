@@ -148,6 +148,11 @@ examples: |
 
 The normal inverse Gaussian is a normal variance-mean mixture that allows different rates of exponential tempering in its two tails. At the skew-Cauchy corner, tempering disappears on one side.
 
+## Correct rounding research
+
+The [native pilot for shape and tilt fits](../../../../../dev/validation/rounding/native/nig64.md)
+records the global arguments and numerical checks for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 The losing regular faces and the critical collapse envelopes are derived in the

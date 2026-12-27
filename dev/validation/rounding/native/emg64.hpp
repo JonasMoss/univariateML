@@ -53,7 +53,7 @@ inline Result<1> fit(Free free,const Data& xs,double first,double second) {
   if (xs.size()>128) return {Status::Unresolved};
   const Ball a=Ball::binary(first), b=Ball::binary(second);
   if (free==Free::Mu) {
-    return sn::detail::search(false,[&](const Ball& m) {
+    return arbsearch::search(false,[&](const Ball& m) {
       const Ball k=a*b;
       Ball score;
       for (double x:xs) score+=k-mills((Ball::binary(x)-m)/a-k);
@@ -64,7 +64,7 @@ inline Result<1> fit(Free free,const Data& xs,double first,double second) {
   if (free==Free::Sigma) {
     if (*h>first) return {Status::Unresolved};
     if (*l==first) return {Status::Unattained};
-    return sn::detail::search(true,[&](const Ball& s) {
+    return arbsearch::search(true,[&](const Ball& s) {
       const Ball k=b*s;
       Ball score;
       for (double x:xs) {
@@ -84,7 +84,7 @@ inline Result<1> fit(Free free,const Data& xs,double first,double second) {
     return {Status::Unresolved};
   }
   if (*l!=*h && !Rate{}.unique(xs,a,b,sum)) return {Status::Unresolved};
-  return sn::detail::search(true,[&](const Ball& rate) {
+  return arbsearch::search(true,[&](const Ball& rate) {
     const Ball k=b*rate;
     if (rate*sum>2*xs.size()) return Ball(-1);
     Ball score=xs.size()/k;

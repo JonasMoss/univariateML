@@ -2,11 +2,11 @@
 
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
-Across the C++ research pilots, **201 configurations across 82 families**
+Across the C++ research pilots, **222 configurations across 87 families**
 have native code. **131 configurations** have a Lean route for checking
 individual results. For CMP and CMB the interior replay covers integer
-dispersion. Of the 70 without Lean numerical replay, 56 use [FLINT Arb](../validation/rounding/native/arb64.md)
-and 14 use exact integer or rational comparisons.
+dispersion. Of the 91 without Lean numerical replay, 70 use [FLINT Arb](../validation/rounding/native/arb64.md)
+and 21 use exact integer or rational comparisons.
 Only the U1 rows use a common portable certificate format.
 
 | Interface | Additional configurations | Cumulative configurations | Cumulative families |
@@ -55,6 +55,17 @@ Only the U1 rows use a common portable certificate format.
 | [sstd64.hpp](../validation/rounding/native/sstd64.md) | 3 | 193 | 80 |
 | [sn64.hpp](../validation/rounding/native/sn64.md) | 5 | 198 | 81 |
 | [st64.hpp](../validation/rounding/native/st64.md) | 3 | 201 | 82 |
+| [bhatt64.hpp](../validation/rounding/native/bhatt64.md) | 5 | 206 | 83 |
+| [emg64.hpp](../validation/rounding/native/emg64.md) | 3 | 209 | 84 |
+| [nig64.hpp](../validation/rounding/native/nig64.md) | 3 | 212 | 85 |
+| [slash64.hpp](../validation/rounding/native/slash64.md) | 3 | 215 | 86 |
+| [tlambda64.hpp](../validation/rounding/native/tlambda64.md) | 7 | 222 | 87 |
+
+Bhattacharjee fits location or scale or both at fixed half-width and
+covers two free-width cases where zero width wins. EMG frees a single
+coordinate. NIG holds scale and location. Slash fits scale, location
+for narrow samples, and both for balanced pairs. Tukey lambda has
+restricted cases for every nonempty free subset.
 
 The three standardized skew families hold skew and any shape parameter.
 They free the public mean, SD or both, subject to the sample restrictions
@@ -238,26 +249,21 @@ inference outside its scope.
 
 ## Where to extend coverage
 
-The [base existence atlas](../research/existence-atlas/atlas.csv) lists
-88 family IDs. In addition to the 82 above, `invweibull` uses the
-zero-threshold Fréchet calls, leaving **5 IDs without a native route**
-in this inventory. A family counts as soon as one configuration is covered.
-For example, free-size binomial and free-threshold Fréchet remain outside
-the pilot. The atlas includes all-held rows and uses different groupings
-of holds, so its row count is unsuitable as a configuration denominator.
+Every ID in the [base existence atlas](../research/existence-atlas/atlas.csv)
+has at least one native research route. In addition to the 87 above,
+[inverse Weibull](../../univariateML-cpp/include/cppunivariate/distributions/invweibull/README.md)
+uses [Fréchet](../../univariateML-cpp/include/cppunivariate/distributions/frechet/README.md)
+with threshold zero. Substituting zero leaves exactly the same positive
+support, shape and scale likelihood on positive observations, with no
+change to either reported coefficient. This adds one family ID and no
+new calls.
 
-### What each remaining group needs
-
-These are planning groups for [#90](https://github.com/JonasMoss/univariateML/issues/90).
-The [atlas](../research/existence-atlas/atlas.csv) distinguishes all-free
-attainment from uniqueness conditional on attaining a maximum. The table
-suggests a starting point for each group. A tractable hold can count even
-when the all-free problem has no solution.
-
-| Families | First useful check |
-| --- | --- |
-| `tlambda` | Start with fixed shape and check support boundaries and competing modes. |
-| `emg`, `nig`, `slash`, `bhatt` | Develop bounds for the individual likelihood kernels and their derivatives. Assess global optimality separately for each hold. |
+A family counts when a single configuration is covered, even on a
+restricted sample class. For [#90](https://github.com/JonasMoss/univariateML/issues/90),
+the remaining gaps include numerical replay, general samples and more
+holds. For example, free-size binomial and free-threshold Fréchet remain
+outside the pilot. The atlas includes all-held rows and groups holds
+differently, so its row count is unsuitable as a configuration denominator.
 
 Some families need separate treatment even when a held fit is simple.
 [Joint Lomax](../research/lomax-rounding.md) requires comparing all

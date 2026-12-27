@@ -1,6 +1,6 @@
 // Bhattacharjee conditional fits. See bhatt64.md.
 #pragma once
-#include "arb64.hpp"
+#include "arbsearch64.hpp"
 #include <flint/arb_hypgeom.h>
 #include <algorithm>
 #include <vector>
@@ -10,8 +10,7 @@ using Data=std::vector<double>;
 enum class Free { Mu, Sigma, Width };
 namespace detail {
 using namespace balls;
-using Word=std::uint64_t;
-constexpr Word inf=Word(0x7ff)<<52;
+using arbsearch::search;
 
 inline bool valid(const Data& x) {
   return !x.empty() && std::all_of(x.begin(),x.end(),[](double d){return std::isfinite(d);});
@@ -37,40 +36,6 @@ struct Sample {
     return true;
   }
 };
-
-inline double value(Word w) {
-  double v;
-  std::memcpy(&v,&w,sizeof v);
-  return v;
-}
-
-template<class F>
-Result<1> search(bool positive,F compare) {
-  auto sign=[&](const Ball& cut)->std::optional<int> {
-    for (int bits:{160,384,1280,4608}) {
-      Precision guard(bits);
-      const Ball v=compare(cut);
-      if (v>0) return 1;
-      if (v<0) return -1;
-      if (arb_is_zero(v.raw())) return 0;
-    }
-    return {};
-  };
-  const auto side=positive ? std::optional<int>(1) : sign(0);
-  if (!side) return {Status::Unresolved};
-  if (!*side) return {Status::Certified,std::array<double,1>{0.}};
-  Word lo=0,hi=inf;
-  while (lo<hi) {
-    const Word w=lo+(hi-lo)/2;
-    const Ball next=w+1==inf ? pow2(1024) : Ball::binary(value(w+1));
-    const auto z=sign(*side*(Ball::binary(value(w))+next)/2);
-    if (!z) return {Status::Unresolved};
-    if (*z * *side>0 || (!*z && (w&1))) lo=w+1;
-    else hi=w;
-  }
-  if (lo==inf) return {Status::OutOfRange};
-  return {Status::Certified,std::array<double,1>{*side<0 ? -value(lo) : value(lo)},!positive || lo!=0};
-}
 
 inline Result<1> mean(const Sample& d) {
   return search(false,[&](const Ball& c){return d.sum-d.n*c;});
