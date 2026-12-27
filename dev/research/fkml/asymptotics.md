@@ -190,11 +190,42 @@ law controls the empirical Hessian at zero. The factor $n$ counts the
 whole sample because the integral already includes the mass of $K$.
 This step works for any positive scale, even outside the regular region.
 
-For the regular MLE law, issue #114 still needs a bound for the omitted
-tail remainder, identification of the full mean Hessian with minus the
-information, and localization of global maximizers. A fixed cutoff alone
-cannot discard the tail score, since the two score contributions may have
-nonzero means that cancel only in the full sample. At $-1$ the ambient gradient remains
+The [tail proof](../../lean/Asymptotics/Families/FKMLRegularTail.lean)
+gives two different conclusions. First, for $a,b<1/2$, put
+$W(u)=|G_a(u)|+|G_b(1-u)|$. On a single probability-one event,
+`shrinking_energy` gives
+
+$$
+\frac1n\sum_{i:u_i\notin[t_n,1-t_n]}W(u_i)^2\longrightarrow0
+$$
+
+for every $t_n\to0$, including cutoffs selected from the sample.
+This controls the support guards. A separate estimate is needed to
+control the actual change in log density.
+
+Second, let $D(h,u)=L(h,u)-L(0,u)-\langle S(u),h\rangle$.
+The theorem `full_windows` assumes an integrable Hessian at zero and
+measurable functions $w\in L^2$, $0\le B\in L^1$ such that
+
+$$
+\|h\|\,|w(u)|<1\quad\Longrightarrow\quad
+|D(h,u)|\le \|h\|^2 B(u)\qquad (0<u<1).
+$$
+
+Under these assumptions, for each fixed $R,\varepsilon>0$, almost surely
+for all sufficiently large $n$,
+
+$$
+\sup_{\|h\|\le R/\sqrt n}\left|\sum_{i=1}^n D(h,u_i)
+-\frac n2\langle Hh,h\rangle\right|\le\varepsilon,
+\qquad H=\int_0^1 D_h^2 L(0,u)\,du.
+$$
+
+The proof subtracts each score before bounding the absolute tail error.
+The central and tail scores can have nonzero means that cancel only in
+the full sample. Issue #114 still needs the deterministic estimates above,
+identification of $H$ with minus the information and localization of global
+maximizers. At $-1$ the ambient gradient remains
 Gaussian and the fitted shape must respect the one-sided constraint.
 
 See the [Lean results and residual test](fractional_lean.md) for the

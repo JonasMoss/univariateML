@@ -137,7 +137,7 @@ theorem window_interior (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1)
     unfold physical
     linarith only [mul_lt_mul_of_pos_left hh hs]
 
-private theorem product_small {R g : ℝ} {n : ℕ} (hR : 0 < R) (hn : 0 < n)
+theorem product_small {R g : ℝ} {n : ℕ} (hR : 0 < R) (hn : 0 < n)
     (hh : ‖h‖ ≤ R / sqrt (n : ℝ)) (hg : |g| < R⁻¹ * sqrt (n : ℝ)) : ‖h‖ * g < 1 := by
   have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
   calc
@@ -146,7 +146,7 @@ private theorem product_small {R g : ℝ} {n : ℕ} (hR : 0 < R) (hn : 0 < n)
     _ < R / sqrt (n : ℝ) * (R⁻¹ * sqrt (n : ℝ)) := mul_lt_mul_of_pos_left hg (by positivity)
     _ = 1 := by field_simp
 
-private theorem sample_interior (s : IIDSample P unitLaw) :
+theorem sample_interior (s : IIDSample P unitLaw) :
     ∀ᵐ ω ∂P, ∀ i, s.obs i ω ∈ Ioo (0 : ℝ) 1 := by
   apply ae_all_iff.mpr
   intro i
