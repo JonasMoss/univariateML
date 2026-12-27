@@ -73,6 +73,7 @@ export interface GeneratedAPI {
   pig: Family<{mean: number; shape: number}, [mean: number, shape: number], {tol?: number; iterlim?: number}>;
   pois: Family<{lambda: number}, [lambda: number], Record<string, never>>;
   power: Family<{alpha: number; beta: number}, [alpha: number, beta: number], Record<string, never>>;
+  qgauss: Family<{mu: number; sigma: number; eta: number}, [mu: number, sigma: number, eta: number], {tol?: number; iterlim?: number}>;
   rayleigh: Family<{sigma: number}, [sigma: number], Record<string, never>>;
   sged: Family<{mean: number; sd: number; nu: number; xi: number}, [mean: number, sd: number, nu: number, xi: number], {tol?: number; iterlim?: number}>;
   sgomp: Family<{b: number; eta: number}, [b: number, eta: number], {tol?: number; iterlim?: number}>;

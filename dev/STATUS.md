@@ -35,7 +35,7 @@ versions of this page are in its git history.
   ([#83](https://github.com/JonasMoss/univariateML/issues/83)).
 - **Known wrong answers.** The list of the [strict layer](validation/README.md#strict-layer-checks-with-a-density-or-a-refinement)
   is empty.
-- **Families.** 89, one folder each. `pgw` and [FKML](research/fkml/README.md)
+- **Families.** 90, one folder each. `pgw` and [FKML](research/fkml/README.md)
   have d/p/q/r only. The [FKML fitter](https://github.com/JonasMoss/univariateML/issues/114)
   remains a research prototype. Zero modification
   and truncation are [settings of the base families](design/modifiers.md).
