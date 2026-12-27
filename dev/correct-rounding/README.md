@@ -55,13 +55,16 @@ and specialized checks at ½, 1 and 2.
 [Prentice generalized gamma](../validation/rounding/native/gengamma64.md)
 has replay for both holds and the joint fit, including the lognormal case.
 
-Fifty-nine configurations
+At shape one [skew GED](../validation/rounding/native/skewged64.md)
+has Lean replay for the public mean at held SD and for joint fits.
+
+Fifty-seven configurations
 use [FLINT Arb](../validation/rounding/native/arb64.md) without Lean numerical
 replay. These cover [Bhattacharjee](../validation/rounding/native/bhatt64.md),
 [EMG](../validation/rounding/native/emg64.md),
 [NIG](../validation/rounding/native/nig64.md),
 [slash](../validation/rounding/native/slash64.md),
-[standardized skew normal and GED](../validation/rounding/native/skewged64.md),
+[standardized skew normal and held-mean skew GED](../validation/rounding/native/skewged64.md),
 [standardized skew Student](../validation/rounding/native/sstd64.md),
 [Azzalini skew normal](../validation/rounding/native/sn64.md),
 [Skellam](../validation/rounding/native/skellam64.md),

@@ -9,8 +9,8 @@ A separate [Lean check](skew_gamma.md) verifies rounding of the standardized hal
 `snorm` holds skew $r>0$. `sged` also holds shape $p>0$.
 Both fit public mean and SD, either jointly or holding one fixed.
 Normal is the case $p=2$. The symmetric case delegates to the
-[GED pilot](ged64.md). These research fits use Arb without numerical
-Lean replay.
+[GED pilot](ged64.md). Lean replays shape-one SGED held-SD and joint fits.
+Other asymmetric cases rely on Arb.
 
 ## Moving from the mode to the mean
 
@@ -82,3 +82,29 @@ Optimized and UBSan builds matched 104 fixed cases and certified all
 differentiate the log density with the original GED normalization to
 check joint SD. Held-mean checks use both SD cell boundaries.
 The interval example above has a separate exact regression check.
+
+### Shape-one Lean replay
+
+With the [Lean environment](../README.md) active, use the same binary.
+
+```sh
+python3 sged_laplace.py /tmp/skewged
+```
+
+The [driver](sged_laplace.py) converts the input and squared skew to
+exact rationals, proposes the two ranks bracketing $n/(1+r^2)$ and
+checks the native status and interval flag. Lean verifies the full
+optimal interval and both rounded public means. Joint fits also require
+a positive optimum width and the rounded public SD. The
+[proof](../../../research/arb-exponential-replay.md#shape-one-skew-ged)
+allows nearest-even ties. Execution of C++, input conversion and flags
+are external. This checker covers finite estimates at shape one with
+mean free. It omits collapse, overflow and held-mean fits.
+
+Optimized and UBSan runs each accepted 25 held-SD and 22 joint fits.
+Nine had real intervals, including one whose two endpoints both
+rounded to the same word. Two seeded means hit opposite midpoint
+boundaries. Multiplying the raw loss sum by the skew difference before
+division by sample size resolved both previous deferrals. Lean rejected
+232 neighboring-word mutations and nine attempts to drop an interval
+endpoint.

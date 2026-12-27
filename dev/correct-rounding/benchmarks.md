@@ -51,7 +51,7 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Shifted Gompertz](../validation/rounding/native/sgomp64.md) | 61 fixed and 240 seeded. | Lean accepted 277 outcomes and rejected 455 mutations. |
 | [Skellam](../validation/rounding/native/skellam64.md) | 57 fixed and 240 seeded. | All seeded fits certified, including 80 joint single-magnitude fits. |
 | [Two Weibull extensions](../validation/rounding/native/weibullextra64.md) | 98 fixed and 256 seeded. | All seeded fits certified, including 64 joint scale and shape pairs. |
-| [Skew normal and GED](../validation/rounding/native/skewged64.md) | 104 fixed and 240 seeded. | Six fixed intervals and all seeded fits certified. |
+| [Skew normal and GED](../validation/rounding/native/skewged64.md) | 104 fixed and 240 seeded. | Six fixed intervals and all seeded fits certified. Separate shape-one replay accepted 47 fits and rejected 241 mutations. |
 | [Skew Student](../validation/rounding/native/sstd64.md) | 43 fixed and 144 seeded. | One fixed pair of tied means and all seeded fits certified. |
 | [Azzalini skew normal](../validation/rounding/native/sn64.md) | 58 fixed and 200 seeded. | All seeded fits certified across five configurations. |
 | [Azzalini skew-t](../validation/rounding/native/st64.md) | 67 fixed and 192 seeded. | Lean accepted 163 outcomes and rejected 388 mutations. |

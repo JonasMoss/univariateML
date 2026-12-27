@@ -167,14 +167,16 @@ inline Fit sged(Data xs,double shape,double skew,std::optional<double> mean={},
     Ball shift;
     if (sd) shift=model.offset*Ball::binary(*sd)/model.spread;
     else {
-      const Ball loss=model.loss(xs,l)/xs.size();
+      const Ball total=model.loss(xs,l), loss=total/xs.size();
       if (!(loss>0)) continue;
       const Ball raw=shape==2 ? sqrt(loss) : power(model.p*loss,1/model.p)*model.k;
       const Ball sigma=model.spread*raw;
       if (overflow(sigma)) return {Status::OutOfRange};
       out.sd=rounded(sigma);
       if (!out.sd) continue;
-      shift=shape==1 ? (model.xi-1/model.xi)*loss : model.offset*raw;
+      // Multiply before division so an exact dyadic shift can survive
+      // cancellation of odd factors of the sample size at a midpoint.
+      shift=shape==1 ? (model.xi-1/model.xi)*total/xs.size() : model.offset*raw;
     }
     if (overflow(l+shift) || overflow(r+shift)) return {Status::OutOfRange};
     const auto a=rounded(l+shift), b=rounded(r+shift);

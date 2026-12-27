@@ -244,3 +244,39 @@ normalizes the density used in the slant score. A downstream enclosure
 must propagate uncertainty in these quantities. Substituting a rounded
 intermediate as an exact constant could change the fitted word.
 See the [standalone checks](../validation/rounding/native/skew_gamma.md).
+
+## Shape-one skew GED
+
+For skew $r>0$ put $k=r^2$ and let $t$ be the left width. The right
+width is $kt$, so the public mean and SD at join $m$ are
+$M=m+(k-1)t$ and $S=t\sqrt{1+k^2}$. Up to a fixed constant the average
+log likelihood is
+
+$$
+-\log t-\frac{L(m)}{nt},\qquad
+L(m)=\sum_i\max\{m-x_i,(x_i-m)/k\}.
+$$
+
+[SGEDLaplaceCheck](../lean/UnivariateML/Family/SGEDLaplaceCheck.lean)
+checks proposed endpoints $a\le b$ by selecting one affine branch
+per observation. At $a$ take the negative slope at a tie and require
+a strictly negative total. At $b$ take the positive slope at a tie
+and require a strictly positive total. Each selection gives a global
+lower bound that agrees with the loss at its endpoint. Equal endpoint
+losses therefore exclude all points outside the interval. For $a<b$,
+verify the open gap contains no observation and the slope on it is
+zero. This proves the whole maximizing set even with repeated levels.
+
+At held SD translate the interval by $(k-1)S/\sqrt{1+k^2}$. For a joint
+fit let $d=L(a)/n>0$. The strict log tangent inequality at $d/t$ proves
+that every optimum has $t=d$. The mean shift is then rational for
+binary64 inputs. Enclose the square root in the held width or joint SD
+by squaring rational endpoints, and check signed rounding cells with
+nearest-even endpoint ownership. Distinct real endpoints can round to
+the same word.
+
+Two seeded joint means fell on exact midpoint cuts. With nine data
+and skew ½ or 2 the factor $r-1/r$ cancels an odd factor of nine.
+Multiplying the original raw loss sum by this factor before dividing
+by nine preserved both exact dyadic shifts. Dividing first had caused
+the [pilot](../validation/rounding/native/skewged64.md) to defer both.

@@ -244,7 +244,10 @@ The [two-piece normal and GED](../validation/rounding/native/skewged64.md)
 and [standardized skew Student](../validation/rounding/native/sstd64.md)
 check public moments, including interval and isolated ties respectively.
 [Azzalini skew normal](../validation/rounding/native/sn64.md) uses normal
-tail bounds. These 14 configurations lack numerical Lean replay.
+tail bounds. [SGEDLaplaceCheck](../lean/UnivariateML/Family/SGEDLaplaceCheck.lean)
+checks the full public mean interval at shape one for held SD and joint
+fits, including the common fitted SD. The other 12 configurations in
+this group lack numerical Lean replay.
 For [Azzalini skew-t](../validation/rounding/native/st64.md),
 [StudentSkewCheck](../lean/UnivariateML/Family/StudentSkewCheck.lean)
 checks scale at zero slant and paired joint fits, including collapse,
