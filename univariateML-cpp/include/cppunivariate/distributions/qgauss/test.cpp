@@ -274,3 +274,47 @@ TEST_CASE("qgauss: either nuisance hold removes the upper shape bound") {
   CHECK(r.maximizers.contains({{-r.mu,.3,r.eta}}));
   CHECK(r.maximizers.contains({{r.mu,.3,r.eta}}));
 }
+
+TEST_CASE("qgauss: a bounded interior peak beats the uniform and both Student faces") {
+  std::vector<double> x;
+  for (double v : {1,2,3,4,5,6,7,8,9,10,11,16}) {
+    x.push_back(v);
+    x.push_back(-v);
+  }
+  const auto y = mltest::as_span(x);
+  const auto r = cppunivariate::qgauss_mle(y);
+  REQUIRE(r.status == cppunivariate::QgaussStatus::Ok);
+  CHECK(r.certified);
+  // Independent 60-digit root of the symmetric beta likelihood in sigma and eta.
+  CHECK(std::abs(r.mu) < 1e-12);
+  CHECK(r.sigma == doctest::Approx(10.662230167564368).epsilon(1e-12));
+  CHECK(r.eta == doctest::Approx(-.36615529384218406).epsilon(1e-12));
+  CHECK(r.logLik == doctest::Approx(-82.99164917830031).epsilon(1e-13));
+  for (double e : {-1.,0.,1.})
+    CHECK(r.logLik > cppunivariate::qgauss_mle(y,1e-10,200,NAN,NAN,e).logLik);
+  for (double& v : x) v = 3+2*v;
+  const auto shifted = cppunivariate::qgauss_mle(y);
+  REQUIRE(shifted.status == cppunivariate::QgaussStatus::Ok);
+  CHECK(shifted.mu == doctest::Approx(3).epsilon(1e-12));
+  CHECK(shifted.sigma == doctest::Approx(2*r.sigma).epsilon(1e-12));
+  CHECK(shifted.eta == doctest::Approx(r.eta).epsilon(1e-12));
+  CHECK(shifted.logLik == doctest::Approx(r.logLik-x.size()*std::log(2.)).epsilon(1e-12));
+  CHECK(cppunivariate::qgauss_mle(y,1e-10,1).status == cppunivariate::QgaussStatus::IterationFailure);
+}
+
+TEST_CASE("qgauss: analytic normal information agrees with both shape branches") {
+  namespace qp = cppunivariate::qgauss_profile;
+  const std::vector<double> x{-.5,.1,1.};
+  for (double e : {-.95,-.45,-.01,-1e-8,0.,1e-8,.01,.2,1.,2.,8.}) {
+    CAPTURE(e);
+    const auto eta = cppunivariate::local_accuracy::Jet::variable(e,2);
+    auto j = -static_cast<double>(x.size())*qp::log_mode(eta);
+    for (double v : x) j = j+qp::kernel(v,eta);
+    cppunivariate::t_cert_detail::System bounds;
+    REQUIRE(qp::enclose(mltest::as_span(x),0,1,0,0,e,true,true,bounds));
+    CHECK(bounds.g[2].lo <= j.g[2]);
+    CHECK(bounds.g[2].hi >= j.g[2]);
+    CHECK(bounds.h[2][2].lo <= j.h[10]);
+    CHECK(bounds.h[2][2].hi >= j.h[10]);
+  }
+}

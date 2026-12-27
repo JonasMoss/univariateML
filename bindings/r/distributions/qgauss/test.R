@@ -105,3 +105,17 @@ test_that("the moving-endpoint warning uses the fitted shape and free coordinate
     if (eta <= -1/3) expect_identical(check$failures[[1]]$coefficients, "mu")
   }
 })
+
+test_that("an interior bounded peak and reflected Student peaks retain their shape", {
+  x <- c(1:11, 16)
+  fit <- mlqgauss(c(x, -x))
+  expect_equal(as.numeric(fit), c(0, 10.66223016756437, -0.3661552938421841), tolerance = 1e-10)
+  expect_true(attr(fit, "certified"))
+  expect_equal(as.numeric(logLik(fit)), sum(dml(c(x, -x), fit, log = TRUE)))
+  pair <- mlqgauss(c(-2, 2), sigma = 0.3)
+  expect_gt(pair[["eta"]], 1)
+  expect_false(attr(pair, "unique"))
+  expect_true(attr(pair, "certified"))
+  expect_length(attr(pair, "restricted"), 0)
+  expect_equal(nrow(attr(pair, "maximizers")), 2)
+})

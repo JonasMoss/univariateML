@@ -46,6 +46,10 @@ def support_violations(meta, parameters, data):
     names=[p['name'] for p in meta['params']]
     exact=lambda v: Fraction(float(v)) if math.isfinite(float(v)) else float(v)
     values=dict(zip(names,map(exact,parameters)))
+    if meta.get('id') == 'qgauss' and values['eta'] < 0:
+        # Square the radical endpoint condition before comparing rationals.
+        return [i for i,x in enumerate(data) if
+                -values['eta']*(exact(x)-values['mu'])**2 > values['sigma']**2]
     def bound(text):
         text=str(text)
         match=re.fullmatch(r'if\s*\(([^()]*)\)\s*(.*?)\s+else\s+(.*)',text)
