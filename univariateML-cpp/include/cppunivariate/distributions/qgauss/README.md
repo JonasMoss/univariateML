@@ -44,12 +44,12 @@ params:
     restriction:
       mechanism: endpoint
       exempt_when_held: []
-      reason: 'Below $\eta=-1$ the density diverges at both endpoints. Moving an endpoint towards an observation can make the likelihood unbounded.'
+      reason: 'Below the uniform shape the density diverges at both endpoints. Moving an endpoint towards an observation can make the likelihood unbounded.'
   - upper: 1
     restriction:
       mechanism: collapse
       exempt_when_held: [[mu], [sigma]]
-      reason: 'When location and scale are both free, $\eta\le 1$ prevents scale collapse if no value accounts for half the sample or more. Holding either coefficient removes this bound.'
+      reason: 'When location and scale are both free, the Cauchy upper bound prevents scale collapse if no value accounts for half the sample or more. Holding either coefficient removes this bound.'
 holds: []
 r:
   density: dqgauss
@@ -170,7 +170,7 @@ regularity:
   reason: Endpoint movement prevents differentiability in quadratic mean.
   source: "dev/research/evaluations/2026-11-12-qgauss-theory-report.md#inference-regimes"
 references:
-- "Papastathopoulos, I. and Tawn, J. A. (2013). A generalised Student's t-distribution. Statistics & Probability Letters 83, 70–77. doi:10.1016/j.spl.2012.09.002."
+- "Papastathopoulos, I. and Tawn, J. A. (2013). A generalised Student's t-distribution. Statistics & Probability Letters 83, 70-77. doi:10.1016/j.spl.2012.09.002."
 - "de Lima, W. S. and de Santa Helena, E. L. (2017). qGaussian: Tools to Explore Applications of Tsallis Statistics. arXiv:1703.06172."
 key_references: [1, 2]
 examples: |
@@ -200,6 +200,10 @@ The usual Tsallis coordinates are $q=(1+3\eta)/(1+\eta)$ and
 $\beta=(1+\eta)/(2\sigma^2)$ for $\eta>-1$. The uniform member is the
 limit as $q$ tends to minus infinity. The continuation below $\eta=-1$
 lies outside the positive-$\beta$ convention.
+
+With all coefficients free, the fitted shape lies in $[-1,1]$. Holding
+location or scale removes the upper bound. A fixed shape can be any
+finite real number, subject to the support and likelihood checks.
 
 The fit compares the conditional likelihoods across shape. At a fixed
 shape between uniform and normal the log likelihood is strictly concave
