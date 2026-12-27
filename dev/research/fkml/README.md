@@ -3,6 +3,8 @@
 The [interactive atlas](atlas.html) compares support, pointwise MLE limits and Lean coverage. Download the file and open it in a browser.
 
 [Issue #114](https://github.com/JonasMoss/univariateML/issues/114) tracks integration.
+See the [mixed-regime handoff](recovery/README.md) for the distinction between
+the published Lean proofs and the ten locally checked fits in the atlas.
 The [core dossier](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/README.md)
 registers the distribution functions for internal R and JS generation.
 The C++17 and R maximum likelihood interface here is standalone. Its
