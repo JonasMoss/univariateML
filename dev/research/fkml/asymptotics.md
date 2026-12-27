@@ -1258,10 +1258,89 @@ $n^t(m-b)=o_P(1)$ and $X-Y=o_P(1)$ without assuming either fitted
 rate. The exact relation $\hat t-t=-\hat t h$ between shape and outward
 endpoint displacement explains the minus sign and the factor $t$.
 
-The global count is **8/15 throughout both mixed regions**. Lean covers
-the four single-parameter fits, all three pairs among location, scale
-and the slow shape, and the pair of shapes. The other seven fits still
-require analytic bounds in Lean (#114).
+**Fast shape with either location or scale, throughout the mixed regime.**
+Fix the opposite shape $-1\le r<1/2$ and let $1/2<t<1$ be the fast shape.
+Write $h$ for the outward displacement of the fast endpoint divided by
+$\sigma/t$. For either choice of the fast end and either row below,
+[pivot_limit](../../lean/Asymptotics/Families/FKMLPivotLimit.lean) gives
+
+$$
+   \left(n^t\hat h,\sqrt n(\hat t-t)\right)
+   \Rightarrow (H_{1/t},G),\qquad
+   G\sim N(0,1/J),\quad G\perp H_{1/t}.
+$$
+
+This holds for every measurable fit that almost surely eventually maximizes
+the likelihood globally. The same file proves that a measurable strongly
+consistent choice exists and attains the maximum almost surely at every
+$n\ge3$. The theorem includes $r=-1$. Since $r$ stays fixed, its constraint
+does not truncate the Gaussian.
+
+For the table, reflect a fast right end to the left and write $\mu_*$ for
+the oriented location, equal to $\mu$ for a fast left end and $-\mu$ for a
+fast right end. In these coordinates $S_\mu$ is the score for location in
+scale units, $S_\sigma$ the log-scale score and $S_t$ the ordinary fast-shape
+score. The [information](../../lean/Asymptotics/Families/FKMLPivotVariance.lean)
+is $J=E[S^2]>0$ for the indicated tangent score $S$. The last column holds
+[jointly](../../lean/Asymptotics/Families/FKMLPivotLimit.lean) with the
+endpoint and shape law above.
+
+| Free parameters | Tangent score $S$ | Other root-$n$ error and limit |
+|---|---|---|
+| Location and fast shape | $S_t-S_\mu/t^2$ | $\sqrt n(\hat\mu_*-\mu_*)/\sigma\Rightarrow-G/t^2$ |
+| Scale and fast shape | $S_t+S_\sigma/t$ | $\sqrt n(\hat\sigma/\sigma-1)\Rightarrow G/t$ |
+
+In each fit the two parameter errors share a single Gaussian at the
+root-$n$ scale. Their leading terms cancel in the endpoint. For example,
+at $t=0.8$ a freely fitted location in the original scale units has
+multiplier $-1.5625$ on the left and $+1.5625$ on the right. The relative
+scale multiplier is $1.25$ on either side. The variance of $G$ depends on
+which parameter is free.
+
+To see the cancellation exactly, set $a=t+x$ and let $m$ denote the
+candidate outward displacement. The [coordinate maps](../../lean/Asymptotics/Families/FKMLPivotBasic.lean)
+are
+$$
+  \frac{\mu_*'-\mu_*}{\sigma}=-\frac{m}{t}+\frac1a-\frac1t
+  \quad\text{at fixed scale},\qquad
+  \frac{\sigma'}{\sigma}=(1+m)\frac{a}{t}
+  \quad\text{at fixed location}.
+$$
+For an observation with true normalized gap $g$, the new gap is
+$(a/t)(g+m)$ or $(g+m)/(1+m)$ respectively. Both stay positive along a
+shape change at fixed $m$ whenever $g+m>0$ and the chart remains local.
+
+Use the [reference fit](../../lean/Asymptotics/Families/FKMLPivotPeak.lean)
+with $t$ fixed and let $b$ be its displacement. With arbitrarily high
+probability $g_i+b\ge c g_i$ for all observations, for some $c>0$.
+The [clearance argument](../../lean/Asymptotics/Families/FKMLPivotWeakLimit.lean)
+uses the nearest gap. When $b<0$, all changes in the reciprocal gaps have
+the same sign. The nearest change is bounded by the sum, controlled by
+the pole scores at truth and at the reference. Tightness of the scaled
+minimum then gives the relative bound.
+
+Near the fast end, first [vary the shape](../../lean/Asymptotics/Families/FKMLPivotPath.lean)
+at displacement $b$. Then move the endpoint at shape $a$. A
+[uniform curvature estimate](../../lean/Asymptotics/Families/FKMLPivotPenalty.lean)
+retains a positive multiple of
+$D_i=((m-b)/(g_i+|m|+|b|))^2$ for every positive competing gap.
+The [error bound](../../lean/Asymptotics/Families/FKMLPivotLeft.lean) has
+integrable envelope $C_c p^{-t}$ multiplying $m^2+b^2+x^2$, where $p$
+is the true probability measured from the fast end.
+On the central interval the [integrated tangent Hessian](../../lean/Asymptotics/Families/FKMLPivotInfo.lean)
+tends to $-J$ as the interval expands. The nonlinear coordinate correction
+multiplies a [centered nuisance score](../../lean/Asymptotics/Families/FKMLPivotReference.lean).
+
+Compare to the [feasible trial](../../lean/Asymptotics/Families/FKMLPivotTrial.lean)
+with endpoint $b$ and shape increment $Y/\sqrt n$, where
+$Y=\sum_i S_i/(\sqrt n J)$. The
+[summed bound](../../lean/Asymptotics/Families/FKMLPivotSum.lean) controls
+$(\sqrt n x-Y)^2+\sum_i D_i$. It forces $n^t(\hat h-b)=o_P(1)$ and
+$\sqrt n(\hat t-t)-Y=o_P(1)$ without assuming either fitted rate.
+
+The global count is **10/15 throughout both mixed regions**. Lean covers
+all four single-parameter fits and all six pairs. The four triples and
+the full four-parameter fit still require analytic bounds in Lean (#114).
 
 **Global mixed fits with location held.**
 [held_joint and held_joint_control](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)
@@ -1274,7 +1353,7 @@ the bounds used in each reduction from the status of the global law.
 | Scale | ✓ | | Proved |
 | Fast shape | ✓ | | Proved |
 | Slow shape | | ✓ | Proved |
-| Scale and fast shape | ✓ | ✓ | Conditional |
+| Scale and fast shape | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLPivotLimit.lean) |
 | Scale and slow shape | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLStretchLimit.lean) |
 | Both shapes | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLBothLimit.lean) |
 | All three | ✓ | ✓ | Conditional |
