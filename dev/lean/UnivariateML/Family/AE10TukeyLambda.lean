@@ -847,6 +847,112 @@ theorem radius_lt {n : ℕ} {x : Fin n → ℝ} {l s m : ℝ} {q : Fin n → ℝ
     rw [zero,zero_div]
     exact ⟨le_rfl, by positivity⟩
 
+/- A majorant for the increment of a primitive of t^(2b).
+Its derivative dominates the integrand by weighted AM–GM. -/
+private noncomputable def chord (b p t : ℝ) := (t-p) * p^b * t^b
+
+private theorem chord_bound {b p t : ℝ} (hb : -1 ≤ b) (hb' : b ≤ 0)
+    (hp : 0 < p) (ht : 0 < t) :
+    ∃ d, HasDerivAt (chord b p) d t ∧ t^(b+b) ≤ d := by
+  have h := (((hasDerivAt_id' t).sub_const p).mul_const (p^b)).mul
+    (hasDerivAt_rpow_const (x := t) (p := b) (Or.inl ht.ne'))
+  refine ⟨_,h,?_⟩
+  have am := geom_mean_le_arith_mean2_weighted
+    (show 0 ≤ 1+b by linarith) (neg_nonneg.mpr hb') zero_le_one
+    (div_nonneg hp.le ht.le) (by ring)
+  rw [one_rpow,one_mul,rpow_neg (by positivity),div_rpow hp.le ht.le,inv_div] at am
+  have hle := (div_le_iff₀ (rpow_pos_of_pos hp b)).mp am
+  rw [rpow_add ht,rpow_sub_one ht.ne']
+  calc
+    _ ≤ ((1+b)*1 + -b*(p/t)) * p^b * t^b :=
+      mul_le_mul_of_nonneg_right hle (rpow_pos_of_pos ht b).le
+    _ = _ := by field_simp; ring
+
+private theorem increment {l p q : ℝ} (hl : -1 ≤ l) (hu : l ≤ 1)
+    (hp : p ∈ Ioo (0 : ℝ) 1) (hq : q ∈ Ioo (0 : ℝ) 1) (lt : p < q) :
+    (quantileExtended l q - quantileExtended l p)^2 < jac l p * jac l q := by
+  let b := (l-1)/2
+  have hb : -1 ≤ b := by unfold b; linarith
+  have hb' : b ≤ 0 := by unfold b; linarith
+  have e : l-1 = b+b := by unfold b; ring
+  let F (t : ℝ) := chord b p t - chord b (1-p) (1-t) - quantileExtended l t
+  have hd (t) (ht : t ∈ Ioo (0 : ℝ) 1) : ∃ d, HasDerivAt F d t ∧ 0 ≤ d := by
+    obtain ⟨a,ha,la⟩ := chord_bound hb hb' hp.1 ht.1
+    obtain ⟨c,hc,lc⟩ := chord_bound hb hb' (sub_pos.mpr hp.2) (sub_pos.mpr ht.2)
+    refine ⟨_,(ha.sub (hc.comp t ((hasDerivAt_id' t).const_sub 1))).sub
+      (quantile_deriv (l := l) ht),?_⟩
+    rw [e]
+    linarith
+  have mono : MonotoneOn F (Ioo (0 : ℝ) 1) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Ioo _ _)
+    · exact fun t ht ↦ (hd t ht).choose_spec.1.continuousAt.continuousWithinAt
+    · exact fun t ht ↦
+        (hd t (interior_subset ht)).choose_spec.1.differentiableAt.differentiableWithinAt
+    intro t ht
+    obtain ⟨d,h,h'⟩ := hd t (interior_subset ht)
+    rwa [h.deriv]
+  have H := mono hp hq lt.le
+  simp only [F,chord,sub_self,zero_mul] at H
+  have pos := sub_pos.mpr (quantile_strictMono l hp hq lt)
+  have dot : quantileExtended l q - quantileExtended l p <
+      p^b * q^b + (1-p)^b * (1-q)^b := by
+    have gap : 0 < 1 - (q-p) := by linarith [hp.1,hq.2]
+    have a := mul_pos gap (mul_pos (rpow_pos_of_pos hp.1 b) (rpow_pos_of_pos hq.1 b))
+    have c := mul_pos gap (mul_pos (rpow_pos_of_pos (sub_pos.mpr hp.2) b)
+      (rpow_pos_of_pos (sub_pos.mpr hq.2) b))
+    linarith
+  refine lt_of_lt_of_le (pow_lt_pow_left₀ dot pos.le (by decide : (2:ℕ) ≠ 0)) ?_
+  unfold jac
+  rw [e,rpow_add hp.1,rpow_add hq.1,rpow_add (sub_pos.mpr hp.2),rpow_add (sub_pos.mpr hq.2)]
+  nlinarith only [sq_nonneg (p^b * (1-q)^b - (1-p)^b * q^b)]
+
+/-- Two distinct observations at any common location and scale. -/
+theorem pair_lt {n : ℕ} {x : Fin n → ℝ} {l s m : ℝ} {q : Fin n → ℝ}
+    (hl : -1 ≤ l) (hu : l < 1) (hs : 0 < s) (hq : (m, q) ∈ graph x l s)
+    {i j : Fin n} (lt : x i < x j) :
+    0 ≤ weight l (q i) / s ∧ 0 ≤ weight l (q j) / s ∧
+    weight l (q i) / s * (weight l (q j) / s) < (1 / (x j - x i))^2 := by
+  have point (k : Fin n) : 0 ≤ weight l (q k) / s ∧
+      (weight l (q k) = 0 ∨ q k ∈ Ioo (0 : ℝ) 1) := by
+    by_cases h : q k ∈ Ioo (0 : ℝ) 1
+    · have hj := jac_pos (l := l) h
+      exact ⟨by rw [weight_eq_jac h]; positivity,Or.inr h⟩
+    have hp : q k ∈ Icc (0 : ℝ) 1 := graph_probability hq k
+    have ends : q k = 0 ∨ q k = 1 := by
+      by_contra! ne
+      exact h ⟨lt_of_le_of_ne hp.1 ne.1.symm,lt_of_le_of_ne hp.2 ne.2⟩
+    have zero : weight l (q k) = 0 := by
+      rcases ends with a|a <;> simp [weight,hu,a,zero_rpow (sub_pos.mpr hu).ne']
+    exact ⟨by rw [zero,zero_div],Or.inl zero⟩
+  have dx := sub_pos.mpr lt
+  refine ⟨(point i).1,(point j).1,?_⟩
+  rcases (point i).2 with z|hi
+  · rw [z,zero_div,zero_mul]; positivity
+  rcases (point j).2 with z|hj
+  · rw [z,zero_div,mul_zero]; positivity
+  have eq (k : Fin n) : m + s * quantileExtended l (q k) = x k := by
+    by_cases h0 : l ≤ 0
+    · rw [graph,ite_eq_left h0] at hq
+      exact (hq k).2
+    rw [graph,ite_eq_right h0] at hq
+    rw [quantileExtended,ite_eq_right (ne_of_gt (lt_of_not_ge h0))]
+    exact (hq k).2
+  have gap : x j - x i = s * (quantileExtended l (q j) - quantileExtended l (q i)) := by
+    rw [← eq i,← eq j]; ring
+  have ord : q i < q j := by
+    by_contra! h
+    have bad := mul_nonpos_of_nonneg_of_nonpos hs.le
+      (sub_nonpos.mpr ((quantile_strictMono l).monotoneOn hj hi h))
+    exact dx.not_ge (gap.trans_le bad)
+  have a := jac_pos (l := l) hi
+  have b := jac_pos (l := l) hj
+  have cmp := mul_lt_mul_of_pos_left (increment hl hu.le hi hj ord) (sq_pos_of_pos hs)
+  rw [← mul_pow,← gap] at cmp
+  rw [weight_eq_jac hi,weight_eq_jac hj]
+  field_simp
+  linarith
+
+
 end UnivariateML.AE10TukeyLambda
 
 end

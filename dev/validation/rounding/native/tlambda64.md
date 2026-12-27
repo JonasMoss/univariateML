@@ -8,7 +8,7 @@ The research call `tlambda::fit(xs, mu, sigma, lambda)` takes optional
 binary64 holds. All seven nonempty free subsets have a route, each with
 restrictions. The pilot uses Boost integers.
 [Lean replay](../../../lean/UnivariateML/Family/TukeyCheck.lean) covers
-finite outputs for the first six rows and constant-data collapse at
+finite outputs for the seven rows and constant-data collapse at
 positive held shape.
 
 | Free | Covered positive-likelihood cases |
@@ -106,8 +106,13 @@ the logarithmic quantile and treats zero-density endpoints separately.
 `Radius.correct` checks every distance before comparing the two output
 words. Equal multiplicities are unnecessary.
 
-Input conversion, the rounded support flag, overflow, invalid requests,
-deferrals and all-free fits remain outside replay.
+For an all-free fit, `Balanced.correct` verifies the pairing of the two
+distinct values and compares the squared likelihood using the
+[pair bound](../../../research/tukey-pair.md). It checks the rounded
+midpoint, half-width and shape 1 independently.
+
+Input conversion, the rounded support flag, overflow, invalid requests
+and deferrals remain outside replay.
 
 ## Validation
 
@@ -122,13 +127,13 @@ python3 check_tlambda64.py /tmp/tl90 --lean
 python3 check_tlambda64.py /tmp/tl90 --lean --campaign
 ```
 
-Optimized and UBSan builds matched 106 fixed checks and 320 seeded
+Optimized and UBSan builds matched 109 fixed checks and 320 seeded
 requests. The campaign contained 256 unique fits and 64 location
 intervals. Independent rational controls evaluate both cuts by
 partial fractions and check the rounded support separately.
 
-Lean accepted 72 fixed and 288 seeded outcomes, including 116 half-shape
-fits, 238 uniform fits and six collapses. It rejected 160 fixed and 673
+Lean accepted 79 fixed and 320 seeded outcomes, including 116 half-shape
+fits, 277 uniform fits and six collapses. It rejected 200 fixed and 865
 seeded mutations. These include changed output words, flipped zero signs,
-missing interval ends, incorrect reflection pairings and samples with
+missing interval ends, incorrect pairings, unequal counts and samples with
 an added observation closer to the held location at unchanged maximum radius.

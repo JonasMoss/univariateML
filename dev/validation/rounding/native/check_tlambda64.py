@@ -59,6 +59,10 @@ def cases(campaign):
         yield -2.**-53,None,None,[y,y]
     yield 3,None,None,[1,5,1]
     yield 0,None,None,[T,-T,T]
+    # Shuffled replications, signed midpoint zero and a wide asymmetric pair.
+    yield None,None,None,[9,9,-1,9,-1,-1]
+    yield None,None,None,[-T,0]
+    yield None,None,None,[-H,T]
 
 
 def check(row,words,domain):
@@ -166,7 +170,7 @@ def guards(row, status, words):
         yield f"#guard decide (Collapse {sample} ({a} : ℚ) ({Q(k)} : ℚ))"
         yield f"#guard !decide (Collapse {sample} ({a+1} : ℚ) ({Q(k)} : ℚ))"
         return
-    if status not in ('certified','multiple') or (k is None and sigma is None and mu is None):
+    if status not in ('certified','multiple'):
         return
     x = list(map(Q,xs))
     m = Q(mu) if mu is not None else (min(x)+max(x))/2
@@ -181,11 +185,11 @@ def guards(row, status, words):
     if k == .5:
         a,b = half_bracket(x,m,s,float.fromhex(words[-1]))
         bracket = f"{rat(a)} {rat(b)}"
-        if mu is None and s is None:
-            order = sorted(range(len(x)), key=x.__getitem__)
-            pair = [0]*len(x)
-            for i,j in zip(order,reversed(order)):
-                pair[i] = j
+    if k in (.5,None) and mu is None and s is None:
+        order = sorted(range(len(x)), key=x.__getitem__)
+        pair = [0]*len(x)
+        for i,j in zip(order,reversed(order)):
+            pair[i] = j
 
     def predicate(out):
         if k == .5:
@@ -197,6 +201,8 @@ def guards(row, status, words):
         if s is None:
             d = max(abs(y-m) for y in x)
             if k is None:
+                if mu is None:
+                    return f"Balanced {sample} !{pair} {rat(m)} {rat(d)} {out[0]} {out[1]} {out[2]}"
                 return f"Radius {sample} {rat(m)} {rat(d)} {out[0]} {out[1]}"
             center = "none" if mu is not None else f"(some {out[0]})"
             return f"Smallest {sample} {rat(k)} {rat(m)} {rat(d)} {center} {out[-1]}"
@@ -213,11 +219,15 @@ def guards(row, status, words):
             bad = ws.copy()
             bad[i] ^= mask
             yield f"#guard !decide ({predicate(bad)})"
-    if k is None and s is None:
+    if k is None and s is None and mu is not None:
         # Keep the maximum radius and both output words, add a nearer point.
         near = sample[:-1] + ", " + rat((x[0]+m)/2) + "]"
         yield f"#guard !decide ({predicate(ws).replace(sample,near)})"
-    if k == .5 and mu is None and s is None:
+    if k is None and mu is None and s is None:
+        # Change multiplicity without changing either endpoint on replicated pairs.
+        changed = sample.replace(rat(x[0]),rat(2*m-x[0]),1)
+        yield f"#guard !decide ({predicate(ws).replace(sample,changed)})"
+    if k in (.5,None) and mu is None and s is None:
         wrong = predicate(ws).replace(f"!{pair}", "(fun i => i)")
         yield f"#guard !decide ({wrong})"
     if status == 'multiple':

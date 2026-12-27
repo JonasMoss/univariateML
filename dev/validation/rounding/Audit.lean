@@ -545,4 +545,5 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.TukeyCheck.Cover.correct
 #print axioms UnivariateML.TukeyCheck.Shape.correct
 #print axioms UnivariateML.TukeyCheck.Radius.correct
+#print axioms UnivariateML.TukeyCheck.Balanced.correct
 #print axioms UnivariateML.TukeyCheck.Collapse.correct

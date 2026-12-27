@@ -241,7 +241,8 @@ and with free shape when a unit-shape uniform covers the data at the held scale.
 density from the quantile graph and proves strict score monotonicity.
 With location held and all distances equal and positive, `Radius.correct`
 checks the scale and shape words against the unique global optimum.
-The all-free case still lacks numerical replay.
+For two distinct values with equal counts, `Balanced.correct` checks the
+all-free maximizer and its three words using the [pair bound](../research/tukey-pair.md).
 
 ### Held fits and exact controls
 

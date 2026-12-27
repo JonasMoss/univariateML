@@ -58,7 +58,7 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Bhattacharjee](../validation/rounding/native/bhatt64.md) | 66 fixed and 200 seeded. | All seeded fits certified across five configurations. |
 | [EMG](../validation/rounding/native/emg64.md) | 54 fixed and 216 seeded. | All seeded fits certified. |
 | [NIG](../validation/rounding/native/nig64.md) and [slash](../validation/rounding/native/slash64.md) | 88 fixed and 204 seeded. | 60 NIG and 144 slash seeded fits certified. |
-| [Tukey lambda](../validation/rounding/native/tlambda64.md) | 106 fixed and 320 seeded. | Lean accepted 360 outcomes and rejected 833 mutations. |
+| [Tukey lambda](../validation/rounding/native/tlambda64.md) | 109 fixed and 320 seeded. | Lean accepted 399 outcomes and rejected 1,065 mutations. |
 | Native [discretized normal](../validation/rounding/native/dnorm64.md), [gamma](../validation/rounding/native/dgamma64.md) and [discrete Weibull](../validation/rounding/native/dweibull64.md) | 311 certified pairs and 19 unattained suprema across 330 seeded cases. | Conditional moments recovered the Python gamma deferral. |
 | Python [Discretized normal](../validation/rounding/dnorm_joint.md), [gamma](../validation/rounding/dgamma_joint.md) and [discrete Weibull](../validation/rounding/dweibull_joint.md) | 310 certified pairs, 19 unattained suprema and one deferral across 330 seeded cases. | Arb verification only. |
 | [Double Pareto](../validation/rounding/native/doublepareto64.md) | 41 requests and 160 campaign cases matched rational rank or high-precision rate checks. | Lean accepted 14 outcomes and rejected 35 alterations. |

@@ -37,8 +37,7 @@ Lean checks both GPD fits for arbitrary held shapes and three GEV fits at shape 
 
 [Tukey lambda](../validation/rounding/native/tlambda64.md) has restricted
 cases for all seven free subsets using integer arithmetic. Lean checks
-six, including fits with free scale and shape when all observations
-have the same positive distance from the held location.
+all seven, including the all-free fit for two distinct values with equal counts.
 
 Sixty-nine configurations
 use [FLINT Arb](../validation/rounding/native/arb64.md) without Lean numerical

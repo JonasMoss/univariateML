@@ -173,7 +173,9 @@ Lean verifies finite words for the uniform shapes and shape ½, including
 joint fits on reflection-symmetric samples at ½. It also verifies covering
 uniforms at held scale with free shape. With location held and all distances
 equal to a positive $d$, Lean proves the unique scale and shape are $d$ and 1
-and verifies both words. The package fitter is unchanged.
+and verifies both words. The [pair bound](../../../../../dev/research/tukey-pair.md)
+also certifies all three free parameters for two distinct values with
+equal counts. The package fitter is unchanged.
 
 ## Details
 
