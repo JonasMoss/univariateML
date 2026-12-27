@@ -157,4 +157,45 @@ theorem multiError_mem (d : Bool) (hq : q ∈ domain) (ht : 0 < (orient d q).2.1
     multiError d (!f.loc) q Q n w ∈ cone (orient d q).2.1 (orient d q).2.2 f :=
   multiCoord_mem (orient_domain d hq) ht hz hf n
 
+/-- All bounded central trials on a prescribed endpoint slice eventually
+respect the coefficient restrictions. The threshold is uniform in the
+endpoint displacement and the trial coordinates. -/
+theorem multiChart_trial (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1/2 : ℝ) 1)
+    (hr : q.2.2 ∈ Ico (-1 : ℝ) (1/2))
+    (hf : f.loc = false → f.scale = true ∧ f.fast = true) (R : ℝ) :
+    ∀ᶠ n : ℕ in atTop, ∀ m : ℝ, 0 < 1 + m → ∀ v ∈ cone q.2.1 q.2.2 f, ‖v‖ ≤ R →
+      multiChart (!f.loc) q m ((√(n : ℝ))⁻¹ • v) ∈ domain ∩ multiHolds f q := by
+  have hR : Tendsto (fun n : ℕ ↦ R / √(n : ℝ)) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
+  have ht₀ : 0 < q.2.1 := by linarith [ht.1]
+  filter_upwards [FKMLRegular.shape_recovery hr R,
+    hR.eventually_lt_const (show 0 < 1 - q.2.1 by linarith [ht.2]),
+    hR.eventually_lt_const ht₀] with n hb hu hl m hm v hv hvR
+  have h (i : Fin 3) : |v i| ≤ R := (PiLp.norm_apply_le v i).trans hvR
+  have ha : |(√(n : ℝ))⁻¹ * v 1| ≤ R / √(n : ℝ) := by
+    rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (√(n : ℝ))⁻¹), ← div_eq_inv_mul]
+    exact div_le_div_of_nonneg_right (h 1) (by positivity)
+  rw [abs_le] at ha
+  have ht' : 0 < q.2.1 + ((√(n : ℝ))⁻¹ • v) 1 := by simp only [PiLp.smul_apply,
+    smul_eq_mul]; linarith
+  rw [multiChart, multiStep_move _ ht₀ hm ht', mem_inter_iff, multiHolds_iff]
+  refine ⟨⟨?_, ?_, hb _ (h 2) hv.2.2.2.2⟩, ?_, ?_, ?_, ?_⟩
+  · split
+    · exact mul_pos hq.1 (mul_pos hm (div_pos ht' ht₀))
+    exact mul_pos hq.1 (exp_pos _)
+  · simp only [mem_Icc, PiLp.smul_apply, smul_eq_mul]
+    constructor <;> linarith
+  · intro e
+    simp [e]
+  · intro e
+    have hl' : f.loc = true := by
+      cases g : f.loc with
+      | false => exact e.symm.trans (hf g).1
+      | true => rfl
+    simp [hl', hv.2.1 e]
+  · intro e
+    simp [hv.2.2.1 e]
+  intro e
+  simp [hv.2.2.2.1 e]
+
 end Asymptotics.FKMLMixed
