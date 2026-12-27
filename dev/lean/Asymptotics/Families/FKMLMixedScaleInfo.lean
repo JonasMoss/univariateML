@@ -11,8 +11,9 @@ set_option linter.style.header false
 # Scale information at a fractional FKML endpoint
 
 ## Deviations
-Issue #114. Both shapes are held fixed, with a finite opposite endpoint
-of shape strictly below one half. Scale is varied at fixed fast endpoint.
+Issue #114. Both shapes are held fixed. The identity uses integrability
+of the curvature, proved here for a finite opposite endpoint below one half.
+Scale is varied at fixed fast endpoint.
 -/
 
 @[expose] public section
@@ -70,6 +71,7 @@ theorem slopeS_bound (ht : 0 < t) (hr : 0 < r) (hp : p ∈ Ioo (0 : ℝ) 1)
   simp only [Function.comp_apply,cdfGap,gap_cdf_eq ht r hu,gap_cdf_eq ht r hp,Real.norm_eq_abs]
   exact (h u hu (by linarith)).trans (mul_le_mul_of_nonneg_right (le_abs_self _) (abs_nonneg _))
 
+section Finite
 variable (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) (1 / 2))
 include ht hr
 
@@ -92,8 +94,13 @@ theorem scaleCurv_int : Integrable (scaleCurv t r) unitLaw := by
 theorem scale_info_pos : 0 < info t r 0 0 :=
   (moments ht ⟨by linarith [hr.1],hr.2⟩).posDef.diag_pos
 
+end Finite
+
+variable (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
+include ht hr
+
 private theorem second : (∫ p, S t r p ^ 2 ∂unitLaw) = info t r 0 0 := by
-  have h := (moments ht ⟨by linarith [hr.1],hr.2⟩).centered (EuclideanSpace.single 0 1)
+  have h := (moments ht hr).centered (EuclideanSpace.single 0 1)
   simp [EuclideanSpace.inner_single_right] at h
   simp [info,scoreCovariance,covariance,h,S,sq]
 
@@ -159,9 +166,12 @@ private theorem criterion_measurable (c : ℝ) : Measurable (criterionD t r c) :
   unfold criterionD truncS truncD scaleCurv
   fun_prop
 
+variable (hint : Integrable (scaleCurv t r) unitLaw)
+include hint
+
 private theorem criterion_int :
     Integrable (fun p ↦ S t r p ^ 2 + |scaleCurv t r p|) unitLaw :=
-  ((components ht ⟨by linarith [hr.1],hr.2⟩ 0).integrable_sq).add (scaleCurv_int ht hr).abs
+  ((components ht hr 0).integrable_sq).add hint.abs
 
 private theorem criterion_zero {c : ℝ} (hc : 0 < c) :
     ∫ p, criterionD t r c p ∂unitLaw = 0 := by
@@ -185,21 +195,21 @@ private theorem criterion_zero {c : ℝ} (hc : 0 < c) :
     linear_combination -(truncD c (S t r p)*slopeS t r p)*hg
   have hi : IntervalIntegrable (criterionD t r c) volume 0 1 := by
     rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one]
-    exact (criterion_int ht hr).mono'
+    exact (criterion_int ht hr hint).mono'
       (criterion_measurable (t := t) (r := r) c).aestronglyMeasurable
       (Eventually.of_forall (criterion_bound (t := t) (r := r) hc.le))
-  have he := ends ht ⟨by linarith [hr.1],hr.2⟩ e
+  have he := ends ht hr e
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto zero_lt_one hder hi
     (trunc_end hc he.1) (trunc_end hc he.2)
   rwa [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo, sub_zero] at h
 
 /-- The expected curvature in the log-scale direction is the corresponding
 entry of the central information matrix. -/
-theorem scale_information : (∫ p, scaleCurv t r p ∂unitLaw) = info t r 0 0 := by
+theorem scale_information_of_integrable : (∫ p, scaleCurv t r p ∂unitLaw) = info t r 0 0 := by
   obtain ⟨c,_,hc,hl⟩ := exists_seq_strictAnti_tendsto (0 : ℝ)
   have h : Tendsto (fun n ↦ ∫ p, criterionD t r (c n) p ∂unitLaw) atTop
       (𝓝 (∫ p, criterionD t r 0 p ∂unitLaw)) := by
-    apply tendsto_integral_of_dominated_convergence _ _ (criterion_int ht hr)
+    apply tendsto_integral_of_dominated_convergence _ _ (criterion_int ht hr hint)
     · intro n
       exact Eventually.of_forall (criterion_bound (t := t) (r := r) (hc n).le)
     · filter_upwards with p
@@ -209,14 +219,19 @@ theorem scale_information : (∫ p, scaleCurv t r p ∂unitLaw) = info t r 0 0 :
       exact h.tendsto.comp hl
     · intro n
       exact (criterion_measurable (t := t) (r := r) _).aestronglyMeasurable
-  simp_rw [criterion_zero ht hr (hc _)] at h
+  simp_rw [criterion_zero ht hr hint (hc _)] at h
   have hz := tendsto_nhds_unique h tendsto_const_nhds
   have he : criterionD t r 0 = fun p ↦ S t r p ^ 2 - scaleCurv t r p := by
     ext
     simp [criterionD,truncS,truncD,sq]
   have hi : Integrable (fun p ↦ S t r p ^ 2) unitLaw :=
-    (components ht ⟨by linarith [hr.1],hr.2⟩ 0).integrable_sq
-  rw [he,integral_sub hi (scaleCurv_int ht hr),second ht hr] at hz
+    (components ht hr 0).integrable_sq
+  rw [he,integral_sub hi hint,second ht hr] at hz
   exact (sub_eq_zero.mp hz).symm
+
+omit ht hr hint in
+theorem scale_information (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) (1 / 2)) :
+    (∫ p, scaleCurv t r p ∂unitLaw) = info t r 0 0 :=
+  scale_information_of_integrable ht ⟨by linarith [hr.1],hr.2⟩ (scaleCurv_int ht hr)
 
 end Asymptotics.FKMLMixed

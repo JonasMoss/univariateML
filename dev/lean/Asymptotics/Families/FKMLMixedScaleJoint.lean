@@ -170,20 +170,21 @@ private theorem linear_sum {n : ℕ} {p v : ℕ → ℝ} {G : ℝ → ℝ} {z : 
 
 variable {q : Chart} {Q : ℕ → Ω → Chart} [IsProbabilityMeasure P]
 
-private theorem scale_equation (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+theorem joint_equations (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
-    (hr : (orient d q).2.2 ∈ Ioo (0 : ℝ) (1 / 2))
+    (hr : (orient d q).2.2 < 1)
     (hf : GlobalFit s hq none (some q.2.1) (some q.2.2) Q) :
     ∀ᵐ w ∂P, ∀ᶠ n in atTop,
       let x := orient d q
       let v := fun i ↦ mark d (fittedProb (Q n w) (physical q (s.obs i w)))
+      (∑ i ∈ Finset.range n, FKMLFractionalDensity.score x.2.1 x.2.2 (v i)) = 0 ∧
       (∑ i ∈ Finset.range n, S x.2.1 x.2.2 (v i)) = 0 ∧
       ∀ i < n, v i ∈ Ioo (0 : ℝ) 1 ∧
         gap x.2.1 x.2.2 ((fromSide s d).obs i w) + shift x (orient d (Q n w)) =
           (Q n w).1.2 / q.1.2 * gap x.2.1 x.2.2 (v i) := by
   let x := orient d q
   have ht0 : 0 < x.2.1 := by unfold x; linarith [ht.1]
-  have hr1 : x.2.2 < 1 := by unfold x; linarith [hr.2]
+  have hr1 : x.2.2 < 1 := hr
   have h₁ : q.2.1 < 1 ∧ q.2.2 < 1 := by
     cases d
     · exact ⟨ht.2,hr1⟩
@@ -201,14 +202,30 @@ private theorem scale_equation (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ 
   have hscale (m : Chart) : (orient d m).1.2 = m.1.2 := by cases d <;> rfl
   have hratio : unit z / unit x = (Q n w).1.2 / q.1.2 := by
     rw [unit,unit,hez,div_div_div_cancel_right₀ ht0.ne',hscale q,hscale (Q n w)]
-  have he := (gap_equations (observed s hq) d htz hz.1 hz.2 hv.1).2
-  change (∑ i ∈ Finset.range n, S z.2.1 z.2.2 (v i)) = 0 at he
+  have he := (gap_equations (observed s hq) d htz hz.1 hz.2 hv.1)
+  change (∑ i ∈ Finset.range n, FKMLFractionalDensity.score z.2.1 z.2.2 (v i)) = 0 ∧
+    (∑ i ∈ Finset.range n, S z.2.1 z.2.2 (v i)) = 0 at he
   rw [hez] at he
-  refine ⟨he,fun i hil ↦ ⟨mark_mem d (hv.1 i hil).1,?_⟩⟩
+  refine ⟨he.1,he.2,fun i hil ↦ ⟨mark_mem d (hv.1 i hil).1,?_⟩⟩
   have hph : physical z (v i) = physical x (mark d (s.obs i w)) := by
     unfold v x z
     rw [orient_physical,orient_physical,(hv.1 i hil).2]
   rw [fromSide_obs s d hi,fit_gap (orient_domain d hq) ht0 htz hph,hez,← hratio,div_mul_eq_mul_div]
+
+theorem scale_equation (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 < 1)
+    (hf : GlobalFit s hq none (some q.2.1) (some q.2.2) Q) :
+    ∀ᵐ w ∂P, ∀ᶠ n in atTop,
+      let x := orient d q
+      let v := fun i ↦ mark d (fittedProb (Q n w) (physical q (s.obs i w)))
+      (∑ i ∈ Finset.range n, S x.2.1 x.2.2 (v i)) = 0 ∧
+      ∀ i < n, v i ∈ Ioo (0 : ℝ) 1 ∧
+        gap x.2.1 x.2.2 ((fromSide s d).obs i w) + shift x (orient d (Q n w)) =
+          (Q n w).1.2 / q.1.2 * gap x.2.1 x.2.2 (v i) := by
+  filter_upwards [joint_equations s d hq ht hr hf] with w hw
+  filter_upwards [hw] with n hn
+  exact hn.2
 
 private theorem scale_window (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
@@ -248,7 +265,7 @@ private theorem scale_window (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ do
     tendsto_const_nhds.div_atTop (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
   have hl' := hl.const_mul R
   rw [mul_zero] at hl'
-  filter_upwards [scale_equation s d hq ht hr hf,sample_interior (fromSide s d),
+  filter_upwards [scale_equation s d hq ht (by linarith [hr.2]) hf,sample_interior (fromSide s d),
     window (fromSide s d) hr.2 hL,(fromSide s d).empiricalMean_tendsto_ae hGm hGi,
     (fromSide s d).empiricalMean_tendsto_ae hc (scaleCurv_int ht hr)] with w he hp hg hm hu
   rw [scale_information ht hr] at hu

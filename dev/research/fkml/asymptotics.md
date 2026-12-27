@@ -958,6 +958,53 @@ The centered remainder and central scale score are negligible on the
 $n^t$ scale. This yields the fitted pole equation to $o_P(1)$ after
 normalization, without assuming a rate.
 
+**Both scale laws, throughout the mixed regime.**
+For $-1\le r<1/2<t<1$ in either orientation,
+[mixed_held_scale_limit](../../lean/Asymptotics/Families/FKMLScaleOnly.lean)
+and [mixed_scale_joint](../../lean/Asymptotics/Families/FKMLScaleUnboundedJoint.lean)
+give the preceding limits for any measurable fit that almost surely
+eventually maximizes the likelihood with both shapes fixed at truth.
+If location is held too, $n^t(\rho-1)$ converges to $H_{1/t}$. If
+location is free, $(n^t h,\sqrt n\log\rho)$ converges to the independent
+pair $(H_{1/t},Z/J)$. The distinction comes from whether location can
+offset a change of scale at the fast endpoint.
+
+For $-1\le r\le0$, the opposite end is unbounded. The key is to measure
+the change from true gap $g$ to fitted gap $y=(g+h)/\rho$ by
+$|y-g|/(1+g)$. This stays small even for very large observations.
+[Far-tail bounds](../../lean/Asymptotics/Families/FKMLScaleFar.lean)
+give an [integrable weight](../../lean/Asymptotics/Families/FKMLScaleIncrement.lean)
+for increments of $S$ in these units. Passing to the derivative gives
+$E[(1+g)|S'(g)|]<\infty$ and hence the
+[information identity](../../lean/Asymptotics/Families/FKMLScaleUnboundedInfo.lean)
+even at $r=-1$, where the gap has infinite mean.
+
+Write $z=\rho-1$. For sufficiently small $k>0$, the
+[error after subtracting the pole change](../../lean/Asymptotics/Families/FKMLScaleUnboundedError.lean)
+satisfies, for nearby fits,
+
+$$
+|A(y)-A(g)-D|+|S(y)-S(g)|
+\le k|D|+(|h|+|z|)W_k(p),\qquad E W_k<\infty.
+$$
+
+With location held, $z=h$ and the scale-only absorption proof applies.
+With location free, the [scale equation](../../lean/Asymptotics/Families/FKMLScaleLinear.lean)
+gives, for each $\eta>0$ and some $M_\eta$, almost surely eventually,
+
+$$
+\left|\sum_i S(g_i)-nJz\right|\le n(M_\eta|h|+\eta|z|).
+$$
+
+First choose $\eta=J/2$. This bounds $n|z|$ by a constant times
+$n|h|+|\sum_i S(g_i)|$. The central score sum is $O_P(\sqrt n)$.
+The pole changes all have the same sign and dominate any fixed multiple
+of $n|h|$ with high probability. This gives the
+[endpoint law](../../lean/Asymptotics/Families/FKMLScaleUnboundedPeak.lean)
+jointly with the central score, without presupposing either rate.
+Now $\sqrt n h=o_P(1)$. Reapplying the scale equation with arbitrarily
+small $\eta$ yields $\sqrt n\log\rho=\Delta_{n,\log\sigma}/J+o_P(1)$.
+
 **Fast shape alone, throughout the mixed regime.**
 For $-1\le r<1/2<t<1$, in either orientation, with location, scale
 and the slow shape held at truth,
@@ -990,8 +1037,10 @@ gives $|F'-P'|\le kP'+C$ uniformly in the probability.
 [Comparison along the shape interval](../../lean/Asymptotics/Families/FKMLFastPath.lean)
 yields the required bound since $|\hat t-t|\le |h|$.
 
-This brings the global count to 4/15 when $r>0$ and 2/15 when
-$r\le0$. The latter two cases are location alone and fast shape alone.
+The global count is **4/15 throughout both mixed regions**. The free
+parameters are location alone, scale alone, location and scale together,
+or fast shape alone. The other eleven fits still require analytic bounds
+in Lean (#114).
 
 **Global mixed fits with location held (conditional in Lean).**
 [`held_joint`](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)

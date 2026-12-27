@@ -196,6 +196,14 @@ public import Asymptotics.Families.FKMLMixedScale
 public import Asymptotics.Families.FKMLMixedScalePeak
 public import Asymptotics.Families.FKMLMixedScaleInfo
 public import Asymptotics.Families.FKMLMixedScaleJoint
+public import Asymptotics.Families.FKMLScaleFar
+public import Asymptotics.Families.FKMLScaleIncrement
+public import Asymptotics.Families.FKMLScaleUnboundedInfo
+public import Asymptotics.Families.FKMLScaleUnboundedError
+public import Asymptotics.Families.FKMLScaleLinear
+public import Asymptotics.Families.FKMLScaleOnly
+public import Asymptotics.Families.FKMLScaleUnboundedPeak
+public import Asymptotics.Families.FKMLScaleUnboundedJoint
 public import Asymptotics.Families.FKMLJointMixed
 public import Asymptotics.Families.FKMLJointMixedBound
 public import Asymptotics.Families.FKMLJointMovement
