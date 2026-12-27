@@ -103,6 +103,7 @@ theorem multi_core (s : IIDSample P unitLaw) (hq : q ∈ domain)
   have hn' := Nat.cast_nonneg (α := ℝ) n
   unfold H at h₃
   unfold η
+  unfold core at h₃ h₄ ⊢
   constructor <;> linarith only [mul_le_mul_of_nonneg_left h₂.1 hn',
     mul_le_mul_of_nonneg_left h₂.2 hn', mul_le_mul_of_nonneg_left h₃.1 hn',
     mul_le_mul_of_nonneg_left h₃.2 hn', mul_le_mul_of_nonneg_left h₄.1 hn',
