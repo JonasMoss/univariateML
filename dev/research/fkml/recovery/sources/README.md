@@ -1,6 +1,6 @@
 # FKML proof archive for #114
 
-The 55 files ending in `.lean.txt` here preserve text for 28 of the
+The 57 files ending in `.lean.txt` here preserve text for 30 of the
 30 staged Pivot modules and 27 earlier modules. Some are excerpts.
 They belong under `dev/lean/Asymptotics/Families/` in the original
 checkout. **None of these copies has been rechecked by Lean.** They
@@ -14,7 +14,7 @@ including replay of subsequent fixes or generator substitutions where
 available. They can differ from the final checkout. The local Git
 objects and index, if recovered, take precedence over every file here.
 
-- **Known excerpts** include `FKMLShiftClose`, `FKMLShiftLeft`, `FKMLShiftRight`, `FKMLSlowSlice`, `FKMLSlowWindow`, `FKMLStretchReference`, `FKMLPivotPenalty`, `FKMLPivotPath`, `FKMLPivotNet`.
+- **Known excerpts** include `FKMLShiftClose`, `FKMLShiftLeft`, `FKMLShiftRight`, `FKMLSlowSlice`, `FKMLSlowWindow`, `FKMLStretchReference`, `FKMLPivotPenalty`, `FKMLPivotPath`, `FKMLPivotNet`, `FKMLPivotCost`.
 - `FKMLPivotData` combines a file excerpt with the later comparison
   signature. An earlier version also required a bound on the minimum
   in `pivotCompare`. Both `pivot_compare` and `pivot_close_of_compare`
@@ -28,6 +28,9 @@ objects and index, if recovered, take precedence over every file here.
 - The short Shift and Slow excerpts cover ShiftLeft lines 1–165,
   ShiftRight 145–186, ShiftClose 1–87 and 104–125, SlowSlice 1–62 and
   SlowWindow 27–56. StretchReference stops at line 56.
+- The PivotCost excerpt stops at line 60, inside `pivot_net_bound`.
+  PivotPenalty combines several excerpts from the log-density formula,
+  the location charge and the proof of `pivot_penalty`.
 
 ## Module inventory
 
@@ -47,4 +50,4 @@ in order.
 | Both | [Basic](FKMLBothBasic.lean.txt), [Data](FKMLBothData.lean.txt), [Slope](FKMLBothSlope.lean.txt), [Penalty](FKMLBothPenalty.lean.txt), [Reference](FKMLBothReference.lean.txt), [Stationary](FKMLBothStationary.lean.txt), [Trial](FKMLBothTrial.lean.txt), [Close](FKMLBothClose.lean.txt), [Compare](FKMLBothCompare.lean.txt) | Growth, Core, Near, Left, Point, Sum, Peak, Limit |
 | Fast | — | Compact, Derivative, Far, Limit, Near, Path |
 | Slow | [Core](FKMLSlowCore.lean.txt), [Info](FKMLSlowInfo.lean.txt), [Slice](FKMLSlowSlice.lean.txt), [Window](FKMLSlowWindow.lean.txt) | Limit, Normal, Residual, Tails |
-| Pivot | [Basic](FKMLPivotBasic.lean.txt), [Weak](FKMLPivotWeak.lean.txt), [Variance](FKMLPivotVariance.lean.txt), [WeakLimit](FKMLPivotWeakLimit.lean.txt), [Net](FKMLPivotNet.lean.txt), [Data](FKMLPivotData.lean.txt), [InfoFlux](FKMLPivotInfoFlux.lean.txt), [InfoLeft](FKMLPivotInfoLeft.lean.txt), [InfoRight](FKMLPivotInfoRight.lean.txt), [Info](FKMLPivotInfo.lean.txt), [Core](FKMLPivotCore.lean.txt), [Path](FKMLPivotPath.lean.txt), [Penalty](FKMLPivotPenalty.lean.txt), [LeftCalc](FKMLPivotLeftCalc.lean.txt), [LeftLimit](FKMLPivotLeftLimit.lean.txt), [LeftPath](FKMLPivotLeftPath.lean.txt), [Left](FKMLPivotLeft.lean.txt), [Point](FKMLPivotPoint.lean.txt), [Reference](FKMLPivotReference.lean.txt), [Sum](FKMLPivotSum.lean.txt), [Peak](FKMLPivotPeak.lean.txt), [Stationary](FKMLPivotStationary.lean.txt), [Growth](FKMLPivotGrowth.lean.txt), [Trial](FKMLPivotTrial.lean.txt), [Close](FKMLPivotClose.lean.txt), [Compare](FKMLPivotCompare.lean.txt), [Nuisance](FKMLPivotNuisance.lean.txt), [Limit](FKMLPivotLimit.lean.txt) | Cost, PointBasic |
+| Pivot | [Basic](FKMLPivotBasic.lean.txt), [Weak](FKMLPivotWeak.lean.txt), [Variance](FKMLPivotVariance.lean.txt), [WeakLimit](FKMLPivotWeakLimit.lean.txt), [Net](FKMLPivotNet.lean.txt), [Data](FKMLPivotData.lean.txt), [InfoFlux](FKMLPivotInfoFlux.lean.txt), [InfoLeft](FKMLPivotInfoLeft.lean.txt), [InfoRight](FKMLPivotInfoRight.lean.txt), [Info](FKMLPivotInfo.lean.txt), [Core](FKMLPivotCore.lean.txt), [Cost](FKMLPivotCost.lean.txt), [Path](FKMLPivotPath.lean.txt), [Penalty](FKMLPivotPenalty.lean.txt), [LeftCalc](FKMLPivotLeftCalc.lean.txt), [LeftLimit](FKMLPivotLeftLimit.lean.txt), [LeftPath](FKMLPivotLeftPath.lean.txt), [Left](FKMLPivotLeft.lean.txt), [PointBasic](FKMLPivotPointBasic.lean.txt), [Point](FKMLPivotPoint.lean.txt), [Reference](FKMLPivotReference.lean.txt), [Sum](FKMLPivotSum.lean.txt), [Peak](FKMLPivotPeak.lean.txt), [Stationary](FKMLPivotStationary.lean.txt), [Growth](FKMLPivotGrowth.lean.txt), [Trial](FKMLPivotTrial.lean.txt), [Close](FKMLPivotClose.lean.txt), [Compare](FKMLPivotCompare.lean.txt), [Nuisance](FKMLPivotNuisance.lean.txt), [Limit](FKMLPivotLimit.lean.txt) | — |
