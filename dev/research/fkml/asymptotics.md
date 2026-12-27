@@ -138,9 +138,44 @@ I\succ0,\qquad Z_n=n^{-1/2}\sum_i S(U_i)\Rightarrow N_4(0,I),
 \qquad I^{-1}Z_n\Rightarrow N_4(0,I^{-1}).
 $$
 
-These are limits at truth. A fitted estimator law requires likelihood
-control at the optimizer. At shape $-1$ the ambient score remains Gaussian
-and the estimator must respect the one-sided shape constraint.
+### Fixed observations and moving supports in Lean
+
+The [likelihood proof](../../lean/Asymptotics/Families/FKMLRegularLikelihood.lean)
+uses the parameter change
+$(\mu+\sigma h_0,\sigma e^{h_1},a+h_2,b+h_3)$ and holds each
+observation $Q_0(u_i)$ fixed. The analytic inverse of the quantile
+moves with $h$. Its derivative contributes the probability displacement
+in the score. The divided difference of the exponential keeps this
+argument valid at either zero shape.
+
+For every finite sample with $0<u_i<1$, the extended log likelihood
+is finite in a neighborhood of zero and `sample_taylor` gives
+
+$$
+\ell_n(h)-\ell_n(0)
+=\langle\textstyle\sum_i S(u_i),h\rangle+B_n(h,h)+O_n(\|h\|^3).
+$$
+
+Here $B_n$ is bilinear. Both the neighborhood and the remainder constant
+may depend on the whole sample. In the [window proof](../../lean/Asymptotics/Families/FKMLRegularWindow.lean),
+`sample_gradient` identifies the actual gradient and `gradient_clt`
+gives its joint Gaussian limit after division by $\sqrt n$.
+
+For any true side $t<1/2$, put
+$G_t(p)=2p^{-t}+T_{-t}(p)=(2+T_t(p))p^{-t}$, with the positive tail
+convention above. This function is square integrable. The simultaneous
+support conditions follow if $\|h\|G_a(u_i)<1$ and
+$\|h\|G_b(1-u_i)<1$ for every observation. The strong law applied to
+squares implies that both sample maxima are $o(\sqrt n)$ almost surely.
+Thus `all_regular_windows` gives a single probability-one event on which,
+for every fixed $R>0$, eventually all admissible trials with
+$\|h\|\le R/\sqrt n$ have positive likelihood. This includes perturbations
+that create finite endpoints at either logarithmic shape.
+
+These results leave the stochastic quadratic approximation and localization
+of the global maximizers open in Lean under issue #114. Support feasibility
+alone does not bound the Taylor error. At $-1$ the ambient gradient remains
+Gaussian and the fitted shape must respect the one-sided constraint.
 
 See the [Lean results and residual test](fractional_lean.md) for the
 precise scope of the machine-checked fractional endpoint laws. The
