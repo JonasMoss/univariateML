@@ -239,7 +239,9 @@ at held shapes 1 and 2, at shape ½ (joint fits require reflection symmetry),
 and with free shape when a unit-shape uniform covers the data at the held scale.
 [TukeyHalf](../lean/UnivariateML/Family/TukeyHalf.lean) derives the half-shape
 density from the quantile graph and proves strict score monotonicity.
-The two configurations freeing both shape and scale lack numerical replay.
+With location held and all distances equal and positive, `Radius.correct`
+checks the scale and shape words against the unique global optimum.
+The all-free case still lacks numerical replay.
 
 ### Held fits and exact controls
 

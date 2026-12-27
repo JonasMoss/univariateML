@@ -16,7 +16,7 @@ A reflection permutation certifies the reduction to the exact midrange.
 ## Deviations
 
 These tests cover finite outputs. Validation, resource limits, overflow and
-post-rounding support are external. Joint shape searches with free scale
+post-rounding support are external. All-free fits
 are outside this checker.
 -/
 
@@ -304,5 +304,41 @@ theorem Collapse.correct (ok : Collapse x m k) (B : ℝ) :
     (path.eventually_gt_atTop B)).exists
   rw [show data x = fun _ ↦ (m : ℝ) by ext; simp [data,hx]]
   exact ⟨t,ht,_,dom t ht,high⟩
+
+/-- Both scale and shape are free. The sample may lie on just one side. -/
+def Radius (x : Fin n → ℚ) (m d : ℚ) (w v : ℕ) :=
+  0 < n ∧ 0 < d ∧ (∀ i, |x i-m| = d) ∧ Word d w ∧ Word 1 v
+instance (x : Fin n → ℚ) (m d : ℚ) (w v : ℕ) : Decidable (Radius x m d w v) := by
+  unfold Radius
+  infer_instance
+
+theorem Radius.correct {d : ℚ} (ok : Radius x m d w v) :
+    rounds d w ∧ rounds 1 v ∧ ∃ p, ((m : ℝ),p) ∈ graph (data x) 1 d ∧
+      ∀ l ≤ (1 : ℝ), ∀ t > (0 : ℝ), ∀ q, ((m : ℝ),q) ∈ graph (data x) l t →
+        (l,t) ≠ (1,(d : ℝ)) →
+        graphLikelihood l t (m,q) < graphLikelihood 1 d (m,p) := by
+  obtain ⟨hn,hd,hx,hw,hv⟩ := ok
+  have pos : (0 : ℝ) < d := Rat.cast_pos.mpr hd
+  have eq (i) : |data x i - (m : ℝ)| = d := by unfold data; exact_mod_cast hx i
+  obtain ⟨p,hp⟩ := (uniform_compatible pos).mpr (fun i ↦ (eq i).le)
+  refine ⟨hw.sound,by simpa using hv.sound,p,hp,fun l hl t ht q hq ne ↦ ?_⟩
+  rcases hl.eq_or_lt with rfl|hlt
+  · have h := (uniform_compatible ht).mp ⟨q,hq⟩ ⟨0,hn⟩
+    rw [eq] at h
+    have lt := lt_of_le_of_ne h (fun e ↦ ne (Prod.ext rfl e.symm))
+    rw [uniform_value (Or.inl rfl),uniform_value (Or.inl rfl)]
+    exact pow_lt_pow_left₀ (div_lt_div_of_pos_left (by norm_num) pos lt)
+      (by positivity) hn.ne'
+  have bound (i : Fin n) : 0 ≤ weight l (q i)/t ∧ weight l (q i)/t < (1/2)/(d : ℝ) := by
+    rw [← eq i]
+    exact radius_lt hlt ht hq i (by rw [eq]; exact pos)
+  simp only [graphLikelihood,fun y ↦ uniform_weight y (Or.inl (rfl : (1:ℝ) = 1))]
+  by_cases zero : ∃ i, weight l (q i)/t = 0
+  · obtain ⟨i,hi⟩ := zero
+    rw [Finset.prod_eq_zero (Finset.mem_univ i) hi]
+    exact Finset.prod_pos (fun _ _ ↦ by positivity)
+  exact Finset.prod_lt_prod_of_nonempty₀
+    (fun i _ ↦ lt_of_le_of_ne (bound i).1 (fun h ↦ zero ⟨i,h.symm⟩))
+    (fun i _ ↦ (bound i).2) ⟨⟨0,hn⟩,Finset.mem_univ _⟩
 
 end UnivariateML.TukeyCheck

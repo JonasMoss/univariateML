@@ -54,6 +54,11 @@ def cases(campaign):
     yield None,1,.5,[0,1,3]
     yield None,1,.5,[-2,2]
     yield 5,None,.5,[-1,-2,3]
+    # One-sided ties in both nearest-even directions and a displaced centre.
+    for y in [1., math.nextafter(1.,2.)]:
+        yield -2.**-53,None,None,[y,y]
+    yield 3,None,None,[1,5,1]
+    yield 0,None,None,[T,-T,T]
 
 
 def check(row,words,domain):
@@ -161,7 +166,7 @@ def guards(row, status, words):
         yield f"#guard decide (Collapse {sample} ({a} : ℚ) ({Q(k)} : ℚ))"
         yield f"#guard !decide (Collapse {sample} ({a+1} : ℚ) ({Q(k)} : ℚ))"
         return
-    if status not in ('certified','multiple') or (k is None and sigma is None):
+    if status not in ('certified','multiple') or (k is None and sigma is None and mu is None):
         return
     x = list(map(Q,xs))
     m = Q(mu) if mu is not None else (min(x)+max(x))/2
@@ -191,6 +196,8 @@ def guards(row, status, words):
             return f"Joint {sample} !{pair} {rat(m)} {bracket} {out[0]} {out[1]}"
         if s is None:
             d = max(abs(y-m) for y in x)
+            if k is None:
+                return f"Radius {sample} {rat(m)} {rat(d)} {out[0]} {out[1]}"
             center = "none" if mu is not None else f"(some {out[0]})"
             return f"Smallest {sample} {rat(k)} {rat(m)} {rat(d)} {center} {out[-1]}"
         if mu is not None:
@@ -206,6 +213,10 @@ def guards(row, status, words):
             bad = ws.copy()
             bad[i] ^= mask
             yield f"#guard !decide ({predicate(bad)})"
+    if k is None and s is None:
+        # Keep the maximum radius and both output words, add a nearer point.
+        near = sample[:-1] + ", " + rat((x[0]+m)/2) + "]"
+        yield f"#guard !decide ({predicate(ws).replace(sample,near)})"
     if k == .5 and mu is None and s is None:
         wrong = predicate(ws).replace(f"!{pair}", "(fun i => i)")
         yield f"#guard !decide ({wrong})"

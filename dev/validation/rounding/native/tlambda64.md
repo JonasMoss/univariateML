@@ -8,7 +8,7 @@ The research call `tlambda::fit(xs, mu, sigma, lambda)` takes optional
 binary64 holds. All seven nonempty free subsets have a route, each with
 restrictions. The pilot uses Boost integers.
 [Lean replay](../../../lean/UnivariateML/Family/TukeyCheck.lean) covers
-finite outputs for the first five rows and constant-data collapse at
+finite outputs for the first six rows and constant-data collapse at
 positive held shape.
 
 | Free | Covered positive-likelihood cases |
@@ -96,8 +96,18 @@ pairing the original observations about the exact center. This makes
 the location score zero at that center for every feasible scale.
 The scale proof uses the real center even if its word rounds elsewhere.
 
+For free scale and shape at held location,
+[`radius_lt`](../../../lean/UnivariateML/Family/AE10TukeyLambda.lean)
+uses the mean value theorem twice. The first application expresses the
+quantile as a derivative at an intermediate point times the distance from
+the median probability. The second bounds that derivative by the one at
+the observation. Reflection handles the lower half. The proof includes
+the logarithmic quantile and treats zero-density endpoints separately.
+`Radius.correct` checks every distance before comparing the two output
+words. Equal multiplicities are unnecessary.
+
 Input conversion, the rounded support flag, overflow, invalid requests,
-deferrals and fits with both scale and shape free remain outside replay.
+deferrals and all-free fits remain outside replay.
 
 ## Validation
 
@@ -112,12 +122,13 @@ python3 check_tlambda64.py /tmp/tl90 --lean
 python3 check_tlambda64.py /tmp/tl90 --lean --campaign
 ```
 
-Optimized and UBSan builds matched 102 fixed checks and 320 seeded
+Optimized and UBSan builds matched 106 fixed checks and 320 seeded
 requests. The campaign contained 256 unique fits and 64 location
 intervals. Independent rational controls evaluate both cuts by
 partial fractions and check the rounded support separately.
 
-Lean accepted 66 fixed and 256 seeded outcomes, including 116 half-shape
-fits, 200 uniform fits and six collapses. It rejected 142 fixed and 577
+Lean accepted 72 fixed and 288 seeded outcomes, including 116 half-shape
+fits, 238 uniform fits and six collapses. It rejected 160 fixed and 673
 seeded mutations. These include changed output words, flipped zero signs,
-missing interval ends and incorrect reflection pairings.
+missing interval ends, incorrect reflection pairings and samples with
+an added observation closer to the held location at unchanged maximum radius.

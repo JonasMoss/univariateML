@@ -3,11 +3,11 @@
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
 Across the C++ research pilots, **222 configurations across 87 families**
-have native code. **147 configurations** have a Lean route for checking
+have native code. **148 configurations** have a Lean route for checking
 individual results. For CMP and CMB the interior replay covers integer
 dispersion. Both GPD fits support arbitrary held shapes. GEV location has replay only at shape −1.
-Of the 75 without Lean numerical replay, 69 use [FLINT Arb](../validation/rounding/native/arb64.md)
-and six use exact integer or rational comparisons.
+Of the 74 without Lean numerical replay, 69 use [FLINT Arb](../validation/rounding/native/arb64.md)
+and five use exact integer or rational comparisons.
 Only the U1 rows use a common portable certificate format.
 
 | Interface | Additional configurations | Cumulative configurations | Cumulative families |
@@ -66,9 +66,9 @@ Bhattacharjee fits location or scale or both at fixed half-width and
 covers two free-width cases where zero width wins. EMG frees a single
 coordinate. NIG holds scale and location. Slash fits scale, location
 for narrow samples, and both for balanced pairs. Tukey lambda has
-restricted cases for every nonempty free subset. Lean covers five subsets
-for finite outputs, with the same sample and shape restrictions. Both
-subsets freeing scale and shape still lack replay.
+restricted cases for every nonempty free subset. Lean covers six subsets
+for finite outputs, with the same sample and shape restrictions. Only the
+all-free balanced two-level case still lacks replay.
 
 The three standardized skew families hold skew and any shape parameter.
 They free the public mean, SD or both, subject to the sample restrictions

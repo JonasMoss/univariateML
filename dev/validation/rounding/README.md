@@ -234,7 +234,7 @@ returns the complete maximizing scale interval with both rates held.
 
 The reproduction commands list 113 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 426 audited theorems.
+`Classical.choice` and `Quot.sound` for the 427 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

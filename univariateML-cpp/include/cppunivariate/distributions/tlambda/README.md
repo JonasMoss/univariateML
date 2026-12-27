@@ -171,8 +171,9 @@ covers restricted cases of all seven free subsets with exact integer
 comparisons for [#90](https://github.com/JonasMoss/univariateML/issues/90).
 Lean verifies finite words for the uniform shapes and shape ½, including
 joint fits on reflection-symmetric samples at ½. It also verifies covering
-uniforms at held scale with free shape. These checks apply to the research
-pilot and do not change the package fitter.
+uniforms at held scale with free shape. With location held and all distances
+equal to a positive $d$, Lean proves the unique scale and shape are $d$ and 1
+and verifies both words. The package fitter is unchanged.
 
 ## Details
 

@@ -780,6 +780,73 @@ theorem held_shape_scale {n : ℕ} (w : Fin n → ℕ) (hw : ∀ i, 0 < w i)
   have hz := graph_interior_of_positive hl hs hq hqp i
   exact (quantile_strictMono l).injOn hv.1 hz.1 (by rw [hv.2,hz.2,he])
 
+private theorem upper_radius {l p : ℝ} (hl : l < 1) (hp : p ∈ Ioo (1/2 : ℝ) 1) :
+    |quantileExtended l p| < jac l p / 2 := by
+  have inside {z : ℝ} (hz : z ∈ Icc (1/2 : ℝ) p) : z ∈ Ioo (0 : ℝ) 1 :=
+    ⟨lt_of_lt_of_le (by norm_num) hz.1,hz.2.trans_lt hp.2⟩
+  obtain ⟨t,ht,he⟩ := exists_hasDerivAt_eq_slope (quantileExtended l) (jac l) hp.1
+    (fun _ hz ↦ (quantile_deriv (inside hz)).continuousAt.continuousWithinAt)
+    (fun _ hz ↦ quantile_deriv (inside (Ioo_subset_Icc_self hz)))
+  have sub : Icc t p ⊆ Icc (1/2 : ℝ) p := Icc_subset_Icc_left ht.1.le
+  obtain ⟨z,hz,he'⟩ := exists_hasDerivAt_eq_slope (jac l) (jacDeriv l) ht.2
+    (fun _ hu ↦ (jac_hasDeriv (inside (sub hu))).continuousAt.continuousWithinAt)
+    (fun _ hu ↦ jac_hasDeriv (inside (sub (Ioo_subset_Icc_self hu))))
+  have hpos : 0 ≤ jacDeriv l z := mul_nonneg_of_nonpos_of_nonpos (by linarith)
+    (sub_nonpos.mpr (rpow_le_rpow_of_nonpos (by linarith [hz.2,hp.2])
+      (by linarith [ht.1,hz.1]) (by linarith)))
+  have hle : jac l t ≤ jac l p := by
+    rw [he'] at hpos
+    exact sub_nonneg.mp (by simpa using (le_div_iff₀ (sub_pos.mpr ht.2)).mp hpos)
+  have mid : quantileExtended l (1/2) = 0 := by
+    simp only [quantileExtended, quantile, show (1 : ℝ) - 1/2 = 1/2 by norm_num,
+      sub_self, zero_div, ite_self]
+  rw [mid,sub_zero,eq_div_iff (sub_pos.mpr hp.1).ne'] at he
+  have hj := jac_pos (l := l) (inside (Ioo_subset_Icc_self ht))
+  rw [← he,abs_of_pos (mul_pos hj (sub_pos.mpr hp.1))]
+  nlinarith [mul_pos hj (sub_pos.mpr hp.2)]
+
+/-- A point away from the centre has density strictly below the tight
+uniform height for every smaller shape, regardless of scale. -/
+theorem radius_lt {n : ℕ} {x : Fin n → ℝ} {l s m : ℝ} {q : Fin n → ℝ}
+    (hl : l < 1) (hs : 0 < s) (hq : (m, q) ∈ graph x l s) (i : Fin n)
+    (hd : 0 < |x i - m|) :
+    0 ≤ weight l (q i) / s ∧ weight l (q i) / s < (1/2) / |x i - m| := by
+  have hp : q i ∈ Icc (0 : ℝ) 1 := graph_probability hq i
+  by_cases h : q i ∈ Ioo (0 : ℝ) 1
+  · have eq : m + s * quantileExtended l (q i) = x i := by
+      by_cases h0 : l ≤ 0
+      · rw [graph,ite_eq_left h0] at hq
+        exact (hq i).2
+      rw [graph,ite_eq_right h0] at hq
+      rw [quantileExtended,ite_eq_right (ne_of_gt (lt_of_not_ge h0))]
+      exact (hq i).2
+    have e : |x i - m| = s * |quantileExtended l (q i)| := by
+      rw [← eq,add_sub_cancel_left,abs_mul,abs_of_pos hs]
+    have bound : |quantileExtended l (q i)| < jac l (q i) / 2 := by
+      rcases lt_trichotomy (q i) (1/2) with a|a|a
+      · have b := upper_radius hl (p := 1-q i) ⟨by linarith,by linarith [h.1]⟩
+        have r : quantileExtended l (1-q i) = -quantileExtended l (q i) := by
+          simp only [quantileExtended,quantile,sub_sub_cancel]
+          split <;> ring
+        rw [r,abs_neg] at b
+        simpa [jac,add_comm] using b
+      · rw [e,a] at hd
+        simp only [quantileExtended, quantile, show (1 : ℝ) - 1/2 = 1/2 by norm_num,
+          sub_self, zero_div, ite_self, abs_zero, mul_zero, lt_self_iff_false] at hd
+      exact upper_radius hl ⟨a,h.2⟩
+    have hj := jac_pos (l := l) h
+    rw [weight_eq_jac h]
+    refine ⟨by positivity,(div_lt_div_iff₀ hs hd).mpr ?_⟩
+    rw [e,inv_mul_lt_iff₀ hj]
+    nlinarith [mul_lt_mul_of_pos_left bound hs]
+  · have ends : q i = 0 ∨ q i = 1 := by
+      by_contra! ne
+      exact h ⟨lt_of_le_of_ne hp.1 ne.1.symm,lt_of_le_of_ne hp.2 ne.2⟩
+    have zero : weight l (q i) = 0 := by
+      rcases ends with a|a <;> simp [weight,hl,a,zero_rpow (sub_pos.mpr hl).ne']
+    rw [zero,zero_div]
+    exact ⟨le_rfl, by positivity⟩
+
 end UnivariateML.AE10TukeyLambda
 
 end
