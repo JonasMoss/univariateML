@@ -103,8 +103,44 @@ quantiles would force $x=y=0$. Thus the two-dimensional information
 block is positive definite (`projection_information_pos`). Lean proves
 the Gaussian limit for every such normalized score sum at truth
 (`projection_clt`), even when the observations lack a finite mean.
-The full four-parameter estimator law also needs the shape directions
-and likelihood control at the optimizer.
+
+### Four regular scores in Lean
+
+The [shape calculation](../../lean/Asymptotics/Families/FKMLRegularShape.lean)
+uses the quantile velocity
+
+$$
+V_a(p)=\int_1^p u^{a-1}\log u\,du,\qquad V_0(p)=\tfrac12(\log p)^2.
+$$
+
+It differentiates the left quantile term in shape under the integral,
+including at zero. The right velocity is $-V_b(1-p)$. Differentiating
+$-V_a/D$ in probability gives the left score. Reflection gives the
+right score. For the singular term at the left end,
+$|V_a(p)|p^{-a}\le |\log p|T_{-a}(p)\le Kp^{-c}$ for some
+$\max(a,0)<c<1/2$. The opposite contribution is bounded by
+$(1-b)|\log p|$. These bounds give square integrability and the
+vanishing endpoint displacements give centering.
+
+The [information proof](../../lean/Asymptotics/Families/FKMLRegularInformation.lean)
+uses standardized location, log scale, left shape and right shape, in that
+order. A zero-variance projection forces its integrated score to vanish,
+so $x+yq(p)+zV_a(p)-wV_b(1-p)=0$ on the whole open interval. Differentiate
+in $p$ and divide by $p^{a-1}$. The right contribution vanishes at zero,
+forcing $y+z\log p\to0$ and hence $z=y=0$. Reflection gives $w=0$ and the
+original identity gives $x=0$.
+
+For $a,b\in[-1,1/2)$, `information_posDef`, `vector_clt` and
+`inverse_clt` therefore give, for the iid quantile sample,
+
+$$
+I\succ0,\qquad Z_n=n^{-1/2}\sum_i S(U_i)\Rightarrow N_4(0,I),
+\qquad I^{-1}Z_n\Rightarrow N_4(0,I^{-1}).
+$$
+
+These are limits at truth. A fitted estimator law requires likelihood
+control at the optimizer. At shape $-1$ the ambient score remains Gaussian
+and the estimator must respect the one-sided shape constraint.
 
 See the [Lean results and residual test](fractional_lean.md) for the
 precise scope of the machine-checked fractional endpoint laws. The
