@@ -16,6 +16,7 @@ trial comparisons and Arb enclosures for the real shapes.
 [Fixed-shape GED](native/ged64.md), [folded normal](native/foldnorm64.md),
 [triangular](native/triang64.md) and [GPD and GEV](native/extremevalue64.md)
 add conditional searches and a two-point all-free GEV fit.
+Lean checks all three triangular fits, including complete mode ties, endpoint overflow and width collapse.
 Lean replays finite words for GEV at shape −1 and GPD at arbitrary held shapes.
 
 [Generalized gamma](native/gengamma64.md) and [two Weibull extensions](native/weibullextra64.md)
@@ -186,6 +187,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.UrnPopulationCheck \
   UnivariateML.Family.ExtremeValueCheck \
   UnivariateML.Family.GPDCheck \
+  UnivariateML.Family.TriangularCheck \
   UnivariateML.Family.ParetoIICheck \
   UnivariateML.Family.InvParetoCheck UnivariateML.Family.YuleSimonCheck UnivariateML.Family.ZetaCheck \
   UnivariateML.Family.LomaxHeldCheck UnivariateML.Family.LomaxMidpoint \
@@ -229,9 +231,9 @@ With [scale free](native/powergamma64.md) it uses the powered mean.
 [Double Pareto](native/doublepareto64.md) checks rates at fixed scale and
 returns the complete maximizing scale interval with both rates held.
 
-The reproduction commands list 111 targets for Lean 4.36.0. The
+The reproduction commands list 112 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 411 audited theorems.
+`Classical.choice` and `Quot.sound` for the 415 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

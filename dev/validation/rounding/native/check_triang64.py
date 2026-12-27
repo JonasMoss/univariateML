@@ -112,11 +112,56 @@ def check(row, line):
     return "certified"
 
 
+def guards(row, status, words):
+    if status in ("invalid", "deferred"):
+        return
+    name, h, k, xs = row
+    ws = [int(w, 16) for w in words]
+
+    def rat(x):
+        return f"(rational {int(bits(x), 16)})"
+
+    sample = "![" + ", ".join(map(rat, xs)) + "]"
+    args = f"{sample} {rat(h)} {rat(k)}"
+    if name == "c":
+        # Keep the claimed height fixed when removing or inserting a mode.
+        def modes(values):
+            return (f"let x := {sample}; let a := {rat(h)}; let b := {rat(k)}; "
+                    f"Modes x a b (height x a b (rational {ws[0]})) {values}")
+
+        yield f"#guard decide ({modes(ws)})"
+        yield f"#guard !decide ({modes(ws[:-1])})"
+        yield f"#guard !decide ({modes(ws+[ws[-1]])})"
+        if len(ws) > 1:
+            yield f"#guard !decide ({modes(ws[::-1])})"
+        if 0 in ws:
+            yield f"#guard !decide ({modes([w or 2**63 for w in ws])})"
+        return
+
+    pred = ("Upper" if name == "b" else "Lower") + " " + args
+    if status == "unbounded":
+        yield f"#guard decide (Collapse {args})"
+        yield f"#guard !decide ({pred} (some 0))"
+    elif status == "overflow":
+        largest = int(bits(TOP if name == "b" else -TOP), 16)
+        yield f"#guard decide ({pred} none)"
+        yield f"#guard !decide ({pred} (some {largest}))"
+    else:
+        w, = ws
+        yield f"#guard decide ({pred} (some {w}))"
+        yield f"#guard !decide ({pred} (some {w ^ 1}))"
+        if w % 2**63 == 0:
+            yield f"#guard !decide ({pred} (some {w ^ 2**63}))"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("exe", type=Path)
     parser.add_argument("--campaign", action="store_true")
+    parser.add_argument("--lean", action="store_true")
     args = parser.parse_args()
+    checks = ["import UnivariateML.Family.TriangularCheck", "open UnivariateML.TriangularCheck",
+              "open UnivariateML.Weibull.Check (rational)"]
     rows = list(cases(args.campaign))
     data = "".join(" ".join([f, *map(bits, [h, k, *xs])])+"\n" for f, h, k, xs in rows)
     lines = subprocess.check_output([args.exe.resolve()], input=data, text=True).splitlines()
@@ -124,4 +169,11 @@ if __name__ == "__main__":
         status, *words = line.split()
         assert bool(words) == (status in ("certified", "multiple"))
         assert check(row, line) == status, (row, line)
+        if args.lean:
+            checks.extend(guards(row, status, words))
     print(len(lines), Counter(line.split()[0] for line in lines))
+    if args.lean:
+        src = "\n".join(checks)+"\n"
+        subprocess.run(["lean", "--stdin"], input=src, text=True, check=True,
+                       cwd=Path(__file__).resolve().parents[3]/"lean")
+        print("Lean:", src.count("#guard decide"), "accepted,", src.count("#guard !"), "rejected")

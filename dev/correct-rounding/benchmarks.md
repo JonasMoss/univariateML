@@ -45,7 +45,7 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Beta count laws](../validation/rounding/native/betacount64.md) | 72 fixed and 320 seeded requests. | 306 certified, 13 unattained and one multiple in the campaign. |
 | [GED](../validation/rounding/native/ged64.md) | 56 fixed and 168 seeded. | 150 unique, ten median intervals and eight discrete ties in the campaign. |
 | [Folded normal](../validation/rounding/native/foldnorm64.md) | 50 fixed and 240 seeded. | 239 certified and one unbounded in the campaign. |
-| [Triangular](../validation/rounding/native/triang64.md) | 63 fixed and 320 seeded. | 247 unique and 73 multiple in the campaign. |
+| [Triangular](../validation/rounding/native/triang64.md) | 63 fixed and 320 seeded. | Lean accepted 362 outcomes, including 75 tied sets, and rejected 619 mutations. |
 | [GPD and GEV](../validation/rounding/native/extremevalue64.md) | 103 fixed and 288 seeded. | Lean accepted 260 outcomes and rejected 394 mutations across both families. |
 | [Generalized gamma](../validation/rounding/native/gengamma64.md) | 82 fixed and 150 seeded. | All 150 seeded fits certified at fixed shape. |
 | [Shifted Gompertz](../validation/rounding/native/sgomp64.md) | 61 fixed and 240 seeded. | All seeded fits certified, including the restricted joint fit. |

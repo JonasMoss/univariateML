@@ -24,6 +24,7 @@ import UnivariateML.Family.UrnCheck
 import UnivariateML.Family.UrnPopulationCheck
 import UnivariateML.Family.ExtremeValueCheck
 import UnivariateML.Family.GPDCheck
+import UnivariateML.Family.TriangularCheck
 import UnivariateML.Family.CMPCheck
 import UnivariateML.Family.YuleSimonCheck
 import UnivariateML.Family.ZetaCheck
@@ -528,3 +529,7 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.GPDCheck.Accept.correct
 #print axioms UnivariateML.GPDCheck.Unbounded.correct
 #print axioms UnivariateML.GPDCheck.Critical.correct
+#print axioms UnivariateML.TriangularCheck.Modes.correct
+#print axioms UnivariateML.TriangularCheck.Upper.correct
+#print axioms UnivariateML.TriangularCheck.Lower.correct
+#print axioms UnivariateML.TriangularCheck.Collapse.correct

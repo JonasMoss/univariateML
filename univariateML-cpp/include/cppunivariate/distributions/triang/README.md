@@ -185,6 +185,8 @@ accuracy contract before the pair is returned.
 [Single-free triangular fits](../../../../../dev/validation/rounding/native/triang64.md)
 use exact integer comparisons for every maximizing mode or the nearest-even
 free endpoint in a separate [#90](https://github.com/JonasMoss/univariateML/issues/90) pilot.
+Lean checks the full set of mode winners, both endpoint rounding cells,
+overflow and unbounded collapse at a common endpoint and mode.
 
 ## Decision history
 

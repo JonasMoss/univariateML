@@ -8,8 +8,8 @@ The research pilot accepts finite binary64 observations, endpoints $a<b$
 and mode $a\le c\le b$, with any two coefficients held. It uses Boost
 integers on the grid $2^{-1075}$ so that inputs and binary64 midpoints
 are exact. Samples above 64 observations defer. Empty samples, invalid
-holds and incompatible support give `Invalid`. No numerical Lean replay
-is included.
+holds and incompatible support give `Invalid`. [Lean replay](../../../lean/UnivariateML/Family/TriangularCheck.lean)
+covers all three fits.
 
 ## Free mode
 
@@ -60,14 +60,33 @@ In that case the word is certified with `in_domain=false`. For example
 with $a=c=1$, two ones and the next binary64 above one, the optimal
 upper endpoint exceeds the maximum by one third of an ulp.
 
+## Lean replay
+
+The driver passes the input words through the rational binary64 decoder.
+For a mode, Lean checks that the decoded list is strictly increasing,
+every entry is an observed value at the claimed height, and every
+observation attaining that height is included. The knot theorem extends
+this comparison to the full closed interval. The checker also requires
+the canonical positive zero word.
+
+For an endpoint, Lean starts with the positive global maximizer in width
+coordinates. The score at each cut determines which side contains the
+endpoint, including cuts outside the open support. Reflection negates
+the cut and reverses the comparison before testing the original signed
+word. The checker covers overflow in either direction. When all observations
+equal the common held endpoint and mode, it proves unbounded likelihood.
+Input validation, resource deferrals and the post-rounding support flag
+remain outside these proofs.
+
 ## Reproduction
 
-From this directory with Boost headers available, run
+From this directory with Boost headers and Lean configured as in the
+[audit instructions](../README.md), run
 
 ```sh
 g++ -std=c++17 -O2 -Wall -Wextra check_triang64.cpp -o /tmp/triang64
-python3 check_triang64.py /tmp/triang64
-python3 check_triang64.py /tmp/triang64 --campaign
+python3 check_triang64.py /tmp/triang64 --lean
+python3 check_triang64.py /tmp/triang64 --lean --campaign
 ```
 
 The Python controls compare full rational densities at knots and endpoints,
@@ -77,3 +96,8 @@ examples with opposite parity, signed zero, extreme exponents and width
 collapse. Optimized and UBSan runs each matched 34 unique results,
 18 invalid, four overflow, three deferred, two multiple and two unbounded.
 The 320 seeded requests gave 247 unique fits and 73 complete tied sets.
+
+Lean accepted 42 fixed outcomes and all 320 seeded results. It rejected
+59 fixed and 560 seeded mutations, including omitted winners, duplicates,
+reversed lists, adjacent words and flipped zero signs. The fixed replay
+includes all four overflows and both width collapses.

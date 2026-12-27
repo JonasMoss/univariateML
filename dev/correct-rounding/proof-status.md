@@ -187,10 +187,14 @@ have no Lean replay. The joint beta-binomial argument uses a written
 uniqueness theorem in addition to the numerical root enclosure.
 
 The [folded normal](../validation/rounding/native/foldnorm64.md) uses
-existing Lean global results for each hold. Its numerical cuts, the
-[GED](../validation/rounding/native/ged64.md) enclosures and the
-[triangular](../validation/rounding/native/triang64.md) comparisons
-have no Lean replay.
+existing Lean global results for each hold. Its numerical cuts and the
+[GED](../validation/rounding/native/ged64.md) enclosures have no Lean replay.
+
+[TriangularCheck](../lean/UnivariateML/Family/TriangularCheck.lean)
+checks all [three triangular fits](../validation/rounding/native/triang64.md).
+For a free mode it proves exact membership in the real maximizing set.
+For a free endpoint it proves global uniqueness and signed rounding or
+overflow. A separate check proves unbounded likelihood at width collapse.
 
 [ExtremeValueCheck](../lean/UnivariateML/Family/ExtremeValueCheck.lean)
 proves global uniqueness and checks signed binary64 words for three GEV

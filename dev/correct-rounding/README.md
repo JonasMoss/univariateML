@@ -31,7 +31,7 @@ have Lean replay for selected fixed dispersions. [Urn fits](../validation/roundi
 keep all integer winners, with Lean replay for fixed and unknown populations.
 [Beta count fits](../validation/rounding/native/betacount64.md) include
 exact trial counts and six real fits. [Triangular](../validation/rounding/native/triang64.md) fits
-compare integer products. The [extreme-value pilot](../validation/rounding/native/extremevalue64.md)
+replay complete mode sets and nearest-even endpoints in Lean. The [extreme-value pilot](../validation/rounding/native/extremevalue64.md)
 covers fixed-shape GPD, conditional GEV and two-point all-free GEV.
 Lean checks both GPD fits for arbitrary held shapes and three GEV fits at shape −1.
 
