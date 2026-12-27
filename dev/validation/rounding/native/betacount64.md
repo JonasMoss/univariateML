@@ -4,8 +4,8 @@
 [Header](betacount64.hpp) · [Controls](check_betacount64.py)
 
 The pilot takes integer observations and positive finite binary64
-held shapes. All seven configurations rely on written arguments
-and native arithmetic. None yet have numerical replay in Lean.
+held shapes. Lean checks free trial counts with both shapes held.
+The six real fits rely on written arguments and native arithmetic.
 
 ## Fixed-size beta-binomial
 
@@ -74,20 +74,34 @@ likelihoods relative to the best so far through the cutoff, retaining
 every tie. If enumeration is needed, defer above 64 observations,
 $C>4096$ or a relative numerator or denominator reaching $2^{65537}$.
 
+## Lean replay for integer size
+
+[BBinomTrials](../../../lean/UnivariateML/Family/BBinomTrials.lean)
+checks a proposed [finite search interval](../../../research/bbinom-trials.md)
+against all feasible natural trial counts. `Accept.correct` proves that
+the returned list is strictly increasing and contains exactly the maximizers.
+The driver proposes the first winner as the lower bound on constant data.
+This keeps the interval small even for counts near the signed 64-bit limit.
+`Overflow.correct` proves that at least one winner exceeds that limit.
+The driver supplies integer counts and exact rational shapes. Conversion,
+invalid input and resource deferrals remain external.
+
 ## Reproduction
 
 From this directory with Boost, FLINT 3 (tested with 3.1.3), GMP and
-Python mpmath available, run
+Python mpmath and [Lean](../README.md) available, run
 
 ```sh
 g++ -std=c++17 -O2 -Wall -Wextra -fno-fast-math -ffp-contract=off \
   check_betacount64.cpp -lflint -lgmp -o /tmp/betc
-python3 check_betacount64.py /tmp/betc
-python3 check_betacount64.py /tmp/betc --campaign
+python3 check_betacount64.py /tmp/betc --lean
+python3 check_betacount64.py /tmp/betc --lean --campaign
 ```
 
-Optimized and UBSan builds matched 72 fixed and 320 seeded requests.
+Optimized and UBSan builds matched 78 fixed and 320 seeded requests.
 The latter gave 306 certified, 13 unattained and one multiple.
 Controls use rational scalar cuts and direct small trial probabilities,
-high-precision joint roots and differentiated log masses. The numerical
-controls are regression checks without proof status.
+high-precision joint roots and differentiated log masses. For free trial counts, Lean accepted
+13 fixed outcomes and 40 seeded outcomes, including six ties and two
+overflows. It rejected 58 fixed and 123 seeded mutations, including
+incomplete ties, duplicate winners and shortened search intervals.

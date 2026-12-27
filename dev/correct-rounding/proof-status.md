@@ -182,8 +182,10 @@ likelihood in both fixed-population grids.
 [UrnPopulationCheck](../lean/UnivariateML/Family/UrnPopulationCheck.lean)
 checks the three unknown-population fits using adjacent ratios and exact
 comparisons across stopping counts. It also checks all-zero population
-rays and nonattainment. The [beta count fits](../validation/rounding/native/betacount64.md)
-have no Lean replay. The joint beta-binomial argument uses a written
+rays and nonattainment. For [beta count fits](../validation/rounding/native/betacount64.md),
+[BBinomTrials](../lean/UnivariateML/Family/BBinomTrials.lean) checks the
+complete list of optimal integer sizes and signed 64-bit overflow.
+The six real fits have no Lean replay. The joint beta-binomial argument uses a written
 uniqueness theorem in addition to the numerical root enclosure.
 
 The [folded normal](../validation/rounding/native/foldnorm64.md) uses

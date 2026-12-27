@@ -106,6 +106,7 @@ public import UnivariateML.Family.PortableRational
 public import UnivariateML.Family.GPD
 public import UnivariateML.Family.Laplace
 public import UnivariateML.Family.BetaBinomial
+public import UnivariateML.Family.BBinomTrials
 public import UnivariateML.Family.FoldedNormal
 public import UnivariateML.Family.Frechet
 public import UnivariateML.Family.Gamma

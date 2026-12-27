@@ -11,7 +11,7 @@ negative binomial cut checks on identical integer samples. The
 
 [Urn fits](native/urn64.md) retain tied integer winners and replay fixed and unknown
 populations in Lean. [Beta count fits](native/betacount64.md) use exact
-trial comparisons and Arb enclosures for the real shapes.
+trial comparisons with Lean replay and Arb enclosures for the real shapes.
 
 [Fixed-shape GED](native/ged64.md), [folded normal](native/foldnorm64.md),
 [triangular](native/triang64.md) and [GPD and GEV](native/extremevalue64.md)
@@ -187,7 +187,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.ParetoPowerCheck \
   UnivariateML.Family.CMPCheck UnivariateML.Family.CMBCheck UnivariateML.Family.UrnCheck \
   UnivariateML.Family.UrnPopulationCheck \
-  UnivariateML.Family.ExtremeValueCheck \
+  UnivariateML.Family.BBinomTrials UnivariateML.Family.ExtremeValueCheck \
   UnivariateML.Family.GPDCheck \
   UnivariateML.Family.TriangularCheck UnivariateML.Family.TukeyCheck \
   UnivariateML.Family.ParetoIICheck \
@@ -233,9 +233,9 @@ With [scale free](native/powergamma64.md) it uses the powered mean.
 [Double Pareto](native/doublepareto64.md) checks rates at fixed scale and
 returns the complete maximizing scale interval with both rates held.
 
-The reproduction commands list 113 targets for Lean 4.36.0. The
+The reproduction commands list 114 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 430 audited theorems.
+`Classical.choice` and `Quot.sound` for the 432 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

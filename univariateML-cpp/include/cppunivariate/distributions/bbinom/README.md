@@ -170,6 +170,8 @@ The mass factors as `Gamma(N+1)/Gamma(N+alpha+beta) * Gamma(x+alpha)/Gamma(x+1) 
 
 [Conditional beta count fits and rounding checks](../../../../../dev/validation/rounding/native/betacount64.md)
 describes a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+With both shapes held, Lean checks [all maximizing trial counts](../../../../../dev/research/bbinom-trials.md)
+and whether any winner exceeds the signed 64-bit range.
 
 ## Details
 

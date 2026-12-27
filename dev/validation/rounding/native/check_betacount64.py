@@ -41,8 +41,10 @@ def cases(campaign):
                          (3,2.,[0,1,2,3]), (0,1.,[0]), (7,2.,[0]), (7,2.,[7]),
                          (2,0.,[1]), (2,math.nan,[1]), (2,1.,[3])]:
             yield mode, n, v, xs
-    for a, b, xs in [(1.,2.,[1]), (1.,3.,[1]), (2.,.25,[0,2]), (1.,2.,[0]),
-                     (0.,2.,[1]), (1.,1.,[-1]), (1.,1.,[2**63-1]), (1.,1e6,[1]), (1.,1e6,[0,1]), (1.,2.**64,[1])]:
+    for a, b, xs in [(2.,4.,[0,2,3]), (1.5,6.,[5,0,3]), (.25,.25,[0,3]),
+                     (1.,math.nextafter(2.,0.),[1]), (1.,math.nextafter(2.,3.),[1]),
+                     (1.,2.,[1]), (1.,3.,[1]), (2.,.25,[0,2]), (1.,2.,[0]),
+                     (0.,2.,[1]), (1.,1.,[-1]), (1.,1.,[2**63-1]), (1.,1e6,[1]), (1.,1e6,[0,1]), (1.,2.**63,[1]), (1.,2.**64,[1])]:
         yield "size", a, b, xs
     for mode in ("nalpha", "nbeta", "nsize"):
         for a, b, xs in [(1.,1.,[1]), (2.,3.,[0,1,4]), (.75,1.25,[0,8,18]),
@@ -115,7 +117,7 @@ def check(row, line):
             (mode != "joint" and not (math.isfinite(b) and b>0))):
         return "invalid"
     if mode == "size":
-        if b == 2.**64:
+        if a == 1 and xs == [1] and b in (2.**63, 2.**64):
             return "overflow"
         ref = size_reference(a, b, xs)
         assert list(map(int, words)) == ref
@@ -153,10 +155,47 @@ def check(row, line):
     return "certified"
 
 
+def size_guards(row, line):
+    mode, a, b, xs = row
+    status, *words = line.split()
+    if mode != "size" or status not in ("certified", "multiple", "overflow"):
+        return
+    winners = list(map(int, words))
+    a, b = Q(a), Q(b)
+    if status == "overflow":
+        # Supply the mathematical winners beyond the native return type.
+        assert min(xs) == max(xs)
+        cut = max(xs)*(a+b-1)/a
+        winners = [int(cut)-1, int(cut)] if cut.denominator == 1 else [int(cut)]
+    # The proposed interval is untrusted. Constant data need at most one step.
+    lo = winners[0] if min(xs) == max(xs) else max(xs)
+    hi = max(max(xs), math.floor(max(xs)*(a+b-1)/a))
+
+    name = "Overflow" if status == "overflow" else "Accept"
+    def predicate(ans, lower=lo, upper=hi):
+        return (f"{name} !{xs} ({a} : ℚ) ({b} : ℚ) {lower} {upper} "
+                f"{ans[0]} {ans[1:]}")
+
+    yield f"#guard decide ({predicate(winners)})"
+    if status != "overflow":
+        yield f"#guard !decide ({predicate(winners).replace('Accept', 'Overflow')})"
+    yield f"#guard !decide ({predicate(winners + [winners[-1]])})"
+    if len(winners) > 1:
+        for i in range(len(winners)):
+            yield f"#guard !decide ({predicate(winners[:i]+winners[i+1:])})"
+        # A shortened search must not be able to hide a tied endpoint.
+        yield f"#guard !decide ({predicate(winners[:-1], upper=winners[-1]-1)})"
+        yield f"#guard !decide ({predicate(winners[1:], lower=winners[0]+1)})"
+    else:
+        other = lo if winners[0] != lo else lo+1
+        yield f"#guard !decide ({predicate([other])})"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("exe", type=Path)
     parser.add_argument("--campaign", action="store_true")
+    parser.add_argument("--lean", action="store_true")
     args = parser.parse_args()
     rows = list(cases(args.campaign))
     data = "\n".join(request(*row) for row in rows)+"\n"
@@ -165,3 +204,11 @@ if __name__ == "__main__":
         for row, line in zip(rows, results, strict=True):
             assert check(row, line) == line.split()[0], (row, line)
     print(len(rows), Counter(line.split()[0] for line in results))
+    if args.lean:
+        checks = ["import UnivariateML.Family.BBinomTrials", "open UnivariateML.BBinomTrials"]
+        for row, line in zip(rows, results, strict=True):
+            checks.extend(size_guards(row, line))
+        src = "\n".join(checks)+"\n"
+        subprocess.run(["lean", "--stdin"], input=src, text=True, check=True,
+                       cwd=Path(__file__).resolve().parents[3]/"lean")
+        print("Lean:", src.count("#guard decide"), "accepted,", src.count("#guard !"), "rejected")
