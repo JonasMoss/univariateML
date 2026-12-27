@@ -11,7 +11,7 @@ if [[ ${1:-} == --all-fkml ]]; then
 fi
 mapfile -t modules < <(awk -v mode="$mode" '
   /^public import Asymptotics\.Families\.FKML/ {
-    if (mode == "all" || $3 ~ /FKML(Mixed|Fast|Scale|Slow|Shift|Stretch|Both|Pivot)/) print $3
+    if (mode == "all" || $3 ~ /FKML(Multi|Mixed|Fast|Scale|Slow|Shift|Stretch|Both|Pivot)/) print $3
   }' Asymptotics.lean)
 if [[ ${#modules[@]} == 0 ]]; then
   echo "No FKML imports found in Asymptotics.lean." >&2
@@ -30,6 +30,7 @@ audit="$scratch/MixedAudit.lean"
     if (name == "uniform" || name == "on_path") name = "Asymptotics.FKMLMixed.PivotLeft." name
     print "#print axioms " name
   }' Asymptotics/Families/FKML{Shift,Stretch,Both,Pivot}*.lean
+  printf '#print axioms %s\n' mixed_global_limit exists_mixed_global_limit mixed_physical_limit
   printf '#check %s\n' pivot_limit exists_pivot_limit pivot_joint_limit
 } > "$audit"
 lake "$@" build "${modules[@]}" 2>&1 | tee "$scratch/build.log"
@@ -41,5 +42,5 @@ awk '
   }
   END {
     printf "Saw %d axiom reports, %d differing from the recorded set.\n", count, bad
-    if (count != 137 || bad) exit 1
+    if (count != 141 || bad) exit 1
   }' "$scratch/axioms.log"

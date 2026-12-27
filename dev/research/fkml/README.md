@@ -202,7 +202,7 @@ laws certifies the output of the numerical search.
   holds at every fixed truth on the closed square. All correctly held
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
-* In either mixed region, $-1\le r<1/2<t<1$, Lean proves 10 of the 15
+* In either mixed region, $-1\le r<1/2<t<1$, Lean proves all 15
   global MLE laws. These cover [location](../../lean/Asymptotics/Families/FKMLMixedLocation.lean),
   [scale](../../lean/Asymptotics/Families/FKMLScaleOnly.lean),
   [fast shape](../../lean/Asymptotics/Families/FKMLFastLimit.lean) and
@@ -212,8 +212,9 @@ laws certifies the output of the numerical search.
   [scale and slow shape](../../lean/Asymptotics/Families/FKMLStretchLimit.lean),
   [both shapes](../../lean/Asymptotics/Families/FKMLBothLimit.lean) and
   [the fast shape with either location or scale](../../lean/Asymptotics/Families/FKMLPivotLimit.lean).
-  This covers every pair. The [four triples and the full fit](asymptotics.md)
-  remain conditional (#114).
+  The [four triples and the full fit](../../lean/Asymptotics/Families/FKMLMultiReport.lean)
+  have a joint endpoint and physical coefficient law, including the
+  slow shape constraint at $r=-1$. See the [proof guide](mixed/README.md).
 * [Uniform truth with holds](contact.md#uniform-truth-with-holds)
   covers all 15 nonempty free subsets in Lean. The joint laws include both ends
   of the maximizing location interval when scale is held. With location

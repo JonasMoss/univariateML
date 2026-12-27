@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.FKMLMultiSmooth
+public import Asymptotics.Families.FKMLMultiTaylor
 public import Asymptotics.Families.FKMLMixedScore
 import Mathlib.Tactic
 
@@ -22,29 +23,25 @@ namespace Asymptotics.FKMLMixed.MultiEdge
 
 variable {Z : E → ℝ} {t r g : ℝ}
 
-def arg (k : Bool) (t r g : ℝ) (v : V) : E :=
-  (t + v 1, r + v 2, g, g ^ (1 / (t + v 1) - 1),
-    if k then 1 else (t + v 1) / (t * exp (v 0)))
-
 def mainLog (k : Bool) (t r g : ℝ) (Z : E → ℝ) (v : V) :=
-  (1 / (t + v 1) - 1) * log g + smoothLog t Z (arg k t r g v)
+  (1 / (t + v 1) - 1) * log g + smoothLog t Z (input k t r g v)
 
 theorem arg_near (k : Bool) (ht : t ∈ Ioo (1/2:ℝ) 1) {P : E → Prop}
     (h : ∀ᶠ e in 𝓝 (base t r), P e) :
-    ∃ δ > (0:ℝ), ∀ g ∈ Ioo (0:ℝ) δ, ∀ v : V, ‖v‖ ≤ δ → P (arg k t r g v) := by
+    ∃ δ > (0:ℝ), ∀ g ∈ Ioo (0:ℝ) δ, ∀ v : V, ‖v‖ ≤ δ → P (input k t r g v) := by
   have ht₀ : 0 < t := by linarith [ht.1]
   have hb : 0 < 1 / t - 1 := sub_pos.mpr ((one_lt_div ht₀).mpr ht.2)
-  let f : ℝ × V → E := fun z ↦ arg k t r z.1 z.2
+  let f : ℝ × V → E := fun z ↦ input k t r z.1 z.2
   have hc : ContinuousAt f (0, 0) := by
     have ha : ContinuousAt (fun z : ℝ × V ↦ t + z.2 1) (0, 0) := by fun_prop
     have hw : ContinuousAt (fun z : ℝ × V ↦ z.1 ^ (1 / (t + z.2 1) - 1)) (0, 0) :=
       continuousAt_fst.rpow ((continuousAt_const.div ha (by simpa using ht₀.ne')).sub
         continuousAt_const) (.inr (by simpa using hb))
-    unfold f arg
+    unfold f input
     refine ha.prodMk (ContinuousAt.prodMk (by fun_prop)
       (continuousAt_fst.prodMk (hw.prodMk ?_)))
     cases k <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> fun_prop (disch := positivity)
-  have he : f (0,0) = base t r := by simp [-one_div, f, arg, base, zero_rpow hb.ne', ht₀.ne']
+  have he : f (0,0) = base t r := by simp [-one_div, f, input, base, zero_rpow hb.ne', ht₀.ne']
   rw [← he] at h
   obtain ⟨δ,hδ,H⟩ := Metric.eventually_nhds_iff.mp (hc.eventually h)
   refine ⟨δ/2, half_pos hδ, fun g hg v hv ↦ H (y := (g,v)) ?_⟩
@@ -52,30 +49,23 @@ theorem arg_near (k : Bool) (ht : t ∈ Ioo (1/2:ℝ) 1) {P : E → Prop}
   exact max_lt (hg.2.trans (half_lt_self hδ)) (hv.trans_lt (half_lt_self hδ))
 
 theorem arg_diff (k : Bool) (ht : 0 < t) (hg : 0 < g) (r : ℝ) :
-    DifferentiableAt ℝ (arg k t r g) 0 := by
+    DifferentiableAt ℝ (input k t r g) 0 := by
   have hd (i : Fin 3) : DifferentiableAt ℝ (fun x : V ↦ x i) 0 := (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Fin 3 ↦ ℝ) i).differentiableAt
   have h₀ := hd 0
   have h₁ := hd 1
   have h₂ := hd 2
-  unfold arg
+  unfold input
   cases k <;> simp only [Bool.false_eq_true, ↓reduceIte] <;>
     fun_prop (disch := simp [ht.ne',hg.ne'])
-
-def LiftTaylor (k : Bool) (t r : ℝ) :=
-  ∀ F : E → ℝ, AnalyticAt ℝ F (base t r) →
-    ∃ C > (0 : ℝ), ∃ d > (0 : ℝ), ∀ g ∈ Ioo (0 : ℝ) d, ∀ v : V, ‖v‖ ≤ d →
-      |F (arg k t r g v) - F (arg k t r g 0) -
-        fderiv ℝ (fun x ↦ F (arg k t r g x)) 0 v| ≤ C * ‖v‖ ^ 2 ∧
-      ‖arg k t r g v - arg k t r g 0‖ ≤ C * ‖v‖
 
 def Valid (Z : E → ℝ) (e : E) : Prop :=
   0 < e.1 ∧ 0 < Z e ∧ prob Z e < 1 ∧ equation e (Z e) = e.2.2.2.2
 
-theorem control (k : Bool) (ht : t ∈ Ioo (1/2:ℝ) 1) (hT : LiftTaylor k t r) :
+theorem control (k : Bool) (ht : t ∈ Ioo (1/2:ℝ) 1) :
     ∃ Z : E → ℝ, ∃ C > (0:ℝ), ∃ d ∈ Ioo (0:ℝ) 1, ∀ g ∈ Ioo (0:ℝ) d,
       DifferentiableAt ℝ (mainLog k t r g Z) 0 ∧
-      ∀ v : V, ‖v‖ ≤ d → Valid Z (arg k t r g v) ∧
-        |smoothPole Z (arg k t r g v) - smoothPole Z (arg k t r g 0)| ≤ C * ‖v‖ ∧
+      ∀ v : V, ‖v‖ ≤ d → Valid Z (input k t r g v) ∧
+        |smoothPole Z (input k t r g v) - smoothPole Z (input k t r g 0)| ≤ C * ‖v‖ ∧
         |mainLog k t r g Z v - mainLog k t r g Z 0 -
           fderiv ℝ (mainLog k t r g Z) 0 v| * g ≤ C * ‖v‖ ^ 2 := by
   have ht₀ : 0 < t := by linarith [ht.1]
@@ -92,8 +82,8 @@ theorem control (k : Bool) (ht : t ∈ Ioo (1/2:ℝ) 1) (hT : LiftTaylor k t r) 
         (lt_mem_nhds (show 0 < (base t r).1 from ht₀))] with e he hs h₁ h₂ h₃
     exact ⟨⟨h₃, he⟩, mem_of_mem_nhds hs, h₁, h₂⟩
   obtain ⟨δ,hδ,hvalid⟩ := arg_near k ht hu
-  obtain ⟨A,hA,a,ha,h₁⟩ := hT _ hl
-  obtain ⟨D,hD,b,hb',h₂⟩ := hT _ hb
+  obtain ⟨A,hA,a,ha,h₁⟩ := uniform_taylor k ht hl
+  obtain ⟨D,hD,b,hb',h₂⟩ := uniform_taylor k ht hb
   let d := min (1/2) (min δ (min a b))
   have hd : d ∈ Ioo (0:ℝ) 1 := ⟨by unfold d; positivity,
     (min_le_left _ _).trans_lt (by norm_num)⟩
@@ -105,7 +95,7 @@ theorem control (k : Bool) (ht : t ∈ Ioo (1/2:ℝ) 1) (hT : LiftTaylor k t r) 
   have hg' : g < 1 := hg.2.trans hd.2
   have hv := hvalid g ⟨hg.1,hg.2.trans_le hδ'⟩
   obtain ⟨_, hs, hl₀, hb₀⟩ := hv 0 (by simpa using hδ.le)
-  let f := arg k t r g
+  let f := input k t r g
   have hf : DifferentiableAt ℝ f 0 := arg_diff k ht₀ hg.1 r
   have hF := hl₀.differentiableAt.comp 0 hf
   have hB := hb₀.differentiableAt.comp 0 hf

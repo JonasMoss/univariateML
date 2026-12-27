@@ -33,11 +33,11 @@ variable {q : Chart} {Z : MultiEdge.E → ℝ} {p g b u : ℝ}
 private theorem reference_zero (k : Bool) (hq : q ∈ domain) (ht : 0 < q.2.1)
     (hb : 0 < 1 + b) (hg : 0 < g) (hu : g = pivotGap k (gap q.2.1 q.2.2 p) b)
     (hu₀ : u ∈ Ioo (0:ℝ) 1) (he : gap q.2.1 q.2.2 u = g)
-    (hv : Valid Z (arg k q.2.1 q.2.2 g 0)) :
+    (hv : Valid Z (input k q.2.1 q.2.2 g 0)) :
     logAt q p (pivotStep k q.2.1 b 0) =
       mainLog k q.2.1 q.2.2 g Z 0 - log q.1.2 - (if k then log (1+b) else 0) ∧
     g * pivotRef k q.2.1 q.2.2 u =
-      factor k q.2.1 g * smoothPole Z (arg k q.2.1 q.2.2 g 0) - (if k then g else 0) := by
+      factor k q.2.1 g * smoothPole Z (input k q.2.1 q.2.2 g 0) - (if k then g else 0) := by
   obtain ⟨hv₀,hgap,hl,hp⟩ := represent k hq ht hb hg hu hv
   have hstep : multiStep k q.2.1 b ((0:V) 0) ((0:V) 1) ((0:V) 2) =
       pivotStep k q.2.1 b 0 := by
@@ -46,7 +46,7 @@ private theorem reference_zero (k : Bool) (hq : q ∈ domain) (ht : 0 < q.2.1)
       simp [multiStep, pivotStep, scaleAxisSS, locAxis, ht.ne']
     ring
   rw [hstep] at hl
-  have hgap' : gap q.2.1 q.2.2 (prob Z (arg k q.2.1 q.2.2 g 0)) = g := by
+  have hgap' : gap q.2.1 q.2.2 (prob Z (input k q.2.1 q.2.2 g 0)) = g := by
     rw [hu] at hgap ⊢
     cases k <;> simpa [multiGap, pivotGap, ht.ne'] using hgap
   have hvu := (gap_strictMonoOn ht q.2.2).injOn hv₀ hu₀ (hgap'.trans he.symm)
@@ -56,7 +56,7 @@ private theorem reference_zero (k : Bool) (hq : q ∈ domain) (ht : 0 < q.2.1)
 private theorem reference_score (k : Bool) (hq : q ∈ domain) (ht : 0 < q.2.1)
     (hu : u ∈ Ioo (0:ℝ) 1) (hg : 0 < g) (he : gap q.2.1 q.2.2 u = g)
     (hf : DifferentiableAt ℝ (mainLog k q.2.1 q.2.2 g Z) 0)
-    {d : ℝ} (hd : 0 < d) (hv : ∀ x : V, ‖x‖ ≤ d → Valid Z (arg k q.2.1 q.2.2 g x))
+    {d : ℝ} (hd : 0 < d) (hv : ∀ x : V, ‖x‖ ≤ d → Valid Z (input k q.2.1 q.2.2 g x))
     (x : V) (hk : k = true → q.2.1 * x 0 = x 1) :
     fderiv ℝ (mainLog k q.2.1 q.2.2 g Z) 0 x = ⟪score q.2.1 q.2.2 u, x⟫ := by
   apply mainLog_deriv k hq.1 ht hu hf _ x hk
@@ -70,8 +70,7 @@ theorem multi_path (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1/2:ℝ) 
     (hr : q.2.2 ∈ Ico (-1:ℝ) (1/2)) (c : ℝ) (hc : c ∈ Ioc (0:ℝ) 1) :
     MultiPath k q c := by
   have ht₀ : 0 < q.2.1 := by linarith [ht.1]
-  have hT : LiftTaylor k q.2.1 q.2.2 := fun _ h ↦ uniform_taylor k ht h
-  obtain ⟨Z,C,hC,e,he,H⟩ := control k ht hT
+  obtain ⟨Z,C,hC,e,he,H⟩ := control (r := q.2.2) k ht
   obtain ⟨D,hD,a,ha,hscore⟩ := multi_score_diff k ht hr hc
   obtain ⟨η,hη,_,hsmall⟩ := path_radius ht hr he
   let d := min η (min a (1/4))
@@ -104,7 +103,7 @@ theorem multi_path (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1/2:ℝ) 
   obtain ⟨hlog₀,hp₀⟩ := reference_zero k hq ht₀ hb₀ hg.1 rfl hu hu'
     (hvalid 0 (by simpa using he.1.le)).1
   obtain ⟨hv₀,hvg,hl,hpv⟩ := represent k hq ht₀ hb₀ hg.1 (p := p) rfl hv
-  let v := prob Z (arg k q.2.1 q.2.2 g x)
+  let v := prob Z (input k q.2.1 q.2.2 g x)
   refine ⟨v, hv₀, hvg, ?_, ?_⟩
   · apply (mul_le_mul_of_nonneg_left hMg (abs_nonneg _)).trans
     have hfac : |factor k q.2.1 g| ≤ 1 := by

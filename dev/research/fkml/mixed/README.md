@@ -1,11 +1,10 @@
-# Mixed FKML handoff
+# Mixed FKML estimator laws
 
 [Issue #114](https://github.com/JonasMoss/univariateML/issues/114) · [Atlas](../atlas.html) · [Theorems by fit](../README.md#lean-coverage-of-estimator-limits) · [Derivations](../asymptotics.md)
 
-**10 of 15 pointwise global MLE laws** hold in either orientation when
-$-1\le r<1/2<t<1$. These are all four one-parameter fits and all six
-pairs, with the other coordinates held at truth. The local optimization
-results cover all 15. A numerical fit still needs its own certificate.
+**All 15 pointwise global MLE laws** hold in either orientation when
+$-1\le r<1/2<t<1$. Held coordinates are fixed at truth. The proofs cover
+any measurable sequence of almost surely eventual global maximizers. A numerical fit still needs its own certificate.
 
 ## Where to start
 
@@ -20,13 +19,19 @@ and the global comparison. `exists_pivot_limit` gives a measurable,
 strongly consistent selection. `pivot_joint_limit` adds the nuisance
 coordinate. The flag `k` selects location when false and scale when true.
 
-## What remains under #114
+## Four triples and the full fit
 
-The four triples and full fit still need unconditional global proofs.
-The [proposed comparison](next-comparison.md) uses one endpoint and a
-vector of central coordinates. Prove the uniform tail bound, integrate
-the central Hessian, then check support and compare the global fit with
-the projected trial. Keep the slow constraint when $r=-1$ and $r$ is free.
+[FKMLMultiReport](../../../lean/Asymptotics/Families/FKMLMultiReport.lean)
+uses one theorem for both orientations and the five choices of
+`MultiMask`. The [vector comparison](next-comparison.md) projects the
+central Gaussian score onto the cone of admissible directions. The
+slow shape constraint remains active at $r=-1$ when that shape is free.
+
+| Theorem | Result |
+|---|---|
+| `mixed_global_limit` | Joint fractional endpoint and central limit |
+| `exists_mixed_global_limit` | Strongly consistent measurable maximizer from sample size three with the joint law |
+| `mixed_physical_limit` | Endpoint and all four physical coefficient errors on the same probability space |
 
 ## Reproduce the checks
 
@@ -40,7 +45,7 @@ python3 dev/research/fkml/atlas_check.py
 node dev/research/fkml/mixed/check-comparison.js
 ```
 
-The first two commands build 134 mixed or 332 total FKML imports and
-audit the same 137 declarations. The last two give numerical checks of
-the atlas spreads and proposed chart. They require Python 3.10+, mpmath
+The first two commands build the mixed or all FKML imports and
+audit the same 141 declarations. The last two give numerical checks of
+the atlas spreads and endpoint chart. They require Python 3.10+, mpmath
 and Node.

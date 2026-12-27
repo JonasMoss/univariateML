@@ -27,14 +27,14 @@ def factor (k : Bool) (t g : ℝ) := if k then g - 1 else t
 
 theorem represent (k : Bool) (hq : q ∈ domain) (ht : 0 < q.2.1)
     (hb : 0 < 1 + b) (hg : 0 < g) (hu : g = pivotGap k (gap q.2.1 q.2.2 p) b)
-    (hv : Valid Z (arg k q.2.1 q.2.2 g x)) :
-    let v := prob Z (arg k q.2.1 q.2.2 g x)
+    (hv : Valid Z (input k q.2.1 q.2.2 g x)) :
+    let v := prob Z (input k q.2.1 q.2.2 g x)
     v ∈ Ioo (0 : ℝ) 1 ∧
     gap (q.2.1 + x 1) (q.2.2 + x 2) v = multiGap k q.2.1 (gap q.2.1 q.2.2 p) b x ∧
     logAt q p (multiStep k q.2.1 b (x 0) (x 1) (x 2)) =
       mainLog k q.2.1 q.2.2 g Z x - log q.1.2 - (if k then log (1+b) else 0) ∧
     g * multiRef k q.2.1 q.2.2 x v =
-      factor k q.2.1 g * smoothPole Z (arg k q.2.1 q.2.2 g x) - (if k then g else 0) := by
+      factor k q.2.1 g * smoothPole Z (input k q.2.1 q.2.2 g x) - (if k then g else 0) := by
   intro v
   let a := q.2.1 + x 1
   let r := q.2.2 + x 2
