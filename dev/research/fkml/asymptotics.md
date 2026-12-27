@@ -172,9 +172,29 @@ for every fixed $R>0$, eventually all admissible trials with
 $\|h\|\le R/\sqrt n$ have positive likelihood. This includes perturbations
 that create finite endpoints at either logarithmic shape.
 
-These results leave the stochastic quadratic approximation and localization
-of the global maximizers open in Lean under issue #114. Support feasibility
-alone does not bound the Taylor error. At $-1$ the ambient gradient remains
+The [central expansion](../../lean/Asymptotics/Families/FKMLRegularCentral.lean)
+controls the total approximation error for observations in any fixed compact
+set $K\subset(0,1)$ of true quantile probabilities. Write $L(h,u)$ for one
+log density and $H_K=\int_K D_h^2 L(0,u)\,du$. For each such $K$,
+`central_windows` proves almost surely, for every $R>0$,
+
+$$
+\sup_{\|h\|\le R/\sqrt n}
+\left|\sum_{i:u_i\in K}
+  [L(h,u_i)-L(0,u_i)-\langle S(u_i),h\rangle]
+  -\frac n2\langle H_K h,h\rangle\right|\longrightarrow 0.
+$$
+
+Joint analyticity gives a common neighborhood by compactness. The strong
+law controls the empirical Hessian at zero. The factor $n$ counts the
+whole sample because the integral already includes the mass of $K$.
+This step works for any positive scale, even outside the regular region.
+
+For the regular MLE law, issue #114 still needs a bound for the omitted
+tail remainder, identification of the full mean Hessian with minus the
+information, and localization of global maximizers. A fixed cutoff alone
+cannot discard the tail score, since the two score contributions may have
+nonzero means that cancel only in the full sample. At $-1$ the ambient gradient remains
 Gaussian and the fitted shape must respect the one-sided constraint.
 
 See the [Lean results and residual test](fractional_lean.md) for the

@@ -7,6 +7,7 @@ public import Asymptotics.Families.FKMLRegularShape
 public import Asymptotics.Families.FKMLRegularInformation
 public import Asymptotics.Families.FKMLRegularLikelihood
 public import Asymptotics.Families.FKMLRegularWindow
+public import Asymptotics.Families.FKMLRegularCentral
 public import Asymptotics.Families.FKMLFractionalAbsorb
 public import Asymptotics.Families.FKMLFractionalAffinity
 public import Asymptotics.Families.FKMLFractionalCentered

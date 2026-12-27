@@ -72,9 +72,10 @@ private theorem column (q : Chart) (hp : p ∈ Ioo (0 : ℝ) 1) :
   exact hd.unique (physical_deriv q hp)
 
 open ContinuousLinearMap in
-theorem local_inverse (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1) :
-    ∃ G : ScoreSpace → ℝ, AnalyticAt ℝ G 0 ∧ G 0 = p ∧
-      ∀ᶠ h in 𝓝 0, G h ∈ Ioo (0 : ℝ) 1 ∧ physical (move q h) (G h) = physical q p := by
+theorem joint_inverse (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1) :
+    ∃ G : ScoreSpace × ℝ → ℝ, AnalyticAt ℝ G (0, p) ∧ G (0, p) = p ∧
+      ∀ᶠ z in 𝓝 ((0 : ScoreSpace), p), G z ∈ Ioo (0 : ℝ) 1 ∧
+        physical (move q z.1) (G z) = physical q z.2 := by
   let a : ScoreSpace × ℝ := (0, p)
   let Q := observation q
   let F : ScoreSpace × ℝ → ScoreSpace × ℝ := fun z ↦ (z.1, Q z)
@@ -104,22 +105,33 @@ theorem local_inverse (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1) :
   let R := he.toOpenPartialHomeomorph F
   have ha : a ∈ R.source := he.mem_toOpenPartialHomeomorph_source
   have hR : AnalyticAt ℝ R.symm (F a) := R.analyticAt_symm' ha hF he.hasFDerivAt.fderiv
-  let j : ScoreSpace → ScoreSpace × ℝ := fun h ↦ (h, Q a)
-  have hj : AnalyticAt ℝ j 0 := analyticAt_id.prod analyticAt_const
-  let G := fun h ↦ (R.symm (j h)).2
-  have hg : AnalyticAt ℝ G 0 := analyticAt_snd.comp (hR.comp (x := 0) hj)
-  have hz : G 0 = p := congrArg Prod.snd (show R.symm (F a) = a from R.left_inv ha)
+  let j : ScoreSpace × ℝ → ScoreSpace × ℝ := fun z ↦ (z.1, Q (0, z.2))
+  have hj₀ : AnalyticAt ℝ (fun z : ScoreSpace × ℝ ↦ ((0 : ScoreSpace), z.2)) a :=
+    analyticAt_const.prod analyticAt_snd
+  have hj : AnalyticAt ℝ j a := analyticAt_fst.prod
+    (hQ.comp (x := a) (g := Q) (f := fun z : ScoreSpace × ℝ ↦ (0, z.2)) hj₀)
+  let G := fun z ↦ (R.symm (j z)).2
+  have hg : AnalyticAt ℝ G a := analyticAt_snd.comp (hR.comp (x := a) (f := j) hj)
+  have hz : G a = p := congrArg Prod.snd (show R.symm (F a) = a from R.left_inv ha)
   refine ⟨G, hg, hz, ?_⟩
-  have hr : j 0 ∈ R.target := R.mapsTo ha
+  have hr : j a ∈ R.target := R.mapsTo ha
   filter_upwards [hj.continuousAt.eventually (R.open_target.mem_nhds hr),
-    hg.continuousAt.eventually (isOpen_Ioo.mem_nhds (hz.symm ▸ hp : G 0 ∈ Ioo (0 : ℝ) 1))]
-    with h hh hu
-  have hEq : F (R.symm (j h)) = j h := R.right_inv hh
-  have h₁ : (R.symm (j h)).1 = h := congrArg Prod.fst hEq
-  have h₂ : physical (move q (R.symm (j h)).1) (G h) = physical (move q 0) p :=
+    hg.continuousAt.eventually (isOpen_Ioo.mem_nhds (hz.symm ▸ hp : G a ∈ Ioo (0 : ℝ) 1))]
+    with z hh hu
+  have hEq : F (R.symm (j z)) = j z := R.right_inv hh
+  have h₁ : (R.symm (j z)).1 = z.1 :=
+    (congrArg Prod.fst hEq : (F (R.symm (j z))).1 = (j z).1)
+  have h₂ : physical (move q (R.symm (j z)).1) (G z) = physical (move q 0) z.2 :=
     congrArg Prod.snd hEq
   rw [h₁, move_zero] at h₂
   exact ⟨hu, h₂⟩
+
+theorem local_inverse (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1) :
+    ∃ G : ScoreSpace → ℝ, AnalyticAt ℝ G 0 ∧ G 0 = p ∧
+      ∀ᶠ h in 𝓝 0, G h ∈ Ioo (0 : ℝ) 1 ∧ physical (move q h) (G h) = physical q p := by
+  obtain ⟨G, hg, hz, he⟩ := joint_inverse hs hp
+  have h : AnalyticAt ℝ (fun v : ScoreSpace ↦ (v, p)) 0 := analyticAt_id.prod analyticAt_const
+  exact ⟨_, hg.comp (x := 0) h, hz, h.continuousAt.eventually he⟩
 
 private theorem density_formula (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1) :
     density (physical q p) q = weight q p := by
@@ -160,27 +172,47 @@ private theorem local_formula (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1) :
   simp only [move, slopeQ, log_mul hs.ne' (exp_pos (h 1)).ne', log_exp]
   ring
 
-private theorem pow_analytic {f g : ScoreSpace → ℝ}
-    (hf : AnalyticAt ℝ f 0) (hg : AnalyticAt ℝ g 0) (hx : 0 < f 0) :
-    AnalyticAt ℝ (fun h ↦ f h ^ g h) 0 := by
+private theorem pow_analytic {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {x : E} {f g : E → ℝ}
+    (hf : AnalyticAt ℝ f x) (hg : AnalyticAt ℝ g x) (hx : 0 < f x) :
+    AnalyticAt ℝ (fun h ↦ f h ^ g h) x := by
   apply (((analyticAt_log hx).comp hf).mul hg).rexp'.congr
   filter_upwards [hf.continuousAt.eventually (lt_mem_nhds hx)] with h hh
   exact (rpow_def_of_pos hh _).symm
 
-theorem logAt_analytic (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1) :
-    AnalyticAt ℝ (logAt q p) 0 := by
-  obtain ⟨G, hg, hz, he⟩ := local_formula hs hp
-  have hv (i : Fin 4) : AnalyticAt ℝ (fun h : ScoreSpace ↦ h i) 0 := (pr i).analyticAt _
-  have hp' : G 0 ∈ Ioo (0 : ℝ) 1 := hz.symm ▸ hp
-  have hd : AnalyticAt ℝ (fun h : ScoreSpace ↦ slopeQ (q.2.1 + h 2) (q.2.2 + h 3) (G h)) 0 :=
+def jointLog (q : Chart) (z : ScoreSpace × ℝ) := logAt q z.2 z.1
+
+theorem jointLog_analytic (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1) :
+    AnalyticAt ℝ (jointLog q) (0, p) := by
+  obtain ⟨G, hg, hz, he⟩ := joint_inverse hs hp
+  have hv (i : Fin 4) : AnalyticAt ℝ (fun z : ScoreSpace × ℝ ↦ z.1 i) (0, p) :=
+    ((pr i).analyticAt _).comp (x := (0, p)) analyticAt_fst
+  have hp' : G (0, p) ∈ Ioo (0 : ℝ) 1 := hz.symm ▸ hp
+  let D := fun z : ScoreSpace × ℝ ↦ slopeQ (q.2.1 + z.1 2) (q.2.2 + z.1 3) (G z)
+  have hd : AnalyticAt ℝ D (0, p) :=
     (pow_analytic hg ((analyticAt_const.add (hv 2)).sub analyticAt_const) hp'.1).add
       (pow_analytic (analyticAt_const.sub hg) ((analyticAt_const.add (hv 3)).sub analyticAt_const)
         (sub_pos.mpr hp'.2))
-  have hl := (analyticAt_log (slopeQ_pos _ _ hp')).comp (x := (0 : ScoreSpace))
-    (f := fun h : ScoreSpace ↦ slopeQ (q.2.1 + h 2) (q.2.2 + h 3) (G h)) hd
-  have ha : AnalyticAt ℝ (fun h : ScoreSpace ↦ -(log q.1.2 + h 1)) 0 :=
+  have hl := (analyticAt_log (show 0 < D (0, p) from slopeQ_pos _ _ hp')).comp hd
+  have ha : AnalyticAt ℝ (fun z : ScoreSpace × ℝ ↦ -(log q.1.2 + z.1 1)) (0, p) :=
     (analyticAt_const.add (hv 1)).neg
-  exact (ha.sub hl).congr (he.mono fun _ h ↦ h.2.2.symm)
+  apply (ha.sub hl).congr
+  filter_upwards [he] with z hh
+  have hσ : 0 < (move q z.1).1.2 := mul_pos hs (exp_pos _)
+  have hD : 0 < D z := slopeQ_pos _ _ hh.1
+  have hw := density_formula hσ hh.1
+  rw [hh.2] at hw
+  change -(log q.1.2 + z.1 1) - log (D z) = log (density (physical q z.2) (move q z.1))
+  rw [hw, weight, log_inv]
+  change _ = -log ((move q z.1).1.2 * D z)
+  rw [log_mul hσ.ne' hD.ne']
+  simp only [move, log_mul hs.ne' (exp_pos (z.1 1)).ne', log_exp]
+  ring
+
+theorem logAt_analytic (hs : 0 < q.1.2) (hp : p ∈ Ioo (0 : ℝ) 1) :
+    AnalyticAt ℝ (logAt q p) 0 := by
+  exact (jointLog_analytic hs hp).comp (f := fun v : ScoreSpace ↦ (v, p))
+    (x := 0) (analyticAt_id.prod analyticAt_const)
 
 def speed (a b p : ℝ) (v : ScoreSpace) :=
   v 0 + v 1 * quantile a b p + v 2 * velocity a p - v 3 * velocity b (1 - p)
