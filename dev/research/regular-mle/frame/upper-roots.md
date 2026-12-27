@@ -242,7 +242,7 @@ also handles this example.
 
 ### Can the whole leaked mass be used?
 
-No. In the [free interval construction](intrinsic-plus.md#a-sharp-threshold-for-spending-normal-energy),
+The [critical theorem](critical.md) allows this with an extra check on the observed loss. Without it the answer is no. In the [free interval construction](intrinsic-plus.md#a-sharp-threshold-for-spending-normal-energy),
 the square of the obvious upper root on $S$ is
 $(1+tY)(1-\lambda ct^2)/(1-ct^2)$ on the added branch. Thus
 $$

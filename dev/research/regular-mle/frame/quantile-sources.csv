@@ -1,0 +1,20 @@
+module,group,physical,code,direct_users
+FKMLRegularBartlett,expansion,243,215,Families/FKMLRegularUpper
+FKMLRegularCentral,expansion,235,188,Families/FKMLRegularTail
+FKMLRegularCone,interface,162,129,Families/FKMLRegularMLE
+FKMLRegularExpansion,expansion,158,130,Families/FKMLRegularBartlett Families/FKMLRegularFlux
+FKMLRegularFlux,expansion,155,128,Families/FKMLRegularBartlett
+FKMLRegularGlobal,interface,211,178,Families/FKMLRegularCone Families/FKMLRegularMLE
+FKMLRegularInformation,score,233,193,Families/FKMLMixedScore Families/FKMLRegularLikelihood
+FKMLRegularInverse,expansion,373,326,Families/FKMLRegularBartlett Families/FKMLRegularExpansion Families/FKMLRegularRemainder Families/FKMLRegularUpper
+FKMLRegularLikelihood,interface,383,328,Families/FKMLRegularBartlett Families/FKMLRegularFlux Families/FKMLRegularInverse Families/FKMLRegularRemainder Families/FKMLRegularWindow
+FKMLRegularLocalize,localization,125,107,Families/FKMLRegularGlobal
+FKMLRegularLocation,score,203,167,Families/FKMLRegularScale
+FKMLRegularMLE,interface,162,141,
+FKMLRegularRemainder,expansion,310,283,Families/FKMLRegularBartlett Families/FKMLRegularExpansion
+FKMLRegularScale,score,258,216,Families/FKMLMixedScore Families/FKMLRegularShape
+FKMLRegularShape,score,310,269,Families/FKMLRegularInformation Families/FKMLRegularInverse Families/FKMLRegularRemainder Families/FKMLRegularTaylor
+FKMLRegularTail,expansion,223,180,Families/FKMLRegularLocalize Families/FKMLRegularTaylor
+FKMLRegularTaylor,expansion,328,276,Families/FKMLRegularInverse
+FKMLRegularUpper,localization,167,146,Families/FKMLRegularLocalize
+FKMLRegularWindow,localization,214,175,Families/FKMLRegularCentral

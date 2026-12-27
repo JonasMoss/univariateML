@@ -14,7 +14,9 @@ Record numbers count the header as 1.
 | 705, 927 | Inverse transformed gamma and transformed gamma, held scale | Requires $\rho>1$ |
 | Records marked “inward endpoint” | Free support cuts, including cuts in the closure | Impossible |
 
-The positive examples are in the [extended inventory](../../law-closure/extra.csv).
+The [critical theorem](critical.md#three-main-table-records) recovers 500, 548 and 703 with an extra likelihood check at equality. The table here records the original strict test.
+
+The positive examples with a necessary nonzero allowance are in the [extended inventory](../../law-closure/extra.csv).
 Records 14, 17, 38 and 41 cover Feller–Pareto with minimum held and GB2,
 both with scale and the opposite shape $p$ held. **Split each at $p=1$.**
 For $0<p<1$ the least admissible allowance is strictly between zero and one.
