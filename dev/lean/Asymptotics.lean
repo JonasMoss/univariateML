@@ -15,6 +15,9 @@ public import Asymptotics.Families.FKMLRegularRemainder
 public import Asymptotics.Families.FKMLRegularExpansion
 public import Asymptotics.Families.FKMLRegularFlux
 public import Asymptotics.Families.FKMLRegularBartlett
+public import Asymptotics.Families.FKMLRegularUpper
+public import Asymptotics.Families.FKMLRegularLocalize
+public import Asymptotics.Families.FKMLRegularGlobal
 public import Asymptotics.Families.FKMLFractionalAbsorb
 public import Asymptotics.Families.FKMLFractionalAffinity
 public import Asymptotics.Families.FKMLFractionalCentered

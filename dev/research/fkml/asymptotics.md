@@ -223,6 +223,43 @@ therefore gives the directional identity, and symmetry plus polarization
 gives the operator equality. This proof does not require a common support
 for nearby parameters.
 
+### Global root-n localization (verified in Lean)
+
+Fix a true chart $q=(m,\sigma,a,b)$ with $\sigma>0$ and
+$a,b\in[-1,1/2)$. For a competitor $z$, write
+$h=((m_z-m)/\sigma,\log(\sigma_z/\sigma),a_z-a,b_z-b)$.
+The [global comparison](../../lean/Asymptotics/Families/FKMLRegularGlobal.lean)
+`global_radius` gives a deterministic $k>0$ such that, almost surely for
+all sufficiently large $n$, **every** admissible $z$ satisfying
+$\ell_n(z)\ge\ell_n(q)$ obeys
+
+$$
+k\sqrt n\,\|h\|\le\|\Delta_n\|.
+$$
+
+The comparison uses the extended physical log likelihood for observations
+$X_i=Q_q(U_i)$ with iid uniform $U_i$. The theorem `physical_law` identifies
+the sampling law. The pathwise bound is simultaneous over competitors.
+By the score CLT, `restricted_mle_localization` gives
+$\sqrt n\,h=O_P(1)$ for every almost-everywhere measurable selection that
+eventually maximizes over the domain intersected with a fixed set containing
+truth. This covers all 15 nonempty free-coordinate patterns with correctly
+specified holds, even if the maximum is tied.
+
+The proof needs an upper bound beyond the windows where the two-sided
+Taylor estimate holds. A zero likelihood cannot compete. For positive
+likelihood and $\|h\|\le1$, the scale bound on density gives
+$L(h,p)-L(0,p)\le2(1+|\log\min(p,1-p)|)$. Outside the Taylor radius,
+$\|h\|w(p)\ge1$. Increasing the power in $w$ slightly while keeping it
+below $1/2$ absorbs the logarithm. The squared score is integrable as well.
+This gives the [one-sided tail bound](../../lean/Asymptotics/Families/FKMLRegularUpper.lean)
+`upper_tails` throughout the unit ball. Combining it with the central
+expansion and positive definite information gives the
+[local penalty](../../lean/Asymptotics/Families/FKMLRegularLocalize.lean)
+$\ell_n(z)-\ell_n(q)\le\sqrt n\langle\Delta_n,h\rangle-nk\|h\|^2$
+in a fixed neighborhood, eventually almost surely. Strong global exclusion
+handles its complement.
+
 ### Central and tail estimates for the expansion
 
 The [central expansion](../../lean/Asymptotics/Families/FKMLRegularCentral.lean)
@@ -430,7 +467,7 @@ preserving the norm. This gives the right bound with $1-p,\beta$.
 Choose $c$ at least both reciprocal radii and both square roots of the
 remainder constants to obtain the hypothesis of `power_tail_windows`.
 
-Issue #114 still needs localization of global maximizers in Lean.
+The next step for issue #114 is to transfer the quadratic argmax law to the localized estimators.
 At $-1$ the ambient gradient remains
 Gaussian and the fitted shape must respect the one-sided constraint.
 
