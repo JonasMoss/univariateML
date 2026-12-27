@@ -109,3 +109,17 @@ TEST_CASE("qgauss: held Student collapse uses the supplied eta before reciprocal
   REQUIRE(fit.status == cppunivariate::QgaussStatus::Ok);
   CHECK(fit.sigma == doctest::Approx(std::sqrt(std::fma(-3., 1./3, 1.))/2).epsilon(1e-12));
 }
+
+TEST_CASE("qgauss: reflected isolated roots and unrepresentable intervals") {
+  const std::vector<double> x{-4,-3,3,4};
+  const auto fit = cppunivariate::qgauss_fixed(mltest::as_span(x), 2, NAN, 1, 1e-10, 200);
+  REQUIRE(fit.status == cppunivariate::QgaussStatus::Ok);
+  CHECK(fit.certified);
+  CHECK_FALSE(cppunivariate::outcome(fit).unique);
+  CHECK(fit.mu < -3);
+  CHECK(fit.maximizers.contains({{fit.mu,1,2}}));
+  const std::vector<double> close{1, std::nextafter(1., 2.)};
+  for (double eta : {-1., 1.})
+    CHECK(cppunivariate::qgauss_fixed(mltest::as_span(close), eta, NAN, NAN, 1e-10, 200).status ==
+          cppunivariate::QgaussStatus::NumericalFailure);
+}
