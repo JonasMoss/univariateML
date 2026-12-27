@@ -139,6 +139,10 @@ The practical centering margin is 64 epsilon² (1+|w|), with eight epsilon times
 
 ## Correct rounding research
 
+For the shape-two specialization, [Lean](../../../../../dev/research/arb-exponential-replay.md#skew-ged-above-shape-one)
+checks public means at held SD and joint mean and SD estimates using
+three loss probes and interval bounds on the gamma ratios.
+
 The [fixed-skew pilot](../../../../../dev/validation/rounding/native/skewged64.md)
 estimates public mean, SD or both with shape parameters held for
 [#90](https://github.com/JonasMoss/univariateML/issues/90).

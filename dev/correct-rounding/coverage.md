@@ -3,10 +3,10 @@
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
 Across the C++ research pilots, **222 configurations across 87 families**
-have native code. **165 configurations** have a Lean route for checking
+have native code. **167 configurations** have a Lean route for checking
 individual results. For CMP and CMB the interior replay covers integer
 dispersion. Both GPD fits support arbitrary held shapes. GEV location has replay only at shape −1.
-All 57 configurations without Lean numerical replay use [FLINT Arb](../validation/rounding/native/arb64.md).
+All 55 configurations without Lean numerical replay use [FLINT Arb](../validation/rounding/native/arb64.md).
 Only the U1 rows use a common portable certificate format.
 
 | Interface | Additional configurations | Cumulative configurations | Cumulative families |
@@ -73,7 +73,9 @@ The three standardized skew families hold skew and any shape parameter.
 They free the public mean, SD or both, subject to the sample restrictions
 in the linked notes. At shape one Lean verifies skew GED held-SD and
 joint fits with finite words, including interval endpoints and midpoint ties.
-Azzalini skew normal frees one parameter or holds
+Above one the same two calls have replay when three loss probes separate
+and the moment enclosures resolve the words. This includes both calls
+for standardized skew normal. Azzalini skew normal frees one parameter or holds
 location or slant. Azzalini skew-t holds location and degrees of freedom
 and fits slant, scale at zero slant, or scale and slant on paired data.
 Lean covers the two scale calls and slant-only samples with paired,

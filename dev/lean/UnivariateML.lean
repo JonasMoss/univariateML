@@ -186,6 +186,7 @@ public import UnivariateML.Family.GammaRatioShift
 public import UnivariateML.Family.GammaRatioCheck
 public import UnivariateML.Family.SkewGammaCheck
 public import UnivariateML.Family.SGEDLaplaceCheck
+public import UnivariateML.Family.SGEDPowerCheck
 public import UnivariateML.Family.GEDLossBox
 public import UnivariateML.Family.GEDScaleCheck
 public import UnivariateML.Family.GEDJointCheck

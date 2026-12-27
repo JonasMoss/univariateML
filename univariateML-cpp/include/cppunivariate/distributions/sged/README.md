@@ -153,6 +153,10 @@ The skew generalized error distribution extends the exponential-power family wit
 
 ## Correct rounding research
 
+For shape above one, [Lean](../../../../../dev/research/arb-exponential-replay.md#skew-ged-above-shape-one)
+checks public means at held SD and joint mean and SD estimates using
+three loss probes and interval bounds on the gamma ratios.
+
 At shape one, [Lean](../../../../../dev/research/arb-exponential-replay.md#shape-one-skew-ged)
 checks the complete public mean interval and both rounded endpoints
 with SD held or jointly fitted. Joint replay checks the shared SD too.

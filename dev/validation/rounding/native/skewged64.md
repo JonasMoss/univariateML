@@ -9,8 +9,9 @@ A separate [Lean check](skew_gamma.md) verifies rounding of the standardized hal
 `snorm` holds skew $r>0$. `sged` also holds shape $p>0$.
 Both fit public mean and SD, either jointly or holding one fixed.
 Normal is the case $p=2$. The symmetric case delegates to the
-[GED pilot](ged64.md). Lean replays shape-one SGED held-SD and joint fits.
-Other asymmetric cases rely on Arb.
+[GED pilot](ged64.md). Lean replays held-SD and joint fits for
+shape one and selected cases above one. Held-mean and subunit
+asymmetric cases rely on Arb.
 
 ## Moving from the mode to the mean
 
@@ -108,3 +109,39 @@ boundaries. Multiplying the raw loss sum by the skew difference before
 division by sample size resolved both previous deferrals. Lean rejected
 232 neighboring-word mutations and nine attempts to drop an interval
 endpoint.
+
+### Above shape one
+
+With the [Lean environment](../README.md) active, run the following
+from this directory after building the native pilot above.
+
+```sh
+g++ -std=c++17 -O2 -Wall -Wextra -fno-fast-math -ffp-contract=off \
+  check_power_cut.cpp -lflint -lgmp -o /tmp/power90
+python3 sged_power.py /tmp/skewged /tmp/power90
+python3 sged_power.py /tmp/skewged /tmp/power90 --stress
+python3 sged_power.py /tmp/skewged /tmp/power90 --campaign
+```
+
+The [driver](sged_power.py) bisects a numerical score to propose three
+rational joins. [Lean](../../../lean/UnivariateML/Family/SGEDPowerCheck.lean)
+checks the losses directly. Convexity and reflection give a lower bound
+on the minimum loss, as detailed in the [proof notes](../../../research/arb-exponential-replay.md#skew-ged-above-shape-one).
+Two shifted gamma ratios enclose the public shift and spread. At held SD
+the checker recovers total width from spread. Joint replay bounds total
+width by checking powers at both ends of a proposed interval. It checks
+both public words using the full join and width enclosures.
+
+The driver checks nonconstant samples, positive shape above one and
+finite in-domain outputs. It needs nonzero residuals at all three
+probes and strict separation of the loss bounds. Near a cut or beyond
+the power witness range it can fail to certify a correct output.
+The input conversion, skew-to-width-fraction conversion, status flags
+and C++ execution are external. Held-mean fits use a different score.
+
+The fixed and stress suites cover ten requests each, including adjacent
+observations, repeated levels and shapes one binary64 step from two.
+The campaign uses all 160 mean and joint requests in the seeded suite,
+80 of them from the standardized skew normal. Across the three suites
+Lean accepted 180 outcomes and rejected 270 changed output words and
+15 altered probe, spread or width witnesses.
