@@ -26,7 +26,8 @@ include joint fits at fixed shape or exponent. [Skellam](native/skellam64.md)
 and [shifted Gompertz](native/sgomp64.md) include restricted joint samples.
 
 [Skew GED and skew normal](native/skewged64.md) and [skew Student](native/sstd64.md)
-report standardized moments. Lean checks shape-one skew GED held-SD and joint fits. The Azzalini [skew-normal](native/sn64.md)
+report standardized moments. Lean checks held-SD and joint fits for skew GED
+at shape one and above, including standardized skew normal. The Azzalini [skew-normal](native/sn64.md)
 and [skew-t](native/st64.md) pilots use location, scale and slant.
 
 [Bhattacharjee](native/bhatt64.md), [EMG](native/emg64.md),
@@ -190,7 +191,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.UrnPopulationCheck \
   UnivariateML.Generic.ArbReplay UnivariateML.Family.ShiftedGompertzCheck \
   UnivariateML.Family.GammaPrimitive UnivariateML.Family.GammaRatioShift \
-  UnivariateML.Family.SGEDLaplaceCheck \
+  UnivariateML.Family.SGEDLaplaceCheck UnivariateML.Family.SGEDPowerCheck \
   UnivariateML.Family.GammaRatioCheck UnivariateML.Family.SkewGammaCheck UnivariateML.Family.GEDLossBox \
   UnivariateML.Family.GEDScaleCheck UnivariateML.Family.GEDJointCheck \
   UnivariateML.Family.GEDLocationCheck UnivariateML.Family.GEDMedianCheck UnivariateML.Family.GEDNormal \
@@ -243,9 +244,9 @@ With [scale free](native/powergamma64.md) it uses the powered mean.
 [Double Pareto](native/doublepareto64.md) checks rates at fixed scale and
 returns the complete maximizing scale interval with both rates held.
 
-The reproduction commands list 135 targets for Lean 4.36.0. The
+The reproduction commands list 136 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 493 audited theorems.
+`Classical.choice` and `Quot.sound` for the 501 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

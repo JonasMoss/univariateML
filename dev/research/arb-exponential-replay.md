@@ -280,3 +280,43 @@ and skew ½ or 2 the factor $r-1/r$ cancels an odd factor of nine.
 Multiplying the original raw loss sum by this factor before dividing
 by nine preserved both exact dyadic shifts. Dividing first had caused
 the [pilot](../validation/rounding/native/skewged64.md) to defer both.
+
+## Skew GED above shape one
+
+[SGEDPowerCheck](../lean/UnivariateML/Family/SGEDPowerCheck.lean)
+uses the [two-piece likelihood](../lean/UnivariateML/Family/TwoPieceSGED.lean)
+in join and total width coordinates. Write $w=1/(1+r^2)$ for the
+left width fraction at skew $r>0$. For a join $m$, let $L(m)$ be the
+sum of $|x_i-m|^p$ divided termwise by $w^p$ to its left and
+$(1-w)^p$ to its right.
+
+For $p>1$ the loss is strictly convex. Suppose $a<b$, $c=(a+b)/2$
+and $L(c)<\min(L(a),L(b))$. Convexity puts the unique minimizer $m$
+inside the bracket. Its reflection $2c-m$ is also in the bracket, so
+
+$$
+2L(c)-\max(L(a),L(b))\le L(m)\le L(c).
+$$
+
+This gives both a location enclosure and a minimum loss enclosure from
+the same three sets of power witnesses. The code checks the comparisons
+on rational intervals. The lower bound uses the lower midpoint loss and
+the larger upper endpoint loss. The test loses resolution when the
+bracket is so narrow that the loss differences cannot be separated.
+
+For total width $t$ the left and right widths are $wt$ and $(1-w)t$.
+Their mixture weights are $w$ and $1-w$. Let
+$G_j=\Gamma(j/p)/\Gamma(1/p)$. The first moment about the join in units
+of $t$ is $H=G_2(1-2w)$ and the second is $G_3(w^3+(1-w)^3)$. Thus
+
+$$
+D=\sqrt{G_3(w^3+(1-w)^3)-H^2},\qquad M=m+Ht,\qquad S=Dt.
+$$
+
+At held SD set $t=S/D$. For a nonconstant joint fit the profiled
+width satisfies $t^p=pL(m)/n$. The checker bounds the two gamma ratios
+by comparing their shifted log enclosures with logged rational endpoints,
+then verifies the square-root interval by squaring. It propagates these
+bounds and the entire join and width intervals into the signed binary64
+cells for the public coefficients. The skew-normal pilot uses $p=2$.
+See [reproduction](../validation/rounding/native/skewged64.md#above-shape-one).

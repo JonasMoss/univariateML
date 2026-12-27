@@ -246,7 +246,10 @@ check public moments, including interval and isolated ties respectively.
 [Azzalini skew normal](../validation/rounding/native/sn64.md) uses normal
 tail bounds. [SGEDLaplaceCheck](../lean/UnivariateML/Family/SGEDLaplaceCheck.lean)
 checks the full public mean interval at shape one for held SD and joint
-fits, including the common fitted SD. The other 12 configurations in
+fits, including the common fitted SD.
+[SGEDPowerCheck](../lean/UnivariateML/Family/SGEDPowerCheck.lean) uses
+three loss probes and shifted gamma ratios for both calls above one,
+including the standardized skew normal. The other 10 configurations in
 this group lack numerical Lean replay.
 For [Azzalini skew-t](../validation/rounding/native/st64.md),
 [StudentSkewCheck](../lean/UnivariateML/Family/StudentSkewCheck.lean)

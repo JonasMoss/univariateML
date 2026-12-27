@@ -31,6 +31,7 @@ import UnivariateML.Family.GammaRatioShift
 import UnivariateML.Family.GammaRatioCheck
 import UnivariateML.Family.SkewGammaCheck
 import UnivariateML.Family.SGEDLaplaceCheck
+import UnivariateML.Family.SGEDPowerCheck
 import UnivariateML.Family.GEDLossBox
 import UnivariateML.Family.GEDScaleCheck
 import UnivariateML.Family.GEDJointCheck
@@ -604,6 +605,14 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.SGEDLaplaceCheck.Word.sound
 #print axioms UnivariateML.SGEDLaplaceCheck.Held.correct
 #print axioms UnivariateML.SGEDLaplaceCheck.Joint.correct
+#print axioms UnivariateML.SGEDPowerCheck.threePoint
+#print axioms UnivariateML.SGEDPowerCheck.Valid.sound
+#print axioms UnivariateML.SGEDPowerCheck.Good.sound
+#print axioms UnivariateML.SGEDPowerCheck.Ratio.OK.sound
+#print axioms UnivariateML.SGEDPowerCheck.Moments.OK.sound
+#print axioms UnivariateML.SGEDPowerCheck.Width.OK.sound
+#print axioms UnivariateML.SGEDPowerCheck.Held.correct
+#print axioms UnivariateML.SGEDPowerCheck.Joint.correct
 #print axioms UnivariateML.GEDLossBox.sound
 #print axioms UnivariateML.GEDLocationCheck.Bracket.correct
 #print axioms UnivariateML.GEDScaleCheck.Valid.sound
