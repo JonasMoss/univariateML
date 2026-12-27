@@ -255,10 +255,41 @@ $$
 |\partial_a^2 T_{a+x}(p)|\le |\log p|^3(1+e\,p^a).
 $$
 
-This holds through shape zero. Passing from the quantile to the inverse
-at a fixed observation still requires the argument below.
+This holds through shape zero.
 
-#### Endpoint estimate (not yet checked in Lean)
+#### Inverse displacement (verified in Lean)
+
+The [inverse proof](../../lean/Asymptotics/Families/FKMLRegularInverse.lean)
+holds the observation fixed. Let $p$ be the true left probability,
+$u$ the probability of that observation under the perturbed parameters,
+and $r=\|h\|$. For $a<1$ and $\alpha>\max(0,a)$, `inverse_left`
+proves that for each $\varepsilon>0$ and all sufficiently small $p>0$,
+simultaneously for all $r\le p^\alpha$, there is an interior solution with
+
+$$
+\max\{|\log u-\log p|,|\log(1-u)-\log(1-p)|\}
+\le \varepsilon\,r/p^\alpha.
+$$
+
+Positive scale makes the solution unique by strict monotonicity.
+The theorem `inverse_right` gives the same conclusion with true probability
+$1-p$ and $\alpha>\max(0,b)$ for $b<1$. All four coordinates may move.
+
+In standardized units, the forward error at $p$ is bounded by
+$r[1+C_a(p)+C_b(1-p)]$ where
+$C_a(p)=2(1+|\log p|)|\log p|(1+p^a)$. Multiplication of the bracket
+by $p^{\alpha-a}$ gives a quantity tending to zero. On $[p/2,2p]$
+the trial quantile derivative is at least $e^{-1}2^{a-1}p^{a-1}$
+for sufficiently small $p$. These bounds bracket the inverse and
+give $|u-p|\le\varepsilon p\,r/p^\alpha$ (`left_trial`).
+
+The theorem `inverseAt.log_bound` transfers the two log bounds to log
+density. With $B$ denoting the displayed upper bound, the absolute change
+is at most $|h_1|$ plus the larger of
+$|a+h_2-1|B+|h_2\log p|$ and $|b+h_3-1|B+|h_3\log(1-p)|$.
+The change after subtracting the score still needs a quadratic estimate.
+
+#### Endpoint Taylor remainder (written argument, partially formalized)
 
 Fix true shapes $a,b<1/2$. Choose $\max(a,0)<\alpha<1/2$ and
 $\max(b,0)<\beta<1/2$. At the left end write $p=u$, $s=p^\alpha$,
