@@ -151,6 +151,12 @@ existence:
 
 The skew generalized error distribution extends the exponential-power family with Fernandez-Steel asymmetry. Its location and scale parameters are the mean and standard deviation.
 
+## Correct rounding research
+
+The [fixed-skew pilot](../../../../../dev/validation/rounding/native/skewged64.md)
+estimates public mean, SD or both with shape parameters held for
+[#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 At fixed shape, [two classifications](../../../../../dev/research/evaluations/2026-12-16-sged.md)

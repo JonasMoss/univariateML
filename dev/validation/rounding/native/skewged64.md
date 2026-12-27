@@ -1,0 +1,82 @@
+# Standardized two-piece normal and generalized error fits
+
+[Issue #90](https://github.com/JonasMoss/univariateML/issues/90) ·
+[Header](skewged64.hpp) · [Checks](check_skewged64.py) ·
+[Moment equations](../../../../univariateML-cpp/include/cppunivariate/distributions/sged/README.md#details)
+
+`snorm` holds skew $r>0$. `sged` also holds shape $p>0$.
+Both fit public mean and SD, either jointly or holding one fixed.
+Normal is the case $p=2$. The symmetric case delegates to the
+[GED pilot](ged64.md). These research fits use Arb without numerical
+Lean replay.
+
+## Moving from the mode to the mean
+
+Let $K=\sqrt{\Gamma(3/p)/\Gamma(1/p)}$,
+$A=\Gamma(2/p)/\sqrt{\Gamma(1/p)\Gamma(3/p)}$,
+$h=A(r-1/r)$ and $D=\sqrt{1+(1-A^2)(r-1/r)^2}$.
+Write $w(y)=y/r$ for $y>0$ and $ry$ otherwise. For mode $u$ and
+core scale $s$, the public mean and SD are $M=u+hs$ and $S=Ds$.
+Up to constants the log likelihood is
+
+$$
+-n\log s-(K/s)^p L(u),\qquad L(u)=\sum_i |w(x_i-u)|^p.
+$$
+
+With free mean minimize $L$ even when SD is held. With free SD
+and positive loss its unique optimum at that mode is
+$s=K(pL/n)^{1/p}$. Zero loss permits divergence at vanishing scale.
+The pilot encloses the public coefficients before rounding either.
+
+* For $p>1$ the loss is strictly convex. The derivative divided by
+  $p$ sums $r^p(u-x)^{p-1}$ on the left of the mode and
+  $-r^{-p}(x-u)^{p-1}$ on the right. Bisect within the sample range.
+* For $p=1$ the slope on a gap after observation $j$ has sign
+  $jr^2-(n-j)$. At equality every point of the closed gap wins.
+  The public shift for a joint fit simplifies to $(r-1/r)L/n$.
+  For data 1 through 5 with $r=2$, the mode interval is $[1,2]$,
+  $L=5$, and the maximizing means are $[2.5,3.5]$ at SD $\sqrt{17}/2$.
+  `Multiple` with `interval=true` returns both rounded endpoints in
+  `locations`, even if rounding merges them.
+* For $0<p<1$ the loss is strictly concave between observations
+  and improves towards the sample range from either side. Compare
+  all distinct knots and defer if no strict winner can be proved
+  for a nonsymmetric skew.
+
+## Holding the public mean
+
+For $p\ge1$ the log likelihood in inverse SD $b$ is strictly concave
+by the term $n\log b$ and convexity of the loss of affine residuals.
+Unless all observations equal the held mean, both tails lose.
+At an SD midpoint $S$, put $d_i=KD(x_i-M)/S$, $z_i=d_i+Kh$.
+The sign of optimal SD minus the midpoint equals the sign of
+
+$$
+-n+p\sum_i d_i w'(z_i)\operatorname{sign}(z_i)|w(z_i)|^{p-1}.
+$$
+
+This is minus the inverse SD score times $b$. An ambiguous side
+at a cusp defers. Exact midpoint equality chooses the even word.
+A positive SD rounded to zero has `in_domain=false`.
+
+For nonunit skew the pilot can defer above 128 observations or at
+4608 bits. Below shape one it defers held-mean fits and limits free
+mean to 32 observations. Unsupported cases and unresolved rounding
+cells do not produce estimates.
+
+## Checks
+
+From this directory with FLINT 3, GMP and Python mpmath installed
+
+```sh
+g++ -std=c++17 -O2 -Wall -Wextra -fno-fast-math -ffp-contract=off \
+  check_skewged64.cpp -lflint -lgmp -o /tmp/skewged
+python3 check_skewged64.py /tmp/skewged
+python3 check_skewged64.py /tmp/skewged --campaign
+```
+
+Optimized and UBSan builds matched 104 fixed cases and certified all
+240 seeded fits. Controls minimize loss at 320-bit precision and
+differentiate the log density with the original GED normalization to
+check joint SD. Held-mean checks use both SD cell boundaries.
+The interval example above has a separate exact regression check.

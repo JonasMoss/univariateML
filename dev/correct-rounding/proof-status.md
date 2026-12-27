@@ -200,6 +200,15 @@ Lean results for the held fits. Their restricted joint arguments are
 given in the linked notes. These 17 configurations use native arithmetic
 without Lean numerical replay.
 
+The [two-piece normal and GED](../validation/rounding/native/skewged64.md)
+and [standardized skew Student](../validation/rounding/native/sstd64.md)
+check public moments, including interval and isolated ties respectively.
+[Azzalini skew normal](../validation/rounding/native/sn64.md) uses normal
+tail bounds. [Azzalini skew-t](../validation/rounding/native/st64.md) uses
+a tail bound and interval subdivision for slant, with exact Student scale
+comparisons for zero slant and paired samples. The 17 skew configurations
+have no numerical Lean replay.
+
 ### Held fits and exact controls
 
 * [Ten single-free profile fits](../validation/rounding/held.md) share an

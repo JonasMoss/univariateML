@@ -6,7 +6,7 @@
 
 [What it takes to round a maximum likelihood estimate](lessons.md) follows the project from a two-observation example through the joint audit and the lessons for new families.
 
-The [native inventory](coverage.md) counts **184 configurations across 77 families**,
+The [native inventory](coverage.md) counts **201 configurations across 82 families**,
 including separate count, Kumaraswamy, [held Lomax](../validation/rounding/native/lomax64.md),
 [inverse](../validation/rounding/native/inverse64.md), [uniform](../validation/rounding/native/uniform64.md), [Pareto and power](../validation/rounding/native/power64.md),
 [transformed normal](../validation/rounding/native/logtransform64.md),
@@ -30,9 +30,13 @@ exact trial counts and six real fits. [Triangular](../validation/rounding/native
 compare integer products. The [extreme-value pilot](../validation/rounding/native/extremevalue64.md)
 covers fixed-shape GPD, conditional GEV and two-point all-free GEV.
 
-Forty-one configurations
+Fifty-six configurations
 use [FLINT Arb](../validation/rounding/native/arb64.md) without Lean numerical
-replay. These cover [Prentice generalized gamma](../validation/rounding/native/gengamma64.md),
+replay. These cover [standardized skew normal and GED](../validation/rounding/native/skewged64.md),
+[standardized skew Student](../validation/rounding/native/sstd64.md),
+[Azzalini skew normal](../validation/rounding/native/sn64.md),
+[Azzalini skew-t slant](../validation/rounding/native/st64.md),
+[Prentice generalized gamma](../validation/rounding/native/gengamma64.md),
 [shifted Gompertz](../validation/rounding/native/sgomp64.md),
 [Skellam](../validation/rounding/native/skellam64.md),
 [two Weibull extensions](../validation/rounding/native/weibullextra64.md),

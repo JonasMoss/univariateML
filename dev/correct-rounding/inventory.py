@@ -59,6 +59,10 @@ EXTRA = {
     "sgomp64.hpp": ["sgomp"] * 3,  # restricted joint
     "skellam64.hpp": ["skellam"] * 3,  # restricted joint
     "weibullextra64.hpp": ["pgw", "expweibull"] * 4,
+    "skewged64.hpp": ["snorm", "sged"] * 3,
+    "sstd64.hpp": ["sstd"] * 3,
+    "sn64.hpp": ["sn"] * 5,
+    "st64.hpp": ["st"] * 3,
 }
 
 

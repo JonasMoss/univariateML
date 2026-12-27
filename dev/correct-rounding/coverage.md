@@ -2,11 +2,11 @@
 
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
-Across the C++ research pilots, **184 configurations across 77 families**
+Across the C++ research pilots, **201 configurations across 82 families**
 have native code. **131 configurations** have a Lean route for checking
 individual results. For CMP and CMB the interior replay covers integer
-dispersion. Of the 53 without Lean numerical replay, 41 use [FLINT Arb](../validation/rounding/native/arb64.md)
-and 12 use exact integer or rational comparisons.
+dispersion. Of the 70 without Lean numerical replay, 56 use [FLINT Arb](../validation/rounding/native/arb64.md)
+and 14 use exact integer or rational comparisons.
 Only the U1 rows use a common portable certificate format.
 
 | Interface | Additional configurations | Cumulative configurations | Cumulative families |
@@ -51,6 +51,16 @@ Only the U1 rows use a common portable certificate format.
 | [sgomp64.hpp](../validation/rounding/native/sgomp64.md) | 3 | 173 | 74 |
 | [skellam64.hpp](../validation/rounding/native/skellam64.md) | 3 | 176 | 75 |
 | [weibullextra64.hpp](../validation/rounding/native/weibullextra64.md) | 8 | 184 | 77 |
+| [skewged64.hpp](../validation/rounding/native/skewged64.md) | 6 | 190 | 79 |
+| [sstd64.hpp](../validation/rounding/native/sstd64.md) | 3 | 193 | 80 |
+| [sn64.hpp](../validation/rounding/native/sn64.md) | 5 | 198 | 81 |
+| [st64.hpp](../validation/rounding/native/st64.md) | 3 | 201 | 82 |
+
+The three standardized skew families hold skew and any shape parameter.
+They free the public mean, SD or both, subject to the sample restrictions
+in the linked notes. Azzalini skew normal frees one parameter or holds
+location or slant. Azzalini skew-t holds location and degrees of freedom
+and fits slant, scale at zero slant, or scale and slant on paired data.
 
 Prentice generalized gamma holds shape. Shifted Gompertz and Skellam
 each fit either parameter alone. Their joint fits cover samples with
@@ -229,8 +239,8 @@ inference outside its scope.
 ## Where to extend coverage
 
 The [base existence atlas](../research/existence-atlas/atlas.csv) lists
-88 family IDs. In addition to the 77 above, `invweibull` uses the
-zero-threshold Fréchet calls, leaving **10 IDs without a native route**
+88 family IDs. In addition to the 82 above, `invweibull` uses the
+zero-threshold Fréchet calls, leaving **5 IDs without a native route**
 in this inventory. A family counts as soon as one configuration is covered.
 For example, free-size binomial and free-threshold Fréchet remain outside
 the pilot. The atlas includes all-held rows and uses different groupings
@@ -246,7 +256,7 @@ when the all-free problem has no solution.
 
 | Families | First useful check |
 | --- | --- |
-| `sged`, `snorm`, `sstd`, `sn`, `st`, `tlambda` | Identify fixed-shape or fixed-location subproblems before handling support boundaries, multiple modes or skew limits. |
+| `tlambda` | Start with fixed shape and check support boundaries and competing modes. |
 | `emg`, `nig`, `slash`, `bhatt` | Develop bounds for the individual likelihood kernels and their derivatives. Assess global optimality separately for each hold. |
 
 Some families need separate treatment even when a held fit is simple.

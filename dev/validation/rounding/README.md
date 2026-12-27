@@ -21,6 +21,10 @@ add conditional searches and a two-point all-free GEV fit.
 include joint fits at fixed shape or exponent. [Skellam](native/skellam64.md)
 and [shifted Gompertz](native/sgomp64.md) include restricted joint samples.
 
+[Skew GED and skew normal](native/skewged64.md) and [skew Student](native/sstd64.md)
+report standardized moments. The Azzalini [skew-normal](native/sn64.md)
+and [skew-t](native/st64.md) pilots use location, scale and slant.
+
 The [portable certificate replay](certificates/README.md)
 covers **45 configurations** in a separate Lean process. These include
 all 37 configurations in the header-only fitter. The standalone C++
