@@ -169,5 +169,308 @@ inline QgaussResult bounded(span x, double lo, double hi, double eta, double mu,
   return stop(eta, QgaussStatus::IterationFailure, maxit);
 }
 
+// Equal-exponent scale-zero path at a held location or a largest atom.
+// The shape coordinate in the shared Student collapse path is df.
+inline QgaussResult collapse(span x, double mu, double eta) {
+  const double df = 1 / eta;
+  ExtendedReal ll = x.size() * qgauss_log_mode(eta);
+  ExtendedReal magnitude = std::abs(ll);
+  for (double v : x) if (v != mu) {
+    const ExtendedReal term = (1 + df) * (special::log_abs_difference(v, mu) + .5 * std::log(eta));
+    ll -= term;
+    magnitude += std::abs(term);
+  }
+  auto r = stop(eta, QgaussStatus::ScaleBoundary);
+  r.logLik = r.stop_detail.limit_loglik = static_cast<double>(ll);
+  r.stop_detail.limit_model = StopModel::TCollapsePath;
+  r.stop_detail.limit_coef = {mu, df};
+  const double margin = 32 * std::numeric_limits<double>::epsilon() *
+      (1 + x.size()) * (1 + magnitude);
+  r.stop_detail.loglik_lower = r.logLik - margin;
+  r.stop_detail.loglik_upper = r.logLik + margin;
+  return r;
+}
+
+// For k exact matches the sign at zero is sign(delta). For all nonzero
+// residuals of size r the unique scale is r sqrt(delta/n). Monotonicity
+// in each |residual| therefore supplies both ends of the root bracket.
+inline QgaussResult student_scale(span x, double eta, double mu, double tol, int maxit) {
+  ExtendedReal lo = INFINITY, hi = 0;
+  std::size_t k = 0;
+  for (double v : x) {
+    if (v == mu) { ++k; continue; }
+    const auto d = std::abs(static_cast<ExtendedReal>(v) - mu);
+    lo = std::min(lo, d);
+    hi = std::max(hi, d);
+  }
+  const double delta = std::fma(-eta, static_cast<double>(k), static_cast<double>(x.size() - k));
+  if (delta < 0) return stop(eta, QgaussStatus::Unbounded);
+  if (delta == 0) return collapse(x, mu, eta);
+  const ExtendedReal factor = std::sqrt(static_cast<ExtendedReal>(delta) / x.size());
+  lo *= factor;
+  hi *= factor;
+  if (!(lo > 0 && std::isfinite(hi))) return stop(eta, QgaussStatus::NumericalFailure);
+  // Use the complement of the ordinary score near collapse. This retains
+  // the sign even when a separately rounded reciprocal df would erase it.
+  const bool complement = eta >= .25 || delta < .25 * (x.size() - k);
+  const ExtendedReal e = eta;
+  const auto score = [&](ExtendedReal s) {
+    ExtendedReal g = complement ? delta : -static_cast<ExtendedReal>(k);
+    for (double v : x) if (v != mu) {
+      const ExtendedReal z = (static_cast<ExtendedReal>(v) - mu) / s;
+      if (complement) g -= (1 + e) / (1 + e * z * z);
+      else {
+        const ExtendedReal t = std::abs(z) > 1 ? 1 / z : z;
+        g += std::abs(z) > 1 ? (1 - t * t) / (e + t * t) : (t * t - 1) / (1 + e * t * t);
+      }
+    }
+    return g;
+  };
+  int it = 0;
+  const double goal = std::min(.25 * tol, 1e-14);
+  while (it < maxit && hi - lo > goal * lo) {
+    const auto mid = std::sqrt(lo) * std::sqrt(hi);
+    if (!(lo < mid && mid < hi)) break;
+    ++it;
+    if (score(mid) > 0) lo = mid;
+    else hi = mid;
+  }
+  if (hi - lo > .5 * tol * lo) return stop(eta, QgaussStatus::IterationFailure, it);
+  const double s = static_cast<double>(lo + (hi - lo) / 2);
+  if (lo != hi && !(score(s * (1 - .75 * tol)) > 0 && score(s * (1 + .75 * tol)) < 0))
+    return stop(eta, QgaussStatus::NumericalFailure, it);
+  return evaluate(x, mu, s, eta, it);
+}
+
+// For equal masses at lo and hi with scale held, minimizing the product
+// ((mu-lo)^2+a^2)((mu-hi)^2+a^2), a^2=sigma^2/eta, suffices. In centered
+// coordinates the two off-center maxima coalesce at a = half-range.
+inline QgaussResult pair_locations(span x, double lo, double hi, double eta, double sigma) {
+  const ExtendedReal h = static_cast<ExtendedReal>(hi) / 2 - static_cast<ExtendedReal>(lo) / 2;
+  const ExtendedReal a = sigma / std::sqrt(static_cast<ExtendedReal>(eta));
+  if (a >= h) return evaluate(x, interval_midpoint(lo, hi), sigma, eta);
+  const ExtendedReal z = std::sqrt(h - a) * std::sqrt(h + a);
+  const ExtendedReal gap = a * (a / (h + z));
+  const double left = static_cast<double>(lo + gap), right = static_cast<double>(hi - gap);
+  if (!(left < right)) return stop(eta, QgaussStatus::NumericalFailure);
+  auto r = evaluate(x, left, sigma, eta);
+  Point points[2];
+  points[0].estimate.values = {left, sigma, eta};
+  points[1].estimate.values = {right, sigma, eta};
+  r.maximizers.dimension = 3;
+  r.maximizers.arbitrary_choice = true;
+  if (r.maximizers.add_points({points, 2}) != MaxsetStatus::Ok)
+    return stop(eta, QgaussStatus::NumericalFailure);
+  return r;
+}
+
+// A location root isolated by lst still needs a public-coordinate check
+// for the requested tolerance. The derivative of z/(1+eta*z^2) is least
+// at eta*z^2=3. Bound it on the full local ball, including the coalescence.
+inline QgaussResult refine_location(span x, double mu, double sigma, double eta,
+                                    double tol, int maxit) {
+  const ExtendedReal rho = .5 * std::min(tol, 1e-10);
+  const ExtendedReal e = eta;
+  const auto curvature = [](ExtendedReal w) { return (1 - w) / (1 + w) / (1 + w); };
+  ExtendedReal shift = 0;
+  for (int it = 0; it <= maxit; ++it) {
+    ExtendedReal g = 0, h = 0, lower = 0, mag = 0;
+    for (double v : x) {
+      const ExtendedReal z = (static_cast<ExtendedReal>(v) - mu) / sigma - shift;
+      const ExtendedReal w = e * z * z, t = std::abs(z);
+      g += z / (1 + w);
+      mag += t / (1 + w);
+      h += curvature(w);
+      const ExtendedReal left = std::max<ExtendedReal>(0, t - rho);
+      const ExtendedReal right = t + rho;
+      lower += curvature(std::clamp<ExtendedReal>(3, e * left * left, e * right * right));
+    }
+    if (!(h > 0)) break;
+    if (std::abs(g) + 8 * std::numeric_limits<ExtendedReal>::epsilon() * mag < rho * lower &&
+        std::abs(g / h) < 1e-14)
+      return evaluate(x, static_cast<double>(mu + shift * sigma), sigma, eta, it);
+    shift += g / h;
+    if (!std::isfinite(shift)) break;
+  }
+  return stop(eta, QgaussStatus::IterationFailure, maxit);
+}
+
+inline QgaussResult student_location(span x, double lo, double hi, double eta,
+                                     double sigma, double tol, int maxit) {
+  if (lo == hi) return evaluate(x, lo, sigma, eta);
+  if (std::count(x.begin(), x.end(), lo) * 2 == static_cast<std::ptrdiff_t>(x.size()) &&
+      std::count(x.begin(), x.end(), hi) * 2 == static_cast<std::ptrdiff_t>(x.size()))
+    return pair_locations(x, lo, hi, eta, sigma);
+  // Throughout this interval each term in the location score decreases.
+  const ExtendedReal width = static_cast<ExtendedReal>(hi) - lo;
+  if (std::sqrt(static_cast<ExtendedReal>(eta)) * width < sigma) {
+    const auto fit = refine_location(x, norm_detail::moments(x).mean, sigma, eta, tol, maxit);
+    if (fit.status == QgaussStatus::Ok) return fit;
+  }
+  const auto roots = t_location_detail::solve(x, sigma, 1 / eta, maxit);
+  if (!roots.failure)
+    return refine_location(x, roots.location, sigma, eta, tol, maxit);
+  // Tied value bounds and exhausted interval comparisons need not discard
+  // an accurate finite local solution. Keep the best refined candidate.
+  auto best = stop(eta, roots.failure == 1 ? QgaussStatus::Budget :
+                        roots.failure == 2 ? QgaussStatus::Unresolved : QgaussStatus::NumericalFailure);
+  for (const auto& c : roots.detail.candidates) {
+    const auto fit = refine_location(x, c.coef[0], sigma, eta, tol, maxit);
+    if (fit.status == QgaussStatus::Ok &&
+        (best.status != QgaussStatus::Ok || fit.logLik > best.logLik)) best = fit;
+  }
+  if (best.status == QgaussStatus::Ok) {
+    best.certified = false;
+    best.singleton_proved = false;
+  } else {
+    best.stop_detail = roots.detail;
+    for (auto& c : best.stop_detail.candidates) {
+      c.model = StopModel::None;
+      c.coef[2] = eta;
+    }
+  }
+  return best;
+}
+
+// At two atoms the two stationary equations imply that the standardized
+// residuals have product -1. Their ratio then follows from the masses.
+inline QgaussResult pair_joint(span x, double lo, double hi, double eta, double nlo) {
+  const double nhi = x.size() - nlo;
+  if (eta == 1 && nlo == nhi) {
+    auto r = evaluate(x, interval_midpoint(lo, hi), hi / 2 - lo / 2, eta);
+    Relation relation;
+    relation.form = RelationForm::Semicircle;
+    relation.anchors = {lo, hi};
+    relation.axes[0] = interval(lo, hi, false, false);
+    relation.axes[1] = interval(0, maxset_inf, false, false);
+    relation.axes[2] = fixed(eta);
+    r.maximizers.dimension = 3;
+    if (r.maximizers.add_relation(relation) != MaxsetStatus::Ok)
+      return stop(eta, QgaussStatus::NumericalFailure);
+    return r;
+  }
+  const ExtendedReal a = std::fma(-eta, nlo, nhi), b = std::fma(-eta, nhi, nlo);
+  const ExtendedReal half = static_cast<ExtendedReal>(hi) / 2 - static_cast<ExtendedReal>(lo) / 2;
+  const double m = static_cast<double>(a <= b ? lo + half * (2 * a / (a + b)) :
+                                                  hi - half * (2 * b / (a + b)));
+  const double s = static_cast<double>(half * (2 * std::sqrt(a * b) / (a + b)));
+  return evaluate(x, m, s, eta);
+}
+
+inline QgaussResult student_joint(span x, double lo, double hi, double eta, double tol, int maxit) {
+  if (lo == hi) return stop(eta, QgaussStatus::Unbounded);
+  std::vector<double> y(x.begin(), x.end());
+  std::sort(y.begin(), y.end());
+  std::size_t largest = 0, nlo = 0;
+  double atom = NAN;
+  for (std::size_t i = 0, j; i < y.size(); i = j) {
+    j = i + 1;
+    while (j < y.size() && y[j] == y[i]) ++j;
+    if (i == 0) nlo = j;
+    if (j - i > largest) { largest = j - i; atom = y[i]; }
+  }
+  // A rounded 1/eta can turn strict mass into equality. Decide collapse
+  // directly on the held binary64 eta before invoking lst.
+  const double delta = std::fma(-eta, static_cast<double>(largest),
+                                static_cast<double>(x.size() - largest));
+  if (delta < 0) return stop(eta, QgaussStatus::Unbounded);
+  const bool pair = y[nlo] == hi;
+  if (delta == 0 && eta <= 1 && !(pair && eta == 1)) return collapse(x, atom, eta);
+  if (pair) return pair_joint(x, lo, hi, eta, nlo);
+  if (!std::isfinite(1 / eta)) {
+    // At the normal fit sum(z^2)=n, so the perturbation in each mean
+    // score is O(n*eta), below binary64 resolution even for size_t n.
+    const auto normal = norm_mle(x);
+    return evaluate(x, normal.mean, normal.sd, eta);
+  }
+  auto fit = lst_mle_fixed_df(x, 1 / eta, tol, maxit);
+  if (fit.status != LstStatus::Ok) {
+    // Near a collapse EM can converge too slowly. Its last iterate is
+    // still a nomination for the local Newton accuracy test.
+    for (const auto& c : fit.stop_detail.candidates) {
+      if (c.coef.size() != 3 || c.model != StopModel::Lst) continue;
+      LstResult trial{c.coef[0], c.coef[1], 1 / eta, NAN, fit.iterations, LstStatus::Ok};
+      if (t_local_accuracy::refine(trial, x, NAN, NAN, trial.df, tol, maxit, false, trial.df) &&
+          (fit.status != LstStatus::Ok || trial.logLik > fit.logLik)) {
+        fit.mu = trial.mu;
+        fit.sigma = trial.sigma;
+        fit.logLik = trial.logLik;
+        fit.status = LstStatus::Ok;
+        fit.certified = false;
+      }
+    }
+  }
+  if (fit.status != LstStatus::Ok) {
+    const auto status = fit.status == LstStatus::IterationFailure ?
+        QgaussStatus::IterationFailure : QgaussStatus::NumericalFailure;
+    return stop(eta, status, fit.iterations);
+  }
+  auto r = evaluate(x, fit.mu, fit.sigma, eta, fit.iterations);
+  r.certified = fit.certified;
+  r.singleton_proved = eta <= 1;
+  if (delta == 0 && eta > 1) {
+    // With subunit df a finite maximizer may beat the zero-scale face.
+    // Never return a local fit already dominated by an equality envelope.
+    for (std::size_t i = 0, j; i < y.size(); i = j) {
+      j = i + 1;
+      while (j < y.size() && y[j] == y[i]) ++j;
+      if (j - i == largest && r.logLik < collapse(x, y[i], eta).stop_detail.loglik_lower)
+        return stop(eta, QgaussStatus::Unresolved, fit.iterations);
+    }
+  }
+  return r;
+}
+
 }  // namespace qgauss_fixed_detail
+
+// NaN marks a free nuisance coordinate. A fixed eta is never clipped, and
+// none of the ordinary normal, uniform or Student members is an escape.
+inline QgaussResult qgauss_fixed(span x, double eta, double mu, double sigma,
+                                  double tol, int maxit) {
+  namespace cond = qgauss_fixed_detail;
+  const bool location = std::isnan(mu), scale = std::isnan(sigma);
+  if (!std::isfinite(eta) || (!location && !std::isfinite(mu)) ||
+      (!scale && !(sigma > 0 && std::isfinite(sigma))) ||
+      ((location || scale) && !(tol > 0 && std::isfinite(tol) && maxit > 0)))
+    return cond::stop(eta, QgaussStatus::InvalidArgument);
+  if (x.empty()) return cond::stop(eta, QgaussStatus::InvalidInput);
+  double lo = x[0], hi = x[0];
+  for (double v : x) {
+    if (!std::isfinite(v)) return cond::stop(eta, QgaussStatus::InvalidInput);
+    lo = std::min(lo, v);
+    hi = std::max(hi, v);
+  }
+  if (!location && !scale) return cond::evaluate(x, mu, sigma, eta, 0, true);
+  if (eta < -1) {
+    if (scale) return cond::stop(eta, QgaussStatus::Unbounded);
+    const auto half = static_cast<ExtendedReal>(hi) / 2 - static_cast<ExtendedReal>(lo) / 2;
+    const auto width = sigma / std::sqrt(-static_cast<ExtendedReal>(eta));
+    if (half > width) return cond::stop(eta, QgaussStatus::OutsideSupport);
+    return cond::stop(eta, half < width ? QgaussStatus::Unbounded : QgaussStatus::SingularEndpoint);
+  }
+  maxit = static_cast<int>(solver_budget(maxit));
+  auto r = [&]() {
+    if (eta == -1) return cond::uniform(x, lo, hi, mu, sigma);
+    if (eta < 0) return cond::bounded(x, lo, hi, eta, mu, sigma, tol, maxit);
+    if (eta == 0) {
+      const auto fit = norm_mle(x, mu, sigma);
+      if (fit.status == NormStatus::Unbounded) return cond::stop(eta, QgaussStatus::Unbounded);
+      if (fit.status != NormStatus::Ok) return cond::stop(eta, QgaussStatus::NumericalFailure);
+      return cond::evaluate(x, fit.mean, fit.sd, eta);
+    }
+    if (!location) return cond::student_scale(x, eta, mu, tol, maxit);
+    if (!scale) return cond::student_location(x, lo, hi, eta, sigma, tol, maxit);
+    return cond::student_joint(x, lo, hi, eta, tol, maxit);
+  }();
+  if (r.status == QgaussStatus::Ok && (tol < std::numeric_limits<double>::epsilon() ||
+                                     (scale && r.sigma < std::numeric_limits<double>::min()))) {
+    record_accuracy(r, tol, {r.mu, r.sigma, eta},
+                    {location ? std::max(std::abs(r.mu), r.sigma) : 0, scale ? r.sigma : 0, 0});
+    if (r.stop_detail.accuracy_stop != AccuracyStop::None ||
+        (scale && coefficient_spacing(r.sigma, r.sigma) > tol))
+      r.status = QgaussStatus::NumericalFailure;
+  }
+  return r;
+}
+
 }  // namespace cppunivariate
