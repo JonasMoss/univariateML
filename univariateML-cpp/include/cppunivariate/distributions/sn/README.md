@@ -142,6 +142,11 @@ The Azzalini skew-normal extends the normal distribution by a smooth shape param
 
 The alpha = 1 member has CDF Phi(z)^2, so its exact quarter quantile is the location (with reflection for alpha = -1). Near these quarter probabilities, the inverse uses the normal inverse of sqrt(p); rationalizing sqrt(p)-1/2 preserves natural-probability offsets, and halving an exact logarithmic input preserves its nonzero offset from the mathematical quarter.
 
+## Correct rounding research
+
+The [conditional Azzalini skew-normal pilot](../../../../../dev/validation/rounding/native/sn64.md)
+rounds five held-parameter fits for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 The [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-skewreal.md) derives the stated limits and held-parameter conditions.
