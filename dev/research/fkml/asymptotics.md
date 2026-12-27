@@ -223,9 +223,104 @@ $$
 
 The proof subtracts each score before bounding the absolute tail error.
 The central and tail scores can have nonzero means that cancel only in
-the full sample. Issue #114 still needs the deterministic estimates above,
-identification of $H$ with minus the information and localization of global
-maximizers. At $-1$ the ambient gradient remains
+the full sample.
+
+### One-observation Taylor bound and integrability
+
+The [Lean Taylor proof](../../lean/Asymptotics/Families/FKMLRegularTaylor.lean)
+gives a sharper reduction. For any positive scale and $0<u<1$,
+`observation_taylor` proves
+
+$$
+D(h,u)=\tfrac12\langle H(u)h,h\rangle+o(\|h\|^2),
+\qquad H(u)=D_h^2 L(0,u).
+$$
+
+For fixed $u$, take $h=tv$ and let $t\downarrow0$. Any local bound
+$|D(h,u)|\le B(u)\|h\|^2$ implies
+$|\langle H(u)v,v\rangle|\le2B(u)\|v\|^2$. Symmetry and the Rayleigh
+quotient give $\|H(u)\|\le2B(u)$, so an integrable scalar bound also
+proves Hessian integrability (`TailBound.integrable`). The neighborhood
+can depend arbitrarily on $u$ for this implication.
+
+For the stochastic expansion, `core_taylor` and `patch_tails` handle
+any fixed compact middle interval. The theorem `power_tail_windows`
+therefore needs just the displayed bound on $D$ near the two ends with
+$w(u)=c(u^{-\alpha}+(1-u)^{-\beta})$ and $B=w^2$, where
+$\alpha,\beta<1/2$. It proves both integrability and the expansion.
+Lean also verifies a moving-shape estimate for the quantile itself.
+For $|x\log p|\le1$, `velocity_shape_deriv` and `moving_acceleration` give
+
+$$
+|\partial_a^2 T_{a+x}(p)|\le |\log p|^3(1+e\,p^a).
+$$
+
+This holds through shape zero. Passing from the quantile to the inverse
+at a fixed observation still requires the argument below.
+
+#### Endpoint estimate (not yet checked in Lean)
+
+Fix true shapes $a,b<1/2$. Choose $\max(a,0)<\alpha<1/2$ and
+$\max(b,0)<\beta<1/2$. At the left end write $p=u$, $s=p^\alpha$,
+$h=sz$, $v=pe^y$ and $Q_{a,b}(v)=T_b(1-v)-T_a(v)$, with
+$T_a(v)=\int_v^1 t^{a-1}\,dt$. Use the scaled inverse equation
+
+$$
+F_p(z,y)=p^{-a}\{sz_0+e^{sz_1}Q_{a+sz_2,b+sz_3}(v)-Q_{a,b}(p)\}=0.
+$$
+
+On $\|z\|,|y|\le1$ and for sufficiently small $p$, the derivative
+
+$$
+\partial_yF_p=e^{sz_1}\left[
+ e^{ay+sz_2(\log p+y)}+p^{-a}v(1-v)^{b+sz_3-1}\right]
+$$
+
+is bounded below by a positive constant independent of $p$. It and its
+first derivatives are bounded above in absolute value, since
+$s|\log p|$ is bounded, $v\asymp p$, and $1-a>0$.
+For the remaining derivatives use, for $0\le j\le2$,
+
+$$
+|\partial_A^j T_A(v)|\le
+ C(1+|\log p|^{j+1})(1+p^a),\qquad A=a+sz_2.
+$$
+
+Indeed $t^{sz_2}$ stays bounded on $[v,1]$ and the substitution
+$t=e^{-r}$ bounds the integral by its interval length times the
+maximum of $r^j e^{-ar}$ there. This covers $a=0$ as well.
+The opposite tail and its shape derivatives are bounded since
+$1-v$ stays away from zero. Each first or second pure $z$ derivative
+(including mixed coordinates) contains at least one factor $s$.
+Thus their bounds involve at most
+$C(p^{\alpha-a}+p^\alpha)(1+|\log p|^3)$, uniformly bounded.
+
+Since $F_p(0,0)=0$, the bound on $\partial_z F_p$ and the lower bound
+on $\partial_y F_p$ give opposite signs at $y=\pm1$ for $\|z\|\le r$
+with one $r>0$ independent of $p$. The unique root $y_p(z)$ stays inside
+the interval. Implicit differentiation gives uniformly bounded first and
+second derivatives, dividing by $\partial_y F_p$ at each step.
+
+Up to a constant independent of $z$, the log density there is
+
+$$
+-sz_1-\log\left[
+ e^{(a-1)y+sz_2(\log p+y)}
+ +p^{1-a}(1-pe^y)^{b+sz_3-1}\right],\qquad y=y_p(z).
+$$
+
+The first summand inside the logarithm is uniformly positive. Both
+summands and their first two derivatives are bounded by the preceding
+estimates. Taylor's theorem in $z$ now gives
+$|D(h,p)|\le C p^{-2\alpha}\|h\|^2$ for $\|h\|\le r p^\alpha$.
+Reflection exchanges the shapes and reverses the location shift,
+preserving the norm. This gives the right bound with $1-p,\beta$.
+Choose $c$ at least both reciprocal radii and both square roots of the
+remainder constants to obtain the hypothesis of `power_tail_windows`.
+
+Issue #114 still needs the endpoint estimate in Lean, identification
+of $H$ with minus the information and localization of global maximizers.
+At $-1$ the ambient gradient remains
 Gaussian and the fitted shape must respect the one-sided constraint.
 
 See the [Lean results and residual test](fractional_lean.md) for the
