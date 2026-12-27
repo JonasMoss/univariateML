@@ -46,7 +46,7 @@ The linked reports include reproduction commands. Counts below come from those r
 | [GED](../validation/rounding/native/ged64.md) | 56 fixed and 168 seeded. | 150 unique, ten median intervals and eight discrete ties in the campaign. |
 | [Folded normal](../validation/rounding/native/foldnorm64.md) | 50 fixed and 240 seeded. | 239 certified and one unbounded in the campaign. |
 | [Triangular](../validation/rounding/native/triang64.md) | 63 fixed and 320 seeded. | Lean accepted 362 outcomes, including 75 tied sets, and rejected 619 mutations. |
-| [GPD and GEV](../validation/rounding/native/extremevalue64.md) | 103 fixed and 288 seeded. | Lean accepted 260 outcomes and rejected 394 mutations across both families. |
+| [GPD and GEV](../validation/rounding/native/extremevalue64.md) | 110 fixed and 288 seeded. | Lean accepted 321 outcomes and rejected 634 mutations across both families. |
 | [Generalized gamma](../validation/rounding/native/gengamma64.md) | 82 fixed and 150 seeded. | All 150 seeded fits certified at fixed shape. |
 | [Shifted Gompertz](../validation/rounding/native/sgomp64.md) | 61 fixed and 240 seeded. | All seeded fits certified, including the restricted joint fit. |
 | [Skellam](../validation/rounding/native/skellam64.md) | 57 fixed and 240 seeded. | All seeded fits certified, including 80 joint single-magnitude fits. |

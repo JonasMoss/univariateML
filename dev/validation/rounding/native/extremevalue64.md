@@ -11,7 +11,7 @@ The returned free coordinates follow location, scale, shape order.
 `Certified` gives nearest-even words. Check `in_domain` separately for
 positive scale and positive likelihood on the sample after rounding.
 [Lean replay](../../../lean/UnivariateML/Family/ExtremeValueCheck.lean)
-covers finite outputs with shape held at −1.
+covers finite outputs with shape held at −1 and the all-free GEV two-level case.
 [GPDCheck](../../../lean/UnivariateML/Family/GPDCheck.lean) extends
 both GPD configurations to arbitrary held shapes.
 
@@ -121,8 +121,17 @@ Every feasible scale $t$ satisfies $(s-d)(t-s)\ge0$. This and
 $\log(s/t)<s/t-1$ give a strict likelihood comparison for every
 $t\ne s$, including when the maximum occurs at the support boundary.
 
-The proofs assume exact input conversion. The support flag after rounding,
-GEV non-fit statuses and comparisons across shapes are outside these checks.
+## Lean replay across GEV shapes
+
+`TwoLevel.correct` checks that both levels occur and no other value occurs.
+It checks the minimum count and all three nearest-even words. The
+[weighted pair proof](../../../research/gev-two-level.md) excludes every
+competing shape in $[-1,1]$ including the Gumbel limit. `Majority.correct`
+checks unboundedness at shape one for a strict majority at the minimum,
+including constant samples and samples with more than two distinct values.
+
+The proofs assume exact input conversion. Rounded support flags, invalid
+inputs, overflows, deferrals and other GEV non-fit statuses remain external.
 
 ## Reproduction
 
@@ -137,12 +146,13 @@ python3 check_extremevalue64.py /tmp/ext --lean
 python3 check_extremevalue64.py /tmp/ext --lean --campaign
 ```
 
-Optimized and UBSan builds matched 103 fixed and 288 seeded requests.
+Optimized and UBSan builds matched 110 fixed and 288 seeded requests.
 The campaign had 282 unique fits, five unbounded and one unattained.
 The controls check both rounding cuts by rational arithmetic or
 320-bit numerical differentiation of log likelihoods. They also check
 support separately and include half-subnormal, overflow and collapse cases.
-Lean accepted 65 fixed and 195 seeded outcomes and rejected 108 and 286
+Lean accepted 78 fixed and 243 seeded outcomes and rejected 156 and 478
 mutations respectively. GPD accounts for 120 finite fits, 20 unbounded
-likelihoods and five unattained suprema. Tests include sign changes at zero and ties
+likelihoods and five unattained suprema. The all-free GEV cases add 57 finite fits and
+four majority collapses. Tests include sign changes at zero and ties
 between adjacent normal words of both parities.

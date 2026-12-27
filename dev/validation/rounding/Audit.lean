@@ -525,6 +525,8 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.ExtremeValueCheck.Location.correct
 #print axioms UnivariateML.ExtremeValueCheck.Scale.correct
 #print axioms UnivariateML.ExtremeValueCheck.Joint.correct
+#print axioms UnivariateML.ExtremeValueCheck.TwoLevel.correct
+#print axioms UnivariateML.ExtremeValueCheck.Majority.correct
 #print axioms UnivariateML.ExtremeValueCheck.Pareto.correct
 #print axioms UnivariateML.LocScaleGPD.held_scale_root
 #print axioms UnivariateML.GPDCheck.Accept.correct

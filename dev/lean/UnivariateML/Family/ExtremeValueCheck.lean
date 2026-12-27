@@ -1,6 +1,7 @@
 module
 
 public import UnivariateML.Family.HeldSweepGEV
+public import UnivariateML.Family.EVGEV
 public import UnivariateML.Family.GPD
 public import UnivariateML.Family.LogisticCheck
 import Mathlib.Tactic
@@ -15,8 +16,8 @@ maximum, reconstruct the target and test the signed nearest-even cells.
 
 ## Deviations
 
-Only shape −1 and finite free words are covered. The post-rounding
-support flag, input conversion and non-fit statuses are external.
+GEV shape comparisons cover two levels and strict minimum majorities. The post-rounding
+support flag, input conversion, overflow and deferrals are external.
 -/
 
 @[expose] public section
@@ -171,5 +172,46 @@ theorem Pareto.correct {u : Option ℕ} (ok : Pareto x M a u v) :
   simp only [value,GPD.logLik,GPD.logDensity,add_neg_cancel,zero_mul,sub_zero,
     Finset.sum_const,Finset.card_univ,Fintype.card_fin,nsmul_eq_mul]
   exact mul_lt_mul_of_pos_left (neg_lt_neg (Real.log_lt_log hs strict)) hn
+
+def count (x : Fin n → ℚ) (a : ℚ) := (Finset.univ.filter fun i ↦ x i = a).card
+
+private theorem count_eq (x : Fin n → ℚ) (a : ℚ) :
+    Frechet.minimumCount (GEV.lowerGaps (data x) a) = count x a := by
+  simp [Frechet.minimumCount,GEV.lowerGaps,data,sub_eq_zero,count]
+
+def TwoLevel (x : Fin n → ℚ) (a M : ℚ) (w v u : ℕ) :=
+  a < M ∧ (∀ i, x i = a ∨ x i = M) ∧ (∃ i, x i = a) ∧ (∃ i, x i = M) ∧
+  2 * count x a ≤ n ∧ Word (avg x) w ∧ Word (M - avg x) v ∧ Word (-1) u
+
+instance (x : Fin n → ℚ) (a M : ℚ) (w v u : ℕ) : Decidable (TwoLevel x a M w v u) := by
+  unfold TwoLevel
+  infer_instance
+
+theorem TwoLevel.correct {u : ℕ} (ok : TwoLevel x a M w v u) :
+    ∃ p, GEV.IsMLE (data x) (-1) p ∧ rounds p.1 w ∧ rounds p.2 v ∧ rounds (-1) u ∧
+      ∀ ξ ∈ Icc (-1 : ℝ) 1, ∀ q ∈ GEV.domain (data x) ξ,
+        (ξ,q) ≠ (-1,p) → GEV.logLik (data x) ξ q < GEV.logLik (data x) (-1) p := by
+  obtain ⟨lt,levels,lo,hi,half,hw,hv,hu⟩ := ok
+  obtain ⟨best,win⟩ := EVGEV.two_level (x := data x) (Rat.cast_lt.mpr lt)
+    (by simpa [data] using levels) (by simpa [data] using lo) (by simpa [data] using hi)
+    (by rwa [count_eq])
+  exact ⟨_,best,by simpa [avg,data] using hw.sound,by simpa [avg,data] using hv.sound,
+    by simpa using hu.sound,win⟩
+
+/-- The majority test also applies to constant samples and to more than two levels. -/
+def Majority (x : Fin n → ℚ) (a : ℚ) :=
+  (∀ i, a ≤ x i) ∧ (∃ i, x i = a) ∧ n < 2 * count x a
+
+instance (x : Fin n → ℚ) (a : ℚ) : Decidable (Majority x a) := by
+  unfold Majority
+  infer_instance
+
+theorem Majority.correct (ok : Majority x a) :
+    ¬ BddAbove (GEV.logLik (data x) 1 '' GEV.domain (data x) 1) := by
+  obtain ⟨low,⟨i,hi⟩,many⟩ := ok
+  apply GEV.positive_unbounded (Nat.zero_lt_of_lt i.isLt) (by norm_num)
+    (m := (a : ℝ)) (by simpa [data] using low) ⟨i,by simp [data,hi]⟩
+  rw [Frechet.collapseExponent,count_eq,inv_one,one_mul]
+  linarith [show (n : ℝ) < 2 * count x a by exact_mod_cast many]
 
 end UnivariateML.ExtremeValueCheck

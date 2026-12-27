@@ -17,7 +17,8 @@ trial comparisons and Arb enclosures for the real shapes.
 [triangular](native/triang64.md) and [GPD and GEV](native/extremevalue64.md)
 add conditional searches and a two-point all-free GEV fit.
 Lean checks all three triangular fits, including complete mode ties, endpoint overflow and width collapse.
-Lean replays finite words for GEV at shape −1 and GPD at arbitrary held shapes.
+Lean replays finite words for GEV at shape −1, the all-free two-level
+GEV fit and GPD at arbitrary held shapes.
 
 [Generalized gamma](native/gengamma64.md) and [two Weibull extensions](native/weibullextra64.md)
 include joint fits at fixed shape or exponent. [Skellam](native/skellam64.md)
@@ -234,7 +235,7 @@ returns the complete maximizing scale interval with both rates held.
 
 The reproduction commands list 113 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 428 audited theorems.
+`Classical.choice` and `Quot.sound` for the 430 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.

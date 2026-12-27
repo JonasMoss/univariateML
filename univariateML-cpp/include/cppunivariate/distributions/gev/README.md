@@ -158,6 +158,9 @@ The generalized extreme value distribution models maxima. A positive shape $\xi$
 [GEV location, reverse exponential and two-point cases](../../../../../dev/validation/rounding/native/extremevalue64.md)
 describes a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
 At shape −1 Lean checks the unique global optimum and nearest-even rounding of each finite free coefficient.
+The [weighted pair proof](../../../../../dev/research/gev-two-level.md) also
+covers all-free two-level fits and strict minimum majorities over the fitted
+shape range.
 
 ## Details
 

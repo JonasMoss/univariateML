@@ -3,11 +3,11 @@
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
 Across the C++ research pilots, **222 configurations across 87 families**
-have native code. **149 configurations** have a Lean route for checking
+have native code. **150 configurations** have a Lean route for checking
 individual results. For CMP and CMB the interior replay covers integer
 dispersion. Both GPD fits support arbitrary held shapes. GEV location has replay only at shape −1.
-Of the 73 without Lean numerical replay, 69 use [FLINT Arb](../validation/rounding/native/arb64.md)
-and four use exact integer or rational comparisons.
+Of the 72 without Lean numerical replay, 69 use [FLINT Arb](../validation/rounding/native/arb64.md)
+and three use exact integer or rational comparisons.
 Only the U1 rows use a common portable certificate format.
 
 | Interface | Additional configurations | Cumulative configurations | Cumulative families |
@@ -86,7 +86,8 @@ GED holds shape, folded normal holds either parent parameter and triangular
 holds any two coordinates. GPD holds shape with scale free and threshold
 held or free. GEV fits location at held scale and shape, scale or both
 nuisance parameters at shape −1, and all three parameters for two distinct
-observations with arbitrary multiplicities. These restricted configurations
+values with arbitrary multiplicities. Lean verifies the two-level optimum
+or unboundedness for a strict majority at the minimum. These configurations
 count once each. General all-free GEV searches remain outside the pilot.
 
 Six urn fits have fixed population and three estimate it. Lean checks all nine,

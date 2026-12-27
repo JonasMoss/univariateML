@@ -201,11 +201,12 @@ proves global uniqueness and checks signed binary64 words for three GEV
 and two GPD fits at shape −1.
 [GPDCheck](../lean/UnivariateML/Family/GPDCheck.lean) covers all other
 held GPD shapes, using exact score comparisons for finite fits and separate
-checks for unboundedness and finite nonattainment. GEV location at
-other fixed shapes and the all-free
-[GEV two-point fit](../validation/rounding/native/extremevalue64.md)
-lack numerical replay. The latter relies on the global theorem
-for the restricted shape range from −1 to 1.
+checks for unboundedness and finite nonattainment. For the all-free
+[GEV two-point fit](../validation/rounding/native/extremevalue64.md),
+`TwoLevel.correct` checks all three words using the [weighted pair bound](../research/gev-two-level.md)
+over shapes from −1 to 1. `Majority.correct` proves unboundedness at shape
+1 for a strict majority at the minimum. GEV location at other held shapes
+still lacks numerical replay.
 
 [Generalized gamma](../validation/rounding/native/gengamma64.md)
 uses one scale bracket at fixed shape. [Both Weibull extensions](../validation/rounding/native/weibullextra64.md)

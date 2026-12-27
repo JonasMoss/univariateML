@@ -67,6 +67,10 @@ def cases(campaign):
     yield 'l', 1, 1, [-.5]
     yield 'l', 1, 0, [0]
     yield 'l', T, -.5, [1]
+    # Shuffled counts, the majority boundary, and rounded support loss.
+    for xs in ([4,0,0,4], [4,0,4,4,0], [0,4,0,4,0], [0,1,0,2,0],
+               [-H,H,H], [-T,0,0], [1,math.nextafter(1.,2.)]):
+        yield 't', 0, 0, xs
     for op in 'rst':
         for x in ([0], [0,T], [-T,0], [-H,H], [0,1,1], [0,0,1], [0,1,2]):
             yield op, 0, -1, x
@@ -172,7 +176,10 @@ def guards(row, status, words):
             return
         if op == 'j':
             a = min(xs)
-    elif op == 't' or k != -1 or status != 'certified':
+    elif op == 't':
+        if status not in ('certified', 'unbounded'):
+            return
+    elif k != -1 or status != 'certified':
         return
 
     def rat(z):
@@ -184,6 +191,10 @@ def guards(row, status, words):
     args = f"{sample} {rat(max(xs))}"
 
     base = f"{sample} {rat(a)} {rat(k)}"
+    if op == 't' and status == 'unbounded':
+        yield f"#guard decide (Majority {sample} {rat(min(xs))})"
+        yield f"#guard !decide (Majority {sample} {rat(Q(min(xs))+1)})"
+        return
     if status != 'certified':
         critical = f"GPDCheck.Critical {base} {str(op == 'j').lower()}"
         diverges = f"GPDCheck.Unbounded {base}"
@@ -193,6 +204,8 @@ def guards(row, status, words):
         return
 
     def predicate(ws):
+        if op == 't':
+            return f"TwoLevel {sample} {rat(min(xs))} {rat(max(xs))} {ws[0]} {ws[1]} {ws[2]}"
         if op == 'r':
             return f"Joint {args} {ws[0]} {ws[1]}"
         if op in 'ls':
@@ -207,6 +220,11 @@ def guards(row, status, words):
 
     ws = [int(bits(float.fromhex(w)), 16) for w in words]
     yield f"#guard decide ({predicate(ws)})"
+    if op == 't':
+        yield f"#guard !decide (Majority {sample} {rat(min(xs))})"
+        if xs == [4,0,0,4]:
+            # Same mean, extrema and candidate words, but two interior points.
+            yield f"#guard !decide ({predicate(ws).replace(sample, '![4,0,1,3]')})"
     for i, w in enumerate(ws):
         # Change each free word independently, including the sign of rounded zero.
         for mask in ([1, 1 << 63] if w % (1 << 63) == 0 else [1]):
