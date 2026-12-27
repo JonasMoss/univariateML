@@ -53,18 +53,11 @@ inline QgaussResult qgauss_mle(span x, double tol = 1e-10, int maxit = 200,
       double min_log_scale = INFINITY;
       for (double v : x) min_log_scale = std::min(min_log_scale,special::log_abs_difference(v,mu));
       const auto end = search.at(search.tail());
-      search.cover(normal,end,-1,min_log_scale);
+      search.cover(normal,end,min_log_scale);
     }
-    // Signed uniform neighborhood from the endpoint multiplicities.
-    // For a held center retaining one extreme observation always suffices.
-    const double l = std::count(x.begin(),x.end(),lo), h = std::count(x.begin(),x.end(),hi);
-    const double k = location ? l+h : 1;
-    const double entropy = location ? l*std::log(l/k)+h*std::log(h/k) : 0;
-    const double m = n/((location ? 8 : 4)*k)*std::exp(-(n*(2-2*std::log(2.))+entropy)/k);
-    const double cusp = -1/(1+2*m);
     const double log_width = location ? special::log_abs_difference(hi,lo) :
         std::log(2.)+std::max(special::log_abs_difference(hi,mu),special::log_abs_difference(lo,mu));
-    search.cover({-1,-n*log_width},normal,cusp,0);
+    search.cover({-1,-n*log_width},normal);
   }
   auto& r = search.best;
   if (std::isfinite(search.collapse) &&

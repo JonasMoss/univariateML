@@ -34,7 +34,8 @@ struct Search {
   }
   void propose(QgaussResult p) {
     if (p.status != QgaussStatus::Ok || !std::isfinite(p.logLik)) return;
-    witness = std::max(witness, p.logLik);
+    if (p.logLik < witness) return;
+    witness = p.logLik;
     if (p.logLik >= level() && refine(x,mu,sigma,tol,maxit,p)) accept(p);
   }
 
@@ -77,9 +78,21 @@ struct Search {
     if (std::isfinite(sigma)) constant -= n*std::log(sigma);
     else for (double v : x) constant -= special::log_abs_difference(v,mu);
     const double rate = std::isfinite(sigma) ? n/2 : n;
+    // A conditional location at the sample median gives an inexpensive
+    // starting point even if the spread is enormous relative to sigma.
+    std::vector<double> sorted;
+    if (std::isnan(mu)) {
+      sorted.assign(x.begin(),x.end());
+      std::sort(sorted.begin(),sorted.end());
+    }
     double e = 1;
     for (int i = 0; i < maxit && charge(); ++i) {
-      propose(qgauss_fixed(x,e,mu,sigma,tol,maxit));
+      if (sorted.empty()) propose(qgauss_fixed(x,e,mu,sigma,tol,maxit));
+      else {
+        const double center = sorted[sorted.size()/2];
+        const auto p = qgauss_fixed_detail::refine_location(x,center,sigma,e,tol,maxit);
+        propose(p.status == QgaussStatus::Ok ? p : qgauss_fixed_detail::evaluate(x,center,sigma,e));
+      }
       if (excluded(constant-rate*std::log(e))) return e;
       if (!std::isfinite(2*e)) break;
       e *= 2;
@@ -111,7 +124,17 @@ struct Search {
     const ExtendedReal lower = (1+e)*(std::isnan(mu) ? (n*ss-sz*sz)/(n+ss) : ss);
     if (std::isfinite(mu)) gb = 0;
     if (!(lower > 0)) return INFINITY;
-    return r.logLik + static_cast<double>((gb*gb+ga*ga)/(2*lower));
+    auto correction = (gb*gb+ga*ga)/(2*lower);
+    if (e < 0 && tol <= 1e-6) {
+      // The bounded solver encloses the optimum in a ball of radius
+      // tol/4 in inverse-affine coordinates before rounding. Transport
+      // that box to the public point and apply the supporting tangent.
+      const double dx = std::isnan(mu) ? coefficient_spacing(r.mu,r.sigma) : 0;
+      const double ds = coefficient_spacing(r.sigma,r.sigma);
+      if (std::isfinite(dx+ds) && ds < .1)
+        correction = std::min(correction, (std::abs(ga)+std::abs(gb))*(tol+2*(dx+ds)));
+    }
+    return r.logLik + static_cast<double>(correction);
   }
 
   struct Node { double eta, upper; };
@@ -142,12 +165,45 @@ struct Search {
     return std::max(a.upper,b.upper) + n*ratio*ratio/8;
   }
 
-  void cover(Node left, Node right, double cusp, double min_log_scale) {
+  // For 0 < m <= M the normalized excess width t either exceeds T,
+  // when loss of height alone wins, or each interior observation gives
+  // an additional kernel penalty. Keep the endpoint penalties from the
+  // signed uniform-neighborhood proof even in the second case.
+  bool uniform_wins(double e) const {
+    if (!(e < -.5)) return false;
+    const double M = -(1+e)/(2*e), n = x.size(), d = 2-2*std::log(2.);
+    const bool location = std::isnan(mu);
+    const double T = (location ? 2 : 4)*M*d;
+    if (T >= 1) return false;
+    const auto ends = std::minmax_element(x.begin(),x.end());
+    const ExtendedReal lo = *ends.first, hi = *ends.second;
+    const ExtendedReal center = location ? lo/2+hi/2 : mu;
+    const ExtendedReal extent = std::max(hi-center,center-lo);
+    if (!(extent > 0)) return false;
+    // Avoid cancellation of a large common location offset. With a held
+    // center count only one extremum, even when the two distances tie.
+    const bool right = hi-center >= center-lo;
+    double l = 0, h = 0, inner = 0;
+    for (double v : x) {
+      if (location && v == lo) { ++l; continue; }
+      if (location && v == hi) { ++h; continue; }
+      if (!location && h == 0 && v == (right ? hi : lo)) { ++h; continue; }
+      const double y = location ?
+          std::abs(((v-lo)-(hi-v))/(hi-lo)) : std::abs((v-center)/extent);
+      const double z = std::max(0., (1-T)*y-(location ? T : 0)-1e-14);
+      inner += std::log1p(-z*z);
+    }
+    const double k = l+h;
+    const double entropy = location ? l*std::log(l/k)+h*std::log(h/k) : 0;
+    return n*d+inner+entropy+k*std::log((location ? 4 : 2)*M*k/n) < -1e-11*n;
+  }
+
+  void cover(Node left, Node right, double min_log_scale = 0) {
     struct Panel { Node a, b; double bound; };
     const auto before = [](const Panel& a, const Panel& b) { return a.bound < b.bound; };
     std::priority_queue<Panel,std::vector<Panel>,decltype(before)> todo(before);
     const auto add = [&](Node a, Node b) {
-      if (a.eta == -1 && b.eta <= cusp) return;
+      if (a.eta == -1 && uniform_wins(b.eta)) return;
       const double limit = upper(a,b,min_log_scale);
       if (!excluded(limit)) todo.push({a,b,limit});
     };
@@ -185,8 +241,13 @@ struct Search {
       const double z = special::scaled_difference(v,std::clamp(v,r.low,r.high),sigma);
       const double u = (r.b*z)*z;
       if (u < -1-1e-12) return true;
-      if (!(u > -1) || !std::isfinite(u)) return false;
-      bound -= .5*(1+r.a)*z*z*(u == 0 ? 1 : std::log1p(u)/u);
+      if (!std::isfinite(u)) return false;
+      // Relax ambiguous endpoint comparisons towards the interior.
+      const double relaxed = std::max(u,-1+1e-12);
+      double penalty = .5*(1+r.a)*z*z*(relaxed == 0 ? 1 : std::log1p(relaxed)/relaxed);
+      if (r.a > 0)
+        penalty = std::max(penalty,.5*(1+1/r.b)*std::log1p((r.a*z)*z));
+      bound -= penalty;
     }
     return excluded(static_cast<double>(bound));
   }
@@ -213,7 +274,12 @@ struct Search {
     if (std::isfinite(mu)) lo = hi = mu;
     std::queue<Region> todo;
     todo.push({lo,hi,-1,0});
-    todo.push({lo,hi,0,end});
+    // Keep the shape ratio bounded before splitting a potentially
+    // enormous location range. Otherwise even the [0,end] box can
+    // require one location cell per scale in the data range.
+    todo.push({lo,hi,0,1});
+    for (double e = 1; e < end && charge(); e *= 2)
+      todo.push({lo,hi,e,std::min(2*e,end)});
     while (!todo.empty() && charge()) {
       const auto r = todo.front();
       todo.pop();
