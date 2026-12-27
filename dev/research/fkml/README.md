@@ -1,10 +1,20 @@
 # FKML research prototype
 
-The [interactive atlas](atlas.html) compares support, pointwise MLE limits and Lean coverage. Download the file and open it in a browser.
+The [interactive atlas](atlas.html) compares support, pointwise MLE limits and
+Lean coverage. Download the file and open it in a browser. Choose **Mixed**
+to compare the fast shape with location free or scale free. The two displayed
+Gaussian standard deviations use numerical quadrature of the
+[squared scores](../../lean/Asymptotics/Families/FKMLPivotVariance.lean).
+The browser integrates in log odds and adds the leading slow-tail contribution
+near $r=1/2$. The [independent check](atlas_check.py) integrates both halves
+of the probability interval using mpmath. Run it with Python 3.10 or newer
+and Node.js from the repository root.
+
+```sh
+python3 dev/research/fkml/atlas_check.py
+```
 
 [Issue #114](https://github.com/JonasMoss/univariateML/issues/114) tracks integration.
-See the [mixed-regime handoff](recovery/README.md) for the distinction between
-the published Lean proofs and the ten locally checked fits in the atlas.
 The [core dossier](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/README.md)
 registers the distribution functions for internal R and JS generation.
 The C++17 and R maximum likelihood interface here is standalone. Its
@@ -192,6 +202,18 @@ laws certifies the output of the numerical search.
   holds at every fixed truth on the closed square. All correctly held
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
+* In either mixed region, $-1\le r<1/2<t<1$, Lean proves 10 of the 15
+  global MLE laws. These cover [location](../../lean/Asymptotics/Families/FKMLMixedLocation.lean),
+  [scale](../../lean/Asymptotics/Families/FKMLScaleOnly.lean),
+  [fast shape](../../lean/Asymptotics/Families/FKMLFastLimit.lean) and
+  [slow shape](../../lean/Asymptotics/Families/FKMLSlowLimit.lean) separately,
+  plus [location and scale](../../lean/Asymptotics/Families/FKMLScaleUnboundedJoint.lean),
+  [location and slow shape](../../lean/Asymptotics/Families/FKMLShiftLimit.lean),
+  [scale and slow shape](../../lean/Asymptotics/Families/FKMLStretchLimit.lean),
+  [both shapes](../../lean/Asymptotics/Families/FKMLBothLimit.lean) and
+  [the fast shape with either location or scale](../../lean/Asymptotics/Families/FKMLPivotLimit.lean).
+  This covers every pair. The [four triples and the full fit](asymptotics.md)
+  remain conditional (#114).
 * [Uniform truth with holds](contact.md#uniform-truth-with-holds)
   covers all 15 nonempty free subsets in Lean. The joint laws include both ends
   of the maximizing location interval when scale is held. With location
