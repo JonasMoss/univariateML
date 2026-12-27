@@ -1,5 +1,7 @@
 # FKML research prototype
 
+The [interactive atlas](atlas.html) compares support, pointwise MLE limits and Lean coverage. Download the file and open it in a browser.
+
 [Issue #114](https://github.com/JonasMoss/univariateML/issues/114) tracks integration.
 The [core dossier](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/README.md)
 registers the distribution functions for internal R and JS generation.

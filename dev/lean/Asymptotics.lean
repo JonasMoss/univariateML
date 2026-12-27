@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.FKMLWindows
+public import Asymptotics.Families.FKMLRegularLocation
 public import Asymptotics.Families.FKMLFractionalAbsorb
 public import Asymptotics.Families.FKMLFractionalAffinity
 public import Asymptotics.Families.FKMLFractionalCentered

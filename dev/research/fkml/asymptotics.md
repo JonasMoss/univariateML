@@ -70,6 +70,26 @@ For example at $(a,b)=(0.6,0.9)$ the physical endpoint errors have
 different rates $n^{0.6},n^{0.9}$ and the two free shapes retain a
 joint root-$n$ Gaussian law.
 
+For $a,b<1/2$, [the regular location calculation](../../lean/Asymptotics/Families/FKMLRegularLocation.lean)
+in Lean covers the whole lower square, including either shape at $-1$.
+Write $D(u)=u^{a-1}+(1-u)^{b-1}$. For a location shift in true scale
+units the CDF displacement is $-1/D(u)$. Its derivative $S_\mu$ has
+one term bounded in absolute value by $(1-a)u^{-a}$ and the other by
+$(1-b)(1-u)^{-b}$. Both bounds are square integrable. The integral
+of the score up to $p$ is $-1/D(p)$ for every interior $p$, so the
+score cannot vanish almost everywhere. The displacement tends to zero
+at both ends, giving mean zero. The theorem `locationScore_clt` proves
+
+$$
+n^{-1/2}\sum_{i=1}^n S_\mu(U_i)
+\Rightarrow N(0,I_{\mu\mu}),\qquad
+0<I_{\mu\mu}=\int_0^1 S_\mu(u)^2\,du<\infty.
+$$
+
+This concerns the score at truth. With other parameters free, joint
+information and likelihood control at the optimizer are needed for the
+estimator law.
+
 See the [Lean results and residual test](fractional_lean.md) for the
 precise scope of the machine-checked fractional endpoint laws. The
 [score argument](fractional_lean.md#from-the-four-parameter-likelihood-to-independent-endpoint-limits)
@@ -478,4 +498,4 @@ corner are treated in [the contact analysis](contact.md).
 The leading edge expansion is only pointwise, as the
 [drifting shape example](review.md#estimator-laws) shows. This result concerns exact global
 optimization. It does not certify a search algorithm or give finite-sample
-almost-everywhere uniqueness. No formal verification is claimed.
+almost-everywhere uniqueness. The Lean results above specify the formalized parts of the argument.
