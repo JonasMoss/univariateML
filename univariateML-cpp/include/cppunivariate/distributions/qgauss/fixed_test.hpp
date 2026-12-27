@@ -123,3 +123,15 @@ TEST_CASE("qgauss: reflected isolated roots and unrepresentable intervals") {
     CHECK(cppunivariate::qgauss_fixed(mltest::as_span(close), eta, NAN, NAN, 1e-10, 200).status ==
           cppunivariate::QgaussStatus::NumericalFailure);
 }
+
+TEST_CASE("qgauss: held subunit df covers both reflected joint maxima") {
+  const std::vector<double> x{-4,-3,3,4};
+  const auto fit = cppunivariate::qgauss_fixed(mltest::as_span(x), 2, NAN, NAN, 1e-10, 200);
+  REQUIRE(fit.status == cppunivariate::QgaussStatus::Ok);
+  CHECK(fit.certified);
+  CHECK_FALSE(cppunivariate::outcome(fit).unique);
+  CHECK(fit.mu < -3);
+  CHECK(fit.maximizers.contains({{fit.mu,fit.sigma,2}}));
+  CHECK(fit.maximizers.contains({{-fit.mu,fit.sigma,2}}));
+  CHECK(fit.restricted == 0);
+}

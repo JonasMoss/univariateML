@@ -529,7 +529,7 @@ inline void certify_subunit(span x, span sorted, QgaussResult& r, int maxit) {
     if (bounds.slope.valid() && bounds.slope.hi < 0) continue;
     if (bounds.value.valid() && bounds.value.hi < nominee.value.lo) continue;
     const double mid = box.mid();
-    if (!(box.lo < mid && mid < box.hi)) return;
+    if (box.hi - box.lo <= tc::eps * std::max(1., box.mag())) return;
     pending.emplace_back(box.lo, mid);
     pending.emplace_back(mid, box.hi);
   }
