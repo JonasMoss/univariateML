@@ -41,7 +41,7 @@ The linked reports include reproduction commands. Counts below come from those r
 | [Pareto III](../validation/rounding/native/pareto364.md) | 58 fixed cases and 120 certified seeded fits. | Fixed threshold throughout. |
 | [Paralogistic and inverse](../validation/rounding/native/paralogis64.md) | 90 fixed cases and 160 certified seeded fits. | Joint and held shape. |
 | [Held scale](../validation/rounding/native/paralogis_shape64.md) | 42 fixed cases and 120 certified seeded fits. | Includes competing maxima. |
-| [Urn laws](../validation/rounding/native/urn64.md) | 44 fixed and 519 campaign requests, including 44 finite ties in the campaign. | Lean accepted 17 fixed grids and rejected 34 alterations. |
+| [Urn laws](../validation/rounding/native/urn64.md) | 45 fixed and 519 campaign requests, including 44 finite ties in the campaign. | Lean accepted 28 fixed and 211 campaign outcomes and rejected 553 alterations. |
 | [Beta count laws](../validation/rounding/native/betacount64.md) | 72 fixed and 320 seeded requests. | 306 certified, 13 unattained and one multiple in the campaign. |
 | [GED](../validation/rounding/native/ged64.md) | 56 fixed and 168 seeded. | 150 unique, ten median intervals and eight discrete ties in the campaign. |
 | [Folded normal](../validation/rounding/native/foldnorm64.md) | 50 fixed and 240 seeded. | 239 certified and one unbounded in the campaign. |

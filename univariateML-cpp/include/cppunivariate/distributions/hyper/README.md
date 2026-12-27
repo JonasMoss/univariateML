@@ -134,7 +134,7 @@ between repetitions.
 
 ## Correct rounding research
 
-[Exact urn winners and fixed-population Lean checks](../../../../../dev/validation/rounding/native/urn64.md)
+[Exact urn winners and Lean checks for all nine fits](../../../../../dev/validation/rounding/native/urn64.md)
 describes a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
 
 ## Details

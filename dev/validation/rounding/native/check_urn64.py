@@ -88,6 +88,7 @@ def cases(campaign):
     for big in (2**27, 2**32):
         yield "H", big, None, big, [1]
         yield "N", big, None, 1, [big]
+    yield "N", 3, None, None, [3, 5]  # tie across different stopping counts
     yield "N", 4, None, None, [2, 4]
     yield "N", 4, None, None, [0]
     yield "H", 1, None, 1, [0, 1, 0, 1]
@@ -109,6 +110,63 @@ def guards(row, winners):
     yield f"#guard !decide ({pred} {pairs+[(n+1, 0)]})"
 
 
+def population_guards(row, winners):
+    f, m, _, k, xs = row
+    assert all(a == m and (k is None or b == k) for a, _, b in winners)
+    if k is None:
+        # Propose a conditional population for every allowed stop. Lean
+        # checks each proposal by adjacent ratios before comparing heights.
+        bs = [0]*(m+1)
+        for r in range(1, min(m, min(xs))+1):
+            _, ws = reference("N", m, None, r, xs)
+            bs[r] = ws[0][1]-m
+        ps = [(n, r) for _, n, r in winners]
+        def pred(witness):
+            return f"Joint {m} !{list(xs)} !{witness} {ps[0]}"
+        good = pred(bs)
+        bs[1] += 1
+        bad = pred(bs)
+        extra = (m, 0)
+    else:
+        ps = [n for _, n, _ in winners]
+        def pred(start):
+            name = "Hyper" if f == "H" else "Negative"
+            return f"{name} {m} {k} !{list(xs)} {start}"
+        start = ps[0] if f == "H" else ps[0]-m
+        good, bad = pred(start), pred(start+1)
+        extra = ps[-1]+1
+    yield f"#guard decide ({good} {ps})"
+    yield f"#guard !decide ({good} {ps[:-1]})"
+    yield f"#guard !decide ({good} {ps+[extra]})"
+    yield f"#guard !decide ({bad} {ps})"
+    if k is not None:
+        yield f"#guard !decide ({bad} {[v+1 for v in ps]})"
+    elif len(ps) > 1:
+        yield f"#guard !decide ({good} {ps[1:]})"
+
+
+def zero_guards(row, winners):
+    f, m, _, k, xs = row
+    if f == "H":
+        pred = f"ZeroHyper {m} {k} !{list(xs)}"
+        if winners:
+            (a, n, b), = winners
+            assert (a, b) == (m, k)
+            yield f"#guard decide ({pred} (some {n}))"
+            yield f"#guard !decide ({pred} (some {n+1}))"
+            yield f"#guard !decide ({pred} none)"
+        else:
+            yield f"#guard decide ({pred} none)"
+            yield f"#guard !decide ({pred} (some {m+k}))"
+    else:
+        (a, n, b), = winners
+        assert a == m and k in (None, 0)
+        pred = f"ZeroNegative {m} !{list(xs)}"
+        yield f"#guard decide ({pred} ({n}, {b}))"
+        yield f"#guard !decide ({pred} ({n+1}, {b}))"
+        yield f"#guard !decide ({pred} ({n}, 1))"
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("exe", type=Path)
@@ -120,13 +178,17 @@ if __name__ == "__main__":
     data = "\n".join(list(map(request, rows))+budget)+"\n"
     lines = subprocess.check_output([args.exe.resolve()], text=True, input=data).splitlines()
     assert lines[-len(budget):] == ["deferred"]*len(budget)
-    checks = ["import UnivariateML.Family.UrnCheck", "open UnivariateML.Urn.Check"]
+    checks = ["import UnivariateML.Family.UrnPopulationCheck", "open UnivariateML.Urn.Check"]
     for row, line in zip(rows, lines[:-len(budget)], strict=True):
         status, *items = line.split()
         winners = sorted(tuple(map(int, t.split(","))) for t in items)
         assert (status, winners) == reference(*row), (row, line, reference(*row))
         if args.lean and row[2] is not None and winners:
             checks.extend(guards(row, winners))
+        elif args.lean and status in ("unique", "multiple"):
+            checks.extend(population_guards(row, winners))
+        elif args.lean and status in ("ray", "unattained"):
+            checks.extend(zero_guards(row, winners))
     print(len(lines), Counter(line.split()[0] for line in lines))
     if args.lean:
         src = "\n".join(checks)+"\n"

@@ -3,10 +3,10 @@
 [Handbook](README.md) · [Roadmap](roadmap.md)
 
 Across the C++ research pilots, **222 configurations across 87 families**
-have native code. **131 configurations** have a Lean route for checking
+have native code. **134 configurations** have a Lean route for checking
 individual results. For CMP and CMB the interior replay covers integer
-dispersion. Of the 91 without Lean numerical replay, 70 use [FLINT Arb](../validation/rounding/native/arb64.md)
-and 21 use exact integer or rational comparisons.
+dispersion. Of the 88 without Lean numerical replay, 70 use [FLINT Arb](../validation/rounding/native/arb64.md)
+and 18 use exact integer or rational comparisons.
 Only the U1 rows use a common portable certificate format.
 
 | Interface | Additional configurations | Cumulative configurations | Cumulative families |
@@ -86,7 +86,8 @@ nuisance parameters at shape −1, and all three parameters for two distinct
 observations with arbitrary multiplicities. These restricted configurations
 count once each. General all-free GEV searches remain outside the pilot.
 
-Six urn fits have fixed population and three estimate it. Beta-binomial
+Six urn fits have fixed population and three estimate it. Lean checks all nine,
+including population rays and the unattained all-zero supremum. Beta-binomial
 fits free either or both shapes at fixed size, or free only size.
 Beta-negative-binomial fits free one real parameter at a time.
 

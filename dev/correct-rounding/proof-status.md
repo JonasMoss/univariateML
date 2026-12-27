@@ -178,8 +178,11 @@ and compares their likelihood heights.
 
 [UrnCheck](../lean/UnivariateML/Family/UrnCheck.lean) proves that
 `Accept.correct` identifies exactly the allowed maximizers of the real
-likelihood in both fixed-population grids. The [population searches](../validation/rounding/native/urn64.md)
-and [beta count fits](../validation/rounding/native/betacount64.md)
+likelihood in both fixed-population grids.
+[UrnPopulationCheck](../lean/UnivariateML/Family/UrnPopulationCheck.lean)
+checks the three unknown-population fits using adjacent ratios and exact
+comparisons across stopping counts. It also checks all-zero population
+rays and nonattainment. The [beta count fits](../validation/rounding/native/betacount64.md)
 have no Lean replay. The joint beta-binomial argument uses a written
 uniqueness theorem in addition to the numerical root enclosure.
 

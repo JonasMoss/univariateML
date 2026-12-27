@@ -28,7 +28,7 @@ The pilots include separate count, Kumaraswamy, [held Lomax](../validation/round
 [conditional Pareto II](../validation/rounding/native/pareto264.md).
 [CMP](../validation/rounding/native/cmp64.md) and [CMB](../validation/rounding/native/cmb64.md)
 have Lean replay for selected fixed dispersions. [Urn fits](../validation/rounding/native/urn64.md)
-keep all integer winners, with Lean replay at fixed population.
+keep all integer winners, with Lean replay for fixed and unknown populations.
 [Beta count fits](../validation/rounding/native/betacount64.md) include
 exact trial counts and six real fits. [Triangular](../validation/rounding/native/triang64.md) fits
 compare integer products. The [extreme-value pilot](../validation/rounding/native/extremevalue64.md)

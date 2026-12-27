@@ -22,6 +22,7 @@ public import UnivariateML.Family.InvParetoCheck
 public import UnivariateML.Family.ParetoIICheck
 public import UnivariateML.Family.CMBCheck
 public import UnivariateML.Family.UrnCheck
+public import UnivariateML.Family.UrnPopulationCheck
 public import UnivariateML.Family.CMPCheck
 public import UnivariateML.Family.YuleSimonCheck
 public import UnivariateML.Family.ZetaCheck

@@ -64,7 +64,20 @@ population through $\lfloor m\max x/r\rfloor$. Every subsequent step
 strictly decreases the likelihood because $tr>mx$ for every observation.
 The limits are 256 for both $m$ and the largest observation, 64 observations
 and 4096 points total. Exceeding a budget defers the entire comparison.
-The three unknown-population searches have no Lean replay.
+
+[UrnPopulationCheck](../../../lean/UnivariateML/Family/UrnPopulationCheck.lean)
+checks the first crossing by evaluating the proposed ratio and, when
+feasible, the preceding ratio. This takes at most two ratio evaluations
+even for the tie at $2^{54}$. For a free stop, the driver supplies one
+first crossing per feasible stop. Lean checks each crossing, compares
+rational likelihoods across all conditional winners and proves that the
+submitted set contains exactly the global maximizers. For $m=3$ and
+total draws $(3,5)$ the two winners $(N,r)=(6,2)$ and $(5,3)$ illustrate
+why comparing across stops matters.
+
+For all-zero observations Lean checks the first point of an infinite
+ray or the absence of any finite maximizer. Parsing, invalidity,
+overflow and resource deferrals remain outside these proofs.
 
 ## Reproduction
 
@@ -78,7 +91,9 @@ python3 check_urn64.py /tmp/urn --campaign --lean
 ```
 
 The [control](check_urn64.py) uses falling factorials on small samples
-and analytic large cases. Optimized and UBSan builds matched 44 fixed
+and analytic large cases. Optimized and UBSan builds matched 45 fixed
 and 519 campaign requests. The campaign had 159 unique, 44 finite multiple,
 seven ray, one unattained, 305 invalid and three deferred results.
-Lean accepted 17 fixed sets and 161 campaign sets and rejected 34 and 322 alterations respectively.
+Lean accepted 28 fixed and 211 campaign outcomes, including every finite
+winner set, ray and unattained result. It rejected 68 fixed and 485 campaign
+alterations, including shifted crossings and omitted ties.
