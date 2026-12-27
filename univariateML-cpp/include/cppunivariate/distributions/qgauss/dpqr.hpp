@@ -141,13 +141,42 @@ inline double qqgauss(double p, double mu, double sigma, double eta, bool lower_
     return std::isnormal(s) ? std::fma(-sign*2*s,sigma,endpoint)
                            : endpoint-sign*std::exp(std::log(sigma)+std::log(2.)+lp);
   }
-  // When |log p| and 1/|eta| both exceed 1e20, invert the leading beta
-  // log tail directly. The log prefactor is O(log(|log p|)) and moves
-  // the radius by less than binary64 precision in this range.
-  if (lp < -1e20 && std::abs(eta) < 1e-20) {
-    const double v = -2*eta*lp;
-    if (v > 700) return mu+sign*std::exp(.5*v+std::log(sigma)-.5*std::log(eta));
-    const double z = std::sqrt(-lp)*std::sqrt(2*(std::expm1(v)/v));
+  if (eta > 0) {
+    // For b=1/(2*eta), u=1/(1+eta*z^2), twice the small tail is
+    // I_u(b,1/2) >= u^b/(b B(b,1/2)). Concavity gives
+    // log(b B(b,1/2)) <= 2*b*log(2). Every representable x has
+    // log(1+eta*z^2) < 3623, even with the smallest subnormal scale.
+    const double log_two_p = std::abs(offset) < .25 ? std::log1p(-2*std::abs(offset))
+                                                   : lp+std::log(2.);
+    if (-eta*log_two_p > 2000) return sign*special::kPosInf;
+  } else {
+    const double b = .5-.5/eta;
+    if (lp < -40*b) {
+      // With w=1+eta*z^2, twice the small tail is
+      // w^b/(b B(b,1/2)) times (1+O(w)). Keep the leading displacement
+      // from the endpoint even if w itself underflows.
+      const double lw = (lp+std::log(2*b)+special::lbeta(b,.5))/b;
+      const double shift = std::exp(lw+std::log(sigma)-.5*std::log(-eta)-std::log(2.));
+      return special::support_endpoint(mu,sigma,-sign*std::sqrt(-eta))-sign*shift;
+    }
+  }
+  if (lp < -1e9 && std::abs(eta) < 1e-8) {
+    // Invert the integration-by-parts formula above, with
+    // D=log1p(eta*z^2)/(2*eta). At these tail sizes the neglected term
+    // moves log|z| by O((|eta| + 1/|log p|)^2). Iterate the log prefactor
+    // without subtracting two log probabilities of size 1e9 or larger.
+    const double c = qgauss_log_mode(eta)-std::log1p(-eta);
+    double D = -lp, z = 0, lz = 0;
+    for (int i=0; i<3; ++i) {
+      const double v = 2*eta*D;
+      if (v > 700) lz = .5*(v-std::log(eta));
+      else {
+        z = std::sqrt(D)*std::sqrt(2*(std::expm1(v)/v));
+        lz = std::log(z);
+      }
+      if (i == 2 && v > 700) return mu+sign*std::exp(std::log(sigma)+lz);
+      D = (c-lz-lp)/(1-eta);
+    }
     return std::fma(sign*sigma,z,mu);
   }
   // The first correction is O(eta*(1+|log p|)) relative to the normal radius.
