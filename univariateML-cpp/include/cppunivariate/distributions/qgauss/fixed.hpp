@@ -56,15 +56,20 @@ inline double radius(double x, double center) {
       std::nextafter(std::abs(d), INFINITY) : std::abs(d);
 }
 
-inline QgaussResult uniform(span x, double lo, double hi, double mu, double sigma) {
+inline QgaussResult uniform(span x, double lo, double hi, double mu, double sigma, double tol) {
   if (std::isnan(sigma)) {
-    if (std::isnan(mu)) {
+    const bool centered = std::isnan(mu);
+    if (centered) {
       const auto fit = unif_mle(x);
       if (fit.status == UnifStatus::Unbounded) return stop(-1, QgaussStatus::Unbounded);
       mu = interval_midpoint(fit.min, fit.max);
     }
     sigma = std::max(radius(lo, mu), radius(hi, mu));
     if (sigma == 0) return stop(-1, QgaussStatus::Unbounded);
+    // Near ties, rounding the midpoint to a sample endpoint may require
+    // a much wider interval. Never certify that widened scale.
+    const auto half = static_cast<ExtendedReal>(hi) / 2 - static_cast<ExtendedReal>(lo) / 2;
+    if (centered && sigma - half > tol * half) return stop(-1, QgaussStatus::NumericalFailure);
     return evaluate(x, mu, sigma, -1);
   }
   const ExtendedReal lower = static_cast<ExtendedReal>(hi) - sigma;
@@ -242,16 +247,7 @@ inline QgaussResult student_scale(span x, double eta, double mu, double tol, int
   return evaluate(x, mu, s, eta, it);
 }
 
-// For equal masses at lo and hi with scale held, minimizing the product
-// ((mu-lo)^2+a^2)((mu-hi)^2+a^2), a^2=sigma^2/eta, suffices. In centered
-// coordinates the two off-center maxima coalesce at a = half-range.
-inline QgaussResult pair_locations(span x, double lo, double hi, double eta, double sigma) {
-  const ExtendedReal h = static_cast<ExtendedReal>(hi) / 2 - static_cast<ExtendedReal>(lo) / 2;
-  const ExtendedReal a = sigma / std::sqrt(static_cast<ExtendedReal>(eta));
-  if (a >= h) return evaluate(x, interval_midpoint(lo, hi), sigma, eta);
-  const ExtendedReal z = std::sqrt(h - a) * std::sqrt(h + a);
-  const ExtendedReal gap = a * (a / (h + z));
-  const double left = static_cast<double>(lo + gap), right = static_cast<double>(hi - gap);
+inline QgaussResult two_locations(span x, double left, double right, double sigma, double eta) {
   if (!(left < right)) return stop(eta, QgaussStatus::NumericalFailure);
   auto r = evaluate(x, left, sigma, eta);
   Point points[2];
@@ -262,6 +258,19 @@ inline QgaussResult pair_locations(span x, double lo, double hi, double eta, dou
   if (r.maximizers.add_points({points, 2}) != MaxsetStatus::Ok)
     return stop(eta, QgaussStatus::NumericalFailure);
   return r;
+}
+
+// For equal masses at lo and hi with scale held, minimizing the product
+// ((mu-lo)^2+a^2)((mu-hi)^2+a^2), a^2=sigma^2/eta, suffices. In centered
+// coordinates the two off-center maxima coalesce at a = half-range.
+inline QgaussResult pair_locations(span x, double lo, double hi, double eta, double sigma) {
+  const ExtendedReal h = static_cast<ExtendedReal>(hi) / 2 - static_cast<ExtendedReal>(lo) / 2;
+  const ExtendedReal a = sigma / std::sqrt(static_cast<ExtendedReal>(eta));
+  if (a >= h) return evaluate(x, interval_midpoint(lo, hi), sigma, eta);
+  const ExtendedReal z = std::sqrt(h - a) * std::sqrt(h + a);
+  const ExtendedReal gap = a * (a / (h + z));
+  const double left = static_cast<double>(lo + gap), right = static_cast<double>(hi - gap);
+  return two_locations(x, left, right, sigma, eta);
 }
 
 // A location root isolated by lst still needs a public-coordinate check
@@ -310,6 +319,23 @@ inline QgaussResult student_location(span x, double lo, double hi, double eta,
   const auto roots = t_location_detail::solve(x, sigma, 1 / eta, maxit);
   if (!roots.failure)
     return refine_location(x, roots.location, sigma, eta, tol, maxit);
+  // With exactly two surviving maxima, verified reflection of the entire
+  // sample proves equality. Both roots have to be separated from the
+  // reflection center and accurate in the requested public coordinates.
+  if (roots.failure == 2 && roots.detail.candidates.size() == 2) {
+    const double center = interval_midpoint(lo, hi);
+    std::vector<double> sorted(x.begin(), x.end());
+    std::sort(sorted.begin(), sorted.end());
+    if (t_symmetry_detail::symmetric({sorted.data(), sorted.size()}, center)) {
+      const auto& c = roots.detail.candidates;
+      const auto a = refine_location(x, c[0].coef[0], sigma, eta, tol, maxit);
+      const auto b = refine_location(x, c[1].coef[0], sigma, eta, tol, maxit);
+      const double gap = tol * std::max(sigma, std::abs(center));
+      if (a.status == QgaussStatus::Ok && b.status == QgaussStatus::Ok &&
+          std::min(a.mu, b.mu) < center - gap && std::max(a.mu, b.mu) > center + gap)
+        return two_locations(x, std::min(a.mu, b.mu), std::max(a.mu, b.mu), sigma, eta);
+    }
+  }
   // Tied value bounds and exhausted interval comparisons need not discard
   // an accurate finite local solution. Keep the best refined candidate.
   auto best = stop(eta, roots.failure == 1 ? QgaussStatus::Budget :
@@ -338,6 +364,7 @@ inline QgaussResult pair_joint(span x, double lo, double hi, double eta, double 
   const double nhi = x.size() - nlo;
   if (eta == 1 && nlo == nhi) {
     auto r = evaluate(x, interval_midpoint(lo, hi), hi / 2 - lo / 2, eta);
+    if (!(lo < r.mu && r.mu < hi)) return stop(eta, QgaussStatus::NumericalFailure);
     Relation relation;
     relation.form = RelationForm::Semicircle;
     relation.anchors = {lo, hi};
@@ -450,7 +477,7 @@ inline QgaussResult qgauss_fixed(span x, double eta, double mu, double sigma,
   }
   maxit = static_cast<int>(solver_budget(maxit));
   auto r = [&]() {
-    if (eta == -1) return cond::uniform(x, lo, hi, mu, sigma);
+    if (eta == -1) return cond::uniform(x, lo, hi, mu, sigma, tol);
     if (eta < 0) return cond::bounded(x, lo, hi, eta, mu, sigma, tol, maxit);
     if (eta == 0) {
       const auto fit = norm_mle(x, mu, sigma);

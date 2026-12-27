@@ -41,6 +41,18 @@ TEST_CASE("qgauss: continuous normal limit and symmetric log tails") {
   }
 }
 
+TEST_CASE("qgauss: small quantiles near a zero support endpoint") {
+  namespace d = cppunivariate::distributions;
+  for (double eta : {-4.,-1.,-.25}) {
+    const double mu = 1/std::sqrt(-eta);
+    for (double lp : {-30.,-100.,-300.}) {
+      const double q = d::qqgauss(lp,mu,1,eta,true,true);
+      CHECK(q > 0);
+      CHECK(d::pqgauss(q,mu,1,eta,true,true) == doctest::Approx(lp).epsilon(1e-11));
+    }
+  }
+}
+
 TEST_CASE("qgauss: invalid parameters and probabilities") {
   namespace d = cppunivariate::distributions;
   cppunivariate::distributions::StdRng<> rng(91);

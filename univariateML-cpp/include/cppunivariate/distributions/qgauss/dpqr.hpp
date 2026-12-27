@@ -42,6 +42,12 @@ inline double gap(double x, double mu, double sigma, double eta) {
   const double a = std::scalbn(eta,2*(ed-es+int(halve)));
   if (a < -4) return -1;
   const auto ss = cl::multiply({s,0},{s,0});
+  // If the rounded distance itself lands on the endpoint, normalizing
+  // d.low by 2^ed can underflow. In that case expand the gap directly.
+  if (d.low != 0 && cl::add(ss,cl::multiply({a,0},cl::multiply({hi,0},{hi,0}))).high == 0) {
+    const double v = d.low/d.high;
+    return -v*(2+v);
+  }
   const auto delta = cl::add(ss,cl::multiply({a,0},cl::multiply(u,u)));
   return delta.high / ss.high;
 }
@@ -55,7 +61,9 @@ inline double log_density(double x, double mu, double sigma, double eta) {
     if (w < 0) return special::kNegInf;
     if (eta == -1) return -std::log(2.0)-std::log(sigma);
     if (w == 0) return eta < -1 ? special::kPosInf : special::kNegInf;
-    return qgauss_log_mode(eta)-std::log(sigma)-(.5*(1+eta)*std::log(w))/eta;
+    const double penalty = eta < -1 ? (.5*(1+eta)/eta)*std::log(w)
+                                    : (.5*(1+eta)*std::log(w))/eta;
+    return qgauss_log_mode(eta)-std::log(sigma)-penalty;
   }
   // Near normality form log1p(v)/v, retaining the Gaussian penalty
   // even when eta*z^2 underflows or 1/eta overflows.
@@ -66,7 +74,7 @@ inline double log_density(double x, double mu, double sigma, double eta) {
   } else {
     const double lv = std::isfinite(v) ? std::log1p(v) :
         std::log(eta)+2*(special::log_abs_difference(x,mu)-std::log(sigma));
-    penalty = (.5*(1+eta)/eta)*lv;
+    penalty = eta < 1 ? (.5*(1+eta)*lv)/eta : (.5*(1+eta)/eta)*lv;
   }
   return qgauss_log_mode(eta)-std::log(sigma)-penalty;
 }
@@ -99,10 +107,10 @@ inline double pqgauss(double q, double mu, double sigma, double eta, bool lower_
     // error at most w/((1-eta)*z^2), negligible on this log-tail scale.
     if (std::abs(z) > 1e8) {
       const double ld = qgauss_detail::log_density(q,mu,sigma,eta);
-      const double lp = std::isinf(ld) ? ld : ld+std::log(sigma)+std::log(w)
-          -std::log1p(-eta)-std::log(std::abs(z));
-      if (std::isfinite(w) || std::isinf(ld))
-        return special::tail_probability(special::tails_from_log(lp,q < mu),lower_tail,log_p);
+      const double lz = special::log_abs_difference(q,mu)-std::log(sigma);
+      const double lw = std::isfinite(w) ? std::log(w) : std::log(eta)+2*lz;
+      const double lp = ld+std::log(sigma)+lw-std::log1p(-eta)-lz;
+      return special::tail_probability(special::tails_from_log(lp,q < mu),lower_tail,log_p);
     }
     if (std::abs(eta) < 1e-40) return pnorm(q,mu,sigma,lower_tail,log_p);
   }
@@ -123,7 +131,8 @@ inline double qqgauss(double p, double mu, double sigma, double eta, bool lower_
   if (offset == 0) return mu;
   const double lp = offset < 0 ? tails.lower : tails.upper;
   const double sign = offset < 0 ? -1 : 1;
-  if (eta < 0 && lp == special::kNegInf) return mu+sign*(sigma/std::sqrt(-eta));
+  if (lp == special::kNegInf)
+    return eta < 0 ? special::support_endpoint(mu,sigma,-sign*std::sqrt(-eta)) : sign*special::kPosInf;
   if (eta == -1) {
     if (std::abs(offset) <= .25 || !std::isfinite(mu+sign*sigma))
       return std::fma(2*offset,sigma,mu);
@@ -132,14 +141,34 @@ inline double qqgauss(double p, double mu, double sigma, double eta, bool lower_
     return std::isnormal(s) ? std::fma(-sign*2*s,sigma,endpoint)
                            : endpoint-sign*std::exp(std::log(sigma)+std::log(2.)+lp);
   }
-  // When the reciprocal shape overflows, the first quantile correction
-  // is O(eta*(1+|log p|)) relative to the normal radius.
-  if (std::abs(eta)*(1-std::min(lp,0.)) < 1e-20)
+  // When |log p| and 1/|eta| both exceed 1e20, invert the leading beta
+  // log tail directly. The log prefactor is O(log(|log p|)) and moves
+  // the radius by less than binary64 precision in this range.
+  if (lp < -1e20 && std::abs(eta) < 1e-20) {
+    const double v = -2*eta*lp;
+    if (v > 700) return mu+sign*std::exp(.5*v+std::log(sigma)-.5*std::log(eta));
+    const double z = std::sqrt(-lp)*std::sqrt(2*(std::expm1(v)/v));
+    return std::fma(sign*sigma,z,mu);
+  }
+  // The first correction is O(eta*(1+|log p|)) relative to the normal radius.
+  if (std::abs(eta)*(1-lp) < 1e-20)
     return qnorm(p,mu,sigma,lower_tail,log_p);
   if (eta > 0) return qlst(p,mu,sigma,1/eta,lower_tail,log_p);
-  const double t = student_detail::quantile(p,1-1/eta,lower_tail,log_p);
-  if (std::isinf(t)) return mu+sign*(sigma/std::sqrt(-eta));
-  const double z = t/std::hypot(std::sqrt(1-eta),std::sqrt(-eta)*t);
+  const double df = 1-1/eta, root = std::sqrt(-eta);
+  const double t = student_detail::quantile(p,df,lower_tail,log_p);
+  if (std::abs(t) > std::sqrt(df)) {
+    // At an endpoint the Student radius may overflow, and the endpoint
+    // itself may be zero. Keep the displacement h*(1-1/sqrt(1+df/t^2)).
+    const double c = std::sqrt(df)/std::abs(t), r = std::hypot(1.,c);
+    const double h = sigma/root;
+    if (std::isfinite(h) && std::isfinite(mu+sign*h)) {
+      const double endpoint = mu+sign*h;
+      const double shift = (h*c)*(c/(r*(r+1)));
+      return endpoint-sign*shift;
+    }
+    return std::fma(sign/(root*r),sigma,mu);
+  }
+  const double z = t/std::hypot(std::sqrt(1-eta),root*t);
   return std::fma(sigma,z,mu);
 }
 
