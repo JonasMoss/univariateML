@@ -74,8 +74,8 @@ theorem multiChart_inverse (k : Bool) (hs : 0 < q.1.2) (ht : 0 < q.2.1)
   rw [multiChart, multiStep_move k ht hm hx]
   cases k
   · refine Prod.ext (Prod.ext ?_ ?_) (Prod.ext ?_ ?_) <;>
-      simp [multiCoord, exp_log (div_pos hz hs), shift, lower, unit, hs.ne']
-    field_simp
+      simp [multiCoord, exp_log (div_pos hz hs), shift, lower, unit]
+    all_goals field_simp
     ring
   have he := hk rfl
   refine Prod.ext (Prod.ext ?_ ?_) (Prod.ext ?_ ?_) <;>
@@ -151,6 +151,7 @@ theorem multiCoord_mem (hq : q ∈ domain) (ht : 0 < q.2.1)
   simpa [multiCoord, h] using mul_nonneg (sqrt_nonneg (n : ℝ))
     (sub_nonneg.mpr hz.1.2.2.1)
 
+omit [MeasurableSpace Ω] in
 theorem multiError_mem (d : Bool) (hq : q ∈ domain) (ht : 0 < (orient d q).2.1)
     (hz : orient d (Q n w) ∈ domain ∩ multiHolds f (orient d q))
     (hf : f.loc = false → f.scale = true ∧ f.fast = true) :
@@ -176,8 +177,10 @@ theorem multiChart_trial (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1/2 : ℝ) 1)
     rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (√(n : ℝ))⁻¹), ← div_eq_inv_mul]
     exact div_le_div_of_nonneg_right (h 1) (by positivity)
   rw [abs_le] at ha
-  have ht' : 0 < q.2.1 + ((√(n : ℝ))⁻¹ • v) 1 := by simp only [PiLp.smul_apply,
-    smul_eq_mul]; linarith
+  have ht' : 0 < q.2.1 + ((√(n : ℝ))⁻¹ • v) 1 := by
+    simp only [PiLp.smul_apply,
+      smul_eq_mul]
+    linarith
   rw [multiChart, multiStep_move _ ht₀ hm ht', mem_inter_iff, multiHolds_iff]
   refine ⟨⟨?_, ?_, hb _ (h 2) hv.2.2.2.2⟩, ?_, ?_, ?_, ?_⟩
   · split
