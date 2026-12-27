@@ -18,6 +18,11 @@ pointwise laws for measurable global maximizers. A numerical search still
 needs its own certificate. The other five fits are the four triples and
 the full model. Keep #114 open.
 
+The [ten limit laws](mixed-laws.md) give the normalization and signs.
+The [source archive](sources/README.md) holds unverified Lean text.
+The [next comparison](next-comparison.md) sketches a common bound for
+the remaining five fits.
+
 ## Find the original checkout first
 
 Local `main` was 15 commits ahead of the published baseline. Its last
@@ -49,3 +54,17 @@ The last successful targeted run built 134 modules and checked 137
 declarations. Only `propext`, `Classical.choice` and `Quot.sound` appeared.
 The broader 332-module FKML build was interrupted before its result
 could be confirmed. Prefer recovered Git objects to any transcription.
+
+## Replay checks
+
+After restoring the original sources and imports, use the
+[Lean setup guide](../../../lean/README.md) and run
+`bash dev/research/fkml/recovery/audit.sh` from the repository root.
+Pass the same Lake options used for the checkout. The script stops
+if the mixed imports are incomplete. Run the full FKML build separately.
+
+The atlas and the proposed comparison have standalone numerical checks.
+Run `python3 dev/research/fkml/atlas_check.py` with Python 3.10+, mpmath
+and Node for the two Gaussian spreads. Run
+`node dev/research/fkml/recovery/check-comparison.js` for 540 fast-tail
+examples. These checks give numerical evidence only.

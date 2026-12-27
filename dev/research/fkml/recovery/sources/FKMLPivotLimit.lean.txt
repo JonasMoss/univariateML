@@ -4,6 +4,8 @@ public import Asymptotics.Families.FKMLPivotCompare
 public import Asymptotics.Families.FKMLPivotNuisance
 public import Asymptotics.Families.FKMLPivotPeak
 public import Asymptotics.Families.FKMLPivotVariance
+public import Asymptotics.Families.FKMLPivotLeft
+public import Asymptotics.Families.FKMLPivotPoint
 public import Asymptotics.Families.FKMLPivotSum
 public import Asymptotics.Families.FKMLPivotWeakLimit
 public import Asymptotics.Families.FKMLStrongSelection
@@ -42,6 +44,7 @@ theorem pivot_limit (s : IIDSample P unitLaw) (d k : Bool) (hq : q ∈ domain)
   obtain ⟨B,hfB,hpB,haB⟩ := pivot_reference s d k hq ht hr
   have hz := orient_domain d hq
   have h := pivot_bound k (fromSide s d) hz ht hr
+    (fun j hj ↦ pivot_point k hz ht hr j hj (pivot_left k hz ht hr j hj))
   have hc := pivot_compare s d k hq ht hr hf hfB h
   exact pivot_limit_of_peak_close s d k ht hr hm hpB haB
     (pivot_close_of_compare s d k ht hr hc)
