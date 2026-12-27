@@ -67,13 +67,17 @@ theorem held_rate_zero_strict {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
   linarith
 
 
-theorem held_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
+def shapeScore (x : Fin n → ℝ) (b t : ℝ) :=
+  (∑ i, (1 - exp (-b * x i)) / (1 + t * (1 - exp (-b * x i)))) - survivalSum x b
+
+theorem held_rate_score (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
     {b : ℝ} (hb : 0 < b) :
     ∃ η ∈ Ici (0 : ℝ), IsMaxOn (logLik x b) (Ici 0) η ∧
       (∀ t ∈ Ici (0 : ℝ), IsMaxOn (logLik x b) (Ici 0) t → t = η) ∧
-      (η = 0 ↔ (n : ℝ) ≤ 2 * survivalSum x b) := by
+      (η = 0 ↔ (n : ℝ) ≤ 2 * survivalSum x b) ∧
+      (0 < η → shapeScore x b η = 0) := by
   by_cases h : (n : ℝ) ≤ 2 * survivalSum x b
-  · refine ⟨0, (show (0 : ℝ) ≤ 0 from le_rfl), ?_, ?_, by simp [h]⟩
+  · refine ⟨0, (show (0 : ℝ) ≤ 0 from le_rfl), ?_, ?_, by simp [h],by simp⟩
     · intro t ht
       change 0 ≤ t at ht
       obtain he | hp := eq_or_lt_of_le ht
@@ -154,7 +158,15 @@ theorem held_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i
     (show t ∈ Ici 0 from ht.le) ht.le hzero hneg
   have hrne : r ≠ 0 := fun he ↦ hzero.ne' (he ▸ hr.2)
   exact ⟨r, hr.1, (hm r hr.1).2 hr.2,
-    fun q hq hqmax ↦ hu q ⟨hq, (hm q hq).1 hqmax⟩, by simp [hrne, h]⟩
+    fun q hq hqmax ↦ hu q ⟨hq, (hm q hq).1 hqmax⟩, by simp [hrne, h],fun _ ↦ hr.2⟩
+
+theorem held_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
+    {b : ℝ} (hb : 0 < b) :
+    ∃ η ∈ Ici (0 : ℝ), IsMaxOn (logLik x b) (Ici 0) η ∧
+      (∀ t ∈ Ici (0 : ℝ), IsMaxOn (logLik x b) (Ici 0) t → t = η) ∧
+      (η = 0 ↔ (n : ℝ) ≤ 2 * survivalSum x b) := by
+  obtain ⟨t,ht,best,uniq,zero,_⟩ := held_rate_score hn hx hb
+  exact ⟨t,ht,best,uniq,zero⟩
 
 theorem exponential_strict {x : Fin n → ℝ} (hn : 0 < n) (hS : 0 < ∑ i, x i)
     {b : ℝ} (hb : 0 < b) (hne : b ≠ exponentialRate x) :

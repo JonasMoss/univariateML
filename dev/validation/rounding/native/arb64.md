@@ -42,3 +42,40 @@ g++ -std=c++17 -O1 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all 
 
 Checked with FLINT 3.1.3. Tests cover subnormal and ordinary ties,
 overflow, signed zero, overlapping cells and a singular Hessian.
+
+## Exponential certificates
+
+The [C++ producer](arb_replay.hpp) and [Python adapter](arb_replay.py)
+feed [ArbReplay](../../../lean/UnivariateML/Generic/ArbReplay.lean).
+The producer can run separately from the original fit. It takes an Arb
+argument and emits eight decimal integers per exponential.
+
+| Fields | Meaning |
+| --- | --- |
+| 1–2 | Reduction factor and Taylor term count |
+| 3–5 | Lower mantissa, upper mantissa and shared binary exponent for the reduced exponential |
+| 6–8 | The same three fields for the final exponential |
+
+Each triple $(l,h,e)$ denotes $[l2^e,h2^e]$. Reduction factor zero
+selects a checked negative-tail bound. The adapter caps the reduction
+factor at 1025, the series length at 64 and the absolute exponent at 4096.
+The producer uses 192-bit arithmetic and widens both intervals to allow
+for the independent Taylor estimate and powering. Lean rechecks the
+[enclosure inequalities](../../../research/arb-exponential-replay.md)
+from the original rational argument. A narrower proposal may fail.
+
+The first consumer is [shifted Gompertz](sgomp64.md). Its test executable
+also accepts a row starting with `exp`, followed by a hexadecimal binary64
+word for $b$ and one for each $x_i$. It emits proposals for $\exp(-b x_i)$
+in input order. After building that executable following the linked instructions,
+run the independent checks from this directory.
+
+```sh
+python3 check_arb_replay.py /tmp/sg90
+```
+
+Lean accepted 12 exponential proposals and rejected 34 corruptions.
+Cases include positive arguments, subnormals, the negative-tail cutoff
+and the next more negative binary64 number. This covers the exponential
+primitive and nonnegative strict score cuts. It does not verify arbitrary
+Arb operations, a compiled fit, or the joint inclusion test above.

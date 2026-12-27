@@ -24,6 +24,7 @@ import UnivariateML.Family.UrnCheck
 import UnivariateML.Family.UrnPopulationCheck
 import UnivariateML.Family.ExtremeValueCheck
 import UnivariateML.Family.BBinomTrials
+import UnivariateML.Family.ShiftedGompertzCheck
 import UnivariateML.Family.GPDCheck
 import UnivariateML.Family.TriangularCheck
 import UnivariateML.Family.TukeyCheck
@@ -536,6 +537,9 @@ import UnivariateML.Family.NormalRounding
 #print axioms UnivariateML.ExtremeValueCheck.Scale.correct
 #print axioms UnivariateML.ExtremeValueCheck.Joint.correct
 #print axioms UnivariateML.BBinomTrials.Accept.correct
+#print axioms UnivariateML.Generic.ArbReplay.ExpBall.sound
+#print axioms UnivariateML.Generic.ArbReplay.Cuts.sound
+#print axioms UnivariateML.ShiftedGompertzCheck.Accept.correct
 #print axioms UnivariateML.BBinomTrials.Overflow.correct
 #print axioms UnivariateML.ExtremeValueCheck.TwoLevel.correct
 #print axioms UnivariateML.ExtremeValueCheck.Majority.correct

@@ -107,6 +107,8 @@ The shifted Gompertz distribution models nonnegative waiting times, including di
 The [binary64 pilot](../../../../../dev/validation/rounding/native/sgomp64.md)
 covers both holds and a joint fit for samples with at least half zeros
 under [#90](https://github.com/JonasMoss/univariateML/issues/90).
+At held rate, Lean checks the unique maximizing shape and its binary64
+result using [verified exponential bounds](../../../../../dev/research/arb-exponential-replay.md).
 
 ## Details
 

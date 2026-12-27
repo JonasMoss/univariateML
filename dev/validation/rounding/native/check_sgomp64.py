@@ -112,10 +112,37 @@ def check(row, line):
     return "certified"
 
 
+def replay_shapes(exe, rows, lines):
+    from dataclasses import replace
+    from arb_replay import exponential_balls, rat, replay
+    requests = [(b,xs,line) for (h,b,xs),line in zip(rows,lines,strict=True)
+                if h=="b" and line.split()[0] in ("certified","overflow")]
+    query = "".join(" ".join(["exp",bits(b),*map(bits,xs)])+"\n" for b,xs,_ in requests)
+    proposals = subprocess.check_output([exe], input=query, text=True).splitlines()
+    checks = []
+    for (b,xs,line),proposal in zip(requests,proposals,strict=True):
+        balls = exponential_balls(proposal,len(xs))
+        sample = "![" + ",".join(map(rat,xs)) + "]"
+        word = int(line.split()[2],16) if line.startswith("certified") else None
+
+        def predicate(values,w):
+            out = "none" if w is None else f"(some {w})"
+            return f"Accept {sample} {rat(b)} ![{','.join(ball.lean() for ball in values)}] {out}"
+
+        checks.append(f"#guard decide ({predicate(balls,word)})")
+        wrong = 0x7fefffffffffffff if word is None else word ^ 1
+        checks.append(f"#guard !decide ({predicate(balls,wrong)})")
+        forged = balls.copy()
+        forged[0] = replace(forged[0],value="⟨0,0⟩")
+        checks.append(f"#guard !decide ({predicate(forged,word)})")
+    replay("UnivariateML.Family.ShiftedGompertzCheck","UnivariateML.ShiftedGompertzCheck",checks)
+
+
 if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("exe", type=Path)
     parser.add_argument("--campaign", action="store_true")
+    parser.add_argument("--lean", action="store_true")
     args = parser.parse_args()
     rows = list(cases(args.campaign))
     query = "".join(" ".join([h, bits(f), *map(bits,xs)])+"\n" for h,f,xs in rows)
@@ -123,3 +150,5 @@ if __name__=="__main__":
     for row,line in zip(rows,lines,strict=True):
         assert line.split()[0]==check(row,line), (row,line)
     print(len(lines),Counter(line.split()[0] for line in lines))
+    if args.lean:
+        replay_shapes(args.exe.resolve(), rows, lines)

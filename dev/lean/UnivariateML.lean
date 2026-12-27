@@ -178,6 +178,8 @@ public import UnivariateML.Family.ShapeFacesInverseBurr
 public import UnivariateML.Family.ShapeFacesParetoIV
 public import UnivariateML.Family.ShapeFacesExpWeibull
 public import UnivariateML.Family.ShapeFacesShiftedGompertz
+public import UnivariateML.Generic.ArbReplay
+public import UnivariateML.Family.ShiftedGompertzCheck
 public import UnivariateML.Family.ShapeFacesPGW
 public import UnivariateML.Family.ShapeFacesFellerPareto
 public import UnivariateML.Family.SkewLSGaussian

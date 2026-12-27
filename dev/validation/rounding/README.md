@@ -188,6 +188,7 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.ParetoPowerCheck \
   UnivariateML.Family.CMPCheck UnivariateML.Family.CMBCheck UnivariateML.Family.UrnCheck \
   UnivariateML.Family.UrnPopulationCheck \
+  UnivariateML.Generic.ArbReplay UnivariateML.Family.ShiftedGompertzCheck \
   UnivariateML.Family.BBinomTrials UnivariateML.Family.ExtremeValueCheck \
   UnivariateML.Family.GPDCheck \
   UnivariateML.Family.TriangularCheck UnivariateML.Family.TukeyCheck \
@@ -234,9 +235,9 @@ With [scale free](native/powergamma64.md) it uses the powered mean.
 [Double Pareto](native/doublepareto64.md) checks rates at fixed scale and
 returns the complete maximizing scale interval with both rates held.
 
-The reproduction commands list 115 targets for Lean 4.36.0. The
+The reproduction commands list 117 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 440 audited theorems.
+`Classical.choice` and `Quot.sound` for the 443 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
@@ -257,6 +258,9 @@ The first six pilots below provide C++ fits with selected Lean replays.
 - [Conditional Pareto II](native/pareto264.md)
 - [CMP with dispersion held](native/cmp64.md#lean-replay)
 - [CMB with size and dispersion held](native/cmb64.md#lean-replay)
+
+The [shared exponential certificate](native/arb64.md#exponential-certificates)
+checks Arb proposals for [shifted Gompertz shape](native/sgomp64.md).
 
 The following C++ pilots use [FLINT Arb](native/arb64.md) without Lean numerical replay.
 

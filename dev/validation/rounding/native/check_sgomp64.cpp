@@ -1,5 +1,6 @@
 // Rows contain the held coefficient name (or joint), held word and sample.
 #include "sgomp64.hpp"
+#include "arb_replay.hpp"
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -41,6 +42,16 @@ int main() {
     while (!(in>>std::ws).eof()) {
       if (!(in>>w)) return 1;
       xs.push_back(sgomp::detail::value(w));
+    }
+    if (name=="exp") {
+      balls::Precision exact(192);
+      for (double x : xs) {
+        const auto cert = replay::exponential(-balls::Ball::binary(fixed)*balls::Ball::binary(x));
+        if (cert.empty()) return 1;
+        std::cout<<cert<<" ";
+      }
+      std::cout<<"\n";
+      continue;
     }
     if (name=="joint") {
       if (!report(sgomp::joint(xs))) return 1;

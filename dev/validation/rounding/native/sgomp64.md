@@ -8,7 +8,8 @@ The research pilot takes a nonempty finite nonnegative binary64 sample.
 Hold the rate $b>0$ or shape $\eta\ge0$ to estimate the other, or use
 the restricted joint fit below. Existing Lean theorems
 [held_rate_unique and held_shape_rate_unique](../../../lean/UnivariateML/Family/ShapeFacesShiftedGompertz.lean)
-give conditional uniqueness. Numerical replay in Lean remains open.
+give conditional uniqueness. Lean checks the shape at held rate.
+Rate and joint numerical replay remain open under #90.
 
 ## Comparing with positive cuts
 
@@ -57,15 +58,25 @@ For instance, $(0,1)$ gives $(2,0)$. Constant samples have unbounded
 joint likelihood by the dossier argument. Other samples with fewer than
 half zeros defer because distinct joint maxima are possible.
 
+## Lean replay at held rate
+
+The [driver](check_sgomp64.py) requests [exponential witnesses](arb64.md#exponential-certificates)
+from the same executable after the fit. [Lean](../../../lean/UnivariateML/Family/ShiftedGompertzCheck.lean)
+checks each proposal against the exact rational product of the original
+data and rate, then verifies the shape score at the binary64 cuts.
+The [proof](../../../research/arb-exponential-replay.md) covers the zero
+boundary and overflow. It requires strict signs at positive cuts. Input
+conversion, invalidity and resource deferrals are outside this checker.
+
 ## Reproduction
 
-From this directory with FLINT 3 (tested with 3.1.3), GMP and mpmath, run
+From this directory with FLINT 3 (tested with 3.1.3), GMP, mpmath and [Lean](../README.md), run
 
 ```sh
 g++ -std=c++17 -O2 -Wall -Wextra -fno-fast-math -ffp-contract=off \
   check_sgomp64.cpp -lflint -lgmp -o /tmp/sg90
-python3 check_sgomp64.py /tmp/sg90
-python3 check_sgomp64.py /tmp/sg90 --campaign
+python3 check_sgomp64.py /tmp/sg90 --lean
+python3 check_sgomp64.py /tmp/sg90 --lean --campaign
 ```
 
 Optimized and UBSan builds matched 61 fixed requests (26 certified,
@@ -74,3 +85,5 @@ certified all 240 seeded requests. Python checks adjacent cell signs
 using rational arithmetic and high-precision mpmath score evaluation.
 The controls include rates on opposite sides of $\log 2$ for one unit
 observation, shape overflow and the joint half-zero threshold.
+Lean accepted 16 fixed and 80 seeded held-rate outcomes. It rejected
+96 changed results and 96 forged exponential intervals.

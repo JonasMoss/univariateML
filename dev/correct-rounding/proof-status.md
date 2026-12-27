@@ -216,8 +216,11 @@ use strict concavity and Krawczyk inclusion for a joint fit at held
 exponent. [Skellam](../validation/rounding/native/skellam64.md) and
 [shifted Gompertz](../validation/rounding/native/sgomp64.md) use existing
 Lean results for the held fits. Their restricted joint arguments are
-given in the linked notes. These 17 configurations use native arithmetic
-without Lean numerical replay.
+given in the linked notes. [ArbReplay](../lean/UnivariateML/Generic/ArbReplay.lean)
+checks proposed exponential intervals and nonnegative binary64 results
+by strict score signs. [ShiftedGompertzCheck](../lean/UnivariateML/Family/ShiftedGompertzCheck.lean)
+uses it for shape at held rate, including overflow. The other 16
+configurations in this group lack Lean numerical replay.
 
 The [two-piece normal and GED](../validation/rounding/native/skewged64.md)
 and [standardized skew Student](../validation/rounding/native/sstd64.md)
