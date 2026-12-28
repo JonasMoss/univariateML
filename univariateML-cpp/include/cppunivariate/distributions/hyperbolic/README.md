@@ -1,7 +1,6 @@
 ---
 id: hyperbolic
 name: Hyperbolic
-stage: dpqr
 support: {type: real, lower: -inf, upper: inf, closed: [false, false]}
 params:
 - {name: alpha, symbol: '\alpha', role: shape, domain: '(0, inf)', simulate: 2, kind: regular}
@@ -11,6 +10,13 @@ params:
 r:
   density: dhyperbolic
   sampler: rhyperbolic
+  control:
+    alpha: Optional held positive tail parameter.
+    beta: Optional held tilt with absolute value below alpha.
+    delta: Optional held positive scale.
+    mu: Optional held location.
+    tol: Requested relative coefficient accuracy.
+    iterlim: Maximum steps per solve, capped at 100000. The global search allows 128 cells per step.
 log_density: 'log(sqrt((alpha-beta)*(alpha+beta))/(2*alpha*delta)) - log(besselk(1,delta*sqrt((alpha-beta)*(alpha+beta)))) - alpha*sqrt(delta**2+(x-mu)**2) + beta*(x-mu)'
 inference_numeric:
 - regime: finite interior
@@ -29,6 +35,77 @@ relations: {}
 references:
 - 'Barndorff-Nielsen, O. (1977). Exponentially decreasing distributions for the logarithm of particle size. Proceedings of the Royal Society of London A, 353, 401–419.'
 key_references: [1]
+holds: []
+fit:
+  method: profile-search
+  certified: partial
+  note: 'All-free estimates use profile bounds and isolation. The direct conditional solves are certified. Other held fits are numerical and flagged.'
+existence:
+  uniqueness: unknown
+  statement: >-
+    A nonconstant sample has bounded likelihood. A finite maximum exists if
+    and only if a finite point attains or exceeds the best compatible boundary
+    value. For an unrestricted fit a sample endpoint that is a median gives
+    an unattained shifted exponential supremum.
+  reason: >-
+    Compactness of competitive modes and scales leaves only the shape boundaries.
+    An isolated winning region certifies uniqueness for that sample.
+  equivariance:
+    group: affine
+    map: {alpha: 'alpha/B', beta: 'beta/B', delta: 'B*delta', mu: 'A+B*mu'}
+    evidence: Under a positive affine transformation the exponent is invariant and the density is divided by B.
+  two_point:
+    outcome: limit
+    evidence: An endpoint of every two-level sample is a median, so a shifted exponential reaches the sharp likelihood bound.
+limits:
+- kind: nonexistence
+  name: unbounded likelihood
+  when: A diverging free alpha concentrates the density at a common observation.
+  detect: Constant data with free alpha and either free beta, free mu or mu held at that observation.
+  status: Unbounded
+  message: likelihood is unbounded
+  firmness: proved
+  detect_firmness: proved
+  proof: ['dev/research/evaluations/2026-12-28-hyperbolic-theory.md#additional-conditional-decisions']
+  detect_proof: ['dev/research/evaluations/2026-12-28-hyperbolic-theory.md#additional-conditional-decisions']
+- name: normal
+  model: norm
+  when: The radial argument increases without bound at finite center and positive limiting variance.
+  detect: Compare the compatible normal likelihood with finite points and all other reachable limits.
+  status: NormalLimit
+  message: normal limit
+  firmness: proved
+  proof: ['dev/research/evaluations/2026-12-28-hyperbolic-theory.md#escape-classification']
+  detect_firmness: numerical
+- name: symmetric or asymmetric Laplace
+  when: Scale tends to zero at finite shape parameters.
+  detect: Optimize the limiting rates and location under the requested holds and compare likelihoods.
+  status: LaplaceLimit
+  message: Laplace limit
+  firmness: proved
+  proof: ['dev/research/evaluations/2026-12-28-hyperbolic-theory.md#escape-classification']
+  detect_firmness: numerical
+- name: shifted or reflected exponential
+  when: The tilt ratio approaches either endpoint as the radial argument tends to zero.
+  detect: A compatible endpoint median gives an exact decision. Other cases compare the fitted endpoint rate.
+  status: ExponentialLimit
+  message: exponential limit
+  firmness: proved
+  proof: ['dev/research/evaluations/2026-12-28-hyperbolic-theory.md#escape-classification']
+  detect_firmness: numerical
+- name: one-sided generalized inverse Gaussian of index one
+  when: The tilt ratio approaches either endpoint at positive finite radial argument.
+  detect: Compare the supported one-sided likelihood with the interior and other limits.
+  status: GigLimit
+  message: generalized inverse Gaussian limit
+  firmness: proved
+  proof: ['dev/research/evaluations/2026-12-28-hyperbolic-theory.md#escape-classification']
+  detect_firmness: numerical
+examples: |
+  x <- rep(c(-17.2, -1.2, -.72, -.24, .24, .72, 1.2, 22),
+           c(1, 51, 24, 24, 24, 24, 51, 1))
+  mlhyperbolic(x)
+  mlhyperbolic(x, delta = 1, mu = 0)
 ---
 
 The classical hyperbolic distribution is the $\lambda=1$ member of the
