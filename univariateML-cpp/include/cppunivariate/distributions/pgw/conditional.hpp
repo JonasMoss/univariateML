@@ -62,23 +62,27 @@ struct Data {
   span x;
   double a, b, tol;
   int cap;
-  double lo, hi, width, logsum = 0;
+  double lo, hi, anchor, width, logsum = 0;
   std::size_t ties = 0;
   std::vector<double> y;
   bool free_a() const { return std::isnan(a); }
   bool free_b() const { return std::isnan(b); }
   double n() const { return static_cast<double>(x.size()); }
 
-  Data(span sample, double scale, double shape, double precision, int budget)
+  Data(span sample, double scale, double shape, double precision, int budget, double held_c=NAN)
       : x(sample), a(scale), b(shape), tol(precision), cap(budget) {
     const auto bounds = std::minmax_element(x.begin(),x.end());
     lo = *bounds.first;
     hi = *bounds.second;
+    // At small held c, b grows like 1/c and only the minimum has
+    // appreciable intercept curvature. Center there so eliminating the
+    // intercept does not subtract two terms of order b^2.
+    anchor = free_a() ? (free_b() && held_c<.01 ? lo : hi) : a;
     width = distributions::pgw_log_ratio(hi,lo);
     ExtendedReal sum = 0;
     y.reserve(x.size());
     for (double v : x) {
-      y.push_back(distributions::pgw_log_ratio(v,free_a() ? hi : a));
+      y.push_back(distributions::pgw_log_ratio(v,anchor));
       sum += std::log(v);
       if (v == lo) ++ties;
     }
@@ -147,7 +151,7 @@ inline Root rate_root(const Data& data, bool threshold, bool at_min = false) {
 }
 
 // z_i = w - p + b*y_i for free scale, b*y_i otherwise. p = log c,
-// w = log c + b log(x_max/a). At p = +infinity this is the analytic
+// w = log c + b log(anchor/a). At p = +infinity this is the analytic
 // power-Gompertz face. Use relative increments in b and unit shifts in w.
 struct Point {
   double p, w, b;
@@ -212,7 +216,7 @@ inline Info evaluate(const Data& data, const Point& x) {
 }
 
 inline double scale_at(const Data& data, const Point& x) {
-  return data.free_a() ? scaled_exp(data.hi,(x.p-x.w)/x.b) : data.a;
+  return data.free_a() ? scaled_exp(data.anchor,(x.p-x.w)/x.b) : data.a;
 }
 
 // At fixed a the score in b is strictly decreasing. Work with b times
@@ -274,7 +278,7 @@ inline Point shape_root(const Data& data, double p) {
 inline Point conditional(const Data& data, double p, Point x={0,0,0}) {
   if (!data.free_a()) return shape_root(data,p);
   const double c = std::exp(p);
-  const double w = p > 36 ? 0 : p+special::log_expm1_from_log(-p);
+  const double w = p > 36 || data.anchor<data.hi ? 0 : p+special::log_expm1_from_log(-p);
   const double b = data.free_b() ? std::max(1.,1/c)/data.width : data.b;
   if (x.b==0) x = Point{p,w,b};
   if (!(x.b>0 && std::isfinite(x.b) && std::isfinite(x.w))) return x;

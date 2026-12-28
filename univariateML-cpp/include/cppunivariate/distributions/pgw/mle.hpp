@@ -15,7 +15,7 @@ inline PgwResult pgw_mle(span x, double tol=1e-10, int maxit=200,
   if (x.empty()) return pg::stop(PgwStatus::InvalidInput);
   for (double v : x) if (!(v>0 && std::isfinite(v))) return pg::stop(PgwStatus::InvalidInput);
   const int cap = static_cast<int>(solver_budget(maxit));
-  const pg::Data data(x,scale,shape,tol,cap);
+  const pg::Data data(x,scale,shape,tol,cap,exponent);
   if (!a && !b && !c) return data.publish(scale,shape,exponent,false,0);
 
   if (b && data.lo==data.hi && (a || scale==data.lo || (c && scale>data.lo)))

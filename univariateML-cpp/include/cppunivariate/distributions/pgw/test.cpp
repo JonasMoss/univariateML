@@ -177,6 +177,10 @@ TEST_CASE("pgw: stationary fit, power-scale transport and work limits") {
   CHECK(f.shape == doctest::Approx(1.94452451532915).epsilon(1e-11));
   CHECK(f.exponent == doctest::Approx(.829314314683401).epsilon(1e-11));
   CHECK(f.logLik == doctest::Approx(-12.69123170746374).epsilon(1e-12));
+  const auto tiny = cppunivariate::pgw_mle(x,1e-10,200,NAN,NAN,1e-12);
+  REQUIRE(tiny.certified);
+  CHECK(tiny.scale == doctest::Approx(.9999999999555992).scale(0).epsilon(1e-10));
+  CHECK(tiny.shape == doctest::Approx(580016338949.567).scale(0).epsilon(1e-10));
   std::vector<double> u;
   double jacobian = 0;
   for (double y : v) { u.push_back(3*y*y); jacobian += std::log(6*y); }
