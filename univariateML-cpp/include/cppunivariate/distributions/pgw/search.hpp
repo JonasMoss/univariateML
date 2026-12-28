@@ -41,6 +41,7 @@ inline PgwResult gompertz(const Data& data, const Point& x) {
 
 struct Search {
   const Data& data;
+  explicit Search(const Data& input) : data(input) {}
   int evaluations = 0;
   bool complete = true;
   double face = -INFINITY, second_face = -INFINITY;
@@ -56,10 +57,18 @@ struct Search {
   double margin(double v) const {
     return 1024*std::numeric_limits<double>::epsilon()*(data.n()+std::abs(v));
   }
-  Profile at(double p) {
-    Point x = charge() ? conditional(data,p) : Point{p,0,0};
+  Profile at(double p, Point guess={0,0,0}) {
+    if (!charge()) return Profile(data,{p,0,0});
+    Point x = conditional(data,p,guess);
+    if (!x.ok && guess.b!=0) x = conditional(data,p);
     if (x.ok && x.ll>witness.ll) witness = x;
     return Profile(data,x);
+  }
+
+  Profile at(double p, const Profile& near) {
+    if (!data.free_a() || !near.x.ok) return at(p);
+    const double dp = p-near.x.p;
+    return at(p,Point{p,near.x.w+(1+near.move_m)*dp,near.x.b*std::exp(near.move_s*dp)});
   }
 
   // Refine the profile score with a safeguarded Newton step. Propagate
@@ -81,7 +90,7 @@ struct Search {
       double p = q.x.p+step;
       if (!(q.curvature>0 && p>l.x.p && p<r.x.p)) p=(l.x.p+r.x.p)/2;
       if (!(p>l.x.p && p<r.x.p)) return;
-      q = at(p);
+      q = at(p,q);
     }
   }
 
@@ -138,7 +147,7 @@ struct Search {
         if (B.score.lo>0 || B.score.hi<0 || B.curvature.hi<0) continue;
       }
       if (b-a<1e-11) { complete = false; continue; }
-      const Profile q = at((a+b)/2);
+      const Profile q = at((a+b)/2,p.l);
       add(p.l,q);
       add(q,p.r);
     }

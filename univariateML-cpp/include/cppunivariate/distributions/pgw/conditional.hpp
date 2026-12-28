@@ -215,28 +215,76 @@ inline double scale_at(const Data& data, const Point& x) {
   return data.free_a() ? scaled_exp(data.hi,(x.p-x.w)/x.b) : data.a;
 }
 
+// At fixed a the score in b is strictly decreasing. Work with b times
+// that score and b^2 times its information to avoid dividing by small b.
+// If a exceeds every observation and c is large, start where the largest
+// u is near one. Starting at b=1/range can overflow the first exponential.
+inline Point shape_root(const Data& data, double p) {
+  const double y = distributions::pgw_log_ratio(data.hi,data.a);
+  const double range = std::max(std::abs(y),std::abs(distributions::pgw_log_ratio(data.lo,data.a)));
+  double b = y<0 && p>1 ? -p/y : 1/range;
+  ExtendedReal sum = 0;
+  for (double t : data.y) sum += t;
+  const double c = std::exp(p);
+  const double E = c<1000 ? std::exp(c*std::log(2.)) : INFINITY;
+  const double intercept = .5*(1-c*(E-1));
+  if (y>=0 && p>0) {
+    b *= std::exp(-p);
+    if (sum>0 && intercept<0)
+      b = std::min(b,static_cast<double>(-data.n()/(sum*intercept)));
+  }
+  double low = 0, high = INFINITY;
+  Point x{p,0,b};
+  for (int i=1; i<=data.cap; ++i) {
+    x.it = i;
+    if (!(x.b>0 && std::isfinite(x.b))) break;
+    const auto f = evaluate(data,x);
+    x.ll = static_cast<double>(f.l);
+    double next = NAN;
+    if (std::isfinite(x.ll)) {
+      // For a nearly geometric-centered sample and a large exponent,
+      // the two sides cancel to many digits. Sum Q(z)-Q(0) directly.
+      ExtendedReal score = f.s;
+      if (x.b*range<.01 && c>2 && std::isfinite(intercept)) {
+        score = data.n()+x.b*sum*intercept;
+        for (double v : data.y) {
+          const double z = x.b*v, dq = .5*std::tanh(z/2);
+          const double du = c*std::log1p(.5*std::expm1(z));
+          score -= z*((1+c*(E-1))*dq+c*(.5+dq)*E*std::expm1(du));
+        }
+      }
+      const double step = static_cast<double>(score/f.ss);
+      if (std::abs(step)<=std::max(8e-16,std::min(1e-13,data.tol/16))) {
+        x.ok = true;
+        return x;
+      }
+      if (score>0) low=x.b;
+      else high=x.b;
+      next=x.b*(1+step);
+    } else if (y<0) low=x.b;
+    else high=x.b;
+    x.b = low<next && next<high ? next : std::isinf(high) ? 2*low : (low+high)/2;
+  }
+  return x;
+}
+
 // Strict conditional concavity makes a zero of the two scores sufficient.
 // Start with u_max near one. Backtrack the affine Newton step until it
 // increases the likelihood. The last step is measured in public log units.
-inline Point conditional(const Data& data, double p) {
+inline Point conditional(const Data& data, double p, Point x={0,0,0}) {
+  if (!data.free_a()) return shape_root(data,p);
   const double c = std::exp(p);
   const double w = p > 36 ? 0 : p+special::log_expm1_from_log(-p);
-  double b = data.b;
-  if (data.free_b()) {
-    const double range = data.free_a() ? data.width :
-        std::max(std::abs(distributions::pgw_log_ratio(data.hi,data.a)),
-                 std::abs(distributions::pgw_log_ratio(data.lo,data.a)));
-    b = (data.free_a() ? std::max(1.,1/c) : 1.)/range;
-  }
-  Point x{p,w,b};
-  if (!(b>0 && std::isfinite(b) && std::isfinite(w))) return x;
+  const double b = data.free_b() ? std::max(1.,1/c)/data.width : data.b;
+  if (x.b==0) x = Point{p,w,b};
+  if (!(x.b>0 && std::isfinite(x.b) && std::isfinite(x.w))) return x;
+  auto f = evaluate(data,x);
   for (int i = 1; i <= data.cap; ++i) {
     x.it = i;
-    const auto f = evaluate(data,x);
     x.ll = static_cast<double>(f.l);
     if (!(std::isfinite(x.ll) && f.det()>0)) return x;
     const double m = f.dm(), s = f.ds();
-    const double loga = data.free_a() ? (std::isinf(p) ? -x.w : p-x.w)/x.b : 0;
+    const double loga = (std::isinf(p) ? -x.w : p-x.w)/x.b;
     const double error = std::max(std::abs(s),std::abs(m/x.b+loga*s));
     if (std::isfinite(error) && error <= std::max(8e-16,std::min(1e-13,data.tol/16))) {
       x.ok = true;
@@ -247,10 +295,12 @@ inline Point conditional(const Data& data, double p) {
     bool improved = false;
     for (int j = 0; j < data.cap; ++j, step *= .5) {
       Point next{p,x.w+step*m,x.b*(1+step*s)};
-      const double ll = static_cast<double>(evaluate(data,next).l);
+      const auto trial = evaluate(data,next);
+      const double ll = static_cast<double>(trial.l);
       if (std::isfinite(ll) && ll+8e-15*(std::abs(x.ll)+data.n()) >=
           x.ll+1e-4*step*static_cast<double>(m*f.m+s*f.s)) {
         x = next;
+        f = trial;
         improved = true;
         break;
       }
