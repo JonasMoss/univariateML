@@ -279,6 +279,13 @@ TEST_CASE("hyperbolic: distinguish all four escape laws") {
   REQUIRE(ends.stop_detail.candidates.size() == 2);
   CHECK(ends.stop_detail.candidates[0].model != ends.stop_detail.candidates[1].model);
   CHECK(ends.stop_detail.limit_loglik == -3);
+  // Neither orientation can report its rate at the subnormal scale.
+  // A reflected candidate must not bypass the first payload's rejection.
+  const double u = std::numeric_limits<double>::denorm_min();
+  const auto tiny = fit({u,2*u,3*u});
+  CHECK(tiny.status == cppunivariate::HyperbolicStatus::NumericalFailure);
+  CHECK_FALSE(cppunivariate::outcome(tiny).certified);
+  CHECK(tiny.stop_detail.candidates.empty());
 
   for (double sign : {-1.,1.}) {
     std::vector<double> x{.655,.76,.829,.889,.944,1,1.059,1.125,1.206,1.315,1.526};

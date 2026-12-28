@@ -140,6 +140,7 @@ inline HyperbolicStatus knot_limit(const Sample& data, const Knot& knot, double 
     const bool left = knot.rho > 0;
     const double rate = static_cast<double>(v/2);
     detail = limit_detail({x,rate},ll,left ? StopModel::TranslatedExp : StopModel::ReflectedExp);
+    if (detail.candidates.empty()) return HyperbolicStatus::NumericalFailure;
     if (reflected) detail.candidates.push_back({{other.original,rate},ll,ll,
         left ? StopModel::ReflectedExp : StopModel::TranslatedExp});
     return HyperbolicStatus::ExponentialLimit;
@@ -150,6 +151,7 @@ inline HyperbolicStatus knot_limit(const Sample& data, const Knot& knot, double 
     const double l = static_cast<double>(v/(1-knot.rho));
     const double r = static_cast<double>(v/(1+knot.rho));
     detail = limit_detail({x,l,r},ll,StopModel::AsymmetricLaplace);
+    if (detail.candidates.empty()) return HyperbolicStatus::NumericalFailure;
     if (reflected) detail.candidates.push_back({{other.original,r,l},ll,ll,
                                                StopModel::AsymmetricLaplace});
   }
