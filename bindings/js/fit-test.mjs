@@ -478,3 +478,23 @@ test('hyperbolic holds preserve certification and change the admissible limits',
  assert.equal(side.model,'unavailable:translated-gig-one');assert.equal(side.certified,false);
  assert.equal(side.estimates.mu,-.1);
 });
+
+test('gig distinguishes reciprocal limits, a finite fit and an iteration cap',()=>{
+ const x=new Float64Array([1,3,3,3]);
+ const g=m.fitgig(x,{},{});
+ const inv=m.fitgig(x.map(v=>1/v),{},{});
+ assert.equal(g.model,'gamma');
+ assert.equal(inv.model,'invgamma');
+ assert.equal(g.certified,true);
+ assert.equal(inv.certified,true);
+ assert.ok(Math.abs(g.estimates.shape-inv.estimates.alpha)<1e-10);
+ assert.ok(Math.abs(g.estimates.scale*inv.estimates.beta-1)<1e-10);
+ const y=new Float64Array([.25,.5,1,2,4]);
+ const fit=m.fitgig(y,{},{});
+ assert.equal(fit.status,'Ok');
+ assert.equal(fit.unique,true);
+ assert.ok(Math.abs(fit.estimates.lambda)<1e-10);
+ assert.ok(Math.abs(fit.estimates.chi-fit.estimates.psi)<1e-10);
+ assert.match(m.fitgig(y,{},{iterlim:1}).error,/converge/);
+ assert.equal(m.pgig(new Float64Array([2]),[0,4e100,1e100],true,false)[0],.5);
+});

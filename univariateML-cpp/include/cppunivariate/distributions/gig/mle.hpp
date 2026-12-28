@@ -48,6 +48,15 @@ typedef std::array<Real,3> Point;
 typedef std::array<Point,3> Matrix;
 typedef std::array<bool,3> Mask;
 
+struct Sum {
+  Real value=0, correction=0;
+  void add(Real x) {
+    const Real y=x-correction, next=value+y;
+    correction=(next-value)-y;
+    value=next;
+  }
+};
+
 struct Sample {
   Real unit=1, mean=0, inverse=0, direct=0;
   Sample(span x, bool constant) {
@@ -56,18 +65,18 @@ struct Sample {
       direct=inverse=1;
       return;
     }
-    Real log_sum=0;
-    for (double v:x) log_sum+=std::log(Real(v));
-    unit=std::exp(log_sum/x.size());
+    Sum logs, scaled, reciprocal, centered;
+    for (double v:x) logs.add(std::log(Real(v)));
+    unit=std::exp(logs.value/x.size());
     for (double v:x) {
       const Real t=v/unit;
-      mean+=std::log(t);
-      direct+=t;
-      inverse+=1/t;
+      centered.add(std::log(t));
+      scaled.add(t);
+      reciprocal.add(1/t);
     }
-    direct/=x.size();
-    inverse/=x.size();
-    mean/=x.size();
+    direct=scaled.value/x.size();
+    inverse=reciprocal.value/x.size();
+    mean=centered.value/x.size();
   }
 };
 
@@ -191,6 +200,24 @@ inline bool direction(const Evaluation& f, const Mask& free, Point& step) {
   return true;
 }
 
+// Propagate rounding in each sufficient statistic through the inverse
+// information. Near concentration, a small score alone can be misleading.
+inline Real conditioning(const Evaluation& at, const Sample& s, const Point& p,
+                         const Mask& free) {
+  const Point scale{{1,s.inverse,s.direct}};
+  Point error{};
+  for (int j=0; j<3; ++j) if (free[j]) {
+    Evaluation e=at;
+    e.score={};
+    e.score[j]=8*std::numeric_limits<Real>::epsilon()*scale[j]
+              +std::numeric_limits<double>::epsilon()*std::sqrt(at.information[j][j]);
+    Point step{};
+    if (!direction(e,free,step)) return INFINITY;
+    for (int i=0; i<3; ++i) error[i]+=std::abs(step[i]);
+  }
+  return std::max({error[0]/std::max(Real(1),std::abs(p[0])),error[1]/p[1],error[2]/p[2]});
+}
+
 inline Point start(const Sample& s, Point p, const Mask& free) {
   // At the geometric mean, match the mode of log X and use the sum
   // of the two exponential losses for the local curvature scale.
@@ -223,7 +250,12 @@ inline bool solve(const Sample& s, Point& p, const Mask& free, double tol, int c
       if (j && step[j]<0) scale=std::min(scale,-Real(.9)*p[j]/step[j]);
     }
     const bool accurate=error<=std::min(tol,1e-10)/16;
-    if (accurate && small) return true;
+    if (accurate && small) {
+      const Real bound=conditioning(at,s,p,free);
+      if (!std::isfinite(double(bound))) return false;
+      r.stop_detail.conditioning_bound=bound;
+      return true;
+    }
     if (i==cap) break;
     ++r.iterations;
     small=accurate;
