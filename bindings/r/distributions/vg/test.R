@@ -6,6 +6,7 @@ test_that("VG separates the unrestricted spike from conditional estimates", {
     expect_s3_class(e, "univariateML_nomle")
     expect_match(conditionMessage(e), "unbounded")
   }
+  expect_error(mlvg(rep(2, 3), mu = -1), "unbounded")
   expect_error(mlvg(x, lambda = 0), "lambda")
   expect_error(mlvg(x, lambda = 1, alpha = 2, beta = -2), "alpha")
   f <- mlvg(x, lambda = 2, alpha = 2, mu = 0)

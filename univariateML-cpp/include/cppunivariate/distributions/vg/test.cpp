@@ -82,6 +82,7 @@ TEST_CASE("vg: conditional diagnoses, tilt and location intervals") {
   }
   CHECK(c::vg_mle(x,.25,2,0,0).status==c::VgStatus::Ok);
   CHECK(c::vg_mle(mltest::as_span(constant),2,NAN,.5,2).status==c::VgStatus::Unbounded);
+  CHECK(c::vg_mle(mltest::as_span(constant),NAN,NAN,NAN,-1).status==c::VgStatus::Unbounded);
   CHECK(c::vg_mle(x,0).status==c::VgStatus::InvalidArgument);
   const auto tilt=c::vg_mle(x,2,2,NAN,0);
   REQUIRE(tilt.status==c::VgStatus::Ok);

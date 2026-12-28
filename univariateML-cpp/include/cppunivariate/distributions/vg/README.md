@@ -19,7 +19,7 @@ r:
     tol: Requested relative coefficient accuracy.
     iterlim: Maximum steps per solve, capped at 100000.
 fit_args: {lambda: 2}
-log_density: 'lambda*log((alpha-beta)*(alpha+beta)/2)-loggamma(lambda)+log(2/pi)/2+beta*(x-mu)+(lambda-1/2)*(log((x-mu)**2)/2-log(alpha))+log(besselk(lambda-1/2,alpha*sqrt((x-mu)**2)))'
+log_density: 'lambda*log((alpha-beta)*(alpha+beta)/2)-loggamma(lambda)-log(2*pi)/2+beta*(x-mu)+Piecewise((oo, And(Eq(x,mu), lambda <= 1/2)), (loggamma(lambda-1/2)+(lambda-1/2)*log(2/alpha**2), Eq(x,mu)), (log(2)+(lambda-1/2)*(log((x-mu)**2)/2-log(alpha))+log(besselk(lambda-1/2,alpha*sqrt((x-mu)**2))), True))'
 inference_numeric:
 - regime: finite interior
   condition: 'Finite coefficients with positive lambda and alpha greater than the absolute tilt.'
@@ -53,7 +53,9 @@ limits:
   when: An observation coincides with a singular location, or a constant sample can be concentrated there.
   detect: >-
     A free index or an index at most one half permits a spike at an observation.
-    A free tail coefficient also permits concentration on a constant sample.
+    A free tail coefficient permits concentration at a constant sample
+    equal to the location. If the index and both rates are free, constant
+    data permit concentration even with the location held elsewhere.
   firmness: proved
   detect_firmness: proved
   proof: ['dev/research/evaluations/2026-12-28-vg.md#the-spike']

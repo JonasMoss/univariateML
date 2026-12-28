@@ -84,7 +84,10 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
     center+=diff/(++n);
     sum+=diff*(v-center);
   }
-  if (hit && (free[0] || lambda<=.5 || (constant && free[1])))
+  // When the location is held off a constant sample, two gamma
+  // variables of increasing shape can still concentrate at that offset.
+  if ((hit && (free[0] || lambda<=.5 || (constant && free[1]))) ||
+      (constant && free[0] && free[1] && free[2]))
     return fail(VgStatus::Unbounded,OutcomeReason::Unbounded);
 
   bool certified=count==0, unique=true;

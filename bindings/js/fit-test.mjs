@@ -531,6 +531,7 @@ test('vg reports singular fits and preserves conditional tilt and Laplace decisi
   assert.equal(r.kind,'nomle');
   assert.equal(r.reason,'unbounded');
  }
+ assert.equal(m.fitvg(Float64Array.of(2,2),{mu:-1},{}).reason,'unbounded');
  const tilt=m.fitvg(data,{lambda:2,alpha:2,mu:0},{});
  assert.equal(tilt.certified,true);
  assert.equal(tilt.estimates.beta,0);

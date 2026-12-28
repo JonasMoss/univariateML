@@ -123,10 +123,10 @@ def curated_table(folder):
         logd = declarative(folder, meta, dict(zip(names, theta)), None)
         for x in xs:
             v = mp.mpf(x)
-            if v == theta[-1]:
-                continue
             expected = logd(v)
-            if abs(ref.log_density(v)-expected) > mp.mpf('1e-45')*max(1, abs(expected)):
+            actual = ref.log_density(v)
+            if actual != expected and not (mp.isfinite(actual) and mp.isfinite(expected) and
+                                           abs(actual-expected) <= mp.mpf('1e-45')*max(1, abs(expected))):
                 raise ArithmeticError(f'VG declarative density mismatch at {region}, {v}')
         result['parameters'].append(theta)
         result['normalization'].append(dict(point=index, mass=mp.nstr(ref.normalization_identity, 40)))
