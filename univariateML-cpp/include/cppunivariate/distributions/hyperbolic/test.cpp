@@ -6,7 +6,7 @@
 #include <cmath>
 #include <limits>
 #include <vector>
-#include "probability_tests.hpp"
+#include <array>
 
 TEST_CASE("hyperbolic: d/p/q/r against the truth table") {
   mltest::check_dpqr_truth("hyperbolic",
@@ -66,7 +66,7 @@ TEST_CASE("hyperbolic: distinguish fixed inputs, limits and exhausted solves") {
   CHECK(reason(h::conditional_fit(tied,NAN,1,1,NAN)) == cppunivariate::OutcomeReason::Unbounded);
   CHECK(reason(h::conditional_fit(tied,NAN,1,1,0)) == cppunivariate::OutcomeReason::None);
   CHECK(reason(h::conditional_fit(tied,2,NAN,1,2)) == cppunivariate::OutcomeReason::None);
-  CHECK(reason(h::conditional_fit(x,NAN,NAN,NAN,NAN)) == cppunivariate::OutcomeReason::Unsupported);
+  CHECK(reason(h::conditional_fit(x,NAN,NAN,NAN,0)) == cppunivariate::OutcomeReason::Unsupported);
   CHECK(reason(h::conditional_fit(x,1,NAN,1,NAN)) == cppunivariate::OutcomeReason::Unsupported);
   CHECK(reason(h::conditional_fit(x,1,-1,1,0)) == cppunivariate::OutcomeReason::InvalidArgument);
   CHECK(reason(h::conditional_fit(x,1,0,0,0)) == cppunivariate::OutcomeReason::InvalidArgument);
@@ -102,4 +102,118 @@ TEST_CASE("hyperbolic: conditional roots retain scale, reflection and near ties"
   const auto m = h::conditional_fit({gap.data(),2},2,0,1e-40,NAN);
   REQUIRE(m.status == cppunivariate::HyperbolicStatus::Ok);
   CHECK(std::abs(m.mu + 1) < 1e-12);
+}
+
+namespace hyperbolic_probability_tests {
+namespace d=cppunivariate::distributions;
+
+TEST_CASE("hyperbolic: joint parameter domain and probability endpoints") {
+  d::StdRng<> rng(81);
+  const std::array<std::array<double,4>,8> invalid{{
+      {1,1,1,0},{1,-1,1,0},{1,2,1,0},{-2,0,1,0},
+      {2,0,0,0},{INFINITY,0,1,0},{2,NAN,1,0},{1,0,1,INFINITY}}};
+  for (const auto& params:invalid) {
+    const auto [a,b,s,m]=params;
+    CHECK(std::isnan(d::dhyperbolic(0,a,b,s,m,false)));
+    CHECK(std::isnan(d::phyperbolic(0,a,b,s,m,true,false)));
+    CHECK(std::isnan(d::qhyperbolic(.5,a,b,s,m,true,false)));
+    CHECK(std::isnan(d::rhyperbolic(rng,a,b,s,m)));
+  }
+  CHECK(std::isnan(d::qhyperbolic(1.1,1,0,1,0,true,false)));
+  CHECK(std::isnan(d::qhyperbolic(.1,1,0,1,0,false,true)));
+  for (bool lower:{false,true}) {
+    const double edge=lower ? -INFINITY : INFINITY;
+    CHECK(d::dhyperbolic(edge,1,0,1,0,false)==0);
+    CHECK(d::phyperbolic(edge,1,0,1,0,lower,true)==-INFINITY);
+    CHECK(d::phyperbolic(-edge,1,0,1,0,lower,true)==0);
+    CHECK(d::qhyperbolic(0,1,0,1,0,lower,false)==edge);
+    CHECK(d::qhyperbolic(0,1,0,1,0,lower,true)==-edge);
+  }
+}
+
+TEST_CASE("hyperbolic: Laplace and normal limits across the binary64 range") {
+  for (double x:{0.,.125,1.,7.,50.,1e3}) {
+    // alpha=2 and beta=.5 give right and left Laplace rates 1.5 and 2.5.
+    const double right=d::phyperbolic(x,2,.5,1e-100,0,false,true);
+    const double left=d::phyperbolic(-x,2,.5,1e-100,0,true,true);
+    CHECK(std::abs(right-(std::log(.625)-1.5*x))<1e-12);
+    CHECK(std::abs(left-(std::log(.375)-2.5*x))<1e-12);
+    // alpha=delta, beta=0 gives standard normal as delta*gamma grows.
+    const double normal=cppunivariate::special::normal_log_upper(x);
+    CHECK(std::abs(d::phyperbolic(x,1e300,0,1e300,0,false,true)-normal)<1e-10);
+    CHECK(std::abs(d::qhyperbolic(normal,1e300,0,1e300,0,false,true)-x)<1e-10);
+  }
+}
+
+TEST_CASE("hyperbolic: reflection and log-tail inversion including short tails") {
+  for (double b:{0.,.375,.9999999,std::nextafter(1.,0.)})
+    for (double delta:{1e-12,.1,1.,100.}) for (bool lower:{true,false}) {
+      for (double lp:{-1e-300,-1e-15,-.4,-.7,-1.,-15.,-35.,-38.,-800.,-1e5}) {
+        const double x=d::qhyperbolic(lp,1,b,delta,0,lower,true);
+        INFO("beta="<<b<<" delta="<<delta<<" lp="<<lp<<" lower="<<lower);
+        REQUIRE(std::isfinite(x));
+        const double back=d::phyperbolic(x,1,b,delta,0,lower,true);
+        CHECK(std::abs(back/lp-1)<1e-11);
+        CHECK(std::abs(d::phyperbolic(-x,1,-b,delta,0,!lower,true)/lp-1)<1e-11);
+      }
+    }
+  CHECK(d::qhyperbolic(.5,1,0,1,3,true,false)==3);
+  CHECK(d::qhyperbolic(-.6931471805599453,1,0,1,0,true,true)>0);
+  CHECK(d::qhyperbolic(-1e300,1e-100,0,1,0,false,true)==INFINITY);
+  for (double b:{0.,-5e-309}) {
+    const double lp=d::phyperbolic(1e308,1e-308,b,1e308,-1e308,false,true);
+    const double q=d::qhyperbolic(lp,1e-308,b,1e308,-1e308,false,true);
+    CHECK(std::abs(q/1e308-1)<1e-12);
+  }
+}
+
+TEST_CASE("hyperbolic: independent sampler probability integral transform") {
+  constexpr int draws=4096;
+  d::StdRng<> rng(13057);
+  // Exercise both components of the rejection envelope, including
+  // examples dominated by the signed Rayleigh and by the normal.
+  for (double delta:{1e-12,1.,1e6}) {
+    std::array<double,draws> pit{};
+    for (double& u:pit) {
+      const double x=d::rhyperbolic(rng,2,-1.5,delta,.75);
+      u=d::phyperbolic(x,2,-1.5,delta,.75,true,false);
+    }
+    REQUIRE(std::all_of(pit.begin(),pit.end(),[](double u){return u>=0 && u<=1;}));
+    std::sort(pit.begin(),pit.end());
+    double ks=0;
+    for (int i=0;i<draws;++i)
+      ks=std::max({ks,pit[i]-double(i)/draws,double(i+1)/draws-pit[i]});
+    INFO("delta="<<delta);
+    CHECK(ks<2.5/std::sqrt(draws));
+  }
+}
+
+} // namespace hyperbolic_probability_tests
+
+TEST_CASE("hyperbolic: endpoint medians give proved exponential limits") {
+  namespace h = cppunivariate::hyperbolic_fit_detail;
+  const auto fit = [](const std::vector<double>& x, double mu = NAN) {
+    return h::conditional_fit({x.data(),x.size()},NAN,NAN,NAN,mu);
+  };
+  const auto r = fit({1,1,2,4});
+  REQUIRE(cppunivariate::outcome(r).kind == cppunivariate::OutcomeKind::Limit);
+  CHECK(cppunivariate::outcome(r).certified);
+  CHECK(r.stop_detail.limit_model == cppunivariate::StopModel::TranslatedExp);
+  CHECK(r.stop_detail.limit_coef == std::vector<double>{1,1});
+  CHECK(r.stop_detail.limit_loglik == -4);
+  const auto opposite = fit({-4,-1,-1});
+  CHECK(opposite.stop_detail.limit_model == cppunivariate::StopModel::ReflectedExp);
+  CHECK(opposite.stop_detail.limit_coef == std::vector<double>{-1,1});
+  const auto both = fit({-3,1,1,-3});
+  REQUIRE(both.stop_detail.candidates.size() == 2);
+  CHECK(both.stop_detail.candidates[0].coef == std::vector<double>{-3,.5});
+  CHECK(both.stop_detail.candidates[1].coef == std::vector<double>{1,.5});
+  CHECK(both.stop_detail.candidates[1].model == cppunivariate::StopModel::ReflectedExp);
+  CHECK(fit({-3,1},1).stop_detail.candidates.size() == 1);
+  CHECK(fit({-3,1},0).status == cppunivariate::HyperbolicStatus::Unsupported);
+  CHECK(fit({-3,0,1}).status == cppunivariate::HyperbolicStatus::Unsupported);
+  CHECK(fit({5,5}).status == cppunivariate::HyperbolicStatus::Unbounded);
+  const auto extreme = fit({-1e308,1e308});
+  REQUIRE(extreme.stop_detail.candidates.size() == 2);
+  CHECK(extreme.stop_detail.limit_coef[1] == 1e-308);
 }

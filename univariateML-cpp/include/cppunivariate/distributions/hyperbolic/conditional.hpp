@@ -9,7 +9,7 @@
 namespace cppunivariate {
 
 enum class HyperbolicStatus {
-  Ok, InvalidInput, InvalidArgument, Unbounded, Unsupported,
+  Ok, InvalidInput, InvalidArgument, Unbounded, ExponentialLimit, Unsupported,
   IterationFailure, NumericalFailure
 };
 
@@ -26,6 +26,7 @@ inline FitOutcome outcome(const HyperbolicResult& r) {
     case HyperbolicStatus::InvalidInput: return FitOutcome::failure(OutcomeReason::InvalidInput);
     case HyperbolicStatus::InvalidArgument: return FitOutcome::failure(OutcomeReason::InvalidArgument);
     case HyperbolicStatus::Unbounded: return FitOutcome::nonexistence(OutcomeReason::Unbounded);
+    case HyperbolicStatus::ExponentialLimit: return FitOutcome::limit(true);
     case HyperbolicStatus::Unsupported: return FitOutcome::failure(OutcomeReason::Unsupported);
     case HyperbolicStatus::IterationFailure: return FitOutcome::failure(OutcomeReason::NoConvergence);
     case HyperbolicStatus::NumericalFailure:
@@ -39,6 +40,44 @@ inline FitOutcome outcome(const HyperbolicResult& r) {
 }
 
 namespace hyperbolic_fit_detail {
+
+// The sharp upper bound exp(mean log density) < 1/(e*D), D the
+// mean absolute deviation from a median, is approached by a shifted
+// exponential if a compatible endpoint is a median. Retain both
+// orientations in the exactly balanced two-point case.
+inline HyperbolicResult endpoint_limit(span x, double mu) {
+  HyperbolicResult r;
+  const auto range = std::minmax_element(x.begin(),x.end());
+  const double lo = *range.first, hi = *range.second;
+  const auto required = x.size() - x.size()/2;
+  const auto qualifies = [&](double endpoint) {
+    return (std::isnan(mu) || mu == endpoint) &&
+        static_cast<std::size_t>(std::count(x.begin(),x.end(),endpoint)) >= required;
+  };
+  const bool left = qualifies(lo), right = qualifies(hi);
+  if (!left && !right) {
+    r.status = HyperbolicStatus::Unsupported;
+    return r;
+  }
+  const double threshold = left ? lo : hi;
+  // Average in binary-scaled units, even when the range overflows.
+  const int e = std::ilogb(std::max(std::abs(lo),std::abs(hi)));
+  const auto t = std::scalbn(threshold,-e);
+  Sum distances;
+  for (double xi : x) distances.add(std::abs(std::scalbn(xi,-e)-t));
+  const ExtendedReal n = x.size(), total = distances.value();
+  const double rate = static_cast<double>(std::scalbn(n/total,-e));
+  if (!(rate > 0 && std::isfinite(rate))) return r;
+  const double ll = static_cast<double>(n*std::log(ExtendedReal(rate)) -
+                                        std::scalbn(rate,e)*total);
+  if (!std::isfinite(ll)) return r;
+  r.stop_detail = limit_detail({threshold,rate},ll,
+      left ? StopModel::TranslatedExp : StopModel::ReflectedExp);
+  if (left && right)
+    r.stop_detail.candidates.push_back({{hi,rate},ll,ll,StopModel::ReflectedExp});
+  r.status = HyperbolicStatus::ExponentialLimit;
+  return r;
+}
 
 // NaN denotes a free parameter. Only the cases proved in the likelihood
 // note are solved here. In particular a joint all-free estimate is absent.
@@ -65,6 +104,7 @@ inline HyperbolicResult conditional_fit(span x, double alpha, double beta,
   // If only beta can align the mode, hold its ratio to alpha fixed.
   if (constant && fa && (fb || fm || mu == x[0]))
     return fail(HyperbolicStatus::Unbounded);
+  if (fa && fb && fd) return endpoint_limit(x,mu);
   if (fd || (fm && (fb || (fa && beta != 0))))
     return fail(HyperbolicStatus::Unsupported);
 
