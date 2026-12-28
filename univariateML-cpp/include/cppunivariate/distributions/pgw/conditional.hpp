@@ -111,8 +111,8 @@ struct Root {
   int it = 0;
 };
 
-inline Root rate_root(const Data& data, bool threshold) {
-  const double anchor = data.free_a() ? data.lo : data.a;
+inline Root rate_root(const Data& data, bool threshold, bool at_min = false) {
+  const double anchor = (data.free_a() || at_min) ? data.lo : data.a;
   const double D = distributions::pgw_log_ratio(data.hi,anchor);
   const double log_max = threshold ? std::log(D) : special::log_softplus_product(data.b,D);
   if (!std::isfinite(log_max)) return {};
