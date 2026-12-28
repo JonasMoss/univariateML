@@ -41,7 +41,7 @@
     "not_refined": {
       "lambda": "held"
     },
-    "score_norm": "8.97e-59",
+    "score_norm": "8.77e-59",
     "information_negative_definite": true,
     "global": {
       "kind": "numerical multistart, not a proof",
@@ -51,12 +51,12 @@
       "logLik": -754.5578989736008,
       "estimates": {
         "lambda": 2.0,
-        "alpha": 1.9478738061245153,
-        "beta": 0.5310938849568356,
-        "mu": -0.01695435878325857
+        "alpha": 1.947873801888593,
+        "beta": 0.531093889368857,
+        "mu": -0.016954357114977246
       },
       "feasible_results": 14
     },
-    "input_sha256": "51d69ac8fba894cd886d75953929f5df8b265cddacf31974083f5eb62c34a0af"
+    "input_sha256": "032e0241daa637780ea62226965bf259f05bba844164983837e388c2fd0296e6"
   }
 }
