@@ -57,21 +57,22 @@ struct Bounds {
   tc::I score = tc::bad(), curvature = tc::bad();
 };
 
-// Enclose the unique conditional root throughout a panel. At the Gompertz
+// Enclose the unique conditional root throughout a panel. Near the Gompertz
 // endpoint use h=1/c and w=log c+z. Else use p=log c at fixed z.
 // This changes the cross derivatives, but leaves the conditional Hessian
 // unchanged. The endpoint needs a signed derivative only.
-inline Bounds enclose(const Data& data, const Profile& center, double left, double right) {
+inline Bounds enclose(const Data& data, const Profile& center, double left, double right,
+                      bool reciprocal=false) {
   const auto& x = center.x;
   const auto& f = center.f;
-  const bool face = std::isinf(x.p);
+  const bool face = reciprocal || std::isinf(x.p);
   if (!x.ok || !std::isfinite(center.upper)) return {};
-  const double width = face ? right : std::max(std::abs(left-x.p),std::abs(right-x.p));
+  const double width = face ? right-left : std::max(std::abs(left-x.p),std::abs(right-x.p));
   if (width > .25) return {};
   const double det = f.det(), a = f.ss/det, b = -f.ms/det, c = f.mm/det;
   const double base_m = std::abs(f.dm())+a*center.err_m+std::abs(b)*center.err_s;
   const double base_s = std::abs(f.ds())+c*center.err_s+std::abs(b)*center.err_m;
-  const double speed = face ? 8 : std::abs(center.move_m)+std::abs(center.move_s);
+  const double speed = face ? 1 : std::abs(center.move_m)+std::abs(center.move_s);
   const double radius = 4*(base_m+base_s+width*(.1+speed)+1e-13);
   const double rm = data.free_a() ? radius : 0, rs = data.free_b() ? radius : 0;
   if (!(rs < .75 && rm < 4)) return {};
@@ -84,13 +85,13 @@ inline Bounds enclose(const Data& data, const Profile& center, double left, doub
     tc::I t,u,q,r,J;
     if (face) {
       const auto v = tc::exp(z);
-      t = tc::pad(v.lo/(1+right*v.lo),v.hi);
-      u = t;
-      q = tc::pad(0,right*v.hi/(1+right*v.hi));
-      r = tc::pad(1/(1+right*v.hi),1);
+      t = tc::pad(v.lo/(1+right*v.lo),v.hi/(1+left*v.hi));
+      u = tc::pad(std::log1p(right*v.lo)/right,left>0 ? std::log1p(left*v.hi)/left : v.hi);
+      q = tc::pad(left*v.lo/(1+left*v.lo),right*v.hi/(1+right*v.hi));
+      r = tc::pad(1/(1+right*v.hi),1/(1+left*v.lo));
       // -du/dh = integral_0^v s/(1+h*s)^2 ds lies between
       // t^2/2 and v^2/2.
-      J = sq(t)*.5;
+      J = tc::pad(.5*t.lo*t.lo,.5*v.hi*v.hi);
     } else {
       const auto lo = term(z.lo+left,z.lo,left);
       const auto hi = term(z.hi+right,z.hi,right);
@@ -107,7 +108,8 @@ inline Bounds enclose(const Data& data, const Profile& center, double left, doub
     ss.add(A*(d*d));
     if (face) {
       derivative.add(-t+J*e);
-      const auto cross = -t*r-sq(t)*e-t*(1+e)*J;
+      // Negative derivative of Q = r-t*e at fixed w.
+      const auto cross = t*r-sq(t)*e-t*(1+e)*J;
       mg.add(cross);
       sg.add(cross*d);
     } else {

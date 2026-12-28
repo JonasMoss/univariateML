@@ -237,6 +237,16 @@ TEST_CASE("pgw: held scale far from data, cancellation and Weibull reduction") {
   REQUIRE(p.certified);
   CHECK(p.scale == w.scale);
   CHECK(p.shape == w.shape);
+  CHECK(p.scale == u.back());
+  CHECK(p.shape == doctest::Approx(0x1.0ee4fbb9adcbep+53).epsilon(1e-10));
+  CHECK(p.logLik == doctest::Approx(104.9063933533192).epsilon(1e-12));
+  const std::vector<double> y{1,2,4,8}, z{1,2,3,8};
+  const auto first = cppunivariate::pgw_mle(mltest::as_span(y),1e-10,200,NAN,NAN,1);
+  const auto second = cppunivariate::pgw_mle(mltest::as_span(z),1e-10,200,NAN,NAN,2);
+  CHECK(first.scale == doctest::Approx(4.15801345804653).epsilon(1e-10));
+  CHECK(first.shape == doctest::Approx(1.44927725328281).epsilon(1e-10));
+  CHECK(second.scale == doctest::Approx(8.49747019792260).epsilon(1e-10));
+  CHECK(second.shape == doctest::Approx(1.19037413265170).epsilon(1e-10));
 }
 
 TEST_CASE("pgw: constants and invalid data") {
@@ -255,4 +265,20 @@ TEST_CASE("pgw: constants and invalid data") {
   for (const auto& values : std::vector<std::vector<double>>{{},{0,1},{-1,1},{1,INFINITY},{NAN}}) {
     CHECK(cppunivariate::pgw_mle(mltest::as_span(values)).status == cppunivariate::PgwStatus::InvalidInput);
   }
+}
+
+TEST_CASE("pgw: held-shape shallow Gompertz boundary resolves in reciprocal exponent") {
+  const std::vector<double> x{
+    2.019554555880619,1.024599642380084,.4931857998120416,.9380126946590805,
+    .5816824844342474,2.213492714822961,.2877578945220581,4.2053512613249415,
+    4.629579156633731,.6292056626167443,.5432298625215024,3.683614577513994,
+    1.9799457605975694,2.4615028379443182};
+  const auto g = cppunivariate::pgw_mle(mltest::as_span(x),1e-10,200,NAN,.95);
+  REQUIRE(g.status == cppunivariate::PgwStatus::PowerGompertzBoundary);
+  CHECK(g.certified);
+  CHECK(g.logLik == doctest::Approx(-21.878033182477012).epsilon(1e-12));
+  const auto short_run = cppunivariate::pgw_mle(mltest::as_span(x),1e-10,10,NAN,.95);
+  CHECK(short_run.status == cppunivariate::PgwStatus::Budget);
+  CHECK(short_run.stop_detail.budget_exhausted);
+  CHECK_FALSE(cppunivariate::outcome(short_run).certified);
 }

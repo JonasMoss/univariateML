@@ -138,6 +138,12 @@ struct Search {
       queue.pop();
       if (p.upper+margin(p.upper)<level()) continue;
       const double a = p.l.x.p, b = p.r.x.p;
+      // In the Gompertz chart the derivative remains informative even
+      // when the log-exponent score vanishes to first order in 1/c.
+      if (data.free_a() && a>=2) {
+        const auto H = enclose(data,p.l,std::exp(-b),std::exp(-a),true);
+        if (H.score.lo>0 || H.score.hi<0) continue;
+      }
       if (b-a <= .05) {
         if (best.ok && best.p>=a-.05 && best.p<=b+.05) {
           const auto B = enclose(data,Profile(data,best),std::min(a,best.p),std::max(b,best.p));
