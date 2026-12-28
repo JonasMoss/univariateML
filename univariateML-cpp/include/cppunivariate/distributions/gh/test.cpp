@@ -69,6 +69,15 @@ TEST_CASE("gh: unrestricted spike, multiplicity and conditional subfamilies") {
         cppunivariate::GhStatus::Unbounded);
   CHECK(cppunivariate::gh_mle(x,NAN,1,2).status==cppunivariate::GhStatus::InvalidArgument);
   CHECK(cppunivariate::gh_mle(x,2,2,NAN,1,0).beta==doctest::Approx(0).epsilon(1e-12));
+  const std::vector<double> four{0,1,2,3};
+  // The nearest double to -1/6 is just above the exact threshold.
+  for (double mu:{0.,double(NAN)}) {
+    CHECK(cppunivariate::gh_detail::spike(mltest::as_span(four),-1./6,mu));
+    CHECK_FALSE(cppunivariate::gh_detail::spike(mltest::as_span(four),std::nextafter(-1./6,-1.),mu));
+  }
+  const std::vector<double> adjacent{std::nextafter(1.,2.),1.};
+  CHECK(cppunivariate::gh_mle(mltest::as_span(adjacent),2,NAN,0,1,1,1e-10,1).status!=
+        cppunivariate::GhStatus::Unbounded);
   const std::vector<double> two{-1,1};
   const auto normal=cppunivariate::gh_mle(mltest::as_span(two),1,NAN,NAN,NAN,0);
   CHECK(normal.status==cppunivariate::GhStatus::Limit);

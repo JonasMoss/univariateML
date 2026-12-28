@@ -51,9 +51,14 @@ inline GhResult delegated(double lambda,const Result& fit) {
 // A spike at m tied observations dominates the other n-m factors
 // for negative indices exactly when m+2*lambda*(n-m)>0 on this path.
 inline bool spike(span x,double lambda,double mu) {
+  // Rounding the product before adding m can turn a small positive
+  // exponent into zero. Compare at the supplied binary64 index.
+  const auto diverges=[&](std::size_t m) {
+    return std::fma(lambda,2.*double(x.size()-m),double(m))>0;
+  };
   if (!std::isnan(mu)) {
     const auto m=std::count(x.begin(),x.end(),mu);
-    return m && (std::isnan(lambda) || (lambda<=.5 && Real(m)+2*Real(lambda)*(x.size()-m)>0));
+    return m && (std::isnan(lambda) || (lambda<=.5 && diverges(m)));
   }
   if (std::isnan(lambda) || (lambda>=0 && lambda<=.5)) return true;
   if (lambda>.5) return false;
@@ -64,7 +69,7 @@ inline bool spike(span x,double lambda,double mu) {
     run=sorted[i]==sorted[i-1] ? run+1 : 1;
     m=std::max(m,run);
   }
-  return Real(m)+2*Real(lambda)*(x.size()-m)>0;
+  return diverges(m);
 }
 
 } // namespace gh_detail
@@ -95,8 +100,10 @@ inline GhResult gh_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
     center+=diff/(++n);
     sum+=diff*(v-center);
   }
+  // A rounded variance can vanish even for distinct observations.
+  const bool constant=std::all_of(x.begin(),x.end(),[&](double v){ return v==x[0]; });
   if (count && ((free[3] && g::spike(x,lambda,mu)) ||
-      (sum==0 && (free[4] || mu==x[0]) && (free[1] || free[0]))))
+      (constant && (free[4] || mu==x[0]) && (free[1] || free[0]))))
     return fail(GhStatus::Unbounded,OutcomeReason::Unbounded);
   if (count && lambda==1)
     return g::delegated(lambda,hyperbolic_mle(x,alpha,beta,delta,mu,tol,maxit));
@@ -104,7 +111,7 @@ inline GhResult gh_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
     return g::delegated(lambda,nig_mle(x,tol,maxit,alpha,beta,delta,mu));
 
   if (count) {
-    const g::Real unit=sum>0 ? std::sqrt(sum/n) : free[3] ? 1 : delta;
+    const g::Real unit=constant ? (free[3] ? 1 : delta) : std::sqrt(sum/n);
     if (!(unit>0 && std::isfinite(unit))) return r;
     std::vector<g::Real> y;
     y.reserve(n);
