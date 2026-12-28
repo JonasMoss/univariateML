@@ -32,6 +32,8 @@ template<class T> void observe(const T&r,std::initializer_list<Value> values) {
 #include "cppunivariate/distributions/st/mle.hpp"
 #include "cppunivariate/distributions/qgauss/dpqr.hpp"
 #include "cppunivariate/distributions/qgauss/mle.hpp"
+#include "cppunivariate/distributions/pgw/dpqr.hpp"
+#include "cppunivariate/distributions/pgw/mle.hpp"
 namespace audit {struct Held {bool supplied=false;double value=NAN;std::size_t length=1;};}
 template<class... T> std::string binding_message(std::string s,const T&...){return s;}
 #include "cppunivariate/distributions/bbinom/mle.hpp"
@@ -1832,6 +1834,16 @@ inline void route_qgauss(cppunivariate::span x, audit::Held mu = {}, audit::Held
 
   const auto result = cppunivariate::qgauss_mle(x, tol, iterlim, mu.supplied ? mu.value : NAN,
       sigma.supplied ? sigma.value : NAN, eta.supplied ? eta.value : NAN); audit::observe(result, {{"mu",result.mu,-INFINITY,INFINITY,false,false},{"sigma",result.sigma,0,INFINITY,false,false},{"eta",result.eta,-INFINITY,INFINITY,false,false}});
+}
+
+inline void route_pgw(cppunivariate::span x, audit::Held scale = {}, audit::Held shape = {},
+                         audit::Held exponent = {}, double tol = 1e-10, int iterlim = 200) {
+  for (const auto& h : {scale,shape,exponent})
+    if (h.supplied && (h.length != 1 || !(h.value>0 && std::isfinite(h.value))))
+      (void)0;
+
+  const auto r = cppunivariate::pgw_mle(x,tol,iterlim,scale.supplied ? scale.value : NAN,
+      shape.supplied ? shape.value : NAN,exponent.supplied ? exponent.value : NAN); audit::observe(r, {{"scale",r.scale,0,INFINITY,false,false},{"shape",r.shape,0,INFINITY,false,false},{"exponent",r.exponent,0,INFINITY,false,false}});
 }
 
 int main(){std::cout<<"family,held,input,status,finite,domain,invalid,defect,logLik,estimates\n";
@@ -4150,6 +4162,34 @@ audit::input=item.first;audit::seen=false;audit::invalid=x.empty();
 for(double v:x){audit::invalid=audit::invalid||!std::isfinite(v);
 }
 route_qgauss(cppunivariate::span{x.data(),x.size()},audit::Held{bool(mask&1),mask&1?0.0447525991192434:NAN},audit::Held{bool(mask&2),mask&2?0.9705537040346633:NAN},audit::Held{bool(mask&4),mask&4?0.19883163123533182:NAN});
+if(!audit::seen){std::cerr<<audit::family<<": missing core observation\n";return 2;}
+}}}
+{
+audit::family="pgw";
+for(unsigned mask=0;mask<8;++mask){
+audit::held="";
+if(mask&1)audit::held+="scale+";
+if(mask&2)audit::held+="shape+";
+if(mask&4)audit::held+="exponent+";
+std::vector<std::pair<std::string,std::vector<double>>> cases={
+{"empty", {}},
+{"one", {1.6789703897200077}},
+{"constant", {1.6789703897200077,1.6789703897200077,1.6789703897200077,1.6789703897200077}},
+{"zero", {0,0,0,0}},
+{"negative", {-1,-2,-3}},
+{"unit-boundary", {0,1,0,1}},
+{"lower", {0.0,0.0,0.0,0.0}},
+{"below", {-1.0,-1.0,-1.0,-1.0}},
+{"nan", {NAN,1.6789703897200077}},
+{"posinf", {INFINITY,1.6789703897200077}},
+{"neginf", {-INFINITY,1.6789703897200077}},
+};
+for(const auto& item:cases){const auto& x=item.second;
+audit::input=item.first;audit::seen=false;audit::invalid=x.empty();
+for(double v:x){audit::invalid=audit::invalid||!std::isfinite(v);
+if(true)audit::invalid=audit::invalid||(v<0.0);
+}
+route_pgw(cppunivariate::span{x.data(),x.size()},audit::Held{bool(mask&1),mask&1?1.4709338502558482:NAN},audit::Held{bool(mask&2),mask&2?1.5989202444786008:NAN},audit::Held{bool(mask&4),mask&4?1.7544717981490827:NAN});
 if(!audit::seen){std::cerr<<audit::family<<": missing core observation\n";return 2;}
 }}}
 return audit::defects?1:0;}

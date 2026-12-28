@@ -69,7 +69,7 @@ export interface GeneratedAPI {
   pareto2: Family<{shape: number; scale: number; min: number}, [shape: number, scale: number, min: number], {tol?: number; iterlim?: number}>;
   pareto3: Family<{shape: number; scale: number; min: number}, [shape: number, scale: number, min: number], {tol?: number; iterlim?: number}>;
   pareto4: Family<{shape1: number; shape2: number; scale: number; min: number}, [shape1: number, shape2: number, scale: number, min: number], {tol?: number; iterlim?: number}>;
-  pgw: Evaluation<[scale: number, shape: number, exponent: number]>;
+  pgw: Family<{scale: number; shape: number; exponent: number}, [scale: number, shape: number, exponent: number], {tol?: number; iterlim?: number}>;
   pig: Family<{mean: number; shape: number}, [mean: number, shape: number], {tol?: number; iterlim?: number}>;
   pois: Family<{lambda: number}, [lambda: number], Record<string, never>>;
   power: Family<{alpha: number; beta: number}, [alpha: number, beta: number], Record<string, never>>;
