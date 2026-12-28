@@ -43,9 +43,16 @@ inline ExtendedReal root(Score f, ExtendedReal lo, ExtendedReal hi,
                          ExtendedReal scale, double tol, int cap, int& it) {
   if (!(lo < hi && std::isfinite(lo) && std::isfinite(hi))) return NAN;
   const double target = std::clamp(tol/32, 4e-15, 1e-13);
+  const auto left = lo, right = hi;
   while (it < cap) {
     const auto v = lo/2 + hi/2;
-    if (hi-lo <= target * std::max(scale, std::abs(v))) return v;
+    const auto unit = std::max(scale, std::abs(v));
+    if (hi-lo <= target*unit) {
+      const auto h = 0.25*std::max(1e-13,tol)*unit;
+      if ((v-h > left && !(f(v-h) > 0)) ||
+          (v+h < right && !(f(v+h) < 0))) return NAN;
+      return v;
+    }
     if (!(lo < v && v < hi)) return NAN;
     ++it;
     const auto y = f(v);
@@ -57,11 +64,11 @@ inline ExtendedReal root(Score f, ExtendedReal lo, ExtendedReal hi,
 }
 
 inline ExtendedReal location(span x, ExtendedReal a, ExtendedReal b, ExtendedReal d,
-                             double tol, int cap, int& it) {
+                             double tol, int cap, int& it, ExtendedReal pivot = 0) {
   const auto s = std::sqrt(((a-std::abs(b))/a)*(1+std::abs(b)/a));
   const auto shift = d*(b/a)/s;
   const auto range = std::minmax_element(x.begin(), x.end());
-  const auto lo = *range.first - shift, hi = *range.second - shift;
+  const auto lo = (*range.first-pivot)-shift, hi = (*range.second-pivot)-shift;
   if (lo == hi) return lo;
   const auto score = [&](ExtendedReal m) {
     // In a nearly Laplace median gap, separate the integer signs
@@ -69,7 +76,7 @@ inline ExtendedReal location(span x, ExtendedReal a, ExtendedReal b, ExtendedRea
     Sum body, tails;
     ExtendedReal balance = 0;
     for (double xi : x) {
-      const auto y = xi-m, r = std::hypot(d,y);
+      const auto y = (xi-pivot)-m, r = std::hypot(d,y);
       if (std::abs(y) <= d) body.add(y/r);
       else {
         const auto sign = std::copysign(1.,y);
@@ -82,11 +89,7 @@ inline ExtendedReal location(span x, ExtendedReal a, ExtendedReal b, ExtendedRea
     body.add(tails.value());
     return body.value();
   };
-  const auto m = root(score,lo,hi,d,tol,cap,it);
-  const auto h = 0.25*tol*std::max(d,std::abs(m));
-  if ((m-h > lo && !(score(m-h) > 0)) ||
-      (m+h < hi && !(score(m+h) < 0))) return NAN;
-  return m;
+  return root(score,lo,hi,std::min(d,hi-lo),tol,cap,it);
 }
 
 struct Moments {
@@ -96,18 +99,19 @@ struct Moments {
 // The Jensen gap between the mean radius and the radius at the
 // mean is the average remainder above the tangent. Evaluate that
 // remainder as cross^2 / (r + dot) to retain even near-tied data.
-inline Moments moments(span x, ExtendedReal m, ExtendedReal d) {
+inline Moments moments(span x, ExtendedReal m, ExtendedReal d,
+                       ExtendedReal origin = 0) {
   const ExtendedReal n = x.size(), pivot = x[0];
   Sum shifts, offsets;
   for (double xi : x) {
     shifts.add(xi - pivot);
-    offsets.add(xi - m);
+    offsets.add((xi-origin)-m);
   }
   const auto center = shifts.value()/n, y = offsets.value()/n;
   const auto r0 = std::hypot(d,y);
   Sum gap, excess;
   for (double xi : x) {
-    const auto u = xi-m, r = std::hypot(d,u);
+    const auto u = (xi-origin)-m, r = std::hypot(d,u);
     const auto dot = (d/r0)*d + (y/r0)*u;
     const auto cross = (d/r0)*((xi-pivot)-center);
     gap.add(dot < 0 ? r-dot : cross*(cross/r)/(1+dot/r));
