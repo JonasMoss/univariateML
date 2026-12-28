@@ -743,7 +743,7 @@ therefore imposes $ty=z$. Held central coordinates vanish, and a free
 slow shape at $-1$ has nonnegative increment. The central optimizer
 maximizes $Z^\top v-v^\top I v/2$ over this cone.
 
-**Global mixed fits with free location (conditional in Lean).**
+**Conditional reduction for mixed fits with free location.**
 For either orientation, [`joint_mle`](../../lean/Asymptotics/Families/FKMLMixedJoint.lean)
 covers the eight choices with location free and any subset of scale and
 shapes held at truth. Assume an a.e. measurable selection that almost
@@ -1338,9 +1338,37 @@ $Y=\sum_i S_i/(\sqrt n J)$. The
 $(\sqrt n x-Y)^2+\sum_i D_i$. It forces $n^t(\hat h-b)=o_P(1)$ and
 $\sqrt n(\hat t-t)-Y=o_P(1)$ without assuming either fitted rate.
 
-The global count is **10/15 throughout both mixed regions**. Lean covers
-all four single-parameter fits and all six pairs. The four triples and
-the full four-parameter fit still require analytic bounds in Lean (#114).
+**Four triples and the full fit.** Lean now covers **15/15 global
+estimator laws in both mixed regions**. For $-1\le r<1/2<t<1$,
+[FKMLMultiReport](../../lean/Asymptotics/Families/FKMLMultiReport.lean)
+proves the five remaining laws for any measurable sequence that almost
+surely eventually maximizes the likelihood. It also constructs a strongly
+consistent measurable selection attaining the maximum for every $n\ge3$
+almost surely. The holds are fixed at truth.
+
+Let $H$ be the fractional Poisson root and let $V=T(Z)$ be the independent
+information-metric projection described above. The endpoint error uses
+the outward sign and unit $\sigma/t$. With location oriented toward the
+right in the reflected chart, the joint limit in physical coordinates is
+$$
+\left(n^t\hat h,\sqrt n\frac{\hat\mu_*-\mu_*}{\sigma},
+\sqrt n\left(\frac{\hat\sigma}{\sigma}-1\right),
+\sqrt n(\hat t-t),\sqrt n(\hat r-r)\right)
+\Rightarrow \left(H,\frac{V_0-V_1/t}{t},V_0,V_1,V_2\right).
+$$
+Here $\mu_*=\mu$ for a fast left end and $\mu_*=-\mu$ for a fast
+right end. Holding location gives $t V_0=V_1$. Holding scale, fast
+shape or slow shape sets the corresponding $V_i$ to zero. At $r=-1$
+a free slow shape adds $V_2\ge0$ to the projection constraints.
+
+The [vector comparison](mixed/next-comparison.md) uses a location-only
+reference when location is free and a scale-only reference otherwise.
+The [normalized inverse](../../lean/Asymptotics/Families/FKMLMultiScoreInverse.lean)
+isolates the singular log term. A [uniform Taylor estimate](../../lean/Asymptotics/Families/FKMLMultiTaylor.lean)
+bounds the rest at the reference gap. The
+[sample comparison](../../lean/Asymptotics/Families/FKMLMultiSum.lean)
+then controls the sum of endpoint penalties and the central quadratic
+loss simultaneously. Neither fitted rate is an input.
 
 **Global mixed fits with location held.**
 [held_joint and held_joint_control](../../lean/Asymptotics/Families/FKMLMixedHeld.lean)
@@ -1356,7 +1384,7 @@ the bounds used in each reduction from the status of the global law.
 | Scale and fast shape | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLPivotLimit.lean) |
 | Scale and slow shape | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLStretchLimit.lean) |
 | Both shapes | ✓ | ✓ | [Proved by direct comparison](../../lean/Asymptotics/Families/FKMLBothLimit.lean) |
-| All three | ✓ | ✓ | Conditional |
+| All three | ✓ | ✓ | [Proved by vector comparison](../../lean/Asymptotics/Families/FKMLMultiReport.lean) |
 
 With location fixed, the oriented endpoint fixes $\sigma/t$. When
 both scale and fast shape are free, put $u=\sqrt n(\hat t-t)$.

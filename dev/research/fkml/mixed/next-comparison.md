@@ -1,6 +1,10 @@
 # A common fast-end comparison for the four triples and full fit (#114)
 
-This working derivation still needs Lean verification. See the
+[FKMLMultiReport](../../../lean/Asymptotics/Families/FKMLMultiReport.lean)
+proves the five estimator laws. This note describes the calculation.
+Lean uses the scalar reference gap as the independent variable and
+keeps the candidate gap multiplier on the right of the implicit equation.
+See the
 [mixed-regime analysis](../asymptotics.md) for conventions.
 
 ## One chart for the five fits
@@ -87,8 +91,8 @@ The competing gap only needs to be positive. The reference derivative
 sums to zero by location-only or scale-only stationarity.
 
 Use information $L^\top I L$ and project in this metric onto $w\ge0$
-if the slow shape is free at $r=-1$. The central Hessian identity, trial
-support and the global comparison with this vector optimizer all need
-Lean proofs before counting another fit. The
+if the slow shape is free at $r=-1$. Lean combines the [integrated Hessian](../../../lean/Asymptotics/Families/FKMLMultiScoreInfo.lean),
+[trial support](../../../lean/Asymptotics/Families/FKMLMultiTrial.lean) and
+[global comparison](../../../lean/Asymptotics/Families/FKMLMultiOptimizer.lean). The
 [numerical check](check-comparison.js) compares the two inverse
 representations and samples the sign of the scaled curvature.

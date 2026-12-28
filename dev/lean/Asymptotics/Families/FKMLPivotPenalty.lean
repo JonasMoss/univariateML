@@ -27,10 +27,9 @@ open Asymptotics.FKMLFractionalDensity (curvature logDensity)
 
 variable {q : Chart} {a t r m b x p u : ℝ}
 
-private theorem uniform_curvature (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
-    (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
+theorem uniform_curvature_all (ht : t ∈ Ioo (1 / 2 : ℝ) 1) :
     ∃ c > (0 : ℝ), ∃ d ∈ Ioo (0 : ℝ) 1, ∀ a : ℝ, |a - t| ≤ d →
-      a ∈ Ioo (1 / 2 : ℝ) 1 ∧ ∀ p ∈ Ioo (0 : ℝ) d,
+      a ∈ Ioo (1 / 2 : ℝ) 1 ∧ ∀ r ∈ Icc (-1 : ℝ) 1, ∀ p ∈ Ioo (0 : ℝ) d,
       curvature a r p + 2 * c / (gap a r p) ^ 2 ≤ 0 := by
   have ht₀ : 0 < t := by linarith [ht.1]
   have hb : 0 < 1 / t - 1 := sub_pos.mpr ((one_lt_div ht₀).mpr ht.2)
@@ -59,10 +58,9 @@ private theorem uniform_curvature (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, sub_zero]
     exact max_lt (ha.trans_lt hdD) (hp.trans_lt hdD))
   have hat : a ∈ Ioo (1 / 2 : ℝ) 1 := (hsub' 0 (by simpa using hd.le)).1
-  refine ⟨hat, fun p hp ↦ ?_⟩
+  refine ⟨hat, fun r hr' p hp ↦ ?_⟩
   have ha₀ : 0 < a := by linarith [hat.1]
   have hp' := hp.2.trans_le hd'
-  have hr' : r ∈ Icc (-1 : ℝ) 1 := ⟨hr.1, by linarith [hr.2]⟩
   have hg := (rpow_pos_of_pos hp.1 a).trans_le
     (power_le_gap ha₀ hr' ⟨hp.1.le, by linarith⟩)
   obtain ⟨h₁,h₂⟩ := (hsub' p (by rw [abs_of_pos hp.1]; exact hp.2.le)).2
@@ -121,7 +119,7 @@ theorem pivot_penalty (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 
         pivotFactor k q.2.1 m b * pivotRef k (q.2.1 + x) q.2.2 u +
         C * charge q.2.1 q.2.2 p m b ≤ 0 := by
   have ht₀ : 0 < q.2.1 := by linarith [ht.1]
-  obtain ⟨c,hc,e,he,hcurv⟩ := uniform_curvature ht hr
+  obtain ⟨c,hc,e,he,hcurv⟩ := uniform_curvature_all ht
   obtain ⟨d,hd,hpath⟩ := pivot_path k hq ht hr e he
   obtain ⟨f,hf,hf',hsmall⟩ := path_radius ht hr he
   refine ⟨c / 64, by positivity, min d f, lt_min hd hf.1, ?_⟩
@@ -144,7 +142,7 @@ theorem pivot_penalty (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 
     have heq : u = w a := (gap_strictMonoOn ha₀ q.2.2).injOn hu
       ⟨hw'.1,hw'.2.trans he.2⟩ (hu'.trans hw₁.symm)
     rwa [heq]
-  have hpen := tangent_bound ha₀ hq.2.2 hc he.2 hcv hue hv'
+  have hpen := tangent_bound ha₀ hq.2.2 hc he.2 (hcv _ hq.2.2) hue hv'
   dsimp only at hpen
   have hU := (rpow_pos_of_pos hu.1 a).trans_le (power_le_gap ha₀ hq.2.2 ⟨hu.1.le,hu.2⟩)
   rw [pivot_log k hq ht₀ hm₀ ha₀ hv₂ hv₁, pivot_log k hq ht₀ hb₀ ha₀ hu hu', charge]
