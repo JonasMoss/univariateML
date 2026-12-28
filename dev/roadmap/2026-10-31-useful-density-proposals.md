@@ -53,6 +53,8 @@ with SciPy shape a = our c, SciPy shape c = our b, loc fixed to zero.
 
 ### GIG — ML high; d/p/q/r high
 
+[The GIG fit and boundary classification](../research/evaluations/2026-12-28-gig.md) now cover every hold pattern. See [#144](https://github.com/JonasMoss/univariateML/issues/144) for validation.
+
 Convention: f(x) proportional to x^(lambda-1) exp(-(psi*x+chi/x)/2).
 The normalizer uses K_lambda(sqrt(chi*psi)). Gamma is the chi=0,
 lambda>0 face; inverse gamma is the psi=0, lambda<0 face; lambda=-1/2
@@ -76,6 +78,8 @@ do not establish arbitrary-order coverage. Reciprocal symmetry exchanges
 chi/psi and negates lambda, providing a useful independent identity.
 
 ### PGW / adapted PGW — ML medium–high; d/p/q/r low–medium
+
+[The ordinary PGW fitter](../research/evaluations/2026-12-28-pgw-fit.md) landed in [#130](https://github.com/JonasMoss/univariateML/issues/130). Adapted PGW is a separate model.
 
 Provisional PGW convention: H(x) = [1+(x/a)^b]^c - 1,
 S(x)=exp(-H(x)). Hazard powers are b-1 near zero and bc-1 at infinity;

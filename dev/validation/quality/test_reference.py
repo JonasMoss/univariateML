@@ -5,8 +5,10 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import mpmath as mp
+import sympy as sp
 import yaml
 from quality import reference as tool
+from quality.density import bessel_derivatives
 from quality.reference_integer import integer_profile
 
 class ReferenceTests(unittest.TestCase):
@@ -24,6 +26,18 @@ class ReferenceTests(unittest.TestCase):
         (folder/'README.md').write_text('---\n'+yaml.safe_dump(meta)+'---\n')
         (folder/'golden.json').write_text(json.dumps(g))
         return root,g
+
+    def test_bessel_order_and_argument_derivatives(self):
+        n, z = sp.symbols('n z')
+        expr, order_k = bessel_derivatives(sp.log(sp.besselk(n, z)))
+        # First, pure second and mixed derivatives of the log normalizer.
+        with mp.workdps(50):
+            point = (mp.mpf('0.79'), mp.mpf('1.3'))
+            for i, j in [(1, 0), (0, 1), (2, 0), (1, 1), (0, 2)]:
+                fn = sp.lambdify([n, z], sp.diff(expr, n, i, z, j),
+                                 [{'OrderK': order_k}, 'mpmath'])
+                expected = mp.diff(lambda v, u: mp.log(mp.besselk(v, u)), point, (i, j))
+                self.assertLess(abs(fn(*point) - expected), mp.mpf('1e-45'))
 
     def test_median_interval_and_mad(self):
         root,g=self.fixture([0.,1.,3.,10.])
