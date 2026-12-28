@@ -462,3 +462,19 @@ test('Feller Pareto free power concentrates with both beta shapes held',()=>{
  assert.equal(r.kind,'nomle');assert.equal(r.reason,'unbounded');
  assert.deepEqual(r.estimates,{});
 });
+
+test('hyperbolic holds preserve certification and change the admissible limits',()=>{
+ const x=new Float64Array([-3,-1,0,.25,1,2,6]);
+ const local=m.fithyperbolic(x,{delta:1},{});
+ assert.equal(local.status,'Ok');assert.equal(local.certified,false);assert.equal(local.unique,null);
+ assert.equal(local.estimates.delta,1);
+ assert.ok(Math.abs(local.estimates.mu+.1798762793737)<1e-10);
+ const direct=m.fithyperbolic(x,{delta:1,mu:0},{});
+ assert.equal(direct.certified,true);assert.equal(direct.unique,true);
+ const y=new Float64Array([0,0,0,1,3]);
+ const endpoint=m.fithyperbolic(y,{},{});
+ assert.equal(endpoint.model,'unavailable:translated-exponential');assert.equal(endpoint.certified,true);
+ const side=m.fithyperbolic(y,{mu:-.1},{});
+ assert.equal(side.model,'unavailable:translated-gig-one');assert.equal(side.certified,false);
+ assert.equal(side.estimates.mu,-.1);
+});
