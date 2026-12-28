@@ -57,10 +57,10 @@ test_that("GIG reports the correct limiting coefficients and likelihood", {
 })
 
 test_that("GIG distinguishes concentration, invalid inputs and solver failures", {
-  expect_error(mlgig(c(0, 1)), "positive")
+  expect_error(mlgig(c(0, 1)), "support")
   expect_error(mlgig(1:3, chi = 0), "chi")
   expect_error(mlgig(1:3, psi = -1), "psi")
-  expect_error(mlgig(1:3, lambda = Inf), "lambda")
+  expect_error(mlgig(1:3, lambda = Inf), "finite scalar")
   expect_error(mlgig(1:3, iterlim = 1), "converge")
   expect_error(mlgig(rep(2, 3)), class = "univariateML_nomle")
   expect_error(mlgig(rep(2, 3), chi = 2), class = "univariateML_nomle")
