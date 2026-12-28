@@ -24,24 +24,61 @@ inline gig_detail::Kernel mixing(Real lambda,Real log_delta,Real log_rate) {
 }
 
 struct Law {
-  Real lambda, log_alpha, beta, delta;
+  Real lambda, alpha, log_alpha, beta, delta;
   gig_detail::Kernel prior;
   Real normalizer;
   Law(Real l,Real a,Real b,Real d)
-    : lambda(l),log_alpha(std::log(a)),beta(b),delta(d),
+    : lambda(l),alpha(a),log_alpha(std::log(a)),beta(b),delta(d),
       prior(mixing(l,std::log(d),log_gamma(a,b))),normalizer(prior.normalizer()) {}
 
   gig_detail::Kernel tilted(Real y,Real order) const {
     return mixing(order,std::log(std::hypot(delta,y)),log_alpha);
   }
 
-  // Posterior peak relative to the mixing peak. Evaluating the normal
-  // exponent here avoids subtracting large Bessel log normalizers.
-  Real log_density(Real y) const {
+  // At W0, the mode of the mixing law in log variance, the
+  // conditional normal residual can be small even if the drift is
+  // many billions of standard deviations. Form W0 from the original
+  // coefficients, keeping the product and subtraction residuals.
+  Real residual(Real y,Real low) const {
+    const Real sd=std::exp(prior.mode/2), drift=beta*sd;
+    const Real naive=y/sd-drift;
+    if (std::abs(drift)<100 || std::abs(naive)>.5*std::abs(drift)) return naive;
+    namespace tw=special::three_word;
+    const tw::Number a{double(alpha)}, b{double(beta)}, d{double(delta)}, l{double(lambda)};
+    const auto g2=tw::multiply(tw::add(a,tw::negative(b)),tw::add(a,b));
+    const auto d2=tw::multiply(d,d);
+    const auto h=tw::root(tw::add(tw::multiply(l,l),tw::multiply(g2,d2)));
+    const auto w=lambda>=0 ? tw::divide(tw::add(h,l),g2)
+                           : tw::divide(d2,tw::add(h,tw::negative(l)));
+    if (!(w.high>0 && std::isnormal(w.high) && std::isnormal(h.high))) return naive;
+    const double hi=y;
+    const auto diff=tw::add(tw::Number{hi,double(y-hi+low)},tw::negative(tw::multiply(b,w)));
+    return diff.high/sd;
+  }
+
+  // Relative log mode of the tilted kernel. The hyperbolic tangent
+  // half-angle identity avoids subtracting two large log modes.
+  Real shift(const gig_detail::Kernel& k,Real y,Real residual,Real change) const {
+    const Real raw=k.mode-prior.mode;
+    if (std::abs(raw)>.5) return raw;
+    const Real sd=std::exp(prior.mode/2), b=beta*sd, v=y/sd;
+    const Real p=std::exp(prior.log_p)+b*b/2;
+    const Real q=std::exp(prior.log_q)+v*v/2;
+    const Real h=std::hypot(lambda-change,2*std::sqrt(p)*std::sqrt(q));
+    if (!(p+q+h>0 && std::isfinite(p+q+h))) return raw;
+    return 2*std::atanh((residual*(v+b)/2-change)/(p+q+h));
+  }
+
+  // Posterior peak relative to the mixing peak.
+  Real log_density(Real y,Real low=0) const {
     const auto post=tilted(y,lambda-.5);
-    const Real sd=std::exp(post.mode/2), z=y/sd-beta*sd;
+    const Real r=residual(y,low);
+    const Real t=shift(post,y,r,.5);
+    const Real sd=std::exp(post.mode/2);
+    const Real z=std::abs(t)<.5 ? r*std::exp(-t/2)-2*beta*std::exp(prior.mode/2)*std::sinh(t/2)
+                                : y/sd-beta*sd;
     return std::log(post.normalizer()/normalizer)-half_log_tau-post.mode/2
-        -prior.loss(post.mode-prior.mode)-(z/2)*z;
+        -prior.loss(t)-(z/2)*z;
   }
 };
 
@@ -50,18 +87,25 @@ struct Law {
 // against the normal Mills ratio stays usable below probability underflow.
 // For z < 0 integrate the ordinary normal probability under the prior.
 struct Tail {
-  Real y,b,edge;
+  Real y,b,edge,base,offset;
+  int direction;
   bool split;
-  Tail(const Law& law,Real x,int sign) : y(sign*x),b(sign*law.beta),
-      edge(std::log(std::abs(y))-std::log(std::abs(b))),
-      split((y>0 && b>0) || (y<0 && b<0)) {}
+  Tail(const Law& law,Real x,int sign,Real r) : y(sign*x),b(sign*law.beta),
+      edge(0),base(law.prior.mode),offset(r),direction(sign),
+      split((y>0 && b>0) || (y<0 && b<0)) {
+    if (split) {
+      const Real relative=sign*r/(b*std::exp(base/2));
+      edge=std::abs(relative)<.5 ? std::log1p(relative)
+                                 : std::log(std::abs(y))-std::log(std::abs(b))-base;
+    }
+  }
 
   Real z_at(Real t) const {
     if (split && std::abs(t-edge)<1) {
       const Real root=std::sqrt(std::abs(y))*std::sqrt(std::abs(b));
       return (b>0 ? -2 : 2)*root*std::sinh((t-edge)/2);
     }
-    const Real sd=std::exp(t/2);
+    const Real sd=std::exp((base+t)/2);
     return y/sd-b*sd;
   }
 
@@ -71,15 +115,16 @@ struct Tail {
     const bool below=(b>0)==small;
     const Real lo=split && !below ? edge : -INFINITY;
     const Real hi=split && below ? edge : INFINITY;
-    const Real peak=std::clamp(k.mode,lo,hi);
+    const Real mode=small ? law.shift(k,direction*y,offset,0) : 0;
+    const Real peak=std::clamp(mode,lo,hi);
     const Real z=small ? z_at(peak) : 0;
-    const Real height=-law.prior.loss(peak-law.prior.mode)-(z/2)*z;
+    const Real height=-law.prior.loss(peak)-(z/2)*z;
     if (std::isinf(height)) return -INFINITY;
     Real area=0;
     for (int dir : {-1,1}) {
       const Real extent=dir<0 ? peak-lo : hi-peak;
       if (extent<=0) continue;
-      const auto side=k.side(dir<0).beyond(std::abs(peak-k.mode));
+      const auto side=k.side(dir<0).beyond(std::abs(peak-mode));
       const auto integrand=[&](double u) {
         const Real arg=z_at(peak+dir*Real(u));
         const Real factor=small ? special::normal_log_mills(std::max(Real(0),arg))-half_log_tau
@@ -111,13 +156,14 @@ struct Tail {
   }
 };
 
-inline special::LogTails tails(const Law& law,Real y) {
+inline special::LogTails tails(const Law& law,Real y,Real low=0) {
   if (y==0 && law.beta==0) return special::tails_from_log(-gig_detail::log2_value,true);
-  int sign=y<law.beta*std::exp(law.prior.mode) ? -1 : 1;
-  Real lp=Tail(law,y,sign).log_probability(law);
+  const Real r=law.residual(y,low);
+  int sign=r<0 ? -1 : 1;
+  Real lp=Tail(law,y,sign,r).log_probability(law);
   if (lp>-.25) {
     sign=-sign;
-    lp=Tail(law,y,sign).log_probability(law);
+    lp=Tail(law,y,sign,r).log_probability(law);
   }
   return special::tails_from_log(lp,sign<0);
 }
@@ -131,7 +177,9 @@ inline double dgh(double x,double lambda,double alpha,double beta,double delta,d
   if (lambda==1) return dhyperbolic(x,alpha,beta,delta,mu,log);
   if (lambda==-.5) return dnig(x,alpha,beta,delta,mu,log);
   const gh_detail::Law law(lambda,alpha,beta,delta);
-  const auto value=law.log_density(ExtendedReal(x)-mu);
+  const double y=x-mu;
+  const auto value=std::isfinite(y) ? law.log_density(y,special::addition_residual(x,-mu,y))
+                                    : law.log_density(ExtendedReal(x)-mu);
   return log ? value : std::exp(value);
 }
 
@@ -143,7 +191,10 @@ inline double pgh(double q,double lambda,double alpha,double beta,double delta,d
   if (lambda==1) return phyperbolic(q,alpha,beta,delta,mu,lower_tail,log_p);
   if (lambda==-.5) return pnig(q,alpha,beta,delta,mu,lower_tail,log_p);
   const gh_detail::Law law(lambda,alpha,beta,delta);
-  return special::tail_probability(gh_detail::tails(law,ExtendedReal(q)-mu),lower_tail,log_p);
+  const double y=q-mu;
+  const auto pair=std::isfinite(y) ? gh_detail::tails(law,y,special::addition_residual(q,-mu,y))
+                                   : gh_detail::tails(law,ExtendedReal(q)-mu);
+  return special::tail_probability(pair,lower_tail,log_p);
 }
 
 inline double qgh(double p,double lambda,double alpha,double beta,double delta,double mu,
@@ -201,8 +252,15 @@ inline double qgh(double p,double lambda,double alpha,double beta,double delta,d
     if (err==0 || d==lo || d==hi) return mu+dir*d;
     if (sense*err>0) lo=d;
     else hi=d;
+    // At extreme log probabilities even the difference between log
+    // density and log tail loses the entire Newton correction.
+    if (hi-lo<2e-14*std::abs(mu+dir*d)) return mu+dir*d;
+    if (target+err < -1e8 || target < -1e8) {
+      d=lo+(hi-lo)/2;
+      continue;
+    }
     const auto step=sense*err*std::exp(target+err-law.log_density(dir*d));
-    if (std::abs(step)<2e-14*std::abs(mu+dir*d)) return mu+dir*d;
+    if (step!=0 && std::abs(step)<2e-14*std::abs(mu+dir*d)) return mu+dir*d;
     d=d+step>lo && d+step<hi ? d+step : lo+(hi-lo)/2;
   }
   return special::kNaN;

@@ -110,3 +110,17 @@ TEST_CASE("gh: conditional golden and all 32 hold patterns") {
     if (mask==31) CHECK(r.iterations==0);
   }
 }
+
+TEST_CASE("gh: concentrated drift and extreme log quantiles from sweep 145") {
+  namespace d=cppunivariate::distributions;
+  // 80-digit Bessel density and direct integration in observation units.
+  const double l=.08079371343379253,a=.732338220780716,b=.6656517019595609;
+  const double delta=5.807106633454744e21, x=1.2660061162333192e22;
+  CHECK(d::dgh(x,l,a,b,delta,2,true)==doctest::Approx(-43.87005636283364678).epsilon(1e-11));
+  CHECK(d::pgh(x,l,a,b,delta,2,false,true)==doctest::Approx(-19.11977606247940807).epsilon(1e-11));
+  CHECK(d::qgh(-19.11977606247940807,l,a,b,delta,2,false,true)==doctest::Approx(x).epsilon(1e-12));
+  for (bool lower:{false,true}) {
+    const double q=d::qgh(-1e200,2,1e200,0,1e-200,0,lower,true);
+    CHECK(q==doctest::Approx(lower ? -1. : 1.).epsilon(1e-12));
+  }
+}
