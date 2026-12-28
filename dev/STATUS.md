@@ -35,8 +35,12 @@ versions of this page are in its git history.
   ([#83](https://github.com/JonasMoss/univariateML/issues/83)).
 - **Known wrong answers.** The list of the [strict layer](validation/README.md#strict-layer-checks-with-a-density-or-a-refinement)
   is empty.
-- **Families.** 90, one folder each. `pgw` and [FKML](research/fkml/README.md)
-  have d/p/q/r only. The [FKML fitter](https://github.com/JonasMoss/univariateML/issues/114)
+- **Families.** 91, one folder each. The public fitters cover 88 families.
+  `pgw`, [FKML](research/fkml/README.md) and
+  [classical hyperbolic](../univariateML-cpp/include/cppunivariate/distributions/hyperbolic/README.md)
+  have probability functions. The [hyperbolic likelihood analysis](research/evaluations/2026-12-28-hyperbolic-theory.md)
+  supports internal conditional fits and some exact boundary decisions.
+  The [FKML fitter](https://github.com/JonasMoss/univariateML/issues/114)
   remains a research prototype. Zero modification
   and truncation are [settings of the base families](design/modifiers.md).
   Pathological families are held for later

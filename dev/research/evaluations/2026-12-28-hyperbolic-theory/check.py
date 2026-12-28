@@ -77,6 +77,27 @@ def interior():
     print("Conditional shapes", mp.nstr((alpha, beta), 14))
 
 
+def conditional_references():
+    """Generate the reference coefficients in hyperbolic/test.cpp."""
+    with mp.workdps(60):
+        x = tuple(map(mp.mpf, ("-3", "-1", "0", ".25", "1", "2", "6")))
+        d, a, b, m = map(mp.mpf, ("1.3", "2", ".5", ".25"))
+
+        def f(alpha=a, beta=b, mu=m):
+            return scores(x, alpha, beta, d, mu)
+
+        pair = mp.findroot(lambda u, v: f(u, v)[:2], (.55, .1))
+        alpha = mp.findroot(lambda u: f(alpha=u)[0], (.8, 1))
+        beta = mp.findroot(lambda v: f(beta=v)[1], .5)
+        mu = mp.findroot(lambda w: f(mu=w)[3], 0)
+        symmetric = mp.findroot(lambda u, w: f(u, 0, w)[::3], (.55, .25))
+        for residual in (*f(*pair)[:2], f(alpha=alpha)[0], f(beta=beta)[1],
+                         f(mu=mu)[3], *f(symmetric[0], 0, symmetric[1])[::3]):
+            check(residual, 0)
+        print("Conditional test references",
+              mp.nstr((*pair, alpha, beta, mu, *symmetric), 18))
+
+
 def limits():
     # Normal expansion, including the nonzero empirical skew term.
     x = (-1, -1, 0, 3)
@@ -151,6 +172,7 @@ def witness():
 
 if __name__ == "__main__":
     interior()
+    conditional_references()
     limits()
     side()
     witness()

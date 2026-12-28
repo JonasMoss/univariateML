@@ -59,3 +59,65 @@ At fixed $\alpha,\beta,\mu$, as $\delta$ decreases to zero,
 $zK_1(z)\to1$ gives the asymmetric Laplace density
 $\gamma^2\exp\{\beta y-\alpha|y|\}/(2\alpha)$. With $\beta=0$ the
 limit is [Laplace](../laplace/README.md) with scale $1/\alpha$.
+
+## Probability calculations
+
+[The C++ implementation](dpqr.hpp) uses the scaled Bessel function
+$F=z e^z K_1(z)$ with $z=\delta\gamma$. Put $C=\sqrt z$,
+$\rho=\beta/\alpha$, $h=\operatorname{asinh}(y/\delta)
+-\operatorname{atanh}(\rho)$ and $s=2C\sinh(h/2)$. The log density
+drops by $s^2/2$ from its value at the mode. With $r=|s|$ and
+$q=\sqrt{C^2+r^2/4}$, the density in $s$ is
+
+$$
+\frac{e^{-r^2/2}}{2F}
+\left[(1+\operatorname{sign}(s)\rho)r+H(r)\right],
+\qquad H(r)=\frac{C^4}{q(q+r/2)^2}.
+$$
+
+The first term integrates as a Rayleigh tail. Adaptive Gauss quadrature
+integrates the second in $w=z e^{-|h|}$, where $-dw=H(r)\,dr$.
+The quadrature tolerance is empirical. Quantiles use bracketed Newton
+iterations in $r$ on the log tail or the mass near the mode. The sampler
+mixes signed Rayleigh proposals with normal proposals, accepting the latter
+with probability $H(r)/C$. A rejection restarts the whole mixture. The
+limits of 128 quantile iterations and 1,000 proposals return NaN on
+exhaustion.
+
+The [independent reference](truth.py) integrates in observation space at
+70 decimal digits. Run `just dpqr-truth hyperbolic` to reproduce the
+[table](truth.json). The [C++ tests](test.cpp) also check the normal and
+Laplace limits, reflection, extreme shifts and the sample distribution.
+
+## Conditional likelihood calculations
+
+The [likelihood analysis](../../../../../dev/research/evaluations/2026-12-28-hyperbolic-theory.md)
+proves the score reductions and describes the normal, asymmetric Laplace,
+shifted exponential and one-sided generalized inverse Gaussian limits.
+The [internal solver](conditional.hpp) takes parameters in dossier order.
+NaN means free. With $\delta$ held it evaluates fully held parameters
+and solves the following cases uniquely whenever a finite solution exists.
+
+- Hold $\mu$ and vary either or both of $\alpha,\beta$.
+- Hold both shapes and vary $\mu$.
+- Hold $\beta=0$ and vary $\alpha,\mu$.
+
+For the joint shape solve let $A$ be the mean of $\sqrt{\delta^2+y^2}$,
+$B$ the mean of $y$ and $G=A-\sqrt{\delta^2+B^2}$. The [root routines](roots.hpp)
+use $\rho=B/(A+1/\alpha)$ and bisect in $w=\alpha G\in(0,1)$.
+A tangent remainder retains $G$ when the data nearly coincide. With a
+single shape free, use $1/\alpha$ or $|\beta|/\alpha$. The location
+score decreases strictly and has an explicit bracket. The shared
+iteration cap applies across both solves when fitting the symmetric
+case. The final brackets are checked by score signs. Accuracy uses
+$\alpha$ as the scale for both shapes and $\delta$ for location, with
+a method resolution of $10^{-13}$. The [reference calculation](../../../../../dev/research/evaluations/2026-12-28-hyperbolic-theory/check.py)
+solves the original scores directly at 60 digits for the test sample.
+
+For a nonconstant sample with both shapes and scale free, a sample
+endpoint that is also a median gives a proved shifted exponential
+limit if location is free or held at that endpoint. Both directions
+are retained when both qualify. The solver also detects constant
+samples with unbounded likelihood. Other unimplemented cases report
+an unsupported fit. The general four-parameter fitter remains open
+under [#143](https://github.com/JonasMoss/univariateML/issues/143).

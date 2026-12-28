@@ -590,7 +590,9 @@ python3 dev/research/evaluations/2026-12-28-hyperbolic-theory/check.py
 
 The script uses rational arithmetic for the witness bounds and
 55-digit arithmetic for independent integral, score, root and limit
-checks. With mpmath 1.3.0 the witness exceeds the optimized boundary
+checks. It also regenerates the conditional [C++ test](../../../univariateML-cpp/include/cppunivariate/distributions/hyperbolic/test.cpp)
+coefficients by solving the original score equations at 60 digits.
+With mpmath 1.3.0 the witness exceeds the optimized boundary
 mean log likelihood by approximately $0.021635516196765$. These are
 checks of the mathematical formulas. They do not exercise a package
 implementation.
