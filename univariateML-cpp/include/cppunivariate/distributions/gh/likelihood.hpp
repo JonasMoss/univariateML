@@ -17,6 +17,17 @@ struct Moments {
   Triple mean{};
   std::array<Triple,3> cov{};
 
+  // Gamma face. At a zero residual the inverse moment enters
+  // only the location curvature, with zero inverse Jacobian.
+  Moments(Real shape,Real rate) {
+    mean[0]=special::digamma(shape)-std::log(rate);
+    mean[1]=-shape/(2*rate);
+    if (shape>1) mean[2]=-rate/(2*(shape-1));
+    cov[0][0]=special::trigamma(shape);
+    cov[0][1]=cov[1][0]=-1/(2*rate);
+    cov[1][1]=shape/(4*rate*rate);
+  }
+
   // Natural coordinates (order, direct coefficient, inverse coefficient).
   // Subtract the values at the log mode before forming second moments.
   explicit Moments(const gig_detail::Kernel& k) {
@@ -63,24 +74,35 @@ struct Evaluation {
   }
 };
 
-inline bool interior(const Point& p) {
+inline bool interior(const Point& p,bool gamma_face=false) {
   for (Real v:p) if (!std::isfinite(v)) return false;
-  return p[1]>std::abs(p[2]) && p[3]>0;
+  return p[1]>std::abs(p[2]) && (gamma_face ? p[3]==0 && p[0]>0 : p[3]>0);
 }
 
 inline Evaluation evaluate(const std::vector<Real>& x,const Point& p,const Mask& free) {
   const Law law(p[0],p[1],p[2],p[3]);
-  const Moments prior(law.prior);
+  const bool gamma_face=p[3]==0;
+  const Moments prior=gamma_face ? Moments(p[0],(p[1]-p[2])*(p[1]+p[2])/2)
+                                  : Moments(law.prior);
   Evaluation result;
   result.add(prior,p,0,-Real(x.size()),true);
   for (Real v:x) {
     const Real y=v-p[4];
-    const auto post=law.tilted(y,p[0]-.5);
-    const Moments moments(post);
-    const Real sd=std::exp(post.mode/2), z=y/sd-p[2]*sd;
-    result.value+=std::log(moments.mass/prior.mass)-half_log_tau-post.mode/2
-        -law.prior.loss(post.mode-law.prior.mode)-(z/2)*z;
-    result.add(moments,p,y,1,false);
+    if (gamma_face && y==0) {
+      if (p[0]<=.5 || (free[4] && p[0]<=1.5)) {
+        result.value=-INFINITY;
+        return result;
+      }
+      result.value+=law.log_density(0);
+      result.add(Moments(p[0]-.5,p[1]*p[1]/2),p,0,1,false);
+    } else {
+      const auto post=law.tilted(y,p[0]-.5);
+      const Moments moments(post);
+      const Real sd=std::exp(post.mode/2), z=y/sd-p[2]*sd;
+      result.value+=std::log(moments.mass/(gamma_face ? law.normalizer : prior.mass))-half_log_tau-post.mode/2
+          -law.prior.loss(post.mode-law.prior.mode)-(z/2)*z;
+      result.add(moments,p,y,1,false);
+    }
     result.score[2]+=y;
     result.score[4]-=p[2];
     result.hessian[2][4]-=1;
@@ -95,8 +117,8 @@ inline Evaluation evaluate(const std::vector<Real>& x,const Point& p,const Mask&
   return result;
 }
 
-inline Real loglik(const std::vector<Real>& x,const Point& p) {
-  if (!interior(p)) return -INFINITY;
+inline Real loglik(const std::vector<Real>& x,const Point& p,bool gamma_face=false) {
+  if (!interior(p,gamma_face)) return -INFINITY;
   const Law law(p[0],p[1],p[2],p[3]);
   Real value=0;
   for (Real v:x) value+=law.log_density(v-p[4]);
@@ -139,13 +161,14 @@ struct Search {
   bool exhausted=false;
 
   void run(const std::vector<Real>& x,Point p,const Mask& free,double tol,int cap) {
+    const bool gamma_face=p[3]==0;
     bool small=false;
     for (int n=0;n<=cap;++n) {
       const auto f=evaluate(x,p,free);
       if (!std::isfinite(f.value)) return;
       witness=std::max(witness,f.value);
       const Point scale{{std::max(Real(1),std::abs(p[0])),p[1],
-          std::max(Real(1),std::abs(p[2])),p[3],p[3]}};
+          std::max(Real(1),std::abs(p[2])),p[3],gamma_face ? 1 : p[3]}};
       Real shift=0;
       Point step{};
       for (int i=0;i<40;++i) {
@@ -173,7 +196,7 @@ struct Search {
       for (int j=0;j<std::min(cap,60);++j) {
         Point q=p;
         for (int i=0;i<5;++i) q[i]+=fraction*step[i];
-        const Real v=loglik(x,q);
+        const Real v=loglik(x,q,gamma_face);
         if (std::isfinite(v) && v>=f.value+fraction*gain/1024
                  -64*std::numeric_limits<double>::epsilon()*(1+std::abs(f.value))) {
           accepted=true;
