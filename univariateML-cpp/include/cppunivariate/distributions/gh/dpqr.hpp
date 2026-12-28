@@ -29,7 +29,8 @@ struct Law {
   Real normalizer;
   Law(Real l,Real a,Real b,Real d)
     : lambda(l),alpha(a),log_alpha(std::log(a)),beta(b),delta(d),
-      prior(mixing(l,std::log(d),log_gamma(a,b))),normalizer(prior.normalizer()) {}
+      prior(mixing(l,std::log(d),log_gamma(a,b))),normalizer(d==0 && l<16 ?
+          std::exp(std::lgamma(1+l)+l*(1-std::log(l)))/l : prior.normalizer()) {}
 
   gig_detail::Kernel tilted(Real y,Real order) const {
     return mixing(order,std::log(std::hypot(delta,y)),log_alpha);
@@ -71,6 +72,16 @@ struct Law {
 
   // Posterior peak relative to the mixing peak.
   Real log_density(Real y,Real low=0) const {
+    // For the variance-gamma face the inverse rate vanishes at
+    // the location. The posterior integral is then a gamma integral.
+    if (delta==0 && y==0) {
+      if (lambda<=.5) return INFINITY;
+      const Real u=std::abs(beta)/alpha;
+      const Real penalty=u<.5 ? std::log1p(-u*u) :
+          std::log((alpha-std::abs(beta))/alpha)+std::log1p(u);
+      return log_alpha-gig_detail::log2_value/2-half_log_tau
+          +special::log_gamma_ratio(lambda,-.5,0)+lambda*penalty;
+    }
     const auto post=tilted(y,lambda-.5);
     const Real r=residual(y,low);
     const Real t=shift(post,y,r,.5);
