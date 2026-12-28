@@ -504,7 +504,8 @@ test('gh separates the unrestricted spike from conditional and fixed fits',()=>{
  for (const held of [{},{alpha:2,beta:0},{lambda:.5},{lambda:-.7,mu:0}]) {
   const r=m.fitgh(data,held,{});
   assert.match(r.error,/unbounded/);
-  assert.equal(r.certified,true);
+  assert.equal(r.kind,"nomle");
+  assert.equal(r.reason,"unbounded");
  }
  const tilt=m.fitgh(data,{lambda:2,alpha:2,delta:1,mu:0},{});
  assert.equal(tilt.status,'Ok');
