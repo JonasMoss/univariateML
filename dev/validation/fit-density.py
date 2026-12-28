@@ -205,27 +205,41 @@ SHIFTED_LAWS.update({
     'unavailable:shifted-dblpareto': ('dblpareto', 'min'),
     'unavailable:shifted-double-pareto': ('dblpareto', 'min'),  # archived snapshots
     'unavailable:translated-exponential': ('exp', 'mu'),
+    'unavailable:reflected-exponential': ('exp', 'mu'),
     'unavailable:translated-negative-binomial': ('nbinom', 'shift'),
 })
 
 
 def payload_data(model, values, data):
-    """Base law and observations in its coordinates, with a pointwise endpoint adjustment."""
+    """Base law, observations, endpoint correction and log Jacobian."""
     if model in ('unavailable:translated-inverse-gaussian', 'unavailable:reflected-inverse-gaussian'):
         sign = -1 if model == 'unavailable:reflected-inverse-gaussian' else 1
         threshold = values.get('threshold', math.nan)
         values['mean'] = values.get('mean_distance', math.nan)
-        return 'invgauss', [sign*(v-threshold) for v in data], None, 0.
+        return 'invgauss', [sign*(v-threshold) for v in data], None, 0., 0.
     law, coord = SHIFTED_LAWS.get(model, (model, None))
     if model == 'unavailable:double-pareto':
         law = 'dblpareto'
         values.update(left_rate=values['left'], right_rate=values['right'])
     elif model == 'unavailable:shifted-double-pareto':
         values['scale'] = values['kink']
-    observations = [v-values.get(coord, math.nan) for v in data] if coord else data
+    adjustment = 0.
+    if coord:
+        origin = values.get(coord, math.nan)
+        sign = -1 if model == 'unavailable:reflected-exponential' else 1
+        observations = [sign*(v-origin) for v in data]
+        # The two finite endpoints can be more than DBL_MAX apart.
+        # Use twice the rate at half the distance and undo the Jacobian.
+        if (law == 'exp' and any(math.isinf(v) for v in observations)
+                and math.isfinite(2*values.get('rate', math.nan))):
+            observations = [sign*(v/2-origin/2) for v in data]
+            values['rate'] *= 2
+            adjustment = -math.log(2)
+    else:
+        observations = data
     endpoint = values.get({'pareto': 'b', 'power': 'alpha'}.get(law))
     factor = values.get('endpoint_log_factor', 0.)
-    return law, observations, endpoint, factor
+    return law, observations, endpoint, factor, adjustment
 
 
 def items(r, family_law, table):
@@ -275,7 +289,7 @@ def evaluate(rows, mode, table, archive, records, attributions=True):
                     raise SystemExit('%s %s %s: snapshot input differs from fit-snapshot.py\'s cases()' % key)
                 data = [float(int(v)) if integer and math.isfinite(v) else float(v) for v in case['data']]
                 for label, law, values, reported, bounds, own in todo:
-                    law, observations, endpoint, factor = payload_data(law, values, data)
+                    law, observations, endpoint, factor, adjustment = payload_data(law, values, data)
                     if law not in table:
                         unchecked['%s: %s model has no C++ density' % (family, label)] += 1; continue
                     params, missing = coefficients(law, table, values, r['held'], data, own)
@@ -288,7 +302,7 @@ def evaluate(rows, mode, table, archive, records, attributions=True):
                         failures['|'.join((CHECK+('' if label == 'estimate' else ':'+label), mode)+key)] = \
                             'density probe %s for %s' % (answer, law)
                         continue
-                    terms = [number(t) + (factor if v == endpoint else 0.)
+                    terms = [number(t) + adjustment + (factor if v == endpoint else 0.)
                              for t, v in zip(answer['terms'], observations)]
                     total = math.fsum(terms) if all(math.isfinite(t) for t in terms) else sum(terms)
                     magnitude = math.fsum(abs(t) for t in terms) if all(math.isfinite(t) for t in terms) else math.inf
@@ -307,7 +321,7 @@ def evaluate(rows, mode, table, archive, records, attributions=True):
                                 ref, reason = attribute(law, dict(zip(table[law][2], params)), observations)
                                 if ref is None: why += '; independent: '+reason
                                 else:
-                                    ref += sum(v == endpoint for v in observations)*factor
+                                    ref += len(observations)*adjustment + sum(v == endpoint for v in observations)*factor
                                     a, b = relative(reported, ref), relative(total, ref)
                                     side = ('both' if a > TOL and b > TOL else 'fitter' if a > TOL else
                                             'density' if b > TOL else 'neither')
