@@ -64,17 +64,7 @@ template<typename Rng>
 inline double rgig(Rng& rng, double lambda, double chi, double psi) {
   if (!gig_detail::valid(lambda,chi,psi)) return special::kNaN;
   const auto k = gig_detail::kernel(lambda,chi,psi);
-  const auto l = k.side(true).width(), r = k.side(false).width();
-  for (int i=0; i<1000; ++i) {
-    const bool left = rng.runif(0.,1.) < l/(l+r);
-    const bool tail = rng.runif(0.,1.) < 1/(1+std::exp(1.));
-    const double u = rng.runif(0.,1.);
-    const double v = tail ? 1-std::log1p(-u) : u;
-    const auto d = v*(left ? l : r);
-    if (std::log(rng.runif(0.,1.)) <= (tail ? v : 0)-k.side(left).drop(d))
-      return gig_detail::from_offset(k,left ? -d : d,lambda,chi,psi);
-  }
-  return special::kNaN;
+  return gig_detail::from_offset(k,gig_detail::sample_offset(rng,k),lambda,chi,psi);
 }
 
 } } // namespace cppunivariate::distributions

@@ -153,6 +153,23 @@ inline Real from_offset(const Kernel& k, Real t, double lambda, double chi, doub
   return std::exp(k.mode+t);
 }
 
+// Sample log W relative to its mode without materializing squared
+// parameters. GH also uses this sampler for its latent variance.
+template<typename Rng>
+inline Real sample_offset(Rng& rng,const Kernel& k) {
+  const auto l = k.side(true).width(), r = k.side(false).width();
+  for (int i=0; i<1000; ++i) {
+    const bool left = rng.runif(0.,1.) < l/(l+r);
+    const bool tail = rng.runif(0.,1.) < 1/(1+std::exp(1.));
+    const double u = rng.runif(0.,1.);
+    const double v = tail ? 1-std::log1p(-u) : u;
+    const auto d = v*(left ? l : r);
+    if (std::log(rng.runif(0.,1.)) <= (tail ? v : 0)-k.side(left).drop(d))
+      return left ? -d : d;
+  }
+  return special::kNaN;
+}
+
 inline bool valid(double lambda, double chi, double psi) {
   return std::isfinite(lambda) && std::isfinite(chi) && chi>0 && std::isfinite(psi) && psi>0;
 }
