@@ -169,7 +169,7 @@ Laplace limits, reflection, extreme shifts and the sample distribution.
 ## Unrestricted likelihood
 
 The C++ entry point `cppunivariate::hyperbolic_mle(x)` in
-[`global.hpp`](global.hpp) fits all four parameters. With a finite sample
+[`mle.hpp`](mle.hpp) fits all four parameters. With a finite sample
 in a `std::vector<double> values`, the full call is
 
 ~~~cpp
@@ -223,7 +223,21 @@ endpoint that is also a median gives a proved shifted exponential
 limit if location is free or held at that endpoint. Both directions
 are retained when both qualify. The solver also detects constant
 samples with unbounded likelihood. The same C++ entry point accepts holds
-in dossier order. Other unimplemented holds report an unsupported fit.
-The generated R and JavaScript interfaces remain at the probability
-stage pending the remaining hold patterns and fitter integration under
-[#143](https://github.com/JonasMoss/univariateML/issues/143).
+in dossier order, with NaN for each free coefficient.
+
+## Fitting with holds
+
+Use `mlhyperbolic(x, delta = 1)` in R or
+`api.hyperbolic.fit(data, {delta: 1})` in JavaScript to hold scale at one.
+Omit a coefficient to estimate it. All 16 combinations are supported.
+The [held solver](held.hpp) optimizes the free shapes conditionally,
+then checks local curvature, Newton corrections, the public likelihood
+and the [compatible boundary models](held_limits.hpp). The
+[held likelihood note](../../../../../dev/research/evaluations/2026-12-28-hyperbolic-holds.md)
+details the search and the exact exceptions.
+
+These numerical estimates have `certified = FALSE` and unknown uniqueness
+(`NA` in R, `null` in JavaScript). Numerical decisions for a limit also
+have `certified = FALSE`. The direct conditional results above and the
+proved special cases retain their certificates. Numerical covariance
+and standard errors are unavailable.
