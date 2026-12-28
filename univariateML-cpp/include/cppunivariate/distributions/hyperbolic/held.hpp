@@ -346,9 +346,17 @@ inline HyperbolicResult held_fit(span x, Point held, double tol, int maxit) {
     return winner;
   }
   if (std::isfinite(face.value) && face.value >= witness-margin &&
-      (!std::isfinite(best) || face.value > best+margin) &&
-      (knot || face.status != HyperbolicStatus::LaplaceLimit))
+      (!std::isfinite(best) || face.value > best+margin)) {
+    // Off a knot the Laplace trace is strictly improvable. On strict
+    // one-sided support the fitted GIG improves the exponential even
+    // when the gain is too small to distinguish in floating point.
+    if (!knot && (face.status == HyperbolicStatus::LaplaceLimit ||
+                  face.status == HyperbolicStatus::ExponentialLimit)) {
+      r.status = HyperbolicStatus::Unresolved;
+      return r;
+    }
     return limit(false);
+  }
   if (std::isfinite(best)) r.status = HyperbolicStatus::Unresolved;
   else if (r.iterations >= cap) r.status = HyperbolicStatus::IterationFailure;
   return r;

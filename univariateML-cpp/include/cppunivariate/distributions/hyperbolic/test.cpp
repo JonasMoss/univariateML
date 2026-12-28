@@ -440,6 +440,12 @@ TEST_CASE("hyperbolic: held values constrain the optimum and its reachable limit
     CHECK(std::abs(coefficients[1]-2.237771297456) < 1e-10);
     CHECK(std::abs(coefficients[2]-.07080579029412) < 1e-10);
     CHECK(std::abs(gig.stop_detail.limit_loglik+4.467197973592) < 1e-10);
+
+    // A threshold just outside the support admits a positive GIG
+    // improvement smaller than binary64 resolution over the exponential.
+    const auto edge = cppunivariate::hyperbolic_mle(y,NAN,NAN,NAN,-sign*1e-6);
+    CHECK(edge.status == cppunivariate::HyperbolicStatus::Unresolved);
+    CHECK_FALSE(cppunivariate::outcome(edge).certified);
   }
 }
 
