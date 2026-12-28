@@ -130,6 +130,7 @@ constexpr double kGolden_pareto4 = 5e-15;
 constexpr double kGolden_pig = 1e-12;
 constexpr double kGolden_pois = 3e-15;
 constexpr double kGolden_power = 2e-15;
+constexpr double kGolden_pgw = 1e-10;
 constexpr double kGolden_qgauss = 2e-13;
 constexpr double kGolden_rayleigh = 2e-16;
 // sged: joint analytic Newton refinement; measured native/double/R/WASM reference error.

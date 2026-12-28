@@ -285,6 +285,8 @@ inline std::string stop_model(cppunivariate::StopModel model) {
     case cppunivariate::StopModel::ShiftedNbinom:return "unavailable:translated-negative-binomial";
     case cppunivariate::StopModel::Norm:return "norm";
     case cppunivariate::StopModel::Lst:return "lst";
+    case cppunivariate::StopModel::PowerGompertz:return "unavailable:power-gompertz";
+    case cppunivariate::StopModel::ThresholdWeibull:return "unavailable:threshold-weibull";
     case cppunivariate::StopModel::TCollapsePath:return "unavailable:t-scale-collapse";
     case cppunivariate::StopModel::Unif:return "unif";
     case cppunivariate::StopModel::Hnorm:return "hnorm";
@@ -321,6 +323,8 @@ inline std::string stop_model(cppunivariate::StopModel model) {
   }
 }
 inline std::vector<std::string> stop_names(const std::string& model,const std::vector<std::string>& names) {
+  if(model=="unavailable:power-gompertz")return {"scale","shape"};
+  if(model=="unavailable:threshold-weibull")return {"threshold","shape","endpoint_log_factor"};
   if(model=="weibull"||model=="invweibull")return {"shape","scale"};
   if(model=="pareto")return {"a","b","endpoint_log_factor"};
   if(model=="power")return {"alpha","beta","endpoint_log_factor"};
