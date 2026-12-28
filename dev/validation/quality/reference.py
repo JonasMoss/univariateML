@@ -14,6 +14,7 @@ Usage (PYTHONPATH=dev/validation):
   python3 -m quality reference --write [ids ...]   # update golden.json
 """
 import argparse
+from functools import lru_cache
 import hashlib
 import json
 import re
@@ -201,7 +202,10 @@ def reference(id, dps=DPS):
             lo, hi = [fn(*all_t) for fn in support_fns]
             return all(lo<=xi<=hi for xi in xs)
         e, order_k = bessel_derivatives(e)
-        modules = [{'OrderK': order_k}, 'mpmath']
+        # After conditioning on a Bessel order the common normalizer
+        # still appears in the likelihood and each derivative for every
+        # observation. Keep this cache local to the current working precision.
+        modules = [{'OrderK': order_k, 'besselk': lru_cache(maxsize=8192)(mp.besselk)}, 'mpmath']
         f = sp.lambdify([*fs, x], e, modules, cse=True)
         g = [sp.lambdify([*fs, x], sp.diff(e, s), modules, cse=True) for s in fs]
         h = [[sp.lambdify([*fs, x], sp.diff(e, a, b), modules, cse=True) for b in fs] for a in fs]
