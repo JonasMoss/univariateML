@@ -91,6 +91,7 @@ export interface GeneratedAPI {
   trgamma: Family<{shape1: number; shape2: number; scale: number}, [shape1: number, shape2: number, scale: number], {tol?: number; iterlim?: number}>;
   triang: Family<{a: number; b: number; c: number}, [a: number, b: number, c: number], {tol?: number; iterlim?: number}>;
   unif: Family<{min: number; max: number}, [min: number, max: number], Record<string, never>>;
+  vg: Family<{lambda: number; alpha: number; beta: number; mu: number}, [lambda: number, alpha: number, beta: number, mu: number], {tol?: number; iterlim?: number}>;
   weibull: Family<{shape: number; scale: number}, [shape: number, scale: number], {tol?: number; iterlim?: number}>;
   yulesimon: Family<{rho: number}, [rho: number], {tol?: number; iterlim?: number}>;
   zeta: Family<{s: number}, [s: number], {tol?: number; iterlim?: number}>;
