@@ -1,7 +1,7 @@
 # Global search for the classical hyperbolic MLE
 
 28 December 2026 · [#143](https://github.com/JonasMoss/univariateML/issues/143) ·
-[Implementation](../../../univariateML-cpp/include/cppunivariate/distributions/hyperbolic/global.hpp)
+[Implementation](../../../univariateML-cpp/include/cppunivariate/distributions/hyperbolic/mle.hpp)
 
 The [likelihood analysis](2026-12-28-hyperbolic-theory.md) classifies
 every escape and gives a sample on which a finite maximum must exist.
