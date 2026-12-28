@@ -217,3 +217,100 @@ TEST_CASE("hyperbolic: endpoint medians give proved exponential limits") {
   REQUIRE(extreme.stop_detail.candidates.size() == 2);
   CHECK(extreme.stop_detail.limit_coef[1] == 1e-308);
 }
+
+namespace hyperbolic_global_tests {
+
+inline std::vector<double> witness(double last) {
+  std::vector<double> x;
+  for (double sign : {-1.,1.})
+    for (int i = 0; i < 100; ++i)
+      x.push_back(sign*(i < 24 ? .24 : i < 48 ? .72 : i < 99 ? 1.2 : 17.2));
+  x.back() = last;
+  return x;
+}
+
+inline cppunivariate::HyperbolicResult fit(const std::vector<double>& data,
+                                          int maxit = 200, double tol = 1e-10) {
+  return cppunivariate::hyperbolic_mle({data.data(),data.size()},NAN,NAN,NAN,NAN,tol,maxit);
+}
+
+TEST_CASE("hyperbolic: certify unrestricted interior optima and their affine images") {
+  const auto symmetric = fit(witness(17.2));
+  REQUIRE(symmetric.status == cppunivariate::HyperbolicStatus::Ok);
+  CHECK(std::abs(symmetric.alpha-1.267172248660694) < 1e-10);
+  CHECK(std::abs(symmetric.delta-.8824930816844354) < 1e-10);
+  CHECK(std::abs(symmetric.mu) < 1e-10);
+  CHECK(std::abs(symmetric.beta) < 1e-10);
+  CHECK(std::abs(symmetric.logLik+334.0228578452433) < 1e-9);
+
+  for (double scale : {1.,-2.,1e-80,1e80}) {
+    auto x = witness(22);
+    for (double& v : x) v = scale*(v+.5);
+    std::reverse(x.begin(),x.end());
+    const auto r = fit(x);
+    const auto result = cppunivariate::outcome(r);
+    REQUIRE(result.kind == cppunivariate::OutcomeKind::Estimate);
+    CHECK(result.certified);
+    CHECK(result.unique);
+    CHECK(r.cells > 0);
+    CHECK(std::abs(r.alpha*std::abs(scale)-1.204080061764587) < 1e-10);
+    CHECK(std::abs(r.beta*scale-.1398323579842526) < 1e-10);
+    CHECK(std::abs(r.delta/std::abs(scale)-.7706426804988273) < 1e-10);
+    CHECK(std::abs(r.mu/scale-.5+.2331575811026068) < 1e-10);
+    CHECK(std::abs(r.logLik+200*std::log(std::abs(scale))+339.5743292701541) < 1e-8);
+  }
+}
+
+TEST_CASE("hyperbolic: distinguish all four escape laws") {
+  const auto normal = fit({-4,-3,-2,-1,0,1,2,3,4});
+  REQUIRE(normal.status == cppunivariate::HyperbolicStatus::NormalLimit);
+  CHECK(normal.stop_detail.limit_model == cppunivariate::StopModel::Norm);
+  CHECK(std::abs(normal.stop_detail.limit_coef.at(1)-std::sqrt(60./9)) < 1e-12);
+  const auto laplace = fit({-2,0,0,0,2});
+  REQUIRE(laplace.status == cppunivariate::HyperbolicStatus::LaplaceLimit);
+  CHECK(laplace.stop_detail.limit_model == cppunivariate::StopModel::Laplace);
+  CHECK(laplace.stop_detail.limit_coef == std::vector<double>{0,.8});
+  const auto skew = fit({-3,-1,0,.25,1,2,6});
+  REQUIRE(skew.status == cppunivariate::HyperbolicStatus::LaplaceLimit);
+  CHECK(skew.stop_detail.limit_model == cppunivariate::StopModel::AsymmetricLaplace);
+  CHECK(std::abs(skew.stop_detail.limit_loglik+16.02615042774687) < 1e-10);
+  const auto ends = fit({-1,0,1});
+  REQUIRE(ends.status == cppunivariate::HyperbolicStatus::ExponentialLimit);
+  REQUIRE(ends.stop_detail.candidates.size() == 2);
+  CHECK(ends.stop_detail.candidates[0].model != ends.stop_detail.candidates[1].model);
+  CHECK(ends.stop_detail.limit_loglik == -3);
+
+  for (double sign : {-1.,1.}) {
+    std::vector<double> x{.655,.76,.829,.889,.944,1,1.059,1.125,1.206,1.315,1.526};
+    for (double& v : x) v *= sign;
+    const auto gig = fit(x);
+    REQUIRE(gig.status == cppunivariate::HyperbolicStatus::GigLimit);
+    CHECK(cppunivariate::outcome(gig).certified);
+    const auto& d = gig.stop_detail;
+    CHECK(d.limit_model == (sign > 0 ? cppunivariate::StopModel::TranslatedGigOne
+                                     : cppunivariate::StopModel::ReflectedGigOne));
+    REQUIRE(d.limit_coef.size() == 3);
+    CHECK(std::abs(sign*d.limit_coef[0]-.1994674788007179) < 1e-10);
+    CHECK(std::abs(d.limit_coef[1]-14.93216449876264) < 1e-9);
+    CHECK(std::abs(d.limit_coef[2]-10.84004599333933) < 1e-9);
+    CHECK(std::abs(d.limit_loglik-.3091400384604996) < 1e-10);
+  }
+}
+
+TEST_CASE("hyperbolic: partial searches cannot certify their best witness") {
+  const auto limited = fit(witness(17.2),1);
+  CHECK(cppunivariate::outcome(limited).kind == cppunivariate::OutcomeKind::Budget);
+  CHECK_FALSE(cppunivariate::outcome(limited).certified);
+  CHECK(limited.stop_detail.budget_exhausted);
+  CHECK(limited.cells == 128);
+  CHECK_FALSE(limited.stop_detail.candidates.empty());
+  CHECK(limited.stop_detail.loglik_lower < -334.0228578452433);
+  CHECK(limited.stop_detail.loglik_upper >= -334.0228578452433);
+  const auto tight = fit(witness(22),200,1e-17);
+  CHECK(cppunivariate::outcome(tight).reason == cppunivariate::OutcomeReason::Tolerance);
+  CHECK_FALSE(tight.stop_detail.candidates.empty());
+  CHECK(fit({1,1}).status == cppunivariate::HyperbolicStatus::Unbounded);
+  CHECK(fit({1,2,NAN}).status == cppunivariate::HyperbolicStatus::InvalidInput);
+  CHECK(fit({1,2,3},0).status == cppunivariate::HyperbolicStatus::InvalidArgument);
+}
+}  // namespace hyperbolic_global_tests
