@@ -1,0 +1,112 @@
+#include "cppunivariate/special/special.hpp"
+#include "test_support.hpp"
+#include "cppunivariate/distributions/gh/mle.hpp"
+#include "cppunivariate/distributions/gh/dpqr.hpp"
+#include "cppunivariate/distributions/rng_std.hpp"
+#include <array>
+#include <vector>
+#include <limits>
+#include <cmath>
+
+TEST_CASE("gh: d/p/q/r against the truth table") {
+  mltest::check_dpqr_truth("gh",
+    [](double x,const std::vector<double>& p,bool l){return cppunivariate::distributions::dgh(x,p[0],p[1],p[2],p[3],p[4],l);},
+    [](double x,const std::vector<double>& p,bool t,bool l){return cppunivariate::distributions::pgh(x,p[0],p[1],p[2],p[3],p[4],t,l);},
+    [](double x,const std::vector<double>& p,bool t,bool l){return cppunivariate::distributions::qgh(x,p[0],p[1],p[2],p[3],p[4],t,l);},
+    [](cppunivariate::distributions::StdRng<>& rng,const std::vector<double>& p){return cppunivariate::distributions::rgh(rng,p[0],p[1],p[2],p[3],p[4]);},1e-10);
+}
+
+TEST_CASE("gh: mixture agrees with NIG and hyperbolic without delegation") {
+  for (double l:{-.5,1.}) {
+    const cppunivariate::gh_detail::Law law(l,2.,.55,1.25);
+    for (double x:{-45.,-1.,0.,2.,35.}) {
+      CAPTURE(l);
+      CAPTURE(x);
+      const double ref=l==1 ? cppunivariate::distributions::dhyperbolic(x,2,.55,1.25,0,true)
+                            : cppunivariate::distributions::dnig(x,2,.55,1.25,0,true);
+      CHECK(double(law.log_density(x))==doctest::Approx(ref).epsilon(1e-11));
+      const auto tails=cppunivariate::gh_detail::tails(law,x);
+      for (bool lower:{true,false}) {
+        const double lp=l==1 ? cppunivariate::distributions::phyperbolic(x,2,.55,1.25,0,lower,true)
+                             : cppunivariate::distributions::pnig(x,2,.55,1.25,0,lower,true);
+        CHECK((lower ? tails.lower : tails.upper)==doctest::Approx(lp).epsilon(1e-11));
+      }
+    }
+  }
+}
+
+TEST_CASE("gh: reflection, deep log tails, invalid parameters and symmetric quantiles") {
+  namespace d=cppunivariate::distributions;
+  for (double y:{-10.,-.25,0.,.25,10.}) {
+    CHECK(d::dgh(2+y,.25,1.5,-1.4,.01,2,true)==
+          doctest::Approx(d::dgh(2-y,.25,1.5,1.4,.01,2,true)).epsilon(1e-12));
+    CHECK(d::pgh(2+y,.25,1.5,-1.4,.01,2,true,true)==
+          doctest::Approx(d::pgh(2-y,.25,1.5,1.4,.01,2,false,true)).epsilon(1e-12));
+  }
+  for (bool lower:{true,false}) {
+    const double x=d::qgh(-10000,-.75,2,1.85,.4,1.,lower,true);
+    CHECK(d::pgh(x,-.75,2,1.85,.4,1.,lower,true)==doctest::Approx(-10000.).epsilon(1e-11));
+    CHECK(d::qgh(.5,2,2,0,2,3,lower,false)==3);
+    const double near=d::qgh(-std::log(2.),0,1,0,1,0,lower,true);
+    CHECK((lower ? near : -near)>0);
+  }
+  CHECK(std::isnan(d::dgh(0,1,1,1,1,0,true)));
+  CHECK(std::isnan(d::pgh(0,2,1,0,0,0,true,true)));
+  CHECK(std::isnan(d::qgh(-1,2,1,0,1,0,true,false)));
+}
+
+TEST_CASE("gh: unrestricted spike, multiplicity and conditional subfamilies") {
+  const std::vector<double> data{-1,0,0,0,1}, constant{1,1};
+  const auto x=mltest::as_span(data);
+  for (double l:{std::numeric_limits<double>::quiet_NaN(),.25,.5,0.,-.7}) {
+    const auto fit=cppunivariate::gh_mle(x,l,2,.2,NAN,0);
+    CHECK(fit.status==cppunivariate::GhStatus::Unbounded);
+    CHECK(cppunivariate::outcome(fit).certified);
+  }
+  CHECK_FALSE(cppunivariate::gh_detail::spike(x,-.75,0));
+  CHECK_FALSE(cppunivariate::gh_detail::spike(x,.25,.25));
+  CHECK(cppunivariate::gh_mle(mltest::as_span(constant),NAN,1,0,1,1).status==
+        cppunivariate::GhStatus::Unbounded);
+  CHECK(cppunivariate::gh_mle(x,NAN,1,2).status==cppunivariate::GhStatus::InvalidArgument);
+  CHECK(cppunivariate::gh_mle(x,2,2,NAN,1,0).beta==doctest::Approx(0).epsilon(1e-12));
+  const std::vector<double> two{-1,1};
+  const auto normal=cppunivariate::gh_mle(mltest::as_span(two),1,NAN,NAN,NAN,0);
+  CHECK(normal.status==cppunivariate::GhStatus::Limit);
+  CHECK(normal.stop_detail.limit_model==cppunivariate::StopModel::Norm);
+  CHECK(cppunivariate::outcome(normal).certified);
+  const auto ig=cppunivariate::gh_mle(x,-.5,2,NAN,1,0);
+  const auto direct=cppunivariate::nig_mle(x,1e-10,200,2,NAN,1,0);
+  REQUIRE(ig.status==cppunivariate::GhStatus::Ok);
+  CHECK(ig.logLik==direct.logLik);
+  CHECK(ig.beta==direct.beta);
+  CHECK(cppunivariate::outcome(ig).certified==cppunivariate::outcome(direct).certified);
+}
+
+TEST_CASE("gh: conditional golden and all 32 hold patterns") {
+  const auto g=mltest::load_distribution_golden("gh");
+  const auto x=mltest::as_span(g.data);
+  const std::array<double,5> theta{{g.estimates.at("lambda"),g.estimates.at("alpha"),
+      g.estimates.at("beta"),g.estimates.at("delta"),g.estimates.at("mu")}};
+  for (int mask=0;mask<32;++mask) {
+    CAPTURE(mask);
+    const auto held=[&](int j) {return (mask>>j)&1 ? theta[j] : NAN;};
+    const auto r=cppunivariate::gh_mle(x,held(0),held(1),held(2),held(3),held(4));
+    if (!(mask & 25)) {
+      CHECK(r.status==cppunivariate::GhStatus::Unbounded);
+      continue;
+    }
+    REQUIRE(r.status==cppunivariate::GhStatus::Ok);
+    const std::array<double,5> observed{{r.lambda,r.alpha,r.beta,r.delta,r.mu}};
+    for (int j=0;j<5;++j) {
+      if ((mask>>j)&1) CHECK(observed[j]==theta[j]);
+      if (mask==1) CHECK(observed[j]==doctest::Approx(theta[j]).epsilon(mltest::kGolden_gh).scale(0));
+    }
+    CHECK(r.logLik>=g.logLik-1e-9);
+    if (mask==1) {
+      CHECK_FALSE(cppunivariate::outcome(r).certified);
+      CHECK_FALSE(cppunivariate::outcome(r).uniqueness_known);
+      CHECK(r.logLik==doctest::Approx(g.logLik).epsilon(mltest::kGolden_gh));
+    }
+    if (mask==31) CHECK(r.iterations==0);
+  }
+}

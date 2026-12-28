@@ -154,8 +154,28 @@ inline double qgh(double p,double lambda,double alpha,double beta,double delta,d
   if (std::isinf(t.upper)) return special::kPosInf;
   if (lambda==1) return qhyperbolic(p,alpha,beta,delta,mu,lower_tail,log_p);
   if (lambda==-.5) return qnig(p,alpha,beta,delta,mu,lower_tail,log_p);
-  if (beta==0 && t.lower==t.upper) return mu;
   const gh_detail::Law law(lambda,alpha,beta,delta);
+  if (beta==0 && std::abs(t.lower-t.upper)<.001) {
+    // Integrate the signed mass from the center, preserving the
+    // low word of a log probability close to log(1/2).
+    const double offset=special::probability_offset(p,log_p)*(lower_tail ? 1 : -1);
+    if (offset==0) return mu;
+    ExtendedReal d=std::abs(offset)*std::exp(-law.log_density(0));
+    for (int i=0;i<24;++i) {
+      ExtendedReal integral=0;
+      for (bool left:{false,true}) {
+        auto add=[&](ExtendedReal u,ExtendedReal w) {
+          const ExtendedReal sd=std::exp((law.prior.mode+(left ? -u : u))/2);
+          integral+=w*std::erf(d/(std::sqrt(ExtendedReal(2))*sd))/2;
+        };
+        law.prior.side(left).visit(add,1);
+      }
+      const ExtendedReal step=(std::abs(offset)-integral/law.normalizer)*std::exp(-law.log_density(d));
+      if (std::abs(step)<=1e-14*d) return mu+std::copysign(d,offset);
+      d+=step;
+      if (!(d>0 && std::isfinite(d))) break;
+    }
+  }
   const bool left=t.lower<t.upper;
   const ExtendedReal target=left ? t.lower : t.upper;
   const auto error=[&](ExtendedReal y) {
