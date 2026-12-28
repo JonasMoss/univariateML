@@ -286,3 +286,17 @@ TEST_CASE("pgw: held-shape shallow Gompertz boundary resolves in reciprocal expo
   CHECK(short_run.stop_detail.budget_exhausted);
   CHECK_FALSE(cppunivariate::outcome(short_run).certified);
 }
+
+TEST_CASE("pgw: only the threshold limit carries an endpoint penalty") {
+  for (const auto model : {cppunivariate::StopModel::Gamma,cppunivariate::StopModel::InvGamma,
+                           cppunivariate::StopModel::PowerGompertz}) {
+    CHECK(cppunivariate::valid_stop_coefficients(model,{2,1}));
+    CHECK_FALSE(cppunivariate::valid_stop_coefficients(model,{2,1,0}));
+    CHECK_FALSE(cppunivariate::valid_stop_coefficients(model,{0,1}));
+  }
+  const auto threshold = cppunivariate::StopModel::ThresholdWeibull;
+  CHECK(cppunivariate::valid_stop_coefficients(threshold,{2,1,0}));
+  CHECK(cppunivariate::valid_stop_coefficients(threshold,{2,1,-std::log(2.)}));
+  CHECK_FALSE(cppunivariate::valid_stop_coefficients(threshold,{2,1}));
+  CHECK_FALSE(cppunivariate::valid_stop_coefficients(threshold,{2,1,1}));
+}

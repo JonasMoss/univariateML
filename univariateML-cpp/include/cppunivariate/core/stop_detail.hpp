@@ -114,10 +114,10 @@ inline bool valid_stop_coefficients(StopModel model,const std::vector<double>& v
     case StopModel::None:return true;
     case StopModel::Exp:
     case StopModel::InvExp:return v.size()==1 && v[0]>0;
-    case StopModel::Gamma:
-    case StopModel::InvGamma:
     case StopModel::ThresholdWeibull:
       return v.size()==3 && v[0]>0 && v[1]>0 && v[2]<=0;
+    case StopModel::Gamma:
+    case StopModel::InvGamma:
     case StopModel::PowerGompertz:
     case StopModel::Weibull:
     case StopModel::InvWeibull:
