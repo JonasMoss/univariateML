@@ -117,3 +117,14 @@ TEST_CASE("vg: small index quantiles below the location spacing") {
   CHECK(q>m);
   CHECK(d::pvg(q,l,2,.25,m,false,true)==doctest::Approx(-20.).epsilon(1e-11));
 }
+
+TEST_CASE("vg: symmetric index one recovers the Laplace reference median and scale") {
+  const auto laplace=mltest::load_distribution_golden("laplace");
+  const auto f=cppunivariate::vg_mle(mltest::as_span(laplace.data),1,NAN,0);
+  REQUIRE(f.status==cppunivariate::VgStatus::Ok);
+  CHECK(cppunivariate::outcome(f).certified);
+  CHECK_FALSE(cppunivariate::outcome(f).unique);
+  CHECK(f.mu==laplace.estimates.at("mu"));
+  CHECK(1/f.alpha==doctest::Approx(laplace.estimates.at("sigma")).epsilon(1e-14));
+  CHECK(f.logLik==doctest::Approx(laplace.logLik).epsilon(1e-13));
+}
