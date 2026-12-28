@@ -84,6 +84,7 @@ GOLDEN_TOLERANCE <- c(
   pig = 1e-12,
   pois = 3e-15,
   power = 2e-15,
+  pgw = 1e-10,
   qgauss = 2e-13,
   rayleigh = 2e-16,
   sged = 3e-14, # analytic Newton refinement; acc-allfree measurements
@@ -192,6 +193,7 @@ GOLDEN_STOP_TOLERANCE <- c(
   pig = 1e-10,
   pois = 0,
   power = 0,
+  pgw = 1e-10,
   qgauss = 1e-10,
   rayleigh = 0,
   sged = 1e-10,

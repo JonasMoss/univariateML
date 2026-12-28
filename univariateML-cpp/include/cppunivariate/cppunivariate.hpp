@@ -60,6 +60,7 @@
 #include "distributions/dblpareto/mle.hpp"
 #include "distributions/pois/mle.hpp"
 #include "distributions/power/mle.hpp"
+#include "distributions/pgw/mle.hpp"
 #include "distributions/qgauss/mle.hpp"
 #include "distributions/rayleigh/mle.hpp"
 #include "distributions/sged/mle.hpp"
