@@ -40,6 +40,8 @@ versions of this page are in its git history.
   and [power generalized Weibull](research/evaluations/2026-12-28-pgw-fit.md).
   The [generalized hyperbolic fitter](research/evaluations/2026-12-28-gh.md)
   reports unbounded likelihood for every unrestricted sample and supports conditional fits.
+  The [variance-gamma fitter](research/evaluations/2026-12-28-vg.md) adds the gamma mixing face,
+  including the asymmetric Laplace location interval.
   The [classical hyperbolic fitter](../univariateML-cpp/include/cppunivariate/distributions/hyperbolic/README.md)
   uses a [global search](research/evaluations/2026-12-28-hyperbolic-global.md)
   for unrestricted fits. It distinguishes [proved conditional solutions](research/evaluations/2026-12-28-hyperbolic-theory.md)
