@@ -116,11 +116,18 @@ inline GhResult gh_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
     for (g::Real l : {g::Real(1),g::Real(-1),g::Real(3)}) {
       if (!free[0]) l=lambda;
       const g::Real d=free[3] ? 1 : delta/unit;
-      const g::Real b=free[2] ? 0 : beta*unit;
+      const g::Real drift=free[4] ? 0 : (center-mu)/unit;
+      const g::Real b=free[2] ? (free[1] ? drift :
+          std::clamp(drift,-alpha*unit/2,alpha*unit/2)) : beta*unit;
       const g::Real a=free[1] ? std::hypot(b,std::sqrt(std::max(g::Real(1),d*d+2*l))) : alpha*unit;
       const g::Real m=free[4] ? -b : (mu-center)/unit;
       const g::Point start{{l,a,b,d,m}};
       if (g::interior(start)) search.run(y,start,free,std::max(tol,1e-12),cap);
+      if (!free[0] && free[3] && !std::isfinite(search.value)) {
+        auto short_scale=start;
+        short_scale[3]=.35;
+        if (g::interior(short_scale)) search.run(y,short_scale,free,std::max(tol,1e-12),cap);
+      }
       if (!free[0] || count==1) break;
     }
     r.iterations=search.iterations;

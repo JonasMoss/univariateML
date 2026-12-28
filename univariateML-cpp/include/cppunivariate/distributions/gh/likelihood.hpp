@@ -183,6 +183,13 @@ struct Search {
         fraction/=2;
       }
       if (!accepted) return;
+      // Once the radial scale has disappeared from all squared
+      // distances, a smaller positive value cannot resolve the face.
+      if (free[3] && p[3]<1e-8 && p[3]*p[3]<std::numeric_limits<double>::epsilon()) {
+        bool near=false;
+        for (Real v:x) if (std::abs(v-p[4])<1e8*p[3]) near=true;
+        if (!near) return;
+      }
     }
   }
 };

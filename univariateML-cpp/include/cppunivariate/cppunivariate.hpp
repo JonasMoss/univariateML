@@ -77,6 +77,7 @@
 #include "distributions/gpd/mle.hpp"
 #include "distributions/triang/mle.hpp"
 #include "distributions/huber/mle.hpp"
+#include "distributions/gh/mle.hpp"
 #include "distributions/gig/mle.hpp"
 #include "distributions/hyperbolic/mle.hpp"
 #include "distributions/hyper/mle.hpp"
