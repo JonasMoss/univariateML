@@ -29,7 +29,7 @@ log_density: 'log(shape) + log(exponent) - log(x) + shape*log(x/scale) + (expone
 inference_numeric:
 - regime: finite positive interior
   available: false
-  condition: 'Finite positive scale, shape and exponent; any nonempty free subset.'
+  condition: 'Finite positive scale, shape and exponent with any nonempty free subset.'
   reason: 'Finite positive models have nonsingular information. Numerical covariance and the derivatives needed for inference have not been validated.'
   classification: 'dev/research/evaluations/2026-11-11-pgw-theory-report.md#interior-inference'
 classification: specialist
@@ -97,7 +97,7 @@ existence:
     outcome: limit
     evidence: 'For two distinct observations the lower-threshold conditional Weibull strictly dominates every finite fit and the Gompertz face by the log-slope comparison in the attainment proof.'
 references:
-- "Burke, K., Jones, M. C. and Noufaily, A. (2020). A flexible parametric modelling framework for survival analysis. Journal of the Royal Statistical Society Series C, 69, 429–457. arXiv:1901.03212."
+- "Burke, K., Jones, M. C. and Noufaily, A. (2019). arXiv:1901.03212. Adapted power generalized Weibull model."
 key_references: [1]
 examples: |
   x <- c(1, 2, 4, 4, 4, 8)
@@ -165,8 +165,17 @@ With $h=-\log S$ and $v=\log(1+h)/c$, the quantile is $a(e^v-1)^{1/b}$. The loga
 ## Boundary laws
 
 The power-transformed Gompertz boundary at $b=1$ has Gompertz rate and
-shape both $1/s$; an unrestricted Gompertz fit adds a degree of freedom.
+shape both $1/s$. An unrestricted Gompertz fit adds a degree of freedom.
 The threshold boundary is Weibull conditioned on exceeding its own scale,
 not an unrestricted truncated Weibull.
 The pointwise endpoint density depends on the path to this law.
-The fitter records both optimized limits in the shared outcome format. The [attainment proof](../../../../../dev/research/evaluations/2026-11-25-pgw-math-report.md#bounds-and-exhaustive-competitive-escapes) exhausts the competitive nonconstant escapes.
+The fitter reports the winning limit and its optimized coefficients in the shared outcome format. The [attainment proof](../../../../../dev/research/evaluations/2026-11-25-pgw-math-report.md#bounds-and-exhaustive-competitive-escapes) exhausts the competitive nonconstant escapes.
+
+
+## Fitting evidence
+
+The [profile search note](../../../../../dev/research/evaluations/2026-12-28-pgw-fit.md)
+derives the cutoffs and likelihood bounds, describes the numerical certificate
+and gives reproducible checks. Exact ties and degenerate scores can leave the
+global comparison unresolved. Standard errors are unavailable pending numerical
+validation of the information calculation.
