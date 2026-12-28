@@ -498,3 +498,25 @@ test('gig distinguishes reciprocal limits, a finite fit and an iteration cap',()
  assert.match(m.fitgig(y,{},{iterlim:1}).error,/converge/);
  assert.equal(m.pgig(new Float64Array([2]),[0,4e100,1e100],true,false)[0],.5);
 });
+
+test('gh separates the unrestricted spike from conditional and fixed fits',()=>{
+ const data=Float64Array.of(-1,0,0,0,1);
+ for (const held of [{},{alpha:2,beta:0},{lambda:.5},{lambda:-.7,mu:0}]) {
+  const r=m.fitgh(data,held,{});
+  assert.match(r.error,/unbounded/);
+  assert.equal(r.certified,true);
+ }
+ const tilt=m.fitgh(data,{lambda:2,alpha:2,delta:1,mu:0},{});
+ assert.equal(tilt.status,'Ok');
+ assert.equal(tilt.certified,true);
+ assert.ok(Math.abs(tilt.estimates.beta)<1e-12);
+ const reduced=m.fitgh(Float64Array.of(-1,1),{lambda:1,mu:0},{});
+ assert.equal(reduced.model,'norm');
+ const x=Float64Array.of(-100,-1,0,2,100);
+ for (const [order,name] of [[-.5,'nig'],[1,'hyperbolic']]) {
+  for (const op of ['d','p']) {
+   assert.deepEqual(m[op+'gh'](x,[order,2,.5,1,0],true,true),
+                    m[op+name](x,[2,.5,1,0],true,true));
+  }
+ }
+});

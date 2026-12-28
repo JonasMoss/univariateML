@@ -32,6 +32,7 @@ export interface GeneratedAPI {
   gengamma: Family<{mu: number; sigma: number; Q: number}, [mu: number, sigma: number, Q: number], {tol?: number; iterlim?: number}>;
   geom: Family<{prob: number}, [prob: number], Record<string, never>>;
   gev: Family<{mu: number; sigma: number; xi: number}, [mu: number, sigma: number, xi: number], {tol?: number; iterlim?: number}>;
+  gh: Family<{lambda: number; alpha: number; beta: number; delta: number; mu: number}, [lambda: number, alpha: number, beta: number, delta: number, mu: number], {tol?: number; iterlim?: number}>;
   gig: Family<{lambda: number; chi: number; psi: number}, [lambda: number, chi: number, psi: number], {tol?: number; iterlim?: number}>;
   gompertz: Family<{a: number; b: number}, [a: number, b: number], {tol?: number; iterlim?: number}>;
   gpd: Family<{mu: number; sigma: number; xi: number}, [mu: number, sigma: number, xi: number], {tol?: number; iterlim?: number}>;
