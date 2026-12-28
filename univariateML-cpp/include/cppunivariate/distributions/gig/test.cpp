@@ -63,3 +63,41 @@ TEST_CASE("gig: all eight hold patterns and independent golden") {
     }
   }
 }
+
+TEST_CASE("gig: resolve the median and its neighbours under extreme concentration") {
+  for (double z : {1e40,1e100,1e300}) {
+    const auto l=cppunivariate::distributions::dgig(2,0,4*z,z,true);
+    CHECK(l==doctest::Approx(.5*std::log(z/(4*std::acos(-1.)))).epsilon(1e-13));
+    CHECK(cppunivariate::distributions::pgig(2,0,4*z,z,true,false)==.5);
+    CHECK(cppunivariate::distributions::qgig(.5,0,4*z,z,true,false)==2.);
+    CHECK(cppunivariate::distributions::pgig(std::nextafter(2.,1.),0,4*z,z,true,false)==0.);
+    CHECK(cppunivariate::distributions::pgig(std::nextafter(2.,3.),0,4*z,z,true,false)==1.);
+  }
+}
+
+TEST_CASE("gig: both faces, exact held equality, constants and failure reasons") {
+  const std::vector<double> x{1.,3.,3.,3.}, y{1.,1./3,1./3,1./3}, one{1.,1.}, bad{0.,1.};
+  const auto gx=cppunivariate::gig_mle(mltest::as_span(x));
+  const auto gy=cppunivariate::gig_mle(mltest::as_span(y));
+  REQUIRE(gx.status==cppunivariate::GigStatus::GammaLimit);
+  REQUIRE(gy.status==cppunivariate::GigStatus::InvGammaLimit);
+  CHECK(gx.stop_detail.limit_model==cppunivariate::StopModel::Gamma);
+  CHECK(gy.stop_detail.limit_model==cppunivariate::StopModel::InvGamma);
+  CHECK(gx.stop_detail.limit_coef[0]==doctest::Approx(5.576601328674918).epsilon(1e-12));
+  CHECK(gy.stop_detail.limit_coef[0]==doctest::Approx(gx.stop_detail.limit_coef[0]).epsilon(1e-12));
+  CHECK(gy.stop_detail.limit_coef[1]*gx.stop_detail.limit_coef[1]==doctest::Approx(1.).epsilon(1e-12));
+  const auto v=mltest::as_span(one);
+  CHECK(cppunivariate::gig_mle(v,2,NAN,2).status==cppunivariate::GigStatus::GammaLimit);
+  CHECK(cppunivariate::gig_mle(v,-2,2,NAN).status==cppunivariate::GigStatus::InvGammaLimit);
+  for (int mask=0; mask<8; ++mask) {
+    const auto fit=cppunivariate::gig_mle(v,mask&1 ? .5 : NAN,mask&2 ? 1. : NAN,mask&4 ? 1. : NAN);
+    const bool unbounded=mask==0 || mask==1 || mask==2 || mask==4;
+    CHECK(fit.status==(unbounded ? cppunivariate::GigStatus::Unbounded : cppunivariate::GigStatus::Ok));
+  }
+  CHECK(cppunivariate::gig_mle(mltest::as_span(bad)).status==cppunivariate::GigStatus::InvalidInput);
+  CHECK(cppunivariate::gig_mle(v,NAN,-1,1).status==cppunivariate::GigStatus::InvalidArgument);
+  CHECK(cppunivariate::gig_mle(mltest::as_span(x),NAN,NAN,NAN,1e-10,1).status==
+        cppunivariate::GigStatus::IterationFailure);
+  CHECK(cppunivariate::outcome(cppunivariate::gig_mle(v,NAN,1,1,1e-16)).reason==
+        cppunivariate::OutcomeReason::Tolerance);
+}

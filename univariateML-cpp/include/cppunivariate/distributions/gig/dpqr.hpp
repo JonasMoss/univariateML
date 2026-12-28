@@ -10,7 +10,8 @@ inline double dgig(double x, double lambda, double chi, double psi, bool log) {
   if (!(x>0 && std::isfinite(x))) return log ? special::kNegInf : 0;
   const auto k = gig_detail::kernel(lambda,chi,psi);
   const auto y = std::log(ExtendedReal(x));
-  const auto ld = -y-k.loss(y-k.mode)-std::log(k.normalizer());
+  const auto d = gig_detail::displacement(y-k.mode,x,lambda,chi,psi);
+  const auto ld = -y-k.loss(d)-std::log(k.normalizer());
   return log ? ld : std::exp(ld);
 }
 
@@ -19,7 +20,7 @@ inline double pgig(double q, double lambda, double chi, double psi, bool lower_t
   if (!(q>0 && std::isfinite(q)))
     return special::tail_probability(special::tails_from_log(special::kNegInf,q<=0),lower_tail,log_p);
   const auto k = gig_detail::kernel(lambda,chi,psi);
-  const auto y = std::log(ExtendedReal(q))-k.mode;
+  const auto y = gig_detail::displacement(std::log(ExtendedReal(q))-k.mode,q,lambda,chi,psi);
   const auto s = k.side(y<0);
   const auto d = std::abs(y), drop = s.drop(d);
   const auto tail = std::isinf(drop) ? -INFINITY :
@@ -33,11 +34,12 @@ inline double qgig(double p, double lambda, double chi, double psi, bool lower_t
   if (std::isinf(t.lower)) return 0;
   if (std::isinf(t.upper)) return special::kPosInf;
   const auto k = gig_detail::kernel(lambda,chi,psi);
+  if (lambda==0 && t.lower==t.upper) return gig_detail::from_offset(k,0,lambda,chi,psi);
   const auto l = k.side(true).mass(), r = k.side(false).mass(), mass = l+r;
   const bool left = t.lower < std::log(l/mass);
   const auto s = k.side(left);
   const ExtendedReal target = left ? t.lower : t.upper;
-  const auto result = [&](ExtendedReal d) { return std::exp(k.mode+(left ? -d : d)); };
+  const auto result = [&](ExtendedReal d) { return gig_detail::from_offset(k,left ? -d : d,lambda,chi,psi); };
   // Outward log tail is concave. Its derivative is the negative
   // reciprocal of the integral divided by its endpoint height.
   ExtendedReal lo = 0, hi = s.width();
@@ -47,7 +49,7 @@ inline double qgig(double p, double lambda, double chi, double psi, bool lower_t
     const auto a = s.beyond(d).mass();
     const auto e = std::log(a/mass)-s.drop(d)-target;
     if (std::isnan(e)) return special::kNaN;
-    if (std::abs(e)*a < 2e-14 || hi-lo<2e-14) return result(d);
+    if (std::abs(e)*a < 1e-16 || hi-lo<1e-16 || d==lo || d==hi) return result(d);
     if (e>0) lo = d;
     else hi = d;
     const auto next = d+e*a;
@@ -70,7 +72,7 @@ inline double rgig(Rng& rng, double lambda, double chi, double psi) {
     const double v = tail ? 1-std::log1p(-u) : u;
     const auto d = v*(left ? l : r);
     if (std::log(rng.runif(0.,1.)) <= (tail ? v : 0)-k.side(left).drop(d))
-      return std::exp(k.mode+(left ? -d : d));
+      return gig_detail::from_offset(k,left ? -d : d,lambda,chi,psi);
   }
   return special::kNaN;
 }

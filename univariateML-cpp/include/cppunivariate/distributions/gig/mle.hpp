@@ -50,7 +50,12 @@ typedef std::array<bool,3> Mask;
 
 struct Sample {
   Real unit=1, mean=0, inverse=0, direct=0;
-  explicit Sample(span x) {
+  Sample(span x, bool constant) {
+    if (constant) {
+      unit=x[0];
+      direct=inverse=1;
+      return;
+    }
     Real log_sum=0;
     for (double v:x) log_sum+=std::log(Real(v));
     unit=std::exp(log_sum/x.size());
@@ -106,7 +111,7 @@ inline bool face(span x, const Sample& s, const Point& p, bool reflect, int cap,
   }
   if (fb) b=k/A;
   const Real ratio=(k-1)*B/b;
-  if ((fk || fb) && std::abs(ratio-1)<1e-12) {
+  if (!std::isfinite(ratio) || ((fk || fb) && std::abs(ratio-1)<1e-12)) {
     r.status=GigStatus::Unresolved;
     return true;
   }
@@ -265,7 +270,7 @@ inline GigResult gig_mle(span x, double lambda=NAN, double chi=NAN, double psi=N
   r.chi=chi;
   r.psi=psi;
   if (count) {
-    const g::Sample s(x);
+    const g::Sample s(x,constant);
     g::Point p{{lambda,(chi/s.unit)/2,(psi*s.unit)/2}};
     if (!(s.inverse>0 && s.direct>0 && std::isfinite(s.direct+s.inverse+s.mean))) return r;
     for (int i=1; i<=2; ++i)
@@ -282,7 +287,7 @@ inline GigResult gig_mle(span x, double lambda=NAN, double chi=NAN, double psi=N
   ExtendedReal total=0;
   for (double v:x) {
     const auto y=std::log(ExtendedReal(v));
-    total-=y+z+k.loss(y-k.mode);
+    total-=y+z+k.loss(g::displacement(y-k.mode,v,r.lambda,r.chi,r.psi));
   }
   r.logLik=total;
   if (!std::isfinite(r.logLik)) return r;

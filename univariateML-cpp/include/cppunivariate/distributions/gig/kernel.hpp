@@ -2,6 +2,7 @@
 // supplies the normalizer, probability tails and likelihood moments.
 #pragma once
 #include "../../special/special.hpp"
+#include "../../special/three_word.hpp"
 #include <array>
 #include <cmath>
 #include <algorithm>
@@ -25,7 +26,17 @@ struct Factor {
     if (std::abs(t) > .01) return value*(std::expm1(t)-t);
     const Real q = Real(1)/2+t*(Real(1)/6+t*(Real(1)/24+t*(Real(1)/120+
                   t*(Real(1)/720+t*(Real(1)/5040+t/40320)))));
+    if (std::isinf(value)) {
+      const Real v=std::exp(log_value/2)*t;
+      return v*v*q;
+    }
     return (value*t)*t*q;
+  }
+  Real change(Real t) const {
+    if (t>40) return shifted(t);
+    const Real delta=std::expm1(t);
+    if (std::isfinite(value)) return value*delta;
+    return std::copysign(std::exp(log_value+std::log(std::abs(delta))),delta);
   }
 };
 
@@ -36,15 +47,15 @@ struct Side {
   Real b;
   Real drop(Real t) const { return b*t+p.loss(t)+q.loss(-t); }
   Side beyond(Real t) const {
-    const Real slope = (t > 40 ? p.shifted(t) : p.value*std::expm1(t))-q.value*std::expm1(-t);
+    const Real slope = p.change(t)-q.change(-t);
     return {Factor(p.log_value+t),Factor(q.log_value-t),slope};
   }
 
   // An upper bracket for a unit drop suffices for both integration
   // and sampling. Convexity implies drop(u*w) >= u when u >= 1.
   Real width() const {
-    const Real h = std::max(p.value,q.value);
-    Real w = std::min(Real(1),1/std::max(b,std::sqrt(h)));
+    const Real root = std::exp(std::max(p.log_value,q.log_value)/2);
+    Real w = std::min(Real(1),1/std::max(b,root));
     while (w < 4096 && drop(w) < 1) w *= 2;
     return w;
   }
@@ -94,7 +105,7 @@ struct Kernel {
     const Real scale = std::max(l,z);
     const Real big = scale > 0 ? std::log(scale)+std::log((l/scale+
         std::hypot(l/scale,z/scale))/2) : (a+b)/2;
-    const Real small = (a-big)+b;
+    const Real small = l==0 ? big : (a-big)+b;
     log_p = lambda >= 0 ? big : small;
     log_q = lambda >= 0 ? small : big;
     mode = l <= z && z > 0 ? (a-b)/2+std::asinh(lambda/z)
@@ -106,6 +117,41 @@ struct Kernel {
   Real normalizer() const { return side(true).mass()+side(false).mass(); }
   Real loss(Real t) const { return side(t<0).drop(std::abs(t)); }
 };
+
+// Close to the mode, subtracting two rounded logarithms can move a
+// concentrated law by many standard deviations. With P=psi*x^2,
+// Q=chi, L=2*lambda*x the half-angle identity gives
+// tanh((log(x)-mode)/2)=(P-Q-L)/(P+Q+hypot(L,2*sqrt(P*Q))).
+// Remove a common power of two and preserve the product residuals.
+inline Real displacement(Real difference, double x, double lambda, double chi, double psi) {
+  if (std::abs(difference)>.25) return difference;
+  namespace tw=special::three_word;
+  int ex, ep, eq, el;
+  const double u=std::frexp(x,&ex), a=std::frexp(psi,&ep);
+  const double c=std::frexp(chi,&eq), l=std::frexp(lambda,&el);
+  ep+=2*ex;
+  el+=ex+1;
+  const int common=std::max({ep,eq,lambda==0 ? eq : el});
+  const auto p=tw::multiply(tw::multiply({std::ldexp(a,ep-common)},{u}),{u});
+  const double q=std::ldexp(c,eq-common);
+  const auto linear=tw::multiply({std::ldexp(l,el-common)},{u});
+  const auto delta=tw::add_scalar(tw::add(p,tw::negative(linear)),-q);
+  const Real h=std::hypot(linear.high,2*std::sqrt(p.high)*std::sqrt(q));
+  return 2*std::atanh(delta.high/(p.high+q+h));
+}
+
+// Round in the original units when the distribution is narrower
+// than the spacing between floating-point log observations.
+inline Real from_offset(const Kernel& k, Real t, double lambda, double chi, double psi) {
+  if (std::abs(t)<1e-5) {
+    const double x=std::exp(k.mode);
+    if (std::isnormal(x)) {
+      const Real delta=displacement(0,x,lambda,chi,psi);
+      return x+x*std::expm1(t-delta);
+    }
+  }
+  return std::exp(k.mode+t);
+}
 
 inline bool valid(double lambda, double chi, double psi) {
   return std::isfinite(lambda) && std::isfinite(chi) && chi>0 && std::isfinite(psi) && psi>0;
