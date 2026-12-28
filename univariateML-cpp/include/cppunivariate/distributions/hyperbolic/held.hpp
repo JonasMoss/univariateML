@@ -115,17 +115,22 @@ inline Section section(const HeldData& data, Real d, Real m, int cap) {
   const Real rho = b/a, s = std::sqrt(((a-std::abs(b))/a)*(1+std::abs(rho)));
   const Real z = a*s*d;
   if (!(z > 0 && std::isfinite(z))) return {};
+  // Near the Laplace limit the leading O(z) terms cancel. Use K0/K1
+  // directly there, retaining the score's sign even for small delta.
+  const Real slope = z >= 1 ? s : z < 1e-12 ? s*z*(-std::log(z)+Real(.11593151565841245))
+      : s*special::bessel_k01_unscaled(0,z)/special::bessel_k01_unscaled(1,z);
   Sum loss, scale, location;
   for (const auto& atom : data.sample.atoms) {
     const Real y = atom.x-m, R = std::hypot(d,y), dot = d*s+y*rho;
     const Real cross = s*y-rho*d;
     loss.add(atom.weight*(dot < 0 ? R-dot : cross*(cross/(R+dot))));
-    scale.add(atom.weight*(s-d/R));
+    scale.add(atom.weight*(slope-d/R));
     location.add(atom.weight*(y/R-rho));
   }
   const Real ll = std::log(a*s*s/2)-special::bessel_k1_log_factor(
       static_cast<double>(std::log(z)))-a*loss.value();
-  return {ll,a,b,d,m,radial(z)-1+d*a*scale.value(),a*location.value()};
+  const Real score = (z < 1 ? 0 : radial(z)-1)+d*a*scale.value();
+  return {ll,a,b,d,m,score,a*location.value()};
 }
 
 // On a fixed-(delta,mu) section strict concavity determines the unique
@@ -201,6 +206,26 @@ inline std::vector<Section> peaks(const HeldData& data, const HeldFace& laplace,
     }
   }
   const std::size_t n = centers.size();
+  // Bracket every observed downcrossing in one-dimensional sections.
+  // This also catches narrow peaks whose likelihood rounds to that of
+  // the neighbouring knot or boundary. Bisection only seeds refinement.
+  if (f[2] != f[3]) {
+    const auto score = [&](const Section& p) {
+      return f[2] ? p.scale_score : p.location_score;
+    };
+    for (std::size_t i = 1; i < grid.size(); ++i) {
+      auto l = grid[i-1], u = grid[i];
+      if (!(score(l) > 0 && score(u) <= 0)) continue;
+      for (int j = 0; j < std::min(20,cap); ++j) {
+        const Real d = f[2] ? std::exp((std::log(l.d)+std::log(u.d))/2) : l.d;
+        const auto p = section(data,d,l.m/2+u.m/2,cap);
+        if (!std::isfinite(p.value)) break;
+        if (score(p) > 0) l = p;
+        else u = p;
+      }
+      points.push_back(l.value > u.value ? l : u);
+    }
+  }
   for (std::size_t i = 0; i < grid.size(); ++i) {
     const auto& p = grid[i];
     if (!std::isfinite(p.value) || (i % n && grid[i-1].value > p.value) ||
@@ -238,7 +263,7 @@ inline HyperbolicResult check_held(span x, const HeldData& data, const Section& 
        f[3] ? std::max(r.delta,std::abs(r.mu)) : 0});
   if (!polished || r.stop_detail.accuracy_stop != AccuracyStop::None) return r;
   const Real normalized = ll.value()/x.size()+std::log(s.unit);
-  if (std::abs(normalized-objective({q[0],q[1],q[2]}).v) > 1e-10) return r;
+  if (!(std::abs(normalized-objective({q[0],q[1],q[2]}).v) <= 1e-10)) return r;
   r.status = HyperbolicStatus::Ok;
   return r;
 }
@@ -288,7 +313,7 @@ inline HyperbolicResult held_fit(span x, Point held, double tol, int maxit) {
   BfgsControl ctl;
   ctl.maxit = cap;
   ctl.grad_tol = 1e-7;
-  ctl.reltol = ctl.step_tol = 0;
+  ctl.reltol = 1e-15;
   const Real margin = 1e-11;
   Real witness = -INFINITY, best = -INFINITY;
   HyperbolicResult winner;
@@ -313,7 +338,8 @@ inline HyperbolicResult held_fit(span x, Point held, double tol, int maxit) {
     }
   }
   if (std::isfinite(best) && best+margin >= witness &&
-      (best > face.value+margin || unique_scale)) {
+      (best > face.value+margin || (best+margin >= face.value &&
+       (unique_scale || (!knot && face.status == HyperbolicStatus::LaplaceLimit))))) {
     winner.certified = unique_scale;
     winner.cells = r.cells;
     winner.iterations = r.iterations;
