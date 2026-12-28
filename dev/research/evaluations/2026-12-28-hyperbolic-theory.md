@@ -12,8 +12,9 @@ below is **per observation**.
 The all-free conclusions include a sharp exponential escape when
 a sample endpoint is a median, a finite-attainment example, and a
 two-coordinate profile with explicit boundary comparisons in general.
-Global uniqueness and a decision algorithm for an arbitrary all-free
-sample remain unresolved under [#143](https://github.com/JonasMoss/univariateML/issues/143).
+The [global search](2026-12-28-hyperbolic-global.md) uses this
+classification to certify individual fits. A universal uniqueness
+theorem remains open under [#143](https://github.com/JonasMoss/univariateML/issues/143).
 
 ## Density and scores
 

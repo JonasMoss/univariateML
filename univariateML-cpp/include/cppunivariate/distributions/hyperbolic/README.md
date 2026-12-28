@@ -89,6 +89,33 @@ The [independent reference](truth.py) integrates in observation space at
 [table](truth.json). The [C++ tests](test.cpp) also check the normal and
 Laplace limits, reflection, extreme shifts and the sample distribution.
 
+## Unrestricted likelihood
+
+The C++ entry point `cppunivariate::hyperbolic_mle(x)` in
+[`global.hpp`](global.hpp) fits all four parameters. With a finite sample
+in a `std::vector<double> values`, the full call is
+
+~~~cpp
+const auto fit = cppunivariate::hyperbolic_mle({values.data(), values.size()});
+const auto result = cppunivariate::outcome(fit);
+~~~
+
+Read `alpha`, `beta`, `delta`, `mu` and `logLik` for an estimate.
+For a limit, `stop_detail` gives the model, coefficients and total log
+likelihood. A shifted or reflected index-one GIG uses threshold, $v$
+and $z$. An asymmetric Laplace uses location, left rate and right rate.
+The other limits are normal, Laplace and shifted or reflected exponential.
+
+The [global search](../../../../../dev/research/evaluations/2026-12-28-hyperbolic-global.md)
+profiles location and inverse scale on two compact shape rectangles.
+Support lines bound whole rectangles. The solver checks local uniqueness
+and excludes every competing region before certifying a finite estimate.
+Certificates are conditional on computed signs and special function
+evaluations. The interval expressions use ordinary floating-point arithmetic.
+The default `tol` is $10^{-10}$ and `maxit` is 200. The cell budget is
+$128\min(\mathrm{maxit},100000)$. The result reports a budget stop,
+unresolved comparison or numerical failure if it cannot finish the checks.
+
 ## Conditional likelihood calculations
 
 The [likelihood analysis](../../../../../dev/research/evaluations/2026-12-28-hyperbolic-theory.md)
@@ -118,6 +145,8 @@ For a nonconstant sample with both shapes and scale free, a sample
 endpoint that is also a median gives a proved shifted exponential
 limit if location is free or held at that endpoint. Both directions
 are retained when both qualify. The solver also detects constant
-samples with unbounded likelihood. Other unimplemented cases report
-an unsupported fit. The general four-parameter fitter remains open
-under [#143](https://github.com/JonasMoss/univariateML/issues/143).
+samples with unbounded likelihood. The same C++ entry point accepts holds
+in dossier order. Other unimplemented holds report an unsupported fit.
+The generated R and JavaScript interfaces remain at the probability
+stage pending the remaining hold patterns and fitter integration under
+[#143](https://github.com/JonasMoss/univariateML/issues/143).

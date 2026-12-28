@@ -39,7 +39,8 @@ versions of this page are in its git history.
   `pgw`, [FKML](research/fkml/README.md) and
   [classical hyperbolic](../univariateML-cpp/include/cppunivariate/distributions/hyperbolic/README.md)
   have probability functions. The [hyperbolic likelihood analysis](research/evaluations/2026-12-28-hyperbolic-theory.md)
-  supports internal conditional fits and some exact boundary decisions.
+  supports conditional fits and a [global C++ search](research/evaluations/2026-12-28-hyperbolic-global.md)
+  for the unrestricted fit.
   The [FKML fitter](https://github.com/JonasMoss/univariateML/issues/114)
   remains a research prototype. Zero modification
   and truncation are [settings of the base families](design/modifiers.md).
