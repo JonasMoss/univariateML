@@ -29,3 +29,34 @@ def density_expression(folder, meta, domains, prefer_spec=True):
     else:
         expr = sp.sympify(source, locals=local)
     return syms, x, expr
+
+
+class OrderK(sp.Function):
+    """K_n(z) differentiated j times in n. SymPy only handles z."""
+    def fdiff(self, argindex=1):
+        n, z, j = self.args
+        if argindex == 1:
+            return OrderK(n, z, j+1)
+        if argindex == 2:
+            return -(OrderK(n-1, z, j) + OrderK(n+1, z, j))/2
+        raise ValueError("Only the order and argument are differentiable")
+
+
+def bessel_derivatives(expr):
+    """Supply order derivatives and reuse the common normalizer over a sample."""
+    from functools import lru_cache
+    import mpmath as mp
+
+    @lru_cache(maxsize=1024)
+    def evaluate(n, z, j, precision):
+        with mp.workprec(precision):
+            if j == 0:
+                return mp.besselk(n, z)
+            return mp.diff(lambda v: mp.besselk(v, z), n, int(j))
+
+    def order_k(n, z, j):
+        return evaluate(n, z, j, mp.mp.prec)
+
+    replacements = {k: OrderK(*k.args, 0) for k in expr.atoms(sp.besselk)
+                    if k.args[0].free_symbols}
+    return expr.xreplace(replacements), order_k

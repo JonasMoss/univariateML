@@ -9,7 +9,7 @@ import mpmath as mp
 import numpy as np
 import sympy as sp
 import yaml
-from quality.density import density_expression
+from quality.density import bessel_derivatives, density_expression
 from scipy.optimize import minimize
 from scipy.special import expit, kv, polygamma
 ROOT = Path(__file__).resolve().parents[4]
@@ -109,15 +109,17 @@ def check(id, golden=None):
             active[i] = 'upper'
     smooth = [i for i in regular if i not in active]
 
+    differentiable, order_k = bessel_derivatives(expr)
+
     def total(e):
         """Scalar branches avoid invalid powers in inactive Piecewise arms."""
-        f = sp.lambdify([*syms, x], e, [{'besselk': kv, 'polygamma': polygamma}, 'math'], cse=False)
+        f = sp.lambdify([*syms, x], e, [{'OrderK': lambda *args: float(order_k(*args)), 'besselk': kv, 'polygamma': polygamma}, 'math'], cse=False)
         return float(sum((f(*theta, float(v)) for v in data)))
     try:
         if any((meta['log_density'].find('Abs') >= 0 and np.any(np.isclose(data, theta[i], rtol=0, atol=1e-13)) for i in regular if params[i]['role'] == 'location')):
             raise ValueError('nonsmooth location at an observation; observed Hessian undefined')
-        g = {i: total(sp.diff(expr, syms[i])) for i in regular}
-        H = np.array([[-total(sp.diff(expr, syms[i], syms[j]).replace(sp.DiracDelta, lambda *a: sp.S.Zero)) for j in smooth] for i in smooth])
+        g = {i: total(sp.diff(differentiable, syms[i])) for i in regular}
+        H = np.array([[-total(sp.diff(differentiable, syms[i], syms[j]).replace(sp.DiracDelta, lambda *a: sp.S.Zero)) for j in smooth] for i in smooth])
         if not all((np.isfinite(v) for v in g.values())) or not np.all(np.isfinite(H)):
             raise ValueError('nonfinite score or observed information')
         if smooth:

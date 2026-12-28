@@ -23,7 +23,7 @@ import mpmath as mp
 import sympy as sp
 import yaml
 
-from quality.density import density_expression
+from quality.density import bessel_derivatives, density_expression
 from quality.harness.check import DISTS, interval, check, r_bound_to_sympy
 
 DPS = 50
@@ -200,9 +200,11 @@ def reference(id, dps=DPS):
                     return False
             lo, hi = [fn(*all_t) for fn in support_fns]
             return all(lo<=xi<=hi for xi in xs)
-        f = sp.lambdify([*fs, x], e, 'mpmath', cse=True)
-        g = [sp.lambdify([*fs, x], sp.diff(e, s), 'mpmath', cse=True) for s in fs]
-        h = [[sp.lambdify([*fs, x], sp.diff(e, a, b), 'mpmath', cse=True) for b in fs] for a in fs]
+        e, order_k = bessel_derivatives(e)
+        modules = [{'OrderK': order_k}, 'mpmath']
+        f = sp.lambdify([*fs, x], e, modules, cse=True)
+        g = [sp.lambdify([*fs, x], sp.diff(e, s), modules, cse=True) for s in fs]
+        h = [[sp.lambdify([*fs, x], sp.diff(e, a, b), modules, cse=True) for b in fs] for a in fs]
         full = lambda t: [theta[i] if i not in free else t[free.index(i)] for i in range(len(params))]
 
         def ll(t):
