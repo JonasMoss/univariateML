@@ -50,7 +50,7 @@ inline bool enclose(const Sample& data, const Fit& f, const Point& width,
   const Ball rho(side ? f.q[3]*(1-width[3]/2) : f.q[3],
                  side ? width[3]/2 : width[3]);
   if (!v.positive() || !t.positive() || t.size() > 2 ||
-      (!side && rho.size() >= 1)) return false;
+      (!side && rho.size() > 1)) return false;
   const Ball L = f.far ? Ball(1) : t, k = f.far ? t : Ball(1);
   const Ball theta = k*rho, residual = k*k*(1-rho)*(1+rho);
   for (const auto& a : data.atoms) {
@@ -135,6 +135,42 @@ inline Region isolate(const Sample& data, const Fit& fit, bool side, int cap) {
       return {fit,r,side};
   }
   return {};
+}
+
+// Exclude a possible maximum by score signs when the objective gap
+// is smaller than the pruning margin. Enclose the nuisance solution
+// for the whole cell. Then eliminate its displacement in the two
+// shape equations by the Schur complement of the mean Hessian.
+inline bool excludes_stationary(const Sample& data, const Cell& cell, const Fit& p) {
+  const Real dt = (cell.hi-cell.lo)/2, dr = (cell.right-cell.left)/2;
+  if (!p.converged || cell.lo == 0 || std::max(dt,dr) > .001) return false;
+  const auto e = evaluate(data,p.far,p.q,4);
+  Point width{{0,0,dt,dr}}, correction{};
+  if (!newton_step(e,2,correction)) return false;
+  for (int i : {0,1}) width[i] = 2*std::abs(correction[i])+dt+dr;
+  for (int j : {2,3}) {
+    Evaluation system = e;
+    for (int i : {0,1}) system.grad[i] = e.h[i][j];
+    Point change{};
+    if (!newton_step(system,2,change)) return false;
+    for (int i : {0,1}) width[i] += 2*std::abs(change[i])*width[j];
+  }
+  Derivatives<Ball> box;
+  if (!enclose(data,p,width,false,box) || !contracts(e,box,width,2,true)) return false;
+  const auto& h = box.h;
+  const Ball det = h[0][0]*h[1][1]-h[0][1]*h[1][0];
+  if (!det.positive()) return false;
+  for (int i : {2,3}) {
+    const Ball a = (h[i][0]*h[1][1]-h[i][1]*h[1][0])/det;
+    const Ball b = (h[i][1]*h[0][0]-h[i][0]*h[0][1])/det;
+    Ball score = e.grad[i]-a*e.grad[0]-b*e.grad[1];
+    for (int j : {2,3})
+      score.r += (h[i][j]-a*h[0][j]-b*h[1][j]).size()*width[j];
+    const Real pad = 1e-12*(1+a.size()+b.size());
+    if (score.m > score.r+pad && (i == 2 || cell.left > -1)) return true;
+    if (score.m < -score.r-pad && (i == 2 || cell.right < 1)) return true;
+  }
+  return false;
 }
 
 struct Projection {

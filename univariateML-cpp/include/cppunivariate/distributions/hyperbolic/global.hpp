@@ -101,6 +101,7 @@ struct Search {
         }
       }
       if (b.upper < best-margin() || local.contains(b)) continue;
+      if (excludes_stationary(data,b,p)) continue;
       Cell a = b;
       // At the normal end only t*rho affects the first-order tilt.
       const Real weight = b.far ? b.hi : 1;

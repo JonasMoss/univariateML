@@ -1,7 +1,7 @@
 #include "cppunivariate/special/special.hpp"
 #include "test_support.hpp"
 #include "cppunivariate/distributions/hyperbolic/dpqr.hpp"
-#include "cppunivariate/distributions/hyperbolic/conditional.hpp"
+#include "cppunivariate/distributions/hyperbolic/global.hpp"
 #include "cppunivariate/distributions/rng_std.hpp"
 #include <cmath>
 #include <limits>
