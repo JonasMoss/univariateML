@@ -108,7 +108,11 @@ struct Shape {
       const double u=C/r, v=u*(u/(std::hypot(u,.5)+.5));
       const double weight=(g.a+direction*g.b)/g.a;
       const double shift=std::fma(weight,u*u+.5,-v*v);
-      return mu+direction*std::scalbn(unit*m*m*shift,2*e-g.alpha_exponent);
+      const double distance=direction*unit*m*m*shift;
+      const int exponent=2*e-g.alpha_exponent;
+      const double value=std::scalbn(distance,exponent);
+      if (std::isfinite(value)) return mu+value;
+      return 2*(.5*mu+std::scalbn(distance,exponent-1));
     }
     const auto ratio=special::compensated_log::divide(g.beta,g.gamma);
     const double mode=std::fma(delta,ratio.high,mu)+delta*ratio.low;
@@ -116,7 +120,14 @@ struct Shape {
     int f=0;
     const double q=std::hypot(C,.5*r), h=std::frexp(q,&f);
     const double shift=unit*m*h*(1+direction*rho*(.5*r/q));
-    return mode+direction*std::scalbn(shift,e+f-g.alpha_exponent);
+    const int exponent=e+f-g.alpha_exponent;
+    const double distance=direction*std::scalbn(shift,exponent);
+    if (std::isfinite(mode) && std::isfinite(distance)) return mode+distance;
+    // Either summand may overflow before cancellation. For r<C both
+    // are bounded by |mu| + 2*delta*alpha/gamma, with alpha/gamma < 2^27.
+    const double d=std::scalbn(delta,-32);
+    const double center=std::fma(d,ratio.high,std::scalbn(mu,-32))+d*ratio.low;
+    return std::scalbn(center+direction*std::scalbn(shift,exponent-32),32);
   }
 };
 
