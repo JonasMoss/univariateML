@@ -232,7 +232,7 @@ TEST_CASE("pgw: held scale far from data, cancellation and Weibull reduction") {
   const auto a = cppunivariate::pgw_mle(mltest::as_span(v),1e-10,200,2,NAN,100);
   REQUIRE(a.certified);
   CHECK(a.shape == doctest::Approx(3.12312735348226e-17).scale(0).epsilon(1e-10));
-  const auto w = cppunivariate::weibull_mle(mltest::as_span(u));
+  const auto w = cppunivariate::weibull_mle(mltest::as_span(u),1e-10,200);
   const auto p = cppunivariate::pgw_mle(mltest::as_span(u),1e-10,200,NAN,NAN,1);
   REQUIRE(p.certified);
   CHECK(p.scale == w.scale);
