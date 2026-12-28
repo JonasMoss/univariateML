@@ -44,6 +44,7 @@ pull_back_scale_fit <- function(fit, model, a, b) {
   if (model == "mlgompertz") rate <- c("a", "b")
   if (model == "mlsgomp") rate <- "b"
   if (model == "mlinvgauss") { scl <- "shape"; rate <- character() }
+  if (model == "mlgig") { scl <- "chi"; rate <- "psi" }
   if (model %in% c("mlnig", "mlhyperbolic")) { scl <- "delta"; rate <- c("alpha", "beta") }
   if (model == "mlbhatt") scl <- c(scl, "a")
   if (model == "mlnaka") p["scale"] <- p["scale"] / b^2
