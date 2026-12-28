@@ -4,6 +4,7 @@
 #include "cppunivariate/distributions/gig/dpqr.hpp"
 #include "cppunivariate/distributions/invgauss/dpqr.hpp"
 #include "cppunivariate/distributions/rng_std.hpp"
+#include <array>
 #include <cmath>
 #include <limits>
 #include <vector>
@@ -100,4 +101,26 @@ TEST_CASE("gig: both faces, exact held equality, constants and failure reasons")
         cppunivariate::GigStatus::IterationFailure);
   CHECK(cppunivariate::outcome(cppunivariate::gig_mle(v,NAN,1,1,1e-16)).reason==
         cppunivariate::OutcomeReason::Tolerance);
+}
+
+TEST_CASE("gig: independent draws obey the log-scale score identity") {
+  // Integration by parts gives E[psi*X - chi/X] = 2*lambda and
+  // Var(psi*X - chi/X) = 2*E[psi*X + chi/X].
+  cppunivariate::distributions::StdRng<> rng(144);
+  for (const auto& p : std::array<std::array<double,3>,5>{{
+      {{0.,500.,500.}},{{2.75,.1,2.}},{{-2.75,2.,.1}},{{2.,1e-9,2.}},{{-2.,2.,1e-9}}}}) {
+    CAPTURE(p[0]);
+    CAPTURE(p[1]);
+    CAPTURE(p[2]);
+    double score=0, variance=0, squares=0;
+    for (int i=0; i<20000; ++i) {
+      const double x=cppunivariate::distributions::rgig(rng,p[0],p[1],p[2]);
+      const double residual=p[2]*x-p[1]/x-2*p[0];
+      score+=residual;
+      squares+=residual*residual;
+      variance+=2*(p[2]*x+p[1]/x);
+    }
+    CHECK(std::abs(score)<5*std::sqrt(variance));
+    CHECK(std::abs(squares/variance-1)<.06);
+  }
 }
