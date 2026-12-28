@@ -1,0 +1,61 @@
+test_that("GH detects the unrestricted density spike and tied observations", {
+  x <- c(-1, 0, 0, 0, 1)
+  for (holds in list(list(), list(alpha = 2), list(beta = -.5), list(alpha = 2, beta = .5),
+                     list(lambda = 0), list(lambda = .5), list(lambda = -.7, mu = 0))) {
+    stop <- tryCatch(do.call(mlgh, c(list(x = x), holds)), error = identity)
+    expect_s3_class(stop, "univariateML_nomle")
+    expect_match(conditionMessage(stop), "unbounded")
+  }
+  expect_error(mlgh(c(1, 2), alpha = 1, beta = 1), "alpha")
+  expect_error(mlgh(x, delta = 0), "delta")
+  expect_error(mlgh(x, lambda = 2, alpha = 1, delta = 1, mu = 2, iterlim = 1), "converge")
+})
+
+test_that("GH tilt-only fits are certified and retain the actual holds", {
+  x <- c(-2, -1, 0, 1, 2)
+  f <- mlgh(x, lambda = 2, alpha = 2, delta = 1, mu = 0)
+  expect_true(attr(f, "certified"))
+  expect_true(attr(f, "unique"))
+  expect_equal(f[["beta"]], 0, tolerance = 1e-12)
+  expect_identical(attr(f, "fixed"), c("lambda", "alpha", "delta", "mu"))
+  expect_equal(attr(logLik(f), "df"), 1)
+  expect_equal(as.numeric(logLik(f)), sum(dml(x, f, log = TRUE)), tolerance = 1e-12)
+  e <- tryCatch(mlgh(c(-1, 1), lambda = 1, mu = 0), univariateML_limit = identity)
+  expect_true(e$certified)
+  expect_identical(e$model, "norm")
+  expect_equal(unname(e$estimates), c(0, 1))
+})
+
+test_that("GH uses the independent Bessel density and inverts deep log tails", {
+  d <- getFromNamespace("dgh", "univariateML")
+  p <- getFromNamespace("pgh", "univariateML")
+  q <- getFromNamespace("qgh", "univariateML")
+  x <- c(-8, -2, 0, 1, 5)
+  lambda <- .25
+  gamma <- sqrt(4 - .5^2)
+  r <- sqrt(1 + x^2)
+  expected <- gamma^lambda / (sqrt(2*pi)*besselK(gamma, lambda)) *
+    exp(.5*x)*(r/2)^(lambda-.5)*besselK(2*r, lambda-.5)
+  expect_equal(d(x, lambda, 2, .5, 1, 0), expected, tolerance = 1e-11)
+  expect_equal(p(x, lambda, 2, .5, 1, 0),
+               p(-x, lambda, 2, -.5, 1, 0, lower.tail = FALSE), tolerance = 1e-11)
+  for (lower in c(FALSE, TRUE)) {
+    target <- c(-.01, -1, -40, -800, -10000)
+    values <- q(target, lambda, 2, .5, 1, 0, lower.tail = lower, log.p = TRUE)
+    expect_equal(p(values, lambda, 2, .5, 1, 0, lower.tail = lower, log.p = TRUE),
+                 target, tolerance = 1e-11)
+  }
+  expect_gt(q(-log(2), 0, 1, 0, 1, 0, log.p = TRUE), 0)
+})
+
+test_that("GH reproduces the classical hyperbolic and NIG laws", {
+  x <- c(-8, -2, 0, 1, 5)
+  for (index in c(1, -.5)) {
+    fn <- if (index == 1) mlhyperbolic else mlnig
+    gh <- mlgh(x, lambda = index, alpha = 2, beta = .5, delta = 1, mu = 0)
+    special <- fn(x, alpha = 2, beta = .5, delta = 1, mu = 0)
+    expect_equal(dml(x, gh, log = TRUE), dml(x, special, log = TRUE), tolerance = 1e-12)
+    expect_equal(pml(x, gh), pml(x, special), tolerance = 1e-12)
+    expect_equal(as.numeric(logLik(gh)), as.numeric(logLik(special)), tolerance = 1e-12)
+  }
+})
