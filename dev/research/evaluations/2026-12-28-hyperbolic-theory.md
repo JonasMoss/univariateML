@@ -9,6 +9,12 @@ sample of finite real numbers. They do not establish floating-point error
 bounds. An overbar denotes an empirical mean. The log likelihood $\ell$
 below is **per observation**.
 
+The all-free conclusions include a sharp exponential escape when
+a sample endpoint is a median, a finite-attainment example, and a
+two-coordinate profile with explicit boundary comparisons in general.
+Global uniqueness and a decision algorithm for an arbitrary all-free
+sample remain unresolved under [#143](https://github.com/JonasMoss/univariateML/issues/143).
+
 ## Density and scores
 
 Write $a=\alpha$, $b=\beta$, $d=\delta$, $y=x-\mu$,
@@ -149,8 +155,8 @@ is in $[\min x-d\rho/s,\max x-d\rho/s]$ by monotonicity of $y/R$.
 With $d,\rho$ held, this location is independent of $a$. If location
 is held, keep its supplied value instead. Unless every observation
 is exactly at the resulting mode, $W=\bar R-\rho\bar y-ds>0$.
-The ray solve $aW=1-z(1-r)$ is strictly concave in log likelihood
-as a function of $a$ and the root lies between $1/(2W)$ and $1/W$.
+The log likelihood on this ray is strictly concave in $a$, and the
+root of $aW=1-z(1-r)$ lies between $1/(2W)$ and $1/W$.
 This includes the joint fit of $a,\mu$ with $b=0$ held. If every
 observation is at the mode, $a\to\infty$ gives infinite likelihood
 along the ray since $a/J(ads)$ grows like $\sqrt a$.
@@ -501,6 +507,11 @@ one may optimize the normal over all $b,H$, giving
 $H=c^2-\bar y^2$, $b=\bar y/H$. Hence the normal supremum is
 unattained in either case. The free-$b$ constant case is unbounded.
 
+This gives another conditional decision for two levels of equal
+multiplicity. With $b=0$ held and $a,d,\mu$ free, the location solve
+always gives the midpoint. The normal trace then wins by the same
+argument with $c$ equal to half the gap.
+
 **Only $d$ free at equal radii, proved.** Under the same distance
 condition with $a,b,\mu$ held, the $d$ score divided by $a$ is
 $F=s r(z)-d/\sqrt{d^2+c^2}$. It is positive near zero by the
@@ -567,3 +578,19 @@ $$
 A positive result excludes the candidate. A nonpositive result does
 not establish a maximum. The test applies with or without a held
 threshold.
+
+## Reproducible checks
+
+Run the [companion script](2026-12-28-hyperbolic-theory/check.py)
+from the repository root with Python 3 and mpmath.
+
+~~~sh
+python3 dev/research/evaluations/2026-12-28-hyperbolic-theory/check.py
+~~~
+
+The script uses rational arithmetic for the witness bounds and
+55-digit arithmetic for independent integral, score, root and limit
+checks. With mpmath 1.3.0 the witness exceeds the optimized boundary
+mean log likelihood by approximately $0.021635516196765$. These are
+checks of the mathematical formulas. They do not exercise a package
+implementation.
