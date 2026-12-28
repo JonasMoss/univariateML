@@ -17,7 +17,7 @@ inference_numeric:
   condition: 'Finite coefficients with alpha > abs(beta) and delta > 0.'
   available: false
   reason: 'Numerical covariance has not been implemented or validated.'
-  classification: 'dev/research/evaluations/2026-12-28-hyperbolic-theory.md'
+  classification: 'dev/research/evaluations/2026-12-28-hyperbolic-theory.md#density-and-scores'
 regularity: []
 summary: A smooth log-concave density with distinct exponential decay rates in the two tails.
 classification: specialist
