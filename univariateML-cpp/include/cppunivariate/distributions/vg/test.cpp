@@ -1,0 +1,105 @@
+#include "cppunivariate/special/special.hpp"
+#include "test_support.hpp"
+#include "cppunivariate/distributions/vg/mle.hpp"
+#include "cppunivariate/distributions/vg/dpqr.hpp"
+#include "cppunivariate/distributions/rng_std.hpp"
+#include <array>
+#include <vector>
+#include <limits>
+#include <cmath>
+
+TEST_CASE("vg: d/p/q/r against the truth table") {
+  mltest::check_dpqr_truth("vg",
+    [](double x,const std::vector<double>& p,bool l){return cppunivariate::distributions::dvg(x,p[0],p[1],p[2],p[3],l);},
+    [](double x,const std::vector<double>& p,bool t,bool l){return cppunivariate::distributions::pvg(x,p[0],p[1],p[2],p[3],t,l);},
+    [](double x,const std::vector<double>& p,bool t,bool l){return cppunivariate::distributions::qvg(x,p[0],p[1],p[2],p[3],t,l);},
+    [](cppunivariate::distributions::StdRng<>& rng,const std::vector<double>& p){return cppunivariate::distributions::rvg(rng,p[0],p[1],p[2],p[3]);},1e-10);
+}
+
+TEST_CASE("vg: conditional golden and all 16 hold patterns") {
+  const auto g=mltest::load_distribution_golden("vg");
+  const auto x=mltest::as_span(g.data);
+  const std::array<double,4> theta{{g.estimates.at("lambda"),g.estimates.at("alpha"),
+      g.estimates.at("beta"),g.estimates.at("mu")}};
+  for (int mask=0;mask<16;++mask) {
+    CAPTURE(mask);
+    const auto held=[&](int j) {return (mask>>j)&1 ? theta[j] : NAN;};
+    const auto r=cppunivariate::vg_mle(x,held(0),held(1),held(2),held(3));
+    if (!(mask & 9)) {
+      CHECK(r.status==cppunivariate::VgStatus::Unbounded);
+      continue;
+    }
+    REQUIRE(r.status==cppunivariate::VgStatus::Ok);
+    const std::array<double,4> observed{{r.lambda,r.alpha,r.beta,r.mu}};
+    for (int j=0;j<4;++j) {
+      if ((mask>>j)&1) CHECK(observed[j]==theta[j]);
+      if (mask==1) CHECK(observed[j]==doctest::Approx(theta[j]).epsilon(mltest::kGolden_vg).scale(0));
+    }
+    CHECK(r.logLik>=g.logLik-1e-9);
+    if (mask==1) {
+      CHECK_FALSE(cppunivariate::outcome(r).certified);
+      CHECK_FALSE(cppunivariate::outcome(r).uniqueness_known);
+      CHECK(r.logLik==doctest::Approx(g.logLik).epsilon(mltest::kGolden_vg));
+    }
+    if (mask==15) CHECK(r.iterations==0);
+  }
+}
+
+TEST_CASE("vg: singularity, Laplace reduction and gamma difference") {
+  namespace d=cppunivariate::distributions;
+  for (double l:{.125,.5}) {
+    CHECK(d::dvg(3,l,2,.5,3,true)==INFINITY);
+    CHECK(d::pvg(3,l,2,.5,3,true,false)==doctest::Approx(d::pbeta(.375,l,l,true,false)));
+  }
+  for (double x:{-1e3,-1.,0.,1.,1e3}) {
+    CHECK(d::dvg(x,1,2,.5,0,true)==doctest::Approx(std::log(3.75/4)+.5*x-2*std::abs(x)).epsilon(1e-12));
+    const double lp=x<0 ? std::log(.375)+2.5*x : std::log(.625)-1.5*x;
+    CHECK(d::pvg(x,1,2,.5,0,x<0,true)==doctest::Approx(lp).epsilon(1e-12));
+  }
+  for (double l:{.025,.25,.5,.75,1.,2.}) {
+    CHECK(d::qvg(.5,l,1,0,2,true,false)==2);
+    for (bool lower:{true,false}) {
+      const double q=d::qvg(-800,l,2,.75,0,lower,true);
+      CHECK(d::pvg(q,l,2,.75,0,lower,true)==doctest::Approx(-800.).epsilon(1e-11));
+      CHECK(d::pvg(1,l,2,.75,0,lower,true)==
+            doctest::Approx(d::pvg(-1,l,2,-.75,0,!lower,true)).epsilon(1e-12));
+    }
+  }
+  CHECK(std::isnan(d::pvg(1,0,2,0,0,true,true)));
+  CHECK(std::isnan(d::dvg(1,1,2,-2,0,true)));
+  CHECK(std::isnan(d::qvg(-1,1,2,0,0,true,false)));
+}
+
+TEST_CASE("vg: conditional diagnoses, tilt and location intervals") {
+  const std::vector<double> data{-3,-1,1,3}, constant{2,2};
+  const auto x=mltest::as_span(data);
+  namespace c=cppunivariate;
+  for (double l:{double(NAN),.25,.5}) {
+    const auto r=c::vg_mle(x,l,2,0,-1);
+    CHECK(r.status==c::VgStatus::Unbounded);
+    CHECK(c::outcome(r).certified);
+    CHECK(c::vg_mle(x,l,2,0).status==c::VgStatus::Unbounded);
+  }
+  CHECK(c::vg_mle(x,.25,2,0,0).status==c::VgStatus::Ok);
+  CHECK(c::vg_mle(mltest::as_span(constant),2,NAN,.5,2).status==c::VgStatus::Unbounded);
+  CHECK(c::vg_mle(x,0).status==c::VgStatus::InvalidArgument);
+  const auto tilt=c::vg_mle(x,2,2,NAN,0);
+  REQUIRE(tilt.status==c::VgStatus::Ok);
+  CHECK(tilt.beta==0);
+  CHECK(c::outcome(tilt).certified);
+  const auto laplace=c::vg_mle(x,1,NAN,0);
+  REQUIRE(laplace.status==c::VgStatus::Ok);
+  CHECK(laplace.alpha==.5);
+  CHECK(laplace.mu==0);
+  CHECK(laplace.maximizers.size==1);
+  CHECK_FALSE(c::outcome(laplace).unique);
+  const auto asymmetric=c::vg_mle(x,1,2,1);
+  CHECK(asymmetric.mu==-2);
+  CHECK(asymmetric.maximizers.size==1);
+  CHECK(c::vg_mle(x,1,2,std::nextafter(1.,2.)).mu==-3);
+  CHECK(c::vg_mle(x,1,2,std::nextafter(1.,0.)).mu==-1);
+  const auto cusp=c::vg_mle(x,.75,2,0);
+  CHECK(cusp.status==c::VgStatus::Ok);
+  CHECK(std::abs(cusp.mu)==1);
+  CHECK_FALSE(c::outcome(cusp).certified);
+}
