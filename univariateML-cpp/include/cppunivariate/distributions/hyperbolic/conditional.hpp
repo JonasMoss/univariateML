@@ -1,5 +1,4 @@
-// Internal conditional likelihood solves. See the dossier for the supported
-// holds. No general-purpose fitter is registered at the probability stage.
+// Closed-form decisions and monotone conditional score solves.
 #pragma once
 #include "dpqr.hpp"
 #include "roots.hpp"
@@ -20,18 +19,20 @@ struct HyperbolicResult {
   std::int64_t cells = 0;
   HyperbolicStatus status = HyperbolicStatus::NumericalFailure;
   StopDetail stop_detail;
+  bool certified = true;
 };
 
 inline FitOutcome outcome(const HyperbolicResult& r) {
   switch (r.status) {
-    case HyperbolicStatus::Ok: return FitOutcome::singleton(true);
+    case HyperbolicStatus::Ok:
+      return r.certified ? FitOutcome::singleton(true) : FitOutcome::undetermined();
     case HyperbolicStatus::InvalidInput: return FitOutcome::failure(OutcomeReason::InvalidInput);
     case HyperbolicStatus::InvalidArgument: return FitOutcome::failure(OutcomeReason::InvalidArgument);
     case HyperbolicStatus::Unbounded: return FitOutcome::nonexistence(OutcomeReason::Unbounded);
     case HyperbolicStatus::NormalLimit:
     case HyperbolicStatus::LaplaceLimit:
     case HyperbolicStatus::GigLimit:
-    case HyperbolicStatus::ExponentialLimit: return FitOutcome::limit(true);
+    case HyperbolicStatus::ExponentialLimit: return FitOutcome::limit(r.certified);
     case HyperbolicStatus::Budget: return FitOutcome::budget();
     case HyperbolicStatus::Unresolved: return FitOutcome::failure(OutcomeReason::Unresolved);
     case HyperbolicStatus::Unsupported: return FitOutcome::failure(OutcomeReason::Unsupported);

@@ -1,7 +1,7 @@
 // Compatible boundary models for nonempty proper sets of holds.
 // Derivations in dev/research/evaluations/2026-12-28-hyperbolic-theory.md.
 #pragma once
-#include "global.hpp"
+#include "profile.hpp"
 
 namespace cppunivariate { namespace hyperbolic_fit_detail {
 
@@ -26,11 +26,11 @@ struct HeldFace {
 struct HeldData {
   Sample sample;
   std::vector<double> values;
-  Point fixed;
+  Point original, fixed;
   std::array<bool,4> free{};
   Real spread = 0;
   bool equal_radii = false;
-  HeldData(span x, Point held) : sample(x), fixed(held) {
+  HeldData(span x, Point held) : sample(x), original(held), fixed(held) {
     for (int i = 0; i < 4; ++i) free[i] = std::isnan(fixed[i]);
     if (sample.unit == 0) {
       sample.center = x[0];
@@ -43,9 +43,16 @@ struct HeldData {
     fixed[3] = (fixed[3]-sample.center)/sample.unit;
     for (int i = 0; i < 4; ++i)
       if (!free[i] && !std::isfinite(fixed[i])) return;
-    equal_radii = !free[3] && (sample.atoms.size() == 1 ||
-                   (sample.atoms.size() == 2 && sample.center == held[3] &&
-                    sample.atoms[0].x == -sample.atoms[1].x));
+    if (!free[3]) {
+      // Compare exact displacements, including a possible rounding tail.
+      const auto difference = [](Real a, Real b) {
+        const Real h = a-b, u = h-a;
+        return std::array<Real,2>{{h,(a-(h-u))-(b+u)}};
+      };
+      equal_radii = sample.atoms.size() == 1 || (sample.atoms.size() == 2 &&
+          difference(held[3],sample.atoms.front().original) ==
+          difference(sample.atoms.back().original,held[3]));
+    }
     spread = sample.sd > 0 ? sample.sd : 1;
     for (double xi : x) values.push_back(static_cast<double>((xi-sample.center)/sample.unit));
   }
@@ -134,7 +141,7 @@ inline bool laplace_face(const HeldData& data, HeldFace& winner, int cap) {
       if (y > 0) P.add(t.weight*y);
       else M.add(-t.weight*y);
     }
-    return offer(P.value(),M.value(),static_cast<double>(s.center+s.unit*data.fixed[3]));
+    return offer(P.value(),M.value(),static_cast<double>(data.original[3]));
   }
   std::vector<Real> P(atoms.size());
   Sum right, mass, left, distance;
@@ -190,7 +197,7 @@ inline bool gig_face(const HeldData& data, HeldFace& winner, int cap) {
   if (!std::isfinite(ll)) return false;
   winner.offer(ll,HyperbolicStatus::GigLimit,
       m < s.mean ? StopModel::TranslatedGigOne : StopModel::ReflectedGigOne,
-      {static_cast<double>(s.center+s.unit*m),static_cast<double>(v/s.unit),
+      {static_cast<double>(data.original[3]),static_cast<double>(v/s.unit),
        static_cast<double>(z)});
   return true;
 }

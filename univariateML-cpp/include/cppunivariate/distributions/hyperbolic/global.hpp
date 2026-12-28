@@ -2,6 +2,7 @@
 // Returns an estimate or a face only after excluding every competitor.
 #pragma once
 #include "isolate.hpp"
+#include "held.hpp"
 #include <queue>
 
 namespace cppunivariate { namespace hyperbolic_fit_detail {
@@ -240,8 +241,9 @@ inline HyperbolicResult hyperbolic_mle(span x, double alpha = NAN, double beta =
                                       double delta = NAN, double mu = NAN,
                                       double tol = 1e-10, int maxit = 200) {
   const auto r = hyperbolic_fit_detail::conditional_fit(x,alpha,beta,delta,mu,tol,maxit);
-  if (r.status != HyperbolicStatus::Unsupported || !std::isnan(alpha) ||
-      !std::isnan(beta) || !std::isnan(delta) || !std::isnan(mu)) return r;
+  if (r.status != HyperbolicStatus::Unsupported) return r;
+  if (!std::isnan(alpha) || !std::isnan(beta) || !std::isnan(delta) || !std::isnan(mu))
+    return hyperbolic_fit_detail::held_fit(x,{alpha,beta,delta,mu},tol,maxit);
   return hyperbolic_fit_detail::unrestricted(x,tol,maxit);
 }
 
