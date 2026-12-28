@@ -102,6 +102,22 @@ inline double qvg(double p,double lambda,double alpha,double beta,double mu,
   // Work in log distance. As lambda tends to zero, even a quartile
   // can be hundreds of orders of magnitude closer than a typical draw.
   ExtendedReal lo=-746, hi=711;
+  if (lambda<.125) {
+    // X-mu = G_r-G_s. Each outward tail is bounded by the
+    // corresponding gamma tail. If the bound is already below the
+    // requested tail at half an ulp, the quantile rounds to mu.
+    const double gap=std::abs(std::nextafter(mu,dir*special::kPosInf)-mu);
+    if (std::isfinite(gap)) {
+      const double half=std::log(gap)-gig_detail::log2_value;
+      const double rate=alpha-dir*beta;
+      const double lr=std::isfinite(rate) ? std::log(rate)
+                                          : std::log(alpha)+std::log1p(-dir*beta/alpha);
+      const double bound=special::gamma_log_tails(half+lr,lambda).upper;
+      const double requested=dir<0 ? t.lower : t.upper;
+      if (bound<requested-1e-11*(1-requested)) return mu;
+      lo=std::max(lo,ExtendedReal(half-1));
+    }
+  }
   ExtendedReal s=std::clamp(law.prior.mode/2,lo,hi);
   for (int i=0;i<180;++i) {
     const ExtendedReal d=std::exp(s);

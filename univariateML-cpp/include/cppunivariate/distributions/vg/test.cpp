@@ -103,3 +103,16 @@ TEST_CASE("vg: conditional diagnoses, tilt and location intervals") {
   CHECK(std::abs(cusp.mu)==1);
   CHECK_FALSE(c::outcome(cusp).certified);
 }
+
+TEST_CASE("vg: small index quantiles below the location spacing") {
+  namespace d=cppunivariate::distributions;
+  const double m=-5.924131716741138, l=6.434668732660016e-5;
+  for (double p:{.16583632781396695,.14925269503257027}) {
+    CHECK(d::qvg(p,l,21.005804963588794,9.096482878525535,m,false,false)==m);
+    CHECK(d::qvg(p,l,21.005804963588794,-9.096482878525535,-m,true,false)==-m);
+  }
+  // The same small-index law still has nontrivial far tails.
+  const auto q=d::qvg(-20,l,2,.25,m,false,true);
+  CHECK(q>m);
+  CHECK(d::pvg(q,l,2,.25,m,false,true)==doctest::Approx(-20.).epsilon(1e-11));
+}
