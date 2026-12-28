@@ -538,6 +538,6 @@ test('vg reports singular fits and preserves conditional tilt and Laplace decisi
  assert.equal(laplace.estimates.alpha,.5);
  assert.equal(laplace.estimates.mu,0);
  assert.equal(laplace.unique,false);
- assert.equal(m.dvg(Float64Array.of(0),[.5,2,0,0],true)[0],Infinity);
+ assert.equal(m.dvg(Float64Array.of(0),[.5,2,0,0],true,true)[0],Infinity);
  assert.ok(Math.abs(m.pvg(Float64Array.of(0),[1,2,.5,0],true,false)[0]-.375)<1e-14);
 });
