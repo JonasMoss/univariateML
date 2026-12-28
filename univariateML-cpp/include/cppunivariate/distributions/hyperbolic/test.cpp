@@ -375,3 +375,99 @@ TEST_CASE("hyperbolic: the two search charts agree with the original log likelih
     }
   }
 }
+
+TEST_CASE("hyperbolic: every hold pattern recovers the frozen optimum") {
+  const auto g = mltest::load_distribution_golden("hyperbolic");
+  const std::array<double,4> expected{{g.estimates.at("alpha"),g.estimates.at("beta"),
+                                       g.estimates.at("delta"),g.estimates.at("mu")}};
+  for (int mask = 0; mask < 16; ++mask) {
+    CAPTURE(mask);
+    auto p = expected;
+    for (int j = 0; j < 4; ++j) if (mask & (1<<j)) p[j] = NAN;
+    const auto r = cppunivariate::hyperbolic_mle(mltest::as_span(g.data),p[0],p[1],p[2],p[3]);
+    REQUIRE(r.status == cppunivariate::HyperbolicStatus::Ok);
+    const auto o = cppunivariate::outcome(r);
+    const bool certified = mask < 4 || mask == 8 || mask == 15;
+    CHECK(o.certified == certified);
+    CHECK(o.uniqueness_known == certified);
+    const std::array<double,4> actual{{r.alpha,r.beta,r.delta,r.mu}};
+    for (int j = 0; j < 4; ++j) {
+      if (std::isfinite(p[j])) CHECK(actual[j] == p[j]);
+      CHECK(std::abs(actual[j]-expected[j]) <= mltest::kGolden_hyperbolic*
+                                               std::max(1.,std::abs(expected[j])));
+    }
+    CHECK(std::abs(r.logLik-g.logLik) < mltest::kGolden_hyperbolic);
+  }
+}
+
+TEST_CASE("hyperbolic: held values constrain the optimum and its reachable limits") {
+  const std::vector<double> sample{-3,-1,0,.25,1,2,6};
+  const auto x = mltest::as_span(sample);
+  const auto r = cppunivariate::hyperbolic_mle(x,NAN,NAN,1);
+  REQUIRE(r.status == cppunivariate::HyperbolicStatus::Ok);
+  CHECK_FALSE(cppunivariate::outcome(r).certified);
+  CHECK_FALSE(cppunivariate::outcome(r).uniqueness_known);
+  CHECK(r.delta == 1);
+  CHECK(std::abs(r.alpha-.6393902381733) < 1e-10);
+  CHECK(std::abs(r.beta-.1511039567916) < 1e-10);
+  CHECK(std::abs(r.mu+.1798762793737) < 1e-10);
+
+  const auto capped = cppunivariate::hyperbolic_mle(x,2,NAN,NAN,NAN,1e-10,1);
+  CHECK(cppunivariate::outcome(capped).kind == cppunivariate::OutcomeKind::Budget);
+  CHECK(capped.stop_detail.budget_exhausted);
+  const auto tight = cppunivariate::hyperbolic_mle(x,NAN,NAN,1,NAN,1e-18);
+  CHECK(cppunivariate::outcome(tight).reason == cppunivariate::OutcomeReason::Tolerance);
+
+  for (double sign : {-1.,1.}) {
+    std::vector<double> v{0,0,0,1,3};
+    for (auto& value : v) value *= sign;
+    const auto y = mltest::as_span(v);
+    const auto face = cppunivariate::hyperbolic_mle(y,2,sign*.5,NAN,0);
+    REQUIRE(face.status == cppunivariate::HyperbolicStatus::LaplaceLimit);
+    CHECK_FALSE(cppunivariate::outcome(face).certified);
+    CHECK(face.stop_detail.limit_model == cppunivariate::StopModel::AsymmetricLaplace);
+    CHECK(face.stop_detail.limit_coef == std::vector<double>{0,2+sign*.5,2-sign*.5});
+    CHECK(std::abs(face.stop_detail.limit_loglik-(5*std::log(.9375)-6)) < 1e-10);
+
+    const auto gig = cppunivariate::hyperbolic_mle(y,NAN,NAN,NAN,-sign*.1);
+    REQUIRE(gig.status == cppunivariate::HyperbolicStatus::GigLimit);
+    CHECK_FALSE(cppunivariate::outcome(gig).certified);
+    CHECK(gig.stop_detail.limit_model == (sign > 0 ? cppunivariate::StopModel::TranslatedGigOne
+                                                    : cppunivariate::StopModel::ReflectedGigOne));
+    const auto& coefficients = gig.stop_detail.limit_coef;
+    REQUIRE(coefficients.size() == 3);
+    CHECK(coefficients[0] == -sign*.1);
+    CHECK(std::abs(coefficients[1]-2.237771297456) < 1e-10);
+    CHECK(std::abs(coefficients[2]-.07080579029412) < 1e-10);
+    CHECK(std::abs(gig.stop_detail.limit_loglik+4.467197973592) < 1e-10);
+  }
+}
+
+TEST_CASE("hyperbolic: exact conditional decisions for constants and equal radii") {
+  const std::vector<double> constant{2,2,2}, levels{-1,1};
+  const auto x = mltest::as_span(constant), y = mltest::as_span(levels);
+  const auto fixed = cppunivariate::hyperbolic_mle(x,2,NAN,1);
+  REQUIRE(fixed.status == cppunivariate::HyperbolicStatus::Ok);
+  CHECK(fixed.beta == 0);
+  CHECK(fixed.mu == 2);
+  CHECK(cppunivariate::outcome(fixed).certified);
+  const auto limit = cppunivariate::hyperbolic_mle(x,2);
+  CHECK(cppunivariate::outcome(limit).certified);
+  CHECK(limit.stop_detail.limit_model == cppunivariate::StopModel::Laplace);
+  CHECK(limit.stop_detail.limit_coef == std::vector<double>{2,.5});
+  CHECK(limit.stop_detail.limit_loglik == 0);
+  const auto scale = cppunivariate::hyperbolic_mle(y,2,.5,NAN,0);
+  REQUIRE(scale.status == cppunivariate::HyperbolicStatus::Ok);
+  CHECK(cppunivariate::outcome(scale).certified);
+  CHECK(std::abs(scale.delta-1.521814564676) < 1e-10);
+  const auto normal = cppunivariate::hyperbolic_mle(y,NAN,.5,NAN,0);
+  CHECK(cppunivariate::outcome(normal).certified);
+  CHECK(normal.stop_detail.limit_model == cppunivariate::StopModel::Norm);
+  const double variance = 2/(1+std::sqrt(2.));
+  REQUIRE(normal.stop_detail.limit_coef.size() == 2);
+  CHECK(std::abs(normal.stop_detail.limit_coef[0]-.5*variance) < 1e-12);
+  CHECK(std::abs(normal.stop_detail.limit_coef[1]-std::sqrt(variance)) < 1e-12);
+  const auto symmetric = cppunivariate::hyperbolic_mle(y,NAN,0);
+  CHECK(cppunivariate::outcome(symmetric).certified);
+  CHECK(symmetric.stop_detail.limit_coef == std::vector<double>{0,1});
+}
