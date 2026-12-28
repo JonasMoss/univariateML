@@ -357,3 +357,118 @@ $$
 $$
 
 and optimizing gives $H=2\overline{y^2}/(1+\sqrt{1+4b^2\overline{y^2}})$.
+
+## An exact all-free decision when a sample endpoint is a median
+
+**Proved.** For any nonconstant sample let $D$ be the mean absolute
+deviation about a median. Every interior member, every finite-shape
+Laplace trace, both open GIG sides and every normal trace satisfy
+
+$$
+ \exp(\ell)<1/(eD).
+$$
+
+A shifted exponential attains equality precisely when its threshold
+is a sample endpoint that is also a median, with rate $1/D$ and full
+density at the threshold. Consequently if at least half the observations
+equal one of the two extremes, the all-free likelihood has **no finite
+MLE** and the indicated exponential gives its supremum. This includes
+every sample with exactly two distinct values. If both extremes are
+medians, the two opposite orientations give equal suprema. The same
+conclusion applies when $\mu$ is held at such an endpoint and
+$a,b,d$ are free, using only compatible orientations.
+
+**Proof.** Split the ordered sample into two halves of equal mass,
+splitting the central observation in half for odd sample size. Pair
+each lower observation $x_1$ with an upper one $x_2$ using these weights.
+The average gap over pairs is $2D$. Invert the expression for $g$ to
+obtain
+
+$$
+ v(x-m)=\rho g\pm\sqrt{g^2+2zg}.
+$$
+
+Thus $v(x_2-x_1)$ is bounded by $|\rho|(g_1+g_2)$ plus the sum of
+the two square roots. By concavity of $g\mapsto\sqrt{g^2+2zg}$ on
+$g\ge0$, averaging over pairs gives
+$vD\le|\rho|G+\sqrt{G^2+2zG}$ with $G=\bar g>0$.
+Since $G e^{1-G}\le1$ and $G e^{2-2G}\le e/2$,
+
+$$
+ eD\exp(\ell)\le
+ \frac{|\rho|+\sqrt{1+ez}}{2J(z)}
+ \le\frac{\sqrt{1+ez/2}}{\sqrt{1+\pi z/2}} .
+$$
+
+The second inequality uses the root mean square bound and
+$J(z)\ge\sqrt{1+\pi z/2}$. This last bound follows from Jensen for
+the Euclidean norm of $(p,\sqrt{2zp})$ with $p$ standard exponential,
+using the integral for $J$. We have strict loss for $z>0$, uniformly
+as $z\to\infty$, and also for $z=0$ with $|\rho|<1$. For a one-sided
+exponential with all data supported, the best rate is the reciprocal
+of the mean distance to its threshold. This distance is at least $D$,
+with equality precisely at a median. The threshold must then also
+be a sample endpoint. The endpoint path above attains the full
+limiting density.
+
+**Independent stationarity obstruction for two levels.** When all
+four parameters are free, an interior stationary point matches the
+population and empirical means of
+
+$$
+ 1,\quad y,\quad R,\quad 1/R,\quad y/R
+$$
+
+by the scores. With $y=d\sinh t$, multiplying these functions by $R$
+spans the five exponentials $e^{jt}$, $-2\le j\le2$ with integer
+$j$. For a sample at two levels $t_1,t_2$, the function
+
+$$
+ \frac{e^{-2t}}{R}(e^t-e^{t_1})^2(e^t-e^{t_2})^2
+$$
+
+would have matching means as well. Its empirical mean vanishes and its
+population mean is positive, a contradiction.
+
+## A proved all-free finite-attainment example
+
+Take 100 positive observations with values $(0.24,0.72,1.2,17.2)$
+and counts $(24,24,51,1)$, and their 100 reflected copies. Their mean
+is zero and variance $V=3.83104$. The finite point
+$(a,b,d,\mu)=(1.25,0,1,0)$ beats **every** escape. This proves
+existence of an all-free finite MLE without identifying a maximizer or
+asserting uniqueness.
+
+**Laplace and exponential.** On each of the first three positive knots
+$u$, the mean absolute deviation $D_u$ about the knot is $1+u^2/4$.
+Here $(\sqrt P+\sqrt M)^2=D_u+\sqrt{D_u^2-u^2}=2$. At the last knot
+this expression is $17.2$. Symmetry and the knot rule give a best
+geometric mean density $1/(2e)$. The normal optimum $1/\sqrt{2\pi e V}$
+is smaller.
+
+**Both GIG sides.** By symmetry $Y$ has empirical distribution that of
+$U+x$ for some $U>17.2$. With $C=\overline{1/Y}$ put
+$\chi=UC=\overline{1/(1-x^2/U^2)}\ge1/(1-V/U^2)$ by Jensen. With
+$w=vU$ the objective is
+
+$$
+ \exp(\ell)=\frac{w}{2U J(z)}
+ \exp\left(-\frac{(w-z)^2+z^2(\chi-1)}{2w}\right).
+$$
+
+For $z\le w/2$, this is at most $w e^{-w/8}/(2U)\le4/(eU)<1/(2e)$.
+Otherwise $J(z)\ge\sqrt{\pi w/4}$ and the numerator of the penalty
+is at least $w^2(1-1/\chi)\ge w^2 V/U^2$ by completing the square.
+Maximizing $\sqrt w e^{-wV/(2U^2)}/(U\sqrt\pi)$ gives
+$1/\sqrt{\pi e V}<1/(2e)$.
+
+**Finite witness.** By Jensen applied to $\sqrt{p+2z}$ under a
+unit-rate gamma with shape $3/2$, the second integral for $J$ yields
+$J(z)\le(\sqrt\pi/2)\sqrt{3/2+2z}$. Thus $J(1.25)\le\sqrt\pi$.
+Bounding the four radii above by $(1.0284,1.2323,1.5621,17.2291)$
+by squaring gives $\bar R<1.512$. Hence
+
+$$
+ 2e\exp(\ell)=\frac{1.25\,e^{1-1.25(\bar R-1)}}{J(1.25)}
+ >\frac{1.25(1+0.36+0.36^2/2)}{\sqrt\pi}>1.
+$$
