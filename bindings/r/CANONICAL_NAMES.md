@@ -50,6 +50,7 @@ field names remain internal.
 | gumbel     | Gumbel                  | mu, sigma          | dgumbel       | (-∞, ∞) open     |
 | huber      | Huber                   | mu, sigma, epsilon | dhuber       | (-∞, ∞) open     |
 | hyper | Hypergeometric | m, N, k | stats::dhyper | [0, ∞) integer |
+| hyperbolic | Hyperbolic | alpha, beta, delta, mu | dhyperbolic | real |
 | nhyper | Negative hypergeometric | m, N, r | dnhyper | [0, ∞) integer |
 | invburr    | Inverse Burr            | shape1, shape2, scale | dinvburr          | (0, ∞) open      |
 | invgamma   | InvGamma                | alpha, beta        | dinvgamma     | (0, ∞) open      |

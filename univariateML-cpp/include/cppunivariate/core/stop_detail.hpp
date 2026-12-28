@@ -40,7 +40,9 @@ enum class StopModel { None, Weibull, Pareto, InvWeibull, Power, Exp, InvExp,
   Trgamma, InvTrgamma, ShiftedTrgamma, ShiftedInvTrgamma
   , Gamma, InvGamma, ShiftedExp, ShiftedWeibull, ShiftedInvWeibull,
   ShiftedPareto, ShiftedPower, ShiftedLnorm, Dblpareto, NbinomWindowBoundary, ShiftedDblpareto,
-  TranslatedInvGauss, ReflectedInvGauss, PowerGompertz, ThresholdWeibull
+  TranslatedInvGauss, ReflectedInvGauss,
+  AsymmetricLaplace, TranslatedGigOne, ReflectedGigOne,
+  PowerGompertz, ThresholdWeibull
 };
 struct FitCandidate {
   std::vector<double> coef;
@@ -135,6 +137,9 @@ inline bool valid_stop_coefficients(StopModel model,const std::vector<double>& v
     case StopModel::ReflectedHnorm:return v.size()==2 && v[1]>0;
     case StopModel::Sn:return v.size()==3 && v[1]>0;
     case StopModel::TranslatedInvGauss:
+    case StopModel::AsymmetricLaplace:
+    case StopModel::TranslatedGigOne:
+    case StopModel::ReflectedGigOne:
     case StopModel::ReflectedInvGauss:
     case StopModel::Ht:
     case StopModel::ReflectedHt:

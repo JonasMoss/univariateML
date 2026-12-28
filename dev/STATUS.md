@@ -35,9 +35,14 @@ versions of this page are in its git history.
   ([#83](https://github.com/JonasMoss/univariateML/issues/83)).
 - **Known wrong answers.** The list of the [strict layer](validation/README.md#strict-layer-checks-with-a-density-or-a-refinement)
   is empty.
-- **Families.** 90, one folder each. There are 89 fitters, including
-  [PGW](research/evaluations/2026-12-28-pgw-fit.md). Only [FKML](research/fkml/README.md)
-  has d/p/q/r alone. The [FKML fitter](https://github.com/JonasMoss/univariateML/issues/114)
+- **Families.** 91, one folder each. The public fitters cover 90 families,
+  including [power generalized Weibull](research/evaluations/2026-12-28-pgw-fit.md).
+  The [classical hyperbolic fitter](../univariateML-cpp/include/cppunivariate/distributions/hyperbolic/README.md)
+  uses a [global search](research/evaluations/2026-12-28-hyperbolic-global.md)
+  for unrestricted fits. It distinguishes [proved conditional solutions](research/evaluations/2026-12-28-hyperbolic-theory.md)
+  from [numerical fits with holds](research/evaluations/2026-12-28-hyperbolic-holds.md).
+  [FKML](research/fkml/README.md) has probability functions. Its
+  [fitter](https://github.com/JonasMoss/univariateML/issues/114)
   remains a research prototype. Zero modification
   and truncation are [settings of the base families](design/modifiers.md).
   Pathological families are held for later

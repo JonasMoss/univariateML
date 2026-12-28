@@ -40,6 +40,7 @@ export interface GeneratedAPI {
   ht: Family<{mu: number; nu: number; sigma: number}, [mu: number, nu: number, sigma: number], Record<string, never>>;
   huber: Family<{mu: number; sigma: number; epsilon: number}, [mu: number, sigma: number, epsilon: number], {tol?: number; iterlim?: number}>;
   hyper: Family<{m: number; N: number; k: number}, [m: number, N: number, k: number], Record<string, never>>;
+  hyperbolic: Family<{alpha: number; beta: number; delta: number; mu: number}, [alpha: number, beta: number, delta: number, mu: number], {tol?: number; iterlim?: number}>;
   invburr: Family<{shape1: number; shape2: number; scale: number}, [shape1: number, shape2: number, scale: number], {tol?: number; iterlim?: number}>;
   invexp: Family<{scale: number}, [scale: number], Record<string, never>>;
   invgamma: Family<{alpha: number; beta: number}, [alpha: number, beta: number], {tol?: number; iterlim?: number}>;
