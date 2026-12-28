@@ -10,12 +10,14 @@ namespace cppunivariate {
 
 enum class HyperbolicStatus {
   Ok, InvalidInput, InvalidArgument, Unbounded, ExponentialLimit, Unsupported,
-  IterationFailure, NumericalFailure
+  IterationFailure, NumericalFailure, LaplaceLimit, NormalLimit, GigLimit,
+  Budget, Unresolved
 };
 
 struct HyperbolicResult {
   double alpha = NAN, beta = NAN, delta = NAN, mu = NAN, logLik = NAN;
   int iterations = 0;
+  std::int64_t cells = 0;
   HyperbolicStatus status = HyperbolicStatus::NumericalFailure;
   StopDetail stop_detail;
 };
@@ -26,7 +28,12 @@ inline FitOutcome outcome(const HyperbolicResult& r) {
     case HyperbolicStatus::InvalidInput: return FitOutcome::failure(OutcomeReason::InvalidInput);
     case HyperbolicStatus::InvalidArgument: return FitOutcome::failure(OutcomeReason::InvalidArgument);
     case HyperbolicStatus::Unbounded: return FitOutcome::nonexistence(OutcomeReason::Unbounded);
+    case HyperbolicStatus::NormalLimit:
+    case HyperbolicStatus::LaplaceLimit:
+    case HyperbolicStatus::GigLimit:
     case HyperbolicStatus::ExponentialLimit: return FitOutcome::limit(true);
+    case HyperbolicStatus::Budget: return FitOutcome::budget();
+    case HyperbolicStatus::Unresolved: return FitOutcome::failure(OutcomeReason::Unresolved);
     case HyperbolicStatus::Unsupported: return FitOutcome::failure(OutcomeReason::Unsupported);
     case HyperbolicStatus::IterationFailure: return FitOutcome::failure(OutcomeReason::NoConvergence);
     case HyperbolicStatus::NumericalFailure:

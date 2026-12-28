@@ -10,16 +10,25 @@ namespace cppunivariate { namespace hyperbolic_fit_detail {
 
 typedef ExtendedReal Real;
 typedef std::array<Real,4> Point;
-struct Atom { Real x, weight; };
+struct Atom { Real x, weight; double original; };
 
 // Compress exact ties before repeated evaluations. Centering by the range
 // midpoint keeps extreme samples representable even with binary64 arithmetic.
 struct Sample {
   std::vector<Atom> atoms;
   Real center = 0, unit = 0, mean = 0, sd = 0;
+  bool symmetric = true;
   explicit Sample(span x) {
     std::vector<double> sorted(x.begin(),x.end());
     std::sort(sorted.begin(),sorted.end());
+    // Equal rounded sums alone do not imply zero third central moment.
+    const auto pair_sum = [](Real a, Real b) {
+      const Real h = a+b, u = h-a;
+      return std::array<Real,2>{{h,(a-(h-u))+(b-u)}};
+    };
+    const auto total = pair_sum(sorted.front(),sorted.back());
+    for (std::size_t i = 0; i <= (x.size()-1)/2; ++i)
+      if (pair_sum(sorted[i],sorted[x.size()-1-i]) != total) symmetric = false;
     const Real lo = sorted.front(), hi = sorted.back();
     center = lo/2 + hi/2;
     unit = std::max(hi-center,center-lo);
@@ -30,7 +39,7 @@ struct Sample {
       while (j < x.size() && sorted[i] == sorted[j]) ++j;
       const Real u = (sorted[i]-center)/unit, w = Real(j-i)/x.size();
       if (!atoms.empty() && !(atoms.back().x < u)) return;
-      atoms.push_back({u,w});
+      atoms.push_back({u,w,sorted[i]});
       first.add(w*u);
       i = j;
     }
