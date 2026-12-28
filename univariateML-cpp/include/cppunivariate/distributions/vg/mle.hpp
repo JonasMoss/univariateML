@@ -125,7 +125,7 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
       std::sort(locations.begin(),locations.end());
       locations.erase(std::unique(locations.begin(),locations.end()),locations.end());
       if (locations.size()>std::size_t(enumeration_budget(cap))/n)
-        return fail(VgStatus::Budget,OutcomeReason::Budget);
+        return fail(VgStatus::Budget,OutcomeReason::None);
     } else locations.push_back(mu);
 
     g::Search search;
