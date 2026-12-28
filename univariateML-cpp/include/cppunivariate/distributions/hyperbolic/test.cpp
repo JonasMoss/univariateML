@@ -314,3 +314,64 @@ TEST_CASE("hyperbolic: partial searches cannot certify their best witness") {
   CHECK(fit({1,2,3},0).status == cppunivariate::HyperbolicStatus::InvalidArgument);
 }
 }  // namespace hyperbolic_global_tests
+
+TEST_CASE("hyperbolic: rectangular upper bounds dominate independently fitted shapes") {
+  namespace h = cppunivariate::hyperbolic_fit_detail;
+  const std::vector<double> x{-6,-3,-1,.1,.1,.7,1,1.1,1.8,3,13};
+  const h::Sample data({x.data(),x.size()});
+  for (bool far : {false,true}) {
+    int checked = 0;
+    for (double t : {.03,.1,.24,.51,.94}) {
+      for (double rho : {-.92,-.4,0.,.33,.96}) {
+        const h::Cell b{far,t-.02,t+.02,rho-.025,rho+.025};
+        const auto center = h::profile(data,far,t,rho,100);
+        const auto fixed = h::dual_upper(data,b,center);
+        const auto moving = h::moving_upper(data,b,center);
+        REQUIRE(std::isfinite(fixed));
+        if (std::isfinite(moving)) ++checked;
+        for (auto u : {b.lo,(b.hi+3*b.lo)/4,b.hi}) {
+          for (auto r : {b.left,(b.left+2*b.right)/3,b.right}) {
+            const auto p = h::profile(data,far,u,r,100);
+            REQUIRE(std::isfinite(p.value));
+            CHECK(p.value <= fixed+1e-11);
+            CHECK(p.value <= moving+1e-11);
+          }
+        }
+      }
+    }
+    CHECK(checked >= 10);
+  }
+}
+
+TEST_CASE("hyperbolic: the two search charts agree with the original log likelihood") {
+  namespace h = cppunivariate::hyperbolic_fit_detail;
+  const std::vector<double> x{-2,-1,.5,1,1,4};
+  const h::Sample data({x.data(),x.size()});
+  for (bool far : {false,true}) {
+    for (double t : {.002,.125,.2,.75,1.,1.5}) {
+      for (double rho : {-.9,.2,.99}) {
+        const h::Fit f{far,{1.1,.05,t,rho}};
+        const auto p = h::project(data,f,{});
+        const auto e = h::evaluate(data,far,f.q,4);
+        double ll = 0;
+        for (double xi : x)
+          ll += cppunivariate::distributions::dhyperbolic(
+              xi,p.alpha.m,p.beta.m,p.delta.m,p.mu.m,true);
+        CHECK(std::abs(e.value-std::log(data.unit)-ll/x.size()) < 1e-10);
+        // Check the observed information independently by differencing
+        // all four gradient components on each side of each coordinate.
+        for (int i = 0; i < 4; ++i) {
+          auto a = f.q, b = f.q;
+          const double w = 1e-6*(i == 2 ? t : 1);
+          a[i] -= w;
+          b[i] += w;
+          const auto l = h::evaluate(data,far,a,4), r = h::evaluate(data,far,b,4);
+          for (int j = 0; j < 4; ++j) {
+            const auto diff = (r.grad[j]-l.grad[j])/(2*w);
+            CHECK(std::abs(diff-e.h[i][j]) < 2e-5*(1+std::abs(e.h[i][j])));
+          }
+        }
+      }
+    }
+  }
+}
