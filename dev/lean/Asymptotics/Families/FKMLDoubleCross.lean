@@ -56,8 +56,8 @@ theorem poles_cross :
   rw [abs_of_pos (inv_pos.mpr (by linarith : 0 < gap (1/2) (1/2) (1-p)))]
   exact add_le_add_left ((inv_anti₀ (by norm_num) hg).trans (by norm_num)) _
 
-private theorem scaled_shape :
-    Tendsto (fun p : ℝ ↦ p ^ ((1:ℝ)/4) • shape p) (𝓝[>] 0) (𝓝 0) := by
+private theorem scaled_shape {t : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1) :
+    Tendsto (fun p : ℝ ↦ p ^ ((1:ℝ)/4) • central (1/2) t p) (𝓝[>] 0) (𝓝 0) := by
   have h := FKMLRegular.power_zero (by norm_num : (0:ℝ) < 1/4)
   have hlog := (tendsto_log_mul_rpow_nhdsGT_zero (by norm_num : (0:ℝ) < 1/4)).abs
   rw [abs_zero] at hlog
@@ -68,31 +68,36 @@ private theorem scaled_shape :
   have hu := h.mul (((hr.log one_ne_zero).abs.const_mul 7).const_add 10)
   simp only [zero_mul,zero_add] at hl hu
   apply (PiLp.continuous_toLp 2 (fun _ : Fin 2 ↦ ℝ) |>.tendsto (0 : Fin 2 → ℝ)).comp
-    (f := fun p ↦ WithLp.ofLp (p ^ ((1:ℝ)/4) • shape p))
+    (f := fun p ↦ WithLp.ofLp (p ^ ((1:ℝ)/4) • central (1/2) t p))
   rw [tendsto_pi_nhds]
   intro i
   fin_cases i
   · apply squeeze_zero_norm' _ hl
     filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with p hp
-    change ‖p ^ ((1:ℝ)/4) * component (1/2) (1/2) p‖ ≤ _
+    change ‖p ^ ((1:ℝ)/4) * component (1/2) t p‖ ≤ _
     rw [norm_eq_abs,abs_mul,abs_of_pos (rpow_pos_of_pos hp.1 _), abs_mul,
       abs_of_pos (rpow_pos_of_pos hp.1 _)]
-    linarith only [mul_le_mul_of_nonneg_left (component_bound_closed half_closed half_closed hp)
+    linarith only [mul_le_mul_of_nonneg_left (component_bound_closed half_closed ht hp)
       (rpow_pos_of_pos hp.1 ((1:ℝ)/4)).le]
   apply squeeze_zero_norm' _ hu
   filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with p hp
-  change ‖p ^ ((1:ℝ)/4) * component (1/2) (1/2) (1-p)‖ ≤ _
+  change ‖p ^ ((1:ℝ)/4) * component t (1/2) (1-p)‖ ≤ _
   rw [norm_eq_abs,abs_mul,abs_of_pos (rpow_pos_of_pos hp.1 _)]
-  exact mul_le_mul_of_nonneg_left (component_bound_closed half_closed half_closed
+  exact mul_le_mul_of_nonneg_left (component_bound_closed ht half_closed
     ⟨sub_pos.mpr hp.2,sub_lt_self _ hp.1⟩) (rpow_pos_of_pos hp.1 _).le
 
-theorem shape_cross : Integrable (fun p ↦ |pole p| * |‖shape p‖|) unitLaw := by
-  apply pole_product half_domain (shape_moments.memLp.integrable one_le_two).norm
-  have h := scaled_shape.norm
+theorem critical_shape_cross {t : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1) :
+    Integrable (fun p ↦ |basePole (1/2) t p| * |‖central (1/2) t p‖|) unitLaw := by
+  apply pole_product ⟨by linarith [ht.1],ht.2.le⟩
+    ((moments_closed half_closed ht).memLp.integrable one_le_two).norm
+  have h := (scaled_shape ht).norm
   rw [norm_zero] at h
   apply h.congr'
   filter_upwards [self_mem_nhdsWithin] with p hp
   rw [norm_smul,norm_eq_abs,abs_of_pos (rpow_pos_of_pos (show 0 < p from hp) _)]
+
+theorem shape_cross : Integrable (fun p ↦ |pole p| * |‖shape p‖|) unitLaw :=
+  critical_shape_cross half_closed
 
 theorem reflected_cross : Integrable (fun p ↦ |pole (1-p)| * |‖shape p‖|) unitLaw := by
   have h (p : ℝ) : ‖shape (1-p)‖ = ‖shape p‖ := by
