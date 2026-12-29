@@ -210,6 +210,15 @@ public import Asymptotics.Families.FKMLContactScaleOppositeRegularJoint
 public import Asymptotics.Families.FKMLContactScaleOppositeRegularScore
 public import Asymptotics.Families.FKMLContactScaleShiftLimit
 public import Asymptotics.Families.FKMLContactShiftLimit
+public import Asymptotics.Families.FKMLContactVectorWindow
+public import Asymptotics.Families.FKMLContactVectorTail
+public import Asymptotics.Families.FKMLContactVectorExpansion
+public import Asymptotics.Families.FKMLContactRegularVectorRate
+public import Asymptotics.Families.FKMLContactRegularVectorCost
+public import Asymptotics.Families.FKMLContactRegularVectorChange
+public import Asymptotics.Families.FKMLContactLeftVectorSlope
+public import Asymptotics.Families.FKMLContactGapVectorSupport
+public import Asymptotics.Families.FKMLContactGapVectorMax
 public import Asymptotics.Families.FKMLContactVectorRight
 public import Asymptotics.Families.FKMLContactVectorMean
 public import Asymptotics.Families.FKMLContactVectorCorrection
