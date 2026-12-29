@@ -614,8 +614,9 @@ one-half claim. With both shapes held the fit is always uniform.
 ## One contact side
 
 **Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
-At $\mu_0=\sigma_0=1$, nine of the 15 free subsets have estimator
-limits in each of the three regimes, with either endpoint in contact.
+At $\mu_0=\sigma_0=1$, Lean gives estimator limits for 9 of the 15 free
+subsets with a regular opposite side and 11 of 15 with a critical or
+fractional opposite side. Both orientations are covered.
 The other shape $r$ ranges over $[-1,1)$.
 
 * With [location alone](../../lean/Asymptotics/Families/FKMLContactLocation.lean)
@@ -671,11 +672,23 @@ The other shape $r$ ranges over $[-1,1)$.
   The opposite shape has a root-$n$ Gaussian limit. Dividing that limit
   by $r(1+r)$ gives the root-$n$ scale limit and the location limit at
   a left contact. The location sign reverses at a right contact.
+* For $1/2\le r<1$, [the contact shape with location or scale](../../lean/Asymptotics/Families/FKMLContactPairLimit.lean)
+  gives two more joint laws. Let $Z$ be standard normal at $r=1/2$ and
+  the Poisson score root at $r>1/2$. The rates are $\sqrt{n\log n}$ and
+  $n^r$, respectively. At a left contact, the scaled errors in location
+  and contact shape tend to $(\max(0,Z)/r,-\max(0,Z)/r)$ when scale is
+  held. With location held, the scaled scale and contact shape errors
+  both tend to $\min(0,Z)$. At a right contact the location sign reverses.
+  In both cases the inward contact displacement times $n$ has an independent
+  exponential limit of rate $1/2$.
 
-Six **joint laws** per regime remain. Each frees the contact shape and a
-nonempty subset of location and scale, with the opposite shape held or free.
+Six **joint laws** remain for a regular opposite side. These free the
+contact shape and a nonempty subset of location and scale, with the
+opposite shape held or free. Four remain for each critical and fractional
+opposite side. Those four free the contact shape together with at least
+two of the other three parameters.
 Lean proves the [endpoint law](../../lean/Asymptotics/Families/FKMLContactClearance.lean)
-for all six. The clearance between the fitted endpoint and the extreme
+for all remaining subsets. The clearance between the fitted endpoint and the extreme
 observation is [at most $n^{-9/8}$](../../lean/Asymptotics/Families/FKMLContactFreeRate.lean)
 with probability tending to one. [Fixing the clearance](../../lean/Asymptotics/Families/FKMLContactSliceMax.lean)
 at that value changes the maximized log likelihood by $o_p(1)$ and preserves
