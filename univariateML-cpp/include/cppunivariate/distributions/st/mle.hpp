@@ -75,6 +75,30 @@ inline StopDetail face_transport(StopDetail detail,double origin,double unit,
  detail.loglik_lower-=shift;detail.loglik_upper-=shift;detail.segment_loglik_upper-=shift;
  return detail;
 }
+// The Student tail uses I_x(df/2,1/2), x = df/(df+h^2). For ordinary
+// degrees of freedom try the smaller beta probability first. The cutoff
+// .75 approximates the Student upper quartile and only predicts which
+// side to try. Keep beta_log's special-shape formulas and its handling
+// of tiny tails. Near either side-selection tie use both sides as usual.
+inline double proposal_logcdf(double logh,bool negative,double df) {
+ if(df>2 && df!=4 && df<1e8 && std::isfinite(logh)) {
+  const double t=2*logh-std::log(df);
+  const bool lower=logh>std::log(.75);
+  const double log_coord=-student_detail::softplus(std::abs(t));
+  if(std::abs(t)>1e-12 && log_coord>std::log(std::numeric_limits<double>::min())) {
+   const double coord=std::exp(log_coord);
+   const double p=t>0 ? special::ibeta_side(df/2,.5,coord,lower)
+                      : special::ibeta_side(.5,df/2,coord,!lower);
+   if(p>=special::ibeta_smallest && p<.5-1e-12) {
+    const double logbeta=lower?std::log(p):special::fs_log1mexp(std::log(p));
+    const double lp=-std::log(2.)+logbeta;
+    return negative?lp:special::log1mexp(lp);
+   }
+  }
+ }
+ return student_detail::probability_log(logh,negative,df,true,true);
+}
+
 struct Cost {
  span x;
  double fixed[4];
@@ -88,19 +112,40 @@ struct Cost {
  double operator()(const double* p) const {
   double v[4];unpack(p,v);
   if(!valid(v[0],v[1],v[2],v[3]))return INFINITY;
-  double ll=0;for(double y:x){double q=logdensity(y,v[0],v[1],v[2],v[3]);if(!std::isfinite(q))return INFINITY;ll+=q;}
+  const double df=v[3],mode=logmode(df),logdf=std::log(df);
+  const double base=std::log(2.)-std::log(v[1]);
+  const double loga=v[2]==0?special::kNegInf:std::log(std::abs(v[2]));
+  const double root=std::sqrt(df),half_log=.5*std::log(df+1);
+  double ll=0;
+  for(double y:x) {
+   const double z=standardize(y,v[0],v[1]);
+   double q;
+   if(std::isfinite(z)) {
+    const double logz=std::log(std::abs(z));
+    const double logh=(v[2]==0||z==0)?special::kNegInf:
+      loga+logz-std::log(std::hypot(root,z))+half_log;
+    const double lc=proposal_logcdf(logh,(v[2]<0)!=(z<0),df+1);
+    q=base+(mode-student_detail::density_penalty(logz,df,logdf))+lc;
+   } else q=logdensity(y,v[0],v[1],v[2],df);
+   if(!std::isfinite(q))return INFINITY;
+   ll+=q;
+  }
   return -ll;
  }
  void gradient(const double* p,double* g) const {
   double v[4];unpack(p,v);double score[3]={0,0,0};
-  for(double xval:x) {
-   double z=(xval-v[0])/v[1],den=std::hypot(std::sqrt(v[3]),z);
-   double h=v[2]*(z/den)*std::sqrt(v[3]+1);
-   double logh=std::log(std::abs(h));
-   double logcdf=student_detail::probability_log(logh,h<0,v[3]+1,true,true);
-   double ratio=std::exp(log_t_density(logh,v[3]+1)-logcdf);
-   double gz=-(v[3]+1)*z/(den*den)+ratio*v[2]*(v[3]/den/den)*(std::sqrt(v[3]+1)/den);
-   score[0]-=gz/v[1];score[1]+=-1-z*gz;score[2]+=ratio*(z/den)*std::sqrt(v[3]+1);
+  if(free[0]||free[1]||free[2]) {
+   const double df=v[3]+1,mode=logmode(df),logdf=std::log(df);
+   const double root=std::sqrt(v[3]),factor=std::sqrt(df);
+   for(double xval:x) {
+    const double z=(xval-v[0])/v[1],den=std::hypot(root,z);
+    const double h=v[2]*(z/den)*factor;
+    const double logh=std::log(std::abs(h));
+    const double logcdf=proposal_logcdf(logh,h<0,df);
+    const double ratio=std::exp((mode-student_detail::density_penalty(logh,df,logdf))-logcdf);
+    const double gz=-df*z/(den*den)+ratio*v[2]*(v[3]/den/den)*(factor/den);
+    score[0]-=gz/v[1];score[1]+=-1-z*gz;score[2]+=ratio*(z/den)*factor;
+   }
   }
   int j=0;for(int i=0;i<3;++i)if(free[i])g[j++]=-score[i];
   if(free[3]) {
@@ -119,10 +164,11 @@ inline Candidate optimize(Cost c,const double* start,double tol,int maxit) {
  if(p.empty()){double q[1]={0};out.ll=-c(q);for(int i=0;i<4;++i)out.v[i]=c.fixed[i];out.ok=std::isfinite(out.ll);return out;}
  BfgsControl ctl;ctl.grad_tol=std::min(tol,1e-5);ctl.maxit=maxit;ctl.reltol=1e-14;ctl.step_tol=1e-10;
  auto r=bfgs_minimize(c,p.data(),ctl);
- if(r.theta.empty()||!std::isfinite(r.f))return out;
- std::vector<double> g(r.theta.size());c.gradient(r.theta.data(),g.data());double norm=0;for(double q:g)norm=std::hypot(norm,q);
+ if(r.status==BfgsStatus::BadInit||r.theta.empty()||!std::isfinite(r.f))return out;
+ // BFGS retains both the value and gradient at its returned iterate.
+ double norm=0;for(double q:r.grad)norm=std::hypot(norm,q);
  if(!std::isfinite(norm)||norm>1e-3)return out;
- c.unpack(r.theta.data(),out.v);out.ll=-c(r.theta.data());out.iterations=r.iterations;out.ok=std::isfinite(out.ll);return out;
+ c.unpack(r.theta.data(),out.v);out.ll=-r.f;out.iterations=r.iterations;out.ok=std::isfinite(out.ll);return out;
 }
 }
 

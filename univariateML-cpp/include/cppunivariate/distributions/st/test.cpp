@@ -33,6 +33,35 @@ TEST_CASE("st: analytic nuisance scores agree with independent finite difference
  }
 }
 
+TEST_CASE("st: proposal Student tails match the full log-CDF bridge") {
+ for(double df:{1.5,2.,2.00001,3.,4.,5.83,31.,128.,5000.,1e7,1e8}) {
+  const double center=.5*std::log(df);
+  for(double logh:{cppunivariate::special::kNegInf,-710.,-329.,-90.,-4.,
+                   std::log(.67),std::log(.7),std::log(.75),std::log(.81),
+                   center-1e-13,center,center+1e-13,1.,3.,6.,40.}) {
+   for(bool negative:{false,true}) {
+    CAPTURE(df);CAPTURE(logh);CAPTURE(negative);
+    const double full=cppunivariate::student_detail::probability_log(logh,negative,df,true,true);
+    CHECK(cppunivariate::st_detail::proposal_logcdf(logh,negative,df)==full);
+   }
+  }
+ }
+}
+
+TEST_CASE("st: batched proposal likelihood keeps the scalar density and summation order") {
+ const std::vector<double> x{-12.,-1.,-.2,0.,1e-190,.1,.8,2.,11.};
+ for(double nu:{.5,1.,1.1,3.,4.,15.,1000.,1e8})
+  for(double alpha:{-10.,-.7,0.,.8,3.})
+   for(double omega:{1e-308,1.3,1e50}) {
+    CAPTURE(nu);CAPTURE(alpha);CAPTURE(omega);
+    const cppunivariate::st_detail::Cost cost{mltest::as_span(x),{0,omega,alpha,nu},{}};
+    const double p[]={0};
+    double sum=0;
+    for(double y:x)sum+=cppunivariate::st_detail::logdensity(y,0,omega,alpha,nu);
+    CHECK(cost(p)==-sum);
+   }
+}
+
 TEST_CASE("st: d/p/q/r against the truth table") {
  mltest::check_dpqr_truth("st",
   [](double x,const std::vector<double>& p,bool log){return cppunivariate::distributions::dst(x,p[0],p[1],p[2],p[3],log);},
