@@ -613,6 +613,33 @@ one-half claim. With both shapes held the fit is always uniform.
 
 ## One contact side
 
+**Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
+At $\mu_0=\sigma_0=1$, five of the 15 free subsets have estimator
+limits in each of the three regimes, with either endpoint in contact.
+The other shape $r$ ranges over $[-1,1)$.
+
+* With [location alone](../../lean/Asymptotics/Families/FKMLContactLocation.lean)
+  free, the fitted endpoint equals the extreme observation. With
+  [scale alone](../../lean/Asymptotics/Families/FKMLContactScale.lean)
+  free, the same equality holds with probability tending to one.
+  In both cases the inward movement times $n$ has an exponential
+  limit of rate $1/2$.
+* With [the contact shape alone](../../lean/Asymptotics/Families/FKMLContactShape.lean)
+  or [both shapes](../../lean/Asymptotics/Families/FKMLContactShapePair.lean)
+  free, the contact shape stays at one almost surely for $n\ge3$.
+  Thus the other shape has the same law as when fitted alone.
+  See the [regular](../../lean/Asymptotics/Families/FKMLContactRegular.lean)
+  and [paired regular](../../lean/Asymptotics/Families/FKMLContactShapeRegular.lean)
+  proofs for $r<1/2$, the [critical proof](../../lean/Asymptotics/Families/FKMLContactRegularCritical.lean)
+  for $r=1/2$ and the [fractional proof](../../lean/Asymptotics/Families/FKMLContactShapeFractional.lean)
+  for $r>1/2$.
+
+The ten subsets per regime still awaiting joint proofs all combine
+location or scale with at least one other free coefficient.
+When location is free and the contact shape held, the endpoint limit
+already holds with nuisance parameters free. This count excludes
+likelihood gains and selection probabilities.
+
 The following rule includes every nonempty subset of free coordinates.
 In this section only one true shape is one.
 Use the chart in [the previous result](asymptotics.md#extension-to-arbitrary-fkml-holds),
