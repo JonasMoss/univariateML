@@ -18,7 +18,7 @@ open Real Set Filter Topology MeasureTheory
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLWindows
 namespace Asymptotics.FKMLContact
 
-variable {t p : ℝ} (ht : t ∈ Ioo (1/2:ℝ) 1)
+variable {t p : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1)
 
 theorem opposite_contact_gap (t p : ℝ) : gap t 1 p = p^t + t*p := by
   simp [gap,opposite]
