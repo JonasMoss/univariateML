@@ -87,6 +87,7 @@ export interface GeneratedAPI {
   slash: Family<{mu: number; sigma: number}, [mu: number, sigma: number], {tol?: number; iterlim?: number}>;
   sn: Family<{xi: number; omega: number; alpha: number}, [xi: number, omega: number, alpha: number], {tol?: number; iterlim?: number}>;
   snorm: Family<{mean: number; sd: number; xi: number}, [mean: number, sd: number, xi: number], {tol?: number; iterlim?: number}>;
+  ssqnorm: Family<{mu: number; sigma: number}, [mu: number, sigma: number], Record<string, never>>;
   sstd: Family<{mean: number; sd: number; nu: number; xi: number}, [mean: number, sd: number, nu: number, xi: number], {tol?: number; iterlim?: number}>;
   st: Family<{xi: number; omega: number; alpha: number; nu: number}, [xi: number, omega: number, alpha: number, nu: number], {tol?: number; iterlim?: number}>;
   std: Family<{mean: number; sd: number; nu: number}, [mean: number, sd: number, nu: number], {tol?: number; iterlim?: number}>;

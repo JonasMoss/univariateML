@@ -3229,10 +3229,10 @@ snorm,snorm,none,,mean;sd,censor=interval,true,not-implemented,unknown,0,
 snorm,snorm,none,,mean;xi,censor=interval,true,not-implemented,unknown,0,
 snorm,snorm,none,,sd;xi,censor=interval,true,not-implemented,unknown,0,
 snorm,snorm,none,,mean;sd;xi,censor=interval,true,not-implemented,unknown,0,
-ssqnorm,ssqnorm,none,,,none,true,implemented,yes,1,
-ssqnorm,ssqnorm,none,,mu,none,true,implemented,yes,1,
-ssqnorm,ssqnorm,none,,sigma,none,true,implemented,yes,1,
-ssqnorm,ssqnorm,none,,mu;sigma,none,true,implemented,yes,1,
+ssqnorm,ssqnorm,none,,,none,true,implemented,yes,1,ssqnorm/golden.json
+ssqnorm,ssqnorm,none,,mu,none,true,implemented,yes,1,ssqnorm/golden.json
+ssqnorm,ssqnorm,none,,sigma,none,true,implemented,yes,1,ssqnorm/golden.json
+ssqnorm,ssqnorm,none,,mu;sigma,none,true,implemented,yes,1,ssqnorm/golden.json
 ssqnorm,ssqnorm,none,,,truncate=closed-window,true,not-implemented,unknown,0,
 ssqnorm,ssqnorm,none,,mu,truncate=closed-window,true,not-implemented,unknown,0,
 ssqnorm,ssqnorm,none,,sigma,truncate=closed-window,true,not-implemented,unknown,0,
