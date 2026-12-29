@@ -199,6 +199,56 @@ private theorem curvature_factor (ht : 0 < t) (hp : 0 < p) (hp' : p < 1) :
   rw [h1, h2, mul_pow, mul_pow, ← h3]
   field_simp
 
+private theorem curvature_upper {a u v w z : ℝ} (ha : a ∈ Ioo (0:ℝ) 1)
+    (hu : 0 ≤ u) (hv : v ∈ Icc (0:ℝ) 1) (hw : w ∈ Icc 0 (1-a)) (hz : 0 ≤ z) :
+    2 * ((1 + u) * ((1-a) - w) / (a * (1+v)^2))^2 -
+      (1+u)^2 * ((1-a)*(2-a)/a^2 + z) / (1+v)^3 ≤ -(1-a)/16 := by
+  have ha₀ := ha.1
+  have hv₀ := hv.1
+  have hb := sub_pos.mpr ha.2
+  have hc : 0 < 2-a := by linarith
+  have hn : 0 ≤ 1-a-w := sub_nonneg.mpr hw.2
+  calc
+    _ ≤ 2 * ((1+u) * (1-a) / (a * (1+v)^2))^2 -
+        (1+u)^2 * ((1-a)*(2-a)/a^2) / (1+v)^4 := by
+      apply sub_le_sub
+      · have h := sub_le_self (1-a) hw.1
+        gcongr 2 * ((1+u) * ?_ / _) ^ 2
+      · gcongr <;> first | exact le_add_of_nonneg_right hz | linarith
+    _ = -((1+u)^2 * (1-a) / (a * (1+v)^4)) := by field_simp; ring
+    _ ≤ _ := by
+      rw [neg_div, neg_le_neg_iff]
+      have h1 : (1:ℝ) ≤ (1+u)^2 := one_le_pow₀ (by linarith)
+      have h2 : a * (1+v)^4 ≤ 16 := by
+        calc
+          _ ≤ 1 * (1+1:ℝ)^4 := by gcongr <;> linarith [hv.2]
+          _ = _ := by norm_num
+      exact div_le_div₀ (by positivity) (le_mul_of_one_le_left hb.le h1) (by positivity) h2
+
+/-- Uniform negative curvature even when the fitted shape crosses one half. -/
+theorem curvature_negative (ht : t ∈ Ioo (0:ℝ) 1) (hr : r ∈ Icc (-1:ℝ) 1)
+    (hp : p ∈ Ioc (0:ℝ) (1/2)) (hs : 8 * p ^ (1-t) ≤ 1-t) :
+    gap t r p ^ 2 * curvature t r p ≤ -(1-t)/16 := by
+  have h1 := hp.1
+  have h2 : 0 < 1-p := by linarith [hp.2]
+  let w := (1-r)*(1-p) ^ (r-2) / p ^ (t-2)
+  have hw : w ∈ Icc 0 (2 * ((1-p) ^ (r-1) / p ^ (t-1))) := by
+    unfold w
+    constructor
+    · have h3 := sub_nonneg.mpr hr.2
+      positivity
+    · rw [show r-2 = (r-1)-1 by ring, show t-2 = (t-1)-1 by ring,
+        rpow_sub h2, rpow_sub h1, rpow_one, rpow_one]
+      have aux : (1-r)*p ≤ 2*(1-p) := by nlinarith [hr.1, hp.2]
+      field_simp
+      nlinarith
+  obtain ⟨hu, hv⟩ := factor_bounds_positive ht hr hp
+  have h3 := sub_nonneg.mpr hr.2
+  have h4 : 0 ≤ 2-r := by linarith
+  rw [curvature_factor ht.1 h1 (by linarith), score_factor h1]
+  exact curvature_upper ht hu.1 ⟨hv.1, by linarith [hv.2,ht.1]⟩
+    ⟨hw.1, by linarith [hw.2,hv.2]⟩ (by positivity)
+
 private theorem curvature_opposite (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
     (hp : p ∈ Ioc (0 : ℝ) (1 / 2)) :
     (1-r)*(2-r)*(1-p) ^ (r-3) / (p ^ (t-3) * t^2) ∈

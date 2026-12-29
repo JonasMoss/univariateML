@@ -140,7 +140,7 @@ private theorem pivot_derivs (k : Bool) (hq : q ∈ domain) (ht : 0 < q.2.1) (hm
     log (density (physical y u) (move y (h z)))
   rw [heq z hz', he]
 
-private theorem path_radius (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem path_radius_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) {e : ℝ} (he : e ∈ Ioo (0 : ℝ) 1) :
     ∃ d ∈ Ioc (0 : ℝ) e, d ≤ 1 / 2 ∧ ∀ p ∈ Ioo (0 : ℝ) d,
       2 * (gap t r p + d) < min e (1 / 2) := by
@@ -170,6 +170,12 @@ private theorem path_radius (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     (h (show p ∈ Ioo 0 δ from ⟨hp.1, hpδ⟩))
   unfold M at hgap hd
   linarith only [hgap, hd]
+
+private theorem path_radius (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) {e : ℝ} (he : e ∈ Ioo (0 : ℝ) 1) :
+    ∃ d ∈ Ioc (0 : ℝ) e, d ≤ 1 / 2 ∧ ∀ p ∈ Ioo (0 : ℝ) d,
+      2 * (gap t r p + d) < min e (1 / 2) :=
+  path_radius_closed ⟨ht.1.le, ht.2⟩ hr he
 
 theorem pivot_path (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (e : ℝ) (he : e ∈ Ioo (0 : ℝ) 1) :

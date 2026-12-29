@@ -66,13 +66,13 @@ private theorem reference_score (k : Bool) (hq : q ∈ domain) (ht : 0 < q.2.1)
   have hl := (represent k hq ht (by norm_num : (0:ℝ) < 1 + 0) hg h (hv y hy')).2.2.1
   simpa using hl
 
-theorem multi_path (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1/2:ℝ) 1)
+theorem multi_path (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1/2:ℝ) 1)
     (hr : q.2.2 ∈ Ico (-1:ℝ) (1/2)) (c : ℝ) (hc : c ∈ Ioc (0:ℝ) 1) :
     MultiPath k q c := by
   have ht₀ : 0 < q.2.1 := by linarith [ht.1]
   obtain ⟨Z,C,hC,e,he,H⟩ := control (r := q.2.2) k ht
   obtain ⟨D,hD,a,ha,hscore⟩ := multi_score_diff k ht hr hc
-  obtain ⟨η,hη,_,hsmall⟩ := path_radius ht hr he
+  obtain ⟨η,hη,_,hsmall⟩ := path_radius_closed ht hr he
   let d := min η (min a (1/4))
   have hd : 0 < d := lt_min hη.1 (lt_min ha (by norm_num))
   have hde : d ≤ e := (min_le_left _ _).trans hη.2

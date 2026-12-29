@@ -103,7 +103,7 @@ private theorem speed_cross {W : ℝ → ℝ}
   apply squeeze_zero_norm' _ hs
   filter_upwards [hi] with p hp
   rw [norm_mul, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), div_pow, sq_sqrt hp.1.le]
-  exact (mul_le_mul_of_nonneg_left (bounds ht hr ⟨hp.1, hp.2.le⟩).2.2
+  exact (mul_le_mul_of_nonneg_left (bounds ⟨ht.1.le, ht.2⟩ hr ⟨hp.1, hp.2.le⟩).2.2
     (sq_nonneg _)).trans_eq (by ring)
 
 theorem pivot_flux_left (k : Bool) (hs : 0 < q.1.2)

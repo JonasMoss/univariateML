@@ -112,7 +112,7 @@ private theorem small_lim (ht : t < 1) :
   have ha : Tendsto (fun z : ℝ × ℝ ↦ z.1) (axis t) (𝓝 t) := tendsto_fst
   simpa [zero_rpow (sub_pos.mpr ht).ne'] using hp.rpow (ha.const_sub 1) (.inr (sub_pos.mpr ht))
 
-private theorem gap_lim (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
+private theorem gap_lim_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 / z.2 ^ z.1) (axis t) (𝓝 1) := by
   have hp : Tendsto (fun z : ℝ × ℝ ↦ z.2) (axis t) (𝓝 0) :=
     tendsto_snd.mono_right nhdsWithin_le_nhds
@@ -128,6 +128,10 @@ private theorem gap_lim (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : �
   have hx := hz.2.1
   rw [rpow_sub hx 1 z.1, rpow_one, div_le_iff₀ (by positivity)]
   exact (gap_le_power_add hz.1 hr' ⟨hx.le,hzp⟩).trans_eq (by field_simp)
+
+private theorem gap_lim (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
+    Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 / z.2 ^ z.1) (axis t) (𝓝 1) :=
+  gap_lim_closed ⟨ht.1.le, ht.2⟩ hr
 
 private theorem norms (r : ℝ) (ht : t < 1) :
     Tendsto (fun z : ℝ × ℝ ↦ dN z.1 r z.2) (axis t) (𝓝 1) ∧

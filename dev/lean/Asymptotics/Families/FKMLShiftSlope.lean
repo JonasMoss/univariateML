@@ -106,7 +106,7 @@ private theorem score_derivative (ht : 0 < t) (hp : p ∈ Ioo (0 : ℝ) 1) :
   rw [hloc]
   ring
 
-private theorem bounds (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
+private theorem bounds (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
     (hp : p ∈ Ioc (0 : ℝ) (1 / 2)) :
     |displacement t r p| ≤ 1 ∧ 1 / 2 ≤ jac t r p ∧ |locationScore t r p| ≤ 4 / p := by
   have h := hp.1
@@ -120,7 +120,7 @@ private theorem bounds (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : �
     rw [abs_neg, abs_of_nonneg (by positivity)]
     exact inv_le_one_of_one_le₀ hd
   · unfold jac
-    exact ht.1.le.trans (le_mul_of_one_le_right (by linarith [ht.1]) hd)
+    exact ht.1.trans (le_mul_of_one_le_right (by linarith [ht.1]) hd)
   have hL : p ^ (-t) ≤ p⁻¹ := by
     rw [← Real.rpow_neg_one]
     exact rpow_le_rpow_of_exponent_ge h hp1 (by linarith [ht.2])
@@ -136,7 +136,7 @@ private theorem bounds (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : �
     _ ≤ 2 * p⁻¹ + 2 * p⁻¹ := by gcongr <;> linarith [ht.1, ht.2, hr.1, hr.2]
     _ = _ := by ring
 
-private theorem curv_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
+private theorem curv_bound (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     ∃ C > (0 : ℝ), ∀ p ∈ Ioc (0 : ℝ) (1 / 2), |K t r p| ≤ C / p ^ 2 := by
   obtain ⟨C, hC, h⟩ := envelope ht hr zero_lt_one
   refine ⟨C + 2, by linarith, fun p hp ↦ ?_⟩
@@ -145,7 +145,7 @@ private theorem curv_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 
   have hgap : p ≤ gap t r p :=
     (self_le_rpow_of_le_one hx.le hp1.le ht.2.le).trans (power_le_gap
       (by linarith [ht.1]) ⟨hr.1, by linarith [hr.2]⟩ ⟨hx.le, hp1⟩)
-  have he := exponent ht
+  have he := exponent_closed ht
   have hβ : 0 < 1 / t - 1 := by linarith [he.1]
   have hsmall : (1 / t - 1) / gap t r p ^ 2 ≤ 1 / p ^ 2 := by
     gcongr
@@ -158,7 +158,7 @@ private theorem curv_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 
   rw [abs_le, add_div, show 2 / p ^ 2 = 2 * (1 / p ^ 2) by ring]
   constructor <;> linarith only [hbig, hsmall, hc, div_nonneg hβ.le (sq_nonneg (gap t r p))]
 
-private theorem slow_slope_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem slow_slope_bound (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     ∃ C > (0 : ℝ), ∃ d ∈ Ioo (0 : ℝ) 1, ∀ p ∈ Ioo (0 : ℝ) d,
       |scoreSlope t r p| ≤ C * jac t r p := by
@@ -194,7 +194,7 @@ private theorem slow_slope_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
 
 /-- A shift measured in fast-end gap units changes the opposite shape score
 by at most a constant times its size, even at arbitrarily small positive gaps. -/
-theorem shift_slope (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
+theorem shift_slope_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     ∃ C > (0 : ℝ), ∃ d > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) d, ∀ u ∈ Ioo (0 : ℝ) d,
       |rightScore t r u - rightScore t r p| ≤ C * |gap t r u - gap t r p| := by
   obtain ⟨C, hC, d, hd, h⟩ := slow_slope_bound ht hr
@@ -221,5 +221,10 @@ theorem shift_slope (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 
       mul_le_mul_of_nonneg_left (le_abs_self (gap t r u - gap t r p)) hC.le]
   constructor <;> linarith only [h₁ hu hp hpu, h₂ hu hp hpu,
     mul_le_mul_of_nonneg_left (neg_le_abs (gap t r u - gap t r p)) hC.le]
+
+theorem shift_slope (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
+    ∃ C > (0 : ℝ), ∃ d > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) d, ∀ u ∈ Ioo (0 : ℝ) d,
+      |rightScore t r u - rightScore t r p| ≤ C * |gap t r u - gap t r p| :=
+  shift_slope_closed ⟨ht.1.le, ht.2⟩ hr
 
 end Asymptotics.FKMLMixed

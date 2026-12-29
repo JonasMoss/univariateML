@@ -36,7 +36,7 @@ def MultiPath (k : Bool) (q : Chart) (c : ℝ) : Prop :=
         |multiNet k q p u b b x| * (c * gap q.2.1 q.2.2 p / 4) ≤
           C * (‖x‖ + 2 * |b|) * ‖x‖
 
-private theorem multi_combined (k : Bool) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem multi_combined (k : Bool) (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hC : 0 < C) (hc : 0 < c) (hp : 0 < p) (hG : p ^ q.2.1 ≤ gap q.2.1 q.2.2 p)
     (hm : |m| ≤ 1 / 4) {u v K : ℝ}
     (hpen : logAt q p (multiStep k q.2.1 m (x 0) (x 1) (x 2)) -
@@ -65,7 +65,7 @@ private theorem multi_combined (k : Bool) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
     have hcross : pivotFactor k q.2.1 m b * R * M ≤ 2 * (|m| + |b|) * (C * ‖x‖) := by
       apply (mul_le_mul_of_nonneg_right (le_abs_self _) hM.le).trans
       rw [abs_mul, mul_assoc]
-      exact mul_le_mul (factor_bound k ht hm b) hR (by positivity) (by positivity)
+      exact mul_le_mul (factor_bound_closed k ht hm b) hR (by positivity) (by positivity)
     apply (mul_le_mul_of_nonneg_right hsum hM.le).trans
     rw [add_mul]
     apply (add_le_add ((mul_le_mul_of_nonneg_right (le_abs_self _) hM.le).trans hN) hcross).trans
@@ -82,7 +82,7 @@ private theorem multi_combined (k : Bool) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
 
 /-- A common integrable envelope controls the upper comparison for any
 feasible candidate and the reverse comparison at the reference endpoint. -/
-theorem multi_left (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem multi_left (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (c : ℝ) (hc : c ∈ Ioc (0 : ℝ) 1)
     (h : MultiPath k q c) : MultiLeft k q c := by
   obtain ⟨C, hC, e, he, hpath⟩ := h

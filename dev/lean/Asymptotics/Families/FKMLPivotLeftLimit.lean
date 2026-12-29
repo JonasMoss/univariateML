@@ -34,16 +34,16 @@ private theorem smooth_eval {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F
     ((hf.continuousAt_fderiv one_ne_zero).comp continuousAt_fst).clm_apply continuousAt_snd
   exact hc.tendsto.comp (hx.prodMk_nhds hy)
 
-private theorem w_lim (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
+private theorem w_lim (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     Tendsto (fun z : ℝ × ℝ ↦ W z.1 r z.2) (axis t) (𝓝 (1 / t)) := by
   have ha : Tendsto (fun z : ℝ × ℝ ↦ z.1) (axis t) (𝓝 t) := tendsto_fst
-  apply ((gap_lim ht hr).div ha (show t ≠ 0 by linarith [ht.1])).congr
+  apply ((gap_lim_closed ht hr).div ha (show t ≠ 0 by linarith [ht.1])).congr
   intro z
   unfold W
   rw [Pi.div_apply]
   ring
 
-private theorem speed_lim (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem speed_lim (k : Bool) (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     Tendsto (fun z : ℝ × ℝ ↦ z.1 * pivotSpeed k z.1 r z.2 + log z.2) (axis t)
       (𝓝 (if k then 0 else 1 / t)) := by
@@ -71,7 +71,7 @@ private theorem speed_lim (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
   field_simp
   ring
 
-private theorem da_lim (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem da_lim (k : Bool) (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     Tendsto (fun z : ℝ × ℝ ↦ daY k z.1 r z.2) (axis t) (𝓝 ((1,0,0), 1/t * (-1/t))) ∧
     Tendsto (fun z : ℝ × ℝ ↦ z.2 ^ z.1 * pivotSpeed k z.1 r z.2) (axis t) (𝓝 0) := by
@@ -109,7 +109,7 @@ private theorem da_lim (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
   intro z
   ring
 
-private theorem limits (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem limits (k : Bool) (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     ∃ A B₀ : ℝ,
       Tendsto (fun z : ℝ × ℝ ↦ dpS k z.1 r z.2) (axis t) (𝓝 A) ∧
@@ -130,7 +130,7 @@ private theorem limits (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
   have h₁ := (smooth_eval hU hX hA.fst_nhds).mul (pl_zero ht0)
   have h₂ := hU'.mul hW
   have h₃ := (smooth_eval hV hY hA).mul (pa_zero ht0)
-  have hs := (gap_lim ht hr).mul ((h₁.add h₂).add h₃)
+  have hs := (gap_lim_closed ht hr).mul ((h₁.add h₂).add h₃)
   simp only [mul_zero, add_zero] at hs
   have hPL : Tendsto (fun z : ℝ × ℝ ↦ log z.2 • dpX z.1 z.2) (axis t) (𝓝 (0,0,0)) := by
     have hl : Tendsto (fun z : ℝ × ℝ ↦ z.2 * log z.2) (axis t) (𝓝 0) := by
@@ -156,7 +156,7 @@ private theorem limits (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
   simp only [daS, daY, Function.comp_apply]
   field_simp
 
-private theorem gap_jac (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
+private theorem gap_jac (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
     (hp : p ∈ Ioo (0 : ℝ) (1 / 2)) : gap t r p ≤ 6 * (p * jac t r p) := by
   have ht0 : 0 < t := by linarith [ht.1]
   have hp1 : p < 1 := by linarith [hp.2]
@@ -171,7 +171,7 @@ private theorem gap_jac (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : �
 
 /-- Both score derivatives have at most a simple pole in the gap.
 The derivative of the scaled location score stays bounded. -/
-theorem uniform (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+theorem uniform_closed (k : Bool) (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     ∃ C > (0 : ℝ), ∃ e ∈ Ioo (0 : ℝ) 1, ∀ p ∈ Ioo (0 : ℝ) e,
       (∃ d : ℝ, HasDerivAt (pivotScore k t r) d p ∧ |d| * gap t r p ≤ C * jac t r p) ∧
@@ -224,5 +224,17 @@ theorem uniform (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     exact hA.le.trans (show 1 ≤ C by unfold C; linarith [abs_nonneg A₀, abs_nonneg B₀])
   rw [hv]
   exact hB.le.trans (show |B₀| + 1 ≤ C by unfold C; linarith [abs_nonneg A₀])
+
+theorem uniform (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
+    ∃ C > (0 : ℝ), ∃ e ∈ Ioo (0 : ℝ) 1, ∀ p ∈ Ioo (0 : ℝ) e,
+      (∃ d : ℝ, HasDerivAt (pivotScore k t r) d p ∧ |d| * gap t r p ≤ C * jac t r p) ∧
+      ∀ a : ℝ, |a - t| ≤ e → ∀ v : ℝ → ℝ, ∀ g : ℝ, v a = p →
+        HasDerivAt v (v a * pivotSpeed k a r (v a)) a →
+        (∀ᶠ z in 𝓝 a, gap z r (v z) = (if k then 1 else z / t) * g) →
+        ∃ A B : ℝ, HasDerivAt (fun z ↦ pivotScore k z r (v z)) A a ∧
+          HasDerivAt (fun z ↦ scaledLocation z r (v z)) B a ∧
+          |gap a r p * A| ≤ C ∧ |B| ≤ C :=
+  uniform_closed k ⟨ht.1.le, ht.2⟩ hr
 
 end Asymptotics.FKMLMixed.PivotLeft

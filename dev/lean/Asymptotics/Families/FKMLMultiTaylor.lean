@@ -72,7 +72,7 @@ private def gpow (t g : ℝ) (v : V) := log g * (g ^ power t v * log g)
 
 private abbrev near := (𝓝 (0 : V)) ×ˢ (𝓝[>] (0 : ℝ))
 
-private theorem limits (ht : t ∈ Ioo (1 / 2 : ℝ) 1) :
+private theorem limits (ht : t ∈ Ico (1 / 2 : ℝ) 1) :
     Tendsto (fun z : V × ℝ ↦ augment t z.2 z.1) near (𝓝 0) ∧
     Tendsto (fun z : V × ℝ ↦ gpow t z.2 z.1) near (𝓝 0) := by
   have ht₀ : 0 < t := by linarith [ht.1]
@@ -105,7 +105,7 @@ private theorem base_deriv {g : ℝ} {v : V} (hg : 0 < g)
   apply hd.congr_fderiv
   ext x <;> simp [jacobian, augment, liftBase]
 
-private theorem bounded_aug (ht : t ∈ Ioo (1 / 2 : ℝ) 1) :
+private theorem bounded_aug (ht : t ∈ Ico (1 / 2 : ℝ) 1) :
     ∃ C > (0 : ℝ), ∀ᶠ z : V × ℝ in near, DifferentiableAt ℝ (augment t z.2) z.1 ∧
       ‖fderiv ℝ (augment t z.2) z.1‖ ≤ C ∧
       HasFDerivAt (liftBase t z.2) (jacobian t (augment t z.2 z.1)) z.1 := by
@@ -134,7 +134,7 @@ private theorem bounded_aug (ht : t ∈ Ioo (1 / 2 : ℝ) 1) :
     (ContinuousLinearMap.le_opNorm _ x).trans (mul_le_mul_of_nonneg_right
       (h1.le.trans (le_add_of_nonneg_left (norm_nonneg _))) (norm_nonneg x))⟩
 
-private theorem gradient (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem gradient (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     {H : D → ℝ} (hH : ContDiffAt ℝ 2 H 0) :
     ∃ J : P → V →L[ℝ] ℝ, ContDiffAt ℝ 1 J 0 ∧
       ∀ᶠ z : V × ℝ in near, HasFDerivAt (H ∘ liftBase t z.2) (J (augment t z.2 z.1)) z.1 := by
@@ -149,7 +149,7 @@ private theorem gradient (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
   filter_upwards [hd, hb.eventually (hH.eventually (by norm_num))] with z hz h
   exact (h.differentiableAt (by norm_num)).hasFDerivAt.comp z.1 hz.2.2
 
-theorem uniform_taylor (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+theorem uniform_taylor (k : Bool) (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     {F : ℝ × ℝ × ℝ × ℝ × ℝ → ℝ} (hF : AnalyticAt ℝ F (t,r,0,0,1)) :
     ∃ C > (0 : ℝ), ∃ d > (0 : ℝ), ∀ g ∈ Ioo (0 : ℝ) d, ∀ v : V, ‖v‖ ≤ d →
       |F (input k t r g v) - F (input k t r g 0) -

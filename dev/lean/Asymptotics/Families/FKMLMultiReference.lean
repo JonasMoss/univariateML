@@ -32,7 +32,7 @@ private theorem score_split (ht : 0 < t) (r p : ℝ) (v : V) :
   field_simp
   ring
 
-private theorem score_split_bound {p u M A B D h : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem score_split_bound {p u M A B D h : ℝ} (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hM : 0 < M) (h₁ : |pivotScore true t r u - pivotScore true t r p| * M ≤ A * h)
     (h₂ : |pivotScore false t r u - pivotScore false t r p| * M ≤ B * h)
     (h₃ : |rightScore t r u - rightScore t r p| * M ≤ D * h) (v : V) :
@@ -57,19 +57,19 @@ private theorem score_split_bound {p u M A B D h : ℝ} (ht : t ∈ Ioo (1 / 2 :
 
 /-- A common relative clearance at the true and reference endpoints
 controls changes of all the central scores in the dual norm. -/
-theorem multi_score_diff (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+theorem multi_score_diff (k : Bool) (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) {c : ℝ} (hc : c ∈ Ioc (0 : ℝ) 1) :
     ∃ C > (0 : ℝ), ∃ d > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) d, ∀ u ∈ Ioo (0 : ℝ) 1,
       ∀ b : ℝ, |b| ≤ d → gap t r u = pivotGap k (gap t r p) b →
       c * gap t r p ≤ gap t r p + b → ∀ v : V,
       |⟪score t r u, v⟫ - ⟪score t r p, v⟫| * (c * gap t r p / 4) ≤ C * |b| * ‖v‖ := by
-  obtain ⟨A,hA,a,ha,h₁⟩ := PivotLeft.uniform true ht hr
-  obtain ⟨B,hB,b₀,hb₀,h₂⟩ := PivotLeft.uniform false ht hr
-  obtain ⟨D,hD,d₀,hd₀,h₃⟩ := shift_slope ht hr
+  obtain ⟨A,hA,a,ha,h₁⟩ := PivotLeft.uniform_closed true ht hr
+  obtain ⟨B,hB,b₀,hb₀,h₂⟩ := PivotLeft.uniform_closed false ht hr
+  obtain ⟨D,hD,d₀,hd₀,h₃⟩ := shift_slope_closed ht hr
   let e := min a (min b₀ d₀)
   have he : e ∈ Ioo (0 : ℝ) 1 :=
     ⟨lt_min ha.1 (lt_min hb₀.1 hd₀), (min_le_left _ _).trans_lt ha.2⟩
-  obtain ⟨δ,hδ,_,hs⟩ := path_radius ht hr he
+  obtain ⟨δ,hδ,_,hs⟩ := path_radius_closed ht hr he
   let d := min δ (1/4)
   have hd : 0 < d := lt_min hδ.1 (by norm_num)
   refine ⟨2 * A + 2 * (2 * B) + 2 * D, by positivity, d, hd, ?_⟩

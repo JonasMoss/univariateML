@@ -26,7 +26,7 @@ variable {Z : E → ℝ} {t r g : ℝ}
 def mainLog (k : Bool) (t r g : ℝ) (Z : E → ℝ) (v : V) :=
   (1 / (t + v 1) - 1) * log g + smoothLog t Z (input k t r g v)
 
-theorem arg_near (k : Bool) (ht : t ∈ Ioo (1/2:ℝ) 1) {P : E → Prop}
+theorem arg_near (k : Bool) (ht : t ∈ Ico (1/2:ℝ) 1) {P : E → Prop}
     (h : ∀ᶠ e in 𝓝 (base t r), P e) :
     ∃ δ > (0:ℝ), ∀ g ∈ Ioo (0:ℝ) δ, ∀ v : V, ‖v‖ ≤ δ → P (input k t r g v) := by
   have ht₀ : 0 < t := by linarith [ht.1]
@@ -61,7 +61,7 @@ theorem arg_diff (k : Bool) (ht : 0 < t) (hg : 0 < g) (r : ℝ) :
 def Valid (Z : E → ℝ) (e : E) : Prop :=
   0 < e.1 ∧ 0 < Z e ∧ prob Z e < 1 ∧ equation e (Z e) = e.2.2.2.2
 
-theorem control (k : Bool) (ht : t ∈ Ioo (1/2:ℝ) 1) :
+theorem control (k : Bool) (ht : t ∈ Ico (1/2:ℝ) 1) :
     ∃ Z : E → ℝ, ∃ C > (0:ℝ), ∃ d ∈ Ioo (0:ℝ) 1, ∀ g ∈ Ioo (0:ℝ) d,
       DifferentiableAt ℝ (mainLog k t r g Z) 0 ∧
       ∀ v : V, ‖v‖ ≤ d → Valid Z (input k t r g v) ∧

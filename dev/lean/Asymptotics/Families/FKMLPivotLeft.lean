@@ -24,7 +24,7 @@ namespace Asymptotics.FKMLMixed
 
 variable {q : Chart} {t r c C p m b x G M : ℝ}
 
-private theorem factor_bound (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem factor_bound_closed (k : Bool) (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hm : |m| ≤ 1 / 4) (b : ℝ) :
     |pivotFactor k t m b| ≤ 2 * (|m| + |b|) := by
   have ht0 : 0 < t := by linarith [ht.1]
@@ -33,9 +33,14 @@ private theorem factor_bound (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
   cases k
   · simp only [pivotFactor, Bool.false_eq_true, ↓reduceIte, abs_div, abs_neg,
       abs_of_pos ht0, div_le_iff₀ ht0]
-    linarith only [abs_sub m b, mul_le_mul_of_nonneg_left ht.1.le h]
+    linarith only [abs_sub m b, mul_le_mul_of_nonneg_left ht.1 h]
   simp only [pivotFactor, ↓reduceIte, abs_div, abs_of_pos hm0, div_le_iff₀ hm0]
   linarith only [abs_sub m b, mul_le_mul_of_nonneg_left (abs_le.mp hm).1 h, h]
+
+private theorem factor_bound (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+    (hm : |m| ≤ 1 / 4) (b : ℝ) :
+    |pivotFactor k t m b| ≤ 2 * (|m| + |b|) :=
+  factor_bound_closed k ⟨ht.1.le, ht.2⟩ hm b
 
 private theorem envelope_bound (hC : 0 < C) (hc : 0 < c) (hp : 0 < p) (hG : p ^ t ≤ G)
     {A E : ℝ} (hE : 0 ≤ E) (hA : A * (c * G / 4) ≤ 4 * C * E) :

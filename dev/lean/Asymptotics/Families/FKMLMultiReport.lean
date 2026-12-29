@@ -57,7 +57,8 @@ private theorem multi_control (s : IIDSample P unitLaw) (k : Bool) (hq : q ∈ d
     MultiBound k s q := by
   apply multi_bound k s hq ht hr
   intro c hc
-  exact multi_left k hq ht hr c hc (multi_path k hq ht hr c hc)
+  have ht' := show q.2.1 ∈ Ico (1/2:ℝ) 1 from ⟨ht.1.le, ht.2⟩
+  exact multi_left k hq ht' hr c hc (multi_path k hq ht' hr c hc)
 
 /-- For any measurable sequence of eventual global maximizers, the
 fractional endpoint converges at rate n^t independently of the projected

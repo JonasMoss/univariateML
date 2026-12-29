@@ -64,8 +64,37 @@ theorem multi_log (k : Bool) (hq : q ∈ domain) (ht : 0 < q.2.1)
   simp [multiStep, logDensity, slopeQ]
   ring
 
-theorem multi_small_gap (k : Bool) {t g d : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
-    (ha : t + x 1 ∈ Ioo (1 / 2 : ℝ) 1) (hx : ‖x‖ ≤ 1 / 2)
+private theorem curvature_near {t : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1) :
+    ∃ c > (0 : ℝ), ∃ d ∈ Ioo (0 : ℝ) 1, ∀ a : ℝ, |a - t| ≤ d →
+      a ∈ Ioo (0 : ℝ) 1 ∧ ∀ r ∈ Icc (-1 : ℝ) 1, ∀ p ∈ Ioo (0 : ℝ) d,
+      curvature a r p + 2 * c / (gap a r p) ^ 2 ≤ 0 := by
+  have ht₀ : 0 < t := by linarith [ht.1]
+  have hb := sub_pos.mpr ht.2
+  have h := power_zero (half_pos hb)
+  obtain ⟨D,hD,hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp
+    (h.eventually_lt_const (show 0 < (1-t)/16 by positivity))
+  let d := min D (min (t/2) ((1-t)/2))
+  change 0 < D at hD
+  have hd : 0 < d := by unfold d; positivity
+  have hd' : d ≤ t/2 := (min_le_right _ _).trans (min_le_left _ _)
+  have hd'' : d ≤ (1-t)/2 := (min_le_right _ _).trans (min_le_right _ _)
+  refine ⟨(1-t)/64, by positivity, d, ⟨hd, by linarith [ht.2]⟩, fun a ha ↦ ?_⟩
+  obtain ⟨hl,hu⟩ := abs_le.mp ha
+  have ha' : a ∈ Ioo (0:ℝ) 1 := ⟨by linarith, by linarith⟩
+  refine ⟨ha', fun r hr p hp ↦ ?_⟩
+  have hp' : p < 1/2 := by linarith [hp.2, ht.2]
+  have hx : p ^ ((1-t)/2) < (1-t)/16 := hsub ⟨hp.1,hp.2.trans_le (min_le_left _ _)⟩
+  have hy := rpow_le_rpow_of_exponent_ge hp.1 (by linarith : p ≤ 1)
+    (show (1-t)/2 ≤ 1-a by linarith)
+  have hc := FKMLFractionalDensity.curvature_negative ha' hr ⟨hp.1,hp'.le⟩ (by linarith)
+  have hg := (rpow_pos_of_pos hp.1 a).trans_le
+    (power_le_gap ha'.1 hr ⟨hp.1.le, by linarith⟩)
+  rw [← le_neg_iff_add_nonpos_right, ← neg_div, le_div_iff₀ (by positivity)]
+  change gap a r p ^ 2 * curvature a r p ≤ -(1-a)/16 at hc
+  linarith
+
+theorem multi_small_gap (k : Bool) {t g d : ℝ} (ht : t ∈ Ico (1 / 2 : ℝ) 1)
+    (ha : t + x 1 ∈ Ioo (0 : ℝ) 1) (hx : ‖x‖ ≤ 1 / 2)
     (hd : d ≤ 1 / 2) (hm : |m| ≤ d) (hg : 0 < g + m) :
     0 < multiGap k t g m x ∧ multiGap k t g m x ≤ 4 * (g + d) := by
   have ht₀ : 0 < t := by linarith [ht.1]
@@ -77,7 +106,7 @@ theorem multi_small_gap (k : Bool) {t g d : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1
       linarith [add_one_le_exp (x 0), (abs_le.mp ((PiLp.norm_apply_le x 0).trans hx)).1]
     have hf : (t + x 1) / (t * exp (x 0)) ≤ 4 := by
       rw [div_le_iff₀ (by positivity)]
-      linarith [mul_le_mul ht.1.le he (by norm_num) ht₀.le, ha.2]
+      linarith [mul_le_mul ht.1 he (by norm_num) ht₀.le, ha.2]
     simp only [multiGap, Bool.false_eq_true, ↓reduceIte]
     exact ⟨mul_pos (div_pos ha₀ (mul_pos ht₀ (exp_pos _))) hg,
       mul_le_mul hf (by linarith) hg.le (by norm_num)⟩
@@ -88,16 +117,16 @@ theorem multi_small_gap (k : Bool) {t g d : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1
 /-- The same small probability neighborhood works for all the perturbed
 shapes, including the lower constraint at the opposite end. -/
 theorem multi_prob (k : Bool) {t r e : ℝ}
-    (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
+    (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
     (he : e ∈ Ioo (0 : ℝ) 1) :
     ∃ d ∈ Ioc (0 : ℝ) e, d ≤ 1 / 2 ∧
     ∀ p ∈ Ioo (0 : ℝ) d, ∀ (x : V), ‖x‖ ≤ d →
-    t + x 1 ∈ Ioo (1 / 2 : ℝ) 1 → r + x 2 ∈ Icc (-1 : ℝ) 1 →
+    t + x 1 ∈ Ioo (0 : ℝ) 1 → r + x 2 ∈ Icc (-1 : ℝ) 1 →
     ∀ m : ℝ, |m| ≤ d → 0 < gap t r p + m →
     ∃ v ∈ Ioo (0 : ℝ) e, gap (t + x 1) (r + x 2) v = multiGap k t (gap t r p) m x ∧
       gap (t + x 1) (r + x 2) v ≤ 1 / 2 := by
   have h : e / 4 ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [he.1], by linarith [he.2]⟩
-  obtain ⟨d, hd, hd', hsmall⟩ := path_radius ht hr h
+  obtain ⟨d, hd, hd', hsmall⟩ := path_radius_closed ht hr h
   refine ⟨d, ⟨hd.1, by linarith [hd.2,he.1]⟩, hd', ?_⟩
   intro p hp x hx ha hs m hm hg
   have ha₀ : 0 < t + x 1 := by linarith [ha.1]
@@ -109,7 +138,7 @@ theorem multi_prob (k : Bool) {t r e : ℝ}
   obtain ⟨v, hv, hv'⟩ := shifted_exists ha₀ (r + x 2) he hl (by linarith)
   exact ⟨v, hv, hv', by rw [hv']; linarith [he.2]⟩
 
-theorem multi_penalty (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem multi_penalty (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) :
     ∃ C > (0 : ℝ), ∃ d > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) d,
       ∀ (m b : ℝ) (x : V), |m| ≤ d → |b| ≤ d → ‖x‖ ≤ d →
@@ -122,7 +151,7 @@ theorem multi_penalty (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 
         pivotFactor k q.2.1 m b * multiRef k q.2.1 q.2.2 x u +
         C * charge q.2.1 q.2.2 p m b ≤ 0 := by
   have ht₀ : 0 < q.2.1 := by linarith [ht.1]
-  obtain ⟨c,hc,e,he,hcurv⟩ := uniform_curvature_all ht
+  obtain ⟨c,hc,e,he,hcurv⟩ := curvature_near ht
   obtain ⟨d,hd,hd',hprob⟩ := multi_prob k ht hr he
   refine ⟨c / 64, by positivity, d, hd.1, ?_⟩
   intro p hp m b x hm hb hx hs hgm hgb u hu hu'
