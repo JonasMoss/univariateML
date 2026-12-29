@@ -614,7 +614,7 @@ one-half claim. With both shapes held the fit is always uniform.
 ## One contact side
 
 **Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
-At $\mu_0=\sigma_0=1$, six of the 15 free subsets have estimator
+At $\mu_0=\sigma_0=1$, seven of the 15 free subsets have estimator
 limits in each of the three regimes, with either endpoint in contact.
 The other shape $r$ ranges over $[-1,1)$.
 
@@ -648,11 +648,14 @@ The other shape $r$ ranges over $[-1,1)$.
   a left contact and its negative at a right contact. The scaled contact
   displacement retains its independent exponential law.
 * With [location and the opposite shape](../../lean/Asymptotics/Families/FKMLContactOppositeFast.lean)
-  free and $1/2\le r<1$, location has its exponential limit independently
-  of the shape error. The shape law agrees with the fit at known location.
+  free, the critical and fractional proofs give an exponential location
+  limit independent of the shape error. The [regular proof](../../lean/Asymptotics/Families/FKMLContactShiftLimit.lean)
+  gives the same independence, including at the lower shape bound. The shape law agrees with the fit at known location.
 
-The subsets still awaiting joint proofs each combine
-at least one shape with location, scale or both.
+Eight subsets per regime remain. With the contact shape held, these
+are scale with the opposite shape, and both location and scale with
+the opposite shape. With the contact shape free, each nonempty subset
+of location and scale remains, with the opposite shape held or free.
 When location is free and the contact shape held, the endpoint limit
 already holds with nuisance parameters free. This count excludes
 likelihood gains and selection probabilities.
