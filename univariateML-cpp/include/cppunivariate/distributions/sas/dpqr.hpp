@@ -3,6 +3,7 @@
 #pragma once
 #include "../norm/dpqr.hpp"
 #include "../../core/precision.hpp"
+#include "../../special/compensated_log.hpp"
 
 namespace cppunivariate { namespace sas_detail {
 
@@ -15,15 +16,23 @@ inline bool valid(double mu,double sigma,double epsilon,double delta) {
       sigma>0 && std::isfinite(sigma) && delta>0 && std::isfinite(delta);
 }
 
+// When two large shape terms cancel, the low word of the reduced
+// logarithm is magnified by delta. Sum the entire series in two words.
+inline tw::Number logarithm(tw::Number x,bool precise) {
+  if (!precise) return tw::log(x);
+  const auto a=special::compensated_log::logarithm({x.high,x.low});
+  return {a.high,a.low};
+}
+
 // Carry the low word through subtraction of the shape offset. For
 // small ratios use asinh(x) = 2 atanh(x/(1+hypot(1,x))).
-inline tw::Number inverse_sinh(tw::Number x) {
-  if (x.high<0) return tw::negative(inverse_sinh(tw::negative(x)));
-  if (x.high>1e14) return tw::add(tw::log(x),tw::log_two());
+inline tw::Number inverse_sinh(tw::Number x,bool precise=false) {
+  if (x.high<0) return tw::negative(inverse_sinh(tw::negative(x),precise));
+  if (x.high>1e14) return tw::add(logarithm(x,precise),tw::log_two());
   if (x.high<1e-14) return x;
   const auto h=tw::root(tw::add({1,0},tw::multiply(x,x)));
-  if (x.high<.3) return tw::twice_atanh(tw::divide(x,tw::add({1,0},h)));
-  return tw::log(tw::add(x,h));
+  if (x.high<.3 && !precise) return tw::twice_atanh(tw::divide(x,tw::add({1,0},h)));
+  return logarithm(tw::add(x,h),precise);
 }
 
 struct Transform {
@@ -32,8 +41,10 @@ struct Transform {
     auto y=tw::sum(x,-mu);
     const bool large=!std::isfinite(y.high);
     if (large) y=tw::sum(x/2,-mu/2);
-    const double h=std::hypot(y.high,large ? sigma/2 : sigma);
-    log_radius=std::isfinite(h) ? std::log(h)+(large ? tw::log_two().high : 0)
+    const bool tiny=std::max(std::abs(y.high),sigma)<std::numeric_limits<double>::min();
+    const double h=tiny ? std::hypot(std::ldexp(y.high,54),std::ldexp(sigma,54)) :
+                          std::hypot(y.high,large ? sigma/2 : sigma);
+    log_radius=std::isfinite(h) ? std::log(h)+(large ? 1 : tiny ? -54 : 0)*tw::log_two().high
                                : std::log(std::hypot(y.high/2,sigma/2))+tw::log_two().high;
     if (y.high==0) {u=-epsilon; return;}
     int ey,es;
@@ -41,10 +52,11 @@ struct Transform {
     const double s=std::frexp(sigma,&es);
     const auto ratio=tw::divide(tw::scaled(y,-ey),{s,0});
     const int power=ey-es+int(large);
+    const bool precise=delta>32 && std::abs(epsilon)>32;
     tw::Number t;
     if (power>50) {
       const auto a=y.high<0 ? tw::negative(ratio) : ratio;
-      t=tw::add(tw::log(a),tw::multiply(tw::log_two(),{double(power+1),0}));
+      t=tw::add(logarithm(a,precise),tw::multiply(tw::log_two(),{double(power+1),0}));
       if (y.high<0) t=tw::negative(t);
     } else if (power < -50) {
       int ed;
@@ -52,7 +64,7 @@ struct Transform {
       const auto v=tw::scaled(tw::multiply(ratio,{d,0}),power+ed);
       u=tw::add(v,{-epsilon,0}).high;
       return;
-    } else t=inverse_sinh(tw::scaled(ratio,power));
+    } else t=inverse_sinh(tw::scaled(ratio,power),precise);
     u=tw::add(tw::multiply(t,{delta,0}),{-epsilon,0}).high;
   }
 };

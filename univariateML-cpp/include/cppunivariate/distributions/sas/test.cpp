@@ -73,6 +73,12 @@ TEST_CASE("sas: the normal subfamily and reflection") {
 
 TEST_CASE("sas: scaled transforms and domain checks") {
   namespace d=cppunivariate::distributions;
+  // The two shape terms almost cancel at this binary64 observation.
+  const double tail=d::psas(.028295231154891156,-1,.875,1e6,1e6,true,false);
+  CHECK(std::abs(tail/1.0000000000820878e-300-1)<1e-11);
+  const double tiny=std::numeric_limits<double>::denorm_min();
+  CHECK(d::dsas(tiny,0,tiny,0,.5,true)+std::log(tiny)==
+        doctest::Approx(d::dsas(1,0,1,0,.5,true)).epsilon(1e-12));
   const double q=d::qsas(.5,0,1e-300,712,1,true,false);
   CHECK(std::isfinite(q));
   CHECK(d::psas(q,0,1e-300,712,1,true,false)==doctest::Approx(.5).epsilon(1e-13));
