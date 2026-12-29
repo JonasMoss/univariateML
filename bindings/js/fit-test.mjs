@@ -542,3 +542,28 @@ test('vg reports singular fits and preserves conditional tilt and Laplace decisi
  assert.equal(m.dvg(Float64Array.of(0),[.5,2,0,0],true,true)[0],Infinity);
  assert.ok(Math.abs(m.pvg(Float64Array.of(0),[1,2,.5,0],true,false)[0]-.375)<1e-14);
 });
+
+test('sas distinguishes concentration, shape fits and the normal subfamily',()=>{
+ const x=Float64Array.of(-3,-1,0,.25,1,2,6);
+ for (const held of [{},{epsilon:1},{mu:.25},{mu:-1,epsilon:0}]) {
+  const r=m.fitsas(x,held,{});
+  assert.equal(r.kind,'nomle');
+  assert.equal(r.reason,'unbounded');
+ }
+ assert.equal(m.fitsas(Float64Array.of(2,2),{mu:-1,delta:1},{}).reason,'unattained');
+ const shapes=m.fitsas(x,{mu:0,sigma:1},{});
+ assert.equal(shapes.certified,true);
+ assert.equal(shapes.unique,true);
+ const normal=m.fitsas(x,{epsilon:0,delta:1},{});
+ const reference=m.fitnorm(x,{},{});
+ assert.equal(normal.certified,true);
+ assert.equal(normal.estimates.mu,reference.estimates.mean);
+ assert.equal(normal.estimates.sigma,reference.estimates.sd);
+ assert.deepEqual(m.dsas(x,[1,2,0,1],true,true),m.dnorm(x,[1,2],true,true));
+ const lp=Float64Array.of(-.01,-2,-800,-10000);
+ const p=[-1,2,.6,.7];
+ for(const lower of [true,false]) {
+  const back=m.psas(m.qsas(lp,p,lower,true),p,lower,true);
+  for(let i=0;i<lp.length;++i) assert.ok(Math.abs(back[i]/lp[i]-1)<1e-11);
+ }
+});

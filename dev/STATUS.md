@@ -42,6 +42,8 @@ versions of this page are in its git history.
   reports unbounded likelihood for every unrestricted sample and supports conditional fits.
   The [variance-gamma fitter](research/evaluations/2026-12-28-vg.md) adds the gamma mixing face,
   including the asymmetric Laplace location interval.
+  The [sinh–arcsinh normal fitter](research/evaluations/2026-12-29-sas.md)
+  detects the unrestricted spike and certifies shape fits at fixed location and scale.
   The [classical hyperbolic fitter](../univariateML-cpp/include/cppunivariate/distributions/hyperbolic/README.md)
   uses a [global search](research/evaluations/2026-12-28-hyperbolic-global.md)
   for unrestricted fits. It distinguishes [proved conditional solutions](research/evaluations/2026-12-28-hyperbolic-theory.md)

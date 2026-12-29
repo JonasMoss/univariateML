@@ -1,0 +1,40 @@
+test_that("SAS distinguishes spikes, finite suprema and conditional fits", {
+  x <- c(-3, -1, 0, .25, 1, 2, 6)
+  for (held in list(list(), list(epsilon = 1), list(mu = .25), list(mu = -1, epsilon = 0))) {
+    e <- tryCatch(do.call(mlsas, c(list(x = x), held)), error = identity)
+    expect_s3_class(e, "univariateML_nomle")
+    expect_match(conditionMessage(e), "unbounded")
+  }
+  expect_error(mlsas(rep(2, 3), mu = -1, sigma = 2), "unbounded")
+  expect_error(mlsas(rep(2, 3), mu = -1, delta = 1), "not attained")
+  expect_error(mlsas(x, sigma = 0), "sigma")
+  expect_error(mlsas(x, delta = -1), "delta")
+  expect_error(mlsas(x, mu = 0, sigma = 1, iterlim = 1), "converge|iterlim")
+  f <- mlsas(x, mu = 0, sigma = 1)
+  expect_true(attr(f, "certified"))
+  expect_true(attr(f, "unique"))
+  expect_identical(attr(f, "fixed"), c("mu", "sigma"))
+  expect_equal(attr(logLik(f), "df"), 2)
+  expect_equal(as.numeric(logLik(f)), sum(dml(x, f, log = TRUE)), tolerance = 1e-12)
+  mirrored <- mlsas(10 - 8*x, mu = 10, sigma = 8)
+  expect_equal(mirrored[["epsilon"]], -f[["epsilon"]], tolerance = 1e-11)
+  expect_equal(mirrored[["delta"]], f[["delta"]], tolerance = 1e-11)
+})
+
+test_that("SAS recovers normal fits and preserves deep log tails", {
+  x <- c(-3, -1, 0, .25, 1, 2, 6)
+  f <- mlsas(x, epsilon = 0, delta = 1)
+  g <- mlnorm(x)
+  expect_true(attr(f, "certified"))
+  expect_equal(f[["mu"]], g[["mean"]])
+  expect_equal(f[["sigma"]], g[["sd"]])
+  expect_equal(dml(x, f, log = TRUE), dml(x, g, log = TRUE))
+  p <- getFromNamespace("psas", "univariateML")
+  q <- getFromNamespace("qsas", "univariateML")
+  for (lower in c(TRUE, FALSE)) {
+    lp <- c(-.01, -2, -40, -800, -10000)
+    y <- q(lp, -1, 2, .6, .7, lower.tail = lower, log.p = TRUE)
+    expect_equal(p(y, -1, 2, .6, .7, lower.tail = lower, log.p = TRUE), lp, tolerance = 1e-11)
+    expect_equal(p(-y, 1, 2, -.6, .7, lower.tail = !lower, log.p = TRUE), lp, tolerance = 1e-11)
+  }
+})
