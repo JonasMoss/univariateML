@@ -24,7 +24,8 @@ open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal
 open Asymptotics.FKMLMixed
 namespace Asymptotics.FKMLRegular
 
-variable {q : Chart} (hs : 0 < q.1.2) (ha : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+section
+variable {q : Chart} (hs : 0 < q.1.2) (ha : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
 include hs ha hb
 
@@ -70,7 +71,7 @@ private theorem right_local {c : ℝ} (hc : 0 < c) (hbc : q.2.2 < c) :
   linarith only [hsq, sq_nonneg (‖h‖ / s)]
 
 /-- At the slow end all four coordinates may vary simultaneously. -/
-theorem right_bounds_all :
+theorem right_bounds_all_closed :
     ∃ w B : ℝ → ℝ, Measurable w ∧ MemLp w 2 unitLaw ∧ Measurable B ∧
       Integrable B unitLaw ∧ (∀ p, 0 ≤ B p) ∧
       ∃ δ > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, 1 - p < δ → ∀ h : ScoreSpace,
@@ -90,18 +91,18 @@ theorem right_bounds_all :
   have hi := (powerWeight_L2 hd' hd' 100).integrable_sq
   have hw : Measurable W := by unfold W powerWeight; fun_prop
   have hS : Measurable S := (measurable_leftScore _ _).comp (measurable_const.sub measurable_id)
-  have h₂ : MemLp S 2 unitLaw := FKMLMixed.components ha hb 2
+  have h₂ : MemLp S 2 unitLaw := FKMLMixed.components_closed ha hb 2
   let U := fun p : ℝ ↦ contribution q.2.2 q.2.1 (1 - p)
   let T := fun p : ℝ ↦ FKMLMixed.score q.2.1 q.2.2 p 0
   have hT : Measurable T :=
     (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 0).measurable.comp
       (FKMLMixed.measurable_score _ _)
-  have hT₂ : MemLp T 2 unitLaw := FKMLMixed.components ha hb 0
+  have hT₂ : MemLp T 2 unitLaw := FKMLMixed.components_closed ha hb 0
   let F := fun p : ℝ ↦ FKMLMixed.score q.2.1 q.2.2 p 1
   have hF : Measurable F :=
     (PiLp.continuous_apply 2 (fun _ : Fin 3 ↦ ℝ) 1).measurable.comp
       (FKMLMixed.measurable_score _ _)
-  have hF₂ : MemLp F 2 unitLaw := FKMLMixed.components ha hb 1
+  have hF₂ : MemLp F 2 unitLaw := FKMLMixed.components_closed ha hb 1
   let A := fun p ↦ |U p| + 2 + (|T p| + 2 * (|U p| + 2)) +
     (|F p| + 4 * (|U p| + 2)) + |S p|
   have hu : Measurable U := by unfold U contribution; fun_prop
@@ -149,9 +150,9 @@ theorem right_bounds_all :
     apply (abs_sub _ _).trans
     apply add_le_add le_rfl
     rw [abs_div, abs_of_pos ht0, div_le_iff₀ ht0]
-    linarith only [hloc, mul_le_mul_of_nonneg_left ha.1.le (show 0 ≤ |U p| + 2 by positivity)]
+    linarith only [hloc, mul_le_mul_of_nonneg_left ha.1 (show 0 ≤ |U p| + 2 by positivity)]
   have hfast : |leftScore q.2.1 q.2.2 p| ≤ |F p| + 4 * (|U p| + 2) := by
-    have ht : (1 / 2 : ℝ) ^ 2 ≤ q.2.1 ^ 2 := pow_le_pow_left₀ (by norm_num) ha.1.le _
+    have ht : (1 / 2 : ℝ) ^ 2 ≤ q.2.1 ^ 2 := pow_le_pow_left₀ (by norm_num) ha.1 _
     have ht0 : 0 < q.2.1 ^ 2 := by linarith
     have he : leftScore q.2.1 q.2.2 p = F p + locationScore q.2.1 q.2.2 p / q.2.1 ^ 2 := by
       simp [F, FKMLMixed.score]
@@ -179,6 +180,22 @@ theorem right_bounds_all :
     exact mul_le_mul_of_nonneg_right (PiLp.norm_apply_le h 3) (abs_nonneg _)
   unfold residual
   linarith only [(abs_le.mp hj).1, crude hdom hp hh hq hf]
+
+end
+
+variable {q : Chart} (hs : 0 < q.1.2) (ha : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+include hs ha hb
+
+
+theorem right_bounds_all :
+    ∃ w B : ℝ → ℝ, Measurable w ∧ MemLp w 2 unitLaw ∧ Measurable B ∧
+      Integrable B unitLaw ∧ (∀ p, 0 ≤ B p) ∧
+      ∃ δ > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, 1 - p < δ → ∀ h : ScoreSpace,
+        (‖h‖ * |w p| < 1 → |residual q h p| ≤ ‖h‖ ^ 2 * B p) ∧
+        (‖h‖ ≤ 1 → move q h ∈ domain → 0 < density (physical q p) (move q h) →
+          residual q h p ≤ ‖h‖ ^ 2 * B p) :=
+  right_bounds_all_closed hs ⟨ha.1.le, ha.2⟩ hb
 
 /-- The location, scale and slow shape may vary simultaneously. -/
 theorem right_bounds_fixed :

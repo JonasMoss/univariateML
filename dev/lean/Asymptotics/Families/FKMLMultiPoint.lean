@@ -61,20 +61,20 @@ def MultiPoint (k : Bool) (q : Chart) (j : ℝ) : Prop :=
 
 variable {q : Chart} {t : ℝ} {x y : V}
 
-private theorem multi_correction_lower (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem multi_correction_lower (k : Bool) (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hx : ‖x‖ ≤ 1 / 4) (hy : ‖y‖ ≤ 1 / 4) (s : ℝ) :
     -((multiB k t x - multiB k t y) * s) ≤ 28 * |s| * (‖x‖ ^ 2 + ‖y‖ ^ 2) := by
   apply (neg_le_abs _).trans
   rw [abs_mul]
-  have h := (abs_sub _ _).trans (add_le_add (multiB_bound k ht hx) (multiB_bound k ht hy))
+  have h := (abs_sub _ _).trans (add_le_add (multiB_bound_closed k ht hx) (multiB_bound_closed k ht hy))
   exact (mul_le_mul_of_nonneg_right h (abs_nonneg _)).trans_eq (by ring)
 
-theorem multi_point (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem multi_point_closed (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (j : ℝ) (hleft₀ : MultiLeft k q j) :
     MultiPoint k q j := by
   obtain ⟨c, hc, K, hmK, hiK, hnK, L, hL, hleft⟩ := hleft₀
-  obtain ⟨W, B, hw, hw', hm, hi, hn, U, hU, h⟩ := right_bounds_all hq.1 ht hr
-  obtain ⟨hmS, hiS⟩ := pivot_ref_integrable k ht hr
+  obtain ⟨W, B, hw, hw', hm, hi, hn, U, hU, h⟩ := right_bounds_all_closed hq.1 ht hr
+  obtain ⟨hmS, hiS⟩ := pivot_ref_integrable_closed k ht hr
   let S := pivotRef k q.2.1 q.2.2
   let F := fun p ↦ 2 * K p + 28 * |S p| + 6400 * B p
   refine ⟨c, hc, min L (min U (1 / 80)), lt_min hL (lt_min hU (by norm_num)), W, F,
@@ -115,8 +115,8 @@ theorem multi_point (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : 
       show 0 ≤ (m ^ 2 + b ^ 2) * |pivotRef k q.2.1 q.2.2 p| by positivity,
       show 0 ≤ c * (2 / d ^ 2) * (m ^ 2 + b ^ 2) by positivity]
   have hdp := le_of_not_gt hp'
-  have hcharge := mul_le_mul_of_nonneg_left (charge_away ht hr hp hd hdp m b) hc.le
-  have hdif := multi_net_bound k ht p u m b x y (by linarith [small hm]) (by linarith [small hb]) hkx hky
+  have hcharge := mul_le_mul_of_nonneg_left (charge_away_closed ht hr hp hd hdp m b) hc.le
+  have hdif := multi_net_bound_closed k ht p u m b x y (by linarith [small hm]) (by linarith [small hb]) hkx hky
   simp only [multiChange, pivotDiff, ite_eq_left hdp]
   by_cases ho : p ∈ core d
   · simp only [multiCut, indicator_of_mem ho, outside,
@@ -124,14 +124,19 @@ theorem multi_point (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : 
     linarith only [hcharge, hdif]
   have hpd : 1 - p < U := lt_of_lt_of_le
     (by by_contra! hge; exact ho ⟨hdp, by linarith⟩) hdu
-  have h₁ := (h p hp hpd _).2 ((multiStep_norm k ht (by norm_num : (1 : ℝ) / 80 ≤ 1 / 4)
+  have h₁ := (h p hp hpd _).2 ((multiStep_norm_closed k ht (by norm_num : (1 : ℝ) / 80 ≤ 1 / 4)
     (small hm) (small hx) hkx).trans (by norm_num)) hz hf
   have h₂ := (abs_le.mp ((h p hp hpd _).1 hw₁)).1
   simp only [multiCut, indicator_of_notMem ho, outside, indicator_of_mem (mem_compl ho)]
   have hr' := mul_le_mul_of_nonneg_right hB' hD
   unfold D at hr'
   linarith only [hcharge, hdif, h₁, h₂, hr',
-    mul_le_mul_of_nonneg_right (multiStep_sq k ht (small' hm) (small' hx) hkx) hB,
-    mul_le_mul_of_nonneg_right (multiStep_sq k ht (small' hb) (small' hy) hky) hB]
+    mul_le_mul_of_nonneg_right (multiStep_sq_closed k ht (small' hm) (small' hx) hkx) hB,
+    mul_le_mul_of_nonneg_right (multiStep_sq_closed k ht (small' hb) (small' hy) hky) hB]
+
+theorem multi_point (k : Bool) (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (j : ℝ) (hleft₀ : MultiLeft k q j) :
+    MultiPoint k q j :=
+  multi_point_closed k hq ⟨ht.1.le, ht.2⟩ hr j hleft₀
 
 end Asymptotics.FKMLMixed

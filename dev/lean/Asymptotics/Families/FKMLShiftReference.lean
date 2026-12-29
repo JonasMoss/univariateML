@@ -23,7 +23,7 @@ namespace Asymptotics.FKMLMixed
 
 variable {t r p u d : ℝ}
 
-private theorem reference_pole (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem reference_pole (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) (hd : 0 < d)
     (hp : p ∈ Ioo (0 : ℝ) 1) (hp' : d ≤ p)
     (hm : |gap t r u - gap t r p| ≤ d / 2) :
@@ -35,7 +35,7 @@ private theorem reference_pole (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
   have hu : d / 2 ≤ gap t r u := by linarith [(abs_le.mp hm).1]
   have hx := hd.trans_le hg
   have hy := (half_pos hd).trans_le hu
-  have he := exponent ht
+  have he := exponent_closed ht
   have hβ : 0 < 1 / t - 1 := by linarith [he.1]
   have h_inv : (gap t r u)⁻¹ - (gap t r p)⁻¹ =
       (gap t r p - gap t r u) / (gap t r u * gap t r p) := by
@@ -46,14 +46,14 @@ private theorem reference_pole (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
   gcongr
   linarith [he.2]
 
-private theorem reference_point (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem reference_point (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) (hd : 0 < d) :
     ∃ C > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, d ≤ p → ∀ u ∈ Ioo (0 : ℝ) 1,
       |gap t r u - gap t r p| ≤ d / 2 → gap t r u - gap t r p ≤ (1 - p) ^ r / 2 →
       |locationScore t r u - locationScore t r p| ≤
         (C + 300 * weight r p) * |gap t r u - gap t r p| := by
   let q : Chart := ((0, 1), t, r)
-  obtain ⟨C, hC, h⟩ := signed_increment (q := q) ht hr zero_lt_one
+  obtain ⟨C, hC, h⟩ := signed_increment_closed (q := q) ht hr zero_lt_one
   refine ⟨C + 2 * (1 / (d / 2 * d)), by positivity, fun p hp hp' u hu hm he ↦ ?_⟩
   have ht0 : 0 < t := by linarith [ht.1]
   have hloc (v : ℝ) : locationScore t r v = -t * FKMLFractionalDensity.score t r v := by
@@ -79,7 +79,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 /-- In the remaining sample the total location score increment is at most
 linear in sample size and absolute reference displacement. The random index
 from which this holds works for the whole window at once. -/
-theorem reference_error (s : IIDSample P unitLaw) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+theorem reference_error_closed (s : IIDSample P unitLaw) (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) {d R : ℝ} (hd : 0 < d) (hR : 0 < R) :
     ∃ K > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ b : ℝ, |(n : ℝ) ^ t * b| ≤ R →
       ∀ u : ℕ → ℝ, (∀ i < n, u i ∈ Ioo (0 : ℝ) 1 ∧
@@ -87,7 +87,7 @@ theorem reference_error (s : IIDSample P unitLaw) (ht : t ∈ Ioo (1 / 2 : ℝ) 
       (∑ i ∈ Finset.range n, if d ≤ s.obs i w then
         |locationScore t r (u i) - locationScore t r (s.obs i w)| else 0) ≤ K * n * |b| := by
   obtain ⟨C, hC, h⟩ := reference_point ht hr hd
-  obtain ⟨K, hK, hw⟩ := weight_control s hr.2 ht hR hC
+  obtain ⟨K, hK, hw⟩ := weight_control_closed s hr.2 ht hR hC
   have ht0 : 0 < t := by linarith [ht.1]
   have hl : Tendsto (fun n : ℕ ↦ R / (n : ℝ) ^ t) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop ((tendsto_rpow_atTop ht0).comp tendsto_natCast_atTop_atTop)
@@ -113,5 +113,14 @@ theorem reference_error (s : IIDSample P unitLaw) (ht : t ∈ Ioo (1 / 2 : ℝ) 
     exact (h _ (hp i) hdi _ (hu i hi').1 (hgap.trans hsmall) hhi).trans
       (mul_le_mul_of_nonneg_left hgap hnon)
   exact mul_nonneg hnon (abs_nonneg _)
+
+theorem reference_error (s : IIDSample P unitLaw) (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) {d R : ℝ} (hd : 0 < d) (hR : 0 < R) :
+    ∃ K > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ b : ℝ, |(n : ℝ) ^ t * b| ≤ R →
+      ∀ u : ℕ → ℝ, (∀ i < n, u i ∈ Ioo (0 : ℝ) 1 ∧
+        gap t r (u i) = gap t r (s.obs i w) - t * b) →
+      (∑ i ∈ Finset.range n, if d ≤ s.obs i w then
+        |locationScore t r (u i) - locationScore t r (s.obs i w)| else 0) ≤ K * n * |b| :=
+  reference_error_closed s ⟨ht.1.le, ht.2⟩ hr hd hR
 
 end Asymptotics.FKMLMixed

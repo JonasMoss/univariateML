@@ -25,7 +25,7 @@ variable {q : Chart} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
 variable {p m b x y d : ℝ}
 
-private theorem charge_away (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem charge_away_closed (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (hp : p ∈ Ioo (0 : ℝ) 1)
     (hd : 0 < d) (hdp : d ≤ p) (m b : ℝ) :
     charge q.2.1 q.2.2 p m b ≤ 2 / d ^ 2 * (m ^ 2 + b ^ 2) := by
@@ -37,6 +37,12 @@ private theorem charge_away (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
   exact (div_le_div_of_nonneg_left (sq_nonneg _) (sq_pos_of_pos hd)
     (pow_le_pow_left₀ hd.le hy 2)).trans
     (div_le_div_of_nonneg_right (by nlinarith [sq_nonneg (m+b)]) (sq_nonneg _))
+
+private theorem charge_away (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (hp : p ∈ Ioo (0 : ℝ) 1)
+    (hd : 0 < d) (hdp : d ≤ p) (m b : ℝ) :
+    charge q.2.1 q.2.2 p m b ≤ 2 / d ^ 2 * (m ^ 2 + b ^ 2) :=
+  charge_away_closed ⟨ht.1.le, ht.2⟩ hr hp hd hdp m b
 
 private theorem norm_sq (m x : ℝ) : ‖stepLS m x‖ ^ 2 ≤ 2 * (m ^ 2 + x ^ 2) := by
   have h := pow_le_pow_left₀ (norm_nonneg _) (stepLS_norm m x) 2

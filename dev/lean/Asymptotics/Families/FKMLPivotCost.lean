@@ -20,7 +20,7 @@ open Real Set MeasureTheory Filter Topology RealInnerProductSpace
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLRegular
 namespace Asymptotics.FKMLMixed
 
-theorem pivot_net_bound (k : Bool) {q : Chart} (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem pivot_net_bound_closed (k : Bool) {q : Chart} (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (p u m b x y : ℝ) (hm : |m| ≤ 1 / 2) (hb : |b| ≤ 1 / 2) :
     pivotNet k q p u m b x - pivotNet k q p u b b y -
       8 * (m ^ 2 + b ^ 2) * |pivotRef k q.2.1 q.2.2 p| -
@@ -54,7 +54,7 @@ theorem pivot_net_bound (k : Bool) {q : Chart} (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ)
     cases k
     · simp only [pivotFactor, Bool.false_eq_true, ↓reduceIte, abs_div, abs_neg,
         abs_of_pos ht₀, div_le_iff₀ ht₀]
-      linarith only [mul_le_mul_of_nonneg_left ht.1.le (abs_nonneg (m - b))]
+      linarith only [mul_le_mul_of_nonneg_left ht.1 (abs_nonneg (m - b))]
     have h : 1 / 2 ≤ 1 + m := by linarith [(abs_le.mp hm).1]
     have ha : 0 < 1 + m := by linarith
     simp only [pivotFactor, ↓reduceIte, abs_div, abs_of_pos ha, div_le_iff₀ ha]
@@ -66,5 +66,15 @@ theorem pivot_net_bound (k : Bool) {q : Chart} (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ)
   unfold S at he h₂ h₅
   simp only [pivotNet, FKMLRegular.residual, he, hz, zero_mul]
   linarith only [h₂, h₅]
+
+theorem pivot_net_bound (k : Bool) {q : Chart} (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (p u m b x y : ℝ) (hm : |m| ≤ 1 / 2) (hb : |b| ≤ 1 / 2) :
+    pivotNet k q p u m b x - pivotNet k q p u b b y -
+      8 * (m ^ 2 + b ^ 2) * |pivotRef k q.2.1 q.2.2 p| -
+      (pivotB k q.2.1 x - pivotB k q.2.1 y) * pivotRef k q.2.1 q.2.2 p ≤
+      FKMLRegular.residual q (pivotStep k q.2.1 m x) p -
+      FKMLRegular.residual q (pivotStep k q.2.1 b y) p +
+      |m - b| * (2 * |pivotRef k q.2.1 q.2.2 u - pivotRef k q.2.1 q.2.2 p|) :=
+  pivot_net_bound_closed k ⟨ht.1.le, ht.2⟩ p u m b x y hm hb
 
 end Asymptotics.FKMLMixed
