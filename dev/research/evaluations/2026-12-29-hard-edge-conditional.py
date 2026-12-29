@@ -79,7 +79,7 @@ def verify(v, m, x, slope):
 
 
 def run(m, size):
-    rng = np.random.default_rng(2026122987)
+    rng = np.random.default_rng(2026122988)
     results = []
     n, slope = (2048, .86) if m else (256, .60)
     for i in range(0, size, 256):
