@@ -17,6 +17,24 @@ $$
  \log\delta-\overline{\log h}+\overline{g(u)}.
 $$
 
+### Results at a glance
+
+* [Attainment](#attainment-under-all-holds) reduces every hold pattern
+  to a spike, a finite optimum or comparison with up to two kinds of
+  [limiting laws](#which-laws-are-in-the-closure). The next two
+  sections give direct tests used by the fitter.
+* [Generic uniqueness](#generic-uniqueness-for-larger-samples) holds
+  for finite fits above twice the number of free coefficients.
+  Two separated observations can give an actual tie.
+* [Local geometry](#intrinsic-geometry) gives different rates near
+  the same affine law under different holds. [Global selection](#what-an-exact-fit-selects)
+  gives probability one half of nonattainment at a one-sided truth.
+  At an affine truth it gives one half with location held and zero
+  with scale held, in the limit as the sample grows.
+* [Uniform widths](#uniform-confidence-widths-on-compact-sets) and
+  [numerical checks](#evidence-and-implementation-scope) have separate
+  roles. The global distributional results concern exact likelihoods.
+
 ## Two-level comparisons
 
 These tests concern **held location and free scale**, without hits.
@@ -349,3 +367,437 @@ have measure zero for $n>2j$. Take the countable union over
 multiplicities and compacts. Any two ordinary global maximizers lie
 together on one of the compacts. The same argument applies to a fixed
 smooth positive law on the sample space as a sampling distribution.
+
+## Intrinsic geometry
+
+Use the [Hellinger convention](../geometry/guide.md#distance-conventions)
+above. Work locally near any fixed non-atomic law, also allowing
+the base and alternative to move. The coordinates below are
+essential at the affine limit. For example the public scale and
+tail weight can both diverge while the law approaches a regular
+finite-dimensional experiment.
+
+### Coordinates up to the boundary
+
+At finite positive $k$, use $(\mu,P,Q,k)$, allowing $P$ or $Q$,
+but not both, to be zero. This also covers either one-sided law.
+With a held location or tail simply delete that coordinate at a
+one-sided law. The other two public parameters must be free.
+
+At $k=0$ use $(m,b,c,d)$ introduced above. The domain has
+$b>0,\ d\ge c^2$. Its interior is the original family and
+$d=c^2>0$ describes a one-sided law. Use the power series in $d$
+in the transform formula, in particular
+$$
+ T(u)=m+b\left(u+\frac{cu^2}{2}+\frac{du^3}{6}
+                      +O_u(|cd|+d^2)\right).
+$$
+The local closures under holds follow from $c=d(m-\mu)/b$ and,
+for held $\epsilon$, $c=k\tanh(k\epsilon)$.
+
+| Holds at the affine law | Coordinates | Remaining relations near the law |
+|---|---|---|
+| None | $m,b,c,d$ | $d\ge c^2$ |
+| $\mu$ | $m,b,d$ | $c=d(m-\mu)/b,\ d\ge0$ |
+| $\epsilon$ | $m,b,d$ | $c=\sqrt d\tanh(\epsilon\sqrt d),\ d\ge0$ |
+| $\mu,\epsilon$ | $b,d$ | Previous $c$ and $m=\mu+bc/d$ by continuous extension |
+| $\sigma$ | $m,b,c$ | $c^2=d-\sigma^2d^2/b^2$, use the small root in $d$ |
+
+These are exactly the permitted holds. The last chart is smooth
+across $c=0$ by the implicit function theorem. Both signs are
+possible, and $d=c^2+O(c^4)$. In the two-held row the derivatives
+in $d$ of $c$ and $m$ at zero are $\epsilon$ and
+$-b\epsilon^3/3$, respectively. Each displayed chart has full
+column rank as a map into the unrestricted chart. The classification
+of weak limits shows that convergence to a non-atomic law forces
+convergence in its chart. For instance approaching $M+BU$ forces
+$k\to0$, $m\to M$ and $b\to B$ by the increment formulas.
+
+### Distances and information
+
+For any one of these charts write $\theta$ for its coordinates,
+$T$ for its increasing transform and
+$$
+ v_j(u)=\frac{\partial_j T(u)}{T'(u)},\qquad
+ S_j(u)=-v_j'(u)+H(u)v_j(u),\qquad I=E[S(U)S(U)^\top].
+$$
+The formula follows by differentiating the log of
+$f_\theta(T(u))=f_U(u)/T'(u)$ at fixed observation. It gives
+ordinary Fisher information in the interior and the continuous
+extension from the allowed side at a face. At the affine law the
+four transform derivatives are $1,u,bu^2/2,bu^3/6$.
+For any two distinct labels approaching the same law $\theta_*$,
+$$
+ 8H^2(f_\theta,f_{\theta'})=
+ (\theta-\theta')^\top I_* (\theta-\theta')
+       +o(\|\theta-\theta'\|^2).
+$$
+The matrix $I_*$ is positive definite. Constants for local upper
+and lower bounds can be chosen uniformly on compact chart pieces
+bounded away from atomic degeneration.
+
+Here are details addressing the moving support. For $k$ bounded
+away from zero at least one amplitude is bounded below locally.
+Thus $1/T'(u)\le C e^{C|u|}$. In the affine chart,
+$T'=b(\cosh(ku)+(c/k)\sinh(ku))\ge b e^{-k|u|}$.
+The power series or exponential formulas bound $T$ and each fixed
+finite number of derivatives by $C e^{C|u|}$, uniformly on small
+chart neighborhoods. For the series this follows by differentiating
+termwise and bounding the resulting polynomial factors in the
+summation index by an exponential. The same bounds hold for $v,S$
+and fixed-order derivatives of log density at $T(u)$, using
+$\partial_j u=-v_j$. The density of $U$ decays faster than any
+exponential in $|u|$.
+
+Consequently square roots and their first parameter derivatives,
+extended by zero off support, are bounded by $C_N(1+|x|)^{-N}$
+for any fixed $N$. Indeed at $x=T(u)$ multiply the root density
+by the score divided by two, then use $|T(u)|\le C e^{C|u|}$.
+The bounds tend to zero also at any finite end of support as the
+inverse escapes. These functions converge pointwise at interior
+support points by inversion. At or beyond a moving finite endpoint
+the inverse must escape or the point lies outside. Thus the
+derivatives are continuous in $L^2$ by domination. Integrate along
+line segments in the convex ambient domains, or approximate a
+segment on the boundary by interior ones. Restrict by smooth
+substitution for holds. This proves the pairwise expansion even
+when the separation is much smaller than the distance to a face.
+
+If some linear combination of scores vanishes, the corresponding
+$v$ satisfies $(f_U v)'=0$. The tail bound forces $v=0$ everywhere.
+At positive $k$ the functions
+$1,e^{ku},-e^{-ku},u(Pe^{ku}+Qe^{-ku})$ are independent even
+when one amplitude vanishes, by their growth at the two ends.
+At zero use the four polynomials above. This proves the rank claim,
+including at the ordinary normal reduction and after restricting
+to any allowed holds.
+
+### Separation, nuisance parameters and moving experiments
+
+Near a smooth face write the chart as $(\eta,s)$ with $s$ the
+additional coordinate. Use the vanishing amplitude at a one-sided
+law, $d$ for the affine law with location or skewness held, and
+signed $c$ with scale held. After minimizing over the compatible
+face nuisance coordinates, the squared distance to the face is
+equivalent to
+$$
+ \tfrac18 J s^2,\qquad
+ J=I_{ss}-I_{s\eta}I_{\eta\eta}^{-1}I_{\eta s}>0 .
+$$
+Indeed the matching nuisance point costs $O(s^2)$. Hence by the
+lower bound and chart convergence only $O(|s|)$ adjustments can
+improve it, and completing the square gives the result. With no
+holds, use $d-c^2$ for distance to the boundary including one-sided
+laws. For distance to just the affine subfamily use the two-coordinate
+Schur complement for $(c,d)$. For a location or other smooth scalar
+functional of the labels, the corresponding local modulus follows
+by the same quadratic minimization. For instance $m$ has local
+change at most $\sqrt{8(I^{-1})_{mm}}\,H+o(H)$ when it is a chart
+coordinate.
+
+The visible scales for $n$ independent observations are therefore
+
+* $Q$ of order $n^{-1/2}$ on a positive one-sided law (exchange
+  amplitudes on reflection), so $\sigma=2\sqrt{PQ}$ is of order
+  $n^{-1/4}$ for fixed positive limiting $P$.
+* $d$ of order $n^{-1/2}$ with location or skewness held at an
+  affine law. Thus $k$ is of order $n^{-1/4}$ and $\delta$ of
+  order $n^{1/4}$.
+* Signed $c$ of order $n^{-1/2}$ with scale held there. Here
+  $k\sim|c|$ and $\delta$ is of order $\sqrt n$. In particular
+  fitting the same limiting law under different holds changes
+  the visible rate of the public parameter.
+
+For labels at chart differences $h/\sqrt n$ from moving base
+labels tending to $\theta_*$, the experiments on any finite list
+of feasible bounded converging offsets have the Gaussian shift
+limit. Under the base law the log likelihood ratios converge
+jointly to
+$$
+ h^\top Z-\tfrac12 h^\top I_* h,\qquad Z\sim N(0,I_*).
+$$
+One proof uses the continuous root derivatives above. The
+linearization remainder has squared norm $o(1/n)$ and the linear
+scores satisfy Lindeberg by the uniform moment bounds. Any mass
+outside base support is $o(1/n)$ since base derivatives vanish
+there. Expanding twice the log root ratio gives the displayed
+drift and covariance. In particular no extra point count survives
+the loss of support. Pairwise product affinities tend to
+$\exp[-(h-h')^\top I_*(h-h')/8]$.
+
+At a nonnegative coordinate $s$ with $\sqrt n s_n\to a$ the
+centered local constraint tends to $h_s\ge-a$, dropping out for
+$a=\infty$. With held scale the entire $c$ axis is available in
+the closure. In the unrestricted affine chart one can use
+$(m,b,c,d-c^2)$ to obtain the same half-space statement. Thus the
+two one-sided directions meet along a curved boundary in the
+original coordinates. On small compact neighborhoods the local
+covering and packing numbers at Hellinger resolution $r$ in a
+ball of radius $R$ are of order $(R/r)^j$ for chart dimension
+$j$ and $0<r<R$. This follows by the two-sided metric bound and
+rectangular grids after flattening the boundary. None of these
+local facts repairs the unrestricted sample spike.
+
+## What an exact fit selects
+
+Take iid observations at a fixed compatible non-atomic law, including
+the limits above. If $\mu,\sigma,\delta$ are all free, every sample
+has unbounded likelihood. There is no global MLE law in that case.
+For **every other choice of holds**, compare ordinary parameters
+with the compatible non-atomic limits, keeping their likelihoods
+as specified above. A finite candidate represents an ordinary SAS
+fit. A winning face without a finite tie means the supremum is
+unattained in the ordinary family.
+
+With probability tending to one there is a unique winner in this
+enlarged space of laws. The winner is consistent. Its coordinate
+error multiplied by $\sqrt n$ converges to the maximizer of
+$$
+ h^\top Z-\tfrac12 h^\top I h
+$$
+over the local constraint at truth, with the same coordinates,
+$Z$ and $I$ as in the experiment. More explicitly,
+
+* At an ordinary finite truth, there is eventually a finite MLE
+  almost surely. Its scaled free-coordinate error tends in law to
+  $N(0,I^{-1})$, using the public coordinates and their information
+  if desired.
+* At either one-sided limit use $s\ge0$ for the missing amplitude.
+  At the affine law with location held use $s=d\ge0$. The scaled
+  inward coordinate tends to $\max(0,N/\sqrt J)$ for standard
+  normal $N$, and the probability of **nonattainment tends to
+  one half**. The other coordinates follow the information-metric
+  projection of the joint Gaussian. For truths with
+  $\sqrt n s_n\to a<\infty$ and nuisance changes of order
+  $1/\sqrt n$ from this face point, the selection probability
+  tends to $\Phi(-a\sqrt J)$. The limit of $\sqrt n\,\hat s$ is
+  $\max(0,a+N/\sqrt J)$.
+* At the affine law with scale held use **signed** $c$. The
+  scaled error is jointly normal, with probability tending to one
+  of finite attainment. The two escaping orientations occur with
+  limiting probabilities one half each. In particular
+  $\hat\delta/\sqrt n$ tends in law to $1/|G_c|$ with
+  $G\sim N(0,I^{-1})$. The fitted laws are consistent though the
+  public coefficients diverge.
+
+With a fixed truth these statements use the exact optimizers.
+There is no requirement that a numerical optimizer locate them.
+
+### Global consistency including face truths
+
+All these sampling distributions have bounded densities, moments of
+all positive orders and integrable absolute log density. This follows
+from the quantile formulas and the tails of $U$. In particular hits
+at a held location have probability zero, and
+$\log(1+1/|X-\mu|)$ is integrable for held $\mu$.
+
+Work on a probability-one event with weak empirical convergence, the
+strong laws for these moment and log bounds and two fixed separated
+groups of positive limiting frequency. The true average log likelihood
+is eventually bounded below, and a limiting law's positive sample
+likelihood can be approximated by finite parameters, for each sample.
+A sequence approaching or beating that average therefore satisfies
+the same uniform bounds on $\lambda,\overline{-g}$ as in
+[the escape argument](#why-these-are-all-the-escapes).
+In particular within any fixed group of positive limiting frequency
+one can choose an observation with bounded $|u|$.
+
+If $S\to\infty$, a bounded reference point with bounded $|u|$
+again gives a subsequential affine limit by the derivative bound.
+If $S$ stays bounded and scale stays positive away from zero,
+the reference gives bounded $\epsilon$ and a finite convergent
+subsequence. In the remaining case take $\sigma\downarrow0$ with
+$\mu\to L$ and $\delta$ tending to a positive finite value.
+Choose a group bounded away from $L$. Bounded $|u|$ at a reference
+there forces $\epsilon$ to compensate the term of size
+$\delta\log(2/\sigma)$ with the appropriate sign, up to a bounded
+offset. A positive frequency on the other side is impossible.
+Taking a convergent subsequence of offsets gives exactly the
+one-sided limit. The same conclusions apply to sequences of
+limiting candidates by ordinary approximation. In detail, approximate
+each by an ordinary law within $1/n$ in Hellinger distance with the
+average log likelihood changed by at most $1/n$, using the explicit
+paths on that finite sample.
+
+Along any of these subsequences the densities converge uniformly
+on compact observation sets. This follows from chart convergence
+and the continuous root bounds, including at a moving threshold.
+The log densities are uniformly bounded **above** along the
+subsequence. Truncate them from below at $-K$. On compacts the
+truncated functions converge uniformly, and tightness controls the
+complement. Weak empirical convergence followed by $K\to\infty$
+bounds the limsup of average log likelihood by the population log
+likelihood of the limiting law. Strict KL separation forces equality
+of this law with the truth. This pathwise argument allows data-dependent
+sequences and shows consistency of every maximizing selection.
+The finite-sample comparisons ensure a winner exists in the enlarged
+model. At ordinary truths the non-atomic boundary cannot approach
+the true interior label, giving eventual ordinary attainment.
+
+### Localization and exact boundary selection
+
+Use any of the smooth charts appropriate to a non-spiking fit.
+Each is locally an open set or a half-space after taking the
+closure. Center at the true label $\theta_0$ and write
+$R_\theta=\sqrt{f_\theta/f_0}$ on its support. From the root
+derivative bound,
+$$
+ |R_\theta-R_{\theta'}|
+ \le \|\theta-\theta'\|\, A(x),\qquad
+ A(x)=C(1+|x|)^{-2}/\sqrt{f_0(x)},\qquad E_0 A^2<\infty.
+$$
+On a ball of radius $r$ the expected supremum of the absolute
+centered sums of $R_\theta-1$ is $O(\sqrt n\,r)$.
+For detail, symmetrize by an independent copy and independent
+random signs. Conditional on observations the signed increments
+are sub-Gaussian with scale bounded by the coordinate increment
+times $(\sum A(X_i)^2)^{1/2}$. Chain grids of mesh $r2^{-l}$.
+Each of $O(2^{lj})$ grid edges to the preceding grid at depth $l$
+has this scale times $O(r2^{-l})$ when the common factor is
+$(\sum A(X_i)^2)^{1/2}$. Maximizing costs $O(\sqrt{1+l})$,
+summable after the mesh factor. Take expectations by Cauchy–Schwarz.
+
+Now $\log(f_\theta/f_0)\le2(R_\theta-1)$ and
+$E_0(R_\theta-1)=-H^2(f_\theta,f_0)$. On the annulus from
+$r/2$ to $r$ the negative drift is at least a constant times
+$n r^2$ in magnitude. Markov's inequality and the centered bound
+give probability $O(1/(\sqrt n\,r))$ of beating truth. Summing
+over doubling radii starting at $M/\sqrt n$ and using consistency
+outside the chart proves root-$n$ localization of **all** winners.
+
+For fixed $M$, with probability tending to one every observation
+is in the support throughout the local box. In fact under truth
+$\max_i|U_i|\le 2\log\log n$ with probability tending to one by
+the normal tails of $\sinh U$. Along segments of length
+$O(M/\sqrt n)$ the inverse stays within one of its initial value,
+by the differential equation $\partial_j u=-v_j$ and its exponential
+bound up to the first exit. All log likelihood derivatives through
+order three per observation are then bounded by a fixed power of
+$\log n$. The mean Hessian at truth is $-I$, by differentiating
+normalization twice. Density derivatives also vanish to all needed
+orders at moving support ends by the root bounds and their higher
+derivative analogues. Hence the strong law at the center and the
+third derivative bound give uniform convergence in probability of
+the average Hessian to $-I$ on these boxes. Taylor's formula and
+the score central limit theorem yield the quadratic limit and
+strict concavity there with high probability. Let $M$ increase
+after $n$ for the global assertion.
+
+For an actual boundary decision a limit distribution with an atom
+at zero alone is insufficient. Optimize first on the face in the
+local box. The fitted inward score divided by $\sqrt n$ is
+$$
+ Z_{n,s}-I_{s\eta}I_{\eta\eta}^{-1}Z_{n,\eta}+o_P(1),
+ \qquad Z_n=n^{-1/2}\sum S(U_i).
+$$
+The face estimator is localized by the same bound. Except with
+vanishing probability the score sign decides the winner by strict
+concavity, with negative sign giving a face. Its continuous limit
+has variance $J$. For the stated moving truths the finite-label
+likelihood ratio limit has expectation one after exponentiation,
+giving contiguity and the Gaussian tilt by Le Cam's third lemma.
+This changes the efficient score mean to $aJ$ and proves the
+probability formula. In the signed chart a face winner would
+require zero signed score, an event with probability tending to
+zero by the same continuous limit.
+
+An accessible atomic truth gives a constant sample for every $n$.
+Every such atom produces unbounded likelihood in its own fitting
+domain. Indeed a free scale permits collapse at a compatible location,
+a free tail parameter does the same at a hit, and an atom displaced
+from a held location requires both shapes free. This concerns actual
+atoms, distinct from limits of continuous sampling experiments.
+
+## Uniform confidence widths on compact sets
+
+Fix a compact set of compatible **non-atomic laws**, possibly
+including faces. Let $0<\alpha<1/2$. Retain every law in that set
+whose CDF lies within
+$\sqrt{\log(2/\alpha)/(2n)}$ in supremum norm of the empirical CDF.
+The Dvoretzky–Kiefer–Wolfowitz inequality with Massart's constant
+gives coverage at least $1-\alpha$ for every $n$, uniformly over
+this set. Project to any stated target and take the interval hull.
+An empty confidence set has diameter zero.
+
+In these charts the CDF metric is locally equivalent to Hellinger
+distance. Indeed the root expansion gives an $L^1$ expansion of
+densities by multiplying the root difference by the root sum.
+The induced CDF derivative is injective since an indefinite integral
+vanishing identically implies its integrand vanishes almost
+everywhere, and the information has full rank. The derivative
+therefore has a positive minimum supremum norm over unit directions.
+Continuity and compactness give uniform local comparisons. Pairs
+remaining apart in Hellinger distance also remain apart in CDF
+distance by compactness and identifiability.
+
+Thus the Hellinger diameter is deterministically $O(n^{-1/2})$,
+as are diameters in smooth chart coordinates on compact neighborhoods.
+At an affine law with location held, extending $k$ by zero gives
+width $O(n^{-1/4})$ for $k=\sqrt d$. With scale held, the small-root
+formula gives $k=|c|$ times a smooth positive function and width
+$O(n^{-1/2})$. The public $\sigma$ extended by zero at the
+one-sided law has width $O(n^{-1/4})$ there.
+
+These orders cannot be improved to little-oh in probability at the
+face while maintaining the stated coverage on a compact neighborhood
+containing the corresponding inward paths. Compare the face with
+a small fixed multiple of $1/\sqrt n$ in the relevant regular
+coordinate, respecting the chart constraints. The product total
+variation is at most $\sqrt{1-(1-H^2)^{2n}}$, with limsup less than
+$1-2\alpha$ for a small enough multiple. Under the face law both
+targets must therefore be covered together with probability bounded
+away from zero. A reciprocal such as $\delta=1/k$ need not even
+have finite upper endpoint near $k=0$. This is a theoretical
+construction independent of the numerical fitting method.
+
+## Evidence and implementation scope
+
+The direct finite-limit comparisons above are in the
+[core](../../../univariateML-cpp/include/cppunivariate/distributions/sas/limits.hpp).
+In particular the former constant-sample nonattainment with held
+location off the observations, held $\delta$ and free scale and skewness
+now carries a named one-sided model, coefficients and likelihood.
+For the one-sided form the returned `log_median` and `log_scale`
+are $M$ and $B$ in $\log|X-L|=M+BU$. The latter is the positive
+scale **on the log-distance axis**. The affine form returns
+`location` and `scale` in $X=M+BU$. These names describe limiting
+laws without standalone package fitters.
+
+Run `python3 dev/research/evaluations/2026-12-29-sas-geometry.py`
+with mpmath, NumPy and SciPy. The script uses 50-digit differentiation
+of the limiting likelihood independently of the core scores. At
+held location zero, the sample $(-1,1)$ gives $B=1.01218119511023$
+and log likelihood $-2.35079110126438$. With $\delta=1$ held the
+sample $(1,1.1,1.2)$ gives one-sided $M=0.09116220971091$ and
+log likelihood $-3.034481866804996$. The respective likelihood gaps
+in log units at scales $10^7$ and $10^{-7}$ were $6.67$ and $12.60$
+times $10^{-15}$. At held unit scale, zero skewness and $\delta=1/4$
+the observations $(-10,10)$ have a local minimum at zero and local
+maxima near $\pm9.93957$.
+
+The independent distance calculation integrates root differences
+using exact inverse transforms. At the affine base $U$ use the
+charts with held location zero or held scale one. At $\exp(U)$
+hold the threshold at zero and free the other coordinates. In
+each case evaluate a raw perturbation and one with first-order
+nuisance compensation. At step $10^{-7}$ the results were
+
+| Direction | Raw information | Efficient information | $8H^2$ divided by efficient prediction |
+|---|---:|---:|---:|
+| $d$ with held location | 0.65848 | 0.18176 | 0.99999990 |
+| $c$ with held scale | 2.35488 | 1.04975 | 1.00000000 |
+| $Q$ from a positive one-sided law | 446.344 | 171.325 | 0.99999347 |
+
+A separate simulation holds $\mu=\epsilon=0$ and fits the affine
+scale under the boundary restriction. The proportion with nonpositive
+inward score in 1,600 replications was 0.590 at $n=256$ and 0.525
+at $n=2048$ on the face. At $d=2/\sqrt n$ it was 0.274 and 0.231
+against a predicted limit of 0.197. This checks the local sign
+calculation only.
+
+The proofs here are written arguments awaiting independent review.
+They have no Lean grade. The generic fit still uses numerical local
+optimization outside the proved reductions. A complete global
+comparison routine, an exhaustive small-sample tie classification
+and software confidence intervals based on the compact construction
+are outside this evidence under [#151](https://github.com/JonasMoss/univariateML/issues/151).

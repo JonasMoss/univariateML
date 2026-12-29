@@ -25,6 +25,9 @@ versions of this page are in its git history.
   [GIG face selection](research/evaluations/2026-12-29-gig-faces.md),
   [variance-gamma location rates](research/evaluations/2026-12-29-vg-location.md) and
   [Ferguson under moving truths](research/evaluations/2026-12-29-ferguson-endpoint.md).
+  The [sinh–arcsinh analysis](research/evaluations/2026-12-29-sas-geometry.md#what-an-exact-fit-selects)
+  also gives limiting probabilities of finite attainment under each
+  compatible hold pattern.
 - **Intrinsic geometry and uniform inference.** Paused 2026-12-14.
   The [research overview](research/geometry/README.md) links the written
   results and reproducible checks. The [95 percent theorem](research/geometry/transfer.md#what-this-means-for-a-95-percent-confidence-set)
@@ -55,7 +58,9 @@ versions of this page are in its git history.
   extreme even with a finite central density
   ([#153](https://github.com/JonasMoss/univariateML/issues/153)).
   The [sinh–arcsinh normal fitter](research/evaluations/2026-12-29-sas.md)
-  detects the unrestricted spike and certifies shape fits at fixed location and scale.
+  detects the unrestricted spike, certifies shape fits at fixed location
+  and scale, and reports fitted limits for selected held-location samples
+  ([#154](https://github.com/JonasMoss/univariateML/issues/154)).
   The [classical hyperbolic fitter](../univariateML-cpp/include/cppunivariate/distributions/hyperbolic/README.md)
   uses a [global search](research/evaluations/2026-12-28-hyperbolic-global.md)
   for unrestricted fits. It distinguishes [proved conditional solutions](research/evaluations/2026-12-28-hyperbolic-theory.md)

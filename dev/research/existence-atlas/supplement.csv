@@ -60,21 +60,21 @@ qgauss,sigma,eta+mu,always,none,ties possible,local classification,support and s
 qgauss,eta+mu,sigma,criterion,collapse or endpoint spike,unique if attained,local classification,support and shape regimes,open,2026-11-12-qgauss-theory-report.md
 qgauss,eta+sigma,mu,criterion,support or endpoint spike,ties possible,local classification,support and shape regimes,open,2026-11-12-qgauss-theory-report.md
 qgauss,mu+sigma,eta,always,none,open,local classification,support and shape regimes,open,2026-11-12-qgauss-theory-report.md
-sas,all free,delta+epsilon+mu+sigma,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-29-sas.md
-sas,delta,epsilon+mu+sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
-sas,epsilon,delta+mu+sigma,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-29-sas.md
-sas,mu,delta+epsilon+sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
-sas,sigma,delta+epsilon+mu,partial,partial,partial,open,open,open,2026-12-29-sas.md
-sas,delta+epsilon,mu+sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
-sas,delta+mu,epsilon+sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
-sas,delta+sigma,epsilon+mu,partial,partial,partial,open,open,open,2026-12-29-sas.md
-sas,epsilon+mu,delta+sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
-sas,epsilon+sigma,delta+mu,partial,partial,partial,open,open,open,2026-12-29-sas.md
-sas,mu+sigma,delta+epsilon,criterion,constant exceptions,unique if attained,open,fixed location and scale,open,2026-12-29-sas.md
-sas,delta+epsilon+mu,sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
-sas,delta+epsilon+sigma,mu,partial,partial,partial,open,open,open,2026-12-29-sas.md
-sas,delta+mu+sigma,epsilon,always,none,unique if attained,open,fixed location and scale,open,2026-12-29-sas.md
-sas,epsilon+mu+sigma,delta,criterion,constant exceptions,unique if attained,open,fixed location and scale,open,2026-12-29-sas.md
+sas,all free,delta+epsilon+mu+sigma,unbounded,spike,no finite MLE,no MLE,affine U and one-sided and atoms,full rank and compact widths; scale fourth root at one-sided limit; curved boundary,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,delta,epsilon+mu+sigma,criterion,constant cases or one-sided limit,a.e. for n > 6 when attained,interior normal; half selection at continuous limits,one-sided and atoms,full rank and compact widths; scale fourth root at one-sided limit,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,epsilon,delta+mu+sigma,unbounded,spike,no finite MLE,no MLE,affine U and atoms,full rank and compact widths; squared inverse tail,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,mu,delta+epsilon+sigma,criterion,hit or constant cases or affine limit or one-sided limit,a.e. for n > 6 when attained,interior normal; half selection at continuous limits,affine U and one-sided and atoms,full rank and compact widths; scale fourth root at one-sided limit; squared inverse tail,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,sigma,delta+epsilon+mu,criterion,constant cases or affine limit,a.e. for n > 6 when attained,interior normal; signed Gaussian at affine limit,affine U and atoms,full rank and compact widths; signed coordinate,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,delta+epsilon,mu+sigma,criterion,constant cases,a.e. for n > 4 when attained,interior normal,atoms,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,delta+mu,epsilon+sigma,criterion,constant cases or one-sided limit,a.e. for n > 4 when attained,interior normal; half selection at continuous limits,one-sided and atoms,full rank and compact widths; scale fourth root at one-sided limit,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,delta+sigma,epsilon+mu,always,none,a.e. for n > 4 when attained,interior normal,closed,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,epsilon+mu,delta+sigma,criterion,hit or affine limit,a.e. for n > 4 when attained,interior normal; half selection at continuous limits,affine U and atoms,full rank and compact widths; squared inverse tail,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,epsilon+sigma,delta+mu,criterion,constant cases,a.e. for n > 4 when attained,interior normal,atoms,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,mu+sigma,delta+epsilon,criterion,constant cases,unique if attained,interior normal,atoms,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,delta+epsilon+mu,sigma,criterion,constant cases,a.e. for n > 2 when attained,interior normal,atoms,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,delta+epsilon+sigma,mu,always,none,a.e. for n > 2 when attained; two-point ties possible,interior normal,closed,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,delta+mu+sigma,epsilon,always,none,unique if attained,interior normal,closed,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sas,epsilon+mu+sigma,delta,criterion,constant cases,unique if attained,interior normal,atoms,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
 sinexp,all free,freq,binary64 criterion,unattained on distinct values,infinite if attained on binary64,unattained a.s. from n=2,closed in both metrics,local information and separated escape,2026-12-29-teaching.md;2026-12-29-geometry-checks.md
 ssqnorm,all free,mu+sigma,unbounded,location pole,no finite MLE,no MLE,collapse,location separation,2026-12-29-teaching.md;2026-12-29-geometry-checks.md
 ssqnorm,mu,sigma,criterion,infinite at hit,unique if attained,exact chi-square pivot,collapse,exact scale affinity,2026-12-29-teaching.md;2026-12-29-geometry-checks.md

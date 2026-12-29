@@ -20,6 +20,10 @@ gives Hellinger constants, a Poisson regime and Gaussian experiments
 with moving transitions at indices one half and three quarters.
 At known index its [interval bounds](../evaluations/2026-12-29-vg-location.md#what-the-location-scale-permits)
 match in order even when the global likelihood is unbounded.
+For [sinh–arcsinh](../evaluations/2026-12-29-sas-geometry.md#intrinsic-geometry)
+the same affine limit gives a one-sided parameter with location held
+and a signed parameter with scale held. The two fits have different
+[selection probabilities](../evaluations/2026-12-29-sas-geometry.md#what-an-exact-fit-selects).
 These are written arguments outside the original transfer audit.
 
 ## Five questions about a space of laws
