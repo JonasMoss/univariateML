@@ -74,9 +74,9 @@ private theorem noise_tight (s : IIDSample P unitLaw) (ht : t = 1/2)
 
 private theorem control (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ico (1/2:ℝ) 1)
-    (hr : (orient d q).2.2 ∈ Ico (-1:ℝ) 1)
+    (hstat : FastStationary s d q Q)
     (hk : q ∈ holds (some q.1.1) (some q.1.2) a b)
-    (hd : side d a b = none) (hs : side d b a = some (orient d q).2.2)
+    (hs : side d b a = some (orient d q).2.2)
     (hf : HeldFit s hq q.1.1 (some q.1.2) a b Q) {k : ℝ} (hk' : 0 < k) :
     ∀ᵐ w ∂P, ∀ᶠ n in atTop,
       let x := orient d q
@@ -90,8 +90,8 @@ private theorem control (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
   let ε := min k 1
   have hε : 0 < ε := lt_min hk' one_pos
   have hx := orient_domain d hq
-  obtain ⟨W,hW,hI,h⟩ := fast_stationary_bound s d hq ht hr hk hd hs hf
-    (fast_envelope_wide hx ht hr) (ε/2) ⟨half_pos hε, by unfold ε; gcongr; exact min_le_right _ _⟩
+  obtain ⟨W,hW,hI,h⟩ := fast_stationary_bound_of_event s d hq ht hstat hk hs hf
+    (fast_envelope_closed hx ht hx.2.2) (ε/2) ⟨half_pos hε, by unfold ε; gcongr; exact min_le_right _ _⟩
   let K := |∫ p, W p ∂unitLaw| + 1
   have hK : 0 < K := by unfold K; positivity
   have hmean : (∫ p, W p ∂unitLaw) < K := (le_abs_self _).trans_lt (lt_add_one _)
@@ -143,16 +143,17 @@ theorem shape_error (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
   have ht' : (orient d q).2.1 ∈ Ico (1/2:ℝ) 1 := by rw [ht]; constructor <;> norm_num
   have hr' : (orient d q).2.2 ∈ Ico (-1:ℝ) 1 := ⟨by linarith [hr.1],hr.2⟩
   let x := orient d q
+  have hstat := held_fast_stationary_wide s d hq ht' hr' hk hd hf
   let D := fun n w ↦ -(residualAt (gaps s d q) n w (scaledShift d q Q n w) +
     scaledSum (fromSide s d) (noise x.2.1 x.2.2) x.2.1 n w)
   apply displacement_error s d ht
   refine stationary_transfer ht (orient_domain d hq).2.2 (fromSide s d) (gaps s d q)
     (scaledShift d q Q) D (noise_meas _ _) (noise_tight _ ht hr) (shift_measurable d q hm) ?_ ?_
-  · filter_upwards [control s d hq ht' hr' hk hd hs hf one_pos] with w hw
+  · filter_upwards [control s d hq ht' hstat hk hs hf one_pos] with w hw
     filter_upwards [hw] with n hn
     exact ⟨hn.1,add_neg_cancel _⟩
   intro k hpos R _
-  filter_upwards [control s d hq ht' hr' hk hd hs hf hpos] with w hw
+  filter_upwards [control s d hq ht' hstat hk hs hf hpos] with w hw
   filter_upwards [hw] with n hn a ha _
   apply (le_abs_self _).trans
   rw [abs_mul, show |a| = 1 by rcases ha with rfl|rfl <;> norm_num, one_mul]
