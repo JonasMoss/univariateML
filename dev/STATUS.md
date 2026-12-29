@@ -31,6 +31,9 @@ versions of this page are in its git history.
   The [q-Gaussian study](research/evaluations/2026-12-29-qgauss-geometry.md)
   covers all seven subsets including the uniform threshold and a
   logarithmic transition in endpoint information.
+  For the [signed square and sine examples](research/evaluations/2026-12-29-singular-experiments.md)
+  separate estimation procedures remain possible even though the
+  unrestricted maximum likelihood estimate fails.
 - **Intrinsic geometry and uniform inference.** Paused 2026-12-14.
   The [research overview](research/geometry/README.md) links the written
   results and reproducible checks. The [95 percent theorem](research/geometry/transfer.md#what-this-means-for-a-95-percent-confidence-set)

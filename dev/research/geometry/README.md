@@ -32,6 +32,9 @@ the four boundaries give a smoothing process, two different Gaussian
 projections and a Poisson experiment at the exponential corner.
 For [q-Gaussian fits](../evaluations/2026-12-29-qgauss-geometry.md)
 the joint endpoint law changes at the uniform and logarithmic thresholds.
+The [signed square and sine examples](../evaluations/2026-12-29-singular-experiments.md)
+give a simultaneous rank-calibrated interval at a pole and a threshold
+for estimation on growing frequency bands.
 These are written arguments outside the original transfer audit.
 
 ## Five questions about a space of laws

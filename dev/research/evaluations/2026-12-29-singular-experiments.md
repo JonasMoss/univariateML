@@ -316,3 +316,33 @@ then send $A$ to infinity by continuity from above. The same argument
 works for randomized sets. In particular the efficient local
 experiment alone cannot justify a bounded honest interval over all
 frequencies.
+
+## Reproduction and scope
+
+Run `python3 -W error dev/research/evaluations/2026-12-29-singular-experiments.py`
+with NumPy and SciPy. The [script](2026-12-29-singular-experiments.py)
+includes the estimator, simultaneous region, band search and checks.
+
+* For the signed square example, 32 independent calibrations of 199
+  draws each with 128 new test samples per calibration gave joint
+  coverage 0.9500, 0.9551 and 0.9426 at $n=64,256,1024$. Tests sharing
+  a quantile are dependent. Median absolute location error multiplied
+  by $n^2$ at the standard law was 28.65, 26.83 and 28.66. The rank
+  argument gives the coverage guarantee, independently of simulation.
+* For the sine example, quadrature across all troughs at frequencies
+  $0,0.5,2.25,25$ gave $H^2/h^2$ between 0.4110 and 0.4113 at
+  $h=10^{-4}$. The integrated integer divergence was 0.306852819.
+  A small search exercise at $n=128$ uses $[0,8]$, a pilot threshold
+  of 0.15 and radius four, then a numerical mesh and local refinement
+  of the contrast. It checks moderate-frequency computations alone.
+  The helper returns transformed-data estimates and leaves projection
+  to the caller. The asymptotic threshold concerns an ideal search.
+
+These checks use ordinary floating point. Rank calibration assumes
+independent continuous draws, positive fitted scale and no numerical
+loss of the short spacings. The sine illustration requires resolution
+of the oscillations and does not use the library's large-argument
+phase reduction. The exact transition at the critical band growth,
+approximation error in very large searches and independent proof
+review remain separate from these results for
+[#151](https://github.com/JonasMoss/univariateML/issues/151).

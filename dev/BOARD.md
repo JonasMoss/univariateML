@@ -17,8 +17,8 @@ The [supplement](research/existence-atlas/supplement.csv) covers 95 choices of f
 | [`hyperbolic`](research/evaluations/2026-12-29-hyperbolic-geometry.md) | 15 | criterion | at most one finite maximum a.e. for n > 8 | interior normal for exact MLE; Laplace smoothing; normal selection; GIG selection |
 | [`qgauss`](research/evaluations/2026-12-29-qgauss-geometry.md) | 7 | criterion | unique if attained a.e. for n >= 4 | regular normal and endpoint laws; Cauchy projection |
 | [`sas`](research/evaluations/2026-12-29-sas-geometry.md) | 15 | unbounded | no finite MLE | no MLE |
-| [`sinexp`](research/evaluations/2026-12-29-teaching.md) | 1 | binary64 criterion | infinite if attained on binary64 | unattained a.s. from n=2 |
-| [`ssqnorm`](research/evaluations/2026-12-29-teaching.md) | 3 | unbounded | no finite MLE | no MLE |
+| [`sinexp`](research/evaluations/2026-12-29-singular-experiments.md) | 1 | binary64 criterion | infinite if attained on binary64 | unattained a.s. from n=2 |
+| [`ssqnorm`](research/evaluations/2026-12-29-singular-experiments.md) | 3 | unbounded | no finite MLE | no MLE, location estimable at n^-2 |
 | [`vg`](research/evaluations/2026-12-28-vg.md) | 15 | unbounded | no finite MLE | no MLE |
 
 [Review and remaining work](research/existence-atlas/README.md#supplement) ([#151](https://github.com/JonasMoss/univariateML/issues/151))

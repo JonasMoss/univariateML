@@ -18,6 +18,8 @@ and the R warning has been added. See also [GIG boundary selection](2026-12-29-g
 gives selection laws at three types of boundary.
 The [q-Gaussian analysis](2026-12-29-qgauss-geometry.md) addresses
 generic uniqueness and moving endpoints including uniformity.
+The [two teaching examples](2026-12-29-singular-experiments.md)
+now have separate estimators and rate results despite MLE failure.
 
 **None has a complete study across all the questions below.** Power
 generalized Weibull (PGW) has the deepest formal coverage. Generalized
