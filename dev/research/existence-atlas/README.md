@@ -28,7 +28,10 @@ and `partial` for a restricted result. Cite the dated files under
 can involve comparisons against limits. A fixed-truth entry about local
 information or DQM leaves global selection open. A named path describes
 only that path. An eventual uniqueness result need not settle every
-sample. See [#151](https://github.com/JonasMoss/univariateML/issues/151).
+sample. For Ferguson there is now also a [finite-sample argument](../evaluations/2026-12-29-ferguson-uniqueness.md)
+for almost every real data vector. The [GIG analysis](../evaluations/2026-12-29-gig-faces.md)
+covers every choice of held coordinates. See
+[#151](https://github.com/JonasMoss/univariateML/issues/151).
 
 The [original closure comparison](../law-closure/README.md) preserves
 the historical PGW stage. In the current atlas PGW is a fitted family.

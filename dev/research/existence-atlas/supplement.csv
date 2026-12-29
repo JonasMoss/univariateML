@@ -1,5 +1,5 @@
 family,held,free,attainment,failure,uniqueness,fixed_truth,model_geometry,intrinsic_geometry,evidence
-ferguson,all free,theta,always,none,eventually a.s.,extreme value at one,compact,endpoint packing and finite experiments,2026-12-29-teaching.md;2026-12-29-geometry-checks.md
+ferguson,all free,theta,always,none,almost everywhere for each n,extreme value at one,compact,endpoint experiment and honest interval,2026-12-29-ferguson-uniqueness.md;2026-12-29-teaching.md;2026-12-29-geometry-checks.md;2026-12-29-ferguson-endpoint.md
 gh,all free,alpha+beta+delta+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-gh.md
 gh,alpha,beta+delta+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-gh.md
 gh,beta,alpha+delta+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-gh.md

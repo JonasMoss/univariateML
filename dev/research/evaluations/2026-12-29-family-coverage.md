@@ -4,6 +4,14 @@
 · [Reproduce the counts](2026-12-29-family-coverage.py)
 · [Additional proofs from this review](2026-12-29-geometry-checks.md)
 
+**Follow-up.** This page records the audit at `feae8617b`. The
+[board](../../BOARD.md) now accounts for every fitter. Its
+[supplement](../existence-atlas/README.md#supplement) covers the 95
+additional subsets. The PGW, board and closure checks below now pass,
+and the R warning has been added. See also [GIG boundary selection](2026-12-29-gig-faces.md),
+[Ferguson uniqueness](2026-12-29-ferguson-uniqueness.md) and
+[Ferguson confidence intervals](2026-12-29-ferguson-endpoint.md).
+
 **None has a complete study across all the questions below.** Power
 generalized Weibull (PGW) has the deepest formal coverage. Generalized
 inverse Gaussian (GIG) has a short route from an exact existence and

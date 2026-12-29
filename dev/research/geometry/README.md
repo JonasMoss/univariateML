@@ -10,6 +10,13 @@ runnable confidence procedures. The procedures came after that review.
 review and Lean verification, both outstanding. The package fitters and
 `confint` are unchanged.
 
+**Family studies added on 29 December.** The
+[GIG face experiments](../evaluations/2026-12-29-gig-faces.md#moving-pairs-and-nuisance-freedom)
+allow unknown gamma coordinates. The [Ferguson endpoint](../evaluations/2026-12-29-ferguson-endpoint.md)
+has a moving-truth selection law and a separate one-sided procedure
+with finite-sample coverage and a width bound near the uniform law.
+These are written arguments outside the original transfer audit.
+
 ## Five questions about a space of laws
 
 Start with a family of probability laws, without choosing coordinates.

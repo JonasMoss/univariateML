@@ -11,7 +11,7 @@ The [supplement](research/existence-atlas/supplement.csv) covers 95 choices of f
 
 | Family | Free subsets | Attainment | Uniqueness | Fixed truth |
 |---|---:|---|---|---|
-| [`ferguson`](research/evaluations/2026-12-29-teaching.md) | 1 | always | eventually a.s. | extreme value at one |
+| [`ferguson`](research/evaluations/2026-12-29-ferguson-uniqueness.md) | 1 | always | almost everywhere for each n | extreme value at one |
 | [`gh`](research/evaluations/2026-12-28-gh.md) | 31 | unbounded | no finite MLE | no MLE |
 | [`gig`](research/evaluations/2026-12-29-gig-faces.md) | 7 | criterion | unique if attained | Gaussian interior and face selection |
 | [`hyperbolic`](research/evaluations/2026-12-28-hyperbolic-theory.md) | 15 | criterion | partial | interior DQM |

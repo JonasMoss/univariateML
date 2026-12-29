@@ -21,7 +21,9 @@ versions of this page are in its git history.
 - **Asymptotics.** The [coverage map](research/asymptotics-coverage/README.md)
   has the counts and verdicts, and the [law closure audit](research/law-closure/README.md)
   the masks outside the atlas. The Lean asymptotics programme has been paused
-  since 2026-12-06 and will resume later.
+  since 2026-12-06. New written results include
+  [GIG face selection](research/evaluations/2026-12-29-gig-faces.md) and
+  [Ferguson under moving truths](research/evaluations/2026-12-29-ferguson-endpoint.md).
 - **Intrinsic geometry and uniform inference.** Paused 2026-12-14.
   The [research overview](research/geometry/README.md) links the written
   results and reproducible checks. The [95 percent theorem](research/geometry/transfer.md#what-this-means-for-a-95-percent-confidence-set)
@@ -29,8 +31,8 @@ versions of this page are in its git history.
   under the stated compactness, covering and oscillation assumptions.
   The [proof audit](research/geometry/transfer-audit.md) predates the
   [Tukey and beta procedures](research/geometry/endpoint-examples.md).
-  These are research implementations. Package fitting and `confint`
-  are unchanged. The [roadmap](roadmap/2026-12-14-intrinsic-geometry.md)
+  These procedures and the [Ferguson endpoint interval](research/evaluations/2026-12-29-ferguson-endpoint.md#an-honest-interval-near-one)
+  are research implementations. The [roadmap](roadmap/2026-12-14-intrinsic-geometry.md)
   keeps the beta width question and other deferred work.
 - **Inference.** Percentile intervals for fitted endpoints (uniform, Pareto,
   power) have zero coverage by construction. `confint` warns there and in the
