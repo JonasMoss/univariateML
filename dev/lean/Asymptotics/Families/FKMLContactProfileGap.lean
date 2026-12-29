@@ -55,10 +55,11 @@ theorem profile_geometry (ht : t ∈ Ico (1/2:ℝ) 1) (hc : allowed L t e H)
   rw [div_div_eq_mul_div,mul_div_cancel_left₀ _ hh.ne']
   ring
 
-theorem profile_gap (ht : t ∈ Ico (1/2:ℝ) 1) (hc : allowed L t e H)
-    (hd : |H|+|e| ≤ d) (hs : d ≤ 1/256)
-    (hp : p ∈ Ioo (0:ℝ) 1) (hv : v ∈ Ioo (0:ℝ) 1)
-    (hx : physical (path L t e H) v = gap 1 t p) :
+theorem gap_perturbation {a σ : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1)
+    (hd : |H| ≤ d) (hs : d ≤ 1/256) (hp : p ∈ Ioo (0:ℝ) 1) (hv : v ∈ Ioo (0:ℝ) 1)
+    (hσ : σ ∈ Icc (1/2:ℝ) 2) (hu : |σ-1| ≤ d)
+    (ha : a ∈ Icc (1/2:ℝ) 1) (ha' : 1-a ≤ 4*d)
+    (he : gap t 1 (1-p)+H = σ * gap t a (1-v)) :
     let g := gap t 1 (1-p)
     let z := gap t 1 (1-v)
     0 < g ∧ 0 < z ∧ 0 < g+H ∧ |z-g| ≤ 21*d ∧ |g+H-z| ≤ 10*d*z := by
@@ -71,16 +72,9 @@ theorem profile_gap (ht : t ∈ Ico (1/2:ℝ) 1) (hc : allowed L t e H)
     rw [opposite_contact_gap]
     have h := Real.rpow_le_one (sub_nonneg.mpr hv.2.le) (sub_le_self _ hv.1.le) ht0.le
     nlinarith [hv.1,ht.2]
-  let q := path L t e H
-  obtain ⟨hσ,hu,ha,ha',_⟩ := profile_geometry ht hc hd hs
   obtain ⟨hl,hr⟩ := opposite_gap_compare ht ha hv
-  have he : g+H = q.1.2 * gap t q.2.1 (1-v) := by
-    have h := contact_gap_complement ht0 (1-p)
-    rw [sub_sub_cancel] at h
-    rw [show q.1.2 * gap t q.2.1 (1-v) = _ from path_gap ht0 hx]
-    unfold g
-    linarith
-  have hσ' : 0 < q.1.2 := by linarith [hσ.1]
+  change g+H = σ * gap t a (1-v) at he
+  have hσ' : 0 < σ := by linarith [hσ.1]
   have hpos : 0 < g+H := he.symm ▸ mul_pos hσ' (hz.trans_le hl)
   have hd0 : 0 ≤ d := (abs_nonneg _).trans hu
   have ha'' : |g+H-z| ≤ 10*d*z := by
@@ -89,7 +83,7 @@ theorem profile_gap (ht : t ∈ Ico (1/2:ℝ) 1) (hc : allowed L t e H)
     constructor
     · linarith [mul_nonneg hd0 hz.le,mul_le_mul_of_nonneg_left hl hσ'.le,
         mul_le_mul_of_nonneg_right h.1 hz.le]
-    have hle : q.1.2 * (1+2*(1-q.2.1)) ≤ 1+10*d := by
+    have hle : σ * (1+2*(1-a)) ≤ 1+10*d := by
       nlinarith [mul_le_mul_of_nonneg_left ha' hσ'.le,
         mul_le_mul_of_nonneg_right h.2 hd0,mul_le_mul_of_nonneg_right hs hd0]
     linarith [mul_le_mul_of_nonneg_left hr hσ'.le,mul_le_mul_of_nonneg_right hle hz.le]
@@ -97,6 +91,22 @@ theorem profile_gap (ht : t ∈ Ico (1/2:ℝ) 1) (hc : allowed L t e H)
   have h := abs_le.mp ha''
   rw [abs_le]
   constructor <;> nlinarith [mul_le_mul_of_nonneg_left hz' hd0,abs_le.mp
-    (show |H| ≤ d by linarith [abs_nonneg e])]
+    hd]
+
+theorem profile_gap (ht : t ∈ Ico (1/2:ℝ) 1) (hc : allowed L t e H)
+    (hd : |H|+|e| ≤ d) (hs : d ≤ 1/256)
+    (hp : p ∈ Ioo (0:ℝ) 1) (hv : v ∈ Ioo (0:ℝ) 1)
+    (hx : physical (path L t e H) v = gap 1 t p) :
+    let g := gap t 1 (1-p)
+    let z := gap t 1 (1-v)
+    0 < g ∧ 0 < z ∧ 0 < g+H ∧ |z-g| ≤ 21*d ∧ |g+H-z| ≤ 10*d*z := by
+  have ht0 : 0 < t := by linarith [ht.1]
+  let q := path L t e H
+  obtain ⟨hσ,hu,ha,ha',_⟩ := profile_geometry ht hc hd hs
+  apply gap_perturbation ht (by linarith [abs_nonneg e] : |H| ≤ d) hs hp hv hσ hu ha ha'
+  have h := contact_gap_complement ht0 (1-p)
+  rw [sub_sub_cancel] at h
+  rw [show q.1.2 * gap t q.2.1 (1-v) = _ from path_gap ht0 hx]
+  linarith
 
 end Asymptotics.FKMLContact
