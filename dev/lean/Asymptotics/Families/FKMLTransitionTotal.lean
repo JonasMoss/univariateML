@@ -54,26 +54,30 @@ def totalRatio (t : ℝ) (Q : ℕ → Ω → Chart) (n : ℕ) (w : Ω) :=
   (physicalCoords t n (Q n w),if 3 ≤ n then
     2*((logTotal s t n w (Q n w)).toReal - (logTotal s t n w (trueParam c t)).toReal) else 0)
 
+include ht in
+omit [IsProbabilityMeasure P] in
+theorem total_measurable (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
+    (n : ℕ) : AEMeasurable (totalRatio s t Q n) P := by
+  have hx := (measurable_toChart c t).comp_aemeasurable (hm n)
+  have hv : Continuous (shapeShift c t n) := by unfold shapeShift vec; fun_prop
+  refine AEMeasurable.prodMk (((aemeasurable_const.mul hx.fst.fst).prodMk
+    (aemeasurable_const.mul hx.fst.snd)).prodMk (hv.measurable.comp_aemeasurable (hm n))) ?_
+  by_cases hn : 3 ≤ n
+  · simp only [ite_eq_left hn]
+    have hd : ∀ᵐ w ∂P, Q n w ∈ domain := by
+      filter_upwards [h] with w hw using (hw n hn).1.1
+    exact aemeasurable_const.mul ((measurable_total s (hm n) hd).ereal_toReal.sub
+      (measurable_total s aemeasurable_const (ae_of_all _ fun _ ↦
+        (truth_mem ht f).1)).ereal_toReal)
+  simp only [ite_eq_right hn]
+  exact aemeasurable_const
+
 include hf in
 theorem total_ratio_limit (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q) :
     TendstoInDistribution (totalRatio s t Q) atTop
       (twiceGain ∘ project ht (shapes t f) ∘ bothReport t) (fun _ ↦ P) (experiment t) := by
   have hl := joint_ratio s ht hf hm h
-  refine limit_of_sub_tendstoInMeasure hl ?_ ?_
-  · intro n
-    have hx := (measurable_toChart c t).comp_aemeasurable (hm n)
-    have hv : Continuous (shapeShift c t n) := by unfold shapeShift vec; fun_prop
-    refine AEMeasurable.prodMk (((aemeasurable_const.mul hx.fst.fst).prodMk
-      (aemeasurable_const.mul hx.fst.snd)).prodMk (hv.measurable.comp_aemeasurable (hm n))) ?_
-    by_cases hn : 3 ≤ n
-    · simp only [ite_eq_left hn]
-      have hd : ∀ᵐ w ∂P, Q n w ∈ domain := by
-        filter_upwards [h] with w hw using (hw n hn).1.1
-      exact aemeasurable_const.mul ((measurable_total s (hm n) hd).ereal_toReal.sub
-        (measurable_total s aemeasurable_const (ae_of_all _ fun _ ↦
-          (truth_mem ht f).1)).ereal_toReal)
-    simp only [ite_eq_right hn]
-    exact aemeasurable_const
+  refine limit_of_sub_tendstoInMeasure hl (total_measurable s ht hm h) ?_
   rw [tendstoInMeasure_iff_norm]
   intro δ hd
   have he : ∀ᶠ i in highProbability P,
@@ -90,12 +94,10 @@ def rightTotalRatio (t : ℝ) (Q : ℕ → Ω → Chart) (n : ℕ) (w : Ω) :=
   (physicalCoords t n (reflectChart (Q n w)),if 3 ≤ n then
     2*((rightTotal s t n w (Q n w)).toReal - (rightTotal s t n w (rightTruth t)).toReal) else 0)
 
-include hf in
-theorem right_total_ratio_limit (hm : ∀ n, AEMeasurable (Q n) P) (h : RightFit s t f Q) :
-    TendstoInDistribution (rightTotalRatio s t Q) atTop
-      (twiceGain ∘ project ht (shapes t f) ∘ bothReport t) (fun _ ↦ P) (experiment t) := by
-  refine (total_ratio_limit (orientedRight s) ht hf (reflected_measurable hm)
-    ((right_iff s).mp h)).congr (fun n ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
+include ht in
+omit [IsProbabilityMeasure P] in
+theorem right_total_eq (h : RightFit s t f Q) (n : ℕ) :
+    totalRatio (orientedRight s) t (reflected Q) n =ᵐ[P] rightTotalRatio s t Q n := by
   filter_upwards [h] with w hw
   by_cases hn : 3 ≤ n
   · have ht' : rightTruth t ∈ domain :=
@@ -104,5 +106,12 @@ theorem right_total_ratio_limit (hm : ∀ n, AEMeasurable (Q n) P) (h : RightFit
       mirror_total s (hw n hn).1.1,← mirror_total s ht',
       show reflectChart (rightTruth t) = trueParam c t by norm_num [reflectChart,trueParam,rightTruth]]
   simp only [totalRatio,rightTotalRatio,reflected,ite_eq_right hn]
+
+include hf in
+theorem right_total_ratio_limit (hm : ∀ n, AEMeasurable (Q n) P) (h : RightFit s t f Q) :
+    TendstoInDistribution (rightTotalRatio s t Q) atTop
+      (twiceGain ∘ project ht (shapes t f) ∘ bothReport t) (fun _ ↦ P) (experiment t) := by
+  exact (total_ratio_limit (orientedRight s) ht hf (reflected_measurable hm)
+    ((right_iff s).mp h)).congr (right_total_eq s ht h) (ae_of_all _ fun _ ↦ rfl)
 
 end Asymptotics.FKMLTransition
