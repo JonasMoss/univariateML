@@ -99,7 +99,7 @@ TEST_CASE("sas: conditional existence and accuracy decisions") {
   CHECK(c::sas_mle(k,-1,2).status==c::SasStatus::Unbounded);
   CHECK(c::sas_mle(k,2,1,0).status==c::SasStatus::Unbounded);
   CHECK(c::sas_mle(k,NAN,NAN,0,1).status==c::SasStatus::Unbounded);
-  CHECK(c::sas_mle(k,-1,NAN,NAN,1).status==c::SasStatus::Unattained);
+  CHECK(c::sas_mle(k,-1,NAN,NAN,1).status==c::SasStatus::LogAsinhLimit);
   const auto one=c::sas_mle(k,-1,2,NAN,.75);
   REQUIRE(one.status==c::SasStatus::Ok);
   CHECK(one.epsilon==doctest::Approx(.75*std::asinh(1.5)));
@@ -116,6 +116,65 @@ TEST_CASE("sas: conditional existence and accuracy decisions") {
   CHECK(g.epsilon==doctest::Approx(-f.epsilon).epsilon(1e-11));
   CHECK(g.delta==doctest::Approx(f.delta).epsilon(1e-11));
   CHECK(g.logLik==doctest::Approx(f.logLik-v.size()*std::log(8.)).epsilon(1e-12));
+}
+
+TEST_CASE("sas: the large-scale limit distinguishes two knots from a spike") {
+  namespace c=cppunivariate;
+  const std::vector<double> v{-1,1}, k{1,1}, uneven{1,-1,1}, shifted{5,5,13}, off{-1,1.25};
+  const auto x=mltest::as_span(v);
+  for (double e:{double(NAN),0.}) {
+    const auto f=c::sas_mle(x,0,NAN,e);
+    REQUIRE(f.status==c::SasStatus::AsinhLimit);
+    CHECK(c::outcome(f).certified);
+    CHECK(c::outcome(f).kind==c::OutcomeKind::Limit);
+    const auto& d=f.stop_detail;
+    REQUIRE(d.limit_model==c::StopModel::AsinhNormal);
+    REQUIRE(d.limit_coef.size()==2);
+    CHECK(std::abs(d.limit_coef[0])<1e-13);
+    CHECK(d.limit_coef[1]==doctest::Approx(1.0121811951102258).epsilon(1e-12));
+    CHECK(d.limit_loglik==doctest::Approx(-2.3507911012643774).epsilon(1e-12));
+  }
+  const auto a=c::sas_mle(mltest::as_span(uneven),0);
+  const auto b=c::sas_mle(mltest::as_span(shifted),9);
+  REQUIRE(a.status==c::SasStatus::AsinhLimit);
+  REQUIRE(b.status==c::SasStatus::AsinhLimit);
+  CHECK(b.stop_detail.limit_coef[0]==doctest::Approx(9-4*a.stop_detail.limit_coef[0]));
+  CHECK(b.stop_detail.limit_coef[1]==doctest::Approx(4*a.stop_detail.limit_coef[1]));
+  CHECK(b.stop_detail.limit_loglik==doctest::Approx(a.stop_detail.limit_loglik-3*std::log(4.)));
+  CHECK(c::sas_mle(mltest::as_span(k),0).status==c::SasStatus::Unbounded);
+  CHECK(c::sas_mle(mltest::as_span(k),0,NAN,.5).status==c::SasStatus::AsinhLimit);
+  CHECK(c::sas_mle(mltest::as_span(off),0).status==c::SasStatus::AsinhLimit);
+  CHECK(c::sas_mle(mltest::as_span(off),0,NAN,.5).status!=c::SasStatus::AsinhLimit);
+  CHECK(c::sas_mle(x,std::numeric_limits<double>::denorm_min(),NAN,0).status!=c::SasStatus::AsinhLimit);
+  CHECK(c::sas_mle(x,0,NAN,NAN,NAN,1e-10,1).status==c::SasStatus::IterationFailure);
+  CHECK(c::sas_mle(x,0,1).status==c::SasStatus::Ok);
+  CHECK(c::sas_mle(x,0,NAN,0,1).status==c::SasStatus::Ok);
+}
+
+TEST_CASE("sas: one-sided limits fit the log distances at zero scale") {
+  namespace c=cppunivariate;
+  for (double sign:{1.,-1.}) {
+    const std::vector<double> v{sign,1.1*sign,1.2*sign}, pair{sign,2*sign}, constant{sign,sign};
+    const auto f=c::sas_mle(mltest::as_span(v),0,NAN,NAN,1);
+    REQUIRE(f.status==c::SasStatus::LogAsinhLimit);
+    CHECK(c::outcome(f).kind==c::OutcomeKind::Limit);
+    CHECK(c::outcome(f).certified);
+    const auto& d=f.stop_detail;
+    CHECK(d.limit_model==(sign>0 ? c::StopModel::TranslatedExpAsinh : c::StopModel::ReflectedExpAsinh));
+    REQUIRE(d.limit_coef.size()==3);
+    CHECK(d.limit_coef[0]==0);
+    CHECK(d.limit_coef[1]==doctest::Approx(.09116220971091267).epsilon(1e-12));
+    CHECK(d.limit_coef[2]==1);
+    CHECK(d.limit_loglik==doctest::Approx(-3.0344818668049953).epsilon(1e-12));
+    const auto g=c::sas_mle(mltest::as_span(pair),0);
+    REQUIRE(g.status==c::SasStatus::LogAsinhLimit);
+    CHECK(g.stop_detail.limit_coef[1]==doctest::Approx(std::log(2.)/2));
+    CHECK(g.stop_detail.limit_coef[2]==doctest::Approx(1.0121811951102258*std::log(2.)/2));
+    CHECK(c::sas_mle(mltest::as_span(constant),0,NAN,NAN,.5).stop_detail.limit_loglik==
+          doctest::Approx(-2*(std::log(2.)+c::sas_detail::half_log_tau)));
+    CHECK(c::sas_mle(mltest::as_span(v),0,NAN,0,1).status==c::SasStatus::Ok);
+    CHECK(c::sas_mle(mltest::as_span(v),sign).status==c::SasStatus::Unbounded);
+  }
 }
 
 TEST_CASE("sas: score and observed information agree with central differences") {

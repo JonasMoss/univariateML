@@ -41,7 +41,9 @@ fit:
   certified: partial
   note: >-
     Fixed location and scale give a strictly concave shape problem.
-    The normal subfamily uses its exact fit. Other conditional solutions
+    The normal subfamily uses its exact fit. At a held location there
+    are direct tests for two kinds of finite unattained limits.
+    Other conditional solutions
     are checked for local accuracy without a global certificate.
 limits:
 - kind: nonexistence
@@ -57,6 +59,31 @@ limits:
   detect_firmness: proved
   proof: ['dev/research/evaluations/2026-12-29-sas.md#the-spike']
   detect_proof: ['dev/research/evaluations/2026-12-29-sas.md#the-spike']
+- name: location-scale transform of an inverse hyperbolic sine of a normal
+  status: AsinhLimit
+  message: asinh-normal limit
+  when: Scale and tail weight diverge together.
+  detect: >-
+    Location is held and scale and tail weight are free. All distances
+    are equal and positive with asymmetry held, or asymmetry is free and
+    the two sample levels straddle the location with radius ratio at
+    most three halves.
+  firmness: proved
+  detect_firmness: proved
+  proof: ['dev/research/evaluations/2026-12-29-sas-geometry.md#two-level-comparisons']
+  detect_proof: ['dev/research/evaluations/2026-12-29-sas-geometry.md#two-level-comparisons']
+- name: translated or reflected exponential of an asinh-normal variable
+  status: LogAsinhLimit
+  message: one-sided log-distance limit
+  when: Scale vanishes with location held strictly outside the sample and asymmetry free.
+  detect: >-
+    At fixed tail weight the log distances have sufficiently small range,
+    including zero. With tail weight free there are two levels and the
+    nearer level occurs at least as often.
+  firmness: proved
+  detect_firmness: proved
+  proof: ['dev/research/evaluations/2026-12-29-sas-geometry.md#two-level-comparisons', 'dev/research/evaluations/2026-12-29-sas-geometry.md#small-log-range']
+  detect_proof: ['dev/research/evaluations/2026-12-29-sas-geometry.md#two-level-comparisons', 'dev/research/evaluations/2026-12-29-sas-geometry.md#small-log-range']
 existence:
   uniqueness: unknown
   statement: >-
@@ -64,8 +91,9 @@ existence:
     With location and scale held, nonconstant data give a unique shape fit.
     For constant data a free tail parameter gives unbounded likelihood if
     asymmetry is free or the common value equals the held location.
-    Otherwise the shape fit is unique. General conditional boundary
-    comparisons remain open.
+    Otherwise the shape fit is unique. For other conditional fits on
+    nonconstant samples, compare finite likelihoods with the compatible
+    asinh-normal and one-sided log-distance limits after excluding spikes.
   reason: >-
     At an observation, shrinking the scale exponentially while reducing
     the tail parameter reciprocally makes the likelihood diverge. At fixed
@@ -96,6 +124,15 @@ Holding only the skewness parameter leaves the same problem. Fixing location
 and scale allows a unique shape fit for nonconstant data. At zero skewness
 and unit tail parameter the model is normal. Other conditional fits can
 give estimates without global certification or an unresolved outcome.
+
+Some conditional samples have a finite supremum with no finite maximizer.
+With location held at zero, the sample minus one and one gives an
+asinh-normal limit when scale and both shapes are free. For standard
+normal Z, this law is location plus scale times asinh(Z). In the
+one-sided limit the log distance from the held location has this form
+with coefficients log_median and log_scale. The orientation specifies
+the side of the location. The fitter reports the limiting coefficients
+and log likelihood for the cases covered by its direct tests.
 
 ## Probability calculations
 

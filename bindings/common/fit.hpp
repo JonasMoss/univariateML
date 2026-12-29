@@ -300,6 +300,9 @@ inline std::string stop_model(cppunivariate::StopModel model) {
     case cppunivariate::StopModel::Ht:return "ht";
     case cppunivariate::StopModel::TranslatedExp:return "unavailable:translated-exponential";
     case cppunivariate::StopModel::TranslatedGamma:return "unavailable:translated-gamma";
+    case cppunivariate::StopModel::AsinhNormal:return "unavailable:asinh-normal";
+    case cppunivariate::StopModel::TranslatedExpAsinh:return "unavailable:translated-exp-asinh-normal";
+    case cppunivariate::StopModel::ReflectedExpAsinh:return "unavailable:reflected-exp-asinh-normal";
     case cppunivariate::StopModel::ReflectedGamma:return "unavailable:reflected-gamma";
     case cppunivariate::StopModel::ReflectedExp:return "unavailable:reflected-exponential";
     case cppunivariate::StopModel::NbinomWindowBoundary:return "unavailable:negative-binomial-window-boundary";
@@ -375,6 +378,9 @@ inline std::vector<std::string> stop_names(const std::string& model,const std::v
   if(model=="sn")return {"xi","omega","alpha"};
   if(model=="ht")return {"mu","nu","sigma"};
   if(model=="unavailable:translated-exponential")return {"mu","rate"};
+  if(model=="unavailable:asinh-normal")return {"location","scale"};
+  if(model=="unavailable:translated-exp-asinh-normal"||model=="unavailable:reflected-exp-asinh-normal")
+    return {"mu","log_median","log_scale"};
   if(model=="unavailable:translated-gamma"||model=="unavailable:reflected-gamma")
     return {"mu","shape","rate"};
   if(model=="unavailable:reflected-exponential")return {"mu","rate"};

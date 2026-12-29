@@ -21,6 +21,26 @@ test_that("SAS distinguishes spikes, finite suprema and conditional fits", {
   expect_equal(mirrored[["delta"]], f[["delta"]], tolerance = 1e-11)
 })
 
+test_that("SAS reports fitted limits for diverging and vanishing scale", {
+  for (e in list(NULL, 0)) {
+    f <- tryCatch(mlsas(c(-1, 1), mu = 0, epsilon = e), univariateML_limit = identity)
+    expect_true(f$certified)
+    expect_identical(f$model, "unavailable:asinh-normal")
+    expect_equal(f$estimates, c(location = 0, scale = 1.0121811951102258), tolerance = 1e-12)
+    expect_equal(f$limit_loglik, -2.3507911012643774, tolerance = 1e-12)
+  }
+  for (s in c(-1, 1)) {
+    f <- tryCatch(mlsas(s*c(1, 1.1, 1.2), mu = 0, delta = 1), univariateML_limit = identity)
+    expect_true(f$certified)
+    expect_identical(f$model, if (s > 0) "unavailable:translated-exp-asinh-normal" else "unavailable:reflected-exp-asinh-normal")
+    expect_equal(f$estimates, c(mu = 0, log_median = .09116220971091267, log_scale = 1), tolerance = 1e-12)
+    expect_equal(f$limit_loglik, -3.0344818668049953, tolerance = 1e-12)
+  }
+  expect_error(mlsas(c(1, 2), mu = 0), class = "univariateML_limit")
+  expect_error(mlsas(rep(2, 3), mu = 0, epsilon = 0), class = "univariateML_limit")
+  expect_error(mlsas(c(-1, 1), mu = 0, iterlim = 1), "iterlim")
+})
+
 test_that("SAS recovers normal fits and preserves deep log tails", {
   x <- c(-3, -1, 0, .25, 1, 2, 6)
   f <- mlsas(x, epsilon = 0, delta = 1)

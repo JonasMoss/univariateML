@@ -567,7 +567,17 @@ test('sas distinguishes concentration, shape fits and the normal subfamily',()=>
   assert.equal(r.kind,'nomle');
   assert.equal(r.reason,'unbounded');
  }
- assert.equal(m.fitsas(Float64Array.of(2,2),{mu:-1,delta:1},{}).reason,'unattained');
+ const one=m.fitsas(Float64Array.of(2,2),{mu:-1,delta:1},{});
+ assert.equal(one.model,'unavailable:translated-exp-asinh-normal');
+ assert.equal(one.certified,true);
+ assert.ok(Math.abs(one.estimates.log_median-Math.log(3))<1e-13);
+ const limit=m.fitsas(Float64Array.of(-1,1),{mu:0},{});
+ assert.equal(limit.model,'unavailable:asinh-normal');
+ assert.equal(limit.certified,true);
+ assert.ok(Math.abs(limit.estimates.scale-1.0121811951102258)<1e-12);
+ const side=m.fitsas(Float64Array.of(-1,-1.1,-1.2),{mu:0,delta:1},{});
+ assert.equal(side.model,'unavailable:reflected-exp-asinh-normal');
+ assert.ok(Math.abs(side.estimates.log_median-.09116220971091267)<1e-12);
  const shapes=m.fitsas(x,{mu:0,sigma:1},{});
  assert.equal(shapes.certified,true);
  assert.equal(shapes.unique,true);

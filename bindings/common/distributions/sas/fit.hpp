@@ -27,8 +27,10 @@ inline FitResult fit_sas(cppunivariate::span x,Held mu_arg={},Held sigma_arg={},
   switch (r.status) {
     case cppunivariate::SasStatus::Unbounded:
       return stop("The sinh-arcsinh likelihood is unbounded.");
-    case cppunivariate::SasStatus::Unattained:
-      return stop("The finite sinh-arcsinh likelihood supremum is not attained.");
+    case cppunivariate::SasStatus::AsinhLimit:
+      return stop("The supremum is not attained. The limiting law is a location-scale transform of asinh(Z) for standard normal Z.");
+    case cppunivariate::SasStatus::LogAsinhLimit:
+      return stop("The supremum is not attained. Log distances from the held location follow a location-scale transform of asinh(Z) in the limit.");
     case cppunivariate::SasStatus::InvalidArgument:
       return done(reject("SAS requires sigma > 0, delta > 0 and positive controls."));
     case cppunivariate::SasStatus::InvalidInput:

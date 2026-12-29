@@ -1,13 +1,14 @@
 #pragma once
 #include "likelihood.hpp"
+#include "limits.hpp"
 #include "../norm/mle.hpp"
 #include "../../core/likelihood_polish.hpp"
 
 namespace cppunivariate {
 
 enum class SasStatus {
-  Ok, Unbounded, Unattained, InvalidInput, InvalidArgument, Unresolved,
-  IterationFailure, NumericalFailure
+  Ok, Unbounded, LogAsinhLimit, InvalidInput, InvalidArgument, Unresolved,
+  IterationFailure, NumericalFailure, AsinhLimit
 };
 
 struct SasResult {
@@ -26,7 +27,7 @@ inline SasResult sas_mle(span x,double mu=NAN,double sigma=NAN,double epsilon=NA
   SasResult r;
   const auto fail=[&](SasStatus status,OutcomeReason why) {
     r.status=status;
-    r.decision=status==SasStatus::Unbounded || status==SasStatus::Unattained ?
+    r.decision=status==SasStatus::Unbounded ?
         FitOutcome::nonexistence(why) : FitOutcome::failure(why);
     return r;
   };
@@ -47,8 +48,19 @@ inline SasResult sas_mle(span x,double mu=NAN,double sigma=NAN,double epsilon=NA
   if ((hit && free[1] && free[3]) ||
       (constant && ((hit && free[1]) || (free[3] && (hit || free[2])))))
     return fail(SasStatus::Unbounded,OutcomeReason::Unbounded);
-  if (constant && !hit && free[1] && free[2])
-    return fail(SasStatus::Unattained,OutcomeReason::Unattained);
+  if (!hit && free[1] && (free[2] || free[3])) {
+    s::Boundary face;
+    if (face.check(x,mu,epsilon,delta,maxit)) {
+      r.iterations=face.iterations;
+      if (face.exhausted) return fail(SasStatus::IterationFailure,OutcomeReason::NoConvergence);
+      if (face.detail.candidates.empty()) return r;
+      r.stop_detail=std::move(face.detail);
+      r.status=r.stop_detail.limit_model==StopModel::AsinhNormal ?
+          SasStatus::AsinhLimit : SasStatus::LogAsinhLimit;
+      r.decision=FitOutcome::limit();
+      return r;
+    }
+  }
 
   bool certified=count==0;
   if (epsilon==0 && delta==1) {
