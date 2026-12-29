@@ -55,3 +55,26 @@ relative tolerance $10^{-9}$ and absolute tolerance $10^{-10}$.
 Independent numerical evidence comes from `just quality` and the
 scripts linked in the research studies. Agreement of bindings using
 a shared C++ core cannot rule out a common numerical defect.
+
+### Generalized hyperbolic tilt
+
+Add `--gh-tilt` to either binding check or the combined command
+to include 432 independent mean equations for
+[#155](https://github.com/JonasMoss/univariateML/issues/155).
+The optional grid requires mpmath.
+
+~~~sh
+just recent-families --gh-tilt --r --wasm build/js/univariateML.mjs
+~~~
+
+For $r=\beta/\alpha$, $a=\alpha\delta$, $t=\sqrt{1-r^2}$ and
+zero location, compute the scaled mean
+$(ra/t)K_{\lambda+1}(at)/K_\lambda(at)$ at 48 decimal digits.
+Divide by $\alpha$ and repeat the observation three times. The
+[tilt equation](../../research/evaluations/2026-12-29-gh-geometry.md#tilt-alone)
+then gives the desired coefficient $\alpha r$ up to input rounding.
+The grid crosses twelve orders, four signed ratios including
+$1-2^{-24}$, three products and three choices of $\alpha$. Each
+fit must be a certified singleton. This check covers representable
+interior roots. The binding tests separately check the numerical
+failure for a root too close to the excluded boundary.

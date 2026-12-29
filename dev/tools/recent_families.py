@@ -134,6 +134,25 @@ def examples(metadata):
     yield one('ssqnorm', 'scale', [-1, 2], dict(mu=0), unique=True, coef={'sigma': 1.5})
 
 
+def tilt_cases():
+    """Construct empirical means with known GH optima from independent Bessel ratios."""
+    import mpmath as mp
+
+    orders = (-30., -4., -1.5, -1.01, -1., -.8, -.1, 0., .5, 1.5, 10., 60.)
+    for order, ratio, product in itertools.product(
+            orders, (-.99, -1e-5, .4, 1-2**-24), (.01, 1., 100.)):
+        with mp.workdps(48):
+            r, ad = mp.mpf(ratio), mp.mpf(product)
+            t = mp.sqrt(1-r*r)
+            h = ad*t
+            mean = float(r*ad/t*mp.besselk(order+1, h)/mp.besselk(order, h))
+        for a in (1e-6, 1., 1e6):
+            yield dict(id='gh', key=f'gh tilt {order} {ratio} {product} {a}',
+                       names=['lambda', 'alpha', 'beta', 'delta', 'mu'], x=[mean/a]*3,
+                       held={'lambda': order, 'alpha': a, 'delta': product/a, 'mu': 0.},
+                       certified=True, unique=True, coef={'beta': a*ratio})
+
+
 def close(actual, ref):
     return (type(actual) in (float, int) and math.isfinite(actual)
             and math.isclose(actual, ref, rel_tol=1e-9, abs_tol=1e-10))
@@ -217,7 +236,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--r', action='store_true', help='also test the generated R package')
     parser.add_argument('--wasm', type=Path, help='also test this Node-compatible .mjs build')
+    parser.add_argument('--gh-tilt', action='store_true', help='add the mpmath GH tilt grid')
     args = parser.parse_args()
+    if args.gh_tilt and not (args.r or args.wasm):
+        parser.error('--gh-tilt needs --r or --wasm')
     metadata = {m['id']: m for _, m, _ in dossiers()}
     registered = check_records(metadata, read_csv('atlas.csv'), read_csv('supplement.csv'),
                                read_csv('proofs.csv'))
@@ -227,6 +249,10 @@ def main():
     print(f'{len(FAMILIES)} families, {len(registered)} fits, {len(FAMILIES)} evaluations, '
           f'{len(extra)} targeted examples', flush=True)
     batch = frozen + extra
+    if args.gh_tilt:
+        grid = list(tilt_cases())
+        batch.extend(grid)
+        print(f'Adding {len(grid)} GH tilt cases', flush=True)
     if args.r:
         r = run_adapter(batch)
     if args.wasm:
