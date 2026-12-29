@@ -161,8 +161,16 @@ TEST_CASE("qgauss: exact location ties survive a rounded half-range") {
     CHECK_FALSE(q::outcome(pair).unique);
     CHECK(pair.maximizers.contains({{scale*(1-0x1p-40),scale,1}}));
     CHECK(pair.maximizers.contains({{scale*(1+0x1p-40),scale,1}}));
-    CHECK(fit(-0x1p-220,1).status == q::QgaussStatus::NumericalFailure);
+    const double tiny = std::max(0x1p-220,std::numeric_limits<double>::denorm_min()/scale);
+    CHECK(fit(-tiny,1).status == q::QgaussStatus::NumericalFailure);
   }
+  // sqrt(eta) rounds to one in binary64 even though there are two modes.
+  const double x[]{-1,1};
+  const double eta = std::nextafter(1.,2.);
+  const auto split = q::qgauss_fixed({x,2},eta,NAN,1,1e-10,200);
+  REQUIRE(split.status == q::QgaussStatus::Ok);
+  CHECK_FALSE(q::outcome(split).unique);
+  CHECK(split.mu == doctest::Approx(-0x1p-26).epsilon(1e-14));
 }
 
 TEST_CASE("qgauss: held Cauchy curve and separated Student location modes") {
