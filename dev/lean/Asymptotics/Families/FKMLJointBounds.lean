@@ -30,7 +30,7 @@ private theorem reflectL (p : ℝ) : L (1-p) = L p := by
   rw [sub_sub_cancel]
   ring
 
-theorem direct_bound (ha : a ∈ Frac) (hb : b ∈ Frac) (hp : p ∈ Ioo (0 : ℝ) 1)
+theorem direct_bound (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (hp : p ∈ Ioo (0 : ℝ) 1)
     {v : Pair} (hv : ‖v‖ ≤ 1) : ‖D a b p (v,0)‖ ≤ 2000 * L p ^ 2 := by
   have h (c d : ℝ) : HasDerivAt (fun x : ℝ ↦ c+x*d) d 0 := by
     simpa using (((hasDerivAt_id' (0 : ℝ)).mul_const d).const_add c)
@@ -50,7 +50,7 @@ theorem direct_bound (ha : a ∈ Frac) (hb : b ∈ Frac) (hp : p ∈ Ioo (0 : �
   conv at hc => lhs; rw [← reflectL p]
   exact hc
 
-theorem quantile_bound (ha : a ∈ Frac) (hb : b ∈ Frac) (hp : p ∈ Ioo (0 : ℝ) 1) :
+theorem quantile_bound (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (hp : p ∈ Ioo (0 : ℝ) 1) :
     ‖D a b p (0,1)‖ * p * (1-p) ≤ 1000 * L p := by
   have hl := (component_quantile_diff ha hb hp).hasDerivAt
   have hr := (component_quantile_diff hb ha (reflected hp)).hasDerivAt.comp p

@@ -15,7 +15,7 @@ traps the solution throughout a neighborhood of the trial shapes
 and observation. Composition then gives continuity of the derivative.
 
 ## Deviations
-The span is fixed and positive and both shapes are fractional.
+The span is fixed and positive and both shapes are in (1/3, 1).
 -/
 
 @[expose] public section
@@ -25,7 +25,7 @@ namespace Asymptotics.FKMLJoint
 
 variable {a b t r l d : ℝ}
 
-theorem trial_cont (ha : a ∈ Frac) (hb : b ∈ Frac) (hl : 0 < l) (hd : d ∈ Ioo 0 l) :
+theorem trial_cont (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (hl : 0 < l) (hd : d ∈ Ioo 0 l) :
     ContinuousAt (fun x : Pair × ℝ ↦ trialProb l x.2 x.1.1 x.1.2) ((a,b),d) := by
   have ha0 : 0 < a := by linarith [ha.1]
   have hb0 : 0 < b := by linarith [hb.1]
@@ -69,7 +69,7 @@ theorem trial_cont (ha : a ∈ Frac) (hb : b ∈ Frac) (hl : 0 < l) (hd : d ∈ 
 def evalH (t r : ℝ) (x : Pair × Pair) (u : ℝ) :=
   H x.1.1 x.1.2 (trialProb (1+t/r) (gap t r (inside u)) x.1.1 x.1.2) x.2
 
-private theorem H_joint (ha : a ∈ Frac) (hb : b ∈ Frac) {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1)
+private theorem H_joint (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) {p : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1)
     (v : Pair) :
     ContinuousAt (fun x : (Pair × ℝ) × Pair ↦ H x.1.1.1 x.1.1.2 x.1.2 x.2) (((a,b),p),v) := by
   have ha0 : 0 < a := by linarith [ha.1]
@@ -85,8 +85,8 @@ private theorem H_joint (ha : a ∈ Frac) (hb : b ∈ Frac) {p : ℝ} (hp : p �
   unfold project displacement flux numerator jac
   fun_prop (disch := simp only [sub_sub_cancel]; positivity)
 
-theorem evalH_cont (ht : t ∈ Frac) (hr : r ∈ Frac) {x : Pair × Pair}
-    (ha : x.1.1 ∈ Frac) (hb : x.1.2 ∈ Frac) (u : ℝ) :
+theorem evalH_cont (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange) {x : Pair × Pair}
+    (ha : x.1.1 ∈ ShapeRange) (hb : x.1.2 ∈ ShapeRange) (u : ℝ) :
     ContinuousAt (fun y ↦ evalH t r y u) x := by
   have ht0 : 0 < t := by linarith [ht.1]
   have hr0 : 0 < r := by linarith [hr.1]
@@ -99,8 +99,8 @@ theorem evalH_cont (ht : t ∈ Frac) (hr : r ∈ Frac) {x : Pair × Pair}
   exact (H_joint ha hb (trial_eq ha0 hb0 hl hd).1 x.2).comp_of_eq
     ((continuous_fst.continuousAt.prodMk hc).prodMk continuous_snd.continuousAt) rfl
 
-theorem evalH_measurable (ht : t ∈ Frac) (hr : r ∈ Frac) {x : Pair × Pair}
-    (ha : x.1.1 ∈ Frac) (hb : x.1.2 ∈ Frac) : Measurable (evalH t r x) := by
+theorem evalH_measurable (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange) {x : Pair × Pair}
+    (ha : x.1.1 ∈ ShapeRange) (hb : x.1.2 ∈ ShapeRange) : Measurable (evalH t r x) := by
   have ht0 : 0 < t := by linarith [ht.1]
   have hr0 : 0 < r := by linarith [hr.1]
   have ha0 : 0 < x.1.1 := by linarith [ha.1]

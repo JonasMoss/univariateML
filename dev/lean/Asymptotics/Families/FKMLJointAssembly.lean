@@ -83,7 +83,7 @@ private def term (t r : ℝ) (v : Pair) (u x : ℝ) :=
   fittedScore t r ((0,0),line t r v x) u
 
 private theorem term_deriv (ht : 0 < t) (hr : 0 < r)
-    (ha : (line t r v x).1 ∈ Frac) (hb : (line t r v x).2 ∈ Frac) (u : ℝ) :
+    (ha : (line t r v x).1 ∈ ShapeRange) (hb : (line t r v x).2 ∈ ShapeRange) (u : ℝ) :
     let z := line t r v x
     HasDerivAt (term t r v u) (H z.1 z.2
       (trialProb (1+t/r) (gap t r (inside u)) z.1 z.2) v) x := by
@@ -105,7 +105,7 @@ private def pathScore (s : IIDSample P unitLaw) (t r : ℝ) (n : ℕ) (w : Ω)
 
 private theorem path_deriv (s : IIDSample P unitLaw) (ht : 0 < t) (hr : 0 < r)
     (hn : 0 < (n : ℝ)) (w : Ω)
-    (ha : (line t r v x).1 ∈ Frac) (hb : (line t r v x).2 ∈ Frac) :
+    (ha : (line t r v x).1 ∈ ShapeRange) (hb : (line t r v x).2 ∈ ShapeRange) :
     let z := line t r v x
     HasDerivAt (pathScore s t r n w v) (√(n:ℝ) • variation s t r z.1 z.2 n w v) x := by
   intro z
@@ -131,11 +131,11 @@ private theorem at_zero (s : IIDSample P unitLaw) (ht : 0 < t) (hr : 0 < r)
   simp only [pathScore,he,zero_smul,add_zero,map_sum,normalizedScore]
   rfl
 
-private theorem path_bound (s : IIDSample P unitLaw) (ht : 0 < t) (hr : 0 < r)
+private theorem path_bound_wide (s : IIDSample P unitLaw) (ht : 0 < t) (hr : 0 < r)
     (hn : 0 < (n : ℝ)) (hε : 0 < ε)
     (hp : ∀ j, s.obs j w ∈ Ioo (0 : ℝ) 1)
     (hc : ∀ y ∈ Icc (0 : ℝ) 1, let z := line t r v y
-      z.1 ∈ Frac ∧ z.2 ∈ Frac ∧ ∀ u : Pair, ‖u‖ ≤ 1 →
+      z.1 ∈ ShapeRange ∧ z.2 ∈ ShapeRange ∧ ∀ u : Pair, ‖u‖ ≤ 1 →
         ‖variation s t r z.1 z.2 n w u‖ ≤ ε)
     (hx : x ∈ Icc (0:ℝ) 1) :
     ‖(√(n:ℝ))⁻¹ • vec (∑ j ∈ Finset.range n, term t r v (s.obs j w) x) -
@@ -153,6 +153,20 @@ private theorem path_bound (s : IIDSample P unitLaw) (ht : 0 < t) (hr : 0 < r)
   rw [at_zero s ht hr hp,sub_zero,Real.norm_eq_abs,abs_of_nonneg hx.1] at hh
   rw [sub_sub_eq_add_sub]
   exact hh.trans (mul_le_of_le_one_right (by positivity) hx.2)
+
+private theorem path_bound (s : IIDSample P unitLaw) (ht : 0 < t) (hr : 0 < r)
+    (hn : 0 < (n : ℝ)) (hε : 0 < ε)
+    (hp : ∀ j, s.obs j w ∈ Ioo (0 : ℝ) 1)
+    (hc : ∀ y ∈ Icc (0 : ℝ) 1, let z := line t r v y
+      z.1 ∈ Frac ∧ z.2 ∈ Frac ∧ ∀ u : Pair, ‖u‖ ≤ 1 →
+        ‖variation s t r z.1 z.2 n w u‖ ≤ ε)
+    (hx : x ∈ Icc (0:ℝ) 1) :
+    ‖(√(n:ℝ))⁻¹ • vec (∑ j ∈ Finset.range n, term t r v (s.obs j w) x) -
+      (normalizedScore s (central t r) n w - x • op (info t r) (√(n:ℝ) • vec v))‖ ≤
+      ε * ‖√(n:ℝ) • vec v‖ := by
+  apply path_bound_wide s ht hr hn hε hp _ hx
+  intro y hy
+  exact ⟨inShapeRange (hc y hy).1,inShapeRange (hc y hy).2.1,(hc y hy).2.2⟩
 
 end Assembly
 
@@ -193,14 +207,14 @@ theorem expansion_of_control (s : IIDSample P unitLaw)
   let q := toChart t r (Q i.1 i.2)
   let v := q.2 - (t,r)
   have hc' (y : ℝ) (hy : y ∈ Icc (0:ℝ) 1) :
-      (line t r v y).1 ∈ Frac ∧ (line t r v y).2 ∈ Frac ∧ ∀ u : Pair, ‖u‖ ≤ 1 →
+      (line t r v y).1 ∈ ShapeRange ∧ (line t r v y).2 ∈ ShapeRange ∧ ∀ u : Pair, ‖u‖ ≤ 1 →
         ‖variation s t r (line t r v y).1 (line t r v y).2 i.1 i.2 u‖ ≤ ε := by
     have hh := (Mixed.path_dist t r q hy).trans_lt (Metric.mem_ball.mp hq)
     rw [Prod.dist_eq] at hh
     have he : dist (line t r v y) (t,r) < min d δ := (le_max_right _ _).trans_lt hh
     have hz := hsub (Metric.mem_ball.mpr (lt_min_iff.mp he).1)
-    exact ⟨hz.1,hz.2,hH' _ _ (lt_min_iff.mp he).2⟩
-  have hu := Assembly.path_bound s ht0 hr0 (Nat.cast_pos.mpr hn) hε hp' hc' hx
+    exact ⟨inShapeRange hz.1,inShapeRange hz.2,hH' _ _ (lt_min_iff.mp he).2⟩
+  have hu := Assembly.path_bound_wide s ht0 hr0 (Nat.cast_pos.mpr hn) hε hp' hc' hx
   rw [mul_add,mul_one]
   have hsum := add_le_add (hmixed x hx) hu
   rw [← dist_eq_norm,← dist_eq_norm] at hsum
