@@ -90,9 +90,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 
 private theorem major_test [IsProbabilityMeasure (Strong.law p)] (s : IIDSample P (Strong.law p))
     {d : ℕ} (hn : 2 ≤ (n:ℝ)) (hp : p ∈ domain) (hu : ∀ x, density x p ≤ 1)
-    (hc : 0 < c) (hK : 0 < K) (hz : K * logWindow n ≤ ‖z - p‖)
     (hm : Measurable (rootRatio density p z)) (hi : Integrable (rootRatio density p z) (Strong.law p))
-    (ha : (∫ x, rootRatio density p z x ∂Strong.law p) ≤ 1 - c * ‖z - p‖ ^ 2)
+    (ha : (∫ x, rootRatio density p z x ∂Strong.law p) ≤ 1 - c * (K * logWindow n)^2)
     (hb : ∀ b : ℝ, 0 ≤ b → b ≤ 1 - c * (K * logWindow n)^2 + ((n : ℝ)^2)⁻¹ →
       b^n ≤ ((n : ℝ)^(d + 1))⁻¹) :
     P {w | exp (-(1 : ℝ) / 2) ≤ ∏ i ∈ Finset.range n, major p n z (s.obs i w)} ≤
@@ -109,23 +108,23 @@ private theorem major_test [IsProbabilityMeasure (Strong.law p)] (s : IIDSample 
   unfold major
   rw [integral_add h₁ h₂,integral_add hi (integrable_const _),integral_const,probReal_univ,
     one_smul,integral_indicator hs,setIntegral_const,smul_eq_mul,add_assoc]
-  have h0 : 0 ≤ K * logWindow n := mul_nonneg hK.le (sqrt_nonneg _)
-  exact add_le_add (ha.trans (sub_le_sub_left (mul_le_mul_of_nonneg_left
-    (pow_le_pow_left₀ h0 hz 2) hc.le) _)) ((add_le_add le_rfl
+  exact add_le_add ha ((add_le_add le_rfl
     (mul_le_mul_of_nonneg_right (strip_mass hp hu n z) (by positivity))).trans (offset hn))
 
-theorem net_localize (s : IIDSample P (Strong.law p)) (hR : 0 < R)
+theorem net_restrict (E : ℝ → ℕ → Chart → Prop) (s : IIDSample P (Strong.law p)) (hR : 0 < R)
     (hS : S ⊆ domain ∩ Metric.ball p R) (hp : p ∈ S) (hc : 0 < c)
     (hu : ∀ q ∈ S, ∀ x, density x q ≤ 1)
     (hm : ∀ z ∈ S, Measurable (rootRatio density p z))
     (hi : ∀ z ∈ S, Integrable (rootRatio density p z) (Strong.law p))
-    (ha : ∀ z ∈ S, (∫ x, rootRatio density p z x ∂Strong.law p) ≤ 1 - c * ‖z - p‖ ^ 2)
+    (ha : ∀ K > (0:ℝ), ∀ᶠ n in atTop, ∀ z ∈ S, E K n z →
+      (∫ x, rootRatio density p z x ∂Strong.law p) ≤ 1 - c * (K * logWindow n)^2)
     (hlip : ∀ᶠ n : ℕ in atTop, ∀ q ∈ S, ∀ z ∈ S, ‖q-z‖ ≤ ((n:ℝ)^k)⁻¹ →
       ∀ x : ℝ, ((n:ℝ)^20)⁻¹ ≤ |x-(z.1.1-z.1.2/z.2.1)| →
         density x q - density x z ≤ ((n:ℝ)^20)⁻¹)
     (ht : Tendsto (fun n : ℕ ↦ P {w | ¬ ∀ i ∈ Finset.range n,
       ((n : ℝ)^10)⁻¹ ≤ density (s.obs i w) p}) atTop (𝓝 0)) :
-    ∃ K > 0, Tendsto (fun n ↦ P (Outside s density p S (K * logWindow n) n)) atTop (𝓝 0) := by
+    ∃ K > 0, Tendsto (fun n ↦ P {w | ∃ z ∈ S, E K n z ∧
+      extendedTotal s logE n w p ≤ extendedTotal s logE n w z + 1}) atTop (𝓝 0) := by
   let := Strong.probability (hS hp).1
   obtain ⟨d,hnet⟩ := polynomial_net (p := p) hR k
   obtain ⟨K,hK,hb⟩ := logWindow_exp_bound hc d
@@ -137,9 +136,9 @@ theorem net_localize (s : IIDSample P (Strong.law p)) (hR : 0 < R)
   rw [zero_add] at hlim
   refine ⟨K,hK,tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
     (Eventually.of_forall fun _ ↦ bot_le) ?_⟩
-  filter_upwards [hnet,hb,eventually_gt_atTop (0 : ℕ),
-    tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (2:ℝ)),hlip] with n hnet hb hn' hC' hl
-  let A := {q ∈ S | K * logWindow n ≤ ‖q - p‖}
+  filter_upwards [hnet,hb,ha K hK,eventually_gt_atTop (0 : ℕ),
+    tendsto_natCast_atTop_atTop.eventually (eventually_ge_atTop (2:ℝ)),hlip] with n hnet hb ha hn' hC' hl
+  let A := {q ∈ S | E K n q}
   obtain ⟨T,hT,hcard,hcov⟩ := hnet A (fun _ h ↦ (hS h.1).2)
   let B (z : Chart) := {w | exp (-(1 : ℝ) / 2) ≤
     ∏ i ∈ Finset.range n, major p n z (s.obs i w)}
@@ -148,7 +147,7 @@ theorem net_localize (s : IIDSample P (Strong.law p)) (hR : 0 < R)
     refine net_union hn' hcard ?_
     intro z hz
     have h := hT hz
-    exact major_test s hC' (hS hp).1 (hu p hp) hc hK h.2 (hm z h.1) (hi z h.1) (ha z h.1) hb
+    exact major_test s hC' (hS hp).1 (hu p hp) (hm z h.1) (hi z h.1) (ha z h.1 h.2) hb
   refine (measure_mono (t := F ∪ ⋃ z ∈ T, B z) ?_).trans
     ((measure_union_le _ _).trans (add_le_add le_rfl hUnion))
   rintro w ⟨q,hq,hd,hfit⟩
@@ -162,6 +161,7 @@ theorem net_localize (s : IIDSample P (Strong.law p)) (hR : 0 < R)
     have he : extendedTotal s (logL density) n w p =
         ∑ i ∈ Finset.range n, (log (density (s.obs i w) p) : EReal) :=
       Finset.sum_congr rfl fun i hi ↦ ite_eq_right (htrue i hi).ne'
+    change extendedTotal s (logL density) n w p ≤ extendedTotal s (logL density) n w q + 1 at hfit
     rw [he] at hfit
     refine (affinity_product_ge_one (Finset.range n) (f := fun i ↦ density (s.obs i w) q)
       htrue (fun _ _ ↦ density_nonneg (hS hq).1 _) hfit).trans ?_
@@ -169,5 +169,24 @@ theorem net_localize (s : IIDSample P (Strong.law p)) (hR : 0 < R)
       major_ratio (by positivity) (ht' i hi) (hu q hq _) (density_nonneg (hS hz').1 _)
         (hl q hq z hz' hnear _)
   · exact Or.inl ht'
+
+theorem net_localize (s : IIDSample P (Strong.law p)) (hR : 0 < R)
+    (hS : S ⊆ domain ∩ Metric.ball p R) (hp : p ∈ S) (hc : 0 < c)
+    (hu : ∀ q ∈ S, ∀ x, density x q ≤ 1)
+    (hm : ∀ z ∈ S, Measurable (rootRatio density p z))
+    (hi : ∀ z ∈ S, Integrable (rootRatio density p z) (Strong.law p))
+    (ha : ∀ z ∈ S, (∫ x, rootRatio density p z x ∂Strong.law p) ≤ 1 - c * ‖z - p‖ ^ 2)
+    (hlip : ∀ᶠ n : ℕ in atTop, ∀ q ∈ S, ∀ z ∈ S, ‖q-z‖ ≤ ((n:ℝ)^k)⁻¹ →
+      ∀ x : ℝ, ((n:ℝ)^20)⁻¹ ≤ |x-(z.1.1-z.1.2/z.2.1)| →
+        density x q - density x z ≤ ((n:ℝ)^20)⁻¹)
+    (ht : Tendsto (fun n : ℕ ↦ P {w | ¬ ∀ i ∈ Finset.range n,
+      ((n : ℝ)^10)⁻¹ ≤ density (s.obs i w) p}) atTop (𝓝 0)) :
+    ∃ K > 0, Tendsto (fun n ↦ P (Outside s density p S (K * logWindow n) n)) atTop (𝓝 0) := by
+  apply net_restrict (fun K n q ↦ K * logWindow n ≤ ‖q-p‖) s hR hS hp hc hu hm hi _ hlip ht
+  intro K hK
+  filter_upwards with n z hz h
+  have h0 : 0 ≤ K * logWindow n := mul_nonneg hK.le (sqrt_nonneg _)
+  exact (ha z hz).trans (sub_le_sub_left (mul_le_mul_of_nonneg_left
+    (pow_le_pow_left₀ h0 h 2) hc.le) _)
 
 end Asymptotics.FKMLContact
