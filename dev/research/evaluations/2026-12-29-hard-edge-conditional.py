@@ -85,23 +85,23 @@ def run(m, size):
     for i in range(0, size, 256):
         v = np.zeros((min(size-i, 256), n))
         v[:, 1:] = np.cumsum(rng.exponential(size=(len(v), n-1)), axis=1)
-        starts = [[4, 4, 1.8] if m == 2 else [4, 2.6, 3], [5, 5, 6]]
-        trials = [contact(v[:, :96], m, start) for start in starts]
-        # The raw prefix estimates diagnose sensitivity to optimizer starts.
-        raw = [np.exp(-np.maximum(0., x[:, 0])) for x in trials]
-        win = verify(v, m, trials[0], slope)
-        other = (abs(raw[0]-raw[1]) > 1e-8) | (win == 0)
-        win[other] = np.maximum(win[other], verify(v[other], m, trials[1][other], slope))
-        # A static trial with a long empty stretch is available even if a
-        # Newton iteration wandered into a region that cannot compete.
-        missed = win == 0
-        extra = np.tile([16., 4., 2.5], (missed.sum(), 1))
-        win[missed] = verify(v[missed], m, extra, slope)
-        assert np.all((0 <= win) & (win <= 1))
-        results.append(np.column_stack((*raw, win, missed)))
-    first, second, win, missed = np.vstack(results).T
-    print(m, size, f"{1-win.mean():.9f}", f"{win.std(ddof=1)/np.sqrt(size):.9f}",
-          np.count_nonzero(missed), np.count_nonzero(abs(first-second) > 1e-6),
+        starts = [[4, 4, 1.8] if m == 2 else [4, 2.6, 3], [5, 5, 6],
+                  [1, 7, 8], [1, 12, 16], [0, 18, 25]]
+        win = np.zeros(len(v))
+        trace = []
+        for start in starts:
+            trial = contact(v[:, :96], m, start)
+            # Verification only increases the proposed nonnegative gap.
+            use = np.exp(-np.maximum(0., trial[:, 0])) > win
+            win[use] = np.maximum(win[use], verify(v[use], m, trial[use], slope))
+            assert np.all((0 <= win) & (win <= 1))
+            trace.append(win.copy())
+        results.append(np.column_stack(trace))
+    paths = np.vstack(results)
+    last = paths[:, -1]
+    print(m, size, *(f"{1-w.mean():.9f}" for w in paths.T),
+          f"{last.std(ddof=1)/np.sqrt(size):.9f}",
+          np.count_nonzero(last == 0), np.count_nonzero(last == 1),
           f"{np.exp(-n*(slope-1-np.log(slope))):.3g}", sep=",")
 
 
