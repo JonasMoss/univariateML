@@ -43,25 +43,26 @@ private theorem opposite_move (q : Chart) (x : ℝ) :
     move q (x • oppositeDir) = (q.1,q.2.1,q.2.2+x) := by
   simp [move,oppositeDir]
 
-private theorem opposite_mem (hq : q ∈ holds t locOpposite) (hb : q.2.2 ∈ Ioo (0:ℝ) 1) :
-    ∀ᶠ x : ℝ in 𝓝 0, move q (x • oppositeDir) ∈ holds t locOpposite := by
+private theorem opposite_mem {f : Free} (hf : f.slow = true)
+    (hq : q ∈ holds t f) (hb : q.2.2 ∈ Ioo (-1:ℝ) 1) :
+    ∀ᶠ x : ℝ in 𝓝 0, move q (x • oppositeDir) ∈ holds t f := by
   have h : Tendsto (fun x : ℝ ↦ q.2.2+x) (𝓝 0) (𝓝 q.2.2) := by
     simpa using (show Continuous (fun x : ℝ ↦ q.2.2+x) by fun_prop).tendsto 0
   filter_upwards [h.eventually (Ioo_mem_nhds hb.1 hb.2)] with x hx
   rw [opposite_move]
-  exact ⟨⟨hq.1.1,hq.1.2.1,by linarith [hx.1],hx.2.le⟩,hq.2.1,hq.2.2.1,
-    hq.2.2.2.1,by simp [locOpposite]⟩
+  exact ⟨⟨hq.1.1,hq.1.2.1,hx.1.le,hx.2.le⟩,hq.2.1,hq.2.2.1,
+    hq.2.2.2.1,by simp [hf]⟩
 
-private theorem opposite_log (hq : q ∈ holds t locOpposite) (hb : q.2.2 ∈ Ioo (0:ℝ) 1)
+private theorem opposite_log {f : Free} (hf : f.slow = true) (ha : q.2.1 = 1)
+    (hq : q ∈ holds t f) (hb : q.2.2 ∈ Ioo (-1:ℝ) 1)
     (hu : u ∈ Ico (0:ℝ) 1) :
     (∀ᶠ x : ℝ in 𝓝 0, 0 < density (physical q u) (move q (x • oppositeDir))) ∧
     HasDerivAt (fun x : ℝ ↦ logAt q u (x • oppositeDir)) (leftScore q.2.2 1 (1-u)) 0 := by
-  have ha := hq.2.2.2.1 rfl
   rcases hu.1.eq_or_lt with h|h
   · subst u
     have hd : ∀ᶠ x : ℝ in 𝓝 0, density (physical q 0) (move q (x • oppositeDir)) =
         (2*q.1.2)⁻¹ := by
-      filter_upwards [opposite_mem hq hb] with x hx
+      filter_upwards [opposite_mem hf hq hb] with x hx
       rw [contact_eq hx.1 (.inl ⟨by rw [opposite_move]; exact ha,?_⟩),opposite_move]
       rw [opposite_move]
       simp [physical,ha,tail]
@@ -80,19 +81,16 @@ private theorem opposite_log (hq : q ∈ holds t locOpposite) (hb : q.2.2 ∈ Io
   simpa [vector_inner,fullScore,projection,oppositeDir,rightScore,ha] using
     logAt_deriv hq.1.1 hp oppositeDir
 
-theorem loc_opposite_stationary (ht : t ∈ Ico (-1:ℝ) 1) {n : ℕ} (hn : 0 < n) {w : Ω}
-    (hq : q ∈ holds t locOpposite) (hm : IsMaxOn (logTotal s t n w) (holds t locOpposite) q)
-    (hb : q.2.2 ∈ Ioo (0:ℝ) 1) :
-    q = ((1+sampleMin (leftGaps s 1 t) n w,1),1,q.2.2) ∧
+/-- The opposite-shape direction leaves the fitted contact in place.
+The log derivative at the contact is zero even if several observations tie. -/
+theorem opposite_stationary {f : Free} (ht : t ∈ Icc (-1:ℝ) 1) {n : ℕ} {w : Ω}
+    (hs : f.slow = true) (ha : q.2.1 = 1)
+    (hq : q ∈ holds t f) (hm : IsMaxOn (logTotal s t n w) (holds t f) q)
+    (hb : q.2.2 ∈ Ioo (-1:ℝ) 1) :
     ∃ u : ℕ → ℝ, (∀ j < n, u j ∈ Ico (0:ℝ) 1 ∧ physical q (u j) = (leftGaps s 1 t).obs j w) ∧
       ∑ j ∈ Finset.range n, leftScore q.2.2 1 (1-u j) = 0 := by
   let g := leftGaps s 1 t
-  have ha := hq.2.2.2.1 rfl
-  have hs := hq.2.2.1 rfl
-  have ht' : t ∈ Icc (-1:ℝ) 1 := ⟨ht.1,ht.2.le⟩
-  have hp := fit_positive s ht' hq hm
-  have hpin := pin_location s ht' hn rfl hq hm ha hb.2
-  refine ⟨by rw [← hpin]; simp [Prod.ext_iff,hs,ha],?_⟩
+  have hp := fit_positive s ht hq hm
   have hx (j) (hj : j < n) : ∃ u ∈ Ico (0:ℝ) 1, physical q u = g.obs j w := by
     have h : 0 < density (g.obs j w) q := hp j hj
     unfold density at h
@@ -108,7 +106,7 @@ theorem loc_opposite_stationary (ht : t ∈ Ico (-1:ℝ) 1) {n : ℕ} (hn : 0 < 
   choose! u hu using hx
   refine ⟨u,hu,?_⟩
   have hd (j) (hj : j ∈ Finset.range n) :=
-    opposite_log hq hb (hu j (Finset.mem_range.mp hj)).1
+    opposite_log hs ha hq hb (hu j (Finset.mem_range.mp hj)).1
   have he : ∀ᶠ x : ℝ in 𝓝 0, ∀ j < n, 0 < density (g.obs j w) (move q (x • oppositeDir)) := by
     filter_upwards [(eventually_all_finset (Finset.range n)).mpr fun j hj ↦ (hd j hj).1]
       with x hx j hj
@@ -124,11 +122,24 @@ theorem loc_opposite_stationary (ht : t ∈ Ico (-1:ℝ) 1) {n : ℕ} (hn : 0 < 
   have hz := hf 0 he.self_of_nhds
   rw [zero_smul,move_zero] at hz
   have hmax : IsLocalMax (fun x : ℝ ↦ ∑ j ∈ Finset.range n, logAt q (u j) (x • oppositeDir)) 0 := by
-    filter_upwards [he,opposite_mem hq hb] with x hx hm'
+    filter_upwards [he,opposite_mem hs hq hb] with x hx hm'
     have h := isMaxOn_iff.mp hm _ hm'
     rw [hf x hx,hz,EReal.coe_le_coe_iff] at h
     simpa only [zero_smul] using h
   exact hmax.hasDerivAt_eq_zero (HasDerivAt.fun_sum (u:=Finset.range n) fun j hj ↦ (hd j hj).2)
+
+theorem loc_opposite_stationary (ht : t ∈ Ico (-1:ℝ) 1) {n : ℕ} (hn : 0 < n) {w : Ω}
+    (hq : q ∈ holds t locOpposite) (hm : IsMaxOn (logTotal s t n w) (holds t locOpposite) q)
+    (hb : q.2.2 ∈ Ioo (0:ℝ) 1) :
+    q = ((1+sampleMin (leftGaps s 1 t) n w,1),1,q.2.2) ∧
+    ∃ u : ℕ → ℝ, (∀ j < n, u j ∈ Ico (0:ℝ) 1 ∧ physical q (u j) = (leftGaps s 1 t).obs j w) ∧
+      ∑ j ∈ Finset.range n, leftScore q.2.2 1 (1-u j) = 0 := by
+  have ha := hq.2.2.2.1 rfl
+  have hs := hq.2.2.1 rfl
+  have ht' : t ∈ Icc (-1:ℝ) 1 := ⟨ht.1,ht.2.le⟩
+  have hpin := pin_location s ht' hn rfl hq hm ha hb.2
+  refine ⟨by rw [← hpin]; simp [Prod.ext_iff,hs,ha],?_⟩
+  exact opposite_stationary s ht' rfl ha hq hm ⟨by linarith [hb.1],hb.2⟩
 
 open Asymptotics.FKMLMixed
 
