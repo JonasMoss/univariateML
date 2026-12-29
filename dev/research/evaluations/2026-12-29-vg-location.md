@@ -12,6 +12,31 @@ and rates $r,s>0$. Holding $\alpha$ fixes their **sum**, and holding
 $\beta$ fixes their **difference**. All results concern exact real
 arithmetic unless identified as software checks.
 
+The [fixed-index criterion](#fixed-index-closure-and-attainment)
+and [free-index extension](#allowing-the-index-to-vary) cover all
+hold patterns. The [local experiments](#likelihood-experiments)
+describe the laws even when likelihood is unbounded. The
+[estimator results](#which-estimates-have-these-rates) specify when
+a global maximum can use that local information.
+
+For **free location** the decisions on nonconstant samples reduce to
+the following. Rates here mean the two coefficients $\alpha,\beta$.
+The scales describe exact MLEs at finite interior truths.
+
+| Index in the fit | Other holds | Finite-sample decision | Location error scale |
+|---|---|---|---|
+| Free or held at most $1/2$ | Any | Unbounded at an observation | No MLE |
+| $1/2<p<1$ | Neither rate held | Unbounded at an extreme | No MLE |
+| $1/2<p<3/4$ | Either or both rates held | Compare knots | $n^{-1/(4p-1)}$ |
+| $p=3/4$ | Either or both rates held | Compare knots | $(n\log n)^{-1/2}$ |
+| $3/4<p<1$ | Either or both rates held | Compare knots | $n^{-1/2}$ |
+| $p\ge1$ | Either or both rates held | Attains | $n^{-1/2}$ |
+| $p\ge1$ | Neither rate held | Compare one-sided limits | $n^{-1/2}$ |
+
+At a constant sample with free location, freeing $\alpha$ permits
+concentration. With $\alpha$ held, the first row still applies and
+all remaining held indices give attainment.
+
 ## A second unbounded likelihood
 
 For $p\le1/2$ the [integral at the center](2026-12-28-vg.md#the-spike)
@@ -86,8 +111,8 @@ part unchanged. A held positive tilt selects $l$ and a negative one
 selects $h$, even if $\alpha$ is profiled. A held zero tilt gives both
 knots. If tilt is free and $\alpha$ held, the optima have opposite
 tilts and tie. The set consists of **two points**. The open interval
-between them loses strictly. At $p=1$ the corresponding symmetric
-Laplace fit instead includes the whole median interval.
+between them loses strictly. At $p=1$ the symmetric
+Laplace fit with tilt held at zero includes the whole median interval.
 
 For the balanced comparison with $\alpha$ free, put
 $z=\alpha(h-l)$, $k=|\beta|(h-l)$. The shared log-scale score per
@@ -650,6 +675,180 @@ give different slopes there. Take integer $T$ and use the ordinary
 strict quadratic for the Gaussian coordinates. Compact convergence
 and localization now give the asserted argmax limits.
 
+## Allowing the index to vary
+
+The global spike with free location leaves a separate question when
+location is held. The following extends the written criteria to all
+remaining holds. Use $m=E X$ and $V=\operatorname{Var}X$ in this
+section. The gamma representation gives
+$$
+ m-\mu=p(1/r-1/s),\qquad V=p(1/r^2+1/s^2).
+$$
+
+### Additional limiting laws
+
+For $p\to p_*\in(0,\infty)$ the fixed-index classification applies
+unchanged by continuity of gamma densities in shape. If $p\to0$,
+tightness forces $p\log(1+r^{-2})$ and $p\log(1+s^{-2})$ to tend
+to zero. Otherwise the characteristic modulus stays below a fixed
+constant less than one along a subsequence for **every** fixed nonzero
+frequency, by the formula above. With these limits the centered
+difference converges to zero since the characteristic function's
+phase for it is bounded in magnitude by $\pi p$. This gives an atom
+at the limiting location, available even with both rates held.
+
+If $p\to\infty$, tightness requires bounded $V$ by the modulus again.
+Indeed at least one factor is bounded above by
+$(1+t^2 V/(2p))^{-p/2}$, which goes to zero for nonzero $t$ if
+$V\to\infty$. Hence the means stay bounded too by Chebyshev's
+inequality. Extract limiting $m,V$. For $V>0$ the limit is
+$N(m,V)$, by the gamma central limit theorem for the two independent
+components after subtracting their means. Densities converge uniformly
+and in $L^1$. For variance bounded below by $c>0$ and $p\ge2$ the
+Fourier bound above is dominated by $(1+t^2c/4)^{-1}$ by monotonicity
+in $p$. Apply Fourier inversion and then Scheffé's lemma. At $V=0$
+the limit is the atom at $m$.
+
+Here are the exact restrictions at infinity.
+
+* A held $\alpha$ precludes bounded variance.
+* A held $\beta$ with free $\alpha$ forces $m-\mu\to\beta V$ for
+  limiting variance $V$. Indeed the ratio of mean displacement to
+  variance is $\beta(\alpha^2-\beta^2)/(\alpha^2+\beta^2)$ and both
+  rates diverge. Realize any positive $V$ by taking
+  $\alpha^2=2p/V+\beta^2$. For zero variance take $\alpha=p$.
+* With both rate coefficients free and held location, any mean is
+  possible. At positive $V$ use the preceding construction with
+  $\beta=(m-\mu)/V$. At zero variance and a positive displacement
+  $a$ take $r=p/a,s=p^2$, reflecting for negative displacements.
+  Zero displacement follows by equal rates. Free location permits
+  arbitrary means whenever the variance is available.
+
+Thus a weak limit can retain an atom even with fixed tail coefficient
+through the small-index path. Only the density limits are accessible
+in Hellinger distance. Finite labels have no aliases even with free
+index since the moment generating function domain fixes the two rates,
+the variance then fixes the index and the mean fixes location.
+
+### Attainment with held location and free index
+
+A hit makes the likelihood unbounded, as does a constant sample with
+both rates free by [concentration](2026-12-28-vg.md#the-spike).
+Otherwise use the following list of possible competing values, taking
+zero likelihood for unavailable cases.
+
+1. With both rates free and all residuals strictly of one sign, fit
+   an ordinary two-parameter gamma to the absolute residuals. The
+   sample is nonconstant in this case. The gamma maximum exists
+   uniquely by the usual shape equation (the difference of log shape
+   and digamma decreases strictly from infinity to zero, and the log
+   arithmetic to geometric mean ratio is positive).
+2. With $\alpha$ free, take the best compatible normal. If both rates
+   are free its parameters are the empirical mean and variance, with
+   divisor $n$. If $\beta$ is held, its mean must be $\mu+\beta V$
+   and $V$ solves $V+\beta^2 V^2=\overline{y^2}$ by direct maximization.
+
+As before, attainment is equivalent to a finite candidate at least
+matching the best competing value. In particular with $\alpha$ held
+every sample avoiding the location attains. This is a comparison
+criterion for exact likelihoods, without a global search guarantee.
+
+**Exhaustion of the list.** Below index one the gamma bound on each
+side gives, uniformly over rates at any nonzero residual,
+$$
+ f(y)\le \frac{p^p e^{-p}}{\Gamma(p)|y|}.
+$$
+Thus $p\downarrow0$ loses. For $p$ on a compact positive interval
+below or up to one the same gamma bounds eliminate rates going to
+zero or infinity on an observed side. If the other rate goes to
+zero while the observed rate stays compact, its gamma variable goes
+to infinity in probability, so the density vanishes by the bounded,
+decaying gamma integrand at that residual. The other rate going to
+infinity gives the one-sided limit. For bounded indices at least one
+the exponential bound in the fixed-index proof is uniform and yields
+the same alternatives, since the average absolute residual is positive.
+
+For $p\to\infty$ use the uniform log-concave bound
+$$
+ f(x-\mu)\le C V^{-1/2}\exp(-c|x-m|/\sqrt V).
+$$
+To verify it, let $M$ be the height at a mode. On each side the
+distance to height $M/e$ is at most $e/M$ by normalization. Concavity
+of the log gives a tail bound $eM\exp(-M|x-\mathrm{mode}|/e)$ on
+the entire line. It follows that the second moment around the mode
+is $O(M^{-2})$, while Chebyshev's inequality gives
+$M\gtrsim V^{-1/2}$. These imply the displayed bound with absolute
+constants. On nonconstant samples this forces the variance into a
+compact positive interval and the mean into a compact interval for
+competitive likelihoods. On a constant sample off the held location
+with $\beta$ held, $|m-\mu|\le|\beta| V$ likewise excludes vanishing
+variance. If $\alpha$ is held the variance diverges and loses. Uniform
+density convergence now gives exactly the normal comparison above.
+All competing values arise by the paths just constructed.
+
+### Interior laws with free index
+
+For iid observations at any compatible finite truth with **location
+held**, a global MLE exists with probability tending to one. Every choice
+of exact global maximizer has a joint root-$n$ normal law for its
+errors, with covariance equal to inverse information on the free
+coordinates.
+
+For consistency the argument for fixed index still excludes rate
+escapes on compact index intervals. The small-index bound above
+excludes that end by integrability of $|\log|Y||$. For large index
+the log-concave bound localizes means and variances with high
+probability as before, using separated sets of observations.
+Along any escaping subsequence in this compact range extract limiting
+mean and variance. The limiting normal average log likelihood bounds
+the limsup of the empirical averages. Indeed truncate log densities
+from below at $-K$ first. The truncated functions converge uniformly
+by uniform density convergence, and the empirical measures converge
+weakly almost surely. Then let $K$ increase. The normal population
+criterion has a strict gap from the true one by KL separation on this
+compact normal family. This argument works pathwise even for sequences
+selected from the data. The compact uniform law and identifiability
+therefore give consistency and attainment with probability tending to
+one.
+
+For the remaining smoothness details, off the center take $y>0$ by
+reflection. Differentiate the integral in
+[conditional curvature](2026-12-28-vg.md#conditional-curvature).
+With its normalized weight on $v$, log density derivatives through
+order two involve means and covariances of $v,\log v,\log(y+v)$,
+plus smooth terms and the linear tail. On compact parameter sets
+moments of these variables of any fixed order $j$ are bounded by
+$C_j(1+|\log y|^j)$ for $y\le1$. On $v<y$ substitute $v=yu$,
+using the integrable power at zero even with logarithms. On
+$y\le v\le1$ the logs obey the bound directly, and beyond one use
+exponential decay with a denominator bounded below by the integral
+over $[1,2]$. For $y\ge1$ divide numerator and denominator by
+$y^{p-1}$ to obtain the same moment bound. These envelopes give
+the compact uniform laws and permit the score expansion. The score
+for index has leading growth $\log |y|$ in either tail, distinct
+from the two linear slopes and the bounded location score when
+present. This gives full rank and proves the normal law.
+
+These bounds also give continuous quadratic-mean derivatives for
+index jointly with rates by integrability of every logarithmic
+power against a slightly more singular local density bound. Thus
+in the **local experiments** with free location one may also put
+index among the root-$n$ nuisance coordinates in $z$, using their
+joint information, even though the global spike persists. Split the
+root difference into a translation at the base index and a nuisance
+change at the shifted location. The translating derivative is
+continuous in $L^2$. At a fixed pole the nuisance perturbation on a
+bounded scaled interval changes its limiting counting density by
+$o(1)$ in $L^1$ since $|\log a_n|/\sqrt n\to0$ and the powers have
+a common integrable envelope. The discarded central score variance
+is $O((1+\log^2 n)/n)$. In the Gaussian windows joint Lindeberg
+follows by first excluding a fixed small central interval for the
+nuisance difference using the same integrable envelopes, then using
+ordinary bounded ratios on compact annuli. The location contribution
+on the central interval already satisfies Lindeberg. This extension
+concerns bounded local labels in a common experiment. It gives no
+global estimator law when location and index are both free.
+
 ## Checks and scope
 
 Run `python3 dev/research/evaluations/2026-12-29-vg-location.py`
@@ -675,10 +874,18 @@ two hits at zero, $p=3/4$, $r=1$, and three positive residuals,
 the likelihood divided by its equivalent goes from 0.95892 at
 $s=100$ to 0.999996 at $s=10^6$.
 
+For each moving window the script takes $p_n=p_*+v/(2\log n)$,
+divides its squared distance at $a_n$ by the transition law's
+squared distance at the same shift, then divides by the limiting
+ratio. At $n=10^{11}$ the results for $v=-1,+1$ respectively are
+0.862 and 1.184 near one half, 0.998 and 1.040 near three quarters.
+These are deterministic one-observation integrals. Even large $n$
+can leave a poor approximation near the pole.
+
 These are numerical checks of the distance and escape formulas.
 The estimator results are written arguments without Lean verification
 or independent review. They do not transfer automatically to a
 local optimization routine. General uniqueness above the cusp with
-joint rate fitting, truths on one-sided faces, free index with held
-location and uniform confidence procedures remain outside these
+joint rate fitting, uniqueness for free index with held location,
+truths on limiting faces and uniform confidence procedures lie outside these
 claims under [#151](https://github.com/JonasMoss/univariateML/issues/151).

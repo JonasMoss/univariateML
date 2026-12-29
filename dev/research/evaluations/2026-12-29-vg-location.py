@@ -1,4 +1,4 @@
-"""Numerical checks for 2026-12-29-vg-location.md. Run with Python and SciPy."""
+"""Numerical checks for 2026-12-29-vg-location.md. Run with Python, SciPy and mpmath."""
 
 from math import cos, exp, expm1, gamma, log, pi, sin, sqrt
 
@@ -57,6 +57,18 @@ def leading(h, p):
     return b*b*power_integral(2*v)*h**(4*p-1)/(8*f0)
 
 
+def window_ratios(center, v):
+    # Choose the index using log n, not log(1/h), in both windows.
+    b = -expm1(-v)/v
+    correction = exp(-2*v)/b if center == .5 else b
+    ratios = []
+    for n in (1e5, 1e8, 1e11):
+        p = center + v/(2*log(n))
+        h = log(n)/n if center == .5 else 1/sqrt(n*log(n))
+        ratios.append(hellinger2(h, p)/hellinger2(h, center)/correction)
+    return ratios
+
+
 def escape_ratio(p, s, hits):
     # Compare the tilted Bessel likelihood to the gamma path with r=1.
     # Use the exact center and absorb exp(beta*x) into the scaled K.
@@ -96,6 +108,14 @@ def main():
             slope = (ratios[-1]*b-ratios[-2]*a)/(b-a)
             print(f"Critical log slope / prediction = {slope:.6f}")
             assert abs(slope-1) < .01
+
+    print("Window / transition distance squared, divided by limiting ratio")
+    for center in (.5, .75):
+        for v in (-1, 1):
+            ratios = window_ratios(center, v)
+            print(f"{center:g} {v:+d} ", *(f"{r:10.6f}" for r in ratios))
+            # Logarithmic convergence is slow, particularly near the pole.
+            assert abs(ratios[-1]-1) < (.2 if center == .5 else .05)
 
     print("Likelihood / gamma-path equivalent at p=3/4 with two hits")
     for s in (1e2, 1e4, 1e6):

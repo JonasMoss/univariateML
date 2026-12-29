@@ -9,8 +9,9 @@
 [supplement](../existence-atlas/README.md#supplement) covers the 95
 additional subsets. The PGW, board and closure checks below now pass,
 and the R warning has been added. See also [GIG boundary selection](2026-12-29-gig-faces.md),
-[Ferguson uniqueness](2026-12-29-ferguson-uniqueness.md) and
-[Ferguson confidence intervals](2026-12-29-ferguson-endpoint.md).
+[Ferguson uniqueness](2026-12-29-ferguson-uniqueness.md),
+[Ferguson confidence intervals](2026-12-29-ferguson-endpoint.md) and
+[variance-gamma location](2026-12-29-vg-location.md).
 
 **None has a complete study across all the questions below.** Power
 generalized Weibull (PGW) has the deepest formal coverage. Generalized

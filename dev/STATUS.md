@@ -22,7 +22,8 @@ versions of this page are in its git history.
   has the counts and verdicts, and the [law closure audit](research/law-closure/README.md)
   the masks outside the atlas. The Lean asymptotics programme has been paused
   since 2026-12-06. New written results include
-  [GIG face selection](research/evaluations/2026-12-29-gig-faces.md) and
+  [GIG face selection](research/evaluations/2026-12-29-gig-faces.md),
+  [variance-gamma location rates](research/evaluations/2026-12-29-vg-location.md) and
   [Ferguson under moving truths](research/evaluations/2026-12-29-ferguson-endpoint.md).
 - **Intrinsic geometry and uniform inference.** Paused 2026-12-14.
   The [research overview](research/geometry/README.md) links the written
@@ -49,7 +50,10 @@ versions of this page are in its git history.
   The [generalized hyperbolic fitter](research/evaluations/2026-12-28-gh.md)
   reports unbounded likelihood for every unrestricted sample and supports conditional fits.
   The [variance-gamma fitter](research/evaluations/2026-12-28-vg.md) adds the gamma mixing face,
-  including the asymmetric Laplace location interval.
+  including the asymmetric Laplace location interval. Below index one
+  a one-sided limit can make the likelihood unbounded at a sample
+  extreme even with a finite central density
+  ([#153](https://github.com/JonasMoss/univariateML/issues/153)).
   The [sinh–arcsinh normal fitter](research/evaluations/2026-12-29-sas.md)
   detects the unrestricted spike and certifies shape fits at fixed location and scale.
   The [classical hyperbolic fitter](../univariateML-cpp/include/cppunivariate/distributions/hyperbolic/README.md)

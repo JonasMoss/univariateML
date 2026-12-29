@@ -30,7 +30,10 @@ information or DQM leaves global selection open. A named path describes
 only that path. An eventual uniqueness result need not settle every
 sample. For Ferguson there is now also a [finite-sample argument](../evaluations/2026-12-29-ferguson-uniqueness.md)
 for almost every real data vector. The [GIG analysis](../evaluations/2026-12-29-gig-faces.md)
-covers every choice of held coordinates. See
+covers every choice of held coordinates. The
+[variance-gamma analysis](../evaluations/2026-12-29-vg-location.md)
+gives attainment criteria, law closure and local experiments for
+every hold pattern and interior sampling laws for exact global fits. See
 [#151](https://github.com/JonasMoss/univariateML/issues/151).
 
 The [original closure comparison](../law-closure/README.md) preserves

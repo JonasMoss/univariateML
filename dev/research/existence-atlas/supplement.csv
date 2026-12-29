@@ -79,18 +79,18 @@ sinexp,all free,freq,binary64 criterion,unattained on distinct values,infinite i
 ssqnorm,all free,mu+sigma,unbounded,location pole,no finite MLE,no MLE,collapse,location separation,2026-12-29-teaching.md;2026-12-29-geometry-checks.md
 ssqnorm,mu,sigma,criterion,infinite at hit,unique if attained,exact chi-square pivot,collapse,exact scale affinity,2026-12-29-teaching.md;2026-12-29-geometry-checks.md
 ssqnorm,sigma,mu,unbounded,location pole,no finite MLE,no MLE,closed,location separation,2026-12-29-teaching.md;2026-12-29-geometry-checks.md
-vg,all free,alpha+beta+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,alpha,beta+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,beta,alpha+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,lambda,alpha+beta+mu,partial,index dependent,partial,open,cusp and pole,location information threshold,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,mu,alpha+beta+lambda,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,alpha+beta,lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,alpha+lambda,beta+mu,partial,index dependent,partial,open,cusp and pole,location information threshold,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,alpha+mu,beta+lambda,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,beta+lambda,alpha+mu,partial,index dependent,partial,open,cusp and pole,location information threshold,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,beta+mu,alpha+lambda,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,lambda+mu,alpha+beta,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,alpha+beta+lambda,mu,partial,index dependent,ties possible at index one,open,cusp and pole,location information threshold,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,alpha+beta+mu,lambda,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,alpha+lambda+mu,beta,criterion,infinite at singular hit,unique if attained,open,tilt family,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
-vg,beta+lambda+mu,alpha,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,all free,alpha+beta+lambda+mu,unbounded,spike,no finite MLE,no MLE,gamma normal and atom closure,location experiments with index nuisance,2026-12-28-vg.md;2026-12-29-geometry-checks.md;2026-12-29-vg-location.md
+vg,alpha,beta+lambda+mu,unbounded,spike,no finite MLE,no MLE,atom closure,location experiments with index nuisance,2026-12-28-vg.md;2026-12-29-geometry-checks.md;2026-12-29-vg-location.md
+vg,beta,alpha+lambda+mu,unbounded,spike,no finite MLE,no MLE,normal and atom closure,location experiments with index nuisance,2026-12-28-vg.md;2026-12-29-geometry-checks.md;2026-12-29-vg-location.md
+vg,lambda,alpha+beta+mu,criterion,unbounded below one or concentration or one-sided limit,partial,interior normal from index one; below one no MLE,gamma and atom closure,location experiments and two moving transitions,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,mu,alpha+beta+lambda,criterion,spike or concentration or gamma or normal limit,open,interior normal for exact MLE,gamma normal and atom closure,information and Gaussian shift,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha+beta,lambda+mu,unbounded,spike,no finite MLE,no MLE,atom closure,location experiments with index nuisance,2026-12-28-vg.md;2026-12-29-geometry-checks.md;2026-12-29-vg-location.md
+vg,alpha+lambda,beta+mu,criterion,pole,cusp criterion; partial from index one,interior cusp and normal laws above half; otherwise no MLE,closed at fixed index,location experiments and two moving transitions,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha+mu,beta+lambda,criterion,spike at hit,open,interior normal for exact MLE,atom closure,information and Gaussian shift,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,beta+lambda,alpha+mu,criterion,pole or concentration,cusp criterion; partial from index one,interior cusp and normal laws above half; otherwise no MLE,atom closure,location experiments and two moving transitions,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,beta+mu,alpha+lambda,criterion,spike or normal limit,open,interior normal for exact MLE,normal and atom closure,information and Gaussian shift,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,lambda+mu,alpha+beta,criterion,hit or concentration or one-sided limit,partial,interior normal for exact MLE,gamma and atom closure,rate information and Gaussian shift,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha+beta+lambda,mu,criterion,pole,cusp criterion; quantile interval at one; unique above one,interior cusp and normal laws above half; otherwise no MLE,closed at fixed index,location experiments and two moving transitions,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha+beta+mu,lambda,criterion,spike at hit,open,interior normal for exact MLE,atom closure,information and Gaussian shift,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha+lambda+mu,beta,criterion,infinite at singular hit,unique if attained,interior normal for exact MLE,closed at fixed index,rate information and Gaussian shift,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,beta+lambda+mu,alpha,criterion,singular hit or concentration,unique if attained,interior normal for exact MLE,atom closure,rate information and Gaussian shift,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md

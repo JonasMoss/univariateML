@@ -216,4 +216,6 @@ to agree with the pointwise square root derivative off the center.
 Above $3/4$ this particular local integral is finite. The test concerns
 a **free location** and differs from both infinite density at index
 $1/2$ and the finite pointwise curvature condition above $3/2$.
-It supplies no limit law for the maximizer.
+The [location study](2026-12-29-vg-location.md) now gives the constants,
+moving transitions and limit laws for the exact global maximizers
+where these exist with high probability.
