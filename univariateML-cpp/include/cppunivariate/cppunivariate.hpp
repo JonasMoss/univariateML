@@ -79,6 +79,7 @@
 #include "distributions/huber/mle.hpp"
 #include "distributions/gh/mle.hpp"
 #include "distributions/vg/mle.hpp"
+#include "distributions/sas/mle.hpp"
 #include "distributions/gig/mle.hpp"
 #include "distributions/hyperbolic/mle.hpp"
 #include "distributions/hyper/mle.hpp"
