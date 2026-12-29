@@ -24,7 +24,7 @@ affine_models <- c("mlbhatt", "mlcauchy", "mlemg", "mlfrechet", "mlged",
                    "mlgev", "mlgumbel", "mlhnorm", "mlhuber", "mllaplace",
                    "mllogis", "mllst", "mlnorm", "mlsged", "mlslash",
                    "mlsn", "mlst", "mlsnorm", "mlsstd", "mlstd", "mltlambda",
-                   "mltriang", "mlunif", "mlnig", "mlhyperbolic", "mlgh", "mlvg")
+                   "mltriang", "mlunif", "mlnig", "mlhyperbolic", "mlgh", "mlvg", "mlsas")
 
 pull_back_scale_fit <- function(fit, model, a, b) {
   p <- setNames(as.numeric(fit), names(fit))
