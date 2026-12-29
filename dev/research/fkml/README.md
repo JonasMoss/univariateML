@@ -248,10 +248,12 @@ laws certifies the output of the numerical search.
   The [four triples and the full fit](../../lean/Asymptotics/Families/FKMLMultiReport.lean)
   have a joint endpoint and physical coefficient law, including the
   slow shape constraint at $r=-1$. See the [proof guide](mixed/README.md).
-* [One contact side](contact.md#one-contact-side) has eight of 15 estimator
-  laws in Lean for each regular, critical and fractional opposite side.
+* [One contact side](contact.md#one-contact-side) has nine of 15 estimator
+  laws in Lean for a regular opposite side and eight each for critical
+  and fractional sides.
   Both orientations cover the four single coefficients, the shape pair,
   location with scale and either location or scale with the opposite shape.
+  The regular case also covers all three together.
 * [Uniform truth with holds](contact.md#uniform-truth-with-holds)
   covers all 15 nonempty free subsets in Lean. The joint laws include both ends
   of the maximizing location interval when scale is held. With location

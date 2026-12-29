@@ -651,15 +651,23 @@ The other shape $r$ ranges over $[-1,1)$.
   free, the critical and fractional proofs give an exponential location
   limit independent of the shape error. The [regular proof](../../lean/Asymptotics/Families/FKMLContactShiftLimit.lean)
   gives the same independence, including at the lower shape bound. The shape law agrees with the fit at known location.
-
 * With scale and the opposite shape free, [scale pinning](../../lean/Asymptotics/Families/FKMLContactScaleOppositePin.lean)
   gives the same independent exponential law for $n(1-\hat\sigma)$.
   The [regular proof](../../lean/Asymptotics/Families/FKMLContactScaleShiftLimit.lean)
   and [critical and fractional proofs](../../lean/Asymptotics/Families/FKMLContactScaleOppositeFast.lean)
   give the same shape limit as when fitted alone.
+* For $r<1/2$, [location, scale and the opposite shape](../../lean/Asymptotics/Families/FKMLContactTripleLimit.lean)
+  give a ninth law. Scale and the opposite shape have a joint root-$n$
+  Gaussian limit in the interior. At $r=-1$ the information projection
+  restricts the shape error to be nonnegative. The location error has
+  the same root-$n$ limit as scale at a left contact and its negative
+  at a right contact. The inward endpoint displacement times $n$
+  has an independent exponential limit of rate $1/2$.
 
-Seven subsets per regime remain. With the contact shape held, only the
-joint fit of location, scale and the opposite shape remains. With the contact shape free, each nonempty subset
+Six regular subsets and seven each for critical and fractional remain.
+With the contact shape held, only the critical and fractional fits of
+location, scale and the opposite shape remain. With the contact shape
+free, each nonempty subset
 of location and scale remains, with the opposite shape held or free.
 When location is free and the contact shape held, the endpoint limit
 already holds with nuisance parameters free. This count excludes
