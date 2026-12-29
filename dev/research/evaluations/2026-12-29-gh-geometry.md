@@ -78,6 +78,40 @@ binary64 inputs, including cancellation in the centered sum. It retains
 the four independent coefficients of the limit. The public GH density
 continues to require strict interior parameters.
 
+### Interior precision
+
+Apart from the subfamily reductions, the fitter reflects to positive
+tilt and bisects the mean equation. It converts the leading words of
+the exact sum only after cancellation. For $m_k$ the mode of the
+log-variance density of order $k$, let $L_k(t)$ be its log-density
+drop at displacement $t$ and $A_k=\int\exp(-L_k(t))\,dt$. Then
+$$
+\log E_\beta W=m_{\lambda+1}
+ - L_\lambda(m_{\lambda+1}-m_\lambda)
+ + \log(A_{\lambda+1}/A_\lambda).
+$$
+This follows by multiplying the unnormalized density by $e^t$ in the
+original log coordinate. In particular it avoids integrating an
+unbounded weight under a broad prior. The adjacent modes also bound
+$\log E_\beta W$. With $\gamma^2=\alpha^2-\beta^2$, integration by
+parts gives $\gamma^2 E W-\delta^2 E(1/W)=2\lambda$ and
+$\gamma^2 E W^2-\delta^2=2(\lambda+1)E W$. Apply Jensen to each
+identity and use $\gamma^2e^{m_k}-\delta^2e^{-m_k}=2k$. Thus at
+mode separation below $10^{-14}$ one can use the upper mode directly.
+
+At $\alpha=2,\delta=1,\mu=0$ and binary64 index $-1.01$ the right
+mean endpoint is about 100. For sample mean 90 the positive interior
+gap is about $3.1521\times10^{-101}$. The last interior double gives
+only 29.4530. If the bracket ends at the excluded wall and the last
+interior log mean falls short by more than $10^{-12}$, the solver
+reports numerical failure. This extra check addresses a representation
+problem even when the coefficient alone would satisfy the requested
+tolerance. The limit decision uses only the exact comparison above.
+At index $-3/2$ and sample mean $1.9999998$ two interior doubles
+bracket the target and the solver selects the closer log mean.
+The analytic check here is $E X=\beta/(1+\gamma)$. These score
+comparisons use numerical integration without interval enclosures.
+
 ## Location alone
 
 Every fixed positive scale gives a continuous, strictly positive density

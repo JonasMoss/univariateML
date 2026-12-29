@@ -61,6 +61,23 @@ def normal_limits():
               density(y+b, 0, t*mp.sqrt(1+t), t*b, 1), ref, "1e-6")
 
 
+def tilt_precision():
+    # Use the binary64 input index, keeping the gap separate from the tilt.
+    def mean(p, gap):
+        gamma = mp.sqrt(gap*(4-gap))
+        return (2-gap)*mp.besselk(p-1, gamma)/(gamma*mp.besselk(p, gamma))
+
+    p = mp.mpf(1.01)
+    t = mp.findroot(lambda z: mean(p, mp.power(10, z))-90, (-102, -100))
+    check("Unresolvable interior tilt gap", mp.power(10, t), mp.mpf("3.15211489224134e-101"))
+    ulp = mp.power(2, -52)
+    check("Mean at last interior tilt", mean(p, ulp), mp.mpf("29.453027340744662"))
+    p = mp.mpf("1.5")
+    target = mp.mpf(1.9999998)
+    assert mean(p, 12*ulp) < target < mean(p, 11*ulp)
+    assert abs(mean(p, 11*ulp)-target) < abs(mean(p, 12*ulp)-target)
+
+
 def skew_t():
     check("Skew t endpoint likelihood",
           mp.fsum(mp.log(density(y, -2, 2, 2, 1)) for y in range(3)),
@@ -86,4 +103,5 @@ if __name__ == "__main__":
     with mp.workdps(85):
         spikes_and_ties()
         normal_limits()
+        tilt_precision()
         skew_t()
