@@ -614,10 +614,10 @@ one-half claim. With both shapes held the fit is always uniform.
 ## One contact side
 
 **Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
-At $\mu_0=\sigma_0=1$, Lean gives estimator limits for 9 of the 15 free
-subsets with a regular opposite side and all 15 with a critical or
-fractional opposite side. Both orientations are covered.
-The other shape $r$ ranges over $[-1,1)$.
+At $\mu_0=\sigma_0=1$, Lean proves the estimator limits for all 15 nonempty
+free subsets in each regime, with either side at contact. The opposite
+shape $r$ is regular on $[-1,1/2)$, critical at $1/2$ and fractional on
+$(1/2,1)$. In the formulas below the contact shape comes first.
 
 * With [location alone](../../lean/Asymptotics/Families/FKMLContactLocation.lean)
   free, the fitted endpoint equals the extreme observation. With
@@ -700,20 +700,51 @@ The other shape $r$ ranges over $[-1,1)$.
   error tends to $S$ and the location error to $S-A$ at a left contact
   or $A-S$ at a right contact.
 
-Six **joint laws** remain for a regular opposite side. These free the
-contact shape and a nonempty subset of location and scale, with the
-opposite shape held or free.
-Lean proves the [endpoint law](../../lean/Asymptotics/Families/FKMLContactClearance.lean)
-for all remaining subsets. The clearance between the fitted endpoint and the extreme
-observation is [at most $n^{-9/8}$](../../lean/Asymptotics/Families/FKMLContactFreeRate.lean)
+* For $r<1/2$, [the remaining six fits](../../lean/Asymptotics/Families/FKMLContactVectorLimit.lean)
+  free the contact shape together with location, scale or both. The
+  opposite shape may be held or free. Let $(S,A,B)$ be the root-$n$
+  limits of scale, contact shape and opposite shape. These are the
+  information projection of $I^{-1}G$ for the [three fixed-contact scores](../../lean/Asymptotics/Families/FKMLContactRegularVector.lean),
+  with $G\sim N(0,I)$. The [constraints](../../lean/Asymptotics/Families/FKMLContactGapVector.lean)
+  are $A\le 0$, $B\ge 0$ at $r=-1$, and $S=0$, $S=A$ or $B=0$ for
+  held scale, location or opposite shape respectively. The root-$n$
+  location limit is $S-A$ on the left and $A-S$ on the right.
+  The inward contact displacement times $n$ has an independent
+  exponential limit of rate $1/2$.
+
+When the contact shape and at least one of location and scale are free,
+the [endpoint proof](../../lean/Asymptotics/Families/FKMLContactClearance.lean)
+bounds the clearance between the fitted endpoint and the extreme
+observation by [$n^{-9/8}$](../../lean/Asymptotics/Families/FKMLContactFreeRate.lean)
 with probability tending to one. [Fixing the clearance](../../lean/Asymptotics/Families/FKMLContactSliceMax.lean)
-at that value changes the maximized log likelihood by $o_p(1)$ and preserves
-the opposite endpoint. Consequently the inward displacement times
-$n$ converges to an exponential variable of rate $1/2$ in either orientation.
-The other coordinates and their joint dependence still need proof.
-When location is free and the contact shape held, the endpoint limit
-already holds with nuisance parameters free. This count excludes
-likelihood gains and selection probabilities.
+at that value changes the maximized log likelihood by $o_p(1)$ and
+preserves the opposite endpoint. This allows the other parameters to be
+compared on a common support. The count covers joint estimator laws.
+Likelihood gains and exact selection probabilities are separate questions.
+
+### Rechecking the one-contact laws
+
+At [445d59ebd](https://github.com/JonasMoss/univariateML/commit/445d59ebd),
+the last six regular cases use `regular_vector_limit` and
+`regular_vector_right_limit`. The corresponding results for two free
+shapes and at least one of location and scale free in the other regimes
+use `critical_both_limit`, `critical_both_right_limit`,
+`fractional_both_limit` and `fractional_both_right_limit`.
+
+The [coverage check](contact_limits.py) applies 56 declarations to all
+90 combinations of regime, orientation and nonempty free subset. It
+prints their axiom dependencies. After building the contact modules,
+run this from `dev/lean`.
+
+```sh
+python3 ../research/fkml/contact_limits.py | lake env lean --stdin
+```
+
+All 90 applications gave convergence in distribution. The transitive
+FKML audit checked 8,958 theorems across 736 modules and found only
+`propext`, `Classical.choice` and `Quot.sound`.
+
+### Limiting constraints
 
 The following rule includes every nonempty subset of free coordinates.
 In this section only one true shape is one.
@@ -1041,5 +1072,5 @@ laws for the other contact fits alone do not settle every exact
 active set or smaller clearance scale. Shapes outside the fitted
 square and holds in median–IQR coordinates are separate problems.
 The [uniform-truth results](#free-location-and-scale-in-lean) are formalized
-in Lean. The arguments for one contact side with a nonuniform opposite
-shape remain separate (#114).
+in Lean. The [one-contact estimator laws](#one-contact-side) are also formalized
+for both orientations at the stated normalization.
