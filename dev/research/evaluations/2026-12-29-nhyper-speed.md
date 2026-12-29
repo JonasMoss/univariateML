@@ -108,3 +108,88 @@ for mode in native narrow; do
   diff -u "$b/base-$mode.txt" "$b/current-$mode.txt"
 done
 ```
+
+WebAssembly also matched across all 110 comparisons using Emscripten 3.1.69
+and Node. For that run, compile the same driver against each include tree
+with `em++ -std=c++17 -O2 -sALLOW_MEMORY_GROWTH=1 -sENVIRONMENT=node`, add
+`--embed-file univariateML-cpp/include/cppunivariate/distributions/nhyper/golden.json`,
+use a `.cjs` output and run it with `node`. Both builds emitted the same
+existing warning about a 32-bit size comparison in `hyper/mle.hpp`.
+
+## Held-subset census
+
+The [complete census](2026-12-29-nhyper-speed-data/census.tsv) covers all 97
+families with shared fit bindings at `bde100374`. For every family, pass its
+500 frozen observations and hold each subset of coefficients at the frozen
+estimates. Bit zero of `mask` denotes the first coefficient in the binding
+signature. This includes the empty subset and the fully held call. Integer
+samples use the integer binding. The
+[driver](../../validation/held-census.py) uses the default controls, times
+calls serially and excludes loading and compilation. A dash denotes an empty
+diagnostic. Each call is timed once, so the figures are for triage. Hardware,
+compiler and load differ from [November](2026-11-06-slow-held-report.md).
+
+Of 688 calls, 622 returned estimates, including 145 uncertified ones. The
+other 66 returned diagnostics, including unsupported combinations and
+unbounded likelihoods. The table lists all 15 calls taking at least five
+seconds, in descending wall time. All returned estimates.
+
+| Family | Held | Seconds | Certified |
+|---|---|---:|---|
+| tlambda | mu, sigma | 171.24 | yes |
+| std | sd | 39.67 | no |
+| st | none | 28.54 | no |
+| st | omega | 27.15 | no |
+| slash | none | 25.69 | yes |
+| st | xi | 23.14 | no |
+| bnbinom | none | 18.87 | yes |
+| lst | sigma | 15.44 | yes |
+| st | xi, omega | 15.19 | no |
+| bhatt | none | 13.91 | yes |
+| bhatt | mu | 7.04 | yes |
+| hyperbolic | none | 6.87 | yes |
+| st | nu | 5.94 | no |
+| sstd | nu, xi | 5.88 | no |
+| gev | mu | 5.21 | yes |
+
+The [eight nhyper calls after the change](2026-12-29-nhyper-speed-data/nhyper-after.tsv)
+matched the baseline in every non-timing field. The fully free call went
+from 2.896 s to 0.0135 s and the call holding only `r` from 1.116 s to
+0.0049 s. The other six calls use different paths. The direct C++ timings
+above are from a separate pair of runs.
+
+### Priorities
+
+1. [Tukey lambda with only shape free](https://github.com/JonasMoss/univariateML/issues/160)
+   took 30% of the entire 567 s census. The free fit took just 0.14 s.
+   The scalar certificate repeatedly inverts the quantile at endpoints of
+   adjacent shape intervals.
+2. [Skew-t](https://github.com/JonasMoss/univariateML/issues/161) accounted
+   for 120.80 s over 16 calls. Four calls with both shape and degrees of
+   freedom free accounted for 94.02 s.
+3. [Student fits with scale held](https://github.com/JonasMoss/univariateML/issues/162)
+   share the `held_profile::certify` routine. A [second run](2026-12-29-nhyper-speed-data/student-repeat.tsv)
+   measured 20.13 s for `std` and 11.46 s for `lst`. All 16 results agreed
+   in every non-timing field, despite substantial variation in elapsed time.
+
+These priorities target the dominant single call, the largest remaining
+family total and two expensive cases with a shared implementation. The
+remaining slow calls have lower individual costs or less evidence of a
+common cause. In particular `gh` took 52.88 s over 32 masks, each below 5 s.
+
+### Reproduction
+
+Use the current script on a checkout of the corresponding source revision.
+The commands below leave the current source tree untouched. Set `CPPFLAGS`
+if needed. Each run writes its own TSV.
+
+```bash
+mkdir -p build/held-base
+git archive bde100374 bindings/common univariateML-cpp/include univariateML-cpp/tests |
+  tar -x -C build/held-base
+mkdir -p build/held-base/dev/validation
+cp dev/validation/held-census.py build/held-base/dev/validation/
+(cd build/held-base && python3 dev/validation/held-census.py --jobs 3) > build/census.tsv
+python3 dev/validation/held-census.py nhyper > build/nhyper-after.tsv
+python3 dev/validation/held-census.py std lst > build/student-repeat.tsv
+```

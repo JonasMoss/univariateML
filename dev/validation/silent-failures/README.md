@@ -47,12 +47,18 @@ behind the `slash` uniqueness flag now have a proof for every real residual
 handles degrees 0 through 31 of the power series. A geometric bound
 handles every higher degree.
 
+## Joint negative hypergeometric fits
+
+The joint `nhyper` search now shares calculations across populations and
+stopping counts. On the sample 500 through 550 the native fit took 0.15 s,
+down from 65.85 s. It still flags the exhausted budget. The
+[paired checks and held-subset census](../../research/evaluations/2026-12-29-nhyper-speed.md)
+record the results for [#123](https://github.com/JonasMoss/univariateML/issues/123).
+
 ## Still open
 
 - A free-size `bbinom` fit searches sizes up to 1e7. The profile can still
   rise there; the fit is then returned uncertified
   ([#124](https://github.com/JonasMoss/univariateML/issues/124)).
-- Some joint `nhyper` fits take 30 to 50 seconds
-  ([#123](https://github.com/JonasMoss/univariateML/issues/123)).
 - `lst`, and with it `st` with `alpha = 0` held, can stop with a numerical failure
   on very wide samples ([#121](https://github.com/JonasMoss/univariateML/issues/121)).
