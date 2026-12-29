@@ -75,23 +75,57 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
   if (x.empty()) return fail(VgStatus::InvalidInput,OutcomeReason::InvalidInput);
   g::Real center=0,sum=0;
   std::size_t n=0;
-  bool hit=free[4], constant=true;
+  bool hit=free[4];
+  double low=x[0], high=x[0];
   for (double v:x) {
     if (!std::isfinite(v)) return fail(VgStatus::InvalidInput,OutcomeReason::InvalidInput);
     hit=hit || v==mu;
-    constant=constant && v==x[0];
+    low=std::min(low,v);
+    high=std::max(high,v);
     const g::Real diff=v-center;
     center+=diff/(++n);
     sum+=diff*(v-center);
   }
+  const bool constant=low==high;
+  // At an extreme knot one gamma rate can diverge while the other
+  // stays fixed. The density at the knot grows as rate^(1-lambda)
+  // and all other observations approach the positive gamma density.
+  const bool endpoint=free[4] || mu==low || mu==high;
   // When the location is held off a constant sample, two gamma
   // variables of increasing shape can still concentrate at that offset.
   if ((hit && (free[0] || lambda<=.5 || (constant && free[1]))) ||
+      (endpoint && lambda<1 && free[1] && free[2]) ||
       (constant && free[0] && free[1] && free[2]))
     return fail(VgStatus::Unbounded,OutcomeReason::Unbounded);
 
   bool certified=count==0, unique=true;
-  if (lambda==1 && !free[2] && (!free[1] || beta==0)) {
+  const bool finite_cusp=free[4] && lambda>.5 && lambda<1 && !free[1];
+  const bool balanced=finite_cusp && !constant && n%2==0 &&
+      std::count(x.begin(),x.end(),low)==std::ptrdiff_t(n/2) &&
+      std::count(x.begin(),x.end(),high)==std::ptrdiff_t(n/2);
+  if (finite_cusp && (constant || balanced)) {
+    // Strict log convexity between observations leaves only the knots.
+    // With equal counts reflection preserves the radial part exactly.
+    if (free[2]) {
+      // Don't round a subnormal gap to zero before scaling it.
+      const g::Real gap=g::Real(high)-low;
+      const g::Real u=!std::isfinite(gap) ? (high/2-low/2)*g::Real(alpha) :
+          alpha>=1 ? gap*(g::Real(alpha)/2) : gap*alpha/2;
+      beta=alpha*(u/(std::hypot(g::Real(lambda),u)+lambda));
+      if (!(beta>=0 && beta<alpha)) return r;
+    }
+    mu=beta<0 ? high : low;
+    unique=constant || (!free[2] && beta!=0);
+    if (!unique) {
+      Point points[2];
+      points[0].estimate.values={lambda,alpha,beta,low};
+      points[1].estimate.values={lambda,alpha,-beta,high};
+      r.maximizers.dimension=4;
+      r.maximizers.arbitrary_choice=true;
+      if (r.maximizers.add_points({points,2})!=MaxsetStatus::Ok) return r;
+    }
+    certified=true;
+  } else if (lambda==1 && !free[2] && (!free[1] || beta==0)) {
     const auto bounds=free[4] ? vg_detail::locations(x,free[1] ? 1 : alpha,beta)
                               : std::make_pair(mu,mu);
     if (free[4]) mu=interval_midpoint(bounds.first,bounds.second);

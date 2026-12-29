@@ -526,12 +526,20 @@ test('gh separates the unrestricted spike from conditional and fixed fits',()=>{
 
 test('vg reports singular fits and preserves conditional tilt and Laplace decisions',()=>{
  const data=Float64Array.of(-3,-1,1,3);
- for (const held of [{},{alpha:2,beta:0},{lambda:.5},{lambda:.25,mu:1}]) {
+ for (const held of [{},{alpha:2,beta:0},{lambda:.5},{lambda:.25,mu:1},
+                     {lambda:.75},{lambda:.75,mu:-3},{lambda:.75,mu:3}]) {
   const r=m.fitvg(data,held,{});
   assert.equal(r.kind,'nomle');
   assert.equal(r.reason,'unbounded');
  }
  assert.equal(m.fitvg(Float64Array.of(2,2),{mu:-1},{}).reason,'unbounded');
+ for(const held of [{lambda:.75,alpha:2},{lambda:.75,alpha:2,beta:0}]) {
+  const pair=m.fitvg(Float64Array.of(3,-1,-1,3),held,{});
+  assert.equal(pair.certified,true);
+  assert.equal(pair.unique,false);
+  assert.equal(pair.maximizers.length,2);
+  assert.equal(pair.maximizer_set.pieces[0].kind,'points');
+ }
  const tilt=m.fitvg(data,{lambda:2,alpha:2,mu:0},{});
  assert.equal(tilt.certified,true);
  assert.equal(tilt.estimates.beta,0);

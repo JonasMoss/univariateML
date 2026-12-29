@@ -105,6 +105,50 @@ TEST_CASE("vg: conditional diagnoses, tilt and location intervals") {
   CHECK_FALSE(c::outcome(cusp).certified);
 }
 
+TEST_CASE("vg: endpoint gamma escape is distinct from a density pole") {
+  namespace c=cppunivariate;
+  const std::vector<double> data{3,-1,0,-1,3};
+  const auto x=mltest::as_span(data);
+  for (double p:{std::nextafter(.5,1.),.75,std::nextafter(1.,0.)}) {
+    CAPTURE(p);
+    for (double m:{double(NAN),-1.,3.}) {
+      auto fit=c::vg_mle(x,p,NAN,NAN,m);
+      CHECK(fit.status==c::VgStatus::Unbounded);
+      CHECK(c::outcome(fit).certified);
+    }
+    CHECK(c::vg_mle(x,p,NAN,NAN,0).status!=c::VgStatus::Unbounded);
+    CHECK(c::vg_mle(x,p,NAN,NAN,-2).status!=c::VgStatus::Unbounded);
+    CHECK(c::vg_mle(x,p,2).status!=c::VgStatus::Unbounded);
+    CHECK(c::vg_mle(x,p,NAN,0).status!=c::VgStatus::Unbounded);
+  }
+  CHECK(c::vg_mle(x,1).status!=c::VgStatus::Unbounded);
+}
+
+TEST_CASE("vg: balanced cusp maxima are isolated and tilt breaks the tie") {
+  namespace c=cppunivariate;
+  const std::vector<double> data{3,-1,-1,3}, constant{2,2};
+  const auto x=mltest::as_span(data);
+  for (double b:{0.,double(NAN)}) {
+    auto f=c::vg_mle(x,.75,2,b);
+    REQUIRE(f.status==c::VgStatus::Ok);
+    CHECK(c::outcome(f).certified);
+    CHECK_FALSE(c::outcome(f).unique);
+    CHECK(f.maximizers.contains({{.75,2,f.beta,-1}}));
+    CHECK(f.maximizers.contains({{.75,2,-f.beta,3}}));
+    CHECK_FALSE(f.maximizers.contains({{.75,2,0,1}}));
+    if (std::isnan(b)) CHECK(f.beta==doctest::Approx(8/(.75+std::hypot(.75,4.))));
+    else CHECK(f.beta==0);
+  }
+  for (double b:{.5,std::numeric_limits<double>::denorm_min()}) {
+    CHECK(c::vg_mle(x,.75,2,b).mu==-1);
+    CHECK(c::vg_mle(x,.75,2,-b).mu==3);
+  }
+  const auto f=c::vg_mle(mltest::as_span(constant),.75,2);
+  CHECK(f.mu==2);
+  CHECK(f.beta==0);
+  CHECK(c::outcome(f).unique);
+}
+
 TEST_CASE("vg: small index quantiles below the location spacing") {
   namespace d=cppunivariate::distributions;
   const double m=-5.924131716741138, l=6.434668732660016e-5;
