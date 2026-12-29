@@ -595,6 +595,40 @@ inline TlambdaResult collapse_check(span x,double tol,int maxit,double l) {
   return out;
 }
 
+// Mean on [0,1] under density proportional to exp(-b*x). It decreases
+// with b (derivative = minus the variance). Avoid cancellation at zero.
+inline double tilted_mean(double b) {
+  if(std::abs(b)<.05) {
+    const double b2=b*b;
+    return .5-b*(1./12-b2*(1./720-b2/30240));
+  }
+  return b>0 ? 1/b-std::exp(-b)/(-std::expm1(-b)) : 1/b-1/std::expm1(b);
+}
+
+// Upper bound on d log f_lambda(z) / d lambda throughout [lo,hi].
+// t = -log(smaller tail) increases with lambda, while t*(1-lambda*z)
+// decreases. Thus a single inverse bracket at lo bounds the entire box.
+// See dev/research/evaluations/2026-12-29-tlambda-shape.md.
+inline double shape_score_upper(double z,double lo,double hi,const Inverse& inv) {
+  if(z==0)return std::log(2.);
+  const double slack=std::fma(-hi,z,1.);
+  if(!(slack>margin(1) && std::isfinite(slack)))return INFINITY;
+  const double left=std::max(std::log(2.),inv.lo-margin(inv.lo));
+  const double right=(inv.hi+margin(inv.hi))*(1+(hi-lo)*z/slack);
+  if(!(right>=left && std::isfinite(right)))return INFINITY;
+  // a = -log(1-exp(-t)), d = t-a, w = 1/(1+exp(-(1-lambda)*d)).
+  // Bound the direct term from above and the nonnegative loss from below.
+  const double a=-std::log1p(-std::exp(-right));
+  const double dl=std::max(0.,left+std::log1p(-std::exp(-left))),dr=right-a;
+  const double wlo=1/(1+std::exp(-(1-hi)*dl)),whi=1/(1+std::exp(-(1-lo)*dr));
+  const double mean=a+dl*tilted_mean(hi*(hi<0?dl:dr));
+  const double direct=a+whi*dr;
+  const double exponent=lo*(lo<0?right:left);
+  if(exponent<std::log(std::numeric_limits<double>::min()))return direct+margin(direct);
+  const double loss=(1-hi)*wlo*wlo*(-std::expm1(-(2-hi)*dl))*(z*std::exp(exponent))*mean;
+  return direct-loss+margin(direct+loss);
+}
+
 inline TlambdaResult shape_only(span x,double tol,int maxit,double mu,double sigma) {
   // The box certificates compare likelihood enclosures to decide the global maximum; the coefficients come from the
   // local profile solve, which is controlled by tol itself. A likelihood gap of n tol is a coefficient error of order
@@ -638,16 +672,31 @@ inline TlambdaResult shape_only(span x,double tol,int maxit,double mu,double sig
   auto bound=[&](double lo,double hi) -> double {
     if(work>=certificate_budget(maxit)){budget=true;return INFINITY;}
     ++work;
-    Sum upper{-shift};double absolute_log=std::abs(shift);
+    Sum upper{-shift},anchor{-shift},score;
+    bool use_score=true;
+    double absolute_log=std::abs(shift),anchor_scale=std::abs(shift);
     for(double z:y) {
       const double magnitude=std::max(0.,std::abs(z)-margin(z));
       if(lo>0 && magnitude>=1/lo)return -INFINITY;
       const auto inv=inverse(magnitude,lo,maxit);
       if(!inv.ok){numerical=true;return INFINITY;}
       const double d=tlambda_detail::logderiv(-inv.lo,hi);upper.add(-d);absolute_log+=std::abs(d);
+      if(!use_score)continue;
+      const double slope=shape_score_upper(magnitude,lo,hi,inv);
+      if(!std::isfinite(slope)){use_score=false;continue;}
+      const double at_lo=tlambda_detail::logderiv(-inv.lo,lo);
+      anchor.add(-at_lo);anchor_scale+=std::abs(at_lo);
+      score.add(slope);
     }
     const double result=upper.value+margin(absolute_log+n);
     if(!std::isfinite(result)){numerical=true;return INFINITY;}
+    // Prune only strict losers. Keep the original priority and subdivision
+    // rule for any box which might improve the incumbent.
+    if(use_score && std::isfinite(score.value)) {
+      const double rise=(hi-lo)*std::max(0.,score.value);
+      const double bound=anchor.value+rise+margin(anchor_scale+rise+n);
+      if(std::isfinite(bound) && bound<best)return std::min(result,bound);
+    }
     return result;
   };
   auto order=[](const Box& a,const Box& b){return a.upper<b.upper;};

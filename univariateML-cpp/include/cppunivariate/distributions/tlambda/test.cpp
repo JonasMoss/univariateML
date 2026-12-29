@@ -238,6 +238,66 @@ TEST_CASE("tlambda: negative scalar and shape-only boxes bound global likelihood
   CHECK(budget.status==cppunivariate::TlambdaStatus::CertificateFailure);CHECK(budget.stop_detail.budget_exhausted);
 }
 
+TEST_CASE("tlambda: shape score bound covers both signs and small shape intervals") {
+  namespace c=cppunivariate::tlambda_cert_detail;
+  namespace d=cppunivariate::tlambda_detail;
+  for(double lo:{-5.,-1.,-.01,-1e-10,0.,.14,.7,.99}) {
+    for(double width:{1e-9,.002,.2}) {
+      const double hi=std::min(1.,lo+width);
+      for(double z:{0.,.01,.45,1.,1.25,3.,15.,100.}) {
+        if(hi*z>=1)continue;
+        CAPTURE(lo);CAPTURE(hi);CAPTURE(z);
+        const auto inv=c::inverse(z,lo,1000);
+        REQUIRE(inv.ok);
+        const double bound=c::shape_score_upper(z,lo,hi,inv);
+        REQUIRE(std::isfinite(bound));
+        for(double lambda:{lo,(lo+hi)/2,hi}) {
+          const double lp=z==0?-std::log(2.):d::logsmall(z,lambda);
+          const auto obs=cppunivariate::tlambda_fit_detail::eval(z,lambda,lp,d::logderiv(lp,lambda),1000);
+          REQUIRE(obs.ok);
+          CHECK(obs.dl<=bound+1e-11*(1+std::abs(obs.dl)));
+        }
+      }
+    }
+  }
+  CHECK(c::shape_score_upper(2,0,.5,c::inverse(2,0,100))==INFINITY);
+}
+
+TEST_CASE("tlambda: shape-only golden closes with a small number of box evaluations") {
+  const auto g=mltest::load_distribution_golden("tlambda");
+  const auto f=cppunivariate::tlambda_mle(mltest::as_span(g.data),1e-10,1000,NAN,
+      g.estimates.at("mu"),g.estimates.at("sigma"));
+  REQUIRE(f.status==cppunivariate::TlambdaStatus::Ok);
+  CHECK(f.certified);
+  CHECK_FALSE(f.singleton_proved);
+  CHECK(f.iterations<2000);
+  CHECK(f.certificate_lower<=f.logLik);
+  CHECK(f.logLik<=f.certificate_upper);
+  CHECK(f.certificate_upper-f.certificate_lower<=1e-7*g.data.size());
+  CHECK(f.logLik==doctest::Approx(g.logLik).epsilon(1e-11));
+}
+
+TEST_CASE("tlambda: shape-only support contacts and work limits") {
+  const std::vector<double> contact{-1,0,.5,1},outside{-1,0,.5,std::nextafter(1.,2.)};
+  const auto uniform=cppunivariate::tlambda_mle(mltest::as_span(contact),1e-10,1000,NAN,0,1);
+  REQUIRE(uniform.certified);
+  CHECK(uniform.lambda==1);
+  CHECK(uniform.restricted==32u);
+  const auto interior=cppunivariate::tlambda_mle(mltest::as_span(outside),1e-10,1000,NAN,0,1);
+  REQUIRE(interior.certified);
+  CHECK(interior.lambda<1);
+  CHECK(interior.restricted==0u);
+  const std::vector<double> tail{110000};
+  const auto stop=cppunivariate::tlambda_mle(mltest::as_span(tail),1e-10,24,NAN,0,1);
+  REQUIRE(stop.status==cppunivariate::TlambdaStatus::CertificateFailure);
+  CHECK(stop.stop_detail.budget_exhausted);
+  CHECK(stop.iterations==cppunivariate::certificate_budget(24));
+  CHECK_FALSE(stop.certified);
+  REQUIRE(stop.stop_detail.candidates.size()==1);
+  CHECK(stop.stop_detail.candidates.front().loglik_lower==stop.certificate_lower);
+  CHECK(stop.stop_detail.loglik_upper==INFINITY);
+}
+
 TEST_CASE("tlambda: free-shape half ties retain faces without claiming nonattainment") {
   const std::vector<double> x{0,0,1,2};
   const auto r=cppunivariate::tlambda_mle(mltest::as_span(x));
