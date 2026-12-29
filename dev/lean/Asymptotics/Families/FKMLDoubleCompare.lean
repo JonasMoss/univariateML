@@ -32,9 +32,8 @@ theorem coords_mem {q : Chart} (n : ℕ) (hq : q ∈ heldSet f)
   obtain ⟨he,hx⟩ := (split_iff f _).mp (encode_mem hq hl hr)
   exact ⟨(ends f).smul_mem _ he,(shapes f).smul_mem _ hx⟩
 
-theorem trial_coords {q : Chart} {n : ℕ} (hn : 1 < n)
-    (hs : 0 < q.1.2) (hl : 0 < q.2.1) (hr : 0 < q.2.2) :
-    trial f n (coords f n q) = q := by
+theorem assemble_coords (q : Chart) {n : ℕ} (hn : 1 < n) :
+    assemble f (rates n) (coords f n q) = encode q := by
   have ha : 0 < √(n:ℝ) := by positivity
   have hb : 0 < √(log (n:ℝ)) := sqrt_pos.mpr (log_pos (by exact_mod_cast hn))
   have he : (coords f n q).1 = criticalRate n • (encode q).1 := rfl
@@ -44,13 +43,16 @@ theorem trial_coords {q : Chart} {n : ℕ} (hn : 1 < n)
     rw [rates,criticalRate,sqrt_mul (by positivity : 0 ≤ (n:ℝ))]
     dsimp only
     field_simp
-  have hh : assemble f (rates n) (coords f n q) = encode q := by
-    apply Prod.ext
-    · rw [assemble_fst,he,inv_smul_smul₀ (rate_pos hn).ne']
-    rw [assemble,Prod.smul_snd,hu]
-    change (√(n:ℝ))⁻¹ • (√(n:ℝ) • ((encode q).2 - liftShape f (encode q).1) + _) = _
-    rw [← smul_add,sub_add_cancel,inv_smul_smul₀ ha.ne']
-  rw [trial,hh,decode_encode hs hl hr]
+  apply Prod.ext
+  · rw [assemble_fst,he,inv_smul_smul₀ (rate_pos hn).ne']
+  rw [assemble,Prod.smul_snd,hu]
+  change (√(n:ℝ))⁻¹ • (√(n:ℝ) • ((encode q).2 - liftShape f (encode q).1) + _) = _
+  rw [← smul_add,sub_add_cancel,inv_smul_smul₀ ha.ne']
+
+theorem trial_coords {q : Chart} {n : ℕ} (hn : 1 < n)
+    (hs : 0 < q.1.2) (hl : 0 < q.2.1) (hr : 0 < q.2.2) :
+    trial f n (coords f n q) = q := by
+  rw [trial,assemble_coords f q hn,decode_encode hs hl hr]
 
 def UniformScores : Prop :=
   ∀ R > (0:ℝ), ∀ δ > (0:ℝ), ∀ᶠ i in highProbability P,

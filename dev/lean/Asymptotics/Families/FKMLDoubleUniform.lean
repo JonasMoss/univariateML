@@ -61,23 +61,22 @@ private theorem bounded_path {R d : ℝ} (hd : 0 < d) :
   rw [norm_smul,norm_eq_abs,abs_of_pos hs,mul_comm,← le_div_iff₀ hs,div_eq_mul_inv] at hv
   exact (hz.trans hv).trans_lt h₂
 
-theorem uniform_scores : UniformScores s f := by
-  intro R hR ε hε
-  let η := (ε/2)/(R+1)
-  have hη : 0 < η := by unfold η; positivity
+theorem relative_scores {R ε η : ℝ} (hR : 0 < R) (hε : 0 < ε) (hη : 0 < η) :
+    ∃ d > (0:ℝ), ∀ᶠ i in highProbability P, ∀ p : V × V,
+      ‖(fitted f i.1 p).1‖ ≤ R / criticalRate i.1 →
+      dist (fitted f i.1 p) (truth c c) < d →
+      ScoreBound s f i.1 i.2 p (ε + η * ‖shift f i.1 p‖) := by
   have hH := hessian_control_wide s half_range half_range
     (fun ha hb hp _ hv ↦ bounds.H_le ha hb hp hv) (mean_info_wide half_range half_range)
   obtain ⟨d,hd,hh⟩ := hH η hη
-  obtain ⟨S,hS,hm⟩ := movement s hR (half_pos hε)
+  obtain ⟨S,hS,hm⟩ := movement s hR hε
   obtain ⟨a,ha,hsub⟩ := Metric.mem_nhds_iff.mp hS
   have hf : (ShapeRange ×ˢ ShapeRange : Set Pair) ∈ 𝓝 (c,c) :=
     (isOpen_Ioo.prod isOpen_Ioo).mem_nhds ⟨half_range,half_range⟩
   obtain ⟨b,hb,hshape⟩ := Metric.mem_nhds_iff.mp hf
-  filter_upwards [hh,hm,sample_inside s,highProbability_atTop P (eventually_gt_atTop 0),
-    highProbability_atTop P (bounded_path f (R:=R) (lt_min ha (lt_min hb hd)))]
-    with i hJ hmove hp hn hw p hmem hnorm
-  intro x hx
-  obtain ⟨hs,he,hq⟩ := hw p hmem hnorm
+  refine ⟨_,lt_min ha (lt_min hb hd),?_⟩
+  filter_upwards [hh,hm,sample_inside s,highProbability_atTop P (eventually_gt_atTop 0)]
+    with i hJ hmove hp hn p he hq x hx
   let q := fitted f i.1 p
   let v := q.2 - (c,c)
   have hpath (y : ℝ) (hy : y ∈ Icc (0:ℝ) 1) :=
@@ -93,11 +92,21 @@ theorem uniform_scores : UniformScores s f := by
     have hk := hshape (Metric.mem_ball.mpr (lt_min_iff.mp ht).1)
     exact ⟨hk.1,hk.2,hJ _ _ (lt_min_iff.mp ht).2⟩
   have hu := Assembly.path_bound_wide s half_mem.1 half_mem.1 (Nat.cast_pos.mpr hn) hη hp hc hx
-  have ht : η * ‖shift f i.1 p‖ ≤ ε/2 := (mul_le_mul_of_nonneg_left hs hη.le).trans_eq
-    (div_mul_cancel₀ _ (by positivity))
-  have hi := add_le_add hz (hu.trans ht)
-  rw [add_halves,← dist_eq_norm,← dist_eq_norm] at hi
+  have hi := add_le_add hz hu
+  rw [← dist_eq_norm,← dist_eq_norm] at hi
   rw [← dist_eq_norm]
   exact (dist_triangle _ _ _).trans hi
+
+theorem uniform_scores : UniformScores s f := by
+  intro R hR ε hε
+  let η := (ε/2)/(R+1)
+  have hη : 0 < η := by unfold η; positivity
+  obtain ⟨d,hd,hh⟩ := relative_scores s f hR (half_pos hε) hη
+  filter_upwards [hh,highProbability_atTop P (bounded_path f (R:=R) hd)]
+    with i h hw p hmem hnorm x hx
+  obtain ⟨hs,he,hq⟩ := hw p hmem hnorm
+  have ht : η * ‖shift f i.1 p‖ ≤ ε/2 := (mul_le_mul_of_nonneg_left hs hη.le).trans_eq
+    (div_mul_cancel₀ _ (by positivity))
+  exact (h p he hq x hx).trans ((add_le_add le_rfl ht).trans_eq (add_halves ε))
 
 end Asymptotics.FKMLDouble
