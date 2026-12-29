@@ -122,7 +122,9 @@ existence:
     With all coefficients free, a finite maximum exists if no value occurs in half the sample or more.
     A strict majority makes the likelihood unbounded. At exactly half, a finite fit must at least
     match the scale-zero likelihood to establish attainment. Two values with equal counts give
-    the unique uniform fit. In general uniqueness of the best shape is unknown.
+    the unique uniform fit. For any fixed holds and almost every sample of at
+    least four observations, an attained finite maximum with positive
+    likelihood is unique except for a uniform location interval at held scale.
     Holding scale ensures attainment when shape is free. Holding only location ensures
     attainment exactly when no observation equals that location.
   reason: >-
@@ -158,8 +160,8 @@ inference_numeric:
 - regime: moving endpoints
   available: false
   condition: "eta < -1/3 with any nonempty free subset, including the uniform and held spiking shapes"
-  reason: Quadratic mean differentiability fails and the joint endpoint limit law is unsettled.
-  classification: "dev/research/evaluations/2026-11-12-qgauss-theory-report.md#inference-regimes"
+  reason: The endpoint experiments have non-Gaussian limits or a likelihood pole. An ordinary inverse information covariance is unavailable.
+  classification: "dev/research/evaluations/2026-12-29-qgauss-geometry.md#two-moving-endpoints"
 - regime: active upper shape bound
   available: false
   condition: "eta = 1 with all three coefficients free"
@@ -242,3 +244,6 @@ The [model and fitting contract](../../../../../dev/research/evaluations/2026-11
 establishes the restrictions, conditional likelihood geometry, attainment
 and inference regimes. The [search bounds](../../../../../dev/research/evaluations/2026-12-27-qgauss-fit.md)
 give the numerical checks for [#131](https://github.com/JonasMoss/univariateML/issues/131).
+The [sampling study](../../../../../dev/research/evaluations/2026-12-29-qgauss-geometry.md)
+gives generic uniqueness, the endpoint laws under holds and the
+logarithmic transition at shape minus one third.
