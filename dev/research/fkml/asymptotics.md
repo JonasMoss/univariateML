@@ -689,6 +689,47 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
+**One critical side and one fractional side (separated experiment in Lean).**
+Read the uniform quantile from the critical end and write $c=1/2$ and
+$c<t<1$ for the two shapes. The endpoint units are the respective true
+half-widths $\sigma/c$ and $\sigma/t$. The [joint score law](../../lean/Asymptotics/Families/FKMLTransitionScore.lean)
+gives a standard normal $G$ at the critical end and an independent
+Gaussian shape score $Z$ with covariance $J$, the fixed-endpoint information.
+
+The critical pole has infinite second moment. On each fixed fractional
+window the fractional gap is eventually at most $1/2$. The two gaps
+sum to at least one, so the critical reciprocal gap is at most two there.
+The [window estimate](../../lean/Asymptotics/Families/FKMLTransitionWindow.lean)
+uses this local bound to control the contribution of the critical
+score to the characteristic function. The window has bounded expected
+count, and the shape score is square integrable. This gives joint
+convergence for every finite list of fractional likelihood evaluations
+and the two Gaussian blocks. The [optimizer transfer](../../lean/Asymptotics/Families/FKMLTransitionPeak.lean)
+then gives independence of the limiting fractional optimizer and gain
+from $(G,Z)$.
+
+Write $a$ for location velocity in scale units, $b$ for relative scale
+velocity, and $v$ for the ordinary shape velocities. The endpoint map is
+$$
+ (a,b,v)\mapsto (b-ca-v_0/c,\ b+ta-v_1/t).
+$$
+Set held velocities to zero. In all eleven patterns with at least two
+free parameters, [full_ends](../../lean/Asymptotics/Families/FKMLTransitionDirections.lean)
+proves that every endpoint pair is attainable. Let $C$ be the subspace
+of shape velocities attainable with zero endpoint motion and let $V$
+minimize $q(v)=v^\top Jv/2-Z^\top v$ on $C$.
+
+For the [separated criterion](../../lean/Asymptotics/Families/FKMLTransitionOracle.lean)
+the endpoint maximizers in units $\sqrt{n\log n}$ and $n^t$ converge
+jointly with the projected shape fit and gain to
+$$
+ ((G,U),V,\ G^2/2+H(U)-q(V)),
+$$
+where $H$ is the compensated Poisson log likelihood of exponent $1/t$
+and $U$ its maximizer. This criterion uses true gaps, centering and
+information. The global MLE comparison and the four single-parameter
+fits remain open under issue #142.
+
 **Two critical sides (all 15 global laws in Lean).**
 At $(1/2,1/2)$ the [joint score theorem](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
 uses the same sample for both centered poles and the fixed-endpoint shape

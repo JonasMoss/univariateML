@@ -86,27 +86,10 @@ theorem oracle_max :
   rw [convert_gain s hn, convert_gain s hn]
   exact hm ((convert_allowed s hn i.2 _).mp hx)
 
-/-- The maximizing shift and its optimized gain share one standard normal. -/
-theorem oracle_limit (hm : ∀ i, Measurable (s.obs i)) :
-    TendstoInDistribution (fun n w ↦ (oracle s hr n w, gain s n w (oracle s hr n w)))
-      atTop (fun g : ℝ ↦ (g, g ^ 2 / 2)) (fun _ ↦ P) (gaussianReal 0 1) := by
-  have hl := (reference_limit s hr).continuous_comp
-    (show Continuous (fun g : ℝ ↦ (g, g ^ 2 / 2)) by fun_prop)
-  refine limit_of_sub_tendstoInMeasure hl ?_ ?_
-  · intro n
-    have ho : Measurable (oracle s hr n) :=
-      measurable_const.mul (measurable_poleFit half_mem hr s hm n)
-    apply Measurable.aemeasurable
-    unfold gain contrast reference score Edge.Gaussian.logRemainder
-    fun_prop
-  rw [tendstoInMeasure_iff_norm]
-  intro ε hε
-  suffices ∀ᶠ i in highProbability P,
+theorem oracle_close {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ i in highProbability P,
       |oracle s hr i.1 i.2 - reference s i.1 i.2| < ε ∧
-      |gain s i.1 i.2 (oracle s hr i.1 i.2) - reference s i.1 i.2 ^ 2 / 2| < ε by
-    simpa only [Function.comp_apply, id_eq, sub_zero, Prod.norm_def,
-      Prod.fst_sub, Prod.snd_sub, norm_eq_abs, ← max_lt_iff, not_lt]
-      using highProbability_iff.mp this
+      |gain s i.1 i.2 (oracle s hr i.1 i.2) - reference s i.1 i.2 ^ 2 / 2| < ε := by
   apply highProbability_of_bounded (boundedInProbability_of_limit (reference_limit s hr))
   intro R hR
   filter_upwards [oracle_max s hr, global_loss s hr hε hε,
@@ -129,5 +112,24 @@ theorem oracle_limit (hm : ∀ i, Measurable (s.obs i)) :
   refine ⟨hx, abs_lt.mpr ⟨?_, ?_⟩⟩
   · linarith only [hd, hle]
   · linarith only [hu, sq_nonneg (x - g)]
+
+/-- The maximizing shift and its optimized gain share one standard normal. -/
+theorem oracle_limit (hm : ∀ i, Measurable (s.obs i)) :
+    TendstoInDistribution (fun n w ↦ (oracle s hr n w, gain s n w (oracle s hr n w)))
+      atTop (fun g : ℝ ↦ (g, g ^ 2 / 2)) (fun _ ↦ P) (gaussianReal 0 1) := by
+  have hl := (reference_limit s hr).continuous_comp
+    (show Continuous (fun g : ℝ ↦ (g, g ^ 2 / 2)) by fun_prop)
+  refine limit_of_sub_tendstoInMeasure hl ?_ ?_
+  · intro n
+    have ho : Measurable (oracle s hr n) :=
+      measurable_const.mul (measurable_poleFit half_mem hr s hm n)
+    apply Measurable.aemeasurable
+    unfold gain contrast reference score Edge.Gaussian.logRemainder
+    fun_prop
+  rw [tendstoInMeasure_iff_norm]
+  intro ε hε
+  simpa only [Function.comp_apply, id_eq, sub_zero, Prod.norm_def,
+    Prod.fst_sub, Prod.snd_sub, norm_eq_abs, ← max_lt_iff, not_lt]
+    using highProbability_iff.mp (oracle_close s hr hε)
 
 end Asymptotics.FKMLCritical
