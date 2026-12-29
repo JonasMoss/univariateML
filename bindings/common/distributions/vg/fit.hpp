@@ -29,6 +29,10 @@ inline FitResult fit_vg(cppunivariate::span x,Held lambda_arg={},Held alpha_arg=
   switch (r.status) {
     case cppunivariate::VgStatus::Unbounded:
       return stop("The variance-gamma likelihood is unbounded. A concentrating density can diverge at an observation.");
+    case cppunivariate::VgStatus::GammaLimit:
+      return stop("The variance-gamma likelihood has its supremum at a one-sided gamma limit.");
+    case cppunivariate::VgStatus::ExponentialLimit:
+      return stop("The variance-gamma likelihood has its supremum at a one-sided exponential limit.");
     case cppunivariate::VgStatus::InvalidArgument:
       return done(reject("VG requires alpha > abs(beta), lambda > 0 and positive controls."));
     case cppunivariate::VgStatus::InvalidInput:

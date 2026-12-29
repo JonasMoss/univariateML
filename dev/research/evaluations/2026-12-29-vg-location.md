@@ -193,6 +193,16 @@ sufficiency if any value strictly beats the benchmark. At $p=1$
 the [Laplace formulas](2026-12-28-vg.md#conditional-curvature)
 reduce the comparison to knots for free location.
 
+In particular at $p=1$ a held location with just one of $P,N$
+positive gives a finite unattained exponential limit, including
+contact with an extreme. For free location and nonconstant data,
+profiling both rates gives the per-observation supremum
+$-1-2\log(\sqrt P+\sqrt N)$. If a sample extreme is a median then
+it minimizes $P+N$. Every interior location has
+$(\sqrt P+\sqrt N)^2>P+N$, so only one-sided limits can win.
+Both directions win precisely for equally frequent two-level data
+in this endpoint-median case.
+
 With **at least one coefficient held** and $p>1/2$, no single-rate
 escape is possible. The same bound proves attainment for $p\ge1$
 with nonconstant data or a held location off a constant. If all

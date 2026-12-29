@@ -9,7 +9,7 @@ namespace cppunivariate {
 
 enum class VgStatus {
   Ok, Unbounded, InvalidInput, InvalidArgument, Unresolved,
-  IterationFailure, NumericalFailure, Budget
+  IterationFailure, NumericalFailure, Budget, GammaLimit, ExponentialLimit
 };
 
 struct VgResult {
@@ -52,6 +52,34 @@ inline std::pair<double,double> locations(span x,double a,double b) {
 inline Real tilt(Real y,Real l,Real a) {
   const Real u=y*a;
   return a*(u/(std::hypot(l,u)+l));
+}
+
+// Every nonzero distance has the same sign before taking absolute
+// values. Scale by the largest one so their sum cannot overflow.
+inline VgResult one_sided(span x,double lambda,double mu,double far,bool reflect) {
+  VgResult r;
+  Real scale=std::abs(Real(far)-mu);
+  const bool halve=!std::isfinite(scale);
+  if (halve) scale=std::abs(far/2-mu/2);
+  Real sum=0,logs=0;
+  for (double v:x) {
+    const Real y=std::abs(Real(v)-mu);
+    const Real half=std::abs(Real(v)/2-Real(mu)/2);
+    sum+=(halve ? half : y)/scale;
+    if (lambda!=1) logs+=std::isfinite(y) ? std::log(y) : std::log(half)+std::log(Real(2));
+  }
+  const Real rate=(Real(lambda)*x.size()/sum)*(halve ? Real(.5) : Real(1))/scale;
+  const Real ll=x.size()*(lambda*(std::log(rate)-1)-std::lgamma(Real(lambda)))+(lambda-1)*logs;
+  if (lambda==1)
+    r.stop_detail=limit_detail({mu,double(rate)},ll,
+        reflect ? StopModel::ReflectedExp : StopModel::TranslatedExp);
+  else
+    r.stop_detail=limit_detail({mu,lambda,double(rate)},ll,
+        reflect ? StopModel::ReflectedGamma : StopModel::TranslatedGamma);
+  if (r.stop_detail.candidates.empty()) return r;
+  r.status=lambda==1 ? VgStatus::ExponentialLimit : VgStatus::GammaLimit;
+  r.decision=FitOutcome::limit();
+  return r;
 }
 
 } // namespace vg_detail
@@ -97,6 +125,29 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
       (endpoint && lambda<1 && free[1] && free[2]) ||
       (constant && free[0] && free[1] && free[2]))
     return fail(VgStatus::Unbounded,OutcomeReason::Unbounded);
+
+  if (free[1] && free[2] && lambda<=1) {
+    // The decreasing gamma density strictly dominates its convolution
+    // with the reflected gamma on the supported side.
+    if (mu<=low) return vg_detail::one_sided(x,lambda,mu,high,false);
+    if (mu>=high) return vg_detail::one_sided(x,lambda,mu,low,true);
+    if (free[4]) {
+      // Only the Laplace case reaches here. At an endpoint median,
+      // mean absolute distance gives a sharp bound for both rates.
+      const auto half=std::ptrdiff_t((n+1)/2);
+      const bool left=std::count(x.begin(),x.end(),low)>=half;
+      const bool right=std::count(x.begin(),x.end(),high)>=half;
+      if (left || right) {
+        r=vg_detail::one_sided(x,1,left ? low : high,left ? high : low,!left);
+        if (left && right && r.status==VgStatus::ExponentialLimit) {
+          const auto& detail=r.stop_detail;
+          const double ll=detail.limit_loglik;
+          r.stop_detail.candidates.push_back({{high,detail.limit_coef[1]},ll,ll,StopModel::ReflectedExp});
+        }
+        return r;
+      }
+    }
+  }
 
   bool certified=count==0, unique=true;
   const bool finite_cusp=free[4] && lambda>.5 && lambda<1 && !free[1];

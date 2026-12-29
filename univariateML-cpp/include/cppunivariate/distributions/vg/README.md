@@ -49,7 +49,8 @@ fit:
     The unrestricted likelihood is unbounded. The tilt-only root and the
     fixed-rate Laplace location interval are exact reductions. At fixed alpha
     and index strictly between one half and one, equal counts at two values
-    give a direct comparison with one or two maximizing points. Other conditional
+    give a direct comparison with one or two maximizing points. One-sided
+    gamma and exponential limits have exact tests below. Other conditional
     fits use gamma and GIG moments and report numerical candidates explicitly.
 limits:
 - kind: nonexistence
@@ -68,6 +69,27 @@ limits:
   detect_firmness: proved
   proof: ['dev/research/evaluations/2026-12-28-vg.md#the-spike', 'dev/research/evaluations/2026-12-29-vg-location.md#a-second-unbounded-likelihood']
   detect_proof: ['dev/research/evaluations/2026-12-28-vg.md#the-spike', 'dev/research/evaluations/2026-12-29-vg-location.md#a-second-unbounded-likelihood']
+- name: translated or reflected gamma
+  status: GammaLimit
+  message: one-sided gamma limit
+  when: One gamma rate tends to infinity with the other fixed and the index below one.
+  detect: Both rate coefficients are free and the held location lies strictly outside the sample range.
+  firmness: proved
+  detect_firmness: proved
+  proof: ['dev/research/evaluations/2026-12-29-vg-location.md#fixed-index-closure-and-attainment']
+  detect_proof: ['dev/research/evaluations/2026-12-29-vg-location.md#fixed-index-closure-and-attainment']
+- name: translated or reflected exponential
+  status: ExponentialLimit
+  message: one-sided exponential limit
+  when: At index one a single gamma rate tends to infinity with the other fixed.
+  detect: >-
+    Both rate coefficients are free. The held location leaves residuals
+    of one sign with at least one nonzero value, or location is free
+    and a nonconstant sample has an endpoint median.
+  firmness: proved
+  detect_firmness: proved
+  proof: ['dev/research/evaluations/2026-12-29-vg-location.md#fixed-index-closure-and-attainment']
+  detect_proof: ['dev/research/evaluations/2026-12-29-vg-location.md#fixed-index-closure-and-attainment']
 existence:
   uniqueness: unknown
   statement: >-
@@ -110,6 +132,14 @@ which is symmetric Laplace at zero tilt with scale equal to the reciprocal
 of the tail coefficient. At this index a location fit can have a whole
 interval of maximizers. Other conditional fits may return a local estimate
 without a global certificate or report an unresolved boundary comparison.
+
+With both rate coefficients free and a held index below one, a location
+held strictly outside the data range gives a finite supremum at a
+translated or reflected gamma law. At index one the limit is exponential
+and also applies at a held sample extreme on nonconstant data. With free
+location at this index, a sample extreme that is a median gives the same
+limit on nonconstant data. The limiting rate equals the index divided by
+the mean absolute distance from the threshold.
 
 ## Probability calculations
 

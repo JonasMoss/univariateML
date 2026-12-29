@@ -533,6 +533,15 @@ test('vg reports singular fits and preserves conditional tilt and Laplace decisi
   assert.equal(r.reason,'unbounded');
  }
  assert.equal(m.fitvg(Float64Array.of(2,2),{mu:-1},{}).reason,'unbounded');
+ for(const sign of [-1,1]) {
+  const side=m.fitvg(data,{lambda:.75,mu:4*sign},{});
+  assert.equal(side.certified,true);
+  assert.equal(side.model,sign>0?'unavailable:reflected-gamma':'unavailable:translated-gamma');
+  assert.deepEqual(side.estimates,{mu:4*sign,shape:.75,rate:.1875});
+  const exp=m.fitvg(data,{lambda:1,mu:3*sign},{});
+  assert.equal(exp.model,sign>0?'unavailable:reflected-exponential':'unavailable:translated-exponential');
+  assert.equal(exp.estimates.rate,1/3);
+ }
  for(const held of [{lambda:.75,alpha:2},{lambda:.75,alpha:2,beta:0}]) {
   const pair=m.fitvg(Float64Array.of(3,-1,-1,3),held,{});
   assert.equal(pair.certified,true);

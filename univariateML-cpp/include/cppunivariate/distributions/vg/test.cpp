@@ -124,6 +124,40 @@ TEST_CASE("vg: endpoint gamma escape is distinct from a density pole") {
   CHECK(c::vg_mle(x,1).status!=c::VgStatus::Unbounded);
 }
 
+TEST_CASE("vg: held exterior location gives a one-sided gamma or exponential supremum") {
+  namespace c=cppunivariate;
+  const std::vector<double> data{-1,0,1}, pair{-1,1}, constant{1,1};
+  const auto x=mltest::as_span(data);
+  for (double p:{.25,.5,.75,1.}) for (double sign:{-1.,1.}) {
+    CAPTURE(p); CAPTURE(sign);
+    const auto f=c::vg_mle(x,p,NAN,NAN,2*sign);
+    REQUIRE(c::outcome(f).kind==c::OutcomeKind::Limit);
+    CHECK(c::outcome(f).certified);
+    const auto& d=f.stop_detail;
+    CHECK(d.limit_model==(p==1 ?
+        (sign>0 ? c::StopModel::ReflectedExp : c::StopModel::TranslatedExp) :
+        (sign>0 ? c::StopModel::ReflectedGamma : c::StopModel::TranslatedGamma)));
+    REQUIRE(d.limit_coef.size()==(p==1 ? 2 : 3));
+    CHECK(d.limit_coef[0]==2*sign);
+    if (p<1) CHECK(d.limit_coef[1]==p);
+    CHECK(d.limit_coef.back()==p/2);
+    CHECK(d.limit_loglik==doctest::Approx(3*(p*std::log(p/2)-std::lgamma(p)-p)+(p-1)*std::log(6.)));
+    CHECK(c::outcome(c::vg_mle(x,p,2,NAN,2*sign)).kind!=c::OutcomeKind::Limit);
+    CHECK(c::outcome(c::vg_mle(x,p,NAN,0,2*sign)).kind!=c::OutcomeKind::Limit);
+  }
+  CHECK(c::vg_mle(x,1,NAN,NAN,-1).status==c::VgStatus::ExponentialLimit);
+  CHECK(c::vg_mle(x,1,NAN,NAN,1).status==c::VgStatus::ExponentialLimit);
+  CHECK(c::vg_mle(x,1,NAN,NAN,0).status==c::VgStatus::Ok);
+  CHECK(c::vg_mle(mltest::as_span(constant),1,NAN,NAN,1).status==c::VgStatus::Unbounded);
+  CHECK(c::vg_mle(mltest::as_span(constant),.75,NAN,NAN,0).status==c::VgStatus::GammaLimit);
+  const auto tie=c::vg_mle(mltest::as_span(pair),1);
+  REQUIRE(tie.status==c::VgStatus::ExponentialLimit);
+  REQUIRE(tie.stop_detail.candidates.size()==2);
+  CHECK(tie.stop_detail.candidates[0].model==c::StopModel::TranslatedExp);
+  CHECK(tie.stop_detail.candidates[1].model==c::StopModel::ReflectedExp);
+  CHECK(tie.stop_detail.limit_loglik==-2);
+}
+
 TEST_CASE("vg: balanced cusp maxima are isolated and tilt breaks the tie") {
   namespace c=cppunivariate;
   const std::vector<double> data{3,-1,-1,3}, constant{2,2};
