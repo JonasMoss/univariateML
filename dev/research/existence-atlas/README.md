@@ -34,6 +34,8 @@ covers every choice of held coordinates. The
 [variance-gamma analysis](../evaluations/2026-12-29-vg-location.md)
 gives attainment criteria, law closure and local experiments for
 every hold pattern and interior sampling laws for exact global fits.
+Its [uniqueness follow-up](../evaluations/2026-12-29-vg-uniqueness.md)
+handles the smooth fits, held location and the Laplace member.
 The [generalized hyperbolic analysis](../evaluations/2026-12-29-gh-geometry.md)
 includes two critical tie comparisons beyond ordinary density limits
 and gives a selection law at skew t truths.

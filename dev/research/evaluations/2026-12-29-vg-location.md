@@ -1,5 +1,8 @@
 # Variance-gamma location, from a pole to a regular score
 
+The [uniqueness follow-up](2026-12-29-vg-uniqueness.md) adds generic
+results for held location, the smooth cases and the Laplace member.
+
 [Finite-sample correction #153](https://github.com/JonasMoss/univariateML/issues/153)
 · [Coverage #151](https://github.com/JonasMoss/univariateML/issues/151)
 · [Original family note](2026-12-28-vg.md)
@@ -938,7 +941,6 @@ can leave a poor approximation near the pole.
 These are numerical checks of the distance and escape formulas.
 The estimator results are written arguments without Lean verification
 or independent review. They do not transfer automatically to a
-local optimization routine. General uniqueness above the cusp with
-joint rate fitting, uniqueness for free index with held location,
-truths on limiting faces and adaptive confidence procedures lie outside these
+local optimization routine. Exceptional ties, truths on limiting
+faces and adaptive confidence procedures lie outside these
 claims under [#151](https://github.com/JonasMoss/univariateML/issues/151).

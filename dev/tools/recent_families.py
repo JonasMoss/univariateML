@@ -49,7 +49,8 @@ def check_records(metadata, atlas, supplement, proofs):
             evidence = row['evidence'].split(';')
             expected = f'2026-12-29-{STUDIES[family]}.md'
             require(expected in evidence, f'{key} missing {expected}')
-            for field in ('attainment', 'fixed_truth', 'model_geometry', 'intrinsic_geometry'):
+            for field in ('attainment', 'uniqueness', 'fixed_truth', 'model_geometry',
+                          'intrinsic_geometry'):
                 require(row[field].strip().lower() not in ('open', 'partial'),
                         f'{key} lost the scope of its {field} result')
             if row['attainment'] == 'unbounded':

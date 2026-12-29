@@ -85,6 +85,27 @@ def main():
     import mpmath as mp
 
     with mp.workdps(40):
+        # Shape two, r=1, b=mu-1/alpha=0. Compare observation scores
+        # on both sides of the two knots using the Bessel formula.
+        def log_vg(x, alpha):
+            a = mp.mpf(alpha)
+            y = x-1/a
+            z = a*abs(y)
+            return (2*mp.log((2*a-1)/2)+(a-1)*y+mp.log(2/mp.sqrt(2*mp.pi))
+                    + mp.mpf('1.5')*mp.log(abs(y)/a)+mp.log(mp.besselk(1.5, z)))
+
+        for x in (mp.mpf('.25'), mp.mpf('.75'), mp.mpf('1.5'), mp.mpf(4)):
+            scores = [mp.diff(lambda u: log_vg(u, a), x) for a in (1, 2)]
+            if x < 1:
+                assert scores[0] < scores[1]
+            else:
+                for a, score in zip((1, 2), scores):
+                    assert abs(score-(-1+1/x)) < mp.mpf('1e-35')
+                    expected = (2-mp.mpf(1)/a)**2/4*mp.exp(mp.mpf(1)/a-x)*x
+                    assert abs(mp.exp(log_vg(x, a))-expected) < mp.mpf('1e-35')
+                assert log_vg(x, 1) < log_vg(x, 2)
+        print("Shape-two right scores agree while likelihoods differ")
+
         for tilt in (0, .5, 10):
             def score(alpha):
                 q = 4*alpha*mp.besselk(.75, 4*alpha)/mp.besselk(.25, 4*alpha)
