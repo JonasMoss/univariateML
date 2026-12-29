@@ -713,8 +713,28 @@ gives the joint optimizer and gain law under a relative error bound.
 makes a separate tightness assumption unnecessary. In the 11 fits with at
 least two parameters free, [oracleFit_limit](../../lean/Asymptotics/Families/FKMLDoubleOracle.lean)
 applies directly to the two reciprocal roots and the fitted shape vector.
-The remaining step for the global MLE is to transfer the comparison from
-this separated experiment to the actual likelihood under the holds.
+
+**Actual likelihood with both shapes held at one half.**
+Write $d=1+\sqrt p-\sqrt{1-p}$ for the left gap in units of twice the
+true scale. The [span-scaled endpoint score](../../lean/Asymptotics/Families/FKMLDoubleSmooth.lean)
+equals $2/d+r(d-1)$, where $r(x)=-3+(1-x)x/(2-x^2)$ is bounded by 5
+in absolute value and 7-Lipschitz on $[-1,1]$. For strictly feasible
+outward displacements $h,k$ with $D=|h|+|k|\le1$, the
+[one-observation gain](../../lean/Asymptotics/Families/FKMLDoubleGain.lean)
+differs from the two centered pole gains plus the linear smooth scores
+by at most $32D^2$. No minimum fitted clearance enters the bound.
+
+For every $\epsilon>0$, [sample_bound](../../lean/Asymptotics/Families/FKMLDoubleSample.lean)
+bounds the absolute difference between the actual sample gain and the two
+centered pole gains by $\epsilon R_n D+32nD^2$ simultaneously over these
+shifts with high probability, where $R_n=\sqrt{n\log n}$. Thus on every
+bounded window in $e=R_n(h,k)$, the gain is uniformly
+$e^\top G_n-\|e\|^2/2+o_P(1)$ for the two critical scores $G_n$.
+For location alone, scale alone or both free,
+[fixed_limit](../../lean/Asymptotics/Families/FKMLDoubleFixed.lean)
+gives the joint limit of the displacements and actual gain for measurable
+maximizers **assuming tightness of the scaled displacements**. Proving
+that tightness for global fits and treating moving shapes remain open.
 
 **One critical side and one regular side (all 15 global laws in Lean).**
 Orient the probability coordinate from the critical end. Write $r$ for

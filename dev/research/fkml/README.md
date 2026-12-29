@@ -206,7 +206,10 @@ laws certifies the output of the numerical search.
   and the [optimizer and gain limit under comparison](../../lean/Asymptotics/Families/FKMLDoubleLimit.lean)
   for all 15 fits. With at least two parameters free, the
   [separated experiment](../../lean/Asymptotics/Families/FKMLDoubleOracle.lean)
-  has an explicit optimizer with high probability. The global MLE comparison is open.
+  has an explicit optimizer with high probability. With both shapes held,
+  Lean proves a [uniform expansion of the actual likelihood](../../lean/Asymptotics/Families/FKMLDoubleSample.lean)
+  and the [joint limit under tightness](../../lean/Asymptotics/Families/FKMLDoubleFixed.lean).
+  Global localization and the moving-shape comparison remain open.
 * With one shape equal to $1/2$ and the other in $[-1,1/2)$, Lean proves
   [all 15 global MLE laws](../../lean/Asymptotics/Families/FKMLCriticalHeld.lean)
   in both orientations. A movable endpoint has a normal limit at rate
