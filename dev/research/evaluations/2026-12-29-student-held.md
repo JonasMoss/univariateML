@@ -108,3 +108,72 @@ log likelihoods to an absolute tolerance of $10^{-9}$. It checks
 candidate likelihoods against their own intervals and both members
 of the symmetric two-point solution. A stationary root comparison alone
 cannot establish global optimality.
+
+## Paired results
+
+Each pair used the same binaries, worker, CPU affinity and frozen
+observations. The binaries ran one at a time in the order above while
+other builds shared the worker. Absolute times vary with load. The
+following are wall seconds for mask 2, with ratios computed before
+rounding.
+
+| Build | Held | Baseline | Changed | Speedup | Certified in both |
+|---|---|---:|---:|---:|---|
+| Native | `std` sd | 31.22 | 1.87 | 16.69× | No |
+| Native | `lst` scale | 29.34 | 2.13 | 13.78× | Yes |
+| Narrow | `std` sd | 21.23 | 2.21 | 9.60× | No |
+| Narrow | `lst` scale | 17.82 | 2.66 | 6.70× | Yes |
+
+The [old native](2026-12-29-student-held-data/old-native.tsv) and
+[new native](2026-12-29-student-held-data/new-native.tsv) runs took
+63.35 and 7.02 seconds across all 16 golden fits. The corresponding
+[old narrow](2026-12-29-student-held-data/old-narrow.tsv) and
+[new narrow](2026-12-29-student-held-data/new-narrow.tsv) totals were
+41.00 and 8.22 seconds. Each replay also includes 24 stress cases.
+
+### Where time went
+
+I timed mask 2 separately in instrumented copies of the native headers.
+A scope timer using `std::clock()` on each entry and exit of
+`lst_detail::conditional` includes the grid, all refinements and
+likelihood evaluation. Another timer covers `held_profile::certify`.
+These scopes do not overlap. I counted each invocation of the old
+`ll` or new `envelope` lambda, including midpoint and block evaluations.
+The table reports CPU seconds. Other work includes shape selection,
+boundary checks, normal comparisons and local accuracy refinement.
+
+| Fit | Conditional calls | Likelihood passes | Conditional | Certificate | Total |
+|---|---:|---:|---:|---:|---:|
+| `std` before | 111 | 755,288 | 33.759 | 0.00033 | 33.779 |
+| `std` after | 111 | 71,229 | 1.726 | 0.00020 | 1.744 |
+| `lst` before | 100 | 502,793 | 20.136 | 0.722 | 20.877 |
+| `lst` after | 100 | 61,451 | 1.488 | 0.605 | 2.105 |
+
+The certificate spent 13 work units in both `std` runs, stopping
+before box exclusion. In both `lst` runs it spent 1,758 units, with
+888 box likelihood checks and 837 box score checks. The change
+saves full data passes in the numerical nomination. It leaves these
+certification costs in place.
+
+### Numerical checks
+
+Both builds matched their respective baselines exactly on all 20
+non-timing columns over 40 fits each. The cases include reflection,
+separated equal maxima, a normal limit, the Cauchy restriction,
+critical collapse at two degrees of freedom, extreme spread, short
+budgets and a tolerance too small to represent. The independent
+50-digit score roots for mask 2 were
+
+| Fit | Location | Degrees of freedom |
+|---|---:|---:|
+| `std` | −0.006260315950917735 | 3.977666307023855 |
+| `lst` | 0.07455070888521645 | 3.024242709426846 |
+
+Per build, the checker verified 31 reported likelihoods with maximum
+absolute error below $9.3\times10^{-12}$ and all 25 candidate
+likelihood intervals. The [C++ regression](../../../univariateML-cpp/include/cppunivariate/distributions/lst/test.cpp)
+also compares 120 combinations of sample, scale, shape and iteration
+limit against the full grid with `LstCost`. It checks the winning
+point and likelihood exactly when the search converges and the
+iteration failure otherwise. Separate tests exercise the neighbor
+extension, near ties and the overflow fallback.
