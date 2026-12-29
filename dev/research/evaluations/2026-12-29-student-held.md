@@ -202,7 +202,9 @@ python3 "$e.py" "$b"
 ```
 
 Each of the native and narrow builds passed all 84 `lst` and 52 `std`
-C++ cases. Both families passed `just quality std lst`. A temporary tree
+C++ cases. Both families passed `just quality std lst`. After `just regen`,
+the full R tier filtered to `^dist-(std|lst)$` reported 846 passes with
+no failures, warnings or skips. A temporary tree
 incorporating the Student changes from #121 (`7317a11d4`) and #161
 (`51373cad1`) reproduced all 40 native rows exactly apart from timing.
 The branches remain separate.
