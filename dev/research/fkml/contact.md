@@ -672,8 +672,13 @@ The other shape $r$ ranges over $[-1,1)$.
   by $r(1+r)$ gives the root-$n$ scale limit and the location limit at
   a left contact. The location sign reverses at a right contact.
 
-Six subsets per regime remain. Each frees the contact shape and a
+Six **joint laws** per regime remain. Each frees the contact shape and a
 nonempty subset of location and scale, with the opposite shape held or free.
+Lean proves the [endpoint law](../../lean/Asymptotics/Families/FKMLContactClearance.lean)
+for all six. The clearance between the fitted endpoint and the extreme
+observation is $o_p(1/n)$. Consequently the inward displacement times
+$n$ converges to an exponential variable of rate $1/2$ in either orientation.
+The other coordinates and their joint dependence still need proof.
 When location is free and the contact shape held, the endpoint limit
 already holds with nuisance parameters free. This count excludes
 likelihood gains and selection probabilities.
@@ -816,6 +821,10 @@ $O_p(\sqrt{\log n/n})$. On this smaller ball $c=O(\sqrt{\log n/n})$,
 so $h^{1+c}\ge h/2$ for $h\ge1/n$ eventually. Repeating the net
 bound with the linear support loss confines every contact displacement
 to $O_p(\log n/n)$ (choose mesh also $o(n^{-2})$).
+
+For one contact Lean proves the [common parameter bound](../../lean/Asymptotics/Families/FKMLContactWindow.lean)
+and the [outward endpoint bound](../../lean/Asymptotics/Families/FKMLContactEndpointWindow.lean)
+for every measurable global fit, for any choice of held coordinates.
 
 ### Separating the moving contacts
 
