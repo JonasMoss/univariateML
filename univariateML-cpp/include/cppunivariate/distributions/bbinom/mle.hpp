@@ -90,20 +90,6 @@ struct BbinomResult {
 
 namespace bbinom_detail {
 
-inline BbinomResult retain_budget(BbinomResult child,const BbinomResult& parent) {
-  if(!child.stop_detail.budget_exhausted && child.status!=BbinomStatus::SizeBudget)return child;
-  auto& detail=child.stop_detail;
-  detail.candidates.insert(detail.candidates.end(),parent.stop_detail.candidates.begin(),parent.stop_detail.candidates.end());
-  if(detail.limit_model==StopModel::None && parent.stop_detail.limit_model!=StopModel::None) {
-    detail.limit_model=parent.stop_detail.limit_model;detail.limit_coef=parent.stop_detail.limit_coef;
-    detail.limit_loglik=parent.stop_detail.limit_loglik;
-  }
-  if(std::isfinite(parent.size) && std::isfinite(parent.alpha) && std::isfinite(parent.beta) && std::isfinite(parent.logLik))
-    detail.candidates.push_back({{parent.size,parent.alpha,parent.beta},parent.logLik,parent.logLik});
-  for(const auto& c:detail.candidates)if(std::isfinite(c.loglik_lower) && (!std::isfinite(detail.loglik_lower) || c.loglik_lower>detail.loglik_lower))detail.loglik_lower=c.loglik_lower;
-  if(std::isfinite(detail.limit_loglik) && (!std::isfinite(detail.loglik_lower)||detail.limit_loglik>detail.loglik_lower))detail.loglik_lower=detail.limit_loglik;
-  detail.loglik_upper=INFINITY;return child;
-}
 struct CellWork {
   std::int64_t cap;
   mutable std::int64_t used=0;
@@ -461,8 +447,7 @@ inline void explore_sizes(ispan x,double alpha_fixed,double beta_fixed,int maxit
     detail.candidates.insert(detail.candidates.begin(),face.candidates.begin(),face.candidates.end());
   }
   const double gap=out.logLik-found.face;
-  // A profile that only creeps up to the limit has its best size at the end
-  // of the grid. An interior peak level with it to rounding stays a flagged fit.
+  // A grid endpoint or a comparison lost to rounding cannot resolve the tail.
   if(gap<=rounding) {
     out.status=BbinomStatus::FaceUnresolved;detail=discrete_budget(detail);
   } else if(out.logLik<=found.far+rounding) {
@@ -522,45 +507,83 @@ inline BbinomResult bbinom_mle_work(ispan x, double size, double tol, int maxit,
     if (out.status==BbinomStatus::Ok && best.loglik<=profile.runner+margin) {
       out.status=BbinomStatus::ProfileTie;
       out.size_profiles=true;
+    } else if (out.status==BbinomStatus::Ok) {
+      out.singleton_proved=true;
     }
     return out;
   }
   if (std::isnan(size) && fix_a && fix_b) {
     if (!(alpha_fixed>0 && beta_fixed>0) || !std::isfinite(alpha_fixed+beta_fixed)) return out;
     int mx=0; for(int v:x) {if(v<0)return out;mx=std::max(mx,v);}
-    if (mx > 0 && beta_fixed > 1 &&
-        std::all_of(x.begin(),x.end(),[&](int v){return v==mx;})) {
-      const double gap = std::round((beta_fixed-1)/alpha_fixed*mx);
-      // For constant counts the ratio minus one has the sign of
-      // x*(beta-1)-alpha*(size+1-x), strictly decreasing in size.
-      if (gap >= 1 && gap <= 1e7-mx && bbinom_detail::equal_size_ratio(mx,gap,alpha_fixed,beta_fixed)) {
-        const double n = mx + gap - 1;
-        auto tied = bbinom_mle_work(x,n,tol,maxit,alpha_fixed,beta_fixed,work);
-        if (tied.status != BbinomStatus::Ok) return tied;
-        tied.maximizers.dimension = 3;
-        const std::array<Point, 2> points{{{{{n, alpha_fixed, beta_fixed}}, {}},
-                                           {{{n + 1, alpha_fixed, beta_fixed}}, {}}}};
-        tied.maximizers.add_points({points.data(), points.size()});
-        tied.stop_detail = comparison_detail({{n,alpha_fixed,beta_fixed},tied.logLik,tied.logLik},
-                                             {{n+1,alpha_fixed,beta_fixed},tied.logLik,tied.logLik});
-        return tied;
+    // At step n-1 -> n the mean log ratio times n+b-1 decreases
+    // strictly. Bracket the crossing without enumerating the sizes.
+    const bool constant=std::all_of(x.begin(),x.end(),[&](int v){return v==mx;});
+    const double a=alpha_fixed, b=beta_fixed;
+    const auto step=[&](double n) {
+      if (b<=1) return -1.;
+      if (constant) return bbinom_detail::size_ratio_sign(mx,n-mx,a,b);
+      if (!work.consume(x.size())) return nan;
+      const double t=n+(b-1);
+      double gain=0, carry=0;
+      for (int v:x) {
+        const double term=std::log1p((v/(n-v))*((b-1)/t))-carry;
+        const double sum=gain+term;
+        carry=(sum-gain)-term;
+        gain=sum;
+      }
+      const double loss=x.size()*std::log1p(a/t);
+      const double margin=128*std::numeric_limits<double>::epsilon()*(gain+loss);
+      return std::abs(gain-loss)>margin ? gain-loss : 0.;
+    };
+    const auto stopped_size=[&]() {
+      BbinomResult stop{nan,nan,nan,nan,0,BbinomStatus::SizeBudget};
+      stop.stop_detail=discrete_budget(stop.stop_detail);
+      return stop;
+    };
+    double lo=mx, hi=INFINITY;
+    bool tie=false;
+    for (int i=0; i<maxit && hi-lo>1; ++i) {
+      const double n=std::isfinite(hi) ? lo+std::floor((hi-lo)/2) : std::max(lo+1,2*lo);
+      if (n>0x1p53) return stopped_size();
+      const double sign=step(n);
+      if (!std::isfinite(sign)) return stopped_size();
+      if (sign>0) lo=n;
+      else if (sign<0) hi=n;
+      else {
+        if (!constant && !((n==mx+1 || step(n-1)>0) && step(n+1)<0)) return stopped_size();
+        lo=n-1;
+        tie=true;
+        break;
       }
     }
-    // Each pmf is decreasing once size+1 >= x*(alpha+beta-1)/alpha.
-    const double end=std::max(double(mx),std::ceil(mx*std::max(0.,alpha_fixed+beta_fixed-1)/alpha_fixed));
-    const bool partial=end-mx+1>enumeration_budget(maxit);
-    const double scan_end=std::min(end,mx+double(enumeration_budget(maxit))-1);
-    out.logLik=-std::numeric_limits<double>::infinity();
-    for (std::int64_t k=mx;k<=scan_end;++k) {
-      auto candidate=bbinom_mle_work(x,k,tol,maxit,alpha_fixed,beta_fixed,work);
-      if(candidate.status!=BbinomStatus::Ok)return bbinom_detail::retain_budget(candidate,out);
-      if(candidate.logLik>out.logLik)out=candidate;
+    if ((!tie && hi-lo>1) || !work.consume(x.size())) return stopped_size();
+    double ll=0, carry=0;
+    for (int v:x) {
+      const double term=distributions::dbbinom(v,lo,a,b,true)-carry;
+      const double sum=ll+term;
+      carry=(sum-ll)-term;
+      ll=sum;
     }
-    if(partial){out.certified=false;out.stop_detail=discrete_budget(out.stop_detail);}
-    if (out.certified && mx>0 && std::all_of(x.begin(),x.end(),[&](int v){return v==mx;})) {
-      const double gap=out.size-mx;
-      out.singleton_proved=bbinom_detail::size_ratio_sign(mx,gap+1,alpha_fixed,beta_fixed)<0 &&
-          (gap==0 || bbinom_detail::size_ratio_sign(mx,gap,alpha_fixed,beta_fixed)>0);
+    if (!std::isfinite(ll)) return stopped_size();
+    out={lo,a,b,ll,0,BbinomStatus::Ok};
+    if (!tie) {
+      out.singleton_proved=true;
+      return out;
+    }
+    if (constant) {
+      out.maximizers.dimension=3;
+      const std::array<Point,2> points{{{{{lo,a,b}},{}},{{{lo+1,a,b}}, {}}}};
+      out.maximizers.add_points({points.data(),points.size()});
+      out.stop_detail=comparison_detail({{lo,a,b},ll,ll},{{lo+1,a,b},ll,ll});
+    } else {
+      // The two neighbours are isolated but their ordering is unresolved.
+      if (!work.consume(x.size())) return stopped_size();
+      double other=0;
+      for (int v:x) other+=distributions::dbbinom(v,lo+1,a,b,true);
+      if (!std::isfinite(other)) return stopped_size();
+      out.stop_detail=comparison_detail({{lo,a,b},ll,ll},{{lo+1,a,b},other,other});
+      out.status=BbinomStatus::ProfileTie;
+      out.size_profiles=true;
     }
     return out;
   }
@@ -946,7 +969,7 @@ inline BbinomResult bbinom_mle(ispan x,double size,double tol=1e-10,int maxit=50
   if(unrestricted)return {NAN,NAN,NAN,NAN,0,BbinomStatus::Unsupported};
   const bbinom_detail::CellWork work(enumeration_budget(maxit));
   auto out=bbinom_mle_work(x,size,tol,maxit,alpha_fixed,beta_fixed,work,!std::isnan(size));
-  if(std::isnan(size))bbinom_detail::explore_sizes(x,alpha_fixed,beta_fixed,maxit,out);
+  if(std::isnan(size) && (free_a || free_b))bbinom_detail::explore_sizes(x,alpha_fixed,beta_fixed,maxit,out);
   // An all-held fit is a singleton. At size one with one shape held,
   // the Bernoulli mean gives a bijection to the remaining shape.
   out.singleton_proved=out.singleton_proved || (!std::isnan(size) &&

@@ -163,10 +163,10 @@ class SizeProfile {
       upper = paired(v/l,r,l) + high*(high>0?r:l);
       scale = r*(3*(rl+P(l,l*(u/r)))+bl+br+tl+tr);
     } else {
-      // a(N) decreases. For b>1 the count term N P(N+b)/(N+b)
-      // increases in N. Use the ordinary derivative first.
+      // a(N) decreases. Bound the increasing factor N/(N+b)
+      // separately from the decreasing P(N+b).
       const double u=right.lo, v=left.hi;
-      const double pl=l/(l+b_)*P(l,b_), pr=r/(r+b_)*P(r,b_);
+      const double pl=l/(l+b_)*P(r,b_), pr=r/(r+b_)*P(l,b_);
       const double high = r*psi_increment(l+b_,v);
       lower = rr-pr-high;
       upper = rl-pl-l*psi_increment(r+b_,u);

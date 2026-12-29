@@ -269,6 +269,22 @@ TEST_CASE("bbinom: fully held and both-shape-held integer profiles") {
  }
 }
 
+TEST_CASE("bbinom: held shapes cross the old cap without a size scan") {
+  const auto mixed=fit({0,2,3},kNaN,2,1e9);
+  REQUIRE(mixed.status==cppunivariate::BbinomStatus::Ok);
+  CHECK(mixed.size==833333334);
+  CHECK(cppunivariate::outcome(mixed).certified);
+  CHECK(cppunivariate::outcome(mixed).unique);
+  const auto tied=fit({1,1},kNaN,1,100000001);
+  CHECK(tied.maximizers.size==1);
+  REQUIRE(tied.stop_detail.candidates.size()==2);
+  CHECK(tied.stop_detail.candidates[0].coef[0]==100000000);
+  CHECK(tied.stop_detail.candidates[1].coef[0]==100000001);
+  const auto unresolved=fit({0,2,3},kNaN,2,4);
+  CHECK_FALSE(cppunivariate::outcome(unresolved).certified);
+  CHECK_FALSE(cppunivariate::outcome(unresolved).uniqueness_known);
+}
+
 TEST_CASE("bbinom: P3 unfinished optimizer is a failure") {
   auto g=mltest::load_distribution_golden("bbinom");
   const std::vector<int> values(g.data.begin(),g.data.end());
@@ -312,7 +328,7 @@ TEST_CASE("bbinom: seeded held-beta searches agree with a dense size grid") {
       seed = seed * 1664525u + 1013904223u;
       x.push_back(static_cast<int>((seed >> 16) % 5));
     }
-    const double b = rep % 2 ? 1.2 : 0.5;
+    const double b = rep % 2 ? 1.2 : 2.75;
     const auto result = fit(x, kNaN, kNaN, b);
     REQUIRE(result.status == cppunivariate::BbinomStatus::Ok);
     for (int n = 4; n <= 40; ++n) {
@@ -576,6 +592,7 @@ TEST_CASE("bbinom: distant size winners enclose their conditional coefficients")
     REQUIRE(f.status==cppunivariate::BbinomStatus::Ok);
     CHECK(f.certified);
     CHECK(f.size==564234131);
+    CHECK(cppunivariate::outcome(f).unique);
     CHECK_FALSE(f.stop_detail.budget_exhausted);
     CHECK(std::abs(f.alpha-2.880010114647486)<=1e-10*2.880010114647486);
     CHECK(f.beta==1000000000.0);
