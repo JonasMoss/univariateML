@@ -63,14 +63,6 @@ r:
     iterlim: "Work limit per solve: 1 * min(iterlim, 100000) solver iterations (default iterlim 500); per certificate: 128 * min(iterlim, 100000) certificate evaluations; per enumeration: 100000 * min(iterlim, 100000) enumeration cells."
 log_density: "loggamma(size + 1) - loggamma(x + 1) - loggamma(size - x + 1) + loggamma(x + alpha) + loggamma(size - x + beta) - loggamma(size + alpha + beta) - loggamma(alpha) - loggamma(beta) + loggamma(alpha + beta)"
 limits:
-  - model: nbinom
-    firmness: proved
-    when: '$N,\beta\to\infty$ with $\alpha$ held and $\beta/N\to\alpha/\bar x$'
-    detect: 'The fitted negative binomial beats every possible finite peak and the signed tail bound excludes all larger sizes.'
-    status: NbinomLimit
-    detect_firmness: proved
-    proof: ["dev/research/evaluations/2026-11-27-uniq-atlas-math-report.md#bbinom-held-alpha"]
-    detect_proof: ["dev/research/evaluations/2026-12-29-bbinom-size.md"]
   - model: binom
     firmness: proved
     when: '$\alpha + \beta \to \infty$ with $\alpha/(\alpha + \beta)$ fixed'
@@ -95,6 +87,15 @@ limits:
     detect_firmness: proved
     proof: ["dev/research/evaluations/2026-11-25-bbinom-math-report.md#global-necessity-proof"]
     detect_proof: ["UnivariateML.BetaBinomial.allSize_sup", "UnivariateML.BetaBinomial.allZero_sup"]
+  - model: nbinom
+    fixed: [alpha]
+    firmness: proved
+    when: '$N,\beta\to\infty$ with $\alpha$ held and $\beta/N\to\alpha/\bar x$'
+    detect: 'The fitted negative binomial beats every possible finite peak and the signed tail bound excludes all larger sizes.'
+    status: NbinomLimit
+    detect_firmness: proved
+    proof: ["dev/research/evaluations/2026-11-27-uniq-atlas-math-report.md#bbinom-held-alpha"]
+    detect_proof: ["dev/research/evaluations/2026-12-29-bbinom-size.md#signing-the-tail-even-when-the-limit-wins"]
 references:
 - Griffiths, D. A. (1973). Maximum likelihood estimation for the beta-binomial distribution and an application to
   the household distribution of the total number of cases of a disease. Biometrics, 29(4), 637-648. doi:10.2307/2529131.
