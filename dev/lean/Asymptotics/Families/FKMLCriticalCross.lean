@@ -86,14 +86,14 @@ private theorem scaled_projection (hr : r ∈ Ico (-1 : ℝ) (1/2)) (v : V) :
   simp [PiLp.inner_apply, Fin.sum_univ_succ, RCLike.inner_apply]
   ring
 
-/-- The inverse distance has infinite variance, but its product with every
-fixed-endpoint score projection has finite absolute first moment. -/
-theorem cross (hr : r ∈ Ico (-1 : ℝ) (1/2)) (v : V) :
-    Integrable (fun p ↦ |basePole (1/2) r p| * |⟪score (1/2) r p, v⟫|) unitLaw := by
+/-- A quarter-power bound at zero suffices for a mixed first moment. -/
+theorem pole_product (hr : r ∈ Icc (-1 : ℝ) 1) {g : ℝ → ℝ}
+    (hi : Integrable g unitLaw)
+    (hb : Tendsto (fun p : ℝ ↦ p ^ ((1:ℝ)/4) * g p) (𝓝[>] 0) (𝓝 0)) :
+    Integrable (fun p ↦ |basePole (1/2) r p| * |g p|) unitLaw := by
   let M := ∫ x, x⁻¹ ∂gapLaw (1/2) r
-  have hm := moments_closed (by constructor <;> norm_num : (1/2:ℝ) ∈ Ico (1/2) 1) hr
-  have hi := ((hm.square_integrable v).integrable one_le_two).abs
-  have hb := (scaled_projection hr v).abs
+  have hi := hi.abs
+  have hb := hb.abs
   rw [abs_zero] at hb
   obtain ⟨δ, hδ, hd⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp (hb.eventually
     (gt_mem_nhds (by norm_num : (0:ℝ) < 1)))
@@ -102,12 +102,12 @@ theorem cross (hr : r ∈ Ico (-1 : ℝ) (1/2)) (v : V) :
   apply (hu.add (hi.const_mul ((δ ^ ((1:ℝ)/2))⁻¹ + |M|))).mono'
     ((measurable_norm.comp (basePole_measurable (1/2) r)).aestronglyMeasurable.mul hi.aestronglyMeasurable)
   filter_upwards [ae_restrict_mem measurableSet_Ioo] with p hp
-  let y := |⟪score (1/2) r p, v⟫|
+  let y := |g p|
   have hy : 0 ≤ y := abs_nonneg _
   have hx := hp.1
   have ha := rpow_pos_of_pos hx ((1:ℝ)/2)
   have hg := power_le_gap (by norm_num : (0:ℝ) < 1/2)
-    (show r ∈ Icc (-1 : ℝ) 1 from ⟨hr.1, by linarith [hr.2]⟩) ⟨hx.le,hp.2⟩
+    hr ⟨hx.le,hp.2⟩
   have hf : |basePole (1/2) r p| ≤ (p ^ ((1:ℝ)/2))⁻¹ + |M| := by
     rw [basePole, poleTerm, add_zero, show 1 / (1/2:ℝ) - 1 = 1 by norm_num, one_mul]
     apply (abs_sub _ _).trans
@@ -117,7 +117,7 @@ theorem cross (hr : r ∈ Ico (-1 : ℝ) (1/2)) (v : V) :
   refine (mul_le_mul_of_nonneg_right hf hy).trans ?_
   change _ ≤ p ^ (-(3/4:ℝ)) + ((δ ^ ((1:ℝ)/2))⁻¹ + |M|) * y
   by_cases h : p < δ
-  · have hv : |p ^ ((1:ℝ)/4) * ⟪score (1/2) r p, v⟫| < 1 := hd ⟨hx,h⟩
+  · have hv : |p ^ ((1:ℝ)/4) * g p| < 1 := hd ⟨hx,h⟩
     rw [abs_mul, abs_of_pos (rpow_pos_of_pos hx _)] at hv
     have hu' : (p ^ ((1:ℝ)/2))⁻¹ * y ≤ p ^ (-(3/4:ℝ)) := by
       calc
@@ -129,5 +129,13 @@ theorem cross (hr : r ∈ Ico (-1 : ℝ) (1/2)) (v : V) :
   exact (mul_le_mul_of_nonneg_right (add_le_add_left
     (inv_anti₀ (rpow_pos_of_pos hδ _) (rpow_le_rpow hδ.le (le_of_not_gt h) (by norm_num))) _) hy).trans
       (le_add_of_nonneg_left (by positivity))
+
+/-- The inverse distance has infinite variance, but its product with every
+fixed-endpoint score projection has finite absolute first moment. -/
+theorem cross (hr : r ∈ Ico (-1 : ℝ) (1/2)) (v : V) :
+    Integrable (fun p ↦ |basePole (1/2) r p| * |⟪score (1/2) r p, v⟫|) unitLaw := by
+  have hm := moments_closed (by constructor <;> norm_num : (1/2:ℝ) ∈ Ico (1/2) 1) hr
+  exact pole_product ⟨hr.1, by linarith [hr.2]⟩
+    ((hm.square_integrable v).integrable one_le_two) (scaled_projection hr v)
 
 end Asymptotics.FKMLCritical
