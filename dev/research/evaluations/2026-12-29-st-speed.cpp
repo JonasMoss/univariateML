@@ -6,6 +6,8 @@
 #include <ctime>
 #include <iomanip>
 #include <iostream>
+#include <string>
+#include <vector>
 
 void run(const std::string& name, const std::vector<double>& x, std::array<double,4> held,
          int maxit = 200, double tol = 1e-10) {
@@ -30,13 +32,16 @@ void run(const std::string& name, const std::vector<double>& x, std::array<doubl
     std::cout << '|' << int(p.model) << ',' << p.loglik_lower << ',' << p.loglik_upper;
     for (double v : p.coef) std::cout << ',' << v;
   }
-  std::cout << '\t' << elapsed << '\t' << wall << std::endl;
+  const auto o = cppunivariate::outcome(f);
+  std::cout << '\t' << int(o.kind) << ',' << int(o.reason) << ',' << o.certified
+            << ',' << o.unique << ',' << o.uniqueness_known
+            << '\t' << elapsed << '\t' << wall << std::endl;
 }
 
 int main() {
   std::cout << "sample\txi\tomega\talpha\tnu\tlogLik\tstatus\treason\tcertified\trestricted\tsingleton"
                "\tpieces\titerations\tbudget\taccuracy_failure\tstop_budget\ttie\taccuracy\tbounds\tlimit"
-               "\tcandidates\tcpu_s\twall_s\n";
+               "\tcandidates\toutcome\tcpu_s\twall_s\n";
   const auto g = mltest::load_golden("univariateML-cpp/include/cppunivariate/distributions/st/golden.json");
   const std::array<std::string,4> names{"xi","omega","alpha","nu"};
   for (int mask = 0; mask < 16; ++mask) {
@@ -47,9 +52,19 @@ int main() {
   const std::array<double,4> free{NAN,NAN,NAN,NAN};
   run("ties", {0,0,0,1,2}, free);
   run("short", {-3,-1,0,.4,2,4}, free, 1);
+  run("critical", {-1,0,0,1}, {0,NAN,NAN,1});
+  run("overflow", {-1e308,0,1e308}, {NAN,NAN,1,4});
+  run("scale_stop", {0,1,2,4}, {0,NAN,0,4}, 1, 1e-6);
+  run("tolerance", {-3,-.2,.1,.8,2,5,12}, {0,NAN,NAN,NAN}, 200, 1e-20);
+  const double center=1e300, omega=8*(std::nextafter(center,INFINITY)-center);
+  std::vector<double> remote;
+  for (double z : {-3.,-1.,-.25,.125,.75,2.,4.}) remote.push_back(center+omega*z);
+  run("budget", remote, {NAN,omega,-3,.5}, 1, 1e-6);
   run("normal", {-2,-1,0,1,2}, {NAN,NAN,0,NAN});
   run("cauchy", {-1000,-10,-1,0,1,10,1000}, {NAN,NAN,0,NAN});
   run("wide", {-1e8,-1.2,-.4,.1,.3,.9,1.7,1000}, {NAN,NAN,0,NAN});
+  run("wide121", {9392571.27868359,-557518653.7759775,-.008409514540374379,
+                  -4.840389417537837e-06,.003019329670436972,1.2488850058007859}, {NAN,NAN,0,NAN});
   run("ambiguous", {1,2}, {0,1e-4,NAN,1e20}, 200, 1e-6);
   run("endpoint", {0,.1,.2,.4,3}, {0,1,NAN,NAN});
   run("separated", {-1e6,-2,-1,0,.3,1,1.4,8}, free);
