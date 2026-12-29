@@ -472,6 +472,8 @@ test('bbinom certifies a remote size and identifies the negative binomial limit'
   assert.equal(fit.estimates.size,564234131);
   assert.ok(Math.abs(fit.estimates.alpha-2.880010114647486)<3e-10);
   assert.throws(()=>api.bbinom.fit(x,{beta:1e9},{iterlim:1}),e=>e.kind==='budget');
+  assert.throws(()=>api.bbinom.fit([0,0,0,2],{alpha:1}),e=>e.kind==='limit' && e.model==='nbinom');
+  assert.equal(api.bbinom.fit([0,0,0,2],{alpha:.99}).estimates.size,32);
   assert.throws(()=>api.bbinom.fit([0,0,0,10],{alpha:1}),e=>{
     assert.equal(e.kind,'limit');
     assert.equal(e.model,'nbinom');

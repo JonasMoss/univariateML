@@ -86,9 +86,16 @@ class SizeProfile {
       else if (sign < 0) s.hi = mid;
       else {
         // An indeterminate sign never moves an endpoint.
-        const double l = mid*(1-goal/4), r = mid*(1+goal/4);
-        if (!(l<mid && mid<r && score(n,l)>0 && score(n,r)<0)) return false;
-        s.lo=l; s.hi=r;
+        // Keep close integer comparisons sharp, but allow more of the
+        // requested tolerance when the shape score is ill-conditioned.
+        for (double radius : {goal/4, std::min(tol_/4,2.5e-11)}) {
+          const double l=mid*(1-radius), r=mid*(1+radius);
+          if (l<mid && mid<r && score(n,l)>0 && score(n,r)<0) {
+            s.lo=l; s.hi=r;
+            return s.hi-s.lo<=tol_*s.lo;
+          }
+        }
+        return false;
       }
       if (s.lo > 0 && s.hi-s.lo <= goal*s.lo) return true;
       if (!std::isfinite(s.hi)) mid *= 2;
@@ -101,6 +108,34 @@ class SizeProfile {
   bool decreasing(double n) const {
     return b_<=1 || positive_*(n+1-top_) >
       (1+128*eps)*top_*(b_-1)*(1/b_ + std::log1p(n/b_));
+  }
+
+  // At a=1 and E[X(X-1)]/2=mu^2 the first tail coefficient vanishes.
+  // Check the equality in integers before cancelling the linear terms.
+  double second_moment() {
+    if (a_!=1 || x_.size()*top_>2e9 || cells_<static_cast<std::int64_t>(x_.size()))
+      return NAN;
+    cells_-=x_.size();
+    std::uint64_t sum=0, falling=0;
+    for (std::uint64_t x:x_) {
+      sum+=x;
+      if (x>0) falling+=x*(x-1);
+    }
+    if (falling*x_.size()!=2*sum*sum) return NAN;
+    return mean([](double x){ return x*(x-1)*(2*x-1)/6; });
+  }
+
+  // With D_1(b)=1/b, sign the size score by testing S_b at b=N/R(N).
+  // The bounds below are for T S_b divided by (1/N)^2.
+  int second_order_tail(double n, double squares) const {
+    const double d=1-(top_-1)/n, f=pairs_/2, g=f+mu_;
+    const double r=mu_+f/(n*d), q=mu_/(1+mu_), p=r/(1+r);
+    const double shifted=squares+2*f+mu_;
+    const double lower=squares-g*f/(d*(1+mu_)*(1+mu_))-
+                       shifted*p*p/(1-top_*p/n);
+    const double upper=squares/d-g*f/((1+mu_)*(1+r))-shifted*q*q;
+    const double margin=256*eps*(1+squares/d+shifted);
+    return lower>margin ? 1 : upper < -margin ? -1 : 0;
   }
 
   // alpha held. Trap c = beta/N around a/mu for all N >= n, then
@@ -266,10 +301,13 @@ class SizeProfile {
     Slice left, right;
     if (!bracket(top_,left)) return false;
     const double witness=free_a_ ? -INFINITY : point(left).loglik;
+    const double squares=second_moment();
     double end=top_;
     int sign=0;
     for (int i=0; i<maxit_ && end<=largest; ++i) {
-      sign=free_a_ ? (decreasing(end)?-1:0) : tail(end);
+      if (free_a_) sign=decreasing(end)?-1:0;
+      else if (std::isfinite(squares)) sign=second_order_tail(end,squares);
+      else sign=tail(end);
       // Compare with NB at p=(a+b)/(N+a+b). Each count factor
       // inflates by at most 1+(a+1)/(N-M), uniformly in beta.
       if (!free_a_ && end>top_ && witness>face +

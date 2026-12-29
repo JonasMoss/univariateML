@@ -178,6 +178,37 @@ tail. These tests may be inconclusive, for example when the limiting
 derivative vanishes. The [higher-order enumeration](2026-12-13-bbinom-tails.md)
 is separate.
 
+### A vanishing first coefficient at unit alpha
+
+When $a=1$ and $f=\mu^2$, the preceding test loses its leading sign.
+The implementation checks $h\sum_i x_i(x_i-1)=2(\sum_i x_i)^2$ in
+unsigned integers when $hM\le 2\cdot10^9$, so both products fit.
+At the conditional optimum $S_N=R/N-1/b$ since $D_1(b)=1/b$.
+Consequently the sign of $S_N$ there equals the sign of $S_b$ tested
+at $b=N/R$. Write $q=R/(1+R)$ at this test point and put
+$J=E\sum_{j<X}j^2$, $J_+=J+2f+\mu$. Then
+$$
+ TS_b=R-\mu-kqg-k^2q^2 E\sum_{j<X}\frac{(j+1)^2}{1-(j+1)kq}.
+$$
+For $N\ge K$ let $d=1-(M-1)/K$, $r=\mu+f/(Kd)$,
+$q_0=\mu/(1+\mu)$ and $p=r/(1+r)$. The identities
+$$
+ R-\mu=kf+k^2 E\sum_{j<X}\frac{j^2}{1-jk},\qquad
+ q-q_0=\frac{R-\mu}{(1+R)(1+\mu)}
+$$
+give $kf\le R-\mu\le kf/d$ and $q_0\le q\le p$. Cancel $f=q_0g$
+and obtain
+$$
+ J-\frac{gf}{d(1+\mu)^2}-\frac{J_+p^2}{1-Mp/K}
+ \le \frac{TS_b}{k^2}\le
+ \frac{J}{d}-\frac{gf}{(1+\mu)(1+r)}-J_+q_0^2.
+$$
+For $(0,0,0,2)$ the lower bound tends to $1/36$, proving eventual
+increase. The finite comparison certifies the
+[unattained maximum](2026-12-13-bbinom-tails.md#infinitely-many-exact-adjacent-ties)
+at the fitted negative binomial. A small change in the held shape can
+move the optimum back to a finite trial count.
+
 ### Finite intervals
 
 For size in $[L,U]$ and beta in $[u,v]$ use $u/U\le c\le v/L$.

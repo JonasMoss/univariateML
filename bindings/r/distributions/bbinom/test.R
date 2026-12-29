@@ -169,6 +169,9 @@ test_that("held alpha free-size certificates and stopping outcomes", {
   expect_equal(e$estimates,c(size=1,prob=1/3.5))
   expect_equal(e$limit_loglik,sum(dnbinom(x,size=1,mu=mean(x),log=TRUE)))
   expect_match(conditionMessage(e),"mlnbinom")
+  flat <- c(0,0,0,2)
+  expect_error(mlbbinom(flat,size=NULL,alpha=1),class="univariateML_limit")
+  expect_equal(unname(mlbbinom(flat,size=NULL,alpha=.99)["size"]),32,tolerance=0)
 })
 
 test_that("signed zero-score face and small finite gains are distinguished", {

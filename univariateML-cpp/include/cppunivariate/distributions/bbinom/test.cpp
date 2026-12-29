@@ -328,7 +328,7 @@ TEST_CASE("bbinom: seeded held-beta searches agree with a dense size grid") {
       seed = seed * 1664525u + 1013904223u;
       x.push_back(static_cast<int>((seed >> 16) % 5));
     }
-    const double b = rep % 2 ? 1.2 : 2.75;
+    const double b = rep % 3 == 0 ? .5 : (rep % 3 == 1 ? 1.2 : 2.75);
     const auto result = fit(x, kNaN, kNaN, b);
     REQUIRE(result.status == cppunivariate::BbinomStatus::Ok);
     for (int n = 4; n <= 40; ++n) {
@@ -375,6 +375,20 @@ TEST_CASE("bbinom: seeded held-alpha searches agree with finite size profiles") 
       CHECK(result.logLik >= candidate.logLik - 1e-7);
     }
   }
+}
+
+TEST_CASE("bbinom: zero first correction at unit alpha still gives a signed tail") {
+  const std::vector<int> x{0,0,0,2};
+  const auto flat=fit(x,kNaN,1,kNaN);
+  REQUIRE(flat.status==cppunivariate::BbinomStatus::NbinomLimit);
+  CHECK(flat.stop_detail.limit_loglik==doctest::Approx(std::log(16./729)));
+  CHECK_FALSE(flat.stop_detail.budget_exhausted);
+  const auto finite=fit(x,kNaN,.99,kNaN);
+  REQUIRE(finite.status==cppunivariate::BbinomStatus::Ok);
+  CHECK(finite.certified);
+  CHECK(finite.size==32);
+  CHECK(finite.logLik>finite.stop_detail.limit_loglik);
+  CHECK(fit(x,kNaN,70,kNaN).status==cppunivariate::BbinomStatus::NbinomLimit);
 }
 
 TEST_CASE("bbinom: structured stop payloads") {
