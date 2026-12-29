@@ -89,11 +89,12 @@ private theorem fitted_cont (ht : 0 < t) (hp : p ∈ Ioo (0:ℝ) 1) :
   have hi := (contact_inverse_cont ht hp).comp (ht'.prodMk_nhds (arg_cont ht hp))
   exact hi
 
-private theorem core_uniform (ht : 0 < t) {d : ℝ} (hd : 0 < d) (he : 0 < ε) (v : Pair) :
+private theorem core_uniform (ht : 0 < t) {d : ℝ} (hd : 0 < d) (he : 0 < ε) (v : Pair)
+    (proj : Pair → ℝ) (hproj : Continuous proj) :
     ∃ δ > (0:ℝ), ∀ p ∈ FKMLRegular.core d, ∀ a b e h : ℝ, |a-1| ≤ δ → |b-t| ≤ δ →
       |e| ≤ δ → |h| ≤ δ →
-      |(H a b (trialProb (1+(1+h)/t-e) (gap 1 t p-e) a b) v).1 - (H 1 t p v).1| < ε := by
-  let U := {z : Input | |(H z.1.1.1 z.1.1.2 (fittedProb t z) v).1 - (H 1 t z.2 v).1| < ε}
+      |proj (H a b (trialProb (1+(1+h)/t-e) (gap 1 t p-e) a b) v) - proj (H 1 t p v)| < ε := by
+  let U := {z : Input | |proj (H z.1.1.1 z.1.1.2 (fittedProb t z) v) - proj (H 1 t z.2 v)| < ε}
   have hsub : ({((1,t),0)} : Set (Pair × Pair)) ×ˢ FKMLRegular.core d ⊆ interior U := by
     rintro ⟨y,p⟩ ⟨hy,hp⟩
     change y = ((1,t),0) at hy
@@ -104,8 +105,8 @@ private theorem core_uniform (ht : 0 < t) {d : ℝ} (hd : 0 < d) (he : 0 < ε) (
     have ha : Tendsto (fun x : Input ↦ x.1.1) (𝓝 z) (𝓝 (1,t)) :=
       (continuous_fst.fst.continuousAt (x:=z)).tendsto
     have hb : Tendsto (fun x : Input ↦ x.2) (𝓝 z) (𝓝 p) := continuousAt_snd.tendsto
-    have hm := (hc.comp (ha.prodMk_nhds (fitted_cont ht hi))).fst_nhds
-    have hr := (hc.comp (tendsto_const_nhds.prodMk_nhds hb)).fst_nhds
+    have hm := hproj.continuousAt.tendsto.comp (hc.comp (ha.prodMk_nhds (fitted_cont ht hi)))
+    have hr := hproj.continuousAt.tendsto.comp (hc.comp (tendsto_const_nhds.prodMk_nhds hb))
     rw [mem_interior_iff_mem_nhds]
     exact (hm.sub hr).abs.eventually (gt_mem_nhds (by simpa using he))
   obtain ⟨u,w,hu,_,h0,hw,huw⟩ := generalized_tube_lemma isCompact_singleton isCompact_Icc
@@ -156,23 +157,27 @@ private theorem sample_compare {n : ℕ} {w : Ω} {f B : ℝ → ℝ} {F : ℕ �
   rw [abs_lt] at hf
   constructor <;> linarith
 
-theorem hessian_sample_fst (ht : t ∈ Ico (1/2:ℝ) 1) (he : 0 < ε)
-    {v : Pair} (hv : ‖v‖ ≤ 1) :
+private theorem hessian_project (ht : t ∈ Ico (1/2:ℝ) 1) (he : 0 < ε)
+    {v : Pair} (hv : ‖v‖ ≤ 1) (proj : Pair → ℝ) (hproj : Continuous proj)
+    (hprojle : ∀ y, ‖proj y‖ ≤ ‖y‖) :
     ∃ δ > (0:ℝ), ∀ᶠ i in highProbability P, ∀ a b e h : ℝ, |a-1| ≤ δ → |b-t| ≤ δ →
       |e| ≤ δ → |h| ≤ δ → a ≤ 1 → |e| ≤ (i.1:ℝ)^(-(1:ℝ)/3) → |h| ≤ (i.1:ℝ)^(-(1:ℝ)/3) →
       let l := 1+(1+h)/t-e
       let d := fun j ↦ gap 1 t (s.obs j i.2)-e
       let u := fun j ↦ trialProb l (d j) a b
       (∀ j < i.1, (i.1:ℝ)^(-2:ℝ) ≤ d j ∧ (i.1:ℝ)^(-2:ℝ) ≤ l-d j) →
-      |(i.1:ℝ)⁻¹ * (∑ j ∈ Finset.range i.1, (H a b (u j) v).1) -
-        ∫ p, (H 1 t p v).1 ∂unitLaw| ≤ ε := by
+      |(i.1:ℝ)⁻¹ * (∑ j ∈ Finset.range i.1, proj (H a b (u j) v)) -
+        ∫ p, proj (H 1 t p v) ∂unitLaw| ≤ ε := by
   have ht0 : 0 < t := by linarith [ht.1]
   have he' : 0 < ε/4 := by positivity
   let B := fun p ↦ 1500000000 * L p ^ 2
   have hi : Integrable B unitLaw := L_integrable.const_mul _
   obtain ⟨r,hr,_,htail⟩ := FKMLRegular.outside_small hi he'
-  obtain ⟨δ,hδ,hcore⟩ := core_uniform ht0 hr he' v
-  have hf : Integrable (fun p ↦ (H 1 t p v).1) unitLaw := (integrable_H ht hv).fst
+  obtain ⟨δ,hδ,hcore⟩ := core_uniform ht0 hr he' v proj hproj
+  have hf : Integrable (fun p ↦ proj (H 1 t p v)) unitLaw := by
+    have h := integrable_H ht hv
+    exact h.mono (hproj.comp_aestronglyMeasurable h.aestronglyMeasurable)
+      (ae_of_all _ fun _ ↦ hprojle _)
   have hb : Integrable (FKMLRegular.outside r B) unitLaw := hi.indicator measurableSet_Icc.compl
   have hp : ∀ᶠ i in highProbability P, ∀ j, s.obs j i.2 ∈ Ioo (0:ℝ) 1 :=
     highProbability_of_ae (.of_forall fun _ ↦ FKMLRegular.sample_interior s)
@@ -190,7 +195,7 @@ theorem hessian_sample_fst (ht : t ∈ Ico (1/2:ℝ) 1) (he : 0 < ε)
     have hd' : (1+h)/t ≤ 4 := (div_le_iff₀ ht0).mpr
       (by linarith [(abs_le.mp (hd _ hh).2.1).2,ht.1])
     linarith [(abs_le.mp (hd _ he₀).2.1).1]
-  refine sample_compare s (F:=fun j ↦ (H a b (u j) v).1) hn' (by linarith [(abs_lt.mp hb').2] :
+  refine sample_compare s (F:=fun j ↦ proj (H a b (u j) v)) hn' (by linarith [(abs_lt.mp hb').2] :
     empiricalMean s (FKMLRegular.outside r B) i.1 i.2 < ε/2) hf' ?_
   intro j hj
   by_cases hmem : s.obs j i.2 ∈ FKMLRegular.core r
@@ -199,8 +204,8 @@ theorem hessian_sample_fst (ht : t ∈ Ico (1/2:ℝ) 1) (he : 0 < ε)
   rw [FKMLRegular.outside,indicator_of_mem (mem_compl hmem)]
   obtain ⟨hu,hL⟩ := trial_L_bound ht ha₁ hb₁ (hp' j) hn' he' hh' rfl hl
     (hgap j hj).1 (hgap j hj).2
-  have hA := (norm_fst_le _).trans (H_le ha₁ hb₁ hu hv)
-  have hB := (norm_fst_le _).trans (H_le ⟨by norm_num,le_rfl⟩
+  have hA := (hprojle _).trans (H_le ha₁ hb₁ hu hv)
+  have hB := (hprojle _).trans (H_le ⟨by norm_num,le_rfl⟩
     (show t ∈ ShapeRange from ⟨by linarith [ht.1],ht.2⟩) (hp' j) hv)
   rw [norm_eq_abs] at hA hB
   apply (abs_sub _ _).trans
@@ -208,6 +213,55 @@ theorem hessian_sample_fst (ht : t ∈ Ico (1/2:ℝ) 1) (he : 0 < ε)
   unfold B
   have hs := pow_le_pow_left₀ (L_pos _).le hL 2
   linarith [sq_nonneg (L (s.obs j i.2))]
+
+theorem hessian_sample_fst (ht : t ∈ Ico (1/2:ℝ) 1) (he : 0 < ε)
+    {v : Pair} (hv : ‖v‖ ≤ 1) :
+    ∃ δ > (0:ℝ), ∀ᶠ i in highProbability P, ∀ a b e h : ℝ, |a-1| ≤ δ → |b-t| ≤ δ →
+      |e| ≤ δ → |h| ≤ δ → a ≤ 1 → |e| ≤ (i.1:ℝ)^(-(1:ℝ)/3) → |h| ≤ (i.1:ℝ)^(-(1:ℝ)/3) →
+      let l := 1+(1+h)/t-e
+      let d := fun j ↦ gap 1 t (s.obs j i.2)-e
+      let u := fun j ↦ trialProb l (d j) a b
+      (∀ j < i.1, (i.1:ℝ)^(-2:ℝ) ≤ d j ∧ (i.1:ℝ)^(-2:ℝ) ≤ l-d j) →
+      |(i.1:ℝ)⁻¹ * (∑ j ∈ Finset.range i.1, (H a b (u j) v).1) -
+        ∫ p, (H 1 t p v).1 ∂unitLaw| ≤ ε :=
+  hessian_project s ht he hv Prod.fst continuous_fst norm_fst_le
+
+theorem hessian_sample_snd (ht : t ∈ Ico (1/2:ℝ) 1) (he : 0 < ε)
+    {v : Pair} (hv : ‖v‖ ≤ 1) :
+    ∃ δ > (0:ℝ), ∀ᶠ i in highProbability P, ∀ a b e h : ℝ, |a-1| ≤ δ → |b-t| ≤ δ →
+      |e| ≤ δ → |h| ≤ δ → a ≤ 1 → |e| ≤ (i.1:ℝ)^(-(1:ℝ)/3) → |h| ≤ (i.1:ℝ)^(-(1:ℝ)/3) →
+      let l := 1+(1+h)/t-e
+      let d := fun j ↦ gap 1 t (s.obs j i.2)-e
+      let u := fun j ↦ trialProb l (d j) a b
+      (∀ j < i.1, (i.1:ℝ)^(-2:ℝ) ≤ d j ∧ (i.1:ℝ)^(-2:ℝ) ≤ l-d j) →
+      |(i.1:ℝ)⁻¹ * (∑ j ∈ Finset.range i.1, (H a b (u j) v).2) -
+        ∫ p, (H 1 t p v).2 ∂unitLaw| ≤ ε :=
+  hessian_project s ht he hv Prod.snd continuous_snd norm_snd_le
+
+theorem hessian_sample_snd_any (ht : t ∈ Ico (1/2:ℝ) 1) (he : 0 < ε)
+    (v : Pair) :
+    ∃ δ > (0:ℝ), ∀ᶠ i in highProbability P, ∀ a b e h : ℝ, |a-1| ≤ δ → |b-t| ≤ δ →
+      |e| ≤ δ → |h| ≤ δ → a ≤ 1 → |e| ≤ (i.1:ℝ)^(-(1:ℝ)/3) → |h| ≤ (i.1:ℝ)^(-(1:ℝ)/3) →
+      let l := 1+(1+h)/t-e
+      let d := fun j ↦ gap 1 t (s.obs j i.2)-e
+      let u := fun j ↦ trialProb l (d j) a b
+      (∀ j < i.1, (i.1:ℝ)^(-2:ℝ) ≤ d j ∧ (i.1:ℝ)^(-2:ℝ) ≤ l-d j) →
+      |(i.1:ℝ)⁻¹ * (∑ j ∈ Finset.range i.1, (H a b (u j) v).2) -
+        ∫ p, (H 1 t p v).2 ∂unitLaw| ≤ ε := by
+  let c := 1+‖v‖
+  have hc : 0 < c := by unfold c; positivity
+  have hv : ‖c⁻¹ • v‖ ≤ 1 := by
+    rw [norm_smul,norm_eq_abs,abs_of_pos (inv_pos.mpr hc),inv_mul_le_iff₀ hc]
+    unfold c
+    linarith
+  obtain ⟨δ,hδ,hδ'⟩ := hessian_sample_snd s ht (div_pos he hc) hv
+  refine ⟨δ,hδ,?_⟩
+  filter_upwards [hδ'] with i hi a b e h ha hb he' hh ha' he₀ hh₀ l d u hg
+  have hbound := hi a b e h ha hb he' hh ha' he₀ hh₀ hg
+  simp only [H_smul,Prod.smul_snd,smul_eq_mul,← Finset.mul_sum,integral_const_mul] at hbound
+  rw [mul_left_comm,← mul_sub,abs_mul,abs_of_pos (inv_pos.mpr hc),inv_mul_le_iff₀ hc,
+    mul_div_cancel₀ _ hc.ne'] at hbound
+  exact hbound
 
 theorem hessian_sample (ht : t ∈ Ico (1/2:ℝ) 1) (he : 0 < ε) :
     ∃ δ > (0:ℝ), ∀ᶠ i in highProbability P, ∀ a b e h : ℝ, |a-1| ≤ δ → |b-t| ≤ δ →
