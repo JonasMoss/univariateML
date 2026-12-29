@@ -59,8 +59,8 @@ $$
 $$
 
 Evaluating the small residual at a single shape preserves cancellation.
-Only the mixed derivatives need to cover the shape interval. If the
-upper bound on $\|G\|$ is below $\lambda r$, the radial derivative
+For this score bound only the mixed derivatives need to cover the shape
+interval. If the upper bound on $\|G\|$ is below $\lambda r$, the radial derivative
 on the sphere is positive since
 
 $$
@@ -131,8 +131,8 @@ It also fits the Cauchy endpoint at 50 digits and evaluates the fitted
 normal. All 92 roots beat both endpoints and matched or improved on
 the grid within its numerical tolerance. The smallest total log
 likelihood gains over Cauchy and normal were $2.0454\times10^{-5}$
-and $7.2482$ respectively. The largest scaled coefficient error was
-$2.214\times10^{-15}$, using $\max(|\mu|,\sigma)$ for location and
+and $7.2483$ respectively. The largest scaled coefficient error was
+$2.2133\times10^{-15}$, using $\max(|\mu|,\sigma)$ for location and
 relative errors for scale and shape. The largest absolute log
 likelihood error was $2.33\times10^{-13}$. These checks test the
 public coefficients independently. Global exclusion comes from the
@@ -169,4 +169,7 @@ python3 "$p.py" "$b/old.out" "$b/new.out"
 
 For the reduced-precision build add
 `-DBOOST_MATH_NO_LONG_DOUBLE_MATH_FUNCTIONS -DCPPUNIV_NO_INT128`.
-The `lst` and `std` distribution tests passed in both builds.
+The reduced-precision replay matched all five output fields before
+the timing column on every row. The `lst` and `std` distribution
+tests passed in both builds (86 and 52 cases). The native `st` and
+`qgauss` suites also passed (60 and 26 cases).

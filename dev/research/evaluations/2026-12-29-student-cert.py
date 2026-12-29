@@ -92,9 +92,17 @@ def compare(classify, rows, old, new):
                 print(i, b[1:5], checks[-1])
         else:
             assert a[:5] == b[:5], i
-    assert len(checks) == 92
+    assert groups == {
+        ("finite", "finite", "finite"): 1197,
+        ("finite", "unchecked", "finite"): 92,
+        ("normal", "normal", "normal"): 313,
+        ("gap", "normal", "normal"): 181,
+        ("gap", "finite", "finite"): 17,
+    }, groups
     print(groups)
     print("CPU seconds", sum(a[-1] for a in before), sum(b[-1] for b in after))
+    changed = [i for i, a in enumerate(before) if a[0] == "unchecked"]
+    print("CPU seconds on the 92", *(sum(run[i][-1] for i in changed) for run in (before, after)))
     print("max coefficient and log likelihood errors", np.max(checks, axis=0)[:2])
     print("min gains over Cauchy and normal", np.min(checks, axis=0)[2:])
 
