@@ -177,3 +177,32 @@ limit against the full grid with `LstCost`. It checks the winning
 point and likelihood exactly when the search converges and the
 iteration failure otherwise. Separate tests exercise the neighbor
 extension, near ties and the overflow fallback.
+
+### Common bindings and regression tests
+
+The [baseline](2026-12-29-student-held-data/binding-old.tsv) and
+[changed](2026-12-29-student-held-data/binding-new.tsv) binding censuses
+took 12.01 and 1.74 seconds for held sd, and 8.92 and 2.07 seconds
+for held ordinary scale. These ran separately from the pinned measurements.
+All 16 masks reproduce the non-timing fields in the
+[original repeat](https://github.com/JonasMoss/univariateML/blob/4d60cba4a3b0af18fe2843e5c329272e7f51fdf6/dev/research/evaluations/2026-12-29-nhyper-speed-data/student-repeat.tsv).
+To repeat with the script from #123, continue from the commands above.
+
+```sh
+for version in old new; do
+  ref=c5ec36236
+  if [ "$version" = new ]; then ref=bbd05292f; fi
+  dest="$b/binding-$version"
+  mkdir -p "$dest"
+  git archive "$ref" bindings/common univariateML-cpp/include univariateML-cpp/tests/json_loader.hpp | tar -x -C "$dest"
+  git archive 4d60cba4 dev/validation/held-census.py | tar -x -C "$dest"
+  (cd "$dest" && python3 dev/validation/held-census.py std lst) > "$dest.tsv"
+done
+python3 "$e.py" "$b"
+```
+
+Each of the native and narrow builds passed all 84 `lst` and 52 `std`
+C++ cases. Both families passed `just quality std lst`. A temporary tree
+incorporating the Student changes from #121 (`7317a11d4`) and #161
+(`51373cad1`) reproduced all 40 native rows exactly apart from timing.
+The branches remain separate.

@@ -53,6 +53,19 @@ def read(path):
     return result
 
 
+def check_bindings(folder):
+    fits = read(folder / "new-native.tsv")
+    with (folder / "binding-old.tsv").open() as a, (folder / "binding-new.tsv").open() as b:
+        old, new = (list(csv.DictReader(f, delimiter="\t")) for f in (a, b))
+    assert len(old) == len(new) == 16
+    for before, after in zip(old, new):
+        fit = fits[after["family"], "golden"+after["mask"]]
+        assert all(before[k] == after[k] for k in before if k not in ("wall_s", "cpu_s"))
+        assert after["outcome"] == "ok" and after["certified"] == fit["certified"]
+        assert after["logLik"] == fit["logLik"]
+    print("Matched 16 common binding results.")
+
+
 def check(folder, mode, roots):
     old, new = (read(folder / f"{tag}-{mode}.tsv") for tag in ("old", "new"))
     assert old.keys() == new.keys()
@@ -116,3 +129,5 @@ if __name__ == "__main__":
         print(family, "held scale root", *[mp.nstr(x, 21) for x in point])
     for mode in ("native", "narrow"):
         check(folder, mode, roots)
+    if (folder / "binding-new.tsv").exists():
+        check_bindings(folder)
