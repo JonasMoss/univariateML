@@ -129,10 +129,6 @@ private theorem gap_lim_closed_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈
   rw [rpow_sub hx 1 z.1, rpow_one, div_le_iff₀ (by positivity)]
   exact (gap_le_power_add hz.1 hr' ⟨hx.le,hzp⟩).trans_eq (by field_simp)
 
-private theorem gap_lim (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1) :
-    Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 / z.2 ^ z.1) (axis t) (𝓝 1) :=
-  gap_lim_closed_wide ⟨ht.1.le, ht.2⟩ hr
-
 private theorem norms (r : ℝ) (ht : t < 1) :
     Tendsto (fun z : ℝ × ℝ ↦ dN z.1 r z.2) (axis t) (𝓝 1) ∧
     Tendsto (fun z : ℝ × ℝ ↦ bN z.1 r z.2) (axis t) (𝓝 (t - 1)) ∧
@@ -149,7 +145,7 @@ private theorem norms (r : ℝ) (ht : t < 1) :
   simpa [cN] using ((ha.sub_const 1).mul (ha.sub_const 2)).add
     ((((hp.pow 2).const_mul ((r - 1) * (r - 2))).mul hs).mul (h (r - 3)))
 
-private theorem left_lim (r : ℝ) (ht : t ∈ Ioo (1 / 2 : ℝ) 1) :
+private theorem left_lim (r : ℝ) (ht : t ∈ Ico (1 / 2 : ℝ) 1) :
     Tendsto (fun z : ℝ × ℝ ↦ z.2 ^ z.1 * leftScore z.1 r z.2)
       (axis t) (𝓝 (1 / t ^ 2 * (t - 1))) := by
   have ht0 : 0 < t := by linarith [ht.1]
@@ -161,18 +157,18 @@ private theorem left_lim (r : ℝ) (ht : t ∈ Ioo (1 / 2 : ℝ) 1) :
   filter_upwards [ea ht0] with z hz
   exact (norm_eq z.1 r hz.2).symm
 
-theorem left_near_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1) :
+theorem left_near_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1) :
     Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * leftScore z.1 r z.2)
       ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 0) := by
   have ht0 : 0 < t := by linarith [ht.1]
-  have h := ((gap_lim ht hr).pow 2).mul ((pa_zero ht0).mul (left_lim r ht))
+  have h := ((gap_lim_closed_wide ht hr).pow 2).mul ((pa_zero ht0).mul (left_lim r ht))
   rw [zero_mul, mul_zero] at h
   apply h.congr'
   filter_upwards [ea ht0] with z hz
   have hx := hz.2.1
   field_simp
 
-theorem fast_near_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1) :
+theorem fast_near_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1) :
     Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * fastH z.1 r z.2)
       ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 ((t - 1) / t ^ 3)) := by
   have ht0 : 0 < t := by linarith [ht.1]
@@ -186,7 +182,7 @@ theorem fast_near_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : �
     (hd.pow 2) (by norm_num)
   have h₃ := (hc.mul (hv.pow 2)).div (hd.pow 3) (by norm_num)
   have h₄ := (hb.mul (acc_lim ht0)).div (hd.pow 2) (by norm_num)
-  have h := ((gap_lim ht hr).pow 2).mul (((h₁.add h₂).sub h₃).add h₄)
+  have h := ((gap_lim_closed_wide ht hr).pow 2).mul (((h₁.add h₂).sub h₃).add h₄)
   norm_num at h
   rw [show (t - 1) / t ^ 3 =
       2 * (1 / t ^ 2 * (t - 1)) ^ 2 - (t - 1) * (t - 2) * (1 / t ^ 2) ^ 2 by
@@ -206,11 +202,11 @@ private theorem gap_lim_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico 
 theorem left_near (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * leftScore z.1 r z.2)
       ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 0) :=
-  left_near_wide ht ⟨hr.1, by linarith [hr.2]⟩
+  left_near_wide ⟨ht.1.le, ht.2⟩ ⟨hr.1, by linarith [hr.2]⟩
 
 theorem fast_near (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * fastH z.1 r z.2)
       ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 ((t - 1) / t ^ 3)) :=
-  fast_near_wide ht ⟨hr.1, by linarith [hr.2]⟩
+  fast_near_wide ⟨ht.1.le, ht.2⟩ ⟨hr.1, by linarith [hr.2]⟩
 
 end Asymptotics.FKMLMixed

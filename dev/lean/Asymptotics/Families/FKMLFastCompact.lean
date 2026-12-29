@@ -21,7 +21,7 @@ namespace Asymptotics.FKMLMixed
 
 variable {t r p : ℝ}
 
-private theorem slope_limit (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem slope_limit (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) 1) (hp : p ∈ Ioc (0 : ℝ) 1) :
     ∃ l : ℝ, Tendsto (fastSlope r) ((𝓝 t) ×ˢ (𝓝[Ioo (0 : ℝ) 1] p)) (𝓝 l) := by
   have ht' := sub_pos.mpr ht.2
@@ -45,7 +45,7 @@ private theorem slope_limit (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
   obtain ⟨L, hL, H, hH⟩ := hL
   exact ⟨_, ((h₂.tendsto.comp ha).mul hL).add ((h₁.tendsto.comp ha).mul hH)⟩
 
-theorem fast_bound_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1)
+theorem fast_bound_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1)
     (hne : Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * fastSlope r z)
       ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 1)) : FastSlopeBound t r := by
   intro k hk
@@ -113,6 +113,6 @@ theorem fast_bound_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : �
 theorem fast_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
     (hne : Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * fastSlope r z)
       ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 1)) : FastSlopeBound t r :=
-  fast_bound_wide ht ⟨hr.1, by linarith [hr.2]⟩ hne
+  fast_bound_wide ⟨ht.1.le, ht.2⟩ ⟨hr.1, by linarith [hr.2]⟩ hne
 
 end Asymptotics.FKMLMixed

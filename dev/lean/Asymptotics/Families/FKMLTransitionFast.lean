@@ -105,6 +105,46 @@ theorem scalar_peak (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 
 
 variable {q : Chart} {a b : Option ℝ} {Q : ℕ → Ω → Chart}
 
+/-- Convert an outward endpoint displacement to a shape error at the same rate. -/
+theorem shape_of_shift {Z : Type*} [MeasurableSpace Z] {μ : Measure Z} [IsProbabilityMeasure μ]
+    (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain) (ht0 : 0 < (orient d q).2.1)
+    (hk : q ∈ holds (some q.1.1) (some q.1.2) a b)
+    (hm : ∀ n, AEMeasurable (Q n) P)
+    (hf : HeldFit s hq q.1.1 (some q.1.2) a b Q) (R : ℕ → ℝ) {Y : Z → ℝ}
+    (hp : TendstoInDistribution (fun n w ↦ R n * shift (orient d q) (orient d (Q n w)))
+      atTop Y (fun _ ↦ P) μ) :
+    TendstoInDistribution (fun n w ↦ R n * ((orient d (Q n w)).2.1 - (orient d q).2.1))
+      atTop (fun z ↦ -Y z * (orient d q).2.1) (fun _ ↦ P) μ := by
+  let T := fun n w ↦ (orient d (Q n w)).2.1
+  have hT (n : ℕ) : AEMeasurable (T n) P := by
+    cases d
+    · exact (hm n).snd.fst
+    exact (hm n).snd.snd
+  have hc : ∀ᵐ w ∂P, Tendsto (fun n ↦ T n w) atTop (𝓝 (orient d q).2.1) := by
+    filter_upwards [Strong.held_mle hq (observed s hq), hf] with w hw hfit
+    have hl := (hw _ _ _ _ hk).2 (fun n ↦ Q n w) hfit
+    cases d
+    · exact hl.snd_nhds.fst_nhds
+    exact hl.snd_nhds.snd_nhds
+  have ht' := tendstoInMeasure_of_tendsto_ae (fun n ↦ (hT n).aestronglyMeasurable) hc
+  have hl :=
+    hp.continuous_comp_prodMk_of_tendstoInMeasure_const
+      (show Continuous (fun x : ℝ × ℝ ↦ -x.1 * x.2) by fun_prop) ht' hT
+  have ha (n : ℕ) : AEMeasurable (fun w ↦ R n *
+      (T n w - (orient d q).2.1)) P := aemeasurable_const.mul ((hT n).sub aemeasurable_const)
+  refine limit_of_sub_tendstoInMeasure hl ha ?_
+  apply tendstoInMeasure_of_tendsto_ae
+  · intro n
+    exact ((ha n).sub (hl.forall_aemeasurable n)).aestronglyMeasurable
+  filter_upwards [hc, hf] with w hw hfit
+  apply tendsto_const_nhds.congr'
+  filter_upwards [hfit, hw.eventually_const_lt ht0] with n hn hn'
+  have hz : (Q n w).1 = q.1 := Prod.ext hn.1.2.1.1 hn.1.2.1.2
+  change 0 = R n * ((orient d (Q n w)).2.1 - (orient d q).2.1) -
+    -(R n * shift (orient d q) (orient d (Q n w))) * (orient d (Q n w)).2.1
+  rw [fast_shape_shift d hq ht0 hn' hz]
+  ring
+
 /-- Global shape-only MLE law in either orientation, including a critical opposite shape. -/
 theorem fast_shape_limit_closed (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
@@ -119,38 +159,10 @@ theorem fast_shape_limit_closed (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈
       (fun _ ↦ P) (poissonLaw (1 / (orient d q).2.1)) := by
   have hr' : (orient d q).2.2 ∈ Ico (-1 : ℝ) 1 := ⟨by linarith [hr.1], hr.2⟩
   have he := fast_residual_of_centered s d hq ht hr' hk hd hs hm hf
-    (fast_centered_small (fromSide s d) ht hr) (fast_envelope_wide (orient_domain d hq) ht hr')
+    (fast_centered_small (fromSide s d) ht hr) (fast_envelope_wide (orient_domain d hq) ⟨ht.1.le, ht.2⟩ hr')
   have hp := scalar_peak ht (orient_domain d hq).2.2 (gaps s d q) (shift_measurable d q hm)
     (held_accurate_wide s d hq ht hr' hk hm hf he)
-  let T := fun n w ↦ (orient d (Q n w)).2.1
-  have hT (n : ℕ) : AEMeasurable (T n) P := by
-    cases d
-    · exact (hm n).snd.fst
-    exact (hm n).snd.snd
-  have ht0 : 0 < (orient d q).2.1 := by linarith [ht.1]
-  have hc : ∀ᵐ w ∂P, Tendsto (fun n ↦ T n w) atTop (𝓝 (orient d q).2.1) := by
-    filter_upwards [Strong.held_mle hq (observed s hq), hf] with w hw hfit
-    have hl := (hw _ _ _ _ hk).2 (fun n ↦ Q n w) hfit
-    cases d
-    · exact hl.snd_nhds.fst_nhds
-    exact hl.snd_nhds.snd_nhds
-  have ht' := tendstoInMeasure_of_tendsto_ae (fun n ↦ (hT n).aestronglyMeasurable) hc
-  have hl :=
-    hp.continuous_comp_prodMk_of_tendstoInMeasure_const
-      (show Continuous (fun x : ℝ × ℝ ↦ -x.1 * x.2) by fun_prop) ht' hT
-  have ha (n : ℕ) : AEMeasurable (fun w ↦ (n : ℝ) ^ (orient d q).2.1 *
-      (T n w - (orient d q).2.1)) P := aemeasurable_const.mul ((hT n).sub aemeasurable_const)
-  refine limit_of_sub_tendstoInMeasure hl ha ?_
-  apply tendstoInMeasure_of_tendsto_ae
-  · intro n
-    exact ((ha n).sub (hl.forall_aemeasurable n)).aestronglyMeasurable
-  filter_upwards [hc, hf] with w hw hfit
-  apply tendsto_const_nhds.congr'
-  filter_upwards [hfit, hw.eventually_const_lt ht0] with n hn hn'
-  have hz : (Q n w).1 = q.1 := Prod.ext hn.1.2.1.1 hn.1.2.1.2
-  change 0 = (n : ℝ) ^ (orient d q).2.1 * ((orient d (Q n w)).2.1 - (orient d q).2.1) -
-    -scaledShift d q Q n w * (orient d (Q n w)).2.1
-  rw [fast_shape_shift d hq ht0 hn' hz, scaledShift]
-  ring
+  exact shape_of_shift s d hq (by linarith [ht.1]) hk hm hf
+    (fun n ↦ (n : ℝ) ^ (orient d q).2.1) hp
 
 end Asymptotics.FKMLMixed

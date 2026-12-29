@@ -86,6 +86,7 @@ public import Asymptotics.Families.FKMLTransitionPeak
 public import Asymptotics.Families.FKMLTransitionOracle
 public import Asymptotics.Families.FKMLTransitionDirections
 public import Asymptotics.Families.FKMLTransitionFast
+public import Asymptotics.Families.FKMLTransitionCritical
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass

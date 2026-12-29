@@ -228,14 +228,14 @@ private theorem shift_diff (hq : q ∈ domain) (ht : 0 < q.2.1)
   rw [he, abs_mul, abs_neg, abs_of_pos ha.1]
   exact mul_le_of_le_one_right (abs_nonneg _) ha.2.le
 
-theorem envelope_of_slope (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem envelope_of_slope (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hb : FastSlopeBound q.2.1 q.2.2) : FastEnvelope q := by
   intro k hk
   obtain ⟨C,hC,hb'⟩ := hb k hk.1
   have ht' : q.2.1 ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [ht.1], ht.2⟩
   have ht0 := ht'.1
   let B := (1 / q.2.1 - 1) / q.2.1
-  have hβ := sub_pos.mpr (exponent ht).1
+  have hβ := sub_pos.mpr ((one_lt_div ht0).mpr ht.2)
   have hB : 0 < B := div_pos hβ ht0
   refine ⟨fun _ ↦ B * C, measurable_const, MeasureTheory.integrable_const _, ?_⟩
   obtain ⟨l,b,⟨hl,hb₁⟩,hsub⟩ := mem_nhds_iff_exists_Ioo_subset.mp

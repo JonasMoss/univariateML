@@ -24,7 +24,7 @@ namespace Asymptotics.FKMLMixed
 
 attribute [local instance] poissonLaw_probability
 
-theorem fast_slope_near_wide {t r : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+theorem fast_slope_near_wide {t r : ℝ} (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) 1) :
     Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * fastSlope r z)
       ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 1) := by
@@ -47,7 +47,7 @@ theorem fast_slope_near_wide {t r : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
 variable {q : Chart} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   {a b : Option ℝ} {Q : ℕ → Ω → Chart} [IsProbabilityMeasure P]
 
-theorem fast_envelope_wide (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem fast_envelope_wide (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : q.2.2 ∈ Ico (-1 : ℝ) 1) : FastEnvelope q :=
   envelope_of_slope hq ht (fast_bound_wide ht hr (fast_slope_near_wide ht hr))
 
@@ -55,11 +55,11 @@ theorem fast_slope_near {t r : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * fastSlope r z)
       ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 1) :=
-  fast_slope_near_wide ht ⟨hr.1, by linarith [hr.2]⟩
+  fast_slope_near_wide ⟨ht.1.le, ht.2⟩ ⟨hr.1, by linarith [hr.2]⟩
 
 theorem fast_envelope (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) : FastEnvelope q :=
-  fast_envelope_wide hq ht ⟨hr.1, by linarith [hr.2]⟩
+  fast_envelope_wide hq ⟨ht.1.le, ht.2⟩ ⟨hr.1, by linarith [hr.2]⟩
 
 /-- Pointwise law for the fast shape of an eventual global maximizer. -/
 theorem fast_shape_limit (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)

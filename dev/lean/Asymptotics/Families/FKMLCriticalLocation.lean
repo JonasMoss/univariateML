@@ -27,19 +27,19 @@ namespace Asymptotics.FKMLCritical
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {q : Chart} {Q : ℕ → Ω → Chart}
 
-private theorem transfer {t r : ℝ} (ht : t = 1/2) (hr : r ∈ Ico (-1 : ℝ) (1/2))
+theorem stationary_transfer {t r : ℝ} (ht : t = 1/2) (hr' : r ∈ Icc (-1 : ℝ) 1)
     (s : IIDSample P unitLaw) (g : IIDSample P (gapLaw t r)) (x D : ℕ → Ω → ℝ)
+    {f : ℝ → ℝ} (hf : Measurable f) (hb : BoundedInProbability P (scaledSum s f t))
     (hm : ∀ n, AEMeasurable (x n) P)
     (he : ∀ᵐ w ∂P, ∀ᶠ n in atTop,
       x n w ∈ FKMLJoint.region t r g n w ∧
-      residualAt g n w (x n w) + scaledSum s (remainder t r) t n w + D n w = 0)
+      residualAt g n w (x n w) + scaledSum s f t n w + D n w = 0)
     (hd : ∀ k > (0:ℝ), ∀ R > (0:ℝ), ∀ᵐ w ∂P, ∀ᶠ n in atTop,
       ∀ a : ℝ, (a = 1 ∨ a = -1) → (a = 1 ∨ x n w ≤ R) →
       a * D n w ≤ k * |residualAt g n w (x n w) - residualAt g n w 0|) :
     TendstoInMeasure P (fun n w ↦ factor n * x n w - residualAt g n w 0 / factor n)
       atTop (fun _ ↦ 0) := by
   subst t
-  have hr' : r ∈ Icc (-1 : ℝ) 1 := ⟨hr.1, by linarith [hr.2]⟩
   rw [tendstoInMeasure_iff_norm]
   intro δ hδ
   suffices ∀ᶠ i in highProbability P,
@@ -47,7 +47,7 @@ private theorem transfer {t r : ℝ} (ht : t = 1/2) (hr : r ∈ Ico (-1 : ℝ) (
     simpa only [norm_eq_abs, sub_zero, not_lt] using highProbability_iff.mp this
   apply highProbability_of_bounded (boundedInProbability_of_limit (reference_limit g hr'))
   intro R hR
-  apply highProbability_of_bounded (residual_tight hr s)
+  apply highProbability_of_bounded hb
   intro B hB
   let k := min (1/2) (δ / 32 / R)
   have hk : 0 < k := by unfold k; positivity
@@ -55,10 +55,9 @@ private theorem transfer {t r : ℝ} (ht : t = 1/2) (hr : r ∈ Ico (-1 : ℝ) (
   have hgood := (global_loss g hr' hδ one_pos).and (window g hr' one_pos one_pos)
   refine highProbability_of_ae_imp hgood ?_ ?_
   · intro n
-    have hu : AEMeasurable (scaledSum s (remainder (1/2) r) (1/2) n) P := by
-      have h (i : ℕ) := (measurable_remainder (1/2) r).comp_aemeasurable (s.law i).aemeasurable
-      unfold scaledSum
-      fun_prop
+    have hu : AEMeasurable (scaledSum s f (1/2) n) P := by
+      have h (i : ℕ) := hf.comp_aemeasurable (s.law i).aemeasurable
+      exact (Finset.aemeasurable_fun_sum (Finset.range n) fun i _ ↦ h i).div_const _
     have hg := (reference_limit g hr').forall_aemeasurable n
     have hv : AEMeasurable (fun w ↦ residualAt g n w 0) P := by
       have h (i : ℕ) := (g.law i).aemeasurable
@@ -76,7 +75,7 @@ private theorem transfer {t r : ℝ} (ht : t = 1/2) (hr : r ∈ Ico (-1 : ℝ) (
   have hp : 0 < factor n := by linarith
   change |factor n * x n w - residualAt g n w 0 / factor n| < δ
   rw [score_units g hn', mul_div_cancel_left₀ _ hp.ne']
-  have hsmall : |scaledSum s (remainder (1/2) r) (1/2) n w| ≤ δ / 32 * factor n := by
+  have hsmall : |scaledSum s f (1/2) n w| ≤ δ / 32 * factor n := by
     rw [mul_comm]
     exact le_trans hbound ((div_le_iff₀ (by positivity)).mp hB')
   exact stationary_close g hn' hR hδ hk (min_le_left _ _) hkR hf hg hsmall
@@ -86,22 +85,13 @@ private theorem transfer {t r : ℝ} (ht : t = 1/2) (hr : r ∈ Ico (-1 : ℝ) (
 def displacement (d : Bool) (q : Chart) (Q : ℕ → Ω → Chart) (n : ℕ) (w : Ω) :=
   criticalRate n * shift (orient d q) (orient d (Q n w))
 
-theorem location_error (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 = 1/2) (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1/2))
-    (hm : ∀ n, AEMeasurable (Q n) P)
-    (hf : GlobalFit s hq (some q.1.2) (some q.2.1) (some q.2.2) Q) :
+omit [IsProbabilityMeasure P] in
+theorem displacement_error (s : IIDSample P unitLaw) (d : Bool)
+    (ht : (orient d q).2.1 = 1/2)
+    (h : TendstoInMeasure P (fun n w ↦ factor n * scaledShift d q Q n w -
+      residualAt (gaps s d q) n w 0 / factor n) atTop (fun _ ↦ 0)) :
     TendstoInMeasure P (fun n w ↦ displacement d q Q n w -
       reference (leftGaps (fromSide s d) (1/2) (orient d q).2.2) n w) atTop (fun _ ↦ 0) := by
-  have ht' : (orient d q).2.1 ∈ Ico (1/2:ℝ) 1 := by rw [ht]; constructor <;> norm_num
-  have hk : q ∈ holds none (some q.1.2) (some q.2.1) (some q.2.2) := by
-    simp [holds, FKMLGlobal.allowed]
-  have h := transfer ht hr (fromSide s d) (gaps s d q) (scaledShift d q Q)
-    (fun n w ↦ driftSum d q (Q n w) (fun i ↦ s.obs i w) n) (shift_measurable d q hm)
-    (global_equation_closed s d hq ht' hr hk hf) (by
-      intro k hk R hR
-      filter_upwards [global_signed_drift_closed s d hq ht' hr hf hk hR] with w hw
-      filter_upwards [hw] with n hn a ha hsafe
-      exact hn a ha (hsafe.imp_right Or.inr))
   rw [tendstoInMeasure_iff_norm] at h ⊢
   intro ε hε
   refine (h ε hε).congr' ?_
@@ -122,6 +112,25 @@ theorem location_error (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
   simp only [he, mul_div_cancel_left₀ _ hp.ne', scaledShift, displacement,
     ht, ← mul_assoc, show factor n * (n:ℝ)^((1:ℝ)/2) = criticalRate n by
       rw [factor, rate, div_mul_cancel₀ _ hpos.ne']]
+
+theorem location_error (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 = 1/2) (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1/2))
+    (hm : ∀ n, AEMeasurable (Q n) P)
+    (hf : GlobalFit s hq (some q.1.2) (some q.2.1) (some q.2.2) Q) :
+    TendstoInMeasure P (fun n w ↦ displacement d q Q n w -
+      reference (leftGaps (fromSide s d) (1/2) (orient d q).2.2) n w) atTop (fun _ ↦ 0) := by
+  have ht' : (orient d q).2.1 ∈ Ico (1/2:ℝ) 1 := by rw [ht]; constructor <;> norm_num
+  have hk : q ∈ holds none (some q.1.2) (some q.2.1) (some q.2.2) := by
+    simp [holds, FKMLGlobal.allowed]
+  have h := stationary_transfer ht (orient_domain d hq).2.2 (fromSide s d) (gaps s d q) (scaledShift d q Q)
+    (fun n w ↦ driftSum d q (Q n w) (fun i ↦ s.obs i w) n)
+    (measurable_remainder _ _) (by rw [ht]; exact residual_tight hr _) (shift_measurable d q hm)
+    (global_equation_closed s d hq ht' hr hk hf) (by
+      intro k hk R hR
+      filter_upwards [global_signed_drift_closed s d hq ht' hr hf hk hR] with w hw
+      filter_upwards [hw] with n hn a ha hsafe
+      exact hn a ha (hsafe.imp_right Or.inr))
+  exact displacement_error s d ht h
 
 /-- Joint law with the three fixed-endpoint scores on the same observations.
 This allows the location fit to serve as a stationary reference. -/

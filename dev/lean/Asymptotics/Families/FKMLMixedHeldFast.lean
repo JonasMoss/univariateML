@@ -76,7 +76,7 @@ private theorem fast_stationary {ν : Measure ℝ} (s : IIDSample P ν) {w : Ω}
 variable [IsProbabilityMeasure P]
 
 theorem held_fast_stationary_wide (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) 1) (hk : q ∈ holds (some m) σ a b)
     (hd : side d a b = none) (hf : HeldFit s hq m σ a b Q) :
     ∀ᵐ w ∂P, ∀ᶠ n in atTop,
@@ -119,7 +119,7 @@ theorem held_fast_stationary (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ do
       (orient d z).2.1 ∈ Ioo (0 : ℝ) 1 ∧
       (∀ i < n, u i ∈ Ioo (0 : ℝ) 1 ∧ physical z (u i) = physical q (s.obs i w)) ∧
       ∑ i ∈ Finset.range n, leftScore (orient d z).2.1 (orient d z).2.2 (mark d (u i)) = 0 :=
-  held_fast_stationary_wide s d hq ht ⟨hr.1, by linarith [hr.2]⟩ hk hd hf
+  held_fast_stationary_wide s d hq ⟨ht.1.le, ht.2⟩ ⟨hr.1, by linarith [hr.2]⟩ hk hd hf
 
 /-- The regular drift left after removing the inverse-gap pole from
 the derivative in the fast shape at fixed location and scale. -/
@@ -333,26 +333,27 @@ def FastEnvelope (x : Chart) : Prop :=
         k * |poleTerm x.2.1 x.2.2 p (shift x y) - basePole x.2.1 x.2.2 p| +
         |shift x y| * W p
 
-theorem fast_residual_of_centered (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem fast_stationary_bound (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) 1)
     (hk : q ∈ holds (some q.1.1) (some q.1.2) a b)
     (hd : side d a b = none) (hs : side d b a = some (orient d q).2.2)
-    (hm : ∀ n, AEMeasurable (Q n) P) (hf : HeldFit s hq q.1.1 (some q.1.2) a b Q)
-    (hsmall : Tendsto (fun i ↦ scaledSum (fromSide s d)
-      (fun p ↦ remainder (orient d q).2.1 (orient d q).2.2 p -
-        (orient d q).2.1 * score (orient d q).2.1 (orient d q).2.2 p 1)
-      (orient d q).2.1 i.1 i.2) (highProbability P) (𝓝 0))
-    (he : FastEnvelope (orient d q)) :
-    Tendsto (fun i ↦ residualAt (gaps s d q) i.1 i.2 (scaledShift d q Q i.1 i.2))
-      (highProbability P) (𝓝 0) := by
+    (hf : HeldFit s hq q.1.1 (some q.1.2) a b Q) (he : FastEnvelope (orient d q)) :
+    ∀ k ∈ Ioc (0 : ℝ) (1 / 2), ∃ W : ℝ → ℝ, Measurable W ∧ Integrable W unitLaw ∧
+      ∀ b > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n in atTop,
+        let x := orient d q
+        let H := shift x (orient d (Q n w))
+        let p := fun i ↦ (fromSide s d).obs i w
+        |H| ≤ b ∧ Interior x.2.1 x.2.2 p n H ∧
+        ∃ E : ℕ → ℝ, (∑ i ∈ Finset.range n, E i) = 0 ∧
+          ∀ i < n, |E i - (poleTerm x.2.1 x.2.2 (p i) H +
+            (remainder x.2.1 x.2.2 (p i) - x.2.1 * score x.2.1 x.2.2 (p i) 1))| ≤
+            k * |poleTerm x.2.1 x.2.2 (p i) H - basePole x.2.1 x.2.2 (p i)| + |H| * W (p i) := by
   let x := orient d q
-  let f := fun p ↦ remainder x.2.1 x.2.2 p - x.2.1 * score x.2.1 x.2.2 p 1
   have ht0 : 0 < x.2.1 := by unfold x; linarith [ht.1]
-  refine scalar_residual_guard s d hq ht (r := 0) (by norm_num) hm f hsmall ?_
   intro k hk'
   obtain ⟨W,hmW,hiW,hW⟩ := he k hk'
-  refine ⟨W,hmW,hiW,1,one_pos,?_⟩
+  refine ⟨W,hmW,hiW,?_⟩
   intro c hc
   filter_upwards [held_fast_stationary_wide s d hq ht hr hk hd hf, hf, sample_interior s,
     Strong.held_mle hq (observed s hq)] with w hstat hw hp hcons
@@ -398,14 +399,38 @@ theorem fast_residual_of_centered (s : IIDSample P unitLaw) (d : Bool) (hq : q �
     rw [fit_gap hx ht0 h.1.1 (hphys i hi)]
     exact div_pos (mul_pos (div_pos hy.1 h.1.1)
       (hpos y hy h.1.1 (mark_mem d (h.2.1 i hi).1))) (div_pos hx.1 ht0)
-  intro i hi _
+  intro i hi
   have heq := fast_decompose hx hy ht0 h.1 (hphys i hi)
   have hh := hbound hy hy₁ hy₂ _ (hpi i) _ (mark_mem d (h.2.1 i hi).1) (hphys i hi)
   apply le_trans _ hh
   apply le_of_eq
   congr 1
-  dsimp [f, u, x, y] at heq ⊢
+  dsimp [u, x, y] at heq ⊢
   linear_combination heq
+
+theorem fast_residual_of_centered (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) 1)
+    (hk : q ∈ holds (some q.1.1) (some q.1.2) a b)
+    (hd : side d a b = none) (hs : side d b a = some (orient d q).2.2)
+    (hm : ∀ n, AEMeasurable (Q n) P) (hf : HeldFit s hq q.1.1 (some q.1.2) a b Q)
+    (hsmall : Tendsto (fun i ↦ scaledSum (fromSide s d)
+      (fun p ↦ remainder (orient d q).2.1 (orient d q).2.2 p -
+        (orient d q).2.1 * score (orient d q).2.1 (orient d q).2.2 p 1)
+      (orient d q).2.1 i.1 i.2) (highProbability P) (𝓝 0))
+    (he : FastEnvelope (orient d q)) :
+    Tendsto (fun i ↦ residualAt (gaps s d q) i.1 i.2 (scaledShift d q Q i.1 i.2))
+      (highProbability P) (𝓝 0) := by
+  let x := orient d q
+  let f := fun p ↦ remainder x.2.1 x.2.2 p - x.2.1 * score x.2.1 x.2.2 p 1
+  refine scalar_residual_guard s d hq ht (r := 0) (by norm_num) hm f hsmall ?_
+  intro k hk'
+  obtain ⟨W,hW,hI,h⟩ := fast_stationary_bound s d hq ⟨ht.1.le,ht.2⟩ hr hk hd hs hf he k hk'
+  refine ⟨W,hW,hI,1,one_pos,fun b hb ↦ ?_⟩
+  filter_upwards [h b hb] with w hw
+  filter_upwards [hw] with n hn
+  obtain ⟨h₁,h₂,E,hE,h₃⟩ := hn
+  exact ⟨h₁,h₂,E,hE,fun i hi _ ↦ h₃ i hi⟩
 
 theorem fast_residual_of_envelope (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)

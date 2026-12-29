@@ -41,7 +41,7 @@ private theorem power_moment {f : ℝ → ℝ} {K a q : ℝ} (hf : Measurable f)
   exact Real.rpow_le_rpow (abs_nonneg _) (hb p hp) hq
 
 /-- Every nonnegative moment strictly below the tail index exists. -/
-theorem gap_inv_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem gap_inv_moment (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     {q : ℝ} (hq : 0 ≤ q) (hqt : t * q < 1) :
     Integrable (fun p ↦ |(gap t r p)⁻¹| ^ q) unitLaw := by
   refine power_moment (f := fun p ↦ (gap t r p)⁻¹) (a := -t) (K := 1)
@@ -77,7 +77,7 @@ private theorem reflected_score (ht : 0 < t) (hr : 0 < r) (hp : p ∈ Ioo (0 : �
   ring
 
 /-- Uniform quantile envelope for the difference of the score and its pole. -/
-theorem remainder_bound_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
+theorem remainder_bound_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     (m : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) :
     |endpointScore t r p / (1 + t / r) - (1 / t - 1) * ((gap t r p)⁻¹ - m)| ≤
       (120 + |m|) * p ^ (1 - 2 * t) := by
@@ -86,7 +86,7 @@ theorem remainder_bound_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1
   have hr' : r ∈ Icc (-1 : ℝ) 1 := ⟨by linarith, hr.2.le⟩
   have hS : 1 ≤ 1 + t / r := le_add_of_nonneg_right (by positivity)
   have hS0 := zero_lt_one.trans_le hS
-  have hc : 1 / t < 2 := (div_lt_iff₀ ht0).mpr (by linarith [ht.1])
+  have hc : 1 / t ≤ 2 := (div_le_iff₀ ht0).mpr (by linarith [ht.1])
   have hc0 : 0 ≤ 1 / t - 1 := sub_nonneg.mpr ((le_div_iff₀ ht0).mpr (by linarith [ht.2]))
   have hm : |(1 / t - 1) * m| ≤ |m| := by
     rw [abs_mul, abs_of_nonneg hc0]
@@ -104,8 +104,8 @@ theorem remainder_bound_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1
   let s := FKMLFractionalDensity.score t r p
   rcases le_total p (1 / 2) with hl | hu
   · have hsmall : |gap t r p * s - (1 / t - 1)| ≤ 56 * p ^ (1 - t) :=
-      FKMLFractionalDensity.pole_error ht hr' ⟨hp.1, hl⟩
-    have hd := hdiv (gap t r p * s + 1) (pole_bounded ⟨ht.1.le, ht.2⟩ hr ⟨hp.1, hl⟩)
+      FKMLFractionalDensity.pole_error_closed ht hr' ⟨hp.1, hl⟩
+    have hd := hdiv (gap t r p * s + 1) (pole_bounded ht hr ⟨hp.1, hl⟩)
     have he : |s - (1 / t - 1) / gap t r p| ≤ 56 * p ^ (1 - 2 * t) := by
       rw [show s - (1 / t - 1) / gap t r p =
           (gap t r p * s - (1 / t - 1)) / gap t r p by field_simp,
@@ -120,7 +120,7 @@ theorem remainder_bound_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1
     constructor <;> linarith
   · have hx : |endpointScore t r p| ≤ 58 := by
       rw [reflected_score ht0 hr0 hp, abs_neg]
-      exact pole_bounded hr ⟨ht.1.le,ht.2⟩ ⟨sub_pos.mpr hp.2, by linarith⟩
+      exact pole_bounded hr ht ⟨sub_pos.mpr hp.2, by linarith⟩
     have hd := hdiv _ hx
     have hlu : p ≤ p ^ t := by
       simpa using Real.rpow_le_rpow_of_exponent_ge hp.1 hp.2.le ht.2.le
@@ -135,7 +135,7 @@ theorem remainder_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 
     (m : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) :
     |endpointScore t r p / (1 + t / r) - (1 / t - 1) * ((gap t r p)⁻¹ - m)| ≤
       (120 + |m|) * p ^ (1 - 2 * t) :=
-  remainder_bound_wide ht ⟨hr.1.le, hr.2⟩ m hp
+  remainder_bound_wide ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩ m hp
 
 /-- The pole-subtracted score has a moment strictly above the fractional tail index. -/
 theorem remainder_moment_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
@@ -156,7 +156,7 @@ theorem remainder_moment_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (
   refine ⟨q, ⟨(h1.trans hl).le, hq.le⟩, by rwa [mul_comm, ← div_lt_iff₀ ht0], ?_⟩
   refine power_moment (f := fun p ↦ endpointScore t r p / (1 + t / r) -
       (1 / t - 1) * ((gap t r p)⁻¹ - m)) (K := 120 + |m|) (a := 1 - 2 * t)
-      ?_ (by positivity) (by linarith) (by linarith) (fun _ ↦ remainder_bound_wide ht hr m)
+      ?_ (by positivity) (by linarith) (by linarith) (fun _ ↦ remainder_bound_wide ⟨ht.1.le, ht.2⟩ hr m)
   have hg := measurable_gap t r
   unfold endpointScore FKMLFractionalDensity.score
   fun_prop

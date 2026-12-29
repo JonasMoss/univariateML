@@ -32,7 +32,7 @@ private theorem inside_far (t : ℝ) : ∀ᶠ z in far t, z.2 ∈ Ioo (0 : ℝ) 
     (show Tendsto Prod.snd (far t) (𝓝[<] 1) from tendsto_snd).eventually self_mem_nhdsWithin]
     with z hz hz' using ⟨hz,hz'⟩
 
-private theorem far_quot (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (f : ℝ → ℝ → ℝ)
+private theorem far_quot (ht : t ∈ Ico (1 / 2 : ℝ) 1) (f : ℝ → ℝ → ℝ)
     (n : ℕ) (hn : n ≠ 0) (hb : ∀ p ∈ Ioo (0 : ℝ) 1, ∀ a, |f a p| ≤ |log p| ^ n * tail a p) :
     Tendsto (fun z : ℝ × ℝ ↦ f z.1 z.2 / (1 - z.2)) (far t) (𝓝 0) := by
   have ht0 : 0 < t := by linarith [ht.1]
@@ -105,7 +105,7 @@ private theorem H_eq {a : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) :
   simp only [div_eq_mul_inv, inv_pow]
   ring
 
-private theorem far_vel (ht : t ∈ Ioo (1 / 2 : ℝ) 1) :
+private theorem far_vel (ht : t ∈ Ico (1 / 2 : ℝ) 1) :
     Tendsto (fun z : ℝ × ℝ ↦ velocity z.1 z.2 / (1 - z.2)) (far t) (𝓝 0) :=
   far_quot ht velocity 1 one_ne_zero (fun p hp a ↦ by simpa using velocity_bound hp a)
 
@@ -118,7 +118,7 @@ private theorem far_lift {f : ℝ → ℝ → ℝ}
   filter_upwards [inside_far t] with z hz
   exact div_mul_cancel₀ _ (sub_pos.mpr hz.2).ne'
 
-theorem far_leftScore_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1) :
+theorem far_leftScore_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1) :
     Tendsto (fun z : ℝ × ℝ ↦ leftScore z.1 r z.2) ((𝓝 t) ×ˢ (𝓝[<] (1 : ℝ))) (𝓝 0) := by
   have J := far_inv t hr
   have P (c : ℝ) := (snd_far t).rpow ((fst_far t).sub_const c) (.inl one_ne_zero)
@@ -134,7 +134,7 @@ theorem far_leftScore_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 
   filter_upwards [inside_far t] with z hz
   exact (left_eq hz).symm
 
-theorem far_fastH_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1) :
+theorem far_fastH_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1) :
     Tendsto (fun z : ℝ × ℝ ↦ fastH z.1 r z.2) ((𝓝 t) ×ˢ (𝓝[<] (1 : ℝ))) (𝓝 0) := by
   have J := far_inv t hr
   have P (c : ℝ) := (snd_far t).rpow ((fst_far t).sub_const c) (.inl one_ne_zero)
@@ -159,7 +159,7 @@ theorem far_fastH_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : �
   filter_upwards [inside_far t] with z hz
   exact (H_eq hz).symm
 
-theorem continuousAt_leftScore_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+theorem continuousAt_leftScore_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (_hr : r ∈ Ico (-1 : ℝ) 1) (hp : p ∈ Ioo (0 : ℝ) 1) :
     ContinuousAt (fun z : ℝ × ℝ ↦ leftScore z.1 r z.2) (t,p) := by
   have hv := continuousAt_velocity (a := t) (by linarith [ht.1]) hp
@@ -172,7 +172,7 @@ theorem continuousAt_leftScore_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     (continuousAt_const.sub continuousAt_snd).rpow_const (.inl hy.ne')
   fun_prop (disch := first | positivity | left; positivity)
 
-theorem continuousAt_fastH_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+theorem continuousAt_fastH_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) 1) (hp : p ∈ Ioo (0 : ℝ) 1) :
     ContinuousAt (fun z : ℝ × ℝ ↦ fastH z.1 r z.2) (t,p) := by
   have hv := continuousAt_velocity (a := t) (by linarith [ht.1]) hp
@@ -189,20 +189,20 @@ theorem continuousAt_fastH_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
 
 theorem far_leftScore (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     Tendsto (fun z : ℝ × ℝ ↦ leftScore z.1 r z.2) ((𝓝 t) ×ˢ (𝓝[<] (1 : ℝ))) (𝓝 0) :=
-  far_leftScore_wide ht ⟨hr.1, by linarith [hr.2]⟩
+  far_leftScore_wide ⟨ht.1.le, ht.2⟩ ⟨hr.1, by linarith [hr.2]⟩
 
 theorem far_fastH (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     Tendsto (fun z : ℝ × ℝ ↦ fastH z.1 r z.2) ((𝓝 t) ×ˢ (𝓝[<] (1 : ℝ))) (𝓝 0) :=
-  far_fastH_wide ht ⟨hr.1, by linarith [hr.2]⟩
+  far_fastH_wide ⟨ht.1.le, ht.2⟩ ⟨hr.1, by linarith [hr.2]⟩
 
 theorem continuousAt_leftScore (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) (hp : p ∈ Ioo (0 : ℝ) 1) :
     ContinuousAt (fun z : ℝ × ℝ ↦ leftScore z.1 r z.2) (t,p) :=
-  continuousAt_leftScore_wide ht ⟨hr.1, by linarith [hr.2]⟩ hp
+  continuousAt_leftScore_wide ⟨ht.1.le, ht.2⟩ ⟨hr.1, by linarith [hr.2]⟩ hp
 
 theorem continuousAt_fastH (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) (hp : p ∈ Ioo (0 : ℝ) 1) :
     ContinuousAt (fun z : ℝ × ℝ ↦ fastH z.1 r z.2) (t,p) :=
-  continuousAt_fastH_wide ht ⟨hr.1, by linarith [hr.2]⟩ hp
+  continuousAt_fastH_wide ⟨ht.1.le, ht.2⟩ ⟨hr.1, by linarith [hr.2]⟩ hp
 
 end Asymptotics.FKMLMixed
