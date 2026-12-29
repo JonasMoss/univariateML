@@ -33,13 +33,16 @@ ml_fixed_model <- function(name, supplied, call, frozen = FALSE, x = numeric()) 
     if (inherits(old, "error")) stop(old)
   }
   tryCatch(ml_build_fixed_model(name, supplied, call, FALSE, x), error = function(e) {
-    old <- diagnose()
     if (inherits(e, "univariateML_evaluation_error") && identical(e$stage, "likelihood")) {
-      # An infinite density at an interior pole can be a proved no-MLE
-      # outcome even when every coefficient is held. Preserve that reason.
-      if (inherits(old, "univariateML_nomle")) stop(old)
+      # Only the signed squared normal promises a pole diagnostic even
+      # on direct evaluation. Other held densities keep their evaluation error.
+      if (identical(name, "mlssqnorm")) {
+        old <- diagnose()
+        if (inherits(old, "univariateML_nomle") && identical(old$reason, "unbounded")) stop(old)
+      }
       stop(e)
     }
+    old <- diagnose()
     if (inherits(old, "error")) {
       if (inherits(e, "univariateML_evaluation_error") &&
           inherits(old, "univariateML_numerical")) {
