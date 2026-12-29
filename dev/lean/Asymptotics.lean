@@ -133,6 +133,10 @@ public import Asymptotics.Families.FKMLTransitionOneRatio
 public import Asymptotics.Families.FKMLContactFit
 public import Asymptotics.Families.FKMLContactReflect
 public import Asymptotics.Families.FKMLContactGap
+public import Asymptotics.Families.FKMLContactGapScore
+public import Asymptotics.Families.FKMLContactShapeOrder
+public import Asymptotics.Families.FKMLContactShape
+public import Asymptotics.Families.FKMLContactLocation
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
