@@ -1,5 +1,5 @@
 // Counting the global maximizers of a slash fit with free location.
-// Included by mle.hpp after its covers. Bounds: README.md, Uniqueness.
+// Included by mle.hpp after its covers. See "Uniqueness of a returned fit" in README.md.
 #pragma once
 
 namespace cppunivariate {
@@ -31,6 +31,8 @@ inline Curvature curvature(double z) {
 // Each derivative is enclosed from its midpoint and a uniform slope bound,
 // or for a distant observation by its tail.
 inline bool concave_box(const std::vector<double>& x,double lo,double hi,double slo,double shi,bool held) {
+  // The global slope bounds are 1/2, 1 and sqrt(10) in real arithmetic.
+  // Keep the wider factors and a separate numerical allowance for rounding.
   constexpr double slope_location=.75,slope_cross=2.9,slope_scale=9.2,rounding=1e-11;
   double location=0,cross=0,cross_radius=0,scale=0;
   for(double v:x) {
