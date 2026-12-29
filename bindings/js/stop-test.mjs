@@ -518,6 +518,22 @@ test('st symmetric all-nuisance reduction transports the normal face',()=>{
   });
 });
 
+test('st and lst distinguish wide Cauchy maxima from conditional witnesses (#121)',()=>{
+  for (const [family,held,shape] of [['lst',{},'df'],['st',{alpha:0},'nu']]) {
+    const fit = api[family].fit([0,1,2,3,1e9],held);
+    assert.ok(fit.certified && fit.unique);
+    assert.equal(fit.estimates[shape],1);
+    assert.equal(fit.restricted[shape],'lower');
+    assert.ok(Math.abs(fit.logLik + 49.91912091954641) < 1e-10);
+    comparisonStop(()=>api[family].fit([...Array(200).keys(),1e12],held),'unresolved',e=>{
+      assert.equal(e.reason,'unresolved');
+      assert.match(e.message,/larger degrees of freedom/);
+      assert.ok(e.candidates.some(c=>c.model==='lst' && c.df===1 && Number.isFinite(c.loglik_lower)));
+      return true;
+    });
+  }
+});
+
 test('st unresolved thin-tail score arithmetic remains a numerical stop',()=>{
   assert.throws(()=>api.st.fit([-1000,-10,0,1,2],{omega:1,alpha:1e30,nu:1e20}),e=>e.kind==='numerical');
 });
