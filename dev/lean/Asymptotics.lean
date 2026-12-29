@@ -73,6 +73,7 @@ public import Asymptotics.Families.FKMLDoubleMovement
 public import Asymptotics.Families.FKMLDoubleUniform
 public import Asymptotics.Families.FKMLDoubleTransfer
 public import Asymptotics.Families.FKMLDoubleLocal
+public import Asymptotics.Families.FKMLDoubleLocalization
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass

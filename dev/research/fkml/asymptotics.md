@@ -787,13 +787,25 @@ then bounds the average effect of [moving the endpoints](../../lean/Asymptotics/
 on the normalized score by $O_P(1/\sqrt{\log n})$. Uniform Hessian
 control along the shape segment gives the linear term.
 
-For the 12 moving-shape fits, [moving_limit](../../lean/Asymptotics/Families/FKMLDoubleTransfer.lean)
-now gives the projected joint law of endpoint errors, ordinary shape
-errors and gain **assuming tightness of the split coordinates** $(e,x)$.
-It requires an almost everywhere measurable statistic and, with
-probability tending to one, a global maximizer satisfying the holds
-with both shapes positive. Proving tightness would let us apply the
-bounded trial estimates to these global fits.
+For each hold pattern, [exists_fit](../../lean/Asymptotics/Families/FKMLDoubleLocalization.lean)
+gives a measurable, strongly consistent global maximizer from sample
+size three. For any such measurable global fit, consistency in probability
+follows from maximization alone.
+
+To localize the shapes, compare the fit $(e,x)$ with the trial $(e,0)$.
+Their endpoints agree exactly, so the endpoint gain cancels. For bounded
+$e$ and shapes near truth, [relative_scores](../../lean/Asymptotics/Families/FKMLDoubleUniform.lean)
+bounds the score error by $\epsilon+\eta\|v\|$ for
+$v=\sqrt n(a-1/2,b-1/2)$ and arbitrarily small $\epsilon,\eta>0$.
+Positive curvature of $J$ then [bounds the shape error](../../lean/Asymptotics/Families/FKMLDoubleLocal.lean)
+and hence $x$ whenever the scores are bounded.
+
+For the 12 moving-shape fits, [limit_of_endpoint_tight](../../lean/Asymptotics/Families/FKMLDoubleLocalization.lean)
+therefore gives the projected joint law of endpoint errors, ordinary
+shape errors and gain **assuming only endpoint tightness** for a
+measurable global maximizer from sample size three. It remains to prove
+that both outward endpoint errors multiplied by $\sqrt{n\log n}$ are
+bounded in probability.
 
 **One critical side and one regular side (all 15 global laws in Lean).**
 Orient the probability coordinate from the critical end. Write $r$ for
