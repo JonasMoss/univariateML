@@ -201,7 +201,7 @@ let criticalRegular=Math.min(A,B)<.5&&Math.max(A,B)===.5
 let lean=n===0||criticalRegular||(Math.min(A,B)>.5&&Math.max(A,B)<1)||(A===1&&B===1)
 el('pairNote').hidden=!mixed
 el('pairNote').innerHTML=mixed?pairNote(A,B):''
-el('joint').innerHTML=mixed?mixedLaws(A,B):joint+' <b>'+(lean?'Joint law in Lean · 15/15.':'Written joint law · consistency in Lean.')+'</b>'
+el('joint').innerHTML=mixed?mixedLaws(A,B):joint+' <b>'+(lean?'Joint law in Lean · 15/15.':A===.5&&B===.5?'Joint scores and projected optimizer in Lean · global MLE open.':'Written joint law · consistency in Lean.')+'</b>'
 el('rows').innerHTML=rules.map((r,i)=>'<tr class="'+([group(a),group(b)].includes(i)?'active':'')+'"><td>'+r.join('</td><td>')+'</td></tr>').join('')}
 function pick(e){
 let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse()),snap=t=>{let v=Math.max(-1,Math.min(1,Math.round(t*100)/100));return Math.abs(v*2-Math.round(v*2))<.056?Math.round(v*2)/2:v}

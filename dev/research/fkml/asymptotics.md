@@ -689,6 +689,33 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
+**Two critical sides (separated experiment in Lean).**
+At $(1/2,1/2)$ the [joint score theorem](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
+uses the same sample for both centered poles and the fixed-endpoint shape
+score. The limiting pole scores are independent standard normals, independent
+of the Gaussian shape vector. The endpoint rate is $\sqrt{n\log n}$ and the
+shape rate is $\sqrt n$.
+
+Write $a$ for the location velocity in scale units, $b$ for relative scale
+velocity and $x$ for the two shape velocities. Set held velocities to zero.
+The [endpoint subspace](../../lean/Asymptotics/Families/FKMLDoubleProjection.lean)
+is the image of $(a,b,x)\mapsto (b-a/2-2x_0,b+a/2-2x_1)$.
+The shape subspace consists of the $x$ attainable when this image is zero.
+Project the pole scores orthogonally onto the first subspace and minimize
+the shape quadratic on the second. The limiting gain is the sum of the two
+optimized gains.
+
+The finite comparison criterion adds the two exact centered pole gains
+defined below and subtracts the shape quadratic. For all 15 fits,
+[comparison_limit](../../lean/Asymptotics/Families/FKMLDoubleLimit.lean)
+gives the joint optimizer and gain law under a relative error bound.
+[Global separation](../../lean/Asymptotics/Families/FKMLDoublePeak.lean)
+makes a separate tightness assumption unnecessary. In the 11 fits with at
+least two parameters free, [oracleFit_limit](../../lean/Asymptotics/Families/FKMLDoubleOracle.lean)
+applies directly to the two reciprocal roots and the fitted shape vector.
+The remaining step for the global MLE is to transfer the comparison from
+this separated experiment to the actual likelihood under the holds.
+
 **One critical side and one regular side (all 15 global laws in Lean).**
 Orient the probability coordinate from the critical end. Write $r$ for
 the opposite shape in $[-1,1/2)$ and $D_i$ for the corresponding critical

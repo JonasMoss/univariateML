@@ -202,6 +202,11 @@ laws certifies the output of the numerical search.
   holds at every fixed truth on the closed square. All correctly held
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
+* At $(1/2,1/2)$ Lean proves the [joint score law](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
+  and the [optimizer and gain limit under comparison](../../lean/Asymptotics/Families/FKMLDoubleLimit.lean)
+  for all 15 fits. With at least two parameters free, the
+  [separated experiment](../../lean/Asymptotics/Families/FKMLDoubleOracle.lean)
+  has an explicit optimizer with high probability. The global MLE comparison is open.
 * With one shape equal to $1/2$ and the other in $[-1,1/2)$, Lean proves
   [all 15 global MLE laws](../../lean/Asymptotics/Families/FKMLCriticalHeld.lean)
   in both orientations. A movable endpoint has a normal limit at rate
