@@ -52,9 +52,10 @@ versions of this page are in its git history.
   [fitter](https://github.com/JonasMoss/univariateML/issues/114)
   remains a research prototype. Zero modification
   and truncation are [settings of the base families](design/modifiers.md).
-  [Two teaching examples](research/evaluations/2026-12-29-teaching.md)
-  cover finite nonattainment (`sinexp`) and inconsistent estimation
-  (`ferguson`). Both require explicit selection in `model_select()`.
+  [Three teaching examples](research/evaluations/2026-12-29-teaching.md)
+  cover finite nonattainment (`sinexp`), inconsistent estimation
+  (`ferguson`) and an unbounded likelihood at a density pole
+  (`ssqnorm`). Each requires explicit selection in `model_select()`.
 - **CI.** GitHub Actions run only on manual dispatch since 2026-11-06, because
   the quota was spent. Later merges have no macOS or Windows result.
 - **Releases.** Nothing from this tree is on CRAN. The last CRAN release is tag

@@ -1,7 +1,7 @@
 # Pathological families for the outcome type (consolidation step 7)
 
 The [December implementation](evaluations/2026-12-29-teaching.md) adopts
-`sinexp` and Ferguson. The original proposals follow.
+`sinexp`, Ferguson and `ssqnorm`. The original proposals follow.
 
 Design note, 2026-11-14. Inputs: [consolidation plan, step 7](../design/consolidation.md),
 [decision of 2026-11-12](../roadmap/decisions.md) ("Pathological families use the shared

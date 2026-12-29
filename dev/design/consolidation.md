@@ -10,8 +10,8 @@ the migration plan that used to fill this page is in its git history.
   call as invalid arguments.
 - [`just strict`](../validation/README.md#strict-layer-checks-with-a-density-or-a-refinement)
   checks the outcomes. Its list of known failures may only shrink.
-- [Two teaching families](../research/evaluations/2026-12-29-teaching.md)
-  exercise finite nonattainment and inconsistency.
+- [Three teaching families](../research/evaluations/2026-12-29-teaching.md)
+  exercise finite nonattainment, inconsistency and an unbounded likelihood.
 
 ## Outcome model
 

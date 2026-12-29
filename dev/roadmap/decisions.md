@@ -8,6 +8,14 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
 
 ## 2026-12-29
 
+- **Add the signed squared normal to the teaching families.**
+  The [density pole](../research/evaluations/2026-12-29-teaching.md#signed-squared-normal)
+  gives proved nonexistence with free location. With location held at
+  a datum, the same outcome protects model selection from an infinite
+  score, including when scale is held. This completes the two proposed
+  transformations in the November note. See
+  [#150](https://github.com/JonasMoss/univariateML/issues/150).
+
 - **Include two teaching examples by explicit selection.** The
   [likelihood arguments](../research/evaluations/2026-12-29-teaching.md)
   distinguish a finite unattained supremum
