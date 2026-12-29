@@ -615,7 +615,7 @@ one-half claim. With both shapes held the fit is always uniform.
 
 **Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
 At $\mu_0=\sigma_0=1$, Lean gives estimator limits for 9 of the 15 free
-subsets with a regular opposite side and 11 of 15 with a critical or
+subsets with a regular opposite side and 12 of 15 with a critical or
 fractional opposite side. Both orientations are covered.
 The other shape $r$ ranges over $[-1,1)$.
 
@@ -681,12 +681,20 @@ The other shape $r$ ranges over $[-1,1)$.
   both tend to $\min(0,Z)$. At a right contact the location sign reverses.
   In both cases the inward contact displacement times $n$ has an independent
   exponential limit of rate $1/2$.
+* For $1/2\le r<1$, [location, scale and the contact shape](../../lean/Asymptotics/Families/FKMLContactSpanLimit.lean)
+  have root-$n$ errors with joint limit $(-A/(1+r),rA/(1+r),A)$ at a
+  left contact. At a right contact the location sign reverses. Here
+  $A=\min(0,G/I)$, with $I$ the information for the contact shape at
+  fixed endpoints and $G\sim N(0,I)$. Independently, the inward contact
+  displacement times $n$ is asymptotically exponential of rate $1/2$,
+  and the opposite shift in units of $1/r$ has the unclipped limit $Z$
+  at the fast rate above. The two endpoint limits are independent.
 
 Six **joint laws** remain for a regular opposite side. These free the
 contact shape and a nonempty subset of location and scale, with the
-opposite shape held or free. Four remain for each critical and fractional
-opposite side. Those four free the contact shape together with at least
-two of the other three parameters.
+opposite shape held or free. Three remain for each critical and fractional
+opposite side. Those three free both shapes together with location,
+scale or both.
 Lean proves the [endpoint law](../../lean/Asymptotics/Families/FKMLContactClearance.lean)
 for all remaining subsets. The clearance between the fitted endpoint and the extreme
 observation is [at most $n^{-9/8}$](../../lean/Asymptotics/Families/FKMLContactFreeRate.lean)
