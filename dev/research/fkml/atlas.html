@@ -55,7 +55,7 @@ main{max-width:1320px}.maps{display:grid;grid-template-columns:repeat(3,1fr);gap
 </main>
 <script>
 const el=id=>document.getElementById(id),fmt=x=>Number(x.toFixed(2)).toString().replace('-','−'),txt=(x,y,s,attr='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" '+attr+'>'+s+'</text>',line=(x,y,X,Y,c='#c6d1cd',w=1)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+c+'" stroke-width="'+w+'"/>',dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
-const examples=[['Heavy tails',-.7,-.3],['Logistic',0,0],['Bounded',.3,.3],['Critical',.5,.5],['Mixed',-.2,.8],['Mixed at −1',-1,.8],['Finite mixed',.25,.75],['Two fractional',.6,.9],['Contact',1,.35],['Uniform',1,1]]
+const examples=[['Heavy tails',-.7,-.3],['Logistic',0,0],['Bounded',.3,.3],['One critical',.5,.2],['Two critical',.5,.5],['Mixed',-.2,.8],['Mixed at −1',-1,.8],['Finite mixed',.25,.75],['Two fractional',.6,.9],['Contact',1,.35],['Uniform',1,1]]
 let A=-.7,B=-.3
 examples.forEach(([s,a,b])=>{let btn=document.createElement('button');btn.textContent=s;btn.onclick=()=>set(a,b);el('presets').append(btn)})
 const rules=[
@@ -198,10 +198,10 @@ let n=+(A>=.5)+(B>=.5),joint=['Location, scale and both shapes share the √n bl
 if(Math.min(A,B)===-1||Math.max(A,B)===1)joint+=' Project the Gaussian fit onto the allowed shape directions.'
 let mixed=Math.min(A,B)<.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
 let criticalRegular=Math.min(A,B)<.5&&Math.max(A,B)===.5
-let lean=n===0||(Math.min(A,B)>.5&&Math.max(A,B)<1)||(A===1&&B===1)
+let lean=n===0||criticalRegular||(Math.min(A,B)>.5&&Math.max(A,B)<1)||(A===1&&B===1)
 el('pairNote').hidden=!mixed
 el('pairNote').innerHTML=mixed?pairNote(A,B):''
-el('joint').innerHTML=mixed?mixedLaws(A,B):joint+' <b>'+(lean?'Joint law in Lean · 15/15.':criticalRegular?'All fits with free location in Lean · 8/15.':'Written joint law · consistency in Lean.')+'</b>'
+el('joint').innerHTML=mixed?mixedLaws(A,B):joint+' <b>'+(lean?'Joint law in Lean · 15/15.':'Written joint law · consistency in Lean.')+'</b>'
 el('rows').innerHTML=rules.map((r,i)=>'<tr class="'+([group(a),group(b)].includes(i)?'active':'')+'"><td>'+r.join('</td><td>')+'</td></tr>').join('')}
 function pick(e){
 let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse()),snap=t=>{let v=Math.max(-1,Math.min(1,Math.round(t*100)/100));return Math.abs(v*2-Math.round(v*2))<.056?Math.round(v*2)/2:v}

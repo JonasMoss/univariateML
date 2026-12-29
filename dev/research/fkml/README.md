@@ -203,10 +203,10 @@ laws certifies the output of the numerical search.
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
 * With one shape equal to $1/2$ and the other in $[-1,1/2)$, Lean proves
-  [all eight global laws with free location](../../lean/Asymptotics/Families/FKMLCriticalGlobal.lean),
-  including the four-parameter fit. The endpoint has a normal limit at
-  rate $\sqrt{n\log n}$, independent of the projected root-n block.
-  The seven fits with location held remain in [#142](https://github.com/JonasMoss/univariateML/issues/142).
+  [all 15 global MLE laws](../../lean/Asymptotics/Families/FKMLCriticalHeld.lean)
+  in both orientations. A movable endpoint has a normal limit at rate
+  $\sqrt{n\log n}$, independent of the projected root-n block. With only
+  the opposite shape free, the critical endpoint stays fixed.
 * In either mixed region, $-1\le r<1/2<t<1$, Lean proves all 15
   global MLE laws. These cover [location](../../lean/Asymptotics/Families/FKMLMixedLocation.lean),
   [scale](../../lean/Asymptotics/Families/FKMLScaleOnly.lean),

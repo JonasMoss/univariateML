@@ -689,7 +689,7 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
-**One critical side and one regular side (all free-location laws in Lean).**
+**One critical side and one regular side (all 15 global laws in Lean).**
 Orient the probability coordinate from the critical end. Write $r$ for
 the opposite shape in $[-1,1/2)$ and $D_i$ for the corresponding critical
 gaps in units of twice the true scale. Put $R_n=\sqrt{n\log n}$ and
@@ -726,21 +726,26 @@ regular score vector. This includes $r=-1$. The theorem
 `exists_location_limit` supplies a strongly consistent measurable selection
 that maximizes the likelihood for every $n\ge3$ almost surely.
 
-More generally, [global_limit](../../lean/Asymptotics/Families/FKMLCriticalGlobal.lean)
-covers all eight choices with location free, including the full fit.
-Write $E$ for the critical endpoint and $\Delta E$ for its fitted
-displacement, positive outwards. Write $t=1/2$ for the critical shape.
-For every measurable eventual global maximizer with the specified holds,
+The [joint theorem](../../lean/Asymptotics/Families/FKMLCriticalHeld.lean)
+`regime_limit` covers all 15 nonempty choices of free parameters in both
+orientations. Write $E$ for the critical endpoint and $\Delta E$ for its
+fitted displacement, positive outwards. Write $t=1/2$ for the critical
+shape. Let $a=1$ if location, scale or the critical shape is free and
+$a=0$ otherwise. For every measurable eventual global maximizer with
+the specified holds,
 $$
  \left(R_n\frac{\Delta E}{2\sigma},
  \sqrt n\left(\log(\widehat\sigma/\sigma),\widehat t-t,\widehat r-r\right)\right)
- \Rightarrow (G,Y).
+ \Rightarrow (aG,Y).
 $$
 Here $G$ is standard normal, independent of $Y$. With $I$ the information
 of the three endpoint-preserving scores and $Z\sim N(0,I)$, $Y$ minimizes
 $y^\top I y/2-Z^\top y$ over the allowed directions. Held coordinates
-vanish and $y_r\ge0$ when $r=-1$. The same file proves existence of
-a strongly consistent measurable maximizing selection for each fit.
+vanish and $y_r\ge0$ when $r=-1$. Holding location adds the constraint
+$y_t=y_{\log\sigma}/2$. Thus when just scale or just the critical shape
+is free, its root-n error vanishes and the endpoint gives its faster law.
+The theorem `exists_regime_limit` supplies a strongly consistent measurable
+maximizing selection for each fit.
 
 The [comparison](../../lean/Asymptotics/Families/FKMLCriticalMulti.lean)
 uses the location-only maximum as a stationary reference. The
@@ -750,8 +755,15 @@ the reference. The [likelihood bound](../../lean/Asymptotics/Families/FKMLMultiS
 combines this loss with the quadratic cost in the central coordinates.
 Its [curvature estimate](../../lean/Asymptotics/Families/FKMLMultiPenalty.lean)
 allows the fitted shape to cross $1/2$ in either direction.
-The seven nonempty choices with location held remain open in
-[#142](https://github.com/JonasMoss/univariateML/issues/142).
+
+With location held, the [trial construction](../../lean/Asymptotics/Families/FKMLCriticalHeldChart.lean)
+matches the reference endpoint by changing scale when available or
+the critical shape otherwise. For normalized outward shift $b$, the
+exact relation is $\widehat\sigma/\sigma=(1+b)\widehat t/t$.
+The [quadratic comparison](../../lean/Asymptotics/Families/FKMLCriticalHeldCost.lean)
+controls the error from replacing this curved constraint by its tangent.
+If only the opposite shape is free, the endpoint is fixed and the
+reference score term vanishes because the two shifts coincide.
 
 **One fractional side and one regular side (verified in Lean).**
 Orient the quantile from the fractional endpoint, with shape
