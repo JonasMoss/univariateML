@@ -22,7 +22,7 @@ namespace Asymptotics.FKMLMixed
 variable {t r p : ℝ}
 
 private theorem slope_limit (ht : t ∈ Ico (1 / 2 : ℝ) 1)
-    (hr : r ∈ Ico (-1 : ℝ) 1) (hp : p ∈ Ioc (0 : ℝ) 1) :
+    (hr : r ∈ Icc (-1 : ℝ) 1) (hp : p ∈ Ioc (0 : ℝ) 1) :
     ∃ l : ℝ, Tendsto (fastSlope r) ((𝓝 t) ×ˢ (𝓝[Ioo (0 : ℝ) 1] p)) (𝓝 l) := by
   have ht' := sub_pos.mpr ht.2
   have h₁ : ContinuousAt fastFactor t := by unfold fastFactor; fun_prop (disch := positivity)
@@ -35,17 +35,17 @@ private theorem slope_limit (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     rcases hp.2.eq_or_lt with h|h
     · subst p
       have hl : 𝓝[Ioo (0 : ℝ) 1] 1 ≤ 𝓝[<] 1 := nhdsWithin_mono _ Ioo_subset_Iio_self
-      exact ⟨_, (far_leftScore_wide ht hr).mono_left (prod_mono le_rfl hl),
-        _, (far_fastH_wide ht hr).mono_left (prod_mono le_rfl hl)⟩
+      exact ⟨_, (far_leftScore_closed ht hr).mono_left (prod_mono le_rfl hl),
+        _, (far_fastH_closed ht hr).mono_left (prod_mono le_rfl hl)⟩
     have hl : ((𝓝 t) ×ˢ (𝓝[Ioo (0 : ℝ) 1] p)) ≤ 𝓝 (t,p) := by
       rw [nhds_prod_eq]
       exact prod_mono le_rfl nhdsWithin_le_nhds
-    exact ⟨_, (continuousAt_leftScore_wide ht hr ⟨hp.1,h⟩).tendsto.mono_left hl,
-      _, (continuousAt_fastH_wide ht hr ⟨hp.1,h⟩).tendsto.mono_left hl⟩
+    exact ⟨_, (continuousAt_leftScore_closed ht hr ⟨hp.1,h⟩).tendsto.mono_left hl,
+      _, (continuousAt_fastH_closed ht hr ⟨hp.1,h⟩).tendsto.mono_left hl⟩
   obtain ⟨L, hL, H, hH⟩ := hL
   exact ⟨_, ((h₂.tendsto.comp ha).mul hL).add ((h₁.tendsto.comp ha).mul hH)⟩
 
-theorem fast_bound_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1)
+theorem fast_bound_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
     (hne : Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * fastSlope r z)
       ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 1)) : FastSlopeBound t r := by
   intro k hk
@@ -109,6 +109,11 @@ theorem fast_bound_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : �
       hA.mono fun _ ha _ hp hs ↦ hAB ha (hsub ⟨hs,hp⟩)⟩
   obtain ⟨C,hC,hU⟩ := hu
   exact ⟨C,hC,hU.mono fun _ ha _ hp ↦ ha _ hp ⟨hp.1.le,hp.2.le⟩⟩
+
+theorem fast_bound_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) 1)
+    (hne : Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * fastSlope r z)
+      ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 1)) : FastSlopeBound t r :=
+  fast_bound_closed ht ⟨hr.1, hr.2.le⟩ hne
 
 theorem fast_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
     (hne : Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * fastSlope r z)

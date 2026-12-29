@@ -613,6 +613,58 @@ one-half claim. With both shapes held the fit is always uniform.
 
 ## One contact side
 
+**Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
+At $\mu_0=\sigma_0=1$, eight of the 15 free subsets have estimator
+limits in each of the three regimes, with either endpoint in contact.
+The other shape $r$ ranges over $[-1,1)$.
+
+* With [location alone](../../lean/Asymptotics/Families/FKMLContactLocation.lean)
+  free, the fitted endpoint equals the extreme observation. With
+  [scale alone](../../lean/Asymptotics/Families/FKMLContactScale.lean)
+  free, the same equality holds with probability tending to one.
+  In both cases the inward movement times $n$ has an exponential
+  limit of rate $1/2$.
+* With [the contact shape alone](../../lean/Asymptotics/Families/FKMLContactShape.lean)
+  or [both shapes](../../lean/Asymptotics/Families/FKMLContactShapePair.lean)
+  free, the contact shape stays at one almost surely for $n\ge3$.
+  Thus the other shape has the same law as when fitted alone.
+  See the [regular](../../lean/Asymptotics/Families/FKMLContactRegular.lean)
+  and [paired regular](../../lean/Asymptotics/Families/FKMLContactShapeRegular.lean)
+  proofs for $r<1/2$, the [critical proof](../../lean/Asymptotics/Families/FKMLContactRegularCritical.lean)
+  for $r=1/2$ and the [fractional proof](../../lean/Asymptotics/Families/FKMLContactShapeFractional.lean)
+  for $r>1/2$.
+* For $r<1/2$, [location and scale together](../../lean/Asymptotics/Families/FKMLContactRegularLocScale.lean)
+  give a sixth law. At a left contact, both errors times $\sqrt n$
+  converge to the same centered Gaussian with variance equal to the
+  reciprocal of the profiled scale information. At a right contact
+  the location error changes sign. The inward endpoint displacement
+  times $n$ has an independent exponential limit of rate $1/2$.
+* At $r=1/2$, [location and scale together](../../lean/Asymptotics/Families/FKMLContactLocScaleCritical.lean)
+  have the same sign pattern and independent endpoint law. The coefficient
+  rate is $\sqrt{n\log n}$ and the Gaussian standard deviation is $2/3$.
+* For $1/2<r<1$, [the location-scale pair](../../lean/Asymptotics/Families/FKMLContactFractionalFit.lean)
+  has rate $n^r$. The scaled scale error converges to the fractional
+  Poisson score root divided by $1+r$. Location has the same limit at
+  a left contact and its negative at a right contact. The scaled contact
+  displacement retains its independent exponential law.
+* With [location and the opposite shape](../../lean/Asymptotics/Families/FKMLContactOppositeFast.lean)
+  free, the critical and fractional proofs give an exponential location
+  limit independent of the shape error. The [regular proof](../../lean/Asymptotics/Families/FKMLContactShiftLimit.lean)
+  gives the same independence, including at the lower shape bound. The shape law agrees with the fit at known location.
+
+* With scale and the opposite shape free, [scale pinning](../../lean/Asymptotics/Families/FKMLContactScaleOppositePin.lean)
+  gives the same independent exponential law for $n(1-\hat\sigma)$.
+  The [regular proof](../../lean/Asymptotics/Families/FKMLContactScaleShiftLimit.lean)
+  and [critical and fractional proofs](../../lean/Asymptotics/Families/FKMLContactScaleOppositeFast.lean)
+  give the same shape limit as when fitted alone.
+
+Seven subsets per regime remain. With the contact shape held, only the
+joint fit of location, scale and the opposite shape remains. With the contact shape free, each nonempty subset
+of location and scale remains, with the opposite shape held or free.
+When location is free and the contact shape held, the endpoint limit
+already holds with nuisance parameters free. This count excludes
+likelihood gains and selection probabilities.
+
 The following rule includes every nonempty subset of free coordinates.
 In this section only one true shape is one.
 Use the chart in [the previous result](asymptotics.md#extension-to-arbitrary-fkml-holds),

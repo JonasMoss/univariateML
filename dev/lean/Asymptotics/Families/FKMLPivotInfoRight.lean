@@ -14,7 +14,7 @@ set_option linter.style.header false
 
 ## Deviations
 Issue #114. At the right end the transport estimate uses the strict
-half condition only on the right shape. The left shape may be fractional.
+half condition only on the right shape. The left shape may be fractional or at contact.
 -/
 
 @[expose] public section
@@ -24,7 +24,7 @@ open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal
 namespace Asymptotics.FKMLRegular
 
 variable {q : Chart} {p s : ℝ} (hs : 0 < q.1.2)
-    (ha : q.2.1 ∈ Ico (1 / 2 : ℝ) 1) (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    (ha : q.2.1 ∈ Icc (1 / 2 : ℝ) 1) (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
 include hs ha hb
 
 private theorem right_flux_bound (hp : p ∈ Ioo (0 : ℝ) 1) (hpos : 0 < s)
@@ -54,7 +54,7 @@ private theorem right_flux_bound (hp : p ∈ Ioo (0 : ℝ) 1) (hpos : 0 < s)
   have hd : ‖h‖ * drift q.2.1 q.2.2 p ≤ ‖h‖ / s * min p (1 - p) * slopeQ q.2.1 q.2.2 p := by
     rw [div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hpos]
     linarith only [mul_le_mul_of_nonneg_left hr.2.2 (norm_nonneg h)]
-  have hab {z : ℝ} (hz : z ∈ Ico (-1 : ℝ) 1) : |z - 1| ≤ 2 := by
+  have hab {z : ℝ} (hz : z ∈ Icc (-1 : ℝ) 1) : |z - 1| ≤ 2 := by
     rw [abs_le]; constructor <;> linarith [hz.1, hz.2]
   have ht' : trial q.2.1 q.2.2 (h 0) (h 1) (h 2) (h 3) u = quantile q.2.1 q.2.2 p := by
     apply mul_left_cancel₀ hs.ne'
@@ -73,7 +73,7 @@ private theorem right_flux_bound (hp : p ∈ Ioo (0 : ℝ) 1) (hpos : 0 < s)
   rw [show h = t • v from rfl, norm_smul, Real.norm_eq_abs, div_pow, mul_pow, sq_abs]
   ring
 
-theorem mixed_flux_right_closed (v : ScoreSpace) :
+theorem mixed_flux_right_contact (v : ScoreSpace) :
     Tendsto (flux q v) (𝓝[<] 1) (𝓝 0) := by
   obtain ⟨c, hc, hc'⟩ := exists_between (max_lt (by norm_num : (0 : ℝ) < 1 / 2) hb.2)
   obtain ⟨hc0, hcb⟩ := max_lt_iff.mp hc
@@ -103,6 +103,12 @@ theorem mixed_flux_right_closed (v : ScoreSpace) :
   rw [Real.norm_eq_abs]
   exact (right_flux_bound hs ha hb (p := t) ⟨by linarith [h.2], by linarith [h.1]⟩
     (rpow_pos_of_pos h.1 _) h₁ h₂ v).trans (hbnd _ h.1 _ (min_le_right _ _))
+
+omit ha hb in
+theorem mixed_flux_right_closed (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (v : ScoreSpace) :
+    Tendsto (flux q v) (𝓝[<] 1) (𝓝 0) :=
+  mixed_flux_right_contact hs ⟨ht.1, ht.2.le⟩ hr v
 
 omit ha hb in
 theorem mixed_flux_right (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1) (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (v : ScoreSpace) :

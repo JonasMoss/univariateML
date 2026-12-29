@@ -24,8 +24,8 @@ namespace Asymptotics.FKMLMixed
 
 attribute [local instance] poissonLaw_probability
 
-theorem fast_slope_near_wide {t r : ℝ} (ht : t ∈ Ico (1 / 2 : ℝ) 1)
-    (hr : r ∈ Ico (-1 : ℝ) 1) :
+theorem fast_slope_near_closed {t r : ℝ} (ht : t ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : r ∈ Icc (-1 : ℝ) 1) :
     Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * fastSlope r z)
       ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 1) := by
   have ht0 : 0 < t := by linarith [ht.1]
@@ -33,8 +33,8 @@ theorem fast_slope_near_wide {t r : ℝ} (ht : t ∈ Ico (1 / 2 : ℝ) 1)
   have hf : ContinuousAt fastFactor t := by unfold fastFactor; fun_prop (disch := positivity)
   have hd : ContinuousAt fastFactorD t := by unfold fastFactorD; fun_prop (disch := positivity)
   have ha : Tendsto Prod.fst ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 t) := tendsto_fst
-  have h := ((hd.tendsto.comp ha).mul (left_near_wide ht hr)).add
-    ((hf.tendsto.comp ha).mul (fast_near_wide ht hr))
+  have h := ((hd.tendsto.comp ha).mul (left_near_closed ht hr)).add
+    ((hf.tendsto.comp ha).mul (fast_near_closed ht hr))
   rw [mul_zero, zero_add, show fastFactor t * ((t - 1) / t ^ 3) = 1 by
     unfold fastFactor
     field_simp
@@ -47,9 +47,19 @@ theorem fast_slope_near_wide {t r : ℝ} (ht : t ∈ Ico (1 / 2 : ℝ) 1)
 variable {q : Chart} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   {a b : Option ℝ} {Q : ℕ → Ω → Chart} [IsProbabilityMeasure P]
 
+theorem fast_envelope_closed (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : q.2.2 ∈ Icc (-1 : ℝ) 1) : FastEnvelope q :=
+  envelope_of_slope hq ht (fast_bound_closed ht hr (fast_slope_near_closed ht hr))
+
+theorem fast_slope_near_wide {t r : ℝ} (ht : t ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : r ∈ Ico (-1 : ℝ) 1) :
+    Tendsto (fun z : ℝ × ℝ ↦ gap z.1 r z.2 ^ 2 * fastSlope r z)
+      ((𝓝 t) ×ˢ (𝓝[>] (0 : ℝ))) (𝓝 1) :=
+  fast_slope_near_closed ht ⟨hr.1, hr.2.le⟩
+
 theorem fast_envelope_wide (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : q.2.2 ∈ Ico (-1 : ℝ) 1) : FastEnvelope q :=
-  envelope_of_slope hq ht (fast_bound_wide ht hr (fast_slope_near_wide ht hr))
+  fast_envelope_closed hq ht ⟨hr.1, hr.2.le⟩
 
 theorem fast_slope_near {t r : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :

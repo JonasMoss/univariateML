@@ -66,7 +66,7 @@ private theorem slow_inverse_error {a b u E : ℝ} {h : ScoreSpace}
   change |u - p + speed a b p h / slopeQ a b p| ≤ _
   rwa [add_div' _ _ _ hD.ne', abs_div, abs_of_pos hD, div_le_iff₀ hD]
 
-variable (hs : 0 < q.1.2) (ha : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+variable (hs : 0 < q.1.2) (ha : q.2.1 ∈ Ioc (1 / 2 : ℝ) 1)
     (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
     (hp : p ∈ Ioo (0 : ℝ) 1) (hpos : 0 < s) (hr : SlowReady q p s)
 include hs ha hb hp hpos hr

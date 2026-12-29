@@ -24,7 +24,7 @@ namespace Asymptotics.FKMLRegular
 
 variable {a b c : ℝ} {q : Chart}
 
-private theorem slow_cost (b : ℝ) (ha : a < 1) (hc : 0 < c) :
+private theorem slow_cost (b : ℝ) (ha : a ≤ 1) (hc : 0 < c) :
     Tendsto (fun p : ℝ ↦ p ^ (c - a) * cost b (1 - p)) (𝓝[>] 0) (𝓝 0) := by
   have hC : ContinuousAt
       (fun p : ℝ ↦ 4 * (1 + |log (1 - p)|) * (1 + (1 - p) ^ b)) 0 := by
@@ -50,7 +50,7 @@ private theorem slow_cost (b : ℝ) (ha : a < 1) (hc : 0 < c) :
       gcongr
     _ = _ := by ring
 
-private theorem slow_ready_left (ha : q.2.1 < 1) (hc : 0 < c) :
+private theorem slow_ready_left (ha : q.2.1 ≤ 1) (hc : 0 < c) :
     ∀ᶠ p : ℝ in 𝓝[>] 0, SlowReady q p (p ^ c) := by
   have hC : ContinuousAt (fun t : ℝ ↦ 1 + |log (1 - t)|) 0 := by
     fun_prop (disch := norm_num)
@@ -98,7 +98,7 @@ private theorem slow_ready_left (ha : q.2.1 < 1) (hc : 0 < c) :
     (ht'.trans (mul_le_mul_of_nonneg_left (by nlinarith) hpos.le))
     (fun _ h ↦ (trial_deriv _ _ _ _ _ _
       ⟨(half_pos hp).trans_le h.1, h.2.trans_lt h2⟩).continuousAt.continuousWithinAt)
-    (fun _ _ ↦ trial_gap hp h2 (by simpa using ha.le) hzero hzero h₁ q.2.2 0 (h 3))
+    (fun _ _ ↦ trial_gap hp h2 (by simpa using ha) hzero hzero h₁ q.2.2 0 (h 3))
   have hue : u ∈ Ioo (0 : ℝ) 1 := ⟨(half_pos hp).trans_le hu.1, hu.2.trans_lt h2⟩
   have hum := le_of_mul_le_mul_left (hub.trans ht') hpos
   have hv : |1 - u - (1 - p)| ≤ R * (1 - p) := by
@@ -131,7 +131,7 @@ private theorem slow_ready_right (hb : q.2.2 < 1) (hc : 0 < c) (hbc : q.2.2 < c)
 
 /-- The local inverse radius on both tails can use an exponent below one
 half, regardless of the fast shape. -/
-theorem slow_ready_tails (ha : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem slow_ready_tails (ha : q.2.1 ∈ Ioc (1 / 2 : ℝ) 1)
     (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) {c : ℝ} (hc : 0 < c) (hbc : q.2.2 < c) :
     ∃ d > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, p ∉ core d →
       SlowReady q p (min p (1 - p) ^ c) := by
