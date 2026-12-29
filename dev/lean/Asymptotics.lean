@@ -56,6 +56,7 @@ public import Asymptotics.Families.FKMLDoublePeak
 public import Asymptotics.Families.FKMLDoubleLimit
 public import Asymptotics.Families.FKMLDoubleOracle
 public import Asymptotics.Families.FKMLDoubleSmooth
+public import Asymptotics.Families.FKMLDoubleGain
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
