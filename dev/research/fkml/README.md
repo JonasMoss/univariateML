@@ -209,7 +209,9 @@ laws certifies the output of the numerical search.
   has an explicit optimizer with high probability. With both shapes held,
   Lean proves a [uniform expansion of the actual likelihood](../../lean/Asymptotics/Families/FKMLDoubleSample.lean)
   and [three global MLE laws with their gains](../../lean/Asymptotics/Families/FKMLDoubleMLE.lean)
-  for location, scale and their joint fit. The 12 moving-shape fits remain open.
+  for location, scale and their joint fit. For the other 12 fits,
+  [conditional transfer](../../lean/Asymptotics/Families/FKMLDoubleTransfer.lean)
+  still requires tightness and uniform shape-score control.
 * With one shape equal to $1/2$ and the other in $[-1,1/2)$, Lean proves
   [all 15 global MLE laws](../../lean/Asymptotics/Families/FKMLCriticalHeld.lean)
   in both orientations. A movable endpoint has a normal limit at rate

@@ -67,6 +67,8 @@ public import Asymptotics.Families.FKMLDoubleMLE
 public import Asymptotics.Families.FKMLDoubleDirections
 public import Asymptotics.Families.FKMLDoubleTrial
 public import Asymptotics.Families.FKMLDoubleMoving
+public import Asymptotics.Families.FKMLDoubleCompare
+public import Asymptotics.Families.FKMLDoubleTransfer
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass

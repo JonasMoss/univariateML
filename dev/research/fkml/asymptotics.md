@@ -752,7 +752,43 @@ Their limit is the projection of two independent standard normals onto
 the line spanned by $(-1,1)$ for location only, the line spanned by
 $(1,1)$ for scale only, or the full plane for both free. The joint
 log likelihood gain tends to half the squared length of the projection.
-The 12 fits with at least one moving shape remain open.
+
+**Moving shapes (conditional transfer for the other 12 fits).**
+The [exact coordinates](../../lean/Asymptotics/Families/FKMLDoubleDirections.lean)
+also work when one or both shapes move. For positive fitted shapes $a,b$
+and scale $s$, put
+$$
+ y=(s(a-1/2)/a,\ s(b-1/2)/b),\qquad
+ d=(s/a-\mu,\ \mu+s/b-2).
+$$
+Then $d_0=2s-1-(\mu-1)-2y_0$ and
+$d_1=2s-1+(\mu-1)-2y_1$. These are exact linear relations, and each
+held shape sets the corresponding component of $y$ to zero. Choose a
+linear map $L$ assigning to each allowed endpoint displacement $d$ one
+compatible $y$. The residual $y-Ld$ lies in the shape subspace with
+endpoints fixed.
+
+The [trial construction](../../lean/Asymptotics/Families/FKMLDoubleTrial.lean)
+inverts the coordinates $(e,x)=(R_nd,\sqrt n(y-Ld))$. Uniformly on
+bounded sets of admissible $(e,x)$ it preserves every hold, realizes
+$e$ exactly and gives $\sqrt n(a-1/2,b-1/2)=x+o(1)$.
+With high probability all these trials have finite likelihood.
+[moving_window](../../lean/Asymptotics/Families/FKMLDoubleMoving.lean)
+splits their actual gain into the fixed-shape endpoint gain and the
+integral of the shape score with the fitted endpoints fixed.
+
+For a measurable report of a global fit with eventually positive shapes
+in probability, [moving_limit](../../lean/Asymptotics/Families/FKMLDoubleTransfer.lean)
+gives the projected joint law of the endpoint errors, ordinary shape
+errors and gain under two remaining statistical hypotheses.
+
+* The split coordinates $(e,x)$ of the maximizer are tight.
+* On every bounded trial set, the normalized shape score at each fraction
+  $u\in[0,1]$ of the fitted shape segment differs uniformly from
+  $Z_n-uJ\sqrt n(a-1/2,b-1/2)$ by $o_P(1)$. The precise hypothesis is
+  [UniformScores](../../lean/Asymptotics/Families/FKMLDoubleCompare.lean).
+
+Neither hypothesis is established here for the 12 moving-shape fits.
 
 **One critical side and one regular side (all 15 global laws in Lean).**
 Orient the probability coordinate from the critical end. Write $r$ for
