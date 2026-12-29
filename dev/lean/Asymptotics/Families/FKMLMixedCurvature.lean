@@ -70,7 +70,7 @@ private theorem piece_upper {a x D : ℝ} (ha : a ∈ Ioo (0 : ℝ) 1) (hx : 0 <
       ring_nf
     _ ≤ _ := by gcongr
 
-theorem curvature_lower (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1)
+theorem curvature_lower_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1)
     (hp : p ∈ Ioo (0 : ℝ) 1) (hl : 1 / 2 ≤ p) :
     -(32 + 8 * ((1-p)^(-r))^2) ≤ curvature t r p := by
   have ht0 : 0 < t := by linarith [ht.1]
@@ -94,8 +94,13 @@ theorem curvature_lower (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (0 : �
     (show 0 ≤ 32 + 8 * ((1-p)^(-r))^2 by positivity), pow_le_pow_left₀
       (by positivity) ha 2]
 
+theorem curvature_lower (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) 1)
+    (hp : p ∈ Ioo (0 : ℝ) 1) (hl : 1 / 2 ≤ p) :
+    -(32 + 8 * ((1-p)^(-r))^2) ≤ curvature t r p :=
+  curvature_lower_closed ⟨ht.1.le, ht.2⟩ hr hp hl
+
 /-- When moving towards the opposite endpoint, preserve half its true gap. -/
-theorem guard_opposite (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) (1 / 2))
+theorem guard_opposite_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) (1 / 2))
     {v : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) (hv : v ∈ Ioo (0 : ℝ) 1) (hl : 1 / 2 ≤ v)
     (hh : gap t r v - gap t r p ≤ (1 - p) ^ r / 2) :
     (1-v)^(-r) ≤ 6 * (1-p)^(-r) := by
@@ -120,5 +125,11 @@ theorem guard_opposite (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ
   rw [rpow_neg hy.le, rpow_neg hx.le, ← div_eq_mul_inv, inv_le_iff_one_le_mul₀ (by positivity),
     div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
   nlinarith [self_le_rpow_of_le_one hy.le (by linarith) (show r ≤ 1 by linarith [hr.2]), hr.2]
+
+theorem guard_opposite (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (0 : ℝ) (1 / 2))
+    {v : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) (hv : v ∈ Ioo (0 : ℝ) 1) (hl : 1 / 2 ≤ v)
+    (hh : gap t r v - gap t r p ≤ (1 - p) ^ r / 2) :
+    (1-v)^(-r) ≤ 6 * (1-p)^(-r) :=
+  guard_opposite_closed ⟨ht.1.le, ht.2⟩ hr hp hv hl hh
 
 end Asymptotics.FKMLMixed

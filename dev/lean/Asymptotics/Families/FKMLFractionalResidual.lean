@@ -34,11 +34,11 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 def Interior (t r : ℝ) (p : ℕ → ℝ) (n : ℕ) (h : ℝ) :=
   ∀ i < n, 0 < gap t r (p i) ∧ 0 < gap t r (p i) + h
 
-theorem pole_sign (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+theorem pole_sign_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     {p : ℕ → ℝ} {n : ℕ} {h : ℝ} (hi : Interior t r p n h) :
     (∀ i < n, basePole t r (p i) ≤ poleTerm t r (p i) h) ∨
     (∀ i < n, poleTerm t r (p i) h ≤ basePole t r (p i)) := by
-  have hb := (sub_pos.mpr (exponent ht).1).le
+  have hb := (sub_pos.mpr ((one_lt_div (by linarith [ht.1] : 0 < t)).mpr ht.2)).le
   rcases le_total h 0 with hh | hh
   · left
     intro i i'
@@ -48,6 +48,12 @@ theorem pole_sign (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     intro i i'
     exact mul_le_mul_of_nonneg_left (sub_le_sub
       (inv_anti₀ (by simpa using (hi i i').1) (by linarith)) le_rfl) hb
+
+theorem pole_sign (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+    {p : ℕ → ℝ} {n : ℕ} {h : ℝ} (hi : Interior t r p n h) :
+    (∀ i < n, basePole t r (p i) ≤ poleTerm t r (p i) h) ∨
+    (∀ i < n, poleTerm t r (p i) h ≤ basePole t r (p i)) :=
+  pole_sign_closed ⟨ht.1.le, ht.2⟩ hi
 
 theorem score_identity (s : IIDSample P (gapLaw t r)) {n : ℕ} (hn : 0 < n)
     (w : Ω) (v : ℝ) {p : ℕ → ℝ} (hp : ∀ j, s.obs j w = gap t r (p j)) :

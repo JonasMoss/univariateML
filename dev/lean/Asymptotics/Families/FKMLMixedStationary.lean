@@ -254,8 +254,8 @@ private theorem equation (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain
   simp_rw [fromSide_obs s d hw]
   exact div_eq_zero_iff.mpr (.inl hsum)
 
-theorem global_equation (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem global_equation_closed (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (hk : q ∈ holds none σ a b)
     {Q : ℕ → Ω → Chart} (hf : GlobalFit s hq σ a b Q) :
     ∀ᵐ w ∂P, ∀ᶠ n in atTop,
@@ -279,5 +279,18 @@ theorem global_equation (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
   filter_upwards [hs, hw, hm.eventually (Ioo_mem_nhds ht0 ht.2), eventually_gt_atTop 0]
     with n h hz ha hn
   exact equation s d hq ht0 hz.1.1 ha hn hi h
+
+theorem global_equation (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (hk : q ∈ holds none σ a b)
+    {Q : ℕ → Ω → Chart} (hf : GlobalFit s hq σ a b Q) :
+    ∀ᵐ w ∂P, ∀ᶠ n in atTop,
+      let x := orient d q
+      let v := scaledShift d q Q n w
+      v ∈ FKMLJoint.region x.2.1 x.2.2 (gaps s d q) n w ∧
+      residualAt (gaps s d q) n w v +
+        scaledSum (fromSide s d) (remainder x.2.1 x.2.2) x.2.1 n w +
+        driftSum d q (Q n w) (fun i ↦ s.obs i w) n = 0 :=
+  global_equation_closed s d hq ⟨ht.1.le, ht.2⟩ hr hk hf
 
 end Asymptotics.FKMLMixed

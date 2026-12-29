@@ -40,6 +40,7 @@ public import Asymptotics.Families.FKMLCriticalOracle
 public import Asymptotics.Families.FKMLCriticalCross
 public import Asymptotics.Families.FKMLCriticalJoint
 public import Asymptotics.Families.FKMLCriticalCompare
+public import Asymptotics.Families.FKMLCriticalResidual
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass

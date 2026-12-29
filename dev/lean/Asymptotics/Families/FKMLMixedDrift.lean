@@ -24,7 +24,12 @@ namespace Asymptotics.FKMLMixed
 
 variable {t r p : ℝ}
 
-private theorem far (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 0)
+private theorem exponent_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) :
+    1 < 1/t ∧ 1/t ≤ 2 := by
+  have ht0 : 0 < t := by linarith [ht.1]
+  exact ⟨(one_lt_div ht0).mpr ht.2, (div_le_iff₀ ht0).mpr (by linarith [ht.1])⟩
+
+private theorem far (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 0)
     (hp : p ∈ Ioo (0 : ℝ) 1) (hl : 1 / 2 ≤ p) :
     |curvature t r p + (1/t-1) / (gap t r p)^2| ≤ 400 := by
   have ht0 : 0 < t := by linarith [ht.1]
@@ -68,7 +73,7 @@ private theorem far (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 
       _ ≤ _ := by linarith
   have hg : 1 / 2 ≤ gap t r p := hl.trans ((self_le_rpow_of_le_one hx.le hp.2.le ht.2.le).trans
     (power_le_gap ht0 ⟨hr.1, by linarith [hr.2]⟩ ⟨hx.le,hp.2⟩))
-  have he := exponent ht
+  have he := exponent_closed ht
   have hβ : 0 < 1/t-1 := by linarith [he.1]
   have hg0 : 0 < gap t r p := by linarith
   have hc : (1/t-1) / (gap t r p)^2 ≤ 4 := by
@@ -100,11 +105,11 @@ private theorem cutoff {b k : ℝ} (hb : 0 < b) (hk : 0 < k) :
     (eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)))).and
     (h.eventually (ge_mem_nhds hk))).exists
 
-private theorem envelope (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
+private theorem envelope (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
     {ε : ℝ} (hε : 0 < ε) :
     ∃ C ≥ (400 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, p ≤ 1 / 2 → |curvature t r p + (1/t-1) / (gap t r p)^2| ≤
       C + ε * ((1/t-1) / (gap t r p)^2) := by
-  have he := exponent ht
+  have he := exponent_closed ht
   have hb : 0 < 1/t-1 := sub_pos.mpr he.1
   obtain ⟨c,hc,hk⟩ := cutoff hb (show 0 < ε*(1/t-1)/7400 by positivity)
   have hc0 := hc.1
@@ -112,7 +117,7 @@ private theorem envelope (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : 
   have ht0 : 0 < t := by linarith [ht.1]
   have hr' : r ∈ Icc (-1 : ℝ) 1 := ⟨hr.1, by linarith [hr.2]⟩
   have hg := (rpow_pos_of_pos hp.1 t).trans_le (power_le_gap ht0 hr' ⟨hp.1.le,hp.2⟩)
-  apply (FKMLFractionalDensity.curvature_error ht hr' ⟨hp.1,hl⟩).trans
+  apply (FKMLFractionalDensity.curvature_error_closed ht hr' ⟨hp.1,hl⟩).trans
   rcases le_total c (gap t r p) with h|h
   · exact (mul_le_mul_of_nonneg_left (rpow_le_rpow_of_nonpos hc0 h
       (show 1/t-3 ≤ 0 by linarith [he.2])) (by norm_num : (0 : ℝ) ≤ 7400)).trans
@@ -126,7 +131,7 @@ private theorem envelope (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : 
 variable {q : Chart}
 
 
-private theorem step (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1) (hr : q.2.2 ∈ Icc (-1 : ℝ) 1)
+private theorem step (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1) (hr : q.2.2 ∈ Icc (-1 : ℝ) 1)
     {x y C ε a : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) (hy : y ∈ Ioo (0 : ℝ) 1)
     (hxy : x ≤ y) (hC : 0 ≤ C) (hε : 0 < ε)
     (h : ∀ v ∈ Icc x y, a * (curvature q.2.1 q.2.2 v + (1 / q.2.1 - 1) / (gap q.2.1 q.2.2 v) ^ 2)
@@ -168,7 +173,7 @@ private theorem step (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1) (hr : q.2.2 ∈ Icc (-
 
 def weight (r p : ℝ) := ((1-p)^(-r))^2
 
-theorem signed_increment (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem signed_increment_closed (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) {ε : ℝ} (hε : 0 < ε) :
     ∃ C > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, ∀ u ∈ Ioo (0 : ℝ) 1, ∀ a : ℝ,
       (a = 1 ∨ a = -1) →
@@ -189,7 +194,7 @@ theorem signed_increment (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
     rcases le_total v (1/2) with hl|hl
     · have hh := abs_le.mp (h v hv hl)
       rcases hb with rfl|rfl <;> linarith
-    have he := sub_pos.mpr (exponent ht).1
+    have he := sub_pos.mpr (exponent_closed ht).1
     have hd : 0 ≤ (1/q.2.1-1) / (gap q.2.1 q.2.2 v)^2 := by positivity
     apply le_add_of_le_of_nonneg _ (mul_nonneg hε.le hd)
     rcases le_or_gt q.2.2 0 with hr0|hr0
@@ -202,13 +207,13 @@ theorem signed_increment (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
       have hβ : (1/q.2.1-1) / (gap q.2.1 q.2.2 v)^2 ≤ 4 := by
         have : 0 < gap q.2.1 q.2.2 v := by linarith
         rw [div_le_iff₀ (by positivity)]
-        nlinarith [(exponent ht).2]
+        nlinarith [(exponent_closed ht).2]
       linarith [curvature_nonpos ⟨ht0,ht.2⟩ hr1 hv]
-    have hg'' := guard_opposite ht ⟨hr0,hr.2⟩ hp hv hl
+    have hg'' := guard_opposite_closed ht ⟨hr0,hr.2⟩ hp hv hl
       ((hg'.resolve_left (by norm_num)).resolve_left hr0.not_ge)
     have hsq := pow_le_pow_left₀ (rpow_nonneg (sub_nonneg.mpr hv.2.le) _) hg'' 2
     unfold weight at *
-    linarith [curvature_lower ht hr1 hv hl]
+    linarith [curvature_lower_closed ht hr1 hv hl]
   rcases le_total p u with hpu|hpu
   · apply step ht hr' hp hu hpu (by positivity) hε
     intro v hv
@@ -223,6 +228,16 @@ theorem signed_increment (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
   apply H v hv' (-a) (by rcases ha with rfl|rfl <;> norm_num)
   exact Or.inr (Or.inr ((sub_nonpos.mpr ((gap_strictMonoOn ht0 _).monotoneOn hv' hp hv.2)).trans
     (div_nonneg (rpow_nonneg (sub_nonneg.mpr hp.2.le) _) (by norm_num))))
+
+theorem signed_increment (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, ∀ u ∈ Ioo (0 : ℝ) 1, ∀ a : ℝ,
+      (a = 1 ∨ a = -1) →
+      (a = 1 ∨ q.2.2 ≤ 0 ∨ gap q.2.1 q.2.2 u - gap q.2.1 q.2.2 p ≤ (1-p)^q.2.2 / 2) →
+      a * (regularPart q u - regularPart q p) ≤
+        (C + 300 * weight q.2.2 p) * |gap q.2.1 q.2.2 u - gap q.2.1 q.2.2 p| +
+        ε * |basePole q.2.1 q.2.2 u - basePole q.2.1 q.2.2 p| :=
+  signed_increment_closed ⟨ht.1.le, ht.2⟩ hr hε
 
 theorem regular_increment (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1) (hr : q.2.2 ∈ Icc (-1 : ℝ) 0)
     {ε : ℝ} (hε : 0 < ε) :
@@ -322,8 +337,85 @@ theorem pole_dominates (s : IIDSample P unitLaw) (ht : t ∈ Ioo (1 / 2 : ℝ) 1
       · rw [mul_zero]; positivity
 
 
-private theorem weight_control (s : IIDSample P unitLaw) (hr : r < 1 / 2)
-    (ht : t ∈ Ioo (1 / 2 : ℝ) 1) {R C : ℝ} (hR : 0 < R) (hC : 0 < C) :
+/-- Integrating over a whole truncated tail retains the logarithmic
+divergence at the critical shape. The cutoff is fixed before sampling. -/
+theorem inverse_band (s : IIDSample P unitLaw) {M : ℝ} (hM : 0 < M) :
+    ∃ a > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ (n : ℕ) in atTop, M * n ≤
+      ∑ i ∈ Finset.range n, (Ioo a (1/2)).indicator (fun p : ℝ ↦ p⁻¹) (s.obs i w) := by
+  let a := (1/2 : ℝ) / exp (M + 1)
+  have ha : 0 < a := by unfold a; positivity
+  have ha' : a < 1/2 := div_lt_self (by norm_num) (one_lt_exp_iff.mpr (by linarith))
+  refine ⟨a, ha, ?_⟩
+  have hu : Ioo a (1/2) ⊆ Ioo (0 : ℝ) 1 := Ioo_subset_Ioo ha.le (by norm_num)
+  have hc : ContinuousOn (fun x : ℝ ↦ x⁻¹) (Icc a (1/2)) :=
+    continuousOn_id.inv₀ (fun _ hx ↦ (ha.trans_le hx.1).ne')
+  have hi : IntegrableOn (fun x : ℝ ↦ x⁻¹) (Ioo a (1/2)) unitLaw := by
+    rw [IntegrableOn, unitLaw, Measure.restrict_restrict_of_subset hu]
+    exact hc.integrableOn_Icc.mono_set Ioo_subset_Icc_self
+  have h := s.empiricalMean_tendsto_ae ((show Measurable (fun p : ℝ ↦ p⁻¹) by fun_prop).indicator measurableSet_Ioo)
+    (hi.integrable_indicator measurableSet_Ioo)
+  have he : (∫ p in Ioo a (1/2), p⁻¹ ∂unitLaw) = M + 1 := by
+    rw [unitLaw, Measure.restrict_restrict_of_subset hu, ← integral_Ioc_eq_integral_Ioo,
+      ← intervalIntegral.integral_of_le ha'.le, integral_inv_of_pos ha (by norm_num)]
+    rw [show (1/2:ℝ) / a = exp (M+1) by unfold a; field_simp, log_exp]
+  rw [integral_indicator measurableSet_Ioo, he] at h
+  filter_upwards [h] with w hw
+  filter_upwards [hw.eventually (le_mem_nhds (show M < M+1 by linarith)),
+    eventually_gt_atTop 0] with n hn hn'
+  simpa [empiricalMean, smul_eq_mul, le_inv_mul_iff₀ (Nat.cast_pos.mpr hn' : (0 : ℝ) < n),
+    mul_comm] using hn
+
+theorem critical_gap_upper (hr : r ∈ Icc (-1 : ℝ) 1) {p : ℝ}
+    (hp : p ∈ Ioo (0 : ℝ) (1/2)) : gap (1/2) r p ≤ 3 * √p := by
+  apply (gap_le_power_add (by norm_num : (0:ℝ) < 1/2) hr ⟨hp.1.le,hp.2.le⟩).trans
+  rw [← sqrt_eq_rpow]
+  nlinarith [Real.sqrt_nonneg p, Real.sq_sqrt hp.1.le, hp.1, hp.2]
+
+theorem critical_pole_dominates (s : IIDSample P unitLaw)
+    (hr : r ∈ Icc (-1 : ℝ) 1) {M : ℝ} (hM : 0 < M) :
+    ∃ δ > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n in atTop, ∀ h : ℝ, |h| ≤ δ →
+      Interior (1/2) r (fun i ↦ s.obs i w) n h →
+      M * n * |h| ≤ ∑ i ∈ Finset.range n,
+        |poleTerm (1/2) r (s.obs i w) h - basePole (1/2) r (s.obs i w)| := by
+  obtain ⟨a,ha,H⟩ := inverse_band s (show 0 < 12 * M by positivity)
+  refine ⟨√a, sqrt_pos.mpr ha, ?_⟩
+  filter_upwards [H] with w hw
+  filter_upwards [hw] with n hn h hh hi
+  apply le_of_mul_le_mul_left _ (by norm_num : (0:ℝ) < 12)
+  rw [show 12 * (M * n * |h|) = |h| * (12 * M * n) by ring]
+  refine (mul_le_mul_of_nonneg_left hn (abs_nonneg _)).trans ?_
+  rw [Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i hi' ↦ ?_
+  rw [Set.indicator]
+  split
+  · rename_i hp
+    have hx := hi i (Finset.mem_range.mp hi')
+    have h0 := ha.trans hp.1
+    have hg := critical_gap_upper hr ⟨h0, hp.2⟩
+    have hy : gap (1/2) r (s.obs i w) + h ≤ 4 * √(s.obs i w) := by
+      linarith [le_abs_self h, sqrt_le_sqrt hp.1.le]
+    have hxy := mul_le_mul hg hy hx.2.le (by positivity)
+    have hu := reciprocal_lower hx.1 hx.2 (by norm_num : 0 < 1/(1/2:ℝ)-1)
+      rfl (show gap (1/2) r (s.obs i w) * (gap (1/2) r (s.obs i w) + h) ≤
+        12 * s.obs i w by nlinarith [Real.sq_sqrt h0.le])
+    simp only [basePole, poleTerm, add_zero, mul_sub, sub_sub_sub_cancel_right]
+    rw [← div_eq_mul_inv, div_le_iff₀ h0]
+    norm_num at hu ⊢
+    linarith
+  · rw [mul_zero]; positivity
+
+theorem pole_dominates_closed (s : IIDSample P unitLaw) (ht : t ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : r ∈ Icc (-1 : ℝ) 1) {M : ℝ} (hM : 0 < M) :
+    ∃ δ > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n in atTop, ∀ h : ℝ, |h| ≤ δ →
+      Interior t r (fun i ↦ s.obs i w) n h →
+      M * n * |h| ≤ ∑ i ∈ Finset.range n,
+        |poleTerm t r (s.obs i w) h - basePole t r (s.obs i w)| := by
+  rcases ht.1.eq_or_lt with h|h
+  · subst t; exact critical_pole_dominates s hr hM
+  exact pole_dominates s ⟨h,ht.2⟩ hr hM
+
+private theorem weight_control_closed (s : IIDSample P unitLaw) (hr : r < 1 / 2)
+    (ht : t ∈ Ico (1 / 2 : ℝ) 1) {R C : ℝ} (hR : 0 < R) (hC : 0 < C) :
     ∃ K > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n in atTop,
       (∑ i ∈ Finset.range n, (C + 300 * weight r (s.obs i w))) ≤ K * n ∧
       ∀ i < n, ∀ H : ℝ, (n : ℝ)^t * H ≤ R → H ≤ (1-s.obs i w)^r / 2 := by
@@ -353,10 +445,17 @@ private theorem weight_control (s : IIDSample P unitLaw) (hr : r < 1 / 2)
   rw [rpow_neg hy.le,one_div,inv_mul_eq_div,le_div_iff₀ (by positivity)] at hmax'
   have hs : sqrt (n : ℝ) ≤ (n : ℝ)^t := by
     rw [sqrt_eq_rpow]
-    exact rpow_le_rpow_of_exponent_le (by exact_mod_cast hn') ht.1.le
+    exact rpow_le_rpow_of_exponent_le (by exact_mod_cast hn') ht.1
   apply le_of_mul_le_mul_left _ (rpow_pos_of_pos hn0 t)
   rw [inv_mul_eq_div, div_le_iff₀ (by positivity)] at hmax'
   nlinarith [mul_le_mul_of_nonneg_right hs (rpow_pos_of_pos hy r).le]
+
+private theorem weight_control (s : IIDSample P unitLaw) (hr : r < 1 / 2)
+    (ht : t ∈ Ioo (1 / 2 : ℝ) 1) {R C : ℝ} (hR : 0 < R) (hC : 0 < C) :
+    ∃ K > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n in atTop,
+      (∑ i ∈ Finset.range n, (C + 300 * weight r (s.obs i w))) ≤ K * n ∧
+      ∀ i < n, ∀ H : ℝ, (n : ℝ)^t * H ≤ R → H ≤ (1-s.obs i w)^r / 2 :=
+  weight_control_closed s hr ⟨ht.1.le, ht.2⟩ hR hC
 
 private theorem combine {n : ℕ} {D A B : ℕ → ℝ} {K h ε : ℝ} {W : ℕ → ℝ}
     (hε : 0 < ε)
@@ -386,8 +485,8 @@ variable [IsProbabilityMeasure P] {Q : ℕ → Ω → Chart}
 
 /-- The upper bound holds for every fitted shift. The lower bound also holds
 when the scaled shift is bounded above or the opposite endpoint is infinite. -/
-theorem global_signed_drift (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem global_signed_drift_closed (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
     (hf : GlobalFit s hq (some q.1.2) (some q.2.1) (some q.2.2) Q)
     {ε R : ℝ} (hε : 0 < ε) (hR : 0 < R) :
@@ -406,9 +505,9 @@ theorem global_signed_drift (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ dom
     cases d
     · exact ⟨ht.2, hr'⟩
     exact ⟨hr', ht.2⟩
-  obtain ⟨C,hC,hinc⟩ := signed_increment ht hr (half_pos hε)
-  obtain ⟨K,hK,hweight⟩ := weight_control (fromSide s d) hr.2 ht hR hC
-  obtain ⟨δ,hδ,hband⟩ := pole_dominates (fromSide s d) ht hx.2.2
+  obtain ⟨C,hC,hinc⟩ := signed_increment_closed ht hr (half_pos hε)
+  obtain ⟨K,hK,hweight⟩ := weight_control_closed (fromSide s d) hr.2 ht hR hC
+  obtain ⟨δ,hδ,hband⟩ := pole_dominates_closed (fromSide s d) ht hx.2.2
     (show 0 < K / (ε / 2) by positivity)
   filter_upwards [global_stationary s hq h₁.1 h₁.2 hk hf, Strong.held_mle hq (observed s hq),
     hf, sample_interior s, hband, hweight] with w hs hc hw hi hb hW
@@ -447,7 +546,7 @@ theorem global_signed_drift (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ dom
     exact ⟨hg (mark_mem d (hi i)), hg (mark_mem d (hu.1 i hil).1)⟩
   simp_rw [fromSide_obs s d hi] at hb' hW'
   have hc' : coefficient x y = 1 := by
-    rw [coefficient,hyu,hy.2,div_self hd.ne',one_mul,div_self (sub_pos.mpr (exponent ht).1).ne']
+    rw [coefficient,hyu,hy.2,div_self hd.ne',one_mul,div_self (sub_pos.mpr (exponent_closed ht).1).ne']
   have hdiff (i) (hil : i < n) : a * drift x y (p i) (u i) ≤
       (C + 300 * weight x.2.2 (p i)) * |H| + ε / 2 *
       |poleTerm x.2.1 x.2.2 (p i) H - basePole x.2.1 x.2.2 (p i)| := by
@@ -465,8 +564,20 @@ theorem global_signed_drift (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ dom
     score_identity _ hn w 0 (p := p) (gaps_obs s d hi), zero_div,
     mul_div_cancel_left₀ _ hn0.ne', ← sub_div, abs_div, ← mul_div_assoc, ← mul_div_assoc,
     Finset.mul_sum, abs_of_pos hn0]
-  exact div_le_div_of_nonneg_right (combine hε (pole_sign ht hi') hW'.1 (hb' H hH hi') hdiff)
+  exact div_le_div_of_nonneg_right (combine hε (pole_sign_closed ht hi') hW'.1 (hb' H hH hi') hdiff)
     hn0.le
+
+theorem global_signed_drift (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    (hf : GlobalFit s hq (some q.1.2) (some q.2.1) (some q.2.2) Q)
+    {ε R : ℝ} (hε : 0 < ε) (hR : 0 < R) :
+    ∀ᵐ w ∂P, ∀ᶠ n in atTop, ∀ a : ℝ, (a = 1 ∨ a = -1) →
+      (a = 1 ∨ (orient d q).2.2 ≤ 0 ∨ scaledShift d q Q n w ≤ R) →
+      a * driftSum d q (Q n w) (fun i ↦ s.obs i w) n ≤
+        ε * |residualAt (gaps s d q) n w (scaledShift d q Q n w) -
+          residualAt (gaps s d q) n w 0| :=
+  global_signed_drift_closed s d hq ⟨ht.1.le, ht.2⟩ hr hf hε hR
 
 theorem global_relative_drift (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
