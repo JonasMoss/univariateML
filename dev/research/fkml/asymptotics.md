@@ -730,11 +730,29 @@ centered pole gains by $\epsilon R_n D+32nD^2$ simultaneously over these
 shifts with high probability, where $R_n=\sqrt{n\log n}$. Thus on every
 bounded window in $e=R_n(h,k)$, the gain is uniformly
 $e^\top G_n-\|e\|^2/2+o_P(1)$ for the two critical scores $G_n$.
-For location alone, scale alone or both free,
-[fixed_limit](../../lean/Asymptotics/Families/FKMLDoubleFixed.lean)
-gives the joint limit of the displacements and actual gain for measurable
-maximizers **assuming tightness of the scaled displacements**. Proving
-that tightness for global fits and treating moving shapes remain open.
+
+**Global fits with fixed shapes (3/15).**
+The [standardized log density](../../lean/Asymptotics/Families/FKMLDoubleConcave.lean)
+is concave on the open support. Along a ray from the truth, shrinking
+$(h,k)$ to $(th,tk)$ for $0<t\le1$ gives a convex combination in inverse
+scale and location divided by scale. The weight of the original fit is
+$t(2+k+h)/(2+tk+th)$, common to every observation. Thus
+[shrinking preserves a nonnegative gain](../../lean/Asymptotics/Families/FKMLDoubleRay.lean).
+When $\|G_n\|\le R$, the quadratic approximation with error below one
+rules out nonnegative gain on the sphere of radius $2R+2$. Any more
+distant competitive fit would shrink onto that sphere. This proves
+[tightness](../../lean/Asymptotics/Families/FKMLDoubleTight.lean)
+without assuming a rate for the maximizer.
+
+The [global MLE theorem](../../lean/Asymptotics/Families/FKMLDoubleMLE.lean)
+applies to any measurable maximizer of the extended physical likelihood.
+In left gap units the truth is $(\mu,\sigma)=(1,1/2)$ and the scaled
+endpoint errors are $R_n(2\hat\sigma-\hat\mu,\hat\mu+2\hat\sigma-2)$.
+Their limit is the projection of two independent standard normals onto
+the line spanned by $(-1,1)$ for location only, the line spanned by
+$(1,1)$ for scale only, or the full plane for both free. The joint
+log likelihood gain tends to half the squared length of the projection.
+The 12 fits with at least one moving shape remain open.
 
 **One critical side and one regular side (all 15 global laws in Lean).**
 Orient the probability coordinate from the critical end. Write $r$ for

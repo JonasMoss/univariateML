@@ -62,6 +62,8 @@ public import Asymptotics.Families.FKMLDoubleFixed
 public import Asymptotics.Families.FKMLDoubleConcave
 public import Asymptotics.Families.FKMLDoubleRay
 public import Asymptotics.Families.FKMLDoubleTight
+public import Asymptotics.Families.FKMLDoubleChart
+public import Asymptotics.Families.FKMLDoubleMLE
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
