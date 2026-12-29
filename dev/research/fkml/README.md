@@ -181,8 +181,9 @@ The notes include written proofs. Lean checks the
 and [selected arithmetic lemmas](../../lean/UnivariateML/Family/FKML.lean)
 for support, collapse, capacity and the uniform plateau.
 The [likelihood proofs](subsets.md#lean-coverage-of-existence) also cover
-[exact half ties](subsets.md#exact-half-ties) and the
-[existence and failure criteria for all 15 free subsets](subsets.md#held-coordinates-in-lean). None of the asymptotic
+[exact half ties](subsets.md#exact-half-ties), the
+[existence and failure criteria for all 15 free subsets](subsets.md#held-coordinates-in-lean)
+and [generic uniqueness for FKML and Tukey lambda](subsets.md#generic-uniqueness-in-lean). None of the asymptotic
 laws certifies the output of the numerical search.
 
 ## Lean coverage of estimator limits

@@ -68,6 +68,41 @@ uniform therefore strictly beats all nonuniform members. With scale free
 the narrowest feasible uniform is unique for distinct levels (use the
 midrange or the held center), so two uniform winners are impossible.
 
+## Generic uniqueness in Lean
+
+[FKMLUnique.lean](../../lean/Asymptotics/Families/FKMLUnique.lean) proves
+the result above for all 15 FKML masks and gives the classical Tukey
+lambda version in the same coordinates. In `Asymptotics.FKMLUnique`,
+`none` means free and `some v` fixes the coordinate at $v$. Theorems
+`fkml_wins_iff` and `tukey_wins_iff` identify a winner with a positive
+global maximum of the product of densities raised to the level counts.
+
+| Theorem | Fitted shapes | Required distinct levels with all coordinates free |
+|---|---|---:|
+| `ae_fkml` | Both shapes in $[-1,1]$ | 9 |
+| `ae_tukey` | Equal shapes in $[-1,1]$ | 7 |
+
+For any fixed holds the threshold is $2d+1$ levels. The Tukey shape can
+range down to negative infinity when location is held. A held Tukey
+shape can be any real number. With scale fixed, `fkml_fixed` and
+`tukey_fixed` identify the entire winning set whenever a shape-one
+uniform fits at least two distinct levels. At held Tukey shape two,
+`tukey_fixed_two` gives the same support test with radius $\sigma/2$.
+The earlier [free-shape](../../lean/UnivariateML/Family/AE17TukeyShape.lean)
+and [held-shape](../../lean/UnivariateML/Family/AE17TukeyHeldShape.lean)
+Tukey results use samples expanded by their counts.
+
+The Lean proof replaces the definability argument with two steps.
+First, [directional comparison](../../lean/UnivariateML/Generic/AEContact.lean)
+shows that unequal interior scores permit a rational linear tilt making
+the optimized value increase in both directions along one coordinate.
+Steinhaus' theorem rules this out almost everywhere, using countably many
+translations. Second, [pair incidence](../../lean/Asymptotics/Families/FKMLUniqueCore.lean)
+uses a separate equation for each contact. Unless the scores agree on
+an interval, each interior score difference has a zero of finite order.
+The implicit function theorem then gives a null sample projection when
+the number of levels exceeds the dimension of the parameter pair.
+
 ## All 15 subsets
 
 Letters denote free coordinates. The last column is sufficient for the
@@ -120,7 +155,7 @@ left shape and right shape. Use `none` for a free coordinate and
 `some y` for a held value. The assumptions are a nonempty finite sample,
 valid held shapes in $[-1,1]$ and positive scale. Repeated observations
 are allowed. The results use real arithmetic and the inclusive endpoint
-density. Generic uniqueness remains a written argument.
+density. The [generic uniqueness proof](#generic-uniqueness-in-lean) uses the same holds.
 
 | Free coordinates | Attainment | Failure |
 |---|---|---|
