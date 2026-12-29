@@ -77,6 +77,8 @@ public import Asymptotics.Families.FKMLDoubleLocalization
 public import Asymptotics.Families.FKMLDoublePenalty
 public import Asymptotics.Families.FKMLDoubleCompetitive
 public import Asymptotics.Families.FKMLDoubleAbsorb
+public import Asymptotics.Families.FKMLDoubleClearance
+public import Asymptotics.Families.FKMLDoublePath
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
