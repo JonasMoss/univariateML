@@ -639,6 +639,9 @@ The other shape $r$ ranges over $[-1,1)$.
   reciprocal of the profiled scale information. At a right contact
   the location error changes sign. The inward endpoint displacement
   times $n$ has an independent exponential limit of rate $1/2$.
+* At $r=1/2$, [location and scale together](../../lean/Asymptotics/Families/FKMLContactLocScaleCritical.lean)
+  have the same sign pattern and independent endpoint law. The coefficient
+  rate is $\sqrt{n\log n}$ and the Gaussian standard deviation is $2/3$.
 
 The subsets still awaiting joint proofs all combine
 location or scale with at least one other free coefficient.

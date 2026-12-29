@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Families.FKMLContactRegularCriticalTrial
 public import Asymptotics.Families.FKMLContactLocScaleCriticalScore
 public import Asymptotics.Families.FKMLContactLocScaleCriticalTrial
 public import Asymptotics.Families.FKMLContactLocScaleBracket
@@ -144,5 +145,21 @@ theorem critical_loc_scale_right_of_trial (ht : CriticalTrialLimit (orientedRigh
   simp only [Function.comp_apply,FKMLTransition.reflected,FKMLTransition.reflectChart,sub_add_eq_sub_sub]
   congr 2
   ring
+
+theorem critical_loc_scale_limit
+    (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s c locScale Q) :
+    TendstoInDistribution (fun (n : ℕ) w ↦ ((n:ℝ)*((Q n w).1.1-(Q n w).1.2),
+      criticalRate n*((Q n w).1.1-1),criticalRate n*((Q n w).1.2-1))) atTop
+      (fun z ↦ (z.1,(2/3)*z.2,(2/3)*z.2)) (fun _ ↦ P)
+      (contactLaw.prod (gaussianReal 0 1)) :=
+  critical_loc_scale_of_trial s (critical_trial_change s) hm h
+
+theorem critical_loc_scale_right_limit
+    (hm : ∀ n, AEMeasurable (Q n) P) (h : RightFit s c locScale Q) :
+    TendstoInDistribution (fun (n : ℕ) w ↦ ((n:ℝ)*(2-((Q n w).1.1+(Q n w).1.2)),
+      criticalRate n*((Q n w).1.1-1),criticalRate n*((Q n w).1.2-1))) atTop
+      (fun z ↦ (z.1,-((2/3)*z.2),(2/3)*z.2)) (fun _ ↦ P)
+      (contactLaw.prod (gaussianReal 0 1)) :=
+  critical_loc_scale_right_of_trial s (critical_trial_change (orientedRight s)) hm h
 
 end Asymptotics.FKMLContact

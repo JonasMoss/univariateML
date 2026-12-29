@@ -38,7 +38,7 @@ theorem contact_gap_eq (r p : ℝ) : gap 1 r p = p + tail r (1-p) := by
   rw [gap,rpow_one,one_mul]
   rfl
 
-private theorem slope_eq (r : ℝ) (hp : p ∈ Ioo (0:ℝ) 1) :
+theorem anchored_slope_eq (r : ℝ) (hp : p ∈ Ioo (0:ℝ) 1) :
     let y := 1-p
     let A := y^(r-1)
     let g := gap 1 r p
@@ -73,7 +73,7 @@ theorem anchored_slope_bound (hp : p ∈ Ioo (0:ℝ) 1) :
   have hr0 : 0 ≤ 1+r := by linarith [hr.1]
   have hg : 0 < g := (rpow_pos_of_pos hp.1 _).trans_le
     (power_le_gap one_pos ⟨hr.1,hr.2.le⟩ ⟨hp.1.le,hp.2⟩)
-  rw [slope_eq r hp]
+  rw [anchored_slope_eq r hp]
   constructor
   · change 0 < (1-r)*A / ((1-p)^2*(1+A)^4) *
       (((1-r)*(1-p)+(1+r))*(1+A)+2*(1-r)*g)
