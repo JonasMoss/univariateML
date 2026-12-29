@@ -78,6 +78,7 @@ export interface GeneratedAPI {
   power: Family<{alpha: number; beta: number}, [alpha: number, beta: number], Record<string, never>>;
   qgauss: Family<{mu: number; sigma: number; eta: number}, [mu: number, sigma: number, eta: number], {tol?: number; iterlim?: number}>;
   rayleigh: Family<{sigma: number}, [sigma: number], Record<string, never>>;
+  sas: Family<{mu: number; sigma: number; epsilon: number; delta: number}, [mu: number, sigma: number, epsilon: number, delta: number], {tol?: number; iterlim?: number}>;
   sged: Family<{mean: number; sd: number; nu: number; xi: number}, [mean: number, sd: number, nu: number, xi: number], {tol?: number; iterlim?: number}>;
   sgomp: Family<{b: number; eta: number}, [b: number, eta: number], {tol?: number; iterlim?: number}>;
   skellam: Family<{mu1: number; mu2: number}, [mu1: number, mu2: number], {tol?: number; iterlim?: number}>;
