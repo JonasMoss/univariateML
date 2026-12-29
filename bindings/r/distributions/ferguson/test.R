@@ -20,9 +20,13 @@ test_that("Ferguson's component endpoints and spike probabilities are correct", 
   x <- seq(-1,1,length.out=11)
   expect_equal(dml(x, mlferguson(theta=0)), 1-abs(x))
   expect_equal(dml(x, mlferguson(theta=1)), rep(.5,length(x)))
-  for (theta in c(0,.1,.25,.5,.999,1)) {
+  for (theta in c(0,.1,.25,.5,.999,1-.Machine$double.eps/2,1)) {
     f <- mlferguson(theta=theta)
     expect_equal(pml(theta,f), (1+theta^2)/2, tolerance=1e-13)
     expect_equal(qml((1+theta^2)/2,f), theta, tolerance=1e-12)
+    if (theta>.9) {
+      expect_identical(qml((1+theta^2)/2, f)[[1]], theta)
+      expect_equal(qml(.5, f), (1-theta)/theta, tolerance=1e-13)
+    }
   }
 })
