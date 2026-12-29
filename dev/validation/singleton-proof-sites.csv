@@ -69,6 +69,7 @@ univariateML-cpp/include/cppunivariate/distributions/fatigue/certificate.hpp,"r.
 univariateML-cpp/include/cppunivariate/distributions/fatigue/certificate.hpp,joint.singleton_proved = true,dev/lean/UnivariateML/Family/Fatigue.lean
 univariateML-cpp/include/cppunivariate/distributions/fatigue/certificate.hpp,result.singleton_proved=fa && candidates.size()==1,univariateML-cpp/include/cppunivariate/distributions/fatigue/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#fatigue
 univariateML-cpp/include/cppunivariate/distributions/fatigue/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/fatigue/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#fatigue
+univariateML-cpp/include/cppunivariate/distributions/ferguson/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-29-singleton-review.md#ferguson
 univariateML-cpp/include/cppunivariate/distributions/foldnorm/mle.hpp,out.singleton_proved=fs || fm,univariateML-cpp/include/cppunivariate/distributions/foldnorm/README.md; dev/research/evaluations/2026-11-25-transfer-math-report.md
 univariateML-cpp/include/cppunivariate/distributions/foldnorm/mle.hpp,out.singleton_proved=half_proved,dev/research/evaluations/2026-11-25-foldnorm-math-report.md#uniform-winner-tests
 univariateML-cpp/include/cppunivariate/distributions/foldnorm/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/foldnorm/README.md
@@ -110,6 +111,8 @@ univariateML-cpp/include/cppunivariate/distributions/gev/mle.hpp,result.singleto
 univariateML-cpp/include/cppunivariate/distributions/gev/mle.hpp,r.singleton_proved=true,univariateML-cpp/include/cppunivariate/distributions/gev/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
 univariateML-cpp/include/cppunivariate/distributions/gev/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/gev/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
 univariateML-cpp/include/cppunivariate/distributions/gev/shape_certificate.hpp,"out.singleton_proved=winner->lo<winner->hi && std::none_of(candidates.begin(),candidates.end(),[&](const auto& c) { return c.lo<c.hi && c.hi>=winner->lo && c.lo<=winner->hi && (c.lo!=winner->lo || c.hi!=winner->hi); })",univariateML-cpp/include/cppunivariate/distributions/gev/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
+univariateML-cpp/include/cppunivariate/distributions/gh/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-29-singleton-review.md#gh
+univariateML-cpp/include/cppunivariate/distributions/gig/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-29-singleton-review.md#gig
 univariateML-cpp/include/cppunivariate/distributions/gompertz/mle.hpp,"FitOutcome::estimate(true,r.maximizers.size == 0)",univariateML-cpp/include/cppunivariate/distributions/gompertz/README.md
 univariateML-cpp/include/cppunivariate/distributions/gpd/mle.hpp,"FitOutcome::estimate(true,r.maximizers.size == 0)",univariateML-cpp/include/cppunivariate/distributions/gpd/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#gpd
 univariateML-cpp/include/cppunivariate/distributions/gumbel/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/gumbel/README.md
@@ -123,6 +126,7 @@ univariateML-cpp/include/cppunivariate/distributions/hyper/mle.hpp,out.singleton
 univariateML-cpp/include/cppunivariate/distributions/hyper/mle.hpp,out.singleton_proved = true,univariateML-cpp/include/cppunivariate/distributions/hyper/README.md
 univariateML-cpp/include/cppunivariate/distributions/hyper/mle.hpp,out.singleton_proved=out.singleton_proved || free_counts<=1 || pinned_atom,univariateML-cpp/include/cppunivariate/distributions/hyper/README.md
 univariateML-cpp/include/cppunivariate/distributions/hyper/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/hyper/README.md
+univariateML-cpp/include/cppunivariate/distributions/hyperbolic/conditional.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-29-singleton-review.md#hyperbolic
 univariateML-cpp/include/cppunivariate/distributions/invburr/mle.hpp,"out.singleton_proved=r.singleton_proved && (reflect || std::all_of(x.begin(),x.end(),[](double v){return std::fma(v,1/v,-1.)==0;}))",univariateML-cpp/include/cppunivariate/distributions/invburr/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#one-winning-region
 univariateML-cpp/include/cppunivariate/distributions/invburr/mle.hpp,out.singleton_proved=true,univariateML-cpp/include/cppunivariate/distributions/invburr/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#one-winning-region
 univariateML-cpp/include/cppunivariate/distributions/invburr/mle.hpp,out.singleton_proved=r.singleton_proved && !scale_only,univariateML-cpp/include/cppunivariate/distributions/invburr/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#one-winning-region
@@ -151,6 +155,7 @@ univariateML-cpp/include/cppunivariate/distributions/logitnorm/mle.hpp,FitOutcom
 univariateML-cpp/include/cppunivariate/distributions/lomax/censored.hpp,"FitOutcome::estimate(true,r.unique)",univariateML-cpp/include/cppunivariate/distributions/lomax/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#one-winning-region
 univariateML-cpp/include/cppunivariate/distributions/lomax/mle.hpp,out.singleton_proved=true,univariateML-cpp/include/cppunivariate/distributions/lomax/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#one-winning-region
 univariateML-cpp/include/cppunivariate/distributions/lomax/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/lomax/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#one-winning-region
+univariateML-cpp/include/cppunivariate/distributions/lst/accuracy.hpp,fit.singleton_proved=false,dev/research/evaluations/2026-12-29-singleton-review.md#lst
 univariateML-cpp/include/cppunivariate/distributions/lst/mle.hpp,candidate.singleton_proved=candidate.certified,univariateML-cpp/include/cppunivariate/distributions/lst/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
 univariateML-cpp/include/cppunivariate/distributions/lst/mle.hpp,out.singleton_proved=certify_location,univariateML-cpp/include/cppunivariate/distributions/lst/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
 univariateML-cpp/include/cppunivariate/distributions/lst/mle.hpp,fit.singleton_proved = true,dev/research/evaluations/2026-12-29-wide-student.md; dev/research/evaluations/2026-12-21-rounding-frontier/cauchy.md#a-disk-containing-a-stationary-point
@@ -178,6 +183,7 @@ univariateML-cpp/include/cppunivariate/distributions/pareto4/mle.hpp,out.singlet
 univariateML-cpp/include/cppunivariate/distributions/pareto4/mle.hpp,out.singleton_proved=r.status==BurrStatus::Ok && (shifted_scale ? r.certified : r.singleton_proved && (min==0 || std::isfinite(shape1))),univariateML-cpp/include/cppunivariate/distributions/pareto4/README.md; dev/research/evaluations/2026-11-25-transfer-math-report.md
 univariateML-cpp/include/cppunivariate/distributions/pareto4/mle.hpp,out.singleton_proved=r.singleton_proved && min==0,univariateML-cpp/include/cppunivariate/distributions/pareto4/README.md; dev/research/evaluations/2026-11-25-transfer-math-report.md
 univariateML-cpp/include/cppunivariate/distributions/pareto4/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/pareto4/README.md; dev/research/evaluations/2026-11-25-transfer-math-report.md
+univariateML-cpp/include/cppunivariate/distributions/pgw/conditional.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-29-singleton-review.md#pgw
 univariateML-cpp/include/cppunivariate/distributions/pig/mle.hpp,"FitOutcome::estimate(true,r.unique)",univariateML-cpp/include/cppunivariate/distributions/pig/README.md
 univariateML-cpp/include/cppunivariate/distributions/pois/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/pois/README.md
 univariateML-cpp/include/cppunivariate/distributions/pois/tpois_profile.hpp,"FitOutcome::estimate(true,r.unique)",univariateML-cpp/include/cppunivariate/distributions/pois/README.md
@@ -186,18 +192,27 @@ univariateML-cpp/include/cppunivariate/distributions/pois/zmpois_profile.hpp,Fit
 univariateML-cpp/include/cppunivariate/distributions/pois/zmpois_profile.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/pois/README.md
 univariateML-cpp/include/cppunivariate/distributions/pois/ztpois_mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/pois/README.md
 univariateML-cpp/include/cppunivariate/distributions/power/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/power/README.md
+univariateML-cpp/include/cppunivariate/distributions/qgauss/fixed.hpp,best.singleton_proved = false,dev/research/evaluations/2026-12-29-singleton-review.md#q-gaussian
+univariateML-cpp/include/cppunivariate/distributions/qgauss/fixed.hpp,r.singleton_proved = true,dev/research/evaluations/2026-12-29-singleton-review.md#q-gaussian
+univariateML-cpp/include/cppunivariate/distributions/qgauss/fixed.hpp,r.singleton_proved = eta <= 1,dev/research/evaluations/2026-12-29-singleton-review.md#q-gaussian
+univariateML-cpp/include/cppunivariate/distributions/qgauss/mle.hpp,r.singleton_proved = r.certified && !r.maximizers.size,dev/research/evaluations/2026-12-29-singleton-review.md#q-gaussian
+univariateML-cpp/include/cppunivariate/distributions/qgauss/refine.hpp,r.singleton_proved = false,dev/research/evaluations/2026-12-29-singleton-review.md#q-gaussian
+univariateML-cpp/include/cppunivariate/distributions/qgauss/result.hpp,FitOutcome::singleton(r.certified),dev/research/evaluations/2026-12-29-singleton-review.md#q-gaussian
 univariateML-cpp/include/cppunivariate/distributions/rayleigh/censored.hpp,"FitOutcome::estimate(true,r.unique)",univariateML-cpp/include/cppunivariate/distributions/rayleigh/README.md
 univariateML-cpp/include/cppunivariate/distributions/rayleigh/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/rayleigh/README.md
+univariateML-cpp/include/cppunivariate/distributions/sas/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-29-singleton-review.md#sas
 univariateML-cpp/include/cppunivariate/distributions/sged/mle.hpp,r.singleton_proved=(std::isfinite(mean) && std::isfinite(sd)) || (r.certified && (std::isnan(mean) || nu>=1)),univariateML-cpp/include/cppunivariate/distributions/sged/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#scalar-and-knot-covers
 univariateML-cpp/include/cppunivariate/distributions/sged/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/sged/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#scalar-and-knot-covers
 univariateML-cpp/include/cppunivariate/distributions/sgomp/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/sgomp/README.md; dev/research/evaluations/2026-11-25-transfer-math-report.md
 univariateML-cpp/include/cppunivariate/distributions/sgomp/mle.hpp,r.singleton_proved=!std::isnan(b) || !std::isnan(eta),univariateML-cpp/include/cppunivariate/distributions/sgomp/README.md; dev/research/evaluations/2026-11-25-transfer-math-report.md
+univariateML-cpp/include/cppunivariate/distributions/sinexp/mle.hpp,"FitOutcome::estimate(true,!r.maximizers.size)",dev/research/evaluations/2026-12-29-singleton-review.md#sinexp
 univariateML-cpp/include/cppunivariate/distributions/skellam/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/skellam/README.md
 univariateML-cpp/include/cppunivariate/distributions/slash/mle.hpp,r.singleton_proved=true,univariateML-cpp/include/cppunivariate/distributions/slash/README.md
 univariateML-cpp/include/cppunivariate/distributions/slash/mle.hpp,best.singleton_proved=multiplicity==slash_detail::Multiplicity::Single,univariateML-cpp/include/cppunivariate/distributions/slash/README.md
 univariateML-cpp/include/cppunivariate/distributions/slash/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/slash/README.md
 univariateML-cpp/include/cppunivariate/distributions/sn/mle.hpp,"FitOutcome::estimate(true, r.maximizers.size == 0)","TASK-254 (temporary exemption, owned by the sn-ties worktree)"
 univariateML-cpp/include/cppunivariate/distributions/snorm/mle.hpp,"FitOutcome::estimate(true, r.maximizers.size == 0)","TASK-254 (temporary exemption; expression updated after the sn-ties merge a1b53b58)"
+univariateML-cpp/include/cppunivariate/distributions/ssqnorm/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-29-singleton-review.md#ssqnorm
 univariateML-cpp/include/cppunivariate/distributions/sstd/mle.hpp,out.singleton_proved=r.singleton_proved,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
 univariateML-cpp/include/cppunivariate/distributions/sstd/mle.hpp,out.singleton_proved=out.certified,univariateML-cpp/include/cppunivariate/distributions/sstd/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
 univariateML-cpp/include/cppunivariate/distributions/sstd/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/sstd/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
@@ -224,6 +239,7 @@ univariateML-cpp/include/cppunivariate/distributions/trgamma/mle.hpp,out.singlet
 univariateML-cpp/include/cppunivariate/distributions/triang/mle.hpp,out.singleton_proved=separated && !merged_knots,univariateML-cpp/include/cppunivariate/distributions/triang/README.md
 univariateML-cpp/include/cppunivariate/distributions/triang/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/triang/README.md
 univariateML-cpp/include/cppunivariate/distributions/unif/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/unif/README.md
+univariateML-cpp/include/cppunivariate/distributions/vg/mle.hpp,"FitOutcome::estimate(true,unique)",dev/research/evaluations/2026-12-29-singleton-review.md#vg
 univariateML-cpp/include/cppunivariate/distributions/weibull/censored.hpp,"FitOutcome::estimate(r.certified,r.unique)",univariateML-cpp/include/cppunivariate/distributions/weibull/README.md
 univariateML-cpp/include/cppunivariate/distributions/weibull/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/weibull/README.md
 univariateML-cpp/include/cppunivariate/distributions/yulesimon/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/yulesimon/README.md

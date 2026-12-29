@@ -8,6 +8,7 @@
 #include "../../core/precision.hpp"
 #include "../../core/work_budget.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 #include <vector>
@@ -72,15 +73,17 @@ inline QgaussResult uniform(span x, double lo, double hi, double mu, double sigm
     if (centered && sigma - half > tol * half) return stop(-1, QgaussStatus::NumericalFailure);
     return evaluate(x, mu, sigma, -1);
   }
-  const ExtendedReal lower = static_cast<ExtendedReal>(hi) - sigma;
-  const ExtendedReal upper = static_cast<ExtendedReal>(lo) + sigma;
-  if (upper < lower) return stop(-1, QgaussStatus::OutsideSupport);
+  // Compare the exact ends even when both round to the same location.
+  const auto lower = special::compensated_log::sum(hi, -sigma);
+  const auto upper = special::compensated_log::sum(lo, sigma);
+  if (upper.high < lower.high || (upper.high == lower.high && upper.low < lower.low))
+    return stop(-1, QgaussStatus::OutsideSupport);
   auto r = evaluate(x, interval_midpoint(lo, hi), sigma, -1);
-  if (r.status != QgaussStatus::Ok || lower == upper) return r;
+  if (r.status != QgaussStatus::Ok || (lower.high == upper.high && lower.low == upper.low)) return r;
   Box set;
-  set.axes[0] = interval(static_cast<double>(lower), static_cast<double>(upper), true, true);
-  set.axes[0].range.lower_rounded = norm_detail::residual_error(hi, sigma, hi - sigma) != 0;
-  set.axes[0].range.upper_rounded = norm_detail::residual_error(lo, -sigma, lo + sigma) != 0;
+  set.axes[0] = interval(lower.high, upper.high, true, true);
+  set.axes[0].range.lower_rounded = lower.low != 0;
+  set.axes[0].range.upper_rounded = upper.low != 0;
   set.axes[1] = fixed(sigma);
   set.axes[2] = fixed(-1);
   r.maximizers.dimension = 3;
@@ -260,13 +263,69 @@ inline QgaussResult two_locations(span x, double left, double right, double sigm
   return r;
 }
 
+// Sign of w*(h+t)^2 - s^2 near coalescence. Split the square and each
+// product by FMA, then accumulate all 3*4+2 terms without truncation.
+inline double pair_discriminant(double h, double t, double w, double s) {
+  std::array<double,14> expansion{};
+  std::size_t length = 0;
+  const auto add = [&](double term) {
+    for (std::size_t i = 0; i < length; ++i) {
+      const double sum = term + expansion[i];
+      expansion[i] = special::addition_residual(term, expansion[i], sum);
+      term = sum;
+    }
+    expansion[length++] = term;
+  };
+  const auto product = [&](double a, double b) {
+    const double p = a*b;
+    add(p);
+    add(std::fma(a,b,-p));
+  };
+  const auto triple = [&](double a, double b) {
+    const double p = a*b;
+    product(w,p);
+    product(w,std::fma(a,b,-p));
+  };
+  product(-s,s);
+  triple(h,h);
+  triple(2*h,t);
+  triple(t,t);
+  double value = 0;
+  for (double term : expansion) value += term;
+  return value;
+}
+
 // For equal masses at lo and hi with scale held, minimizing the product
 // ((mu-lo)^2+a^2)((mu-hi)^2+a^2), a^2=sigma^2/eta, suffices. In centered
 // coordinates the two off-center maxima coalesce at a = half-range.
 inline QgaussResult pair_locations(span x, double lo, double hi, double eta, double sigma) {
+  // Scale the half-range and sigma separately so even a subnormal eta
+  // can be compared without rounding a square root onto the transition.
+  const bool halve = !std::isfinite(hi-lo);
+  const auto width = halve ? special::compensated_log::sum(hi/2,-lo/2) :
+                             special::compensated_log::sum(hi,-lo);
+  int ed, es;
+  const double d = std::frexp(width.high,&ed), s = std::frexp(sigma,&es);
+  const int k = ed + int(halve) - 1;
+  const double w = std::ldexp(eta,2*(k-es));
+  const double center = interval_midpoint(lo,hi);
+  if (w < .125) return evaluate(x,center,sigma,eta);
+  if (w <= 8) {
+    double t = std::ldexp(width.low,-ed);
+    // A nonzero w*d^2 - s^2 is at least 2^-161 in magnitude. Smaller
+    // tails matter only at equality, where a positive tail this small
+    // splits the modes by less than one location spacing.
+    if (std::abs(t) < 0x1p-200) t = 0;
+    const double disc = pair_discriminant(d,t,w,s);
+    if (disc == 0 && t == 0 && width.low > 0)
+      return stop(eta,QgaussStatus::NumericalFailure);
+    if (disc <= 0) return evaluate(x,center,sigma,eta);
+    const double offset = std::ldexp(std::sqrt(disc/w),k);
+    return two_locations(x,center-offset,center+offset,sigma,eta);
+  }
+  // Well separated modes are most accurately measured from the data.
   const ExtendedReal h = static_cast<ExtendedReal>(hi) / 2 - static_cast<ExtendedReal>(lo) / 2;
   const ExtendedReal a = sigma / std::sqrt(static_cast<ExtendedReal>(eta));
-  if (a >= h) return evaluate(x, interval_midpoint(lo, hi), sigma, eta);
   const ExtendedReal z = std::sqrt(h - a) * std::sqrt(h + a);
   const ExtendedReal gap = a * (a / (h + z));
   const double left = static_cast<double>(lo + gap), right = static_cast<double>(hi - gap);

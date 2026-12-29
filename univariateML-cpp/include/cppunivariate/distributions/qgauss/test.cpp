@@ -130,6 +130,49 @@ TEST_CASE("qgauss: fixed uniform plateaus, incompatible supports and endpoint sp
   CHECK(fit(-4, 0, 0).status == cppunivariate::QgaussStatus::InvalidArgument);
 }
 
+TEST_CASE("qgauss: exact location ties survive a rounded half-range") {
+  namespace q = cppunivariate;
+  for (double scale : {0x1p-900, 1., 0x1p900}) {
+    const auto fit = [&](double first, double eta) {
+      const double x[]{first*scale,2*scale};
+      return q::qgauss_mle({x,2},1e-10,200,NAN,scale,eta);
+    };
+    // [scale, scale*(1+2^-80)] has positive length although both ends
+    // round to scale. The mode bound also settles the free shape.
+    for (double eta : {-1.,double(NAN)}) {
+      const auto plateau = fit(0x1p-80,eta);
+      REQUIRE(plateau.status == q::QgaussStatus::Ok);
+      CHECK_FALSE(q::outcome(plateau).unique);
+      CHECK_FALSE(plateau.maximizers.singleton());
+      CHECK(plateau.maximizers.contains({{scale,scale,-1}}));
+    }
+    CHECK(fit(-0x1p-80,-1).status == q::QgaussStatus::OutsideSupport);
+    for (double eta : {-1.,1.}) {
+      const auto coalesced = fit(0,eta);
+      REQUIRE(coalesced.status == q::QgaussStatus::Ok);
+      CHECK(q::outcome(coalesced).unique);
+    }
+    const auto single = fit(0x1p-80,1);
+    REQUIRE(single.status == q::QgaussStatus::Ok);
+    CHECK(q::outcome(single).unique);
+    // h^2 - sigma^2 = scale^2 * (2^-80 + 2^-162).
+    const auto pair = fit(-0x1p-80,1);
+    REQUIRE(pair.status == q::QgaussStatus::Ok);
+    CHECK_FALSE(q::outcome(pair).unique);
+    CHECK(pair.maximizers.contains({{scale*(1-0x1p-40),scale,1}}));
+    CHECK(pair.maximizers.contains({{scale*(1+0x1p-40),scale,1}}));
+    const double tiny = std::max(0x1p-220,std::numeric_limits<double>::denorm_min()/scale);
+    CHECK(fit(-tiny,1).status == q::QgaussStatus::NumericalFailure);
+  }
+  // sqrt(eta) rounds to one in binary64 even though there are two modes.
+  const double x[]{-1,1};
+  const double eta = std::nextafter(1.,2.);
+  const auto split = q::qgauss_fixed({x,2},eta,NAN,1,1e-10,200);
+  REQUIRE(split.status == q::QgaussStatus::Ok);
+  CHECK_FALSE(q::outcome(split).unique);
+  CHECK(split.mu == doctest::Approx(-0x1p-26).epsilon(1e-14));
+}
+
 TEST_CASE("qgauss: held Cauchy curve and separated Student location modes") {
   const std::vector<double> pair{-5, -5, 5, 5};
   const auto y = mltest::as_span(pair);
