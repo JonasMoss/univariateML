@@ -51,6 +51,8 @@ public import Asymptotics.Families.FKMLCriticalHeldCost
 public import Asymptotics.Families.FKMLCriticalHeld
 public import Asymptotics.Families.FKMLDoubleCross
 public import Asymptotics.Families.FKMLDoubleJoint
+public import Asymptotics.Families.FKMLDoubleProjection
+public import Asymptotics.Families.FKMLDoublePeak
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
