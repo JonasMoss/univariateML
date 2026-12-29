@@ -46,7 +46,7 @@ void time_fit(const std::string& id, const std::vector<std::string>& names,
               << g.data.size() << '\t' << std::fixed << std::setprecision(6) << wall << '\t'
               << seconds << '\t' << (error.empty() ? "ok" : "stop") << '\t'
               << result.outcome.certified << '\t' << std::defaultfloat << std::setprecision(17)
-              << result.logLik << '\t' << error << std::endl;
+              << result.logLik << '\t' << (error.empty() ? "-" : error) << std::endl;
   }
 }
 
@@ -59,13 +59,16 @@ def generate(ids):
     headers, calls = [], []
     for family in ids:
         header = BINDINGS / family / 'fit.hpp'
-        signature = re.search(r'inline FitResult fit_' + family + r'\((.*?)\)\s*\{',
-                              header.read_text(), re.S)[1]
+        match = re.search(r'inline FitResult fit_' + re.escape(family) + r'\((.*?)\)\s*\{',
+                          header.read_text(), re.S)
+        if match is None:
+            raise ValueError(f'Check binding signature for {family}')
+        signature = match[1]
         params = [arg.split('=')[0].strip() for arg in signature.split(',')[1:]]
         names = [arg.split()[1].removesuffix('_arg') for arg in params if arg.startswith('Held ')]
         golden = DIST / family / 'golden.json'
         sample = json.loads(golden.read_text())
-        if not names or set(names) != set(sample['estimates']) or any(
+        if not names or len(names) != len(set(names)) or set(names) != set(sample['estimates']) or any(
                 not arg.startswith('Held ') for arg in params[:len(names)]):
             raise ValueError(f'Check coefficient order for {family}')
         headers.append(f'#include "common/distributions/{family}/fit.hpp"')
