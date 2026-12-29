@@ -615,7 +615,7 @@ one-half claim. With both shapes held the fit is always uniform.
 
 **Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
 At $\mu_0=\sigma_0=1$, Lean gives estimator limits for 9 of the 15 free
-subsets with a regular opposite side and 12 of 15 with a critical or
+subsets with a regular opposite side and all 15 with a critical or
 fractional opposite side. Both orientations are covered.
 The other shape $r$ ranges over $[-1,1)$.
 
@@ -690,11 +690,19 @@ The other shape $r$ ranges over $[-1,1)$.
   and the opposite shift in units of $1/r$ has the unclipped limit $Z$
   at the fast rate above. The two endpoint limits are independent.
 
+* For $1/2\le r<1$, [both shapes with location, scale or both](../../lean/Asymptotics/Families/FKMLContactBothLimit.lean)
+  give the final three laws. The two endpoint limits above are independent
+  of the bivariate Gaussian shape score $G$ with fixed-endpoint information
+  matrix $I$. The root-$n$ shape errors $(A,B)$, contact first, are the
+  projection of $I^{-1}G$ in the $I$ metric onto $A\le 0$, with the
+  additional restriction $B=-r^2A$ when scale is held or $B=rA$ when
+  location is held. Writing $S=(A+B/r^2)/(1+1/r)$, the root-$n$ scale
+  error tends to $S$ and the location error to $S-A$ at a left contact
+  or $A-S$ at a right contact.
+
 Six **joint laws** remain for a regular opposite side. These free the
 contact shape and a nonempty subset of location and scale, with the
-opposite shape held or free. Three remain for each critical and fractional
-opposite side. Those three free both shapes together with location,
-scale or both.
+opposite shape held or free.
 Lean proves the [endpoint law](../../lean/Asymptotics/Families/FKMLContactClearance.lean)
 for all remaining subsets. The clearance between the fitted endpoint and the extreme
 observation is [at most $n^{-9/8}$](../../lean/Asymptotics/Families/FKMLContactFreeRate.lean)

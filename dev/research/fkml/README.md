@@ -249,13 +249,13 @@ laws certifies the output of the numerical search.
   have a joint endpoint and physical coefficient law, including the
   slow shape constraint at $r=-1$. See the [proof guide](mixed/README.md).
 * [One contact side](contact.md#one-contact-side) has 9 of 15 estimator
-  laws in Lean for a regular opposite side and 12 of 15 for each critical
+  laws in Lean for a regular opposite side and all 15 for each critical
   and fractional opposite side.
   Both orientations cover the four single coefficients, the shape pair,
   location with scale and either location or scale with the opposite shape.
   All three regimes also cover location, scale and the opposite shape together.
-  The critical and fractional cases additionally cover the contact shape
-  with location, scale or both.
+  The six remaining regular cases fit the contact shape together with
+  location, scale or both, with the opposite shape held or free.
 * [Uniform truth with holds](contact.md#uniform-truth-with-holds)
   covers all 15 nonempty free subsets in Lean. The joint laws include both ends
   of the maximizing location interval when scale is held. With location

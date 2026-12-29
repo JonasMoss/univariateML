@@ -76,6 +76,7 @@ theorem raw_score_tight {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E]
     (show Continuous (fun z : V ↦ F (z 0,z 1)) by fun_prop))
   exact h
 
+omit [IsProbabilityMeasure P] in
 theorem held_score_eq (L : Bool) (t : ℝ) (n : ℕ) (w : Ω) (Y : ℝ) :
     bothGradient s L t n w Y 1 / √(n:ℝ) =
       let b := heldShape L t (fixedEdge s t n w) Y 1
