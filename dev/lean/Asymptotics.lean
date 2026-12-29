@@ -110,6 +110,9 @@ public import Asymptotics.Families.FKMLTransitionCorrection
 public import Asymptotics.Families.FKMLTransitionSample
 public import Asymptotics.Families.FKMLTransitionGain
 public import Asymptotics.Families.FKMLTransitionWindowGain
+public import Asymptotics.Families.FKMLTransitionEnvelope
+public import Asymptotics.Families.FKMLTransitionClearance
+public import Asymptotics.Families.FKMLTransitionPath
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
