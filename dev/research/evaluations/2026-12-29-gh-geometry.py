@@ -78,6 +78,35 @@ def tilt_precision():
     assert abs(mean(p, 11*ulp)-target) < abs(mean(p, 12*ulp)-target)
 
 
+@mp.workdps(150)
+def deep_log_values():
+    # Compare uncentered log kernel heights. All integral corrections
+    # together are below 2000 here by the bounds in the note.
+    a = mp.mpf(1.189927540977816e82)
+    b = mp.mpf(-1.1899275409778158e82)
+    g2 = a*a-b*b
+    assert a*mp.sqrt(g2) > mp.mpf("1e155")
+
+    def peak(k, inverse, direct):
+        t = mp.log(mp.sqrt(inverse/direct))+mp.asinh(k/mp.sqrt(inverse*direct))
+        assert 0 < t < 30
+        assert (inverse*mp.exp(-t)+direct*mp.exp(t)) < mp.mpf("1e199")
+        return t, k*t-(inverse*mp.exp(-t)+direct*mp.exp(t))/2
+
+    for order in (-a, a):
+        _, prior = peak(order, a*a, g2)
+        for x, side, ref in [(-7.070762681038584e89, -1, "-1.93571491690082875e134"),
+                             (-7.070762680948423e89, 1, "-2.90405341369196146e127"),
+                             (-7.070762680948357e89, 1, "-2.40666227808207070e128")]:
+            y = mp.mpf(x)+a
+            _, density = peak(order-mp.mpf(".5"), a*a+y*y, a*a)
+            t, tail = peak(order, a*a+y*y, a*a)
+            z = side*(y*mp.exp(-t/2)-b*mp.exp(t/2))
+            assert 2 < z < mp.mpf("1e119")
+            check("Deep GH log density", density+b*y-prior, mp.mpf(ref))
+            check("Deep GH log tail", tail+b*y-prior, mp.mpf(ref))
+
+
 def broad_quantiles():
     z = mp.mpf(3.5889952566836855e-73)
     mass = 2*mp.besselk(0, mp.sqrt(3)*z*z)
@@ -121,5 +150,6 @@ if __name__ == "__main__":
         spikes_and_ties()
         normal_limits()
         tilt_precision()
+        deep_log_values()
         broad_quantiles()
         skew_t()

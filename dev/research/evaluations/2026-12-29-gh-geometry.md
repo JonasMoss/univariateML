@@ -810,8 +810,8 @@ of directed rounding. Reproduce the original sweep with
 
 Run `python3 -W error dev/research/evaluations/2026-12-29-gh-geometry.py`
 from the repository root with mpmath. The [script](2026-12-29-gh-geometry.py)
-uses 85 decimal digits, Bessel integrals and direct inverse gamma
-quadrature. It checks three spike exponents, the off-location path,
+uses 85 decimal digits (150 for the concentrated case), Bessel integrals
+and direct inverse gamma quadrature. It checks three spike exponents, the off-location path,
 both critical products, the two normal constructions, a separated
 pair with index $0.75$ and five skew t distance regimes. With
 $\alpha=2,\delta=1,p=2$ and displacements $0,1,2$, it gives a face log
