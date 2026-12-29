@@ -504,7 +504,9 @@ inline bool isolate(Engine& e,const Profile& proposal,Isolation& r){
   for(double h:{r.v0>=100?.1/r.v0:.1,r.v0>=100?.03/r.v0:.03,.1,.03,.01,.003,.001,.0003,.0001,.00003,.00001,.000003,.000001,.0000003,.0000001,.00000003,.00000001})for(double radius:{h,3*h,10*h,30*h}){
     const I offset(-radius,radius);
     std::array<I,3> box{{I(r.p[0])+offset*unit,I(t)+offset,{r.p[2]-h,r.p[2]+h}}};
-    if(box[2].lo*r.v0<=std::max(e.floor,massfloor))continue;
+    // The root enclosure already lies strictly above the restriction. The
+    // larger curvature box may cross it if strict atom mass holds throughout.
+    if(box[2].lo*r.v0<=massfloor)continue;
     if(!(box[0].lo<r.box[0].lo&&r.box[0].hi<box[0].hi&&
          box[1].lo<root_t.lo&&root_t.hi<box[1].hi&&
          box[2].lo<r.box[2].lo&&r.box[2].hi<box[2].hi))continue;
@@ -517,7 +519,11 @@ inline bool isolate(Engine& e,const Profile& proposal,Isolation& r){
     const I gm=(H0.g[0]+H.h[0][2]*dq)*unit;
     const I gt=H0.g[1]+H.h[1][2]*dq;
     if(gm.valid()&&gt.valid()&&std::hypot(gm.mag(),gt.mag())<lam*radius){
-      r.left=std::nextafter(box[2].lo*r.v0,INFINITY);r.right=std::nextafter(box[2].hi*r.v0,-INFINITY);r.stage=4;return true;}
+      r.left=std::max(e.floor,std::nextafter(box[2].lo*r.v0,INFINITY));
+      r.right=std::nextafter(box[2].hi*r.v0,-INFINITY);
+      r.stage=4;
+      return true;
+    }
   }return false;
 }
 inline bool endpoint(Engine& e,const Profile& p,Isolation& r){
