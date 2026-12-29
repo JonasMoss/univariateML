@@ -21,13 +21,12 @@ local notation "c" => (1/2 : ℝ)
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     (s : IIDSample P unitLaw) {t : ℝ} (ht : t ∈ Ioo c 1) {f : Free} (hf : FKMLDouble.twoFree f)
 
-theorem shape_window {ε : ℝ} (he : 0 < ε) :
+theorem shape_on_budget {R : ℝ} (hR : 0 < R) {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ i in highProbability P,
-      let p := optimum s ht (shapes t f) i.1 i.2
+      ∀ p : Coordinates, p ∈ feasible s (shapes t f) t i.1 i.2 → ‖p‖ ≤ R →
+      ‖(scores s t i.1 i.2).2‖ ≤ R → endCost s t i.1 i.2 p.1.1 p.1.2 ≤ R →
       |shapeGain s c t i.1 i.2 (fitted ht hf i.1 p) +
         criterion (information t) (scores s t i.1 i.2).2 p.2| < ε := by
-  apply bounded_optimum s ht (shapes t f)
-  intro R hR
   have hε : 0 < ε/4 := by positivity
   let a := ε/4/(R+1)
   have ha : 0 < a := by unfold a; positivity
@@ -72,6 +71,16 @@ theorem shape_window {ε : ℝ} (he : 0 < ε) :
   change |shapeGain s c t i.1 i.2 q + criterion (information t) z p.2| < ε
   rw [abs_lt]
   constructor <;> linarith only [abs_lt.mp H,abs_le.mp hlow,he]
+
+theorem shape_window {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ i in highProbability P,
+      let p := optimum s ht (shapes t f) i.1 i.2
+      |shapeGain s c t i.1 i.2 (fitted ht hf i.1 p) +
+        criterion (information t) (scores s t i.1 i.2).2 p.2| < ε := by
+  apply bounded_optimum s ht (shapes t f)
+  intro R hR
+  filter_upwards [shape_on_budget s ht hf hR he] with i hi p hp hb hs hc
+  exact hi p hp hb hs hc
 
 omit [IsProbabilityMeasure P] in
 theorem actualFixed_eq (t : ℝ) (n : ℕ) (w : Ω) (p : Coordinates) :

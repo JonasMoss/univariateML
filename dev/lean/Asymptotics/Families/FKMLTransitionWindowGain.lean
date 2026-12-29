@@ -79,19 +79,19 @@ theorem bounded_optimum {Q : ℕ × Ω → Prop}
   unfold endCost fixedValue R
   linarith only [aux hx hd,aux hy he,(abs_le.mp hg).1,(abs_le.mp hf).1,hA,hB]
 
-theorem fixed_window {ε : ℝ} (he : 0 < ε) :
+include ht in
+theorem fixed_on_budget {R : ℝ} (hR : 0 < R) {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ i in highProbability P,
-      let p := optimum s ht C i.1 i.2
+      ∀ p : Coordinates, p ∈ feasible s C t i.1 i.2 → ‖p‖ ≤ R →
+      endCost s t i.1 i.2 p.1.1 p.1.2 ≤ R →
       |actualFixed s t i.1 i.2 p.1.1 p.1.2 - fixedValue s t i.1 i.2 p.1.1 p.1.2| < ε := by
-  apply bounded_optimum s ht C
-  intro R hR
   let e := min 1 (ε/2/(3*R))
   have he' : 0 < e := by unfold e; positivity
   have hR' : e*(3*R) ≤ ε/2 := (le_div_iff₀ (by positivity)).mp (min_le_right _ _)
   obtain ⟨K,hK,hu⟩ := sample_gain s ht he' (min_le_left _ _)
   let d := min (e/16) (√(ε/4/K))
   filter_upwards [hu,highProbability_atTop P (small_size ht hR (show 0 < d by unfold d; positivity))]
-    with i hi hn p hp hb _ hc
+    with i hi hn p hp hb hc
   have hx : |p.1.1| ≤ R := (norm_fst_le _).trans ((norm_fst_le p).trans hb)
   have hy : |p.1.2| ≤ R := (norm_snd_le _).trans ((norm_fst_le p).trans hb)
   obtain ⟨ha,hd⟩ := hn _ _ hx hy
@@ -101,8 +101,16 @@ theorem fixed_window {ε : ℝ} (he : 0 < ε) :
   apply (hi _ _ hp.1.1 hp.1.2 (ha.trans (min_le_left _ _))).trans_lt
   change endCost s t i.1 i.2 p.1.1 p.1.2 ≤ R at hc
   unfold endCost at hc
-  dsimp only [p] at *
   linarith only [hR',he,hq,mul_le_mul_of_nonneg_left hc he'.le,
     mul_le_mul_of_nonneg_left hx he'.le,mul_le_mul_of_nonneg_left hy he'.le]
+
+theorem fixed_window {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ i in highProbability P,
+      let p := optimum s ht C i.1 i.2
+      |actualFixed s t i.1 i.2 p.1.1 p.1.2 - fixedValue s t i.1 i.2 p.1.1 p.1.2| < ε := by
+  apply bounded_optimum s ht C
+  intro R hR
+  filter_upwards [fixed_on_budget s ht C hR he] with i hi p hp hb hs hc
+  exact hi p hp hb hc
 
 end Asymptotics.FKMLTransition
