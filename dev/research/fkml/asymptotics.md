@@ -758,10 +758,29 @@ Lean also proves [existence, consistency and feasibility](../../lean/Asymptotics
 for the held global fits. Write $F$ for the separated criterion,
 $p$ for its optimizer, $x$ for the exact trial coordinates of a global
 maximizer, and $L$ for the physical log likelihood gain over truth.
-The [transfer theorem](../../lean/Asymptotics/Families/FKMLTransitionCompare.lean)
-reduces the joint parameter law to two bounds still to prove,
+For all eleven patterns Lean proves the
+[lower bound](../../lean/Asymptotics/Families/FKMLTransitionLower.lean)
 $$
- L(\mathrm{trial}(p))\ge F(p)-o_P(1),\qquad
+ L(\mathrm{trial}(p))\ge F(p)-o_P(1).
+$$
+For a gap $d$ and an outward shift $h$ write
+$P(d,h)=h/d-\log(1+h/d)$. Integrating the
+[score error](../../lean/Asymptotics/Families/FKMLTransitionSlope.lean)
+along the shift gives a [correction bound](../../lean/Asymptotics/Families/FKMLTransitionCorrection.lean)
+by an arbitrarily small multiple of the weighted penalty $P$ plus a
+quadratic error with integrable coefficient. At the separated optimum
+the total weighted penalty is tight and both shifts are $o_P(n^{-1/2})$.
+This makes the [fixed-shape gain error](../../lean/Asymptotics/Families/FKMLTransitionWindowGain.lean)
+vanish in probability. For moving shapes the
+[score estimate](../../lean/Asymptotics/Families/FKMLTransitionClearance.lean)
+retains the log penalty even at arbitrarily small positive fitted gaps.
+Its contribution to the [shape expansion](../../lean/Asymptotics/Families/FKMLTransitionPath.lean)
+is negligible at the candidate by the
+[penalty comparison](../../lean/Asymptotics/Families/FKMLTransitionPenalty.lean).
+
+The [transfer theorem](../../lean/Asymptotics/Families/FKMLTransitionCompare.lean)
+now needs one upper bound at the global maximizer,
+$$
  L(\mathrm{trial}(x))\le \tfrac12(F(p)+F(x))+o_P(1).
 $$
 Global optimality then forces $F(p)-F(x)=o_P(1)$. The same comparison
