@@ -51,6 +51,7 @@ field names remain internal.
 | huber      | Huber                   | mu, sigma, epsilon | dhuber       | (-∞, ∞) open     |
 | hyper | Hypergeometric | m, N, k | stats::dhyper | [0, ∞) integer |
 | sinexp | Sine-modulated exponential | freq | dsinexp | real |
+| ferguson | Ferguson | theta | dferguson | real |
 | sas | Sinh-arcsinh normal | mu, sigma, epsilon, delta | dsas | real |
 | vg | Variance-gamma | lambda, alpha, beta, mu | dvg | real |
 | gh | Generalized hyperbolic | lambda, alpha, beta, delta, mu | dgh | real |

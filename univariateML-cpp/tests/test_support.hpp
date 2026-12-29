@@ -120,6 +120,7 @@ constexpr double kGolden_nbinom = 1e-10;
 constexpr double kGolden_nhyper = 2e-16;
 constexpr double kGolden_gh = 1e-10;
 constexpr double kGolden_sinexp = 1e-10;
+constexpr double kGolden_ferguson = 1e-10;
 constexpr double kGolden_sas = 1e-10;
 constexpr double kGolden_vg = 1e-10;
 constexpr double kGolden_gig = 1e-10;
