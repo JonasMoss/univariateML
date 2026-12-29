@@ -46,7 +46,8 @@ TEST_CASE("ferguson: widths below spacing and underflow") {
     CHECK(d::dferguson(t,t,true)==doctest::Approx(std::pow(1-t,-4)-1).epsilon(1e-13));
     CHECK(d::dferguson(std::nextafter(t,0.),t,false)==doctest::Approx(t/2).epsilon(1e-13));
     CHECK(d::pferguson(t,t,false,false)==doctest::Approx((1-t)*(1+t)/2).epsilon(1e-13).scale(0));
-    CHECK(d::qferguson(.5,t,true,false)==t);
+    CHECK(d::qferguson((1+t*t)/2,t,true,false)==t);
+    CHECK(d::qferguson(.5,t,true,false)==doctest::Approx((1-t)/t).epsilon(1e-13).scale(0));
   }
   const std::vector<double> repeats{.91,.91,.91,.92};
   CHECK(c::ferguson_mle(mltest::as_span(repeats)).theta==.91);

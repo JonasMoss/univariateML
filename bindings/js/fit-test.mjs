@@ -604,5 +604,7 @@ test('ferguson distinguishes numerical fits, narrow peaks and the uniform endpoi
  assert.ok(Number.isFinite(peak.logLik));
  assert.equal(m.fitferguson(Float64Array.of(-1,1),{},{}).estimates.theta,1);
  assert.equal(m.fitferguson(Float64Array.of(0),{},{iterlim:1}).kind,'budget');
- assert.equal(m.qferguson(Float64Array.of(.5),[.999],true,false)[0],.999);
+ const [median,center]=m.qferguson(Float64Array.of(.5,(1+.999**2)/2),[.999],true,false);
+ assert.equal(center,.999);
+ assert.ok(Math.abs(median-.001/.999)<1e-15);
 });
