@@ -16,7 +16,7 @@ open Real Set Filter Topology MeasureTheory
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLRegular
 namespace Asymptotics.FKMLContact
 
-variable {t p : ℝ} (ht : t ∈ Ioo (1/2:ℝ) 1)
+variable {t p : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1)
 
 private theorem score_cont (hp : p ∈ Ioc (0:ℝ) 1) (t : ℝ) :
     ContinuousAt (fun x ↦ anchoredScore t (1-x)) p := by

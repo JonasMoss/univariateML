@@ -614,8 +614,9 @@ one-half claim. With both shapes held the fit is always uniform.
 ## One contact side
 
 **Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
-At $\mu_0=\sigma_0=1$, nine of the 15 free subsets have estimator
-limits in each of the three regimes, with either endpoint in contact.
+At $\mu_0=\sigma_0=1$, Lean gives estimator limits for 9 of the 15 free
+subsets with a regular opposite side and all 15 with a critical or
+fractional opposite side. Both orientations are covered.
 The other shape $r$ ranges over $[-1,1)$.
 
 * With [location alone](../../lean/Asymptotics/Families/FKMLContactLocation.lean)
@@ -671,11 +672,39 @@ The other shape $r$ ranges over $[-1,1)$.
   The opposite shape has a root-$n$ Gaussian limit. Dividing that limit
   by $r(1+r)$ gives the root-$n$ scale limit and the location limit at
   a left contact. The location sign reverses at a right contact.
+* For $1/2\le r<1$, [the contact shape with location or scale](../../lean/Asymptotics/Families/FKMLContactPairLimit.lean)
+  gives two more joint laws. Let $Z$ be standard normal at $r=1/2$ and
+  the Poisson score root at $r>1/2$. The rates are $\sqrt{n\log n}$ and
+  $n^r$, respectively. At a left contact, the scaled errors in location
+  and contact shape tend to $(\max(0,Z)/r,-\max(0,Z)/r)$ when scale is
+  held. With location held, the scaled scale and contact shape errors
+  both tend to $\min(0,Z)$. At a right contact the location sign reverses.
+  In both cases the inward contact displacement times $n$ has an independent
+  exponential limit of rate $1/2$.
+* For $1/2\le r<1$, [location, scale and the contact shape](../../lean/Asymptotics/Families/FKMLContactSpanLimit.lean)
+  have root-$n$ errors with joint limit $(-A/(1+r),rA/(1+r),A)$ at a
+  left contact. At a right contact the location sign reverses. Here
+  $A=\min(0,G/I)$, with $I$ the information for the contact shape at
+  fixed endpoints and $G\sim N(0,I)$. Independently, the inward contact
+  displacement times $n$ is asymptotically exponential of rate $1/2$,
+  and the opposite shift in units of $1/r$ has the unclipped limit $Z$
+  at the fast rate above. The two endpoint limits are independent.
 
-Six **joint laws** per regime remain. Each frees the contact shape and a
-nonempty subset of location and scale, with the opposite shape held or free.
+* For $1/2\le r<1$, [both shapes with location, scale or both](../../lean/Asymptotics/Families/FKMLContactBothLimit.lean)
+  give the final three laws. The two endpoint limits above are independent
+  of the bivariate Gaussian shape score $G$ with fixed-endpoint information
+  matrix $I$. The root-$n$ shape errors $(A,B)$, contact first, are the
+  projection of $I^{-1}G$ in the $I$ metric onto $A\le 0$, with the
+  additional restriction $B=-r^2A$ when scale is held or $B=rA$ when
+  location is held. Writing $S=(A+B/r^2)/(1+1/r)$, the root-$n$ scale
+  error tends to $S$ and the location error to $S-A$ at a left contact
+  or $A-S$ at a right contact.
+
+Six **joint laws** remain for a regular opposite side. These free the
+contact shape and a nonempty subset of location and scale, with the
+opposite shape held or free.
 Lean proves the [endpoint law](../../lean/Asymptotics/Families/FKMLContactClearance.lean)
-for all six. The clearance between the fitted endpoint and the extreme
+for all remaining subsets. The clearance between the fitted endpoint and the extreme
 observation is [at most $n^{-9/8}$](../../lean/Asymptotics/Families/FKMLContactFreeRate.lean)
 with probability tending to one. [Fixing the clearance](../../lean/Asymptotics/Families/FKMLContactSliceMax.lean)
 at that value changes the maximized log likelihood by $o_p(1)$ and preserves
