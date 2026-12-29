@@ -27,6 +27,9 @@ and a signed parameter with scale held. The two fits have different
 The [generalized hyperbolic experiment](../evaluations/2026-12-29-gh-geometry.md#the-skew-t-experiment)
 at a nonzero skew t boundary gives three rates for the gap between
 tilt and the tail coefficient, including a logarithmic transition.
+For [classical hyperbolic](../evaluations/2026-12-29-hyperbolic-geometry.md)
+the four boundaries give a smoothing process, two different Gaussian
+projections and a Poisson experiment at the exponential corner.
 These are written arguments outside the original transfer audit.
 
 ## Five questions about a space of laws

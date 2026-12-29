@@ -68,6 +68,9 @@ versions of this page are in its git history.
   uses a [global search](research/evaluations/2026-12-28-hyperbolic-global.md)
   for unrestricted fits. It distinguishes [proved conditional solutions](research/evaluations/2026-12-28-hyperbolic-theory.md)
   from [numerical fits with holds](research/evaluations/2026-12-28-hyperbolic-holds.md).
+  Its [boundary analysis](research/evaluations/2026-12-29-hyperbolic-geometry.md)
+  gives the sampling laws of exact optimizers near normal, asymmetric
+  Laplace and one-sided GIG limits.
   [FKML](research/fkml/README.md) has probability functions. Its
   [fitter](https://github.com/JonasMoss/univariateML/issues/114)
   remains a research prototype. Zero modification

@@ -453,3 +453,34 @@ from its affinity $\exp(-\frac12\int(\sqrt{\lambda_1}-
 This reasoning allows singular events on the newly exposed side of
 a held threshold. It gives no probability of exact selection at this
 corner.
+
+## Checks and limits
+
+Run `python3 -W error dev/research/evaluations/2026-12-29-hyperbolic-geometry.py`
+with NumPy, SciPy and mpmath. The [script](2026-12-29-hyperbolic-geometry.py)
+checks the following local calculations.
+
+| Quantity | Numerical value | Limit |
+| --- | ---: | ---: |
+| $H^2/d^3$ at $a=2,b=1/2,d=10^{-6}$ | 0.62491 | 0.625 |
+| Projected normal skew information | 1.50000 | 1.5 |
+| Projected normal quartic information | 0.37500 | 0.375 |
+| Projected normal direction $(-1,1)$ | 1.87500 | 1.875 |
+| GIG raw gap information, $c=w=1$ | 16.03316 | 16.03438 |
+| Exponential to GIG $H^2/w$ at $c=1$ | 0.346574 | $(\log 2)/2$ |
+| Exponential to Laplace $H^2/t$ at $c=1$ | 0.250000 | $1/4$ |
+
+For the normal directions the script evaluates the original Bessel
+density with 60 decimal digits at Gauss–Hermite nodes and compares
+squared changes of square roots. The finite set of quadrature nodes
+does not certify the tail bounds. The R and WebAssembly regression
+tests also compare the classical fitter and GH at held index one
+for all 16 configurations, including full evaluation, on a sample
+giving both interior and limiting outcomes.
+
+These are written arguments and selected numerical checks. Exact
+selection at the exponential corner, uniform inference through
+intersections, exhaustive small-sample uniqueness and transfer to
+the numerical stopping rules are outside these conclusions for
+[#151](https://github.com/JonasMoss/univariateML/issues/151).
+No change to the public inference routines follows from these results.

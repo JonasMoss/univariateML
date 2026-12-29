@@ -13,7 +13,9 @@ and the R warning has been added. See also [GIG boundary selection](2026-12-29-g
 [Ferguson confidence intervals](2026-12-29-ferguson-endpoint.md),
 [variance-gamma location](2026-12-29-vg-location.md),
 [generalized hyperbolic limits](2026-12-29-gh-geometry.md) and
-[sinh–arcsinh conditional limits](2026-12-29-sas-geometry.md).
+[sinh–arcsinh conditional limits](2026-12-29-sas-geometry.md). The
+[classical hyperbolic study](2026-12-29-hyperbolic-geometry.md) also
+gives selection laws at three types of boundary.
 
 **None has a complete study across all the questions below.** Power
 generalized Weibull (PGW) has the deepest formal coverage. Generalized
