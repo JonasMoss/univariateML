@@ -55,6 +55,24 @@ TEST_CASE("gh: reflection, deep log tails, invalid parameters and symmetric quan
   CHECK(std::isnan(d::qgh(-1,2,1,0,1,0,true,false)));
 }
 
+TEST_CASE("gh: quantiles with a broad log variance") {
+  namespace d=cppunivariate::distributions;
+  // Independent bounds using the index-zero density (#157).
+  const double z=3.5889952566836855e-73;
+  for (const auto& row : std::array<std::array<double,2>,2>{{
+      {.546096186597905,-2.26875961590729614e-60},
+      {.49148656793811457,9.00727407954652413e-71}}}) {
+    CAPTURE(row[0]);
+    const double q=d::qgh(row[0],z,2*z,z,z,-z,false,false);
+    CHECK(std::abs(q/row[1]-1)<1e-10);
+    const double r=d::qgh(std::log(row[0]),z,2*z,-z,z,z,true,true);
+    CHECK(std::abs(r/row[1]+1)<1e-10);
+  }
+  // The other side of the initial bracket requires outward expansion.
+  const double q=d::qgh(.015,z,2*z,z,z,-z,false,false);
+  CHECK(std::abs(d::pgh(q,z,2*z,z,z,-z,false,false)-.015)<1e-13);
+}
+
 TEST_CASE("gh: unrestricted spike, multiplicity and conditional subfamilies") {
   const std::vector<double> data{-1,0,0,0,1}, constant{1,1};
   const auto x=mltest::as_span(data);

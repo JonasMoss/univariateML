@@ -731,6 +731,44 @@ moving alternatives use the limiting likelihood ratio to tilt these
 joint limits. This proves the gap rate is attainable locally for
 these exact fits.
 
+## Broad mixing distribution
+
+For [#157](https://github.com/JonasMoss/univariateML/issues/157) take
+the binary64 value $z=3.5889952566836855\times 10^{-73}$ and
+$(\lambda,\alpha,\beta,\delta,\mu)=(z,2z,z,z,-z)$. At the log-variance
+mode the conditional standard deviation exceeds $10^{35}$. Two upper
+quantiles in the sweep are of orders $10^{-60}$ and $10^{-70}$.
+When the area of the log-variance kernel relative to its peak exceeds
+32, the solver expands the bracket by factors of $2^{32}$ while safe.
+Within the bracket it uses $u=\operatorname{asinh}(|x-\mu|/\delta)$
+when representable. A Newton step in displacement divided by
+$\sqrt{\delta^2+(x-\mu)^2}$ gives the corresponding step in $u$.
+The accuracy check on the step stays in observation units.
+
+An independent check uses the index-zero law. In
+$v=\log(W\gamma/\delta)$ its mixing density is proportional to
+$\exp(-\sqrt3 z^2\cosh v)$. Changing the index to $z$ tilts by
+$e^{zv}$. On $|v|\le1000$ this factor differs from one by less
+than $4\times10^{-70}$. Beyond 1000 both kernels have negligible
+integrals (bound each by its tangent exponential there, where
+$\sqrt3 z^2\cosh(1000)>10^{280}$). Hence both the normalized mixing
+and observation probabilities change by less than $10^{-68}$.
+
+At index zero the elementary $K_{1/2}$ formula and
+$x=-z+s z\sinh u$, $s=\pm1$, give the outward probability
+$$
+\frac{1}{2K_0(\sqrt3 z^2)}
+\int_u^\infty \exp(-a e^t-b e^{-t})\,dt,\qquad
+a=(2-s)z^2/2,\quad b=(2+s)z^2/2.
+$$
+For $u>0$ the integral lies between $e^{-b} E_1(a e^u)$ and
+$E_1(a e^u)$. At the two test points $a e^u<10^{-130}$, so the
+replacement $E_1(w)=-\gamma_{\rm Euler}-\log w+O(w)$ suffices.
+The script checks the two bounds on either side of the proposed
+root. These are numerical reference calculations without a claim
+of directed rounding. Reproduce the original sweep with
+`just dpqr-sweep --case 151/gh/extreme/24 gh`.
+
 ## Numerical checks and scope
 
 Run `python3 -W error dev/research/evaluations/2026-12-29-gh-geometry.py`

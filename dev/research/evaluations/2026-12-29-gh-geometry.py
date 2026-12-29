@@ -78,6 +78,23 @@ def tilt_precision():
     assert abs(mean(p, 11*ulp)-target) < abs(mean(p, 12*ulp)-target)
 
 
+def broad_quantiles():
+    z = mp.mpf(3.5889952566836855e-73)
+    mass = 2*mp.besselk(0, mp.sqrt(3)*z*z)
+    for prob, ref in [(.546096186597905, "-2.26875961590729614e-60"),
+                      (.49148656793811457, "9.00727407954652413e-71")]:
+        p = mp.mpf(prob)
+        s = 1 if p < .5 else -1
+        tail = min(p, 1-p)
+        a, b = (2-s)*z*z/2, (2+s)*z*z/2
+        u = -mp.euler-tail*mass-mp.log(a)
+        assert u > 0 and a*mp.exp(u) < mp.mpf("1e-130")
+        step, margin = mp.mpf("1e-55"), mp.mpf("1e-68")
+        assert mp.exp(-b)*mp.e1(a*mp.exp(u-step))/mass > tail+margin
+        assert mp.e1(a*mp.exp(u+step))/mass < tail-margin
+        check(f"Broad GH upper quantile {prob}", z*(s*mp.sinh(u)-1), mp.mpf(ref))
+
+
 def skew_t():
     check("Skew t endpoint likelihood",
           mp.fsum(mp.log(density(y, -2, 2, 2, 1)) for y in range(3)),
@@ -104,4 +121,5 @@ if __name__ == "__main__":
         spikes_and_ties()
         normal_limits()
         tilt_precision()
+        broad_quantiles()
         skew_t()

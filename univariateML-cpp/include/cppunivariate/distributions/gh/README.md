@@ -155,3 +155,7 @@ representation. Density and tail integration take place on the log
 variance scale. Where the conditional normal probability is small,
 absorbing its Gaussian factor into a second mixing density avoids
 underflow. Quantiles invert the log tails with a bracketed Newton solve.
+For a broad mixing distribution, the solver works in
+$\operatorname{asinh}(|x-\mu|/\delta)$ when representable. This
+resolves many orders of magnitude without bisecting in observation
+units. See the [independent quantile check](../../../../../dev/research/evaluations/2026-12-29-gh-geometry.md#broad-mixing-distribution).

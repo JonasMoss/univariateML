@@ -38,6 +38,14 @@ test_that("GH separates an unresolved interior tilt from a proper limit", {
   }
 })
 
+test_that("GH resolves quantiles far inside the initial scale", {
+  q <- getFromNamespace("qgh", "univariateML")
+  z <- 3.5889952566836855e-73
+  p <- c(.546096186597905, .49148656793811457)
+  ref <- c(-2.26875961590729614e-60, 9.00727407954652413e-71)
+  expect_equal(q(p, z, 2*z, z, z, -z, lower.tail = FALSE)/ref, c(1, 1), tolerance = 1e-10)
+})
+
 test_that("GH distinguishes drift spikes and the two proper limiting laws", {
   expect_error(mlgh(c(-3, -1, 1, 3), lambda = .75), "unbounded")
   expect_error(mlgh(c(0, 0, 1, 2, 3), lambda = -.6), "unbounded")

@@ -506,6 +506,14 @@ test('gig distinguishes reciprocal limits, a finite fit and an iteration cap',()
  assert.equal(m.pgig(new Float64Array([2]),[0,4e100,1e100],true,false)[0],.5);
 });
 
+test('gh resolves quantiles far inside the initial scale',()=>{
+ const z=3.5889952566836855e-73;
+ const p=Float64Array.of(.546096186597905,.49148656793811457);
+ const [lo,hi]=m.qgh(p,[z,2*z,z,z,-z],false,false);
+ assert.ok(Math.abs(lo/(-2.26875961590729614e-60)-1)<1e-10);
+ assert.ok(Math.abs(hi/9.00727407954652413e-71-1)<1e-10);
+});
+
 test('gh separates the unrestricted spike from conditional and fixed fits',()=>{
  const data=Float64Array.of(-1,0,0,0,1);
  for (const held of [{},{alpha:2,beta:0},{lambda:.5},{lambda:-.7,mu:0}]) {

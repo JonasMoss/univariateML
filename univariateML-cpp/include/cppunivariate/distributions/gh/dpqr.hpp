@@ -251,28 +251,41 @@ inline double qgh(double p,double lambda,double alpha,double beta,double delta,d
   ExtendedReal lo=0, hi=std::max(sd,std::abs(beta*sd)*sd);
   if (!(hi>0 && std::isfinite(hi))) return special::kNaN;
   const int sense=origin>0 ? 1 : -1;
+  // A broad mixing density can put the initial scale hundreds of
+  // powers of two away from the root. Expand by whole blocks, then
+  // work in asinh(distance/delta) inside the sign bracket.
+  const bool broad=law.normalizer>32;
   for (int i=0; i<2048 && sense*error(dir*hi)>0; ++i) {
     lo=hi;
-    hi*=2;
+    const bool block=broad && hi<std::ldexp(std::numeric_limits<ExtendedReal>::max(),-32);
+    hi=std::ldexp(hi,block ? 32 : 1);
     if (!std::isfinite(hi)) return dir*special::kPosInf;
   }
-  ExtendedReal d=(lo+hi)/2;
+  const bool transformed=broad && hi/delta<std::numeric_limits<ExtendedReal>::max()/2
+                               && hi<std::numeric_limits<ExtendedReal>::max()/2;
+  if (transformed) {
+    lo=std::asinh(lo/delta);
+    hi=std::asinh(hi/delta);
+  }
+  ExtendedReal u=lo+(hi-lo)/2;
   for (int i=0; i<2048; ++i) {
+    const ExtendedReal d=transformed ? delta*std::sinh(u) : u;
     const ExtendedReal err=error(dir*d);
     if (std::isnan(err)) return special::kNaN;
-    if (err==0 || d==lo || d==hi) return mu+dir*d;
-    if (sense*err>0) lo=d;
-    else hi=d;
+    if (err==0 || u==lo || u==hi) return mu+dir*d;
+    if (sense*err>0) lo=u;
+    else hi=u;
     // At extreme log probabilities even the difference between log
     // density and log tail loses the entire Newton correction.
-    if (hi-lo<2e-14*std::abs(mu+dir*d)) return mu+dir*d;
+    if (!transformed && hi-lo<2e-14*std::abs(mu+dir*d)) return mu+dir*d;
     if (target+err < -1e8 || target < -1e8) {
-      d=lo+(hi-lo)/2;
+      u=lo+(hi-lo)/2;
       continue;
     }
     const auto step=sense*err*std::exp(target+err-law.log_density(dir*d));
     if (step!=0 && std::abs(step)<2e-14*std::abs(mu+dir*d)) return mu+dir*d;
-    d=d+step>lo && d+step<hi ? d+step : lo+(hi-lo)/2;
+    const auto next=u+(transformed ? step/std::hypot(ExtendedReal(delta),d) : step);
+    u=next>lo && next<hi ? next : lo+(hi-lo)/2;
   }
   return special::kNaN;
 }
