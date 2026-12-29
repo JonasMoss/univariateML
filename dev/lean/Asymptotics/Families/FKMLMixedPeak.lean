@@ -97,17 +97,21 @@ def PeakLaw (g : IIDSample P (gapLaw t r)) (Y : ℕ → Ω → ℝ) (Z : ℕ →
     atTop (fun z : PoissonSpace × V ↦ (FKMLJoint.peak (1 / t) z.1, z.2))
     (fun _ ↦ P) ((poissonLaw (1 / t)).prod (multivariateGaussian 0 (info t r)))
 
-/-- A vanishing score error suffices for joint convergence of the shift,
-the canonical gain at that shift and the regular score. -/
-theorem transfer (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
-    (g : IIDSample P (gapLaw t r)) (Z : ℕ → Ω → V)
+/-- Transfer with an accompanying statistic in a separable normed group. -/
+theorem transfer_joint {G : Type*} [NormedAddCommGroup G] [CompleteSpace G] [MeasurableSpace G] [BorelSpace G]
+    [SecondCountableTopology G] {T : Measure G} [IsProbabilityMeasure T]
+    (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
+    (g : IIDSample P (gapLaw t r)) (Z : ℕ → Ω → G)
     (hf : ∀ (m : ℕ) (v : Fin m → ℝ), TendstoInDistribution
       (fun n w ↦ (Window.sampleRecord 1 (1 / t) g v n w, Z n w))
-      atTop (fun z : PoissonSpace × V ↦ (Window.limitRecord (1 / t) v z.1, z.2))
-      (fun _ ↦ P) ((poissonLaw (1 / t)).prod (multivariateGaussian 0 (info t r))))
+      atTop (fun z : PoissonSpace × G ↦ (Window.limitRecord (1 / t) v z.1, z.2))
+      (fun _ ↦ P) ((poissonLaw (1 / t)).prod T))
     {Y : ℕ → Ω → ℝ} (hm : ∀ n, AEMeasurable (Y n) P)
     (hY : ∀ ε > (0 : ℝ), ∀ᶠ i in highProbability P, Accurate g i.1 i.2 (Y i.1 i.2) ε) :
-    PeakLaw g Y Z := by
+    TendstoInDistribution
+    (fun n w ↦ ((Y n w, FKMLJoint.objective t r g n w (Y n w)), Z n w))
+    atTop (fun z : PoissonSpace × G ↦ (FKMLJoint.peak (1 / t) z.1, z.2))
+    (fun _ ↦ P) ((poissonLaw (1 / t)).prod T) := by
   let e := fun n w ↦ residualAt g n w (Y n w)
   have ho (i) := (g.law i).aemeasurable
   have hem (n : ℕ) : AEMeasurable (e n) P := by
@@ -131,22 +135,21 @@ theorem transfer (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
     filter_upwards [highProbability_atTop P (eventually_gt_atTop 0), hpos, hY 1 one_pos]
       with i hn hi hy
     exact ⟨hn, hi, hy.1⟩
-  have hq : QuasiMeasurePreserving (fun z : PoissonSpace × V ↦ z.1)
-      ((poissonLaw (1 / t)).prod (multivariateGaussian 0 (info t r)))
+  have hq : QuasiMeasurePreserving (fun z : PoissonSpace × G ↦ z.1)
+      ((poissonLaw (1 / t)).prod T)
       (poissonLaw (1 / t)) := Measure.quasiMeasurePreserving_fst
   obtain ⟨p, hp⟩ := exists_surrounds ℝ
   have h0 := hf 0 0
-  unfold PeakLaw
   refine limit_of_finite_tests
     (X := fun n w i ↦ (ratio (FKMLJoint.region t r g n w)
       (FKMLJoint.objective t r g n w) (p i), Z n w, e n w))
-    (Z := fun z : PoissonSpace × V ↦ fun i ↦ (ratio (FKMLJoint.limitRegion t z.1)
+    (Z := fun z : PoissonSpace × G ↦ fun i ↦ (ratio (FKMLJoint.limitRegion t z.1)
       (poissonLogLimit (1 / t) z.1) (p i), z.2, (0 : ℝ)))
     (D := fun n w ↦ 0 < n ∧ (∀ j, 0 < g.obs j w) ∧ Y n w ∈ FKMLJoint.region t r g n w)
     ?_ ?_ ?_ (highProbability_iff.mp hgood) ?_
   · intro m
     have h := (hf m (fun i ↦ p i)).prodMk_of_tendstoInMeasure_const _ _ _ he hem
-    have hc : Continuous (fun x : ((Fin m → ℝ × ℝ) × V) × ℝ ↦
+    have hc : Continuous (fun x : ((Fin m → ℝ × ℝ) × G) × ℝ ↦
         fun i ↦ (Window.ratio (x.1.1 i), x.1.2, x.2)) := by
       unfold Window.ratio
       fun_prop
@@ -172,6 +175,19 @@ theorem transfer (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
   obtain ⟨hn, hw, hy⟩ := hg n
   exact ⟨canonical_concave (exponent ht).1 g hn (fun j _ ↦ hw j), hy,
     optimal ht g hn (fun j _ ↦ hw j) hy⟩
+
+/-- A vanishing score error suffices for joint convergence of the shift,
+the canonical gain at that shift and the regular score. -/
+theorem transfer (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
+    (g : IIDSample P (gapLaw t r)) (Z : ℕ → Ω → V)
+    (hf : ∀ (m : ℕ) (v : Fin m → ℝ), TendstoInDistribution
+      (fun n w ↦ (Window.sampleRecord 1 (1 / t) g v n w, Z n w))
+      atTop (fun z : PoissonSpace × V ↦ (Window.limitRecord (1 / t) v z.1, z.2))
+      (fun _ ↦ P) ((poissonLaw (1 / t)).prod (multivariateGaussian 0 (info t r))))
+    {Y : ℕ → Ω → ℝ} (hm : ∀ n, AEMeasurable (Y n) P)
+    (hY : ∀ ε > (0 : ℝ), ∀ᶠ i in highProbability P, Accurate g i.1 i.2 (Y i.1 i.2) ε) :
+    PeakLaw g Y Z :=
+  transfer_joint ht hr g Z hf hm hY
 
 variable (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
 
