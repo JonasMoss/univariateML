@@ -21,12 +21,13 @@ namespace Asymptotics.FKMLRegular
 
 variable {a b : ℝ}
 
-private theorem leftScore_contact (ha : a < 1 / 2) : MemLp (leftScore a 1) 2 unitLaw := by
-  obtain ⟨c,K,hc,_,hk⟩ := weighted_bound ha
-  apply (Asymptotics.FKMLJoint.log_memLp.abs.add
-    ((power_memLp hc).const_mul ((1-a)*K))).mono'
-      (measurable_leftScore a 1).aestronglyMeasurable
-  filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
+theorem leftScore_contact_bound (ha : a < 1 / 2) :
+    ∃ c ∈ Ico (0:ℝ) (1/2), ∃ C > (0:ℝ), ∀ u ∈ Ioo (0:ℝ) 1,
+      ‖leftScore a 1 u‖ ≤ |log u| + C * u ^ (-c) := by
+  obtain ⟨c,K,hc,hK,hk⟩ := weighted_bound ha
+  have ha' : 0 < 1-a := by linarith
+  refine ⟨max c 0,⟨le_max_right _ _,max_lt hc (by norm_num)⟩,(1-a)*K,by positivity,?_⟩
+  intro u hu
   have hx := hu.1
   have hy := sub_pos.mpr hu.2
   have h₁ : |u ^ (a - 1) * log u * displacement a 1 u| ≤ |log u| := by
@@ -42,7 +43,15 @@ private theorem leftScore_contact (ha : a < 1 / 2) : MemLp (leftScore a 1) 2 uni
     exact mul_le_mul_of_nonneg_left (hk u hu) (by linarith)
   rw [Real.norm_eq_abs,leftScore,locationScore,show contribution 1 a (1-u) = 0 by
     simp [contribution],zero_sub,mul_neg,← sub_eq_add_neg]
-  exact (abs_sub _ _).trans (add_le_add h₁ h₂)
+  apply (abs_sub _ _).trans
+  refine add_le_add h₁ (h₂.trans (mul_le_mul_of_nonneg_left ?_ (by positivity)))
+  exact rpow_le_rpow_of_exponent_ge hu.1 hu.2.le (neg_le_neg (le_max_left _ _))
+
+private theorem leftScore_contact (ha : a < 1 / 2) : MemLp (leftScore a 1) 2 unitLaw := by
+  obtain ⟨c,hc,C,_,h⟩ := leftScore_contact_bound ha
+  apply (Asymptotics.FKMLJoint.log_memLp.abs.add
+    ((power_memLp hc.2).const_mul C)).mono' (measurable_leftScore a 1).aestronglyMeasurable
+  filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu using h u hu
 
 theorem rightScore_memLp_closed (ha : a ≤ 1) (hb : b < 1 / 2) :
     MemLp (rightScore a b) 2 unitLaw := by
