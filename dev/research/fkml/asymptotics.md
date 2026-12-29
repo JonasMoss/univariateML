@@ -689,7 +689,7 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
-**One critical side and one fractional side (separated experiment in Lean).**
+**One critical side and one fractional side (one global law in Lean).**
 Read the uniform quantile from the critical end and write $c=1/2$ and
 $c<t<1$ for the two shapes. The endpoint units are the respective true
 half-widths $\sigma/c$ and $\sigma/t$. The [joint score law](../../lean/Asymptotics/Families/FKMLTransitionScore.lean)
@@ -727,8 +727,22 @@ $$
 $$
 where $H$ is the compensated Poisson log likelihood of exponent $1/t$
 and $U$ its maximizer. This criterion uses true gaps, centering and
-information. The global MLE comparison and the four single-parameter
-fits remain open under issue #142.
+information.
+
+When only the fractional shape varies, every measurable eventual
+[global MLE](../../lean/Asymptotics/Families/FKMLTransitionFast.lean)
+satisfies
+$$
+ n^t(\widehat t_n-t)\Rightarrow -tU.
+$$
+This holds in both orientations. The score for the free shape splits
+into an endpoint score and a score with both endpoints fixed. After
+subtracting the centered fractional pole, the remaining sum is
+$o_P(n^t)$ even when the opposite shape equals $1/2$. The fitted
+endpoint shift in units of $\sigma/t$ is $t/\widehat t_n-1$, giving
+the factor $-t$ by consistency. The location-only, scale-only and
+critical-shape-only fits and the eleven multi-parameter global laws
+remain open under issue #142.
 
 **Two critical sides (all 15 global laws in Lean).**
 At $(1/2,1/2)$ the [joint score theorem](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)

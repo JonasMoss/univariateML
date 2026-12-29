@@ -298,9 +298,9 @@ shape. Otherwise use the observed endpoint displacement. -/
 def moving (f : Free) (v : ℝ) : ℝ := if f.active then v else 0
 
 open Asymptotics.FKMLRegular in
-theorem held_accurate (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+theorem held_accurate_wide (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
-    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (hk : q ∈ holds (some m) σ a b)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) 1) (hk : q ∈ holds (some m) σ a b)
     (hm : ∀ n, AEMeasurable (Q n) P) (hf : HeldFit s hq m σ a b Q)
     (ha : Tendsto (fun i ↦ residualAt (gaps s d q) i.1 i.2 (scaledShift d q Q i.1 i.2))
       (highProbability P) (𝓝 0)) (ε : ℝ) (hε : 0 < ε) :
@@ -348,6 +348,15 @@ theorem held_accurate (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
   rw [← mul_add, fit_gap hx ht0 hy hph]
   exact mul_pos (rpow_pos_of_pos (Nat.cast_pos.mpr hn') _)
     (div_pos (mul_pos (div_pos hz.1 hy) hg) (div_pos hx.1 ht0))
+
+theorem held_accurate (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (hk : q ∈ holds (some m) σ a b)
+    (hm : ∀ n, AEMeasurable (Q n) P) (hf : HeldFit s hq m σ a b Q)
+    (ha : Tendsto (fun i ↦ residualAt (gaps s d q) i.1 i.2 (scaledShift d q Q i.1 i.2))
+      (highProbability P) (𝓝 0)) (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ i in highProbability P, Accurate (gaps s d q) i.1 i.2 (scaledShift d q Q i.1 i.2) ε :=
+  held_accurate_wide s d hq ht ⟨hr.1, by linarith [hr.2]⟩ hk hm hf ha ε hε
 
 theorem held_joint_control (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)

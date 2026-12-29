@@ -72,9 +72,9 @@ private theorem absorb_relative {n : ℕ} {A B E F W : ℕ → ℝ} {K h k : ℝ
   linarith only [hv, ht, mul_le_mul_of_nonneg_right hhalf
     (abs_nonneg (∑ i ∈ Finset.range n, A i))]
 
-theorem scalar_residual (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+theorem scalar_residual_guard (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
-    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    {r : ℝ} (hr : r < 1 / 2)
     (hm : ∀ n, AEMeasurable (Q n) P)
     (f : ℝ → ℝ)
     (hs : Tendsto (fun i ↦ scaledSum (fromSide s d) f (orient d q).2.1 i.1 i.2)
@@ -86,7 +86,7 @@ theorem scalar_residual (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
         let p := fun i ↦ (fromSide s d).obs i w
         |H| ≤ b ∧ Interior x.2.1 x.2.2 p n H ∧
         ∃ E : ℕ → ℝ, (∑ i ∈ Finset.range n, E i) = 0 ∧
-          ∀ i < n, (H < 0 → |H| * L ≤ (1 - p i) ^ x.2.2 / 2) →
+          ∀ i < n, (H < 0 → |H| * L ≤ (1 - p i) ^ r / 2) →
           |E i - (poleTerm x.2.1 x.2.2 (p i) H + f (p i))| ≤
             k * |poleTerm x.2.1 x.2.2 (p i) H - basePole x.2.1 x.2.2 (p i)| + |H| * W (p i)) :
     Tendsto (fun i ↦ residualAt (gaps s d q) i.1 i.2 (scaledShift d q Q i.1 i.2))
@@ -114,7 +114,7 @@ theorem scalar_residual (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
   have hmean : (∫ p, W p ∂unitLaw) < K :=
     (le_abs_self _).trans_lt (lt_add_one _)
   obtain ⟨b,hb,hdom⟩ := pole_dominates a ht hr1 (div_pos hK (half_pos hk))
-  obtain ⟨_,_,hwin⟩ := weight_control a hr.2 ht (mul_pos hR hL) zero_lt_one
+  obtain ⟨_,_,hwin⟩ := weight_control a hr ht (mul_pos hR hL) zero_lt_one
   have h := hs.abs
   rw [abs_zero] at h
   refine highProbability_of_ae_imp (h.eventually (gt_mem_nhds (show 0 < ε/4 by positivity))) ?_ ?_
@@ -172,6 +172,27 @@ theorem scalar_residual (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
   have ha := mul_le_mul_of_nonneg_left htrue hk.le
   dsimp [p, x] at ha hrem ⊢
   linarith only [ha, hrem, mul_le_mul_of_nonneg_right hkT hpow.le, mul_pos hε hpow]
+
+theorem scalar_residual (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    (hm : ∀ n, AEMeasurable (Q n) P)
+    (f : ℝ → ℝ)
+    (hs : Tendsto (fun i ↦ scaledSum (fromSide s d) f (orient d q).2.1 i.1 i.2)
+      (highProbability P) (𝓝 0))
+    (he : ∀ k ∈ Ioc (0 : ℝ) (1 / 2), ∃ W : ℝ → ℝ, Measurable W ∧ Integrable W unitLaw ∧
+      ∃ L > (0 : ℝ), ∀ b > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n in atTop,
+        let x := orient d q
+        let H := shift x (orient d (Q n w))
+        let p := fun i ↦ (fromSide s d).obs i w
+        |H| ≤ b ∧ Interior x.2.1 x.2.2 p n H ∧
+        ∃ E : ℕ → ℝ, (∑ i ∈ Finset.range n, E i) = 0 ∧
+          ∀ i < n, (H < 0 → |H| * L ≤ (1 - p i) ^ x.2.2 / 2) →
+          |E i - (poleTerm x.2.1 x.2.2 (p i) H + f (p i))| ≤
+            k * |poleTerm x.2.1 x.2.2 (p i) H - basePole x.2.1 x.2.2 (p i)| + |H| * W (p i)) :
+    Tendsto (fun i ↦ residualAt (gaps s d q) i.1 i.2 (scaledShift d q Q i.1 i.2))
+      (highProbability P) (𝓝 0) :=
+  scalar_residual_guard s d hq ht hr.2 hm f hs he
 
 theorem held_scale_residual (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
