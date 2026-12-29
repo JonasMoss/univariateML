@@ -344,11 +344,12 @@ inline LstResult lst_mle_impl(span x, double tol, int maxit) {
 }
 
 namespace lst_detail {
-// Refine every grid-local maximum, retaining the endpoints as candidates.
+// Refine every competitive grid-local maximum, retaining the endpoints.
 // The grid nominates modes numerically; it is not an interval certificate.
 struct Maximum {double point;bool converged;};
 template <typename F>
-inline Maximum maximize(F f,const std::vector<double>& grid,double tol,int maxit) {
+inline Maximum maximize(F f,const std::vector<double>& grid,double tol,int maxit,
+                        const std::vector<bool>& skip={}) {
   maxit = static_cast<int>(solver_budget(maxit));
   // A profile evaluation can itself perform a complete nuisance search.
   // Cache grid values without changing the nominated maxima or refinements.
@@ -361,6 +362,7 @@ inline Maximum maximize(F f,const std::vector<double>& grid,double tol,int maxit
   double best=grid.front(),value=at(0);bool converged=grid.size()==1&&std::isfinite(value);
   if(!std::isfinite(value))value=-INFINITY;
   for(std::size_t j=0;j<grid.size();++j) {
+    if(!skip.empty() && skip[j])continue;
     const double v=at(j);
     // An unresolved conditional solve is not a peak to refine. In
     // particular, NaN must not poison later finite nominations or trigger
@@ -380,6 +382,40 @@ inline Maximum maximize(F f,const std::vector<double>& grid,double tol,int maxit
   }
   return {best,converged};
 }
+
+// A fixed-shape, fixed-scale Student density decreases with |x-m|. Letting
+// each observation choose its nearest m in a block bounds the log likelihood
+// from above. Include the two outside neighbours so the bound covers every
+// refinement bracket as well. Keep the original grid for all comparisons.
+template<class Envelope>
+inline std::vector<bool> location_exclusions(const std::vector<double>& grid,
+    double n,double scale,double df,double mode,Envelope upper) {
+  const double ls=std::log(scale),radius=(grid.back()-grid.front())/std::exp(ls);
+  if(!std::isfinite(radius*radius/df))return {};
+  const double margin=256*std::numeric_limits<double>::epsilon()*n;
+  const double base=1+n*(std::abs(ls)+std::abs(mode));
+  std::vector<bool> skip(grid.size(),false);
+  struct Block {std::size_t first,last;};
+  std::vector<Block> pending{{0,grid.size()-1}};
+  double best=-INFINITY;
+  while(!pending.empty()) {
+    const auto block=pending.back();pending.pop_back();
+    const auto a=block.first,b=block.last;
+    if(std::isfinite(best)) {
+      const double bound=upper(grid[a?a-1:a],grid[std::min(b+1,grid.size()-1)]);
+      if(std::isfinite(bound) && bound+margin*(base+std::abs(bound)+std::abs(best))<best) {
+        std::fill(skip.begin()+a,skip.begin()+b+1,true);
+        continue;
+      }
+    }
+    if(b-a<4)continue;
+    const auto j=a+(b-a)/2;
+    const double value=upper(grid[j],grid[j]);
+    if(std::isfinite(value))best=std::max(best,value);
+    pending.push_back({j+1,b});pending.push_back({a,j-1});
+  }
+  return skip;
+}
 inline LstResult conditional(span x,double df,double mu,double sigma,double tol,int maxit,bool certify_location=false) {
   maxit = static_cast<int>(solver_budget(maxit));
   const double nan=std::numeric_limits<double>::quiet_NaN();
@@ -394,15 +430,26 @@ inline LstResult conditional(span x,double df,double mu,double sigma,double tol,
     const double d=std::abs(v-m);
     return std::isfinite(d)?std::log(d):special::log_sum_exp(std::log(std::abs(v)),std::log(std::abs(m)));
   };
-  auto ll=[&](double m,double s) -> double {
+  auto envelope=[&](double lo,double hi,double s) -> double {
     const double ls=std::log(s);
     // LstCost reconstructs s from log(s); keep that rounding.
     const double represented=std::exp(ls);
     if(!(represented>0) || !std::isfinite(represented))return -INFINITY;
     double f=0;
-    for(double v:x) {const double z=(v-m)/represented;const double w=2*(log_distance(v,m)-ls)-std::log(df);const double tail=std::isfinite(z*z/df)?std::log1p(z*z/df):std::max(w,0.0)+std::log1p(std::exp(-std::abs(w)));f+=ls-c+0.5*(df+1.0)*tail;}
+    for(double v:x) {
+      const double m=lo==hi?lo:std::clamp(v,lo,hi);
+      const double z=(v-m)/represented,q=z*z/df;
+      double tail;
+      if(std::isfinite(q))tail=std::log1p(q);
+      else {
+        const double w=2*(log_distance(v,m)-ls)-std::log(df);
+        tail=std::max(w,0.0)+std::log1p(std::exp(-std::abs(w)));
+      }
+      f+=ls-c+0.5*(df+1.0)*tail;
+    }
     return -f;
   };
+  auto ll=[&](double m,double s){return envelope(m,m,s);};
   const auto retain=[&](double m,double s){
     const double value=ll(m,s);
     if(std::isfinite(m)&&std::isfinite(s)&&s>0&&std::isfinite(value)) {
@@ -472,7 +519,9 @@ inline LstResult conditional(span x,double df,double mu,double sigma,double tol,
     for(std::size_t j=1;j<y.size();++j)for(int k=1;k<8;++k)grid.push_back(y[j-1]+(y[j]-y[j-1])*k/8);
     for(double v:y)for(double d:{-.5,.5})if(v+d*s>y.front()&&v+d*s<y.back())grid.push_back(v+d*s);
     std::sort(grid.begin(),grid.end());grid.erase(std::unique(grid.begin(),grid.end()),grid.end());
-    const auto optimum=maximize([&](double a){return ll(a,s);},grid,1e-10*s,maxit);
+    const auto skip=location_exclusions(grid,x.size(),s,df,c,
+      [&](double a,double b){return envelope(a,b,s);});
+    const auto optimum=maximize([&](double a){return ll(a,s);},grid,1e-10*s,maxit,skip);
     if(!optimum.converged){bad.status=LstStatus::IterationFailure;return bad;}
     m=optimum.point;
   }
