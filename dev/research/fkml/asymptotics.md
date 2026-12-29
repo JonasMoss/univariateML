@@ -689,7 +689,7 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
-**One critical side and one fractional side (four global laws in Lean).**
+**One critical side and one fractional side (five global laws in Lean).**
 Read the uniform quantile from the critical end and write $c=1/2$ and
 $c<t<1$ for the two shapes. The endpoint units are the respective true
 half-widths $\sigma/c$ and $\sigma/t$. The [joint score law](../../lean/Asymptotics/Families/FKMLTransitionScore.lean)
@@ -769,8 +769,21 @@ near a support boundary. At the fractional pole root the critical pole
 sum is negligible on the $n^t$ scale. [Monotonicity](../../lean/Asymptotics/Families/FKMLTransitionBalance.lean)
 then bounds the fitted fractional score, giving the [optimizer limit](../../lean/Asymptotics/Families/FKMLTransitionTransfer.lean)
 without a preliminary rate assumption. The same proof works for any
-smaller shape in $[1/2,t)$. The eleven multi-parameter global laws
-remain open under issue #142.
+smaller shape in $[1/2,t)$.
+When location and scale vary together with both shapes held, let $D_c,D_t$
+be the fitted outward endpoint displacements divided by $\sigma/c,\sigma/t$
+respectively. In either orientation, every measurable eventual
+[global MLE](../../lean/Asymptotics/Families/FKMLTransitionFixed.lean) satisfies
+$$
+ (\sqrt{n\log n}\,D_c,\ n^t D_t)\Rightarrow (G,U).
+$$
+The two limits are independent. Each [endpoint score](../../lean/Asymptotics/Families/FKMLTransitionEndpoint.lean)
+cancels the singular term at the opposite end. On the event
+$|D_c|\le |D_t|$, the [fractional estimate](../../lean/Asymptotics/Families/FKMLTransitionFastControl.lean)
+controls $n^t D_t$. This suffices for the [critical estimate](../../lean/Asymptotics/Families/FKMLTransitionCriticalControl.lean)
+on the whole sample space. The resulting critical rate then gives the
+[unconditional joint limit](../../lean/Asymptotics/Families/FKMLTransitionJoint.lean).
+The ten multi-parameter global laws with a free shape remain open under issue #142.
 
 **Two critical sides (all 15 global laws in Lean).**
 At $(1/2,1/2)$ the [joint score theorem](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)

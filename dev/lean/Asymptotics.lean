@@ -92,6 +92,12 @@ public import Asymptotics.Families.FKMLTransitionPair
 public import Asymptotics.Families.FKMLTransitionBalance
 public import Asymptotics.Families.FKMLTransitionTransfer
 public import Asymptotics.Families.FKMLTransitionLinked
+public import Asymptotics.Families.FKMLTransitionEndpoint
+public import Asymptotics.Families.FKMLTransitionControl
+public import Asymptotics.Families.FKMLTransitionFastControl
+public import Asymptotics.Families.FKMLTransitionCriticalControl
+public import Asymptotics.Families.FKMLTransitionJoint
+public import Asymptotics.Families.FKMLTransitionFixed
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
