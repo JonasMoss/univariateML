@@ -13,7 +13,7 @@ The [supplement](research/existence-atlas/supplement.csv) covers 95 choices of f
 |---|---:|---|---|---|
 | [`ferguson`](research/evaluations/2026-12-29-teaching.md) | 1 | always | eventually a.s. | extreme value at one |
 | [`gh`](research/evaluations/2026-12-28-gh.md) | 31 | unbounded | no finite MLE | no MLE |
-| [`gig`](research/evaluations/2026-12-28-gig.md) | 7 | criterion | unique if attained | Gaussian interior |
+| [`gig`](research/evaluations/2026-12-29-gig-faces.md) | 7 | criterion | unique if attained | Gaussian interior and face selection |
 | [`hyperbolic`](research/evaluations/2026-12-28-hyperbolic-theory.md) | 15 | criterion | partial | interior DQM |
 | [`qgauss`](research/evaluations/2026-11-12-qgauss-theory-report.md) | 7 | criterion | open | local classification |
 | [`sas`](research/evaluations/2026-12-29-sas.md) | 15 | unbounded | no finite MLE | no MLE |

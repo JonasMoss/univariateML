@@ -105,6 +105,13 @@ for the free coefficients. A gamma or inverse gamma limit reports the
 limiting coefficients and log likelihood. A numerically ambiguous boundary
 comparison can leave the fit unresolved.
 
+The [gamma face analysis](../../../../../dev/research/evaluations/2026-12-29-gig-faces.md)
+classifies the probability limits for each choice of held coefficients.
+At a gamma or inverse gamma truth the ideal fit selects that face with
+limiting probability zero through shape one, $1-1/p$ at shape $1<p<2$,
+and one half from shape two onward. At two the inward rate has a
+logarithmic correction. Finite samples can differ substantially.
+
 ## Probability calculations
 
 For $Y=\log X$ the mode is

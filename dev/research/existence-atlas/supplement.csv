@@ -31,13 +31,13 @@ gh,alpha+beta+delta+mu,lambda,partial,partial,partial,open,open,open,2026-12-28-
 gh,alpha+beta+lambda+mu,delta,partial,partial,partial,open,open,open,2026-12-28-gh.md
 gh,alpha+delta+lambda+mu,beta,partial,edge possible,unique if attained,open,tilt family,open,2026-12-28-gh.md
 gh,beta+delta+lambda+mu,alpha,partial,partial,partial,open,open,open,2026-12-28-gh.md
-gig,all free,chi+lambda+psi,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
-gig,chi,lambda+psi,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
-gig,lambda,chi+psi,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
-gig,psi,chi+lambda,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
-gig,chi+lambda,psi,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
-gig,chi+psi,lambda,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
-gig,lambda+psi,chi,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,all free,chi+lambda+psi,criterion,concentration or gamma or inverse gamma,unique if attained,Gaussian interior and face selection,weak and Hellinger closure,local experiments at compatible faces,2026-12-29-gig-faces.md;2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,chi,lambda+psi,criterion,concentration or inverse gamma,unique if attained,Gaussian interior and face selection,weak and Hellinger closure,local experiments at compatible faces,2026-12-29-gig-faces.md;2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,lambda,chi+psi,criterion,concentration or gamma or inverse gamma,unique if attained,Gaussian interior and face selection,weak and Hellinger closure,local experiments at compatible faces,2026-12-29-gig-faces.md;2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,psi,chi+lambda,criterion,concentration or gamma,unique if attained,Gaussian interior and face selection,weak and Hellinger closure,local experiments at compatible faces,2026-12-29-gig-faces.md;2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,chi+lambda,psi,criterion,inverse gamma,unique if attained,Gaussian interior and face selection,weak and Hellinger closure,local experiments at compatible faces,2026-12-29-gig-faces.md;2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,chi+psi,lambda,always,none,unique if attained,Gaussian interior,closed in Hellinger,regular affinity,2026-12-29-gig-faces.md;2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,lambda+psi,chi,criterion,gamma,unique if attained,Gaussian interior and face selection,weak and Hellinger closure,local experiments at compatible faces,2026-12-29-gig-faces.md;2026-12-28-gig.md;2026-12-29-geometry-checks.md
 hyperbolic,all free,alpha+beta+delta+mu,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
 hyperbolic,alpha,beta+delta+mu,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
 hyperbolic,beta,alpha+delta+mu,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
