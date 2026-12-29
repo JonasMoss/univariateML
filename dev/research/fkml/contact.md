@@ -633,8 +633,14 @@ The other shape $r$ ranges over $[-1,1)$.
   proofs for $r<1/2$, the [critical proof](../../lean/Asymptotics/Families/FKMLContactRegularCritical.lean)
   for $r=1/2$ and the [fractional proof](../../lean/Asymptotics/Families/FKMLContactShapeFractional.lean)
   for $r>1/2$.
+* For $r<1/2$, [location and scale together](../../lean/Asymptotics/Families/FKMLContactRegularLocScale.lean)
+  give a sixth law. At a left contact, both errors times $\sqrt n$
+  converge to the same centered Gaussian with variance equal to the
+  reciprocal of the profiled scale information. At a right contact
+  the location error changes sign. The inward endpoint displacement
+  times $n$ has an independent exponential limit of rate $1/2$.
 
-The ten subsets per regime still awaiting joint proofs all combine
+The subsets still awaiting joint proofs all combine
 location or scale with at least one other free coefficient.
 When location is free and the contact shape held, the endpoint limit
 already holds with nuisance parameters free. This count excludes

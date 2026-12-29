@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Families.FKMLContactGapTrialBound
 public import Asymptotics.Families.FKMLContactGapTrialSupport
 public import Asymptotics.Families.FKMLContactLocScaleTrial
 public import Asymptotics.Families.FKMLContactLocScaleTransfer
@@ -104,5 +105,25 @@ theorem regular_loc_scale_right_of_trial
   simp only [Function.comp_apply,FKMLTransition.reflected,FKMLTransition.reflectChart]
   congr 2
   ring
+
+include hr in
+theorem regular_loc_scale_limit
+    (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s r locScale Q) :
+    let := isProbabilityMeasure_expMeasure (by norm_num : 0 < (1/2:ℝ))
+    TendstoInDistribution (fun (n : ℕ) w ↦ ((n:ℝ)*((Q n w).1.1-(Q n w).1.2),
+      √(n:ℝ)*((Q n w).1.1-1),√(n:ℝ)*((Q n w).1.2-1))) atTop
+      (fun z ↦ (z.1,z.2/anchoredInfo r,z.2/anchoredInfo r)) (fun _ ↦ P)
+      ((expMeasure (1/2)).prod (gaussianReal 0 (anchoredInfo r).toNNReal)) :=
+  regular_loc_scale_of_trial s hr (fun t _ hR ↦ anchored_trial_limit s hr t hR) hm h
+
+include hr in
+theorem regular_loc_scale_right_limit
+    (hm : ∀ n, AEMeasurable (Q n) P) (h : RightFit s r locScale Q) :
+    let := isProbabilityMeasure_expMeasure (by norm_num : 0 < (1/2:ℝ))
+    TendstoInDistribution (fun (n : ℕ) w ↦ ((n:ℝ)*(2-(Q n w).1.1-(Q n w).1.2),
+      √(n:ℝ)*((Q n w).1.1-1),√(n:ℝ)*((Q n w).1.2-1))) atTop
+      (fun z ↦ (z.1,-(z.2/anchoredInfo r),z.2/anchoredInfo r)) (fun _ ↦ P)
+      ((expMeasure (1/2)).prod (gaussianReal 0 (anchoredInfo r).toNNReal)) :=
+  regular_loc_scale_right_of_trial s hr (fun t _ hR ↦ anchored_trial_limit (orientedRight s) hr t hR) hm h
 
 end Asymptotics.FKMLContact

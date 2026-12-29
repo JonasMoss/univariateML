@@ -169,6 +169,8 @@ public import Asymptotics.Families.FKMLContactGapTrialSupport
 public import Asymptotics.Families.FKMLContactRegularLocScaleInfo
 public import Asymptotics.Families.FKMLContactLocScaleBracket
 public import Asymptotics.Families.FKMLContactLocScaleTrial
+public import Asymptotics.Families.FKMLContactGapTrialLimit
+public import Asymptotics.Families.FKMLContactGapTrialBound
 public import Asymptotics.Families.FKMLContactRegularLocScale
 public import Asymptotics.Families.FKMLContactLocScaleCriticalTrial
 public import Asymptotics.Families.FKMLContactLocScaleCriticalScore
