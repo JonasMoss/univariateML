@@ -13,7 +13,8 @@ from scipy.stats import norm, t
 def read(path):
     with path.open() as f:
         rows = list(csv.DictReader(f, delimiter="\t"))
-    return {row.pop("sample"): row for row in rows}
+    assert len(rows) == 37
+    return {row["sample"]: row for row in rows}
 
 
 def likelihood(name, row, sample):
@@ -65,7 +66,18 @@ def compare(folder):
         error = abs(float(after[name]["logLik"]) - expected)
         assert error <= 1e-10 + 1e-13*abs(expected), (name, expected, error)
         errors[name] = error
-    print(f"Matched {len(after)} fits. Checked {len(samples)} likelihoods. Max absolute error {max(errors.values()):.4g}")
+    print(f"Matched {len(after)} fits. Checked {len(samples)} likelihoods.")
+    print(f"Absolute errors on ambiguous fit {errors.pop('ambiguous'):.4g}, maximum elsewhere {max(errors.values()):.4g}")
+    binding = folder / "binding.tsv"
+    if binding.exists():
+        with binding.open() as f:
+            rows = list(csv.DictReader(f, delimiter="\t"))
+        assert len(rows) == len(masks)
+        for j, row in enumerate(rows):
+            assert int(row["mask"]) == j and row["outcome"] == "ok"
+            assert row["certified"] == after[masks[j]]["certified"]
+            assert row["logLik"] == after[masks[j]]["logLik"]
+        print("Matched all 16 native binding results.")
     for group in [[m] for m in masks[:4]] + [masks[:4], masks]:
         times = [sum(float(data[m]["wall_s"]) for m in group) for data in (before, after)]
         print(f"{group[0]}..{group[-1]}  {times[0]:.3f} s -> {times[1]:.3f} s  {times[0]/times[1]:.2f}x")
@@ -73,5 +85,6 @@ def compare(folder):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", type=Path, nargs="?", default=Path(__file__).with_name(Path(__file__).stem + "-data"))
+    default = Path(__file__).with_name(Path(__file__).stem + "-data")
+    parser.add_argument("folder", type=Path, nargs="?", default=default)
     compare(parser.parse_args().folder)
