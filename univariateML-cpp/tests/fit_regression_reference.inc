@@ -16,6 +16,7 @@ constexpr double ref_bbinom_limit_pairs[] = {-35.14948470210538926};
 constexpr double ref_bbinom_limit_three[] = {-9.4702989324379224468};
 constexpr double ref_bbinom_large_size[] = {61.431040401128783276, -41.739587630501376962};
 constexpr double ref_bbinom_last_size[] = {162.31774723343676152, -27.851337350133415978};
+constexpr double ref_bbinom_beyond_cap[] = {2.880010114647485862, -27.264802314667833468};
 constexpr double ref_nhyper_limit[] = {-53.045724315716433356};
 constexpr double ref_nhyper_limit_large[] = {-14.200514946425649725};
 constexpr double ref_nhyper_urn[] = {-30.516158617034510704};
