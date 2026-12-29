@@ -55,6 +55,23 @@ TEST_CASE("gh: reflection, deep log tails, invalid parameters and symmetric quan
   CHECK(std::isnan(d::qgh(-1,2,1,0,1,0,true,false)));
 }
 
+TEST_CASE("gh: a concentrated mixing mode with overflowing squared rates") {
+  namespace d=cppunivariate::distributions;
+  // Log-kernel peak bounds, see the independent calculation in #158.
+  const double a=1.189927540977816e82, b=-1.1899275409778158e82;
+  for (const auto& row : std::array<std::array<double,3>,3>{{
+      {-7.070762681038584e89,-1.93571491690082875e134,1},
+      {-7.070762680948423e89,-2.90405341369196146e127,0},
+      {-7.070762680948357e89,-2.40666227808207070e128,0}}}) {
+    const double x=row[0], ref=row[1];
+    CAPTURE(x);
+    for (double l:{-a,a}) {
+      CHECK(std::abs(d::dgh(x,l,a,b,a,-a,true)/ref-1)<1e-11);
+      CHECK(std::abs(d::pgh(x,l,a,b,a,-a,row[2]!=0,true)/ref-1)<1e-11);
+    }
+  }
+}
+
 TEST_CASE("gh: quantiles with a broad log variance") {
   namespace d=cppunivariate::distributions;
   // Independent bounds using the index-zero density (#157).

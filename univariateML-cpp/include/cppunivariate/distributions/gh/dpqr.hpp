@@ -45,15 +45,27 @@ struct Law {
     const Real naive=y/sd-drift;
     if (std::abs(drift)<100 || std::abs(naive)>.5*std::abs(drift)) return naive;
     namespace tw=special::three_word;
-    const tw::Number a{double(alpha)}, b{double(beta)}, d{double(delta)}, l{double(lambda)};
+    // Factor out powers of two before squaring. In particular
+    // gamma^2*delta^2 can overflow even at an ordinary W0.
+    int ea,ed,el,eb;
+    const tw::Number a{std::frexp(double(alpha),&ea)}, b{std::ldexp(double(beta),-ea)};
+    const tw::Number d{std::frexp(double(delta),&ed)}, tilt{std::frexp(double(beta),&eb)};
+    std::frexp(double(lambda),&el);
+    const bool no_product=delta==0 || std::abs(beta)==alpha;
+    const int eh=no_product ? el : lambda==0 ? ea+ed : std::max(el,ea+ed);
+    const tw::Number l{std::ldexp(double(lambda),-eh)};
+    const tw::Number scale{no_product ? 0. : std::ldexp(d.high,ea+ed-eh)};
     const auto g2=tw::multiply(tw::add(a,tw::negative(b)),tw::add(a,b));
-    const auto d2=tw::multiply(d,d);
-    const auto h=tw::root(tw::add(tw::multiply(l,l),tw::multiply(g2,d2)));
+    const auto h=tw::root(tw::add(tw::multiply(l,l),tw::multiply(g2,tw::multiply(scale,scale))));
     const auto w=lambda>=0 ? tw::divide(tw::add(h,l),g2)
-                           : tw::divide(d2,tw::add(h,tw::negative(l)));
-    if (!(w.high>0 && std::isnormal(w.high) && std::isnormal(h.high))) return naive;
+                           : tw::divide(tw::multiply(d,d),tw::add(h,tw::negative(l)));
+    const int exponent=eb+(lambda>=0 ? eh-2*ea : 2*ed-eh);
+    const auto product=tw::multiply(tilt,w);
+    const tw::Number center{std::ldexp(product.high,exponent),std::ldexp(product.low,exponent),
+                            std::ldexp(product.tiny,exponent)};
     const double hi=y;
-    const auto diff=tw::add(tw::Number{hi,double(y-hi+low)},tw::negative(tw::multiply(b,w)));
+    if (!std::isnormal(center.high) || !std::isfinite(hi)) return naive;
+    const auto diff=tw::add(tw::Number{hi,double(y-hi+low)},tw::negative(center));
     return diff.high/sd;
   }
 

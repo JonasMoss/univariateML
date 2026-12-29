@@ -506,6 +506,13 @@ test('gig distinguishes reciprocal limits, a finite fit and an iteration cap',()
  assert.equal(m.pgig(new Float64Array([2]),[0,4e100,1e100],true,false)[0],.5);
 });
 
+test('gh avoids overflow in the log-variance mode',()=>{
+ const a=1.189927540977816e82, pars=[-a,a,-1.1899275409778158e82,a,-a];
+ const x=Float64Array.of(-7.070762680948423e89), ref=-2.90405341369196146e127;
+ assert.ok(Math.abs(m.dgh(x,pars,true,true)[0]/ref-1)<1e-11);
+ assert.ok(Math.abs(m.pgh(x,pars,false,true)[0]/ref-1)<1e-11);
+});
+
 test('gh resolves quantiles far inside the initial scale',()=>{
  const z=3.5889952566836855e-73;
  const p=Float64Array.of(.546096186597905,.49148656793811457);

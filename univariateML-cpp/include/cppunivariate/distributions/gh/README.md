@@ -152,7 +152,9 @@ Let $W$ have the generalized inverse Gaussian law with parameters
 $(\lambda,\delta^2,\alpha^2-\beta^2)$. Given $W$, the law is normal
 with mean $\mu+\beta W$ and variance $W$. Independent draws use this
 representation. Density and tail integration take place on the log
-variance scale. Where the conditional normal probability is small,
+variance scale. The displacement at the mixing mode uses powers of
+two to [avoid intermediate overflow](../../../../../dev/research/evaluations/2026-12-29-gh-geometry.md#concentrated-mixing-distribution).
+Where the conditional normal probability is small,
 absorbing its Gaussian factor into a second mixing density avoids
 underflow. Quantiles invert the log tails with a bracketed Newton solve.
 For a broad mixing distribution, the solver works in

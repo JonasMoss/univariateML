@@ -38,6 +38,17 @@ test_that("GH separates an unresolved interior tilt from a proper limit", {
   }
 })
 
+test_that("GH avoids overflow in the log-variance mode", {
+  d <- getFromNamespace("dgh", "univariateML")
+  p <- getFromNamespace("pgh", "univariateML")
+  a <- 1.189927540977816e82
+  b <- -1.1899275409778158e82
+  x <- -7.070762680948423e89
+  ref <- -2.90405341369196146e127
+  expect_equal(d(x, -a, a, b, a, -a, log = TRUE)/ref, 1, tolerance = 1e-11)
+  expect_equal(p(x, -a, a, b, a, -a, lower.tail = FALSE, log.p = TRUE)/ref, 1, tolerance = 1e-11)
+})
+
 test_that("GH resolves quantiles far inside the initial scale", {
   q <- getFromNamespace("qgh", "univariateML")
   z <- 3.5889952566836855e-73

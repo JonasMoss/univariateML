@@ -731,6 +731,43 @@ moving alternatives use the limiting likelihood ratio to tilt these
 joint limits. This proves the gap rate is attainable locally for
 these exact fits.
 
+## Concentrated mixing distribution
+
+The case `151/gh/extreme/83` in
+[#158](https://github.com/JonasMoss/univariateML/issues/158) has
+$\delta^2\gamma^2$ above the binary64 maximum, although the mode in
+log variance and its exponential are both representable. Rounding the
+log mode before forming $y-\beta w$ loses the displacement that
+determines the log density and small tail. Compute
+$h=\sqrt{\lambda^2+\delta^2\gamma^2}$ with a common exponent removed
+from $\lambda$ and the product $\delta\gamma$. Keep the product
+residuals in a three-word expansion. Restore the scale on $\beta w$
+only after multiplying by the tilt, using $w=(h+\lambda)/\gamma^2$
+for nonnegative index and $w=\delta^2/(h-\lambda)$ otherwise.
+
+For a reference, put $L(t)=\lambda t-(\delta^2 e^{-t}+\gamma^2 e^t)/2$
+and $z(t)=s(y e^{-t/2}-\beta e^{t/2})$, with $s=1$ for an upper
+tail and $-1$ for a lower tail. Compare the maximum of $L$ with
+the maxima of $L-z^2/2-t/2$ for density and $L-z^2/2$ for the
+small tail. Each is an ordinary log GIG kernel plus a constant.
+For the latter, the peak has $z>0$. The upper bound using
+$L-(z_+)^2/2$ has the same peak, since $(z_+)^2$ is convex by
+piecewise differentiation. Every kernel has negative second
+derivative of magnitude at least $\delta\gamma>10^{155}$ away
+from the join, so its integral divided by its peak height is below
+one by Gaussian domination.
+
+For these inputs all three log modes are between 0 and 30. Within
+$10^{-200}$ of each mode, the second derivative magnitude is below
+$10^{200}$, so the drop is below one. In the tail calculation $z$
+there is positive and below $10^{120}$. The elementary Mills bound
+$\Phi(-z)\ge e^{-z^2/2}z/(\sqrt{2\pi}(1+z^2))$ for $z>0$ suffices
+here since $z>1$. Integrating on just this interval bounds all log
+corrections including normalizers and density constants by 2000 in
+total, negligible against the smallest log magnitude above $10^{127}$.
+The script evaluates the peaks at 150 decimal digits. It checks both
+index signs and both tail directions among the examples.
+
 ## Broad mixing distribution
 
 For [#157](https://github.com/JonasMoss/univariateML/issues/157) take
