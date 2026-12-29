@@ -34,7 +34,7 @@ theorem shape_only_unique {n : ℕ} (hn : 0 < n) {w : Ω} {z : Chart}
   rcases hz.1.2.1.2.eq_or_lt with ha|ha
   · exact Prod.ext he (Prod.ext ha hb)
   have h := contact_shape_total_lt hn (fun i ↦ inside (s.obs i w))
-    (fun _ _ ↦ inside_mem _) hq.1 hz.1 rfl hr.2 he hb ha
+    (fun _ _ ↦ inside_mem _) hq.1 hz.1 rfl he hb ha
   simp only [true_gap (by norm_num : (0:ℝ) < 1)] at h
   exact absurd (hm hq) (not_le.mpr h)
 
