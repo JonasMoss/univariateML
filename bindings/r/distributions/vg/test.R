@@ -34,6 +34,11 @@ test_that("VG detects gamma escapes at either extreme and separates the cusp max
     expect_error(confint(f), class = "univariateML_unsupported")
   }
   expect_equal(mlvg(x[-3], lambda = .75, alpha = 2, beta = -.1)[["mu"]], 3)
+  profiled <- mlvg(x[-3], lambda = .75, beta = 0)
+  expect_true(attr(profiled, "certified"))
+  expect_false(attr(profiled, "unique"))
+  expect_equal(sort(attr(profiled, "maximizers")$mu), c(-1, 3))
+  expect_equal(profiled[["alpha"]], .44642679914427455, tolerance = 1e-12)
 })
 
 test_that("VG returns fitted one-sided limits with their orientation", {

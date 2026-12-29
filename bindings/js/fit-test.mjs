@@ -542,7 +542,7 @@ test('vg reports singular fits and preserves conditional tilt and Laplace decisi
   assert.equal(exp.model,sign>0?'unavailable:reflected-exponential':'unavailable:translated-exponential');
   assert.equal(exp.estimates.rate,1/3);
  }
- for(const held of [{lambda:.75,alpha:2},{lambda:.75,alpha:2,beta:0}]) {
+ for(const held of [{lambda:.75,alpha:2},{lambda:.75,alpha:2,beta:0},{lambda:.75,beta:0}]) {
   const pair=m.fitvg(Float64Array.of(3,-1,-1,3),held,{});
   assert.equal(pair.certified,true);
   assert.equal(pair.unique,false);

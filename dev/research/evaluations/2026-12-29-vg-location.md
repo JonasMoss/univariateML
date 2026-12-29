@@ -89,6 +89,23 @@ tilts and tie. The set consists of **two points**. The open interval
 between them loses strictly. At $p=1$ the corresponding symmetric
 Laplace fit instead includes the whole median interval.
 
+For the balanced comparison with $\alpha$ free, put
+$z=\alpha(h-l)$, $k=|\beta|(h-l)$. The shared log-scale score per
+observation is
+$$
+1+\frac{2p k^2}{z^2-k^2}-\frac12 q(z),\qquad
+q(z)=zK_{\nu-1}(z)/K_\nu(z).
+$$
+Differentiating the positive-side gamma convolution at unit rates
+gives $q(z)=z+(1-p)E[z/(z+V)]$ where $V$ has density proportional
+to $e^{-2v}v^{p-1}(z+v)^{p-1}$ on the positive half-line.
+Thus $z<q(z)<z+1-p$. The decreasing score has a unique zero between
+$\max(k,1+p)$ and $2+2k$, using the right limit at $k$.
+The implementation bisects this bracket and evaluates $q$ by the
+posterior inverse moment of the gamma mixing variable at unit
+coefficient and zero tilt. The [check script](2026-12-29-vg-location.py)
+also computes the roots directly from Bessel functions at 40 digits.
+
 For unequal counts and zero tilt, the more frequent value wins
 pointwise in $\alpha$ since the radial density decreases. If tilt is
 free at fixed $\alpha$, compare the same tilt after reflecting its
@@ -635,7 +652,8 @@ and localization now give the asserted argmax limits.
 
 ## Checks and scope
 
-Run `python3 dev/research/evaluations/2026-12-29-vg-location.py`.
+Run `python3 dev/research/evaluations/2026-12-29-vg-location.py`
+with SciPy and mpmath.
 The independent quadrature folds the symmetric $\alpha=1,\beta=0$
 density at the midpoint of a shift and integrates squared root
 differences using exponentially scaled Bessel functions. For shifts

@@ -177,6 +177,23 @@ TEST_CASE("vg: balanced cusp maxima are isolated and tilt breaks the tie") {
     CHECK(c::vg_mle(x,.75,2,b).mu==-1);
     CHECK(c::vg_mle(x,.75,2,-b).mu==3);
   }
+  // Independent Bessel roots in 2026-12-29-vg-location.py.
+  for (double b:{0.,.5,-.5,10.}) {
+    CAPTURE(b);
+    const auto a=c::vg_mle(x,.75,NAN,b);
+    REQUIRE(a.status==c::VgStatus::Ok);
+    CHECK(c::outcome(a).certified);
+    CHECK(c::outcome(a).unique==(b!=0));
+    CHECK(a.mu==(b<0 ? 3 : -1));
+    const double root=b==0 ? .44642679914427455 : b==10 ? 10.370673859201933 : .84583207637599362;
+    CHECK(a.alpha==doctest::Approx(root).epsilon(1e-12));
+    if (!b) {
+      CHECK(a.maximizers.contains({{.75,a.alpha,0,-1}}));
+      CHECK(a.maximizers.contains({{.75,a.alpha,0,3}}));
+    }
+  }
+  CHECK(c::vg_mle(x,.75,NAN,0,NAN,1e-10,1).status==c::VgStatus::IterationFailure);
+  CHECK(c::outcome(c::vg_mle(x,.75,NAN,0,NAN,1e-14)).reason==c::OutcomeReason::Tolerance);
   const auto f=c::vg_mle(mltest::as_span(constant),.75,2);
   CHECK(f.mu==2);
   CHECK(f.beta==0);

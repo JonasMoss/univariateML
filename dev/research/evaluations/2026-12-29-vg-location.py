@@ -70,6 +70,18 @@ def escape_ratio(p, s, hits):
 
 
 def main():
+    import mpmath as mp
+
+    with mp.workdps(40):
+        for tilt in (0, .5, 10):
+            def score(alpha):
+                q = 4*alpha*mp.besselk(.75, 4*alpha)/mp.besselk(.25, 4*alpha)
+                return 1 + 1.5*tilt**2/(alpha**2-tilt**2) - q/2
+
+            root = mp.findroot(score, (tilt+.2, tilt+.4))
+            assert root > tilt and abs(score(root)) < mp.mpf("1e-35")
+            print(f"Profile alpha for beta={tilt} and gap 4 = {mp.nstr(root, 25)}")
+
     print("H^2 / leading term")
     shifts = (1e-3, 1e-5, 1e-7)
     print("index  ", *(f"{h:10g}" for h in shifts))

@@ -54,13 +54,40 @@ inline Real tilt(Real y,Real l,Real a) {
   return a*(u/(std::hypot(l,u)+l));
 }
 
+// Equal counts at two knots give the same alpha score at either knot.
+// In z = alpha * gap it is strictly decreasing and has a known bracket.
+inline double balanced_alpha(double p,double beta,double low,double high,int maxit,int& iterations) {
+  Real gap=Real(high)-low;
+  const bool halve=!std::isfinite(gap);
+  if (halve) gap=high/2-low/2;
+  const Real k=std::abs(beta)*gap*(halve ? 2 : 1);
+  Real left=std::max(k,1+Real(p)),right=2+2*k;
+  if (!std::isfinite(right)) return NAN;
+  while (right-left>left*5e-13) {
+    if (iterations>=solver_budget(maxit)) return NAN;
+    ++iterations;
+    const Real z=left+(right-left)/2;
+    // q(z) = z K_(nu-1)(z)/K_nu(z) = z^2 E[1/W | Y=z] for alpha=1.
+    const gh_detail::Moments post(gh_detail::mixing(p-.5,std::log(z),0));
+    const Real q=(-2*post.mean[2]*z)*z;
+    if (!std::isfinite(q) || !(q>0)) return NAN;
+    const Real score=1+2*p*(k/(z-k))*(k/z)/(1+k/z)-q/2;
+    if (score>0) left=z;
+    else right=z;
+  }
+  return (left+(right-left)/2)*(halve ? Real(.5) : Real(1))/gap;
+}
+
 // Every nonzero distance has the same sign before taking absolute
-// values. Scale by the largest one so their sum cannot overflow.
+// values. A binary scale keeps the sum bounded without rounding
+// each distance by division through an arbitrary sample extreme.
 inline VgResult one_sided(span x,double lambda,double mu,double far,bool reflect) {
   VgResult r;
   Real scale=std::abs(Real(far)-mu);
   const bool halve=!std::isfinite(scale);
   if (halve) scale=std::abs(far/2-mu/2);
+  const int exponent=std::ilogb(scale);
+  scale=std::scalbn(Real(1),exponent);
   Real sum=0,logs=0;
   for (double v:x) {
     const Real y=std::abs(Real(v)-mu);
@@ -68,7 +95,9 @@ inline VgResult one_sided(span x,double lambda,double mu,double far,bool reflect
     sum+=(halve ? half : y)/scale;
     if (lambda!=1) logs+=std::isfinite(y) ? std::log(y) : std::log(half)+std::log(Real(2));
   }
-  const Real rate=(Real(lambda)*x.size()/sum)*(halve ? Real(.5) : Real(1))/scale;
+  int e;
+  const Real fraction=std::frexp(Real(lambda),&e);
+  const Real rate=std::scalbn(fraction*x.size()/sum,e-exponent-int(halve));
   const Real ll=x.size()*(lambda*(std::log(rate)-1)-std::lgamma(Real(lambda)))+(lambda-1)*logs;
   if (lambda==1)
     r.stop_detail=limit_detail({mu,double(rate)},ll,
@@ -150,14 +179,22 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
   }
 
   bool certified=count==0, unique=true;
-  const bool finite_cusp=free[4] && lambda>.5 && lambda<1 && !free[1];
+  const bool finite_cusp=free[4] && lambda>.5 && lambda<1;
   const bool balanced=finite_cusp && !constant && n%2==0 &&
       std::count(x.begin(),x.end(),low)==std::ptrdiff_t(n/2) &&
       std::count(x.begin(),x.end(),high)==std::ptrdiff_t(n/2);
   if (finite_cusp && (constant || balanced)) {
     // Strict log convexity between observations leaves only the knots.
     // With equal counts reflection preserves the radial part exactly.
-    if (free[2]) {
+    if (free[1]) {
+      // The unbounded cases above leave only a held tilt and two knots.
+      alpha=vg_detail::balanced_alpha(lambda,beta,low,high,maxit,r.iterations);
+      if (!(alpha>std::abs(beta) && std::isfinite(alpha))) {
+        if (r.iterations>=solver_budget(maxit))
+          return fail(VgStatus::IterationFailure,OutcomeReason::NoConvergence);
+        return r;
+      }
+    } else if (free[2]) {
       // Don't round a subnormal gap to zero before scaling it.
       const g::Real gap=g::Real(high)-low;
       const g::Real u=!std::isfinite(gap) ? (high/2-low/2)*g::Real(alpha) :

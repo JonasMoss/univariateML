@@ -47,9 +47,10 @@ fit:
   certified: partial
   note: >-
     The unrestricted likelihood is unbounded. The tilt-only root and the
-    fixed-rate Laplace location interval are exact reductions. At fixed alpha
-    and index strictly between one half and one, equal counts at two values
-    give a direct comparison with one or two maximizing points. One-sided
+    fixed-rate Laplace location interval are exact reductions. With alpha
+    or beta held and index strictly between one half and one, equal counts
+    at two values give one or two maximizing points. For free alpha a
+    monotone score determines the shared optimum. One-sided
     gamma and exponential limits have exact tests below. Other conditional
     fits use gamma and GIG moments and report numerical candidates explicitly.
 limits:
