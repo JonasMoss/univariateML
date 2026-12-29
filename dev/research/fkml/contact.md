@@ -614,7 +614,7 @@ one-half claim. With both shapes held the fit is always uniform.
 ## One contact side
 
 **Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
-At $\mu_0=\sigma_0=1$, five of the 15 free subsets have estimator
+At $\mu_0=\sigma_0=1$, six of the 15 free subsets have estimator
 limits in each of the three regimes, with either endpoint in contact.
 The other shape $r$ ranges over $[-1,1)$.
 
@@ -642,9 +642,14 @@ The other shape $r$ ranges over $[-1,1)$.
 * At $r=1/2$, [location and scale together](../../lean/Asymptotics/Families/FKMLContactLocScaleCritical.lean)
   have the same sign pattern and independent endpoint law. The coefficient
   rate is $\sqrt{n\log n}$ and the Gaussian standard deviation is $2/3$.
+* For $1/2<r<1$, [the location-scale pair](../../lean/Asymptotics/Families/FKMLContactFractionalFit.lean)
+  has rate $n^r$. The scaled scale error converges to the fractional
+  Poisson score root divided by $1+r$. Location has the same limit at
+  a left contact and its negative at a right contact. The scaled contact
+  displacement retains its independent exponential law.
 
-The subsets still awaiting joint proofs all combine
-location or scale with at least one other free coefficient.
+The nine subsets per regime still awaiting joint proofs each combine
+at least one shape with location, scale or both.
 When location is free and the contact shape held, the endpoint limit
 already holds with nuisance parameters free. This count excludes
 likelihood gains and selection probabilities.

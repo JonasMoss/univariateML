@@ -179,6 +179,13 @@ public import Asymptotics.Families.FKMLContactRegularCriticalTrial
 public import Asymptotics.Families.FKMLContactLocScaleCritical
 public import Asymptotics.Families.FKMLContactGapScaleNoise
 public import Asymptotics.Families.FKMLContactFractionalSlope
+public import Asymptotics.Families.FKMLContactFractionalIncrement
+public import Asymptotics.Families.FKMLContactGapScaleBound
+public import Asymptotics.Families.FKMLContactLocScaleFractional
+public import Asymptotics.Families.FKMLContactLocScaleFractionalSample
+public import Asymptotics.Families.FKMLContactLocScaleFractionalControls
+public import Asymptotics.Families.FKMLContactRegularAbsorb
+public import Asymptotics.Families.FKMLContactFractionalFit
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
