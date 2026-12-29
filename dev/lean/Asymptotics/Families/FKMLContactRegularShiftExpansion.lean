@@ -60,9 +60,12 @@ private theorem centered {n : ℕ} (hn : 0 < n) (w : Ω) {d x : ℝ}
   rw [abs_le]
   constructor <;> linarith only [hu,hl,hi',hi'']
 
-theorem shifted_expansion (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
+theorem shifted_expansion_two_sided {K : ℝ} (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε)
+    (hK : 0 < K) :
     ∃ δ > (0:ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)),
-      ∀ u : ℕ → ℝ, ShiftSample (fun j ↦ s.obs j w) u t m n → ∀ x : ℝ, |x| ≤ δ →
+      ∀ u : ℕ → ℝ, (∀ i < n, s.obs i w ∈ Ioo (0:ℝ) 1 ∧ u i ∈ Ico (0:ℝ) 1 ∧
+        u i ≤ (1+s.obs i w)/2 ∧ |s.obs i w-u i| ≤ K*m) →
+      ∀ x : ℝ, |x| ≤ δ →
       move (trueParam 1 t) (x • slowAxis) ∈ domain →
       let E := (∑ i ∈ Finset.range n, residual (trueParam 1 t) (x • slowAxis) (u i)) +
         n * info t * x ^ 2 / 2
@@ -72,9 +75,9 @@ theorem shifted_expansion (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 <
   have he' : 0 < ε/4 := by positivity
   let q := trueParam 1 t
   have hs : 0 < q.1.2 := one_pos
-  obtain ⟨W,B,hw,hw',hm,hi,hn,a,ha,H⟩ := shifted_slow_bounds ht
+  obtain ⟨W,B,hw,hw',hm,hi,hn,a,ha,H⟩ := shifted_slow_bounds_two_sided ht
   obtain ⟨C,hC,b,hb,hzero⟩ := shift_zero ht
-  let D := fun p ↦ B p + C*R
+  let D := fun p ↦ B p + C*(K*R)
   have hD (p) : 0 ≤ D p := add_nonneg (hn _) (by positivity)
   obtain ⟨d₀,hd₀,_,htail⟩ := tail_mean s (B:=D) (hm.add measurable_const)
     (hi.add (integrable_const _)) hD he'
@@ -85,7 +88,7 @@ theorem shifted_expansion (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 <
     fun _ h ↦ ⟨hd.trans_le h.1,h.2.trans_lt (sub_lt_self _ hd)⟩
   obtain ⟨r,hr,hcent⟩ := central_uniform s hs isCompact_Icc hsub he'
   obtain ⟨z,hz,hshift⟩ := regular_core_shift t hd he'
-  have hsmall := (tendsto_const_nhds (x:=R)).div_atTop
+  have hsmall := (tendsto_const_nhds (x:=K*R)).div_atTop
     (tendsto_natCast_atTop_atTop (R:=ℝ))
   refine ⟨min (min r z) (min b 1),by positivity,?_⟩
   filter_upwards [htail,maximum_small s hw hw' (inv_pos.mpr hR),hcent]
@@ -110,36 +113,38 @@ theorem shifted_expansion (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 <
       (0 < density (physical q (u i)) (move q (x • slowAxis)) → G i ≤ bound i) ∧
       (|x| ≤ R/√(n:ℝ) → -G i ≤ bound i) := by
     let p := s.obs i w
-    obtain ⟨hp,hui,_,hup,hmv⟩ := hu i hil
-    obtain ⟨hmd,hmb,hmz⟩ := show m < d ∧ m < b ∧ m < z by
-      simpa only [lt_min_iff] using hm'.2.trans_lt hsmall'
+    obtain ⟨hp,hui,hup,hmv⟩ := hu i hil
+    have hmK : K*m ≤ (K*R)/n := by
+      rw [mul_div_assoc]
+      exact mul_le_mul_of_nonneg_left hm'.2 hK.le
+    obtain ⟨hmd,hmb,hmz⟩ := show K*m < d ∧ K*m < b ∧ K*m < z by
+      simpa only [lt_min_iff] using hmK.trans_lt hsmall'
+    have hpm := abs_le.mp hmv
     by_cases hpi : p ∈ core d
-    · have hclose : |p-u i| ≤ z := by
-        rw [abs_of_nonneg (sub_nonneg.mpr hup)]
-        exact hmv.trans hmz.le
+    · have hclose : |p-u i| ≤ z := hmv.trans hmz.le
       have hh := abs_le.mp (hshift p hpi _ hclose x hxz)
       simp only [G,bound,A,p,outside,indicator_of_mem hpi,indicator_of_notMem
         (notMem_compl_iff.mpr hpi),mul_zero,add_zero]
       exact ⟨fun _ ↦ hh.2,fun _ ↦ neg_le.mpr hh.1⟩
     have heq : G i = F (u i) := by unfold G;rw [indicator_of_notMem hpi,sub_zero]
     have heq' : A i = D p := indicator_of_mem (mem_compl hpi) _
-    have hdom : x^2*B p + (n:ℝ)⁻¹*(C*R) ≤ bound i := by
+    have hdom : x^2*B p + (n:ℝ)⁻¹*(C*(K*R)) ≤ bound i := by
       unfold bound
       rw [heq']
       unfold D
-      have hb₁ := mul_nonneg (sq_nonneg x) (mul_pos hC hR).le
+      have hb₁ := mul_nonneg (sq_nonneg x) (mul_pos hC (mul_pos hK hR)).le
       have hb₂ := mul_nonneg (inv_nonneg.mpr hn0.le) (hn p)
       linarith only [hb₁,hb₂,mul_nonneg he'.le (sq_nonneg x)]
     rw [heq]
     rcases lt_or_ge (u i) (p/2) with hnear|hfar
-    · have hu' : u i ≤ m := by unfold p at *;linarith
+    · have hu' : u i ≤ K*m := by unfold p at *;linarith
       have hh := (hzero _ ⟨hui.1,hu'.trans_lt hmb⟩ x hxb hq).2
       have he' : |F (u i)| ≤ bound i := by
         apply hh.trans
         apply le_trans _ hdom
         apply le_trans _ (le_add_of_nonneg_left (mul_nonneg (sq_nonneg x) (hn p)))
         rw [mul_left_comm _ C,inv_mul_eq_div]
-        exact mul_le_mul_of_nonneg_left (hu'.trans hm'.2) hC.le
+        exact mul_le_mul_of_nonneg_left (hu'.trans hmK) hC.le
       exact ⟨fun _ ↦ (le_abs_self _).trans he',fun _ ↦ (neg_le_abs _).trans he'⟩
     have hnot : u i ∉ core a := by
       intro hmem
@@ -148,7 +153,7 @@ theorem shifted_expansion (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 <
       unfold p
       exact ⟨by linarith [hmem.1],by linarith [hmem.2]⟩
     have hh := H p hp _ ⟨(half_pos hp.1).trans_le hfar,hui.2⟩ hfar hup hnot x
-    have hb' := (le_add_of_nonneg_right (by positivity : 0 ≤ (n:ℝ)⁻¹*(C*R))).trans hdom
+    have hb' := (le_add_of_nonneg_right (by positivity : 0 ≤ (n:ℝ)⁻¹*(C*(K*R)))).trans hdom
     refine ⟨fun hf ↦ (hh.2 hx1 hq hf).trans hb',fun hxr' ↦ ?_⟩
     have hw₁ : ‖x • slowAxis‖ * |W p| < 1 :=
       product_small hR hn' (hnorm.le.trans hxr') (by rw [abs_abs]; exact hmax' i hil)
@@ -170,5 +175,24 @@ theorem shifted_expansion (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 <
   have h₄ := summed (x:=x) (F:=fun i ↦ -G i) hn0 hbs.le (fun i hil ↦ (hlocal i hil).2 hx')
   rw [Finset.sum_neg_distrib,hsum] at h₄
   linarith only [h₄,hcen.1,he]
+
+theorem shifted_expansion (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
+    ∃ δ > (0:ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)),
+      ∀ u : ℕ → ℝ, ShiftSample (fun j ↦ s.obs j w) u t m n → ∀ x : ℝ, |x| ≤ δ →
+      move (trueParam 1 t) (x • slowAxis) ∈ domain →
+      let E := (∑ i ∈ Finset.range n, residual (trueParam 1 t) (x • slowAxis) (u i)) +
+        n * info t * x ^ 2 / 2
+      ((∀ i < n, 0 < density (physical (trueParam 1 t) (u i)) (move (trueParam 1 t) (x • slowAxis))) →
+        E ≤ ε*(1+n*x^2)) ∧
+      (|x| ≤ R/√(n:ℝ) → -E ≤ ε*(1+n*x^2)) := by
+  obtain ⟨δ,hδ,h⟩ := shifted_expansion_two_sided s ht hR he one_pos
+  refine ⟨δ,hδ,?_⟩
+  filter_upwards [h] with w hw
+  filter_upwards [hw] with n hn m hm u hu
+  apply hn m hm u
+  intro i hi
+  obtain ⟨hp,hui,_,hup,hpm⟩ := hu i hi
+  rw [one_mul,abs_of_nonneg (sub_nonneg.mpr hup)]
+  exact ⟨hp,hui,by linarith [hp.2],hpm⟩
 
 end Asymptotics.FKMLContact.Regular
