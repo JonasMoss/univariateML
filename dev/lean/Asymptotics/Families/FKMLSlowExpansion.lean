@@ -36,8 +36,8 @@ private theorem sum_control {n : ℕ} {x ε : ℝ} {f b : ℕ → ℝ}
 
 /-- A uniform upper quadratic estimate on a fixed neighborhood and
 a matching lower estimate on every bounded root-n window. -/
-theorem slow_expansion (s : IIDSample P unitLaw) (hs : 0 < q.1.2)
-    (ha : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1) (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+theorem slow_expansion_closed (s : IIDSample P unitLaw) (hs : 0 < q.1.2)
+    (ha : q.2.1 ∈ Ioc (1 / 2 : ℝ) 1) (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
     {R ε : ℝ} (hR : 0 < R) (he : 0 < ε) :
     ∃ r > (0 : ℝ), ∀ᵐ ω ∂P, ∀ᶠ n : ℕ in atTop, ∀ x : ℝ, |x| ≤ r →
       let E := (∑ i ∈ Finset.range n, residual q (x • slowAxis) (s.obs i ω)) +
@@ -49,7 +49,7 @@ theorem slow_expansion (s : IIDSample P unitLaw) (hs : 0 < q.1.2)
   have he' : 0 < ε / 4 := by positivity
   obtain ⟨W, B, hw, hw', hm, hi, hn, δ, hδ, H⟩ := slow_bounds hs ha hb
   obtain ⟨d, hd, _, htail⟩ := tail_mean s hm hi hn he'
-  obtain ⟨t, hp, ht, hj⟩ := slow_choose_core hs ha hb (lt_min hd hδ) he'
+  obtain ⟨t, hp, ht, hj⟩ := slow_choose_core_closed hs ha hb (lt_min hd hδ) he'
   have hsub : core t ⊆ Ioo (0 : ℝ) 1 :=
     fun _ h ↦ ⟨hp.trans_le h.1, h.2.trans_lt (sub_lt_self _ hp)⟩
   obtain ⟨r, hr, hc⟩ := central_uniform s hs isCompact_Icc hsub he'
@@ -98,5 +98,17 @@ theorem slow_expansion (s : IIDSample P unitLaw) (hs : 0 < q.1.2)
   rw [Finset.sum_neg_distrib] at h₄
   linarith only [h₄, hε, mul_le_mul_of_nonneg_left h₁.1 hn0.le,
     mul_le_mul_of_nonneg_left h₃ hn0.le]
+
+theorem slow_expansion (s : IIDSample P unitLaw) (hs : 0 < q.1.2)
+    (ha : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1) (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    {R ε : ℝ} (hR : 0 < R) (he : 0 < ε) :
+    ∃ r > (0 : ℝ), ∀ᵐ ω ∂P, ∀ᶠ n : ℕ in atTop, ∀ x : ℝ, |x| ≤ r →
+      let E := (∑ i ∈ Finset.range n, residual q (x • slowAxis) (s.obs i ω)) +
+        n * (∫ p, rightScore q.2.1 q.2.2 p ^ 2 ∂unitLaw) * x ^ 2 / 2
+      (move q (x • slowAxis) ∈ domain →
+        (∀ i < n, 0 < density (physical q (s.obs i ω)) (move q (x • slowAxis))) →
+        E ≤ ε * (n * x ^ 2)) ∧
+      (|x| ≤ R / √(n : ℝ) → -E ≤ ε * (n * x ^ 2)) :=
+  slow_expansion_closed s hs ⟨ha.1,ha.2.le⟩ hb hR he
 
 end Asymptotics.FKMLRegular
