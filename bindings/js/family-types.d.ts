@@ -21,6 +21,7 @@ export interface GeneratedAPI {
   exp: Family<{rate: number}, [rate: number], Record<string, never>>;
   expweibull: Family<{scale: number; shape: number; exponent: number}, [scale: number, shape: number, exponent: number], {tol?: number; iterlim?: number}>;
   fatigue: Family<{alpha: number; beta: number; mu: number}, [alpha: number, beta: number, mu: number], {tol?: number; iterlim?: number}>;
+  ferguson: Family<{theta: number}, [theta: number], {tol?: number; iterlim?: number}>;
   fkml: Evaluation<[mu: number, sigma: number, a: number, b: number]>;
   foldnorm: Family<{mu: number; sigma: number}, [mu: number, sigma: number], {tol?: number; iterlim?: number}>;
   fpareto: Family<{shape1: number; shape2: number; shape3: number; scale: number; min: number}, [shape1: number, shape2: number, shape3: number, scale: number, min: number], {tol?: number; iterlim?: number}>;
@@ -81,6 +82,7 @@ export interface GeneratedAPI {
   sas: Family<{mu: number; sigma: number; epsilon: number; delta: number}, [mu: number, sigma: number, epsilon: number, delta: number], {tol?: number; iterlim?: number}>;
   sged: Family<{mean: number; sd: number; nu: number; xi: number}, [mean: number, sd: number, nu: number, xi: number], {tol?: number; iterlim?: number}>;
   sgomp: Family<{b: number; eta: number}, [b: number, eta: number], {tol?: number; iterlim?: number}>;
+  sinexp: Family<{freq: number}, [freq: number], Record<string, never>>;
   skellam: Family<{mu1: number; mu2: number}, [mu1: number, mu2: number], {tol?: number; iterlim?: number}>;
   slash: Family<{mu: number; sigma: number}, [mu: number, sigma: number], {tol?: number; iterlim?: number}>;
   sn: Family<{xi: number; omega: number; alpha: number}, [xi: number, omega: number, alpha: number], {tol?: number; iterlim?: number}>;

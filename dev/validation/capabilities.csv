@@ -789,8 +789,8 @@ fatigue,fatigue,none,,alpha;beta,censor=interval,true,not-implemented,unknown,0,
 fatigue,fatigue,none,,alpha;mu,censor=interval,true,not-implemented,unknown,0,
 fatigue,fatigue,none,,beta;mu,censor=interval,true,not-implemented,unknown,0,
 fatigue,fatigue,none,,alpha;beta;mu,censor=interval,true,not-implemented,unknown,0,
-ferguson,ferguson,none,,,none,true,implemented,partial,0,
-ferguson,ferguson,none,,theta,none,true,implemented,partial,0,
+ferguson,ferguson,none,,,none,true,implemented,partial,0,ferguson/golden.json
+ferguson,ferguson,none,,theta,none,true,implemented,partial,0,ferguson/golden.json
 ferguson,ferguson,none,,,truncate=closed-window,true,not-implemented,unknown,0,
 ferguson,ferguson,none,,theta,truncate=closed-window,true,not-implemented,unknown,0,
 ferguson,ferguson,none,,,censor=right,true,not-implemented,unknown,0,
@@ -3099,8 +3099,8 @@ sgomp,sgomp,none,,,censor=interval,true,not-implemented,unknown,0,
 sgomp,sgomp,none,,b,censor=interval,true,not-implemented,unknown,0,
 sgomp,sgomp,none,,eta,censor=interval,true,not-implemented,unknown,0,
 sgomp,sgomp,none,,b;eta,censor=interval,true,not-implemented,unknown,0,
-sinexp,sinexp,none,,,none,true,implemented,yes,1,
-sinexp,sinexp,none,,freq,none,true,implemented,yes,1,
+sinexp,sinexp,none,,,none,true,implemented,yes,1,sinexp/golden.json
+sinexp,sinexp,none,,freq,none,true,implemented,yes,1,sinexp/golden.json
 sinexp,sinexp,none,,,truncate=closed-window,true,not-implemented,unknown,0,
 sinexp,sinexp,none,,freq,truncate=closed-window,true,not-implemented,unknown,0,
 sinexp,sinexp,none,,,censor=right,true,not-implemented,unknown,0,
