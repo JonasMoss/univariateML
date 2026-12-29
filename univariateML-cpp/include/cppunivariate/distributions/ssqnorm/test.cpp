@@ -7,12 +7,11 @@
 #include <vector>
 
 TEST_CASE("ssqnorm: d/p/q/r against the truth table") {
-  namespace d = cppunivariate::distributions;
   mltest::check_dpqr_truth("ssqnorm",
-    [](double x,const std::vector<double>& p,bool l){return d::dssqnorm(x,p[0],p[1],l);},
-    [](double x,const std::vector<double>& p,bool t,bool l){return d::pssqnorm(x,p[0],p[1],t,l);},
-    [](double x,const std::vector<double>& p,bool t,bool l){return d::qssqnorm(x,p[0],p[1],t,l);},
-    [](d::StdRng<>& rng,const std::vector<double>& p){return d::rssqnorm(rng,p[0],p[1]);},1e-10);
+    [](double x,const std::vector<double>& p,bool l){return cppunivariate::distributions::dssqnorm(x,p[0],p[1],l);},
+    [](double x,const std::vector<double>& p,bool t,bool l){return cppunivariate::distributions::pssqnorm(x,p[0],p[1],t,l);},
+    [](double x,const std::vector<double>& p,bool t,bool l){return cppunivariate::distributions::qssqnorm(x,p[0],p[1],t,l);},
+    [](cppunivariate::distributions::StdRng<>& rng,const std::vector<double>& p){return cppunivariate::distributions::rssqnorm(rng,p[0],p[1]);},1e-10);
 }
 
 TEST_CASE("ssqnorm: a pole is unbounded with every hold pattern") {
