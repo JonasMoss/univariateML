@@ -8,7 +8,7 @@ set_option linter.style.header false
 
 /-! # Pointwise likelihood ordering at a single FKML contact
 
-Issue #142. At a fixed location, scale and opposite shape below one,
+Issue #142. At a fixed location, scale and opposite shape at most one,
 moving the left shape down from one reduces the density at every
 interior quantile of the original distribution.
 -/
@@ -32,7 +32,7 @@ theorem tail_one_lt (ha : a < 1) (hp : p ∈ Ioo (0:ℝ) 1) :
   linarith only [he,mul_lt_mul_of_pos_right h (sub_pos.mpr hp.2)]
 
 theorem contact_shape_dominates (hq : q ∈ domain) (hz : z ∈ domain)
-    (hl : q.2.1 = 1) (hr : q.2.2 < 1) (he : z.1 = q.1)
+    (hl : q.2.1 = 1) (he : z.1 = q.1)
     (hb : z.2.2 = q.2.2) (ha : z.2.1 < 1) (hp : p ∈ Ioo (0:ℝ) 1) :
     density (physical q p) z < density (physical q p) q := by
   rw [density_on hq hp,density]
@@ -48,18 +48,24 @@ theorem contact_shape_dominates (hq : q ∈ domain) (hz : z ∈ domain)
     have hpv := (physical_strictMono hz).lt_iff_lt hp hv |>.mp hlt
     have h₁ := one_lt_rpow_of_pos_of_lt_one_of_neg hv.1 hv.2 (sub_neg.mpr ha)
     have h₂ := rpow_le_rpow_of_nonpos (sub_pos.mpr hv.2) (sub_le_sub_left hpv.le 1)
-      (sub_nonpos.mpr hr.le)
+      (sub_nonpos.mpr hq.2.2.2)
     unfold weight
     rw [he,hb,hl,sub_self,rpow_zero]
     apply inv_strictAnti₀ (by have := hq.1; have := sub_pos.mpr hp.2; positivity)
     exact mul_lt_mul_of_pos_left (add_lt_add_of_lt_of_le h₁ h₂) hq.1
-  simp only [contact,hb,ha.ne,hr.ne,false_and,or_self,↓reduceIte]
+  have hnc : ¬contact z (physical q p) := by
+    rintro (⟨h,_⟩|⟨h,e⟩)
+    · exact ha.ne h
+    rw [physical,hl,show q.2.2 = 1 from hb.symm.trans h,he] at e
+    simp only [tail,one_ne_zero,↓reduceIte,rpow_one,div_one] at e
+    linarith only [e,mul_pos hq.1 (sub_pos.mpr hp.2)]
+  rw [ite_eq_right hnc]
   exact weight_pos hq hp
 
 theorem contact_shape_total_lt {n : ℕ} (hn : 0 < n) (u : ℕ → ℝ)
     (hu : ∀ i < n, u i ∈ Ioo (0:ℝ) 1)
     (hq : q ∈ domain) (hz : z ∈ domain)
-    (hl : q.2.1 = 1) (hr : q.2.2 < 1) (he : z.1 = q.1)
+    (hl : q.2.1 = 1) (he : z.1 = q.1)
     (hb : z.2.2 = q.2.2) (ha : z.2.1 < 1) :
     (∑ i ∈ Finset.range n, logE (physical q (u i)) z) <
       ∑ i ∈ Finset.range n, logE (physical q (u i)) q := by
@@ -72,7 +78,7 @@ theorem contact_shape_total_lt {n : ℕ} (hn : 0 < n) (u : ℕ → ℝ)
     · exact sub_lt_self _ one_pos
     rename_i h
     exact log_lt_log ((density_nonneg hz _).lt_of_ne (Ne.symm h))
-      (contact_shape_dominates hq hz hl hr he hb ha (hu i (Finset.mem_range.mp hi)))
+      (contact_shape_dominates hq hz hl he hb ha (hu i (Finset.mem_range.mp hi)))
   have hL : (∑ i ∈ Finset.range n, logE (x i) q) = (↑(∑ i ∈ Finset.range n, L i) : EReal) := by
     refine Eq.trans ?_ (map_sum Real.toERealAddHom _ _).symm
     refine Finset.sum_congr rfl fun i hi ↦ ite_eq_right ?_
