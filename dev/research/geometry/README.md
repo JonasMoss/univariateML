@@ -18,6 +18,8 @@ with finite-sample coverage and a width bound near the uniform law.
 The [variance-gamma location study](../evaluations/2026-12-29-vg-location.md)
 gives Hellinger constants, a Poisson regime and Gaussian experiments
 with moving transitions at indices one half and three quarters.
+At known index its [interval bounds](../evaluations/2026-12-29-vg-location.md#what-the-location-scale-permits)
+match in order even when the global likelihood is unbounded.
 These are written arguments outside the original transfer audit.
 
 ## Five questions about a space of laws

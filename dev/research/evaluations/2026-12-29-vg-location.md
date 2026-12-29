@@ -17,7 +17,9 @@ and [free-index extension](#allowing-the-index-to-vary) cover all
 hold patterns. The [local experiments](#likelihood-experiments)
 describe the laws even when likelihood is unbounded. The
 [estimator results](#which-estimates-have-these-rates) specify when
-a global maximum can use that local information.
+a global maximum can use that local information. A
+[confidence interval rate](#what-the-location-scale-permits) still
+holds at known index even when the likelihood diverges.
 
 For **free location** the decisions on nonconstant samples reduce to
 the following. Rates here mean the two coefficients $\alpha,\beta$.
@@ -675,6 +677,57 @@ give different slopes there. Take integer $T$ and use the ordinary
 strict quadratic for the Gaussian coordinates. Compact convergence
 and localization now give the asserted argmax limits.
 
+## What the location scale permits
+
+Consider a **known fixed index** $p>0$ and a closed parameter box
+inside the finite domain with a nondegenerate location interval.
+Keep any rate holds. For each $0<\epsilon<1/2$ there are intervals
+with coverage at least $1-\epsilon$ uniformly on this box for all
+large enough $n$, and deterministic length at most $C_\epsilon a_n$.
+No uniformly covering procedure can have length $o_P(a_n)$ at any
+interior point of the box. These order bounds apply even in the
+regimes without a finite MLE.
+
+For the lower bound compare a fixed interior truth with a shift
+$t a_n$ at the same rates. The total variation of the product laws
+is bounded by $\sqrt{1-(1-H^2)^{2n}}$. Its limsup can be made less
+than $1-2\epsilon$ by taking a small fixed $t>0$. Under the first
+law both locations therefore lie in the interval with probability
+bounded away from zero, forcing diameter at least $t a_n$.
+
+For an upper bound, use a finite rectangular grid with mesh
+$\delta a_n$ in location and $\delta/\sqrt n$ in the free rates,
+including endpoints and using equally spaced subdivisions. Pick a
+highest likelihood grid point with deterministic tie breaking. Every
+truth has a nearest grid point whose product law is within total
+variation $\epsilon/2$ for small fixed $\delta$ and all sufficiently
+large $n$, by the uniform local distances. An observation coincides
+with any of the finitely many grid poles with probability zero.
+
+Under this nearest grid law the probability of another grid point
+matching or beating its likelihood is at most $(1-H^2)^n$ by Markov's
+inequality for the square root likelihood ratio. To sum these bounds,
+measure separation in units $a_n$ and $1/\sqrt n$ by the maximum
+coordinate difference in these units. In a shell of radii $j,j+1$
+there are at most $C_\delta(j+1)^{1+\dim\eta}$ grid points. Within
+a fixed small parameter neighborhood each has
+$nH^2\ge c j^{2b}$ for $j\ge1$ and some $b>0$. Indeed the pure
+location equivalents give this lower bound immediately for powers
+and at one half. At three quarters use
+$\log(e/a_n)/\log(e/(j a_n))\le 1+\log j$ for $j a_n<1$.
+The joint lower bound follows by orthogonality or full rank.
+Outside that neighborhood identifiability and compactness give
+positive separation, against a polynomial total grid size. The
+probability beyond a large fixed radius is thus at most $\epsilon/2$
+for all sufficiently large $n$. Transfer to the original law by
+total variation and enlarge the interval radius by one mesh to cover
+the rounding error.
+
+This construction establishes a rate. It gives neither a calibrated
+finite-sample constant for use in software nor adaptation to unknown
+index. The finite grid is a different estimator from a continuous
+global fit.
+
 ## Allowing the index to vary
 
 The global spike with free location leaves a separate question when
@@ -887,5 +940,5 @@ The estimator results are written arguments without Lean verification
 or independent review. They do not transfer automatically to a
 local optimization routine. General uniqueness above the cusp with
 joint rate fitting, uniqueness for free index with held location,
-truths on limiting faces and uniform confidence procedures lie outside these
+truths on limiting faces and adaptive confidence procedures lie outside these
 claims under [#151](https://github.com/JonasMoss/univariateML/issues/151).
