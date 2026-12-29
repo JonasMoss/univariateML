@@ -526,3 +526,39 @@ by the uniformly bounded densities, as do the fixed-cutoff curvature
 bounds. This gives the same constrained maximization with the
 displayed information. It is a transition for bounded $\xi_n$,
 without a uniform assertion over arbitrary sequences of exponents.
+
+## Evidence and scope
+
+Run `python3 -W error dev/research/evaluations/2026-12-29-qgauss-geometry.py`
+from the repository root with NumPy, SciPy and mpmath.
+The [checks](2026-12-29-qgauss-geometry.py) integrate translations
+of the exact beta density on $[-1,1]$, use beta affinities at fixed
+endpoints, and recover the normal score by central differences across
+the two families with 65 decimal digits. In the table, divide the
+squared location distance by $d^{m+1}$ below one, $d^2\log(1/d)$
+at one and $d^2$ above, with $d=10^{-28}$.
+
+| $m$ | Ratio | Leading coefficient |
+| ---: | ---: | ---: |
+| $-0.25$ | 0.490705 | 0.490705 |
+| $0$ | 0.500000 | 0.500000 |
+| $0.5$ | 0.786894 | 0.786894 |
+| $1$ | 0.384187 | 0.375000 |
+| $1.5$ | 1.500000 | 1.500000 |
+
+The logarithmic convergence is slow. At $\log n=450$ the full
+density calculations for $\xi=-2,0,2$ differ from the transition
+limits by 1.9 to 2.6 percent. A separate simulation of 8,192 uniform
+samples of size 768 gives 0.4995 for the nonpositive shape score
+fraction. This checks the input score law alone. The exact selection
+argument concerns the mathematical optimum.
+
+The [dossier](../../../univariateML-cpp/include/cppunivariate/distributions/qgauss/README.md)
+retains its inference restrictions. None of these checks validates
+a finite-budget optimization, confidence interval, or derivative
+implementation. The results assume truth lies in the specified fit
+domain, excluding misspecification under a different bound. The
+generic uniqueness statement does not classify every exceptional
+tie. Independent review and extension to moving truths through
+uniformity remain separate questions under
+[#151](https://github.com/JonasMoss/univariateML/issues/151).

@@ -37,6 +37,10 @@ every hold pattern and interior sampling laws for exact global fits.
 The [generalized hyperbolic analysis](../evaluations/2026-12-29-gh-geometry.md)
 includes two critical tie comparisons beyond ordinary density limits
 and gives a selection law at skew t truths.
+The [classical analysis](../evaluations/2026-12-29-hyperbolic-geometry.md)
+specializes these results at index one. The
+[q-Gaussian study](../evaluations/2026-12-29-qgauss-geometry.md)
+allows a uniform location interval in its generic uniqueness result.
 The [sinh–arcsinh study](../evaluations/2026-12-29-sas-geometry.md)
 also includes generic uniqueness and selection at limiting laws.
 In those rows $U$ is the inverse hyperbolic sine of a standard normal

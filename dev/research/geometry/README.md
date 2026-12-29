@@ -30,6 +30,8 @@ tilt and the tail coefficient, including a logarithmic transition.
 For [classical hyperbolic](../evaluations/2026-12-29-hyperbolic-geometry.md)
 the four boundaries give a smoothing process, two different Gaussian
 projections and a Poisson experiment at the exponential corner.
+For [q-Gaussian fits](../evaluations/2026-12-29-qgauss-geometry.md)
+the joint endpoint law changes at the uniform and logarithmic thresholds.
 These are written arguments outside the original transfer audit.
 
 ## Five questions about a space of laws

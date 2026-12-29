@@ -15,7 +15,7 @@ The [supplement](research/existence-atlas/supplement.csv) covers 95 choices of f
 | [`gh`](research/evaluations/2026-12-29-gh-geometry.md) | 31 | unbounded | no finite MLE | no MLE |
 | [`gig`](research/evaluations/2026-12-29-gig-faces.md) | 7 | criterion | unique if attained | Gaussian interior and face selection |
 | [`hyperbolic`](research/evaluations/2026-12-29-hyperbolic-geometry.md) | 15 | criterion | at most one finite maximum a.e. for n > 8 | interior normal for exact MLE; Laplace smoothing; normal selection; GIG selection |
-| [`qgauss`](research/evaluations/2026-11-12-qgauss-theory-report.md) | 7 | criterion | open | local classification |
+| [`qgauss`](research/evaluations/2026-12-29-qgauss-geometry.md) | 7 | criterion | unique if attained a.e. for n >= 4 | regular normal and endpoint laws; Cauchy projection |
 | [`sas`](research/evaluations/2026-12-29-sas-geometry.md) | 15 | unbounded | no finite MLE | no MLE |
 | [`sinexp`](research/evaluations/2026-12-29-teaching.md) | 1 | binary64 criterion | infinite if attained on binary64 | unattained a.s. from n=2 |
 | [`ssqnorm`](research/evaluations/2026-12-29-teaching.md) | 3 | unbounded | no finite MLE | no MLE |
