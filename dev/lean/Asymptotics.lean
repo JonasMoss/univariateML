@@ -136,6 +136,7 @@ public import Asymptotics.Families.FKMLContactGap
 public import Asymptotics.Families.FKMLContactGapScore
 public import Asymptotics.Families.FKMLContactShapeOrder
 public import Asymptotics.Families.FKMLContactShape
+public import Asymptotics.Families.FKMLContactPin
 public import Asymptotics.Families.FKMLContactLocation
 public import Asymptotics.Families.FKMLContactRegularScore
 public import Asymptotics.Families.FKMLContactRegularCompare
@@ -143,8 +144,15 @@ public import Asymptotics.Families.FKMLContactRegular
 public import Asymptotics.Families.FKMLContactShapePair
 public import Asymptotics.Families.FKMLContactShapeTransfer
 public import Asymptotics.Families.FKMLContactGapRows
+public import Asymptotics.Families.FKMLContactGapCritical
 public import Asymptotics.Families.FKMLContactEventual
 public import Asymptotics.Families.FKMLContactShapeRegular
+public import Asymptotics.Families.FKMLContactRegularFast
+public import Asymptotics.Families.FKMLContactShapeNoise
+public import Asymptotics.Families.FKMLContactRegularCritical
+public import Asymptotics.Families.FKMLContactShapeFractional
+public import Asymptotics.Families.FKMLContactGapMarks
+public import Asymptotics.Families.FKMLContactGapFractional
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
