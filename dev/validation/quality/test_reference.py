@@ -58,6 +58,15 @@ class ReferenceTests(unittest.TestCase):
         self.assertAlmostEqual(float(r['estimates']['sigma']),1.25)
         self.assertEqual(r['not_refined']['mu'],'held')
 
+    def test_held_model_records_evaluation_only(self):
+        root, _ = self.fixture([0., 1.], {'mu': 0., 'sigma': 1.})
+        with patch.object(tool, 'DISTS', root):
+            r = tool.reference('laplace')
+        self.assertIn('direct evaluation', r['method'])
+        self.assertEqual(r['free'], [])
+        self.assertEqual(r['iterations'], 0)
+        self.assertAlmostEqual(float(r['logLik']), -1 - 2*float(mp.log(2)))
+
     def test_collapse_never_writes_a_reference(self):
         root,g=self.fixture([2.,2.,2.])
         with patch.object(tool,'DISTS',root),self.assertRaisesRegex(ValueError,'collapse'):
