@@ -742,8 +742,30 @@ Applying this construction to the separated optimizer gives a
 [physical candidate](../../lean/Asymptotics/Families/FKMLTransitionCandidate.lean)
 with joint parameter limit $((G,U),V)$. With probability tending to one,
 every observation lies strictly inside its support. Its finite log likelihood
-then bounds the held maximum from below. Transferring this limit to the
-maximizing fit still requires control of the likelihood away from the candidate.
+then bounds the held maximum from below.
+
+The [fractional loss bound](../../lean/Asymptotics/Families/FKMLTransitionLoss.lean)
+uses the nearest observation. Write $D$ for its scaled gap plus the
+fractional root. Moving at least $\delta$ from that root costs at least
+$(1/t-1)(\delta/(D+\delta))^2/4$ in the fractional criterion.
+Since $D$ is tight, this and the critical and shape losses give
+[uniform separation](../../lean/Asymptotics/Families/FKMLTransitionSeparation.lean).
+Every feasible family within $o_P(1)$ of the separated maximum lies
+within $o_P(1)$ of the separated optimizer, even without a preliminary
+bound on its coordinates.
+
+Lean also proves [existence, consistency and feasibility](../../lean/Asymptotics/Families/FKMLTransitionFit.lean)
+for the held global fits. Write $F$ for the separated criterion,
+$p$ for its optimizer, $x$ for the exact trial coordinates of a global
+maximizer, and $L$ for the physical log likelihood gain over truth.
+The [transfer theorem](../../lean/Asymptotics/Families/FKMLTransitionCompare.lean)
+reduces the joint parameter law to two bounds still to prove,
+$$
+ L(\mathrm{trial}(p))\ge F(p)-o_P(1),\qquad
+ L(\mathrm{trial}(x))\le \tfrac12(F(p)+F(x))+o_P(1).
+$$
+Global optimality then forces $F(p)-F(x)=o_P(1)$. The same comparison
+gives $L(\mathrm{trial}(x))=F(p)+o_P(1)$.
 
 When only the fractional shape varies, every measurable eventual
 [global MLE](../../lean/Asymptotics/Families/FKMLTransitionFast.lean)

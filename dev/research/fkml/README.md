@@ -207,7 +207,10 @@ laws certifies the output of the numerical search.
   for the separated criterion. The [hold geometry](../../lean/Asymptotics/Families/FKMLTransitionDirections.lean)
   covers the eleven fits with at least two free parameters. For each,
   Lean proves the [physical candidate limit](../../lean/Asymptotics/Families/FKMLTransitionCandidate.lean)
-  and a lower bound on the maximum log likelihood. Lean proves the
+  and a lower bound on the maximum log likelihood. The
+  [transfer theorem](../../lean/Asymptotics/Families/FKMLTransitionCompare.lean)
+  gives the joint parameter law conditional on two likelihood estimates.
+  Lean proves the
   [joint location-scale law](../../lean/Asymptotics/Families/FKMLTransitionFixed.lean)
   with both shapes held. The ten multi-parameter fits with a free shape
   remain open under issue #142. Lean also proves all four

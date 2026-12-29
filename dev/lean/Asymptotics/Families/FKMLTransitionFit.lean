@@ -115,6 +115,40 @@ theorem fit_feasible (hn : 1 < n) (hq : q ∈ holds t f) (hl : q.2.1 ∈ Ioo (0:
 
 variable [IsProbabilityMeasure P] {Q : ℕ → Ω → Chart}
 
+omit [IsProbabilityMeasure P] in
+private theorem observed_eq (hd : trueParam c t ∈ domain)
+    (hp : ∀ j, s.obs j w ∈ Ioo (0:ℝ) 1) (n : ℕ) :
+    extendedTotal (FKMLRegular.observed s hd) logE n w = logTotal s t n w := by
+  funext z
+  unfold logTotal extendedTotal
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  change logE (physical (trueParam c t) (s.obs j w)) z =
+    logE (gap c t (inside (s.obs j w))) z
+  rw [true_gap (by norm_num),inside,ite_eq_left (hp j)]
+
+include ht in
+theorem exists_fit (f : Free) :
+    ∃ m : EstimatorSequence Ω Chart, GlobalFit s t f m.estimate ∧
+      ∀ᵐ w ∂P, Tendsto (fun n ↦ m.estimate n w) atTop (𝓝 (trueParam c t)) := by
+  let S : Set Chart := {q | (f.loc = false → q.1.1 = 1) ∧ (f.scale = false → q.1.2 = c) ∧
+    (f.slow = false → q.2.1 = c) ∧ (f.fast = false → q.2.2 = t)}
+  have hc : IsClosed S := by
+    unfold S
+    simp only [Set.ofPred_and]
+    repeat' apply IsClosed.inter
+    case h₁ => cases f.loc <;> simp; apply isClosed_eq <;> fun_prop
+    · cases f.scale <;> simp; apply isClosed_eq <;> fun_prop
+    · cases f.slow <;> simp; apply isClosed_eq <;> fun_prop
+    · cases f.fast <;> simp; apply isClosed_eq <;> fun_prop
+  have htS : trueParam c t ∈ S := ⟨fun _ ↦ rfl,fun _ ↦ rfl,fun _ ↦ rfl,fun _ ↦ rfl⟩
+  have hd := (truth_mem ht f).1
+  obtain ⟨m,h⟩ := Strong.selection hd (FKMLRegular.observed s hd) hc htS
+  refine ⟨m,?_,h.mono fun _ hw ↦ hw.2⟩
+  filter_upwards [h,FKMLRegular.sample_interior s] with w hw hp n hn
+  have hm := hw.1 n hn
+  rw [observed_eq s hd hp n] at hm
+  exact hm
+
 include ht in
 theorem fit_consistent (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q) :
     Consistent P Q (trueParam c t) := by
@@ -124,13 +158,7 @@ theorem fit_consistent (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q
   filter_upwards [Strong.consistent hq.1 X,h,FKMLRegular.sample_interior s] with w hw hfit hp
   apply hw _ (fun _ ↦ 0) tendsto_const_nhds
   filter_upwards [eventually_ge_atTop 3] with n hn
-  have he : extendedTotal X logE n w = logTotal s t n w := by
-    funext z
-    unfold logTotal extendedTotal
-    refine Finset.sum_congr rfl fun j _ ↦ ?_
-    change logE (physical (trueParam c t) (s.obs j w)) z =
-      logE (gap c t (inside (s.obs j w))) z
-    rw [true_gap (by norm_num),inside,ite_eq_left (hp j)]
+  have he := observed_eq s hq.1 hp n
   rw [he,mul_zero,EReal.coe_zero,add_zero]
   exact ⟨(hfit n hn).1.1,(hfit n hn).2 hq⟩
 
