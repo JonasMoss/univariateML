@@ -1,16 +1,16 @@
 module
 
-public import Asymptotics.Families.FKMLDoubleCompare
+public import Asymptotics.Families.FKMLDoubleUniform
 import Mathlib.Tactic
 
 set_option linter.style.header false
 
 /-!
-# Joint double-critical limit under localization and score control
+# Joint double-critical limit under localization
 
 ## Deviations
-Issue #142. Tightness of the split coordinates and the uniform shape
-score approximation remain hypotheses for fits with moving shapes.
+Issue #142. Tightness of the split coordinates remains a hypothesis
+for fits with moving shapes.
 -/
 
 @[expose] public section
@@ -73,7 +73,7 @@ private theorem separate {δ : ℝ} (hd : 0 < δ) :
     linarith only [hx,hy,ht]
   · constructor <;> linarith only [hu,hl,hh,h₀,hm,hn]
 
-theorem moving_limit (hs : UniformScores s f)
+theorem moving_limit
     (ht : BoundedInProbability P (fun n w ↦ coords f n (Q n w)))
     (hm : ∀ n, AEMeasurable (statistic s Q n) P)
     (hmax : ∀ᶠ i in highProbability P,
@@ -94,7 +94,7 @@ theorem moving_limit (hs : UniformScores s f)
   apply highProbability_of_bounded (boundedInProbability_of_limit (projected_limit s f))
   intro C hC
   let R := A+B+C
-  filter_upwards [quadratic_window s f hs (show 0 < R by unfold R; positivity) he,
+  filter_upwards [quadratic_window s f (uniform_scores s f) (show 0 < R by unfold R; positivity) he,
     highProbability_atTop P (trial_window f R (half_pos hd)),hmax,
     highProbability_atTop P (eventually_gt_atTop 1)] with i hw hx hq hn hg hz hp
   let q := Q i.1 i.2

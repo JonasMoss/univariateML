@@ -211,7 +211,8 @@ laws certifies the output of the numerical search.
   and [three global MLE laws with their gains](../../lean/Asymptotics/Families/FKMLDoubleMLE.lean)
   for location, scale and their joint fit. For the other 12 fits,
   [conditional transfer](../../lean/Asymptotics/Families/FKMLDoubleTransfer.lean)
-  still requires tightness and uniform shape-score control.
+  uses the [uniform shape-score estimate](../../lean/Asymptotics/Families/FKMLDoubleUniform.lean)
+  and still requires tightness of the maximizer in split coordinates.
 * With one shape equal to $1/2$ and the other in $[-1,1/2)$, Lean proves
   [all 15 global MLE laws](../../lean/Asymptotics/Families/FKMLCriticalHeld.lean)
   in both orientations. A movable endpoint has a normal limit at rate

@@ -777,18 +777,23 @@ With high probability all these trials have finite likelihood.
 splits their actual gain into the fixed-shape endpoint gain and the
 integral of the shape score with the fitted endpoints fixed.
 
-For a measurable report of a global fit with eventually positive shapes
-in probability, [moving_limit](../../lean/Asymptotics/Families/FKMLDoubleTransfer.lean)
-gives the projected joint law of the endpoint errors, ordinary shape
-errors and gain under two remaining statistical hypotheses.
+Lean proves [uniform_scores](../../lean/Asymptotics/Families/FKMLDoubleUniform.lean)
+for every hold pattern. On each bounded trial set, uniformly in the
+fraction $u\in[0,1]$ of the fitted shape segment, the normalized shape
+score is $Z_n-uJ\sqrt n(a-1/2,b-1/2)+o_P(1)$.
+With high probability each trial gap stays above half its original
+value. An [integrable envelope](../../lean/Asymptotics/Families/FKMLDoubleEnvelope.lean)
+then bounds the average effect of [moving the endpoints](../../lean/Asymptotics/Families/FKMLDoubleMovement.lean)
+on the normalized score by $O_P(1/\sqrt{\log n})$. Uniform Hessian
+control along the shape segment gives the linear term.
 
-* The split coordinates $(e,x)$ of the maximizer are tight.
-* On every bounded trial set, the normalized shape score at each fraction
-  $u\in[0,1]$ of the fitted shape segment differs uniformly from
-  $Z_n-uJ\sqrt n(a-1/2,b-1/2)$ by $o_P(1)$. The precise hypothesis is
-  [UniformScores](../../lean/Asymptotics/Families/FKMLDoubleCompare.lean).
-
-Neither hypothesis is established here for the 12 moving-shape fits.
+For the 12 moving-shape fits, [moving_limit](../../lean/Asymptotics/Families/FKMLDoubleTransfer.lean)
+now gives the projected joint law of endpoint errors, ordinary shape
+errors and gain **assuming tightness of the split coordinates** $(e,x)$.
+It requires an almost everywhere measurable statistic and, with
+probability tending to one, a global maximizer satisfying the holds
+with both shapes positive. Proving tightness would let us apply the
+bounded trial estimates to these global fits.
 
 **One critical side and one regular side (all 15 global laws in Lean).**
 Orient the probability coordinate from the critical end. Write $r$ for
