@@ -16,7 +16,7 @@ The [supplement](research/existence-atlas/supplement.csv) covers 95 choices of f
 | [`gig`](research/evaluations/2026-12-29-gig-faces.md) | 7 | criterion | unique if attained | Gaussian interior and face selection |
 | [`hyperbolic`](research/evaluations/2026-12-28-hyperbolic-theory.md) | 15 | criterion | partial | interior DQM |
 | [`qgauss`](research/evaluations/2026-11-12-qgauss-theory-report.md) | 7 | criterion | open | local classification |
-| [`sas`](research/evaluations/2026-12-29-sas.md) | 15 | unbounded | no finite MLE | no MLE |
+| [`sas`](research/evaluations/2026-12-29-sas-geometry.md) | 15 | unbounded | no finite MLE | no MLE |
 | [`sinexp`](research/evaluations/2026-12-29-teaching.md) | 1 | binary64 criterion | infinite if attained on binary64 | unattained a.s. from n=2 |
 | [`ssqnorm`](research/evaluations/2026-12-29-teaching.md) | 3 | unbounded | no finite MLE | no MLE |
 | [`vg`](research/evaluations/2026-12-28-vg.md) | 15 | unbounded | no finite MLE | no MLE |
