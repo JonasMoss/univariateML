@@ -208,12 +208,13 @@ laws certifies the output of the numerical search.
   covers the eleven fits with at least two free parameters. For each,
   Lean proves the [physical candidate limit](../../lean/Asymptotics/Families/FKMLTransitionCandidate.lean)
   and the [likelihood lower bound](../../lean/Asymptotics/Families/FKMLTransitionLower.lean)
-  at that candidate. The remaining hypothesis for transfer is an upper
-  bound on the likelihood at the global fit. Lean separately proves the
+  at that candidate. The [global MLE theorem](../../lean/Asymptotics/Families/FKMLTransitionGlobal.lean)
+  gives the same joint limit for every measurable eventual maximizer.
+  This covers all 15 nonempty free subsets at standardized truth with
+  the critical side on the left. In either orientation Lean proves the
   [joint location-scale law](../../lean/Asymptotics/Families/FKMLTransitionFixed.lean)
-  with both shapes held. The ten multi-parameter fits with a free shape
-  remain open under issue #142. Lean also proves all four
-  single-parameter global laws in either orientation, covering the
+  with both shapes held and all four
+  single-parameter global laws, covering the
   [fractional shape](../../lean/Asymptotics/Families/FKMLTransitionFast.lean),
   [critical shape](../../lean/Asymptotics/Families/FKMLTransitionCritical.lean),
   [location and scale](../../lean/Asymptotics/Families/FKMLTransitionLinked.lean).

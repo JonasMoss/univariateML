@@ -689,7 +689,7 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
-**One critical side and one fractional side (five global laws in Lean).**
+**One critical side and one fractional side (all 15 global laws in Lean at standardized critical-left truth).**
 Read the uniform quantile from the critical end and write $c=1/2$ and
 $c<t<1$ for the two shapes. The endpoint units are the respective true
 half-widths $\sigma/c$ and $\sigma/t$. The [joint score law](../../lean/Asymptotics/Families/FKMLTransitionScore.lean)
@@ -778,13 +778,29 @@ Its contribution to the [shape expansion](../../lean/Asymptotics/Families/FKMLTr
 is negligible at the candidate by the
 [penalty comparison](../../lean/Asymptotics/Families/FKMLTransitionPenalty.lean).
 
-The [transfer theorem](../../lean/Asymptotics/Families/FKMLTransitionCompare.lean)
-now needs one upper bound at the global maximizer,
+At the [global fit](../../lean/Asymptotics/Families/FKMLTransitionCompetitive.lean)
+the likelihood gain is nonnegative. The [quadratic bound](../../lean/Asymptotics/Families/FKMLTransitionQuadratic.lean)
+shows that the gap penalties dominate any fixed multiple of $n$ times
+the squared total absolute endpoint shift in a sufficiently small neighborhood.
+The [linear loss](../../lean/Asymptotics/Families/FKMLTransitionLinear.lean)
+controls the sum of the absolute rescaled endpoint shifts. Completing
+the square in the shape term then gives [simultaneous tightness](../../lean/Asymptotics/Families/FKMLTransitionAbsorb.lean)
+of these shifts, the weighted penalty and the rescaled shape error.
+The same two expansions used at the candidate now apply at the global fit,
+giving the upper bound
 $$
  L(\mathrm{trial}(x))\le \tfrac12(F(p)+F(x))+o_P(1).
 $$
-Global optimality then forces $F(p)-F(x)=o_P(1)$. The same comparison
-gives $L(\mathrm{trial}(x))=F(p)+o_P(1)$.
+Global optimality forces $F(p)-F(x)=o_P(1)$. The
+[transfer theorem](../../lean/Asymptotics/Families/FKMLTransitionCompare.lean)
+therefore gives the [global MLE law](../../lean/Asymptotics/Families/FKMLTransitionGlobal.lean)
+for all eleven patterns at $(\mu,\sigma,a,b)=(1,c,c,t)$,
+$$
+ ((\sqrt{n\log n}\,D_c,n^t D_t),\sqrt n((\widehat c,\widehat t)-(c,t)))
+ \Rightarrow ((G,U),V).
+$$
+Lean proves existence and the same limit for every measurable eventual
+global maximizer. The gain above belongs to the separated experiment.
 
 When only the fractional shape varies, every measurable eventual
 [global MLE](../../lean/Asymptotics/Families/FKMLTransitionFast.lean)
@@ -840,7 +856,7 @@ $|D_c|\le |D_t|$, the [fractional estimate](../../lean/Asymptotics/Families/FKML
 controls $n^t D_t$. This suffices for the [critical estimate](../../lean/Asymptotics/Families/FKMLTransitionCriticalControl.lean)
 on the whole sample space. The resulting critical rate then gives the
 [unconditional joint limit](../../lean/Asymptotics/Families/FKMLTransitionJoint.lean).
-The ten multi-parameter global laws with a free shape remain open under issue #142.
+The ten multi-parameter laws with a free shape use the critical-left convention above.
 
 **Two critical sides (all 15 global laws in Lean).**
 At $(1/2,1/2)$ the [joint score theorem](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
