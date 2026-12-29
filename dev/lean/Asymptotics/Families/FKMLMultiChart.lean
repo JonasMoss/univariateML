@@ -161,7 +161,7 @@ theorem multiError_mem (d : Bool) (hq : q ∈ domain) (ht : 0 < (orient d q).2.1
 /-- All bounded central trials on a prescribed endpoint slice eventually
 respect the coefficient restrictions. The threshold is uniform in the
 endpoint displacement and the trial coordinates. -/
-theorem multiChart_trial (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1/2 : ℝ) 1)
+theorem multiChart_trial_closed (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1/2 : ℝ) 1)
     (hr : q.2.2 ∈ Ico (-1 : ℝ) (1/2))
     (hf : f.loc = false → f.scale = true ∧ f.fast = true) (R : ℝ) :
     ∀ᶠ n : ℕ in atTop, ∀ m : ℝ, 0 < 1 + m → ∀ v ∈ cone q.2.1 q.2.2 f, ‖v‖ ≤ R →
@@ -200,5 +200,12 @@ theorem multiChart_trial (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1/2 : ℝ) 1)
     simp [hv.2.2.1 e]
   intro e
   simp [hv.2.2.2.1 e]
+
+theorem multiChart_trial (hq : q ∈ domain) (ht : q.2.1 ∈ Ioo (1/2 : ℝ) 1)
+    (hr : q.2.2 ∈ Ico (-1 : ℝ) (1/2))
+    (hf : f.loc = false → f.scale = true ∧ f.fast = true) (R : ℝ) :
+    ∀ᶠ n : ℕ in atTop, ∀ m : ℝ, 0 < 1 + m → ∀ v ∈ cone q.2.1 q.2.2 f, ‖v‖ ≤ R →
+      multiChart (!f.loc) q m ((√(n : ℝ))⁻¹ • v) ∈ domain ∩ multiHolds f q :=
+  multiChart_trial_closed hq ⟨ht.1.le, ht.2⟩ hr hf R
 
 end Asymptotics.FKMLMixed

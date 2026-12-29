@@ -98,8 +98,8 @@ def MultiData (k : Bool) (q : Chart) (p : ℕ → ℝ) (n : ℕ) (m b : ℝ) (x 
   (∑ i ∈ Finset.range n, logAt q (p i) (multiStep k q.2.1 b (y 0) (y 1) (y 2))) ≤
     ∑ i ∈ Finset.range n, logAt q (p i) (multiStep k q.2.1 m (x 0) (x 1) (x 2))
 
-theorem multi_trial_data (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem multi_trial_data_closed (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
     (hf : f.loc = false → f.scale = true ∧ f.fast = true)
     (hfit : MultiFit s hq d f Q) (hfB : PivotBase s hq (!f.loc) B) (R : ℝ) :
@@ -118,14 +118,14 @@ theorem multi_trial_data (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q
   have hlim : Tendsto (fun n : ℕ ↦ R / √(n : ℝ)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
   filter_upwards [sample_interior s, hfit, multi_coordinates s d f hq ht0 hfit,
-    pivot_stationary s d k hq ht hr hfB, slow_end_windows S hz.1 hr.2]
+    pivot_stationary_closed s d k hq ht hr hfB, slow_end_windows S hz.1 hr.2]
     with w hw hfit' hconv hB hwin
   have hA := hconv.1.snd_nhds.fst_nhds
   filter_upwards [eventually_gt_atTop (0 : ℕ),hfit',hB,hwin (80 * R),
     hlim.eventually (ge_mem_nhds (by norm_num : (0 : ℝ) < 1 / 4)),
     hconv.2.1.eventually_lt_const zero_lt_one,
     hA.eventually_const_lt ht0, hA.eventually_lt_const ht.2,
-    hconv.1.snd_nhds.snd_nhds.eventually_lt_const hr1, multiChart_trial hz ht hr hf R]
+    hconv.1.snd_nhds.snd_nhds.eventually_lt_const hr1, multiChart_trial_closed hz ht hr hf R]
     with n hn hF href hW hlim' hm ha ha' hr' htrial hBR _z Y hY hT
   let v := orient d (Q n w)
   let m := shift z v
@@ -171,7 +171,7 @@ theorem multi_trial_data (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q
   have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hs : √(n : ℝ) ≤ (n : ℝ) ^ z.2.1 := by
     rw [sqrt_eq_rpow]
-    exact rpow_le_rpow_of_exponent_le hn' ht.1.le
+    exact rpow_le_rpow_of_exponent_le hn' ht.1
   change |(n : ℝ) ^ z.2.1 * b| ≤ R at hBR
   rw [abs_mul, abs_of_nonneg (by positivity : 0 ≤ (n : ℝ) ^ z.2.1)] at hBR
   have hb' : |b| ≤ R / √(n : ℝ) :=
@@ -191,7 +191,7 @@ theorem multi_trial_data (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q
   let t := multiStep k z.2.1 b (y 0) (y 1) (y 2)
   have hnorm : ‖t‖ ≤ 80 * R / √(n : ℝ) := by
     rw [mul_div_assoc]
-    exact multiStep_norm k ht hlim' hb' hy' hy
+    exact multiStep_norm_closed k ht hlim' hb' hy' hy
   let Z := orient d (move z t)
   have hZ : Z ∈ domain := orient_domain d hyD.1
   have hmove' : move z t = orient d Z := by cases d <;> simp [orient,Z]
@@ -222,5 +222,18 @@ theorem multi_trial_data (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q
   rw [slow_total s d hq hw Z hZ hmove' hypos,slow_total s d hq hw _ hF.1.1 hmove hpos,
     EReal.coe_le_coe_iff] at hcmp
   exact hcmp
+
+theorem multi_trial_data (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    (hf : f.loc = false → f.scale = true ∧ f.fast = true)
+    (hfit : MultiFit s hq d f Q) (hfB : PivotBase s hq (!f.loc) B) (R : ℝ) :
+    ∀ᵐ w ∂P, ∀ᶠ n in atTop, |scaledShift d q B n w| ≤ R →
+      let z := orient d q
+      ∀ Y ∈ cone z.2.1 z.2.2 f, ‖Y‖ ≤ R →
+      MultiData (!f.loc) z (fun i ↦ (fromSide s d).obs i w) n
+        (shift z (orient d (Q n w))) (shift z (orient d (B n w)))
+        (multiCoord (!f.loc) z (orient d (Q n w))) ((√(n : ℝ))⁻¹ • Y) :=
+  multi_trial_data_closed s d f hq ⟨ht.1.le, ht.2⟩ hr hf hfit hfB R
 
 end Asymptotics.FKMLMixed

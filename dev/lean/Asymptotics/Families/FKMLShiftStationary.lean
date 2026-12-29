@@ -24,8 +24,8 @@ namespace Asymptotics.FKMLMixed
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {q : Chart} {B : ℕ → Ω → Chart}
 
-theorem ref_stationary (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+theorem ref_stationary_closed (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
     (hfB : GlobalFit s hq (some q.1.2) (some q.2.1) (some q.2.2) B) :
     ∀ᵐ w ∂P, ∀ᶠ n in atTop,
@@ -71,5 +71,18 @@ theorem ref_stationary (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
   simp_rw [shift_eq] at hl
   rw [← Finset.sum_div, Finset.sum_neg_distrib, div_eq_zero_iff] at hl
   exact neg_eq_zero.mp (hl.resolve_right ht0.ne')
+
+theorem ref_stationary (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    (hfB : GlobalFit s hq (some q.1.2) (some q.2.1) (some q.2.2) B) :
+    ∀ᵐ w ∂P, ∀ᶠ n in atTop,
+      let z := orient d q
+      let b := locStep z (orient d (B n w))
+      (shift z (orient d (B n w)) = -(z.2.1 * b)) ∧
+        ∃ u : ℕ → ℝ, (∀ i < n, u i ∈ Ioo (0 : ℝ) 1 ∧
+          gap z.2.1 z.2.2 (u i) = gap z.2.1 z.2.2 ((fromSide s d).obs i w) - z.2.1 * b) ∧
+          ∑ i ∈ Finset.range n, locationScore z.2.1 z.2.2 (u i) = 0 :=
+  ref_stationary_closed s d hq ⟨ht.1.le, ht.2⟩ hr hfB
 
 end Asymptotics.FKMLMixed

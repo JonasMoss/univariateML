@@ -34,7 +34,7 @@ def pivotUnit (k : Bool) := if k then scaleAxisSS else locAxis
 
 variable {t m x : ℝ}
 
-theorem pivotB_bound (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hx : |x| ≤ 1 / 4) :
+theorem pivotB_bound_closed (k : Bool) (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hx : |x| ≤ 1 / 4) :
     |pivotB k t x| ≤ 16 * x ^ 2 := by
   have ht₀ : 0 < t := by linarith [ht.1]
   have ha : 1 / 4 ≤ t + x := by linarith [ht.1, (abs_le.mp hx).1]
@@ -56,18 +56,26 @@ theorem pivotB_bound (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hx : |x| ≤ 1
   have heq : x / t - x / t / (1 + x / t) = x ^ 2 / ((t + x) * t) := by field_simp; ring
   have hh' : x ^ 2 / ((t + x) * t) ≤ 16 * x ^ 2 := by
     rw [div_le_iff₀ (by positivity)]
-    linarith only [mul_le_mul_of_nonneg_left (mul_le_mul ha ht.1.le (by norm_num) ha₀.le)
+    linarith only [mul_le_mul_of_nonneg_left (mul_le_mul ha ht.1 (by norm_num) ha₀.le)
       (sq_nonneg x), sq_nonneg x]
   linarith only [hh, heq, hh']
 
-theorem pivotA_bound (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hm : |m| ≤ 1 / 4) :
+theorem pivotB_bound (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hx : |x| ≤ 1 / 4) :
+    |pivotB k t x| ≤ 16 * x ^ 2 :=
+  pivotB_bound_closed k ⟨ht.1.le, ht.2⟩ hx
+
+theorem pivotA_bound_closed (k : Bool) (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hm : |m| ≤ 1 / 4) :
     |pivotA k t m| ≤ 2 * |m| := by
   cases k
   · have ht₀ : 0 < t := by linarith [ht.1]
     simp only [pivotA, Bool.false_eq_true, ↓reduceIte, abs_div, abs_neg, abs_of_pos ht₀]
     rw [div_le_iff₀ ht₀]
-    linarith only [mul_le_mul_of_nonneg_left ht.1.le (abs_nonneg m)]
+    linarith only [mul_le_mul_of_nonneg_left ht.1 (abs_nonneg m)]
   exact stretch_log_bound (by linarith)
+
+theorem pivotA_bound (k : Bool) (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hm : |m| ≤ 1 / 4) :
+    |pivotA k t m| ≤ 2 * |m| :=
+  pivotA_bound_closed k ⟨ht.1.le, ht.2⟩ hm
 
 theorem pivotStep_decomp (k : Bool) (t m x : ℝ) :
     pivotStep k t m x = (pivotA k t m + pivotB k t x) • pivotUnit k + x • pivotAxis k t := by
