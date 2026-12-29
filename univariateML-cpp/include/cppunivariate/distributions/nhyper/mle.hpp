@@ -66,24 +66,31 @@ inline hyper_detail::Peak composition_peak(const hyper_detail::Counts& c, double
   });
 }
 
-// For a joint search, share U(s) = sum_i log(s-x_i) across every line
-// with s = N-m+r+1. Bound storage independently of the population cutoff.
+// For s = N-m+r, share U(s) = sum_i log(s-x_i+1) and V(s) = sum_i log((s-x_i)!)
+// across all lines. Bound storage independently of the population cutoff.
 class JointProfiles {
   const hyper_detail::Counts& c_;
-  struct Entry { double s = 0, value = 0; };
+  struct Entry { double s = 0, increment = 0, factorial = 0; };
   std::vector<Entry> cache_;
 
-  double log_product(double s) {
-    const auto slot = static_cast<std::size_t>(static_cast<std::uint64_t>(s - c_.max - 1) % 65536);
+  Entry terms(double s) {
+    const auto slot = static_cast<std::uint64_t>(s - c_.max) % 65536;
     if (slot >= cache_.size()) cache_.resize(slot + 1);
     auto& entry = cache_[slot];
     if (entry.s != s) {
-      hyper_detail::Sum sum;
-      for (std::size_t j = 0; j < c_.value.size(); ++j)
-        sum.add(c_.count[j] * std::log(s - c_.value[j]));
-      entry = {s, static_cast<double>(sum.value())};
+      hyper_detail::Sum u, v;
+      for (std::size_t j = 0; j < c_.value.size(); ++j) {
+        const double a = s - c_.value[j] + 1;
+        u.add(c_.count[j] * std::log(a));
+        v.add(c_.count[j] * std::lgamma(a));
+      }
+      entry = {s, static_cast<double>(u.value()), static_cast<double>(v.value())};
     }
-    return entry.value;
+    return entry;
+  }
+
+  double guard(double N) const {
+    return 1024 * std::numeric_limits<double>::epsilon() * c_.h * (1 + std::log(N));
   }
 
  public:
@@ -92,14 +99,25 @@ class JointProfiles {
   hyper_detail::Peak peak(double N, double r) {
     // Only use the separated log ratio for clear signs. Near cancellation
     // the scalar calculation supplies both the sign and the tie scale.
-    const double guard = 1024 * std::numeric_limits<double>::epsilon() * c_.h * (1 + std::log(N));
+    const double threshold = guard(N);
     return hyper_detail::unimodal_peak(r, N - c_.max + r, false, [&](double m) {
-      const double d = log_product(N - m + r + 1) + c_.h * std::log(m / ((m - r) * (N - m + 1)));
-      if (!(std::fabs(d) > guard)) return composition_increment(c_, N, r, m);
+      const double d = terms(N - m + r).increment + c_.h * std::log(m / ((m - r) * (N - m + 1)));
+      if (!(std::fabs(d) > threshold)) return composition_increment(c_, N, r, m);
       hyper_detail::Sum result;
       result.add(d);
       return result;
     });
+  }
+
+  // A = sum_i log choose(x_i-1,r-1). The factorials have scale N log N.
+  // Only screen clear losers. Always use stable masses to update the best
+  // height, decide face overlaps and establish the tail cutoff.
+  bool discard(double N, double m, double r, double A, double best, double face, double margin) {
+    const double choose = std::lgamma(N + 1) - std::lgamma(m + 1) - std::lgamma(N - m + 1);
+    const double ll = A + terms(N).factorial - terms(N - m + r).factorial -
+                      c_.h * (std::lgamma(m - r + 1) + choose);
+    const double err = N * guard(N);
+    return std::isfinite(ll) && ll + err < best && std::fabs(ll - face) > margin + err;
   }
 };
 
@@ -338,14 +356,19 @@ inline NhyperResult nhyper_mle_search(span x, double r, double N, double m, int 
     }
     double face_r=rlo, face_p=NAN;
     double face = -std::numeric_limits<double>::infinity();
+    std::vector<double> stopping_terms;
     for (double rr = rlo; rr <= rhi; ++rr) {
       const double p = rr * c.h / c.sum;
       double ll = 0;
+      hyper_detail::Sum A;
       for (std::size_t j = 0; j < c.value.size(); ++j) {
         const double v = c.value[j], y = v-rr;
         const double qterm = y == 0 ? 0 : y*std::log1p(-p);
-        ll += c.count[j] * (std::lgamma(v)-std::lgamma(rr)-std::lgamma(y+1) + rr*std::log(p) + qterm);
+        const double choose = std::lgamma(v) - std::lgamma(rr) - std::lgamma(y + 1);
+        A.add(c.count[j] * choose);
+        ll += c.count[j] * (choose + rr*std::log(p) + qterm);
       }
+      stopping_terms.push_back(static_cast<double>(A.value()));
       if(ll>face){face=ll;face_r=rr;face_p=p;}
     }
     if (!std::isfinite(face)) return out;
@@ -361,16 +384,19 @@ inline NhyperResult nhyper_mle_search(span x, double r, double N, double m, int 
       for (double rr = rlo; rr <= rhi; ++rr) {
         const auto peak = profiles.peak(nn, rr);
         work += std::max(1, peak.evaluations);
-        const double ll = nhyper_detail::composition_height(c, nn, peak.at, rr);
-        if (!std::isfinite(ll)) return false;
-        if (ll > best) {
-          best = ll;
-          winner = {peak.at, nn, rr, ll};
-          out.stop_detail.candidates.erase(std::remove_if(out.stop_detail.candidates.begin(),out.stop_detail.candidates.end(),
-            [](const FitCandidate& c){return c.model==StopModel::None;}),out.stop_detail.candidates.end());
-          out.stop_detail.candidates.push_back({{peak.at, nn, rr}, ll, ll});
+        const double A = stopping_terms[static_cast<std::size_t>(rr - rlo)];
+        if (!profiles.discard(nn, peak.at, rr, A, best, face, margin)) {
+          const double ll = nhyper_detail::composition_height(c, nn, peak.at, rr);
+          if (!std::isfinite(ll)) return false;
+          if (ll > best) {
+            best = ll;
+            winner = {peak.at, nn, rr, ll};
+            out.stop_detail.candidates.erase(std::remove_if(out.stop_detail.candidates.begin(),out.stop_detail.candidates.end(),
+              [](const FitCandidate& c){return c.model==StopModel::None;}),out.stop_detail.candidates.end());
+            out.stop_detail.candidates.push_back({{peak.at, nn, rr}, ll, ll});
+          }
+          if (std::fabs(ll-face) <= margin) face_tie = true;
         }
-        if (std::fabs(ll-face) <= margin) face_tie = true;
         if(work>=grid_budget){out.stop_detail=discrete_budget(out.stop_detail);return false;}
       }
       return true;

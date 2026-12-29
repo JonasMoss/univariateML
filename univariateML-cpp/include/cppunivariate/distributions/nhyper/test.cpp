@@ -183,6 +183,12 @@ TEST_CASE("nhyper: joint composition profiles preserve scalar crossings, ties an
         CHECK(a.at == b.at);
         CHECK((a.tie == b.tie || (std::isnan(a.tie) && std::isnan(b.tie))));
         CHECK(a.evaluations == b.evaluations);
+        double A = 0;
+        for (double v : x) A += std::lgamma(v) - std::lgamma(r) - std::lgamma(v - r + 1);
+        const double ll = cppunivariate::nhyper_detail::log_likelihood(c, N, b.at, r);
+        CHECK_FALSE(profiles.discard(N, a.at, r, A, ll, ll - 1, 1e-9));
+        CHECK_FALSE(profiles.discard(N, a.at, r, A, ll + 1, ll, 1e-9));
+        CHECK(profiles.discard(N, a.at, r, A, ll + 1, ll - 1, 1e-9));
       }
     };
     for (double N = c.max; N <= c.max + 64; ++N) compare(N);
