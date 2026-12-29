@@ -245,5 +245,16 @@ neighbours by about $1.048\cdot10^{-18}$ and $1.052\cdot10^{-18}$ in
 total log likelihood. Size $10^7$ gives $-27.85133735$ and the winner
 gives $-27.26480231$. The independent checks verify these pointwise
 comparisons. Excluding the remaining integers uses the bounds above.
-The family tests also compare with dense short enumerations, distinguish
-a budget stop from a limit, and exercise the held-shape ratio crossing.
+The family tests also distinguish a budget stop from a limit and exercise
+the held-shape ratio crossing.
+
+Run `python3 dev/research/evaluations/2026-12-29-bbinom-size.py` for the
+[short enumeration check](2026-12-29-bbinom-size.py). It solves the
+conditional shape equations independently with SciPy at each of 251
+consecutive sizes from $M$, adding the reported size and both neighbours
+for a more distant winner. It checks the negative-binomial height whenever
+alpha alone is held. The tolerances are $10^{-6}$ for the finite
+log likelihoods and $10^{-8}$ for the limit, allowing for cancellation
+in the independent log gamma calculation. This check targets missed peaks
+and incorrect stops. It cannot resolve the tiny adjacent differences
+in the high-precision examples.
