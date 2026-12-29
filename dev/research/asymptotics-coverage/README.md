@@ -229,6 +229,12 @@ status.
 
 ## Checking a density and comparing boundary fits
 
+The [selection probability inventory](../evaluations/2026-12-29-edge-inventory.md)
+groups the Poisson and Gaussian score decisions by their defining events.
+The [Gaussian smoothing calculation](../evaluations/2026-12-29-hard-edge.md)
+estimates sharp selection at 96.68% for one edge and 99.57% for two
+edges with separate displacements and a shared width.
+
 The [density theorem](../evaluations/2026-12-13-edge-density.md)
 derives localization and the branch equations directly from the
 log density. It recovers the unit-edge Pareto and beta results in
