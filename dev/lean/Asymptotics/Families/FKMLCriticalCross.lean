@@ -27,35 +27,10 @@ namespace Asymptotics.FKMLCritical
 
 variable {r : ℝ}
 
-private theorem scaled_location (r : ℝ) :
-    Tendsto (fun p : ℝ ↦ √p * locationScore (1/2) r p) (𝓝[>] 0) (𝓝 (-(1/2))) := by
-  have h : Tendsto (fun p : ℝ ↦ 1 - p) (𝓝[>] 0) (𝓝 1) := by
-    simpa using (show Continuous (fun p : ℝ ↦ 1 - p) by fun_prop).continuousAt
-      (x := 0) |>.continuousWithinAt (s := Ioi 0) |>.tendsto
-  have hs : Tendsto (fun p : ℝ ↦ √p) (𝓝[>] 0) (𝓝 0) := by
-    simpa using (continuous_sqrt.continuousAt (x := 0)).continuousWithinAt (s := Ioi 0) |>.tendsto
-  have hb := h.rpow_const (p := r - 1) (Or.inl one_ne_zero)
-  have hc := h.rpow_const (p := r - 2) (Or.inl one_ne_zero)
-  have hd := ((hs.mul hb).const_add 1).pow 2
-  have ht := (((hs.pow 3).mul (hc.const_mul (1 - r))).sub_const (1/2)).div hd (by norm_num)
-  norm_num at ht
-  apply ht.congr'
-  filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with p hp
-  have h1 : p ^ ((1:ℝ)/2 - 1) = (√p)⁻¹ := by
-    rw [sqrt_eq_rpow, ← Real.rpow_neg hp.1.le]; norm_num
-  have h2 : p ^ ((1:ℝ)/2 - 2) = ((√p)⁻¹)^3 := by
-    rw [sqrt_eq_rpow, ← Real.rpow_neg hp.1.le, ← Real.rpow_mul_natCast hp.1.le]; norm_num
-  simp only [Pi.div_apply]
-  rw [locationScore, contribution, contribution, sub_sub_cancel, h1, h2]
-  have hpos := sqrt_pos.mpr hp.1
-  have hu := sub_pos.mpr hp.2
-  field_simp
-  ring
-
 private theorem scaled_components (hr : r ∈ Ico (-1 : ℝ) (1/2)) (i : Fin 3) :
     Tendsto (fun p : ℝ ↦ p ^ ((1:ℝ)/4) * score (1/2) r p i) (𝓝[>] 0) (𝓝 0) := by
   have hq := power_zero (by norm_num : (0:ℝ) < 1/4)
-  have hl := scaled_location r
+  have hl := FKMLMixed.scaled_location r
   have hs : Tendsto (fun p : ℝ ↦ √p) (𝓝[>] 0) (𝓝 0) := by
     simpa using (continuous_sqrt.continuousAt (x := 0)).continuousWithinAt (s := Ioi 0) |>.tendsto
   have h : Tendsto (fun p : ℝ ↦ 1 - p) (𝓝[>] 0) (𝓝 1) := by

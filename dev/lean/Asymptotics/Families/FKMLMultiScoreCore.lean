@@ -66,8 +66,8 @@ private theorem error_cost (A : V →L[ℝ] ScoreSpace) {ε : ℝ} (he : 0 < ε)
   linarith only [mul_le_mul_of_nonneg_left h₂ hη.le,
     mul_le_mul_of_nonneg_right h₃ (sq_nonneg ‖v‖)]
 
-theorem multi_core (s : IIDSample P unitLaw) (hq : q ∈ domain)
-    (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1) (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+theorem multi_core_closed (s : IIDSample P unitLaw) (hq : q ∈ domain)
+    (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1) (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
     {d ε : ℝ} (hd : 0 < d) (he : 0 < ε) :
     ∃ t > (0 : ℝ), t ≤ d ∧ ∃ r > (0 : ℝ), ∃ K > (0 : ℝ),
       ∀ᵐ w ∂P, ∀ᶠ n in atTop, ∀ (v : V) (h : ScoreSpace), ‖h‖ ≤ r →
@@ -77,7 +77,7 @@ theorem multi_core (s : IIDSample P unitLaw) (hq : q ∈ domain)
   let A := (axisMap q.2.1).toContinuousLinearMap
   let η := ε / (4 * (1 + ‖A‖ ^ 2))
   have hη : 0 < η := by unfold η; positivity
-  obtain ⟨t, hp, htd, hj⟩ := multi_choose_core hq.1 ht hr hd (half_pos he)
+  obtain ⟨t, hp, htd, hj⟩ := multi_choose_core_closed hq.1 ht hr hd (half_pos he)
   let H := centerMean q (core t)
   obtain ⟨K, hK, hqf⟩ := quadratic_perturbation H A (half_pos he)
   have hsub : core t ⊆ Ioo (0 : ℝ) 1 :=
@@ -108,5 +108,15 @@ theorem multi_core (s : IIDSample P unitLaw) (hq : q ∈ domain)
     mul_le_mul_of_nonneg_left h₂.2 hn', mul_le_mul_of_nonneg_left h₃.1 hn',
     mul_le_mul_of_nonneg_left h₃.2 hn', mul_le_mul_of_nonneg_left h₄.1 hn',
     mul_le_mul_of_nonneg_left h₄.2 hn']
+
+theorem multi_core (s : IIDSample P unitLaw) (hq : q ∈ domain)
+    (ht : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1) (hr : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    {d ε : ℝ} (hd : 0 < d) (he : 0 < ε) :
+    ∃ t > (0 : ℝ), t ≤ d ∧ ∃ r > (0 : ℝ), ∃ K > (0 : ℝ),
+      ∀ᵐ w ∂P, ∀ᶠ n in atTop, ∀ (v : V) (h : ScoreSpace), ‖h‖ ≤ r →
+        |(∑ i ∈ Finset.range n, (core t).indicator (FKMLRegular.residual q h) (s.obs i w)) +
+          n * multiInfo q.2.1 q.2.2 v / 2| ≤
+          n * (K * ‖h - multiAxis q.2.1 v‖ ^ 2 + ε * ‖v‖ ^ 2) :=
+  multi_core_closed s hq ⟨ht.1.le, ht.2⟩ hr hd he
 
 end Asymptotics.FKMLMixed
