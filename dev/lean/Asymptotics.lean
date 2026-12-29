@@ -121,6 +121,7 @@ public import Asymptotics.Families.FKMLTransitionLinear
 public import Asymptotics.Families.FKMLTransitionCompetitive
 public import Asymptotics.Families.FKMLTransitionAbsorb
 public import Asymptotics.Families.FKMLTransitionGlobal
+public import Asymptotics.Families.FKMLTransitionRatio
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
