@@ -48,6 +48,7 @@ public import Asymptotics.Families.FKMLCriticalMulti
 public import Asymptotics.Families.FKMLCriticalGlobal
 public import Asymptotics.Families.FKMLCriticalHeldChart
 public import Asymptotics.Families.FKMLCriticalHeldCost
+public import Asymptotics.Families.FKMLCriticalHeld
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
