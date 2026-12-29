@@ -610,3 +610,50 @@ TEST_CASE("st: alpha held at zero returns the Student-t fit on wide samples (#12
     CHECK(ll==doctest::Approx(a.logLik).epsilon(1e-11));
   }
 }
+
+TEST_CASE("st: a verified Cauchy fit at alpha zero preserves both certificates (#121)") {
+  // REMOTE from the original audit. Independent reference in
+  // dev/validation/silent-failures/student.py.
+  const std::vector<double> x{9392571.27868359, -557518653.7759775, -0.008409514540374379,
+                             -4.840389417537837e-06, 0.003019329670436972, 1.2488850058007859};
+  const auto sample = mltest::as_span(x);
+  const auto a = cppunivariate::st_mle(sample,1e-10,200,NAN,NAN,0,NAN);
+  const auto b = cppunivariate::lst_mle(sample);
+  REQUIRE(a.status == cppunivariate::StStatus::Ok);
+  REQUIRE(b.status == cppunivariate::LstStatus::Ok);
+  CHECK(a.certified);
+  CHECK(b.certified);
+  CHECK(cppunivariate::outcome(a).uniqueness_known);
+  CHECK(cppunivariate::outcome(a).unique);
+  CHECK(a.alpha == 0);
+  CHECK(a.nu == 1);
+  CHECK(a.restricted == 64u);
+  CHECK(a.xi == b.mu);
+  CHECK(a.omega == b.sigma);
+  CHECK(a.logLik == b.logLik);
+  CHECK(std::abs(a.xi - 0.001619690620178831) <= 1e-10*a.omega);
+  CHECK(a.omega == doctest::Approx(0.11312057492335401).epsilon(1e-10).scale(0));
+  CHECK(a.logLik == doctest::Approx(-79.71553943379311).epsilon(1e-10));
+}
+
+TEST_CASE("st: a remote outlier alone cannot certify the Cauchy fit (#121)") {
+  std::vector<double> x;
+  for (int j = 0; j < 200; ++j) x.push_back(j);
+  x.push_back(1e12);
+  const auto sample = mltest::as_span(x);
+  const auto a = cppunivariate::st_mle(sample,1e-10,200,NAN,NAN,0,NAN);
+  const auto b = cppunivariate::lst_mle(sample);
+  REQUIRE(b.status == cppunivariate::LstStatus::ShapeUnresolved);
+  CHECK(cppunivariate::outcome(b).reason == cppunivariate::OutcomeReason::Unresolved);
+  CHECK(cppunivariate::outcome(a).reason == cppunivariate::OutcomeReason::Unresolved);
+  REQUIRE_FALSE(a.stop_detail.candidates.empty());
+  const auto& witness = a.stop_detail.candidates.back();
+  REQUIRE(witness.model == cppunivariate::StopModel::Lst);
+  REQUIRE(witness.coef.size() == 3);
+  CHECK(witness.coef[2] == 1);
+  CHECK(witness.loglik_lower <= -1205.6763386050113);
+  CHECK(witness.loglik_upper >= -1205.6763386050113);
+  double better = 0;
+  for (double v : x) better += cppunivariate::distributions::dst(v,99.5,50,0,2,true);
+  CHECK(better > witness.loglik_upper);
+}

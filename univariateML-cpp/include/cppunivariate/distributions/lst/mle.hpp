@@ -9,6 +9,7 @@
 #include "../../core/work_budget.hpp"
 #include "accuracy.hpp"
 #include "certificate.hpp"
+#include "wide_cauchy.hpp"
 #include "location_certificate.hpp"
 #include "shape_certificate.hpp"
 #include "symmetry_certificate.hpp"
@@ -30,7 +31,7 @@
 namespace cppunivariate {
 inline constexpr double kLstDfLower = 1.0;
 
-enum class LstStatus { Ok, BfgsFailure, InvalidStart, NoProposal, NormalBoundary, InvalidDf, Unbounded, ScaleBoundary, IterationFailure, CertificateBudget, CertificateTie, NumericalFailure, NonUniqueSymmetry };
+enum class LstStatus { Ok, BfgsFailure, InvalidStart, NoProposal, NormalBoundary, InvalidDf, Unbounded, ScaleBoundary, IterationFailure, CertificateBudget, CertificateTie, NumericalFailure, NonUniqueSymmetry, ShapeUnresolved };
 struct LstResult {
   double mu, sigma, df, logLik;
   int iterations;
@@ -605,6 +606,18 @@ inline LstResult lst_mle_certified(span x,double tol,int maxit,std::int64_t budg
   // Keep the global enclosure at basin resolution. The representative's
   // coefficient accuracy is established by the information correction below.
   const auto c=t_certificate(x,1,budget,maxit,1e-6);
+  t_wide_detail::Endpoint endpoint;
+  if (c.status == TCertificateStatus::NumericalFailure && c.profiles < budget) {
+    const int steps = static_cast<int>(std::min<std::int64_t>(maxit, budget-c.profiles));
+    endpoint = t_wide_detail::solve(x,tol,steps);
+    if (endpoint.excludes_larger) {
+      LstResult fit{endpoint.mu,endpoint.scale,1,endpoint.loglik.mid(),
+                    c.profiles+endpoint.iterations,LstStatus::Ok};
+      fit.restricted = 16u;
+      fit.singleton_proved = true;
+      return fit;
+    }
+  }
   LstStatus status=LstStatus::NumericalFailure;
   switch(c.status){
     case TCertificateStatus::Finite:case TCertificateStatus::Cauchy:status=LstStatus::Ok;break;
@@ -632,6 +645,17 @@ inline LstResult lst_mle_certified(span x,double tol,int maxit,std::int64_t budg
      t_local_accuracy::joint_fallback(r,x,tol,maxit,false,r.df)) {
     r.status=LstStatus::Ok;
     if(r.df==kLstDfLower)r.restricted|=16u;
+  }
+  if (endpoint.loglik.valid() && r.status == LstStatus::NumericalFailure) {
+    // The disk certifies a conditional maximum only. Keep it as a witness.
+    r.status = LstStatus::ShapeUnresolved;
+    r.certified = false;
+    r.iterations += endpoint.iterations;
+    auto& detail = r.stop_detail;
+    detail.candidates.push_back({{endpoint.mu,endpoint.scale,1},
+        endpoint.loglik.lo,endpoint.loglik.hi,StopModel::Lst});
+    detail.loglik_lower = std::fmax(detail.loglik_lower,endpoint.loglik.lo);
+    detail.loglik_upper = INFINITY;
   }
   return r;
 }
@@ -878,6 +902,7 @@ inline FitOutcome outcome(const LstResult& r) {
     case LstStatus::CertificateBudget: return FitOutcome::budget();
     case LstStatus::CertificateTie: return comparison_outcome_of(r, StopModel::Lst);
     case LstStatus::NumericalFailure: return FitOutcome::failure(OutcomeReason::Evaluation);
+    case LstStatus::ShapeUnresolved: return FitOutcome::failure(OutcomeReason::Unresolved);
     case LstStatus::NonUniqueSymmetry: return equal_faces_outcome(r.stop_detail, r.certified, StopModel::Lst);
   }
   return {};

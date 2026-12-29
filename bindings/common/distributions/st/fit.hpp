@@ -38,6 +38,7 @@ inline FitResult fit_st(cppunivariate::span x,Held xi_arg={},Held omega_arg={},H
   if(r.reason==2)return done(fail("Skew-normal limiting-face comparison failed."));
   if(r.reason==3)return done(fail("Half-t limiting-face comparison failed."));
   if(r.reason==10)return done(stop_failure(fail("At `alpha = 0` the model is Student-t, and its global comparison is unresolved: roots, enclosures or arithmetic bounds could not be closed."),r.stop_detail,outcome_payload(o),{"xi","omega","alpha","nu"}));
+  if(r.reason==11)return done(stop_failure(fail("At alpha = 0 the Cauchy fit at nu = 1 is verified. The Student-t search could not exclude a better fit at larger degrees of freedom."),r.stop_detail,outcome_payload(o),{"xi","omega","alpha","nu"}));
   if(r.reason==4)return done(fail("Skew-t joint search did not resolve a finite maximum above the profiled candidates."));
   return done(stop_failure(fail("Skew-t numerical search reached an unresolved limiting region."),r.stop_detail,outcome_payload(o),{"xi","omega","alpha","nu"}));
  case cppunivariate::StStatus::SkewNormalBoundary:return done(stop_failure(fail("The degrees of freedom escape to infinity; use `mlsn`."),r.stop_detail,outcome_payload(o),{"xi","omega","alpha"},"sn"));

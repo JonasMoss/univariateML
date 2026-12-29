@@ -131,6 +131,7 @@ inline StResult symmetric_fit(span data,double tol,int maxit,double xi,double om
    out.status=StStatus::ScaleBoundary;out.reason=6;out.certified=true;out.stop_detail.limit_model=StopModel::TCollapsePath;break;
   case LstStatus::CertificateBudget:out.budget_exhausted=true;out.stop_detail.budget_exhausted=true;break;
   case LstStatus::CertificateTie:out.stop_detail.comparison_tie=true;break;
+  case LstStatus::ShapeUnresolved:out.reason=11;break;
   default:out.accuracy_failure=r.accuracy_failure;break;
  }
  return out;
