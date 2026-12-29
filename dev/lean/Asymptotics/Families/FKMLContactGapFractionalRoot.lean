@@ -101,6 +101,7 @@ theorem empirical_tight :
   exact boundedInProbability_of_limit ((fractional_limit s ht).continuous_comp
     (continuous_fst.fst))
 
+omit [IsProbabilityMeasure P] in
 theorem empirical_drift (hδ : 0 < δ) (hB : 0 < B) :
     ∃ c > (0:ℝ), ∀ᶠ i in highProbability P,
       let n : ℕ := i.1
