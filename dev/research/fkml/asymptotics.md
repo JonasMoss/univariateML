@@ -821,6 +821,32 @@ $$
 The same $G,U,V$ occur in the estimator limit. The comparison is with
 the true parameter vector.
 
+**One free parameter and twice the gain.** At the same standardized
+truth, write $s=1$ for a right fractional endpoint and $s=-1$ for a left
+one. For each of the four fits, the two entries in the last column are
+the [joint limit](../../lean/Asymptotics/Families/FKMLTransitionOneRatio.lean)
+of the displayed error and $2\{\ell_n(\widehat\theta)-\ell_n(\theta_0)\}$.
+The remaining parameters are held at truth.
+
+| Free parameter | Scaled error | Joint limit |
+|---|---|---|
+| Location | $n^t(\widehat\mu-1)$ | $(scU/t,2H(U))$ |
+| Scale | $n^t(\widehat\sigma-c)$ | $(cU,2H(U))$ |
+| Fractional shape | $n^t(\widehat t-t)$ | $(-tU,2H(U))$ |
+| Critical shape | $\sqrt{n\log n}(\widehat c-c)$ | $(-cG,G^2)$ |
+
+Each fit lies on a [line](../../lean/Asymptotics/Families/FKMLTransitionLine.lean)
+in the two-endpoint chart. For the first three rows, a bounded fractional
+shift in rescaled units induces a critical shift proportional to
+$\sqrt{n\log n}/n^t$, which vanishes. Its [likelihood contribution](../../lean/Asymptotics/Families/FKMLTransitionScalar.lean)
+vanishes uniformly on bounded windows. For the critical shape alone, the
+fractional shift is exactly zero. The [likelihood comparison](../../lean/Asymptotics/Families/FKMLTransitionOneGain.lean)
+applies at both the actual fit and a trial built from the active endpoint
+optimum. To [prove convergence of the optimizer](../../lean/Asymptotics/Families/FKMLTransitionOneTrack.lean),
+fill the unused endpoint with its own optimum in both separated criteria.
+Its gain cancels, so the joint separation bound applies to the active
+endpoint alone.
+
 When only the fractional shape varies, every measurable eventual
 [global MLE](../../lean/Asymptotics/Families/FKMLTransitionFast.lean)
 satisfies

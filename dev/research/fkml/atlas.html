@@ -189,6 +189,18 @@ function pairNote(a,b){
   '<div class="factor">√n (σ̂/σ − 1) → +'+number(1/t)+' G</div>'+
   '<p class="sub">Swap sides to reverse the location sign. Multipliers are rounded. The standard deviations (SD) of G come from numerical integration.</p>'
 }
+function transitionNote(a,b){
+ const t=Math.max(a,b),left=a>b,sign=left?'−':'+',rate='n<sup>'+fmt(t)+'</sup>'
+ const rows=[
+  ['μ',rate,sign+Number((.5/t).toPrecision(5))+' U','2H(U)'],
+  ['σ',rate,'½ U','2H(U)'],
+  [left?'a':'b',rate,'−'+fmt(t)+' U','2H(U)'],
+  [left?'b':'a','√(n log n)','−½ G','G²']]
+ return '<h3>One free parameter</h3><p>Hold the other three at truth. Multiply the estimate minus truth by the rate. The last two columns give the joint limit at μ = 1 and σ = ½.</p>'+
+  '<table><thead><tr><th>Free</th><th>Rate</th><th>Error</th><th>2 × gain</th></tr></thead><tbody>'+
+  rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
+  '<p class="sub">U maximizes the fractional Poisson log likelihood H. G is standard normal. Swap sides to reverse the location sign. The location multiplier is rounded.</p>'
+}
 function set(a,b,refresh=true){
 A=a;B=b;if(refresh){el('a').value=a;el('b').value=b}
 el('readout').textContent='(a, b) = ('+fmt(a)+', '+fmt(b)+')'
@@ -199,10 +211,10 @@ if(Math.min(A,B)===-1||Math.max(A,B)===1)joint+=' Project the Gaussian fit onto 
 let mixed=Math.min(A,B)<.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
 let critical=Math.max(A,B)===.5
 let transition=Math.min(A,B)===.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
-if(transition)joint+=' At μ = 1 and σ = ½, the joint limit includes twice the log likelihood gain over truth for all 11 fits with at least two free parameters.'
+if(transition)joint+=' At μ = 1 and σ = ½, all 15 estimator limits hold jointly with twice the log likelihood gain over truth.'
 let lean=n===0||critical||transition||(Math.min(A,B)>.5&&Math.max(A,B)<1)||(A===1&&B===1)
-el('pairNote').hidden=!mixed
-el('pairNote').innerHTML=mixed?pairNote(A,B):''
+el('pairNote').hidden=!(mixed||transition)
+el('pairNote').innerHTML=mixed?pairNote(A,B):transition?transitionNote(A,B):''
 el('joint').innerHTML=mixed?mixedLaws(A,B):joint+' <b>'+(lean?'Joint law in Lean · 15/15.':'Written joint law · consistency in Lean.')+'</b>'
 el('rows').innerHTML=rules.map((r,i)=>'<tr class="'+([group(a),group(b)].includes(i)?'active':'')+'"><td>'+r.join('</td><td>')+'</td></tr>').join('')}
 function pick(e){
