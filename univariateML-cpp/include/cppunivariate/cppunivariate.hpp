@@ -80,6 +80,7 @@
 #include "distributions/gh/mle.hpp"
 #include "distributions/vg/mle.hpp"
 #include "distributions/sinexp/mle.hpp"
+#include "distributions/ssqnorm/mle.hpp"
 #include "distributions/ferguson/mle.hpp"
 #include "distributions/sas/mle.hpp"
 #include "distributions/gig/mle.hpp"
