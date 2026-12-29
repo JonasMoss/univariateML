@@ -26,6 +26,7 @@ public import UnivariateML.Family.UrnPopulationCheck
 public import UnivariateML.Family.ExtremeValueCheck
 public import UnivariateML.Family.GPDCheck
 public import UnivariateML.Family.TriangularCheck
+public import UnivariateML.Family.TukeyBalanced
 public import UnivariateML.Family.TukeyCheck
 public import UnivariateML.Family.CMPCheck
 public import UnivariateML.Family.YuleSimonCheck

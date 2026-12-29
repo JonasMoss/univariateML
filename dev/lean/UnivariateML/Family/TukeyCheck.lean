@@ -1,7 +1,7 @@
 module
 
 public import UnivariateML.Family.TukeyHalf
-public import UnivariateML.Family.AE10TukeyLambda
+public import UnivariateML.Family.TukeyBalanced
 public import UnivariateML.Family.LogisticCheck
 import Mathlib.Tactic
 
@@ -363,51 +363,7 @@ theorem Balanced.correct {p : Fin n → Fin n} {d : ℚ} {u : ℕ}
       (data x i = (m : ℝ)+d ∧ data x (p i) = (m : ℝ)-d) := by
     unfold data
     exact_mod_cast (pairs i).2
-  have cover (i) : |data x i - (m : ℝ)| ≤ d := by
-    rw [abs_le]
-    rcases ends i with h|h <;> constructor <;> linarith [h.1]
-  obtain ⟨r,hr⟩ := (uniform_compatible pos).mpr cover
-  refine ⟨hw.sound,hv.sound,by simpa using hu.sound,r,hr,fun l hl t ht z q hq ne ↦ ?_⟩
-  rw [uniform_value (Or.inl rfl)]
-  rcases hl.2.eq_or_lt with rfl|hlt
-  · have support := (uniform_compatible ht).mp ⟨q,hq⟩
-    let i : Fin n := ⟨0,hn⟩
-    have a := abs_le.mp (support i)
-    have b := abs_le.mp (support (p i))
-    have lt : (d : ℝ) < t := by
-      by_contra! bad
-      apply ne
-      rcases ends i with h|h <;> ext <;> linarith [h.1,h.2]
-    rw [uniform_value (Or.inl rfl)]
-    exact pow_lt_pow_left₀ (div_lt_div_of_pos_left (by norm_num) pos lt)
-      (by positivity) hn.ne'
-  let f (i : Fin n) := weight l (q i) / t
-  let c : ℝ := 1/2/d
-  have cp : 0 < c := by unfold c; positivity
-  have ordered (i j : Fin n) (a : data x i = (m : ℝ)-d) (b : data x j = (m : ℝ)+d) :
-      0 ≤ f i ∧ 0 ≤ f j ∧ f i * f j < c^2 := by
-    have h := pair_lt hl.1 hlt ht hq (i := i) (j := j) (by linarith)
-    rw [show 1 / (data x j - data x i) = c by
-      rw [a,b,show (m : ℝ)+d-(m-d) = 2*d by ring]; unfold c; rw [div_div]] at h
-    exact h
-  have bound (i) : 0 ≤ f i ∧ f i * f (p i) < c^2 := by
-    rcases ends i with h|h
-    · have a := ordered i (p i) h.1 h.2
-      exact ⟨a.1,a.2.2⟩
-    have a := ordered (p i) i h.2 h.1
-    exact ⟨a.2.1,by rw [mul_comm]; exact a.2.2⟩
-  change (∏ i, f i) < c^n
-  by_cases zero : ∃ i, f i = 0
-  · obtain ⟨i,hi⟩ := zero
-    rw [Finset.prod_eq_zero (Finset.mem_univ i) hi]
-    exact pow_pos cp _
-  have fp (i) := lt_of_le_of_ne (bound i).1 (fun e ↦ zero ⟨i,e.symm⟩)
-  let e : Equiv.Perm (Fin n) := ⟨p,p,fun i ↦ (pairs i).1,fun i ↦ (pairs i).1⟩
-  have cmp : (∏ i, f i * f (e i)) < ∏ _ : Fin n, c^2 :=
-    Finset.prod_lt_prod_of_nonempty₀ (fun i _ ↦ mul_pos (fp i) (fp (e i)))
-      (fun i _ ↦ (bound i).2) ⟨⟨0,hn⟩,Finset.mem_univ _⟩
-  rw [Finset.prod_mul_distrib,Equiv.prod_comp e f,← sq,Finset.prod_const,Finset.card_univ,
-    Fintype.card_fin,← pow_mul,mul_comm, pow_mul] at cmp
-  exact (sq_lt_sq₀ (Finset.prod_nonneg (fun i _ ↦ (bound i).1)) (pow_pos cp n).le).mp cmp
+  exact ⟨hw.sound,hv.sound,by simpa using hu.sound,
+    TukeyBalanced.paired hn pos (fun i ↦ (pairs i).1) ends⟩
 
 end UnivariateML.TukeyCheck
