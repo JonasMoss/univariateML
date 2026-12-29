@@ -2925,6 +2925,25 @@
       "historical_validation": ""
     },
     {
+      "family": "ferguson",
+      "regime": "all",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "Free theta.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "dev/research/2026-11-14-pathological-families.md#3-fergusons-example",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "Conventional likelihood inference is inappropriate for this inconsistent estimator.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "gengamma",
       "regime": "finite interior including Q=0",
       "target": "Other hypotheses: not reviewed",
@@ -3130,6 +3149,25 @@
       "implementation": [],
       "checks": [],
       "gap": "Conditional covariance has not been validated. The unrestricted likelihood is unbounded.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "sinexp",
+      "regime": "all",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "Free frequency.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "dev/research/2026-11-14-pathological-families.md#12-the-sine-family-in-the-exponential-coordinate-sinexp",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "There is either no maximum or an infinite set of maximizing frequencies.",
       "historical_sources": "",
       "historical_validation": ""
     },
@@ -5953,6 +5991,46 @@
           "failure_count": 0
         }
       ],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "ferguson",
+      "regime": "all",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "Free theta.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "dev/research/2026-11-14-pathological-families.md#3-fergusons-example",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/ferguson/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "Conventional likelihood inference is inappropriate for this inconsistent estimator. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
       "historical_sources": "",
       "historical_validation": ""
     },
@@ -16431,6 +16509,46 @@
       "historical_validation": ""
     },
     {
+      "family": "sinexp",
+      "regime": "all",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "Free frequency.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "dev/research/2026-11-14-pathological-families.md#12-the-sine-family-in-the-exponential-coordinate-sinexp",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/sinexp/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "There is either no maximum or an infinite set of maximizing frequencies. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "skellam",
       "regime": "primary interior",
       "kind": "covariance",
@@ -18459,6 +18577,15 @@
         "classification": "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
       }
     ],
+    "ferguson": [
+      {
+        "regime": "all",
+        "condition": "Free theta.",
+        "available": false,
+        "reason": "Conventional likelihood inference is inappropriate for this inconsistent estimator.",
+        "classification": "dev/research/2026-11-14-pathological-families.md#3-fergusons-example"
+      }
+    ],
     "foldnorm": [
       {
         "regime": "symmetric fixed location",
@@ -19259,6 +19386,15 @@
         "available": true,
         "condition": "finite b > 0 and eta > 0; either or both free",
         "classification": "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+      }
+    ],
+    "sinexp": [
+      {
+        "regime": "all",
+        "condition": "Free frequency.",
+        "available": false,
+        "reason": "There is either no maximum or an infinite set of maximizing frequencies.",
+        "classification": "dev/research/2026-11-14-pathological-families.md#12-the-sine-family-in-the-exponential-coordinate-sinexp"
       }
     ],
     "skellam": [
