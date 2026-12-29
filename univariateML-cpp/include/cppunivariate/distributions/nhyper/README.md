@@ -234,6 +234,14 @@ The upper bound must fall below the candidate by that margin. If exploration
 finds no strict improvement, or a face matches within the margin, the
 bounded search below decides what is reported.
 
+For each $(N,r)$, the composition step at $m$ uses the same sum
+$\sum_i\log(s-x_i+1)$ whenever $s=N-m+r$ repeats. The fitter caches this
+sum and $\sum_i\log((s-x_i)!)$ together. Close steps use the compensated
+scalar ratio. A separated log likelihood screens only clear losers away
+from the face, and all contenders are scored with stable log masses.
+The initial populations count against both passes of the work budget even
+when their results are reused. See the [derivation and paired checks](../../../../../dev/research/evaluations/2026-12-29-nhyper-speed.md).
+
 For large counts the joint exploration starts at $N=\max_i x_i$, where
 feasibility forces $K=r$. The likelihood on that boundary has decreasing
 adjacent ratios in $r$. The search also profiles $N$ at compositions from fixed-population slices
