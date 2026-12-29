@@ -105,6 +105,13 @@ for the free coefficients. A gamma or inverse gamma limit reports the
 limiting coefficients and log likelihood. A numerically ambiguous boundary
 comparison can leave the fit unresolved.
 
+The [gamma face analysis](../../../../../dev/research/evaluations/2026-12-29-gig-faces.md)
+classifies the probability limits for each choice of held coefficients.
+At a gamma or inverse gamma truth the ideal fit selects that face with
+limiting probability zero through shape one, $1-1/p$ at shape $1<p<2$,
+and one half from shape two onward. At two the inward rate has a
+logarithmic correction. Finite samples can differ substantially.
+
 ## Probability calculations
 
 For $Y=\log X$ the mode is
@@ -113,9 +120,36 @@ Writing $P=\psi e^m/2$ and $M=\chi e^{-m}/2$, the loss at $m+t$ is
 $D(t)=P(e^t-1-t)+M(e^{-t}-1+t)$. Integrating the density relative to its
 peak avoids evaluating an underflowed Bessel function. The outward tail
 uses the same calculation relative to the endpoint height. Quantiles
-invert these log tails with a bracketed Newton iteration.
+invert these log tails with a bracketed Newton iteration. If the
+iteration continues past ten steps, every second step bisects the
+bracket. On very broad laws this prevents a long sequence of steps
+that each move by only one log unit.
 
 On each side choose a width $w$ with $D(\pm w)\ge 1$. Convexity bounds
 the relative density by one up to $w$ and by $\exp(-|t|/w)$ beyond it.
 The sampler uses independent rejection draws from these two envelopes,
 with side probabilities proportional to the widths.
+
+### Broad-law quantile check
+
+For [#156](https://github.com/JonasMoss/univariateML/issues/156) set
+$\chi=\psi=z$, $\lambda=-z$ and $t=z/(2x)$. Substitution gives
+$$
+ F(x)=\frac{\int_t^\infty u^{z-1}\exp(-u-z^2/(4u))\,du}
+ {2 K_z(z)(z/2)^z}.
+$$
+The numerator lies between $\exp(-z^2/(4t))\Gamma(z,t)$ and
+$\Gamma(z,t)$. At the four [test points](test.cpp) $t>6$ and
+$z<10^{-60}$. The following independent mpmath calculation reproduces
+the lower quantiles. Reciprocation gives the opposite tail at order $z$.
+
+~~~python
+import mpmath as m
+m.mp.dps = 72
+p = m.mpf(1.6427283930225955e-7)
+for z in map(m.mpf, [9.260541887984375e-61, 1e-120, 1e-215, 1e-295]):
+    c = p * 2 * m.besselk(z, z) * (z/2)**z
+    t = m.findroot(lambda u: m.log(m.gammainc(z, u, m.inf)/c), (5, 11))
+    assert t > 6
+    print(m.nstr(z/(2*t), 20))
+~~~

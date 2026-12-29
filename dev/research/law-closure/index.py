@@ -5,13 +5,16 @@ import csv
 import io
 import itertools
 import json
+import sys
 from collections import Counter
 from pathlib import Path
 
-import yaml
-
 HERE = Path(__file__).resolve().parent
-MODELS = HERE.parents[2] / "univariateML-cpp/include/cppunivariate/distributions"
+sys.path.insert(0, str(HERE.parents[1] / "tools"))
+from existence_atlas import check_supplement, dossiers
+
+# Preserve the stage in the December 14 comparison, even after a fitter ships.
+ORIGINAL_STAGE = {"pgw": "dpqr"}
 CHAPTERS = {
     "gb2.md": "gb2 fpareto burr invburr pareto3 pareto4 betapr paralogis invparalogis",
     "beta.md": "beta genbeta nsbeta kumar expweibull pgw",
@@ -143,8 +146,9 @@ def build():
         for name in names.split():
             assert name not in chapters, name
             chapters[name] = chapter
-    dossiers = {p.parent.name: p for p in MODELS.glob("*/README.md")}
-    assert len(chapters) == 88 and chapters.keys() == dossiers.keys()
+    catalogue = {path.parent.name: meta for path, meta, _ in dossiers()}
+    assert len(chapters) == 88
+    check_supplement(catalogue, set(chapters), read("existence-atlas/supplement.csv"))
     atlas = {}
     for row in read("existence-atlas/atlas.csv"):
         if row["free"]:
@@ -157,8 +161,8 @@ def build():
     for row in points:
         assert atlas[row["family"], row["regime"]]["free"] == row["free"]
     slices, additions = [], []
-    for f, path in sorted(dossiers.items()):
-        data = yaml.safe_load(path.read_text().split("---", 2)[1])
+    for f in sorted(chapters):
+        data = catalogue[f]
         assert data["id"] == f
         keys = [p["name"] for p in data["params"]]
         assert len(set(keys)) == len(keys)
@@ -171,7 +175,7 @@ def build():
                 if row:
                     assert free == row["free"] and set(keys) == set(json.loads(row["domains"]))
                 slices.append((f, h, free, data["support"]["type"], chapters[f],
-                               row["stage"] if row else "extra", counts[f, h]))
+                               ORIGINAL_STAGE.get(f, row["stage"]) if row else "extra", counts[f, h]))
                 if row:
                     for law, status, source in review(f, h, u):
                         assert (HERE / source).is_file()

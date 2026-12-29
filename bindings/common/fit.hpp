@@ -143,7 +143,11 @@ inline void attach_maximizer_set(FitResult& out, const cppunivariate::MaximizerS
   add(selected, out.logLik);
   for (std::size_t k = 0; k < set.size; ++k) {
     const auto& piece = set.pieces[k].value;
-    if (const auto* points = std::get_if<cppunivariate::Points>(&piece)) {
+    if (const auto* p = std::get_if<cppunivariate::Progression>(&piece)) {
+      cppunivariate::Coordinates next;
+      next.values[0] = p->first + p->spacing;
+      if (std::isfinite(next.values[0])) add(next, likelihood(next.values));
+    } else if (const auto* points = std::get_if<cppunivariate::Points>(&piece)) {
       for (std::size_t i = 0; i < points->size; ++i) {
         const auto& point = points->values[i].estimate;
         add(point, likelihood(point.values));
@@ -295,6 +299,11 @@ inline std::string stop_model(cppunivariate::StopModel model) {
     case cppunivariate::StopModel::Sn:return "sn";
     case cppunivariate::StopModel::Ht:return "ht";
     case cppunivariate::StopModel::TranslatedExp:return "unavailable:translated-exponential";
+    case cppunivariate::StopModel::TranslatedGamma:return "unavailable:translated-gamma";
+    case cppunivariate::StopModel::AsinhNormal:return "unavailable:asinh-normal";
+    case cppunivariate::StopModel::TranslatedExpAsinh:return "unavailable:translated-exp-asinh-normal";
+    case cppunivariate::StopModel::ReflectedExpAsinh:return "unavailable:reflected-exp-asinh-normal";
+    case cppunivariate::StopModel::ReflectedGamma:return "unavailable:reflected-gamma";
     case cppunivariate::StopModel::ReflectedExp:return "unavailable:reflected-exponential";
     case cppunivariate::StopModel::NbinomWindowBoundary:return "unavailable:negative-binomial-window-boundary";
     case cppunivariate::StopModel::TruncatedExp:return "unavailable:truncated-exponential";
@@ -321,6 +330,8 @@ inline std::string stop_model(cppunivariate::StopModel model) {
     case cppunivariate::StopModel::HalfGed:return "unavailable:half-ged";
     case cppunivariate::StopModel::ReflectedHalfGed:return "unavailable:reflected-half-ged";
     case cppunivariate::StopModel::Gamma:return "gamma";
+    case cppunivariate::StopModel::GhSkewT:return "unavailable:gh-skew-t";
+    case cppunivariate::StopModel::VarianceGamma:return "vg";
     case cppunivariate::StopModel::InvGamma:return "invgamma";
     default:return "";
   }
@@ -369,6 +380,11 @@ inline std::vector<std::string> stop_names(const std::string& model,const std::v
   if(model=="sn")return {"xi","omega","alpha"};
   if(model=="ht")return {"mu","nu","sigma"};
   if(model=="unavailable:translated-exponential")return {"mu","rate"};
+  if(model=="unavailable:asinh-normal")return {"location","scale"};
+  if(model=="unavailable:translated-exp-asinh-normal"||model=="unavailable:reflected-exp-asinh-normal")
+    return {"mu","log_median","log_scale"};
+  if(model=="unavailable:translated-gamma"||model=="unavailable:reflected-gamma")
+    return {"mu","shape","rate"};
   if(model=="unavailable:reflected-exponential")return {"mu","rate"};
   if(model=="unavailable:truncated-exponential")return {"a","b","rate"};
   if(model=="unavailable:reflected-half-normal")return {"mu","sigma"};
@@ -379,6 +395,8 @@ inline std::vector<std::string> stop_names(const std::string& model,const std::v
   if(model=="unavailable:half-ged")return {"mu","scale","nu"};
   if(model=="unavailable:reflected-half-ged")return {"mu","scale","nu"};
   if(model=="gamma")return {"shape","scale"};
+  if(model=="unavailable:gh-skew-t")return {"lambda","beta","delta","mu"};
+  if(model=="vg")return {"lambda","alpha","beta","mu"};
   if(model=="invgamma")return {"alpha","beta"};
   return names;
 }

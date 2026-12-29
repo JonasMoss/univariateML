@@ -266,6 +266,10 @@ site-check: site-build
 board *args:
     python3 dev/tools/board.py {{args}}
 
+# Check the ten-family study. Add --r or --wasm path/to/module.mjs for built bindings.
+recent-families *args:
+    python3 dev/tools/recent_families.py {{args}}
+
 # Verify declared special cases and transforms against dossier densities/supports.
 relations:
     PYTHONPATH={{repo_root}}/dev/validation python3 -m quality.relations

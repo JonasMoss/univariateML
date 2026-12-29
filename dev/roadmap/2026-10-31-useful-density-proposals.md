@@ -102,23 +102,13 @@ unless mass at infinity is explicitly supported.
 
 ### Sinh–arcsinh normal — ML high; d/p/q/r medium
 
-Fix the convention through Z ~ N(0,1):
-X = mu + sigma*sinh((asinh(Z)+epsilon)/delta).
-Then F(x)=Phi(sinh(delta*asinh((x-mu)/sigma)-epsilon)).
-The normal occurs at epsilon=0, delta=1; delta<1 gives heavier tails
-and delta>1 lighter tails than normal. Location and scale here are not
-necessarily the mean and standard deviation.
-
-Four coupled parameters require careful initialization and profile/multistart
-comparisons. Study tail/scale degeneracies, limiting families, ties, constant
-samples and every supported held subset; returning a stationary point alone
-would not establish an unrestricted MLE. Constant samples can collapse via
-the normal subfamily. Existence and useful search bounds remain open here.
-
-CDF/quantile/sampling are normal transforms, and density adds an analytic
-Jacobian. Hyperbolic overflow, cancellation under strong asymmetry and
-log-tail normal transforms are the numerical risks. Agree the sign convention
-before comparing another package; transformed-normal identities give checks.
+Implemented in [#147](https://github.com/JonasMoss/univariateML/issues/147).
+The [dossier](../../univariateML-cpp/include/cppunivariate/distributions/sas/README.md)
+uses X = mu + sigma*sinh((asinh(Z)+epsilon)/delta) for standard normal Z.
+The [likelihood analysis](../research/evaluations/2026-12-29-sas.md)
+proves unrestricted divergence even on distinct observations and
+uniqueness of the shape fit for nonconstant data with location and scale
+held. Other conditional fits can lack a global certificate.
 
 ### Prentice generalized gamma — ML high; d/p/q/r medium–high
 

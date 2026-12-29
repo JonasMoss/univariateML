@@ -42,7 +42,8 @@ enum class StopModel { None, Weibull, Pareto, InvWeibull, Power, Exp, InvExp,
   ShiftedPareto, ShiftedPower, ShiftedLnorm, Dblpareto, NbinomWindowBoundary, ShiftedDblpareto,
   TranslatedInvGauss, ReflectedInvGauss,
   AsymmetricLaplace, TranslatedGigOne, ReflectedGigOne,
-  PowerGompertz, ThresholdWeibull
+  PowerGompertz, ThresholdWeibull, TranslatedGamma, ReflectedGamma,
+  AsinhNormal, TranslatedExpAsinh, ReflectedExpAsinh, GhSkewT, VarianceGamma
 };
 struct FitCandidate {
   std::vector<double> coef;
@@ -114,6 +115,8 @@ inline bool valid_stop_coefficients(StopModel model,const std::vector<double>& v
   for(double value:v)if(!std::isfinite(value))return false;
   switch(model) {
     case StopModel::None:return true;
+    case StopModel::GhSkewT:return v.size()==4 && v[0]<0 && v[2]>0;
+    case StopModel::VarianceGamma:return v.size()==4 && v[0]>0 && v[1]>std::abs(v[2]);
     case StopModel::Exp:
     case StopModel::InvExp:return v.size()==1 && v[0]>0;
     case StopModel::ThresholdWeibull:
@@ -129,14 +132,19 @@ inline bool valid_stop_coefficients(StopModel model,const std::vector<double>& v
       v[0]>0 && v[1]>0;
     case StopModel::Unif:return v.size()==2 && v[0]<v[1];
     case StopModel::Norm:
+    case StopModel::AsinhNormal:
     case StopModel::Hnorm:
     case StopModel::Laplace:
     case StopModel::Lnorm:
     case StopModel::TranslatedExp:
     case StopModel::ReflectedExp:
     case StopModel::ReflectedHnorm:return v.size()==2 && v[1]>0;
+    case StopModel::TranslatedExpAsinh:
+    case StopModel::ReflectedExpAsinh:return v.size()==3 && v[2]>0;
     case StopModel::Sn:return v.size()==3 && v[1]>0;
     case StopModel::TranslatedInvGauss:
+    case StopModel::TranslatedGamma:
+    case StopModel::ReflectedGamma:
     case StopModel::AsymmetricLaplace:
     case StopModel::TranslatedGigOne:
     case StopModel::ReflectedGigOne:

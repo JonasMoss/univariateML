@@ -120,7 +120,8 @@ covariances at identical JS estimates against the native C++ entry point.
 
 `fit.unique` is `true` for a unique estimate, `false` when a versioned
 `maximizer_set` describes established multiplicity, and `null` when uniqueness
-remains undetermined. The first row of `maximizers` repeats the returned
+remains undetermined. A `progression` piece specifies `first + k * spacing`
+for every nonnegative integer `k`. The first row of `maximizers` repeats the returned
 estimate. Additional rows illustrate the set. `candidates` holds comparison
 evidence, including comparisons with limiting models.
 

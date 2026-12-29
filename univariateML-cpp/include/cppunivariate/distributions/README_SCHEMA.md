@@ -392,9 +392,10 @@ all five fields plus classification/reason and undergoes full validation.
 Classification and its reason are populated for every family. Application and
 prevalence assignments are editorial first-version judgements, not a usage survey.
 
-- `group`: one value from `Pareto and Lomax`, `Poisson, binomial and negative binomial`, `beta and generalised beta`, `bounded continuous`, `discrete heavy-tailed`, `extreme value`, `finite sampling`, `gamma and Weibull`, `modified counts`, `normal and Student`, `normal convolutions`, `other positive`, `skewed and robust location-scale`.
+- `group`: one value from `Pareto and Lomax`, `Poisson, binomial and negative binomial`, `beta and generalised beta`, `bounded continuous`, `discrete heavy-tailed`, `extreme value`, `finite sampling`, `gamma and Weibull`, `modified counts`, `normal and Student`, `normal convolutions`, `other positive`, `skewed and robust location-scale`, `counterexamples`.
 - `construction`: a nonempty unique list from `base`, `compounding`, `discretisation`, `folding`, `generalisation`, `location-scale`, `modification`, `skewing`, `transformation`, `truncation`.
-- `areas`: a nonempty unique list of at most three from `actuarial`, `counts and ecology`, `economics and income`, `extremes and environment`, `finance`, `measurement and errors`, `proportions`, `rank-frequency`, `reliability and survival`, `robust modelling`, `sampling and quality control`, `waiting times and queues`.
+- `areas`: a nonempty unique list of at most three from `actuarial`, `counts and ecology`, `economics and income`, `extremes and environment`, `finance`, `measurement and errors`, `proportions`, `rank-frequency`, `reliability and survival`, `robust modelling`, `sampling and quality control`, `waiting times and queues`, `teaching`.
+- `select: {default: false, reason: ...}` excludes a teaching example from the default R model selection list. It remains available by name.
 - `fit`: `{method, certified, note}`; method is `closed-form`, `scalar-solve`,
   `profile-search`, `multistart`, `integer-search`, `delegation`, or `convex-solve`.
   The last is a plan extension for the grouped-normal joint concave solve. This names

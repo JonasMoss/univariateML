@@ -81,7 +81,10 @@ limit_sentence <- function(lim, model) {
     if(!is.null(configured_call))nl("; use `",configured_call,"` to fit the limit model; see [ml",lim$model,"()].") else
     if (has_target) nl("; use [ml", lim$model, "()] to fit the limit model.") else ".")
   lead <- if (identical(lim$kind, "nonexistence") && identical(lim$detect_firmness, "proved")) {
-    "The likelihood is unbounded and no finite maximum likelihood estimator exists. "
+    if (identical(lim$status, "Unattained"))
+      "The likelihood has a finite supremum that no parameter value attains. "
+    else
+      "The likelihood is unbounded and no finite maximum likelihood estimator exists. "
   } else if (identical(lim$detect_firmness, "numerical")) {
     nl("The numerical search does not establish a finite maximum above its tolerance",
        if (!is.null(target_name)) nl(" relative to the limit (", target_name, ")") else "", ". ")

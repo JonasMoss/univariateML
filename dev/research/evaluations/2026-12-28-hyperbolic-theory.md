@@ -15,6 +15,8 @@ two-coordinate profile with explicit boundary comparisons in general.
 The [global search](2026-12-28-hyperbolic-global.md) uses this
 classification to certify individual fits. A universal uniqueness
 theorem remains open under [#143](https://github.com/JonasMoss/univariateML/issues/143).
+The [sampling study](2026-12-29-hyperbolic-geometry.md) gives generic
+uniqueness for larger samples and experiments at the four limiting laws.
 
 ## Density and scores
 

@@ -28,6 +28,10 @@ inline FitResult fit_gh(cppunivariate::span x,Held lambda_arg={},Held alpha_arg=
     case cppunivariate::GhStatus::Unbounded:
       return stop("The generalized hyperbolic likelihood is unbounded. A concentrating density can diverge at an observation.");
     case cppunivariate::GhStatus::Limit:
+      if (r.stop_detail.limit_model==cppunivariate::StopModel::GhSkewT)
+        return stop("The likelihood has its supremum at the generalized hyperbolic skew t limit.");
+      if (r.stop_detail.limit_model==cppunivariate::StopModel::VarianceGamma)
+        return stop("The likelihood has its supremum at a variance-gamma limit with zero scale.");
       return stop("The held-index GH fit selects a subfamily limit ("+stop_model(r.stop_detail.limit_model)+").");
     case cppunivariate::GhStatus::InvalidArgument:
       return done(reject("GH requires alpha > abs(beta), delta > 0 and positive controls."));
@@ -37,6 +41,8 @@ inline FitResult fit_gh(cppunivariate::span x,Held lambda_arg={},Held alpha_arg=
     case cppunivariate::GhStatus::IterationFailure: return stop("GH did not converge. Increase iterlim.");
     case cppunivariate::GhStatus::Unresolved: return stop("The conditional GH likelihood is unresolved.");
     case cppunivariate::GhStatus::NumericalFailure: return stop("GH could not establish numerical accuracy.");
+    case cppunivariate::GhStatus::TiltResolution:
+      return stop("The GH tilt maximum is interior but too close to the boundary to resolve in double precision.");
     case cppunivariate::GhStatus::Ok: break;
   }
   FitResult result;

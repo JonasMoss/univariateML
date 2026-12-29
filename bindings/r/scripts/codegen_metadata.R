@@ -111,6 +111,7 @@ for (m in models) {
     line("  density = \"", m$density, "\","),
     line("  support = ", emit_support(m$support), ","),
     line("  names = ", param_info$names_vec, ","),
+    line("  select_default = ", m$select_default, ","),
     line("  simulate = ", param_info$defaults_vec, ","),
     line("  params = ", paste(deparse(m$params, width.cutoff=500L), collapse=" "), ","),
     line("  required = ", paste(deparse(vapply(Filter(function(p) p$required, m$params), `[[`, "", "name")), collapse=" "), ","),

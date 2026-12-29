@@ -59,6 +59,11 @@ inline std::string maxset_message(const cppunivariate::MaximizerSet& set, const 
   std::string clauses;
   for (std::size_t k = 0; k < set.size; ++k) {
     const auto& piece = set.pieces[k].value;
+    if (const auto* p = std::get_if<cppunivariate::Progression>(&piece)) {
+      append(clauses,names[0].first+" = "+maxset_number(p->first)+" + k * "+
+             maxset_number(p->spacing)+" for integers k >= 0"," or ");
+      continue;
+    }
     if (const auto* points = std::get_if<cppunivariate::Points>(&piece)) {
       for (std::size_t i = 0; i < points->size; ++i) {
         const auto& point = points->values[i];
@@ -154,6 +159,11 @@ inline std::string maxset_json(const cppunivariate::MaximizerSet& set, const Nam
   for (std::size_t k = 0; k < set.size; ++k) {
     if (k) json += ',';
     const auto& piece = set.pieces[k].value;
+    if (const auto* p = std::get_if<cppunivariate::Progression>(&piece)) {
+      json += "{\"kind\":\"progression\",\"first\":"+maxset_json_number(p->first)+
+              ",\"spacing\":"+maxset_json_number(p->spacing)+"}";
+      continue;
+    }
     if (const auto* points = std::get_if<cppunivariate::Points>(&piece)) {
       json += "{\"kind\":\"points\",\"points\":[";
       for (std::size_t i = 0; i < points->size; ++i) {

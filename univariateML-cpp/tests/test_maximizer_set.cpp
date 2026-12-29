@@ -120,3 +120,22 @@ TEST_CASE("sealing a set keeps its arbitrary-choice mark") {
   REQUIRE(set.seal() == cppunivariate::MaxsetStatus::Ok);
   CHECK(set.arbitrary_choice);
 }
+
+TEST_CASE("maximizer progression validates, normalizes and slices") {
+  namespace c=cppunivariate;
+  c::MaximizerSet s;
+  s.dimension=1;
+  CHECK(s.add_progression({1,0})==c::MaxsetStatus::Invalid);
+  CHECK(s.add_progression({.5,2})==c::MaxsetStatus::Ok);
+  CHECK(s.add_progression({.5,2})==c::MaxsetStatus::Ok);
+  REQUIRE(s.seal()==c::MaxsetStatus::Ok);
+  CHECK(s.size==1);
+  CHECK_FALSE(s.singleton());
+  CHECK(s.contains({{4.5}}));
+  CHECK_FALSE(s.contains({{4.}}));
+  CHECK_FALSE(s.contains({{-1.5}}));
+  auto other=s;
+  CHECK(other.slice({4.})==c::MaxsetStatus::Empty);
+  CHECK(s.slice({4.5})==c::MaxsetStatus::Ok);
+  CHECK(s.singleton());
+}

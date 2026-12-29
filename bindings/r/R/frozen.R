@@ -33,7 +33,15 @@ ml_fixed_model <- function(name, supplied, call, frozen = FALSE, x = numeric()) 
     if (inherits(old, "error")) stop(old)
   }
   tryCatch(ml_build_fixed_model(name, supplied, call, FALSE, x), error = function(e) {
-    if (inherits(e, "univariateML_evaluation_error") && identical(e$stage, "likelihood")) stop(e)
+    if (inherits(e, "univariateML_evaluation_error") && identical(e$stage, "likelihood")) {
+      # Only the signed squared normal promises a pole diagnostic even
+      # on direct evaluation. Other held densities keep their evaluation error.
+      if (identical(name, "mlssqnorm")) {
+        old <- diagnose()
+        if (inherits(old, "univariateML_nomle") && identical(old$reason, "unbounded")) stop(old)
+      }
+      stop(e)
+    }
     old <- diagnose()
     if (inherits(old, "error")) {
       if (inherits(e, "univariateML_evaluation_error") &&

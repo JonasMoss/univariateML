@@ -8,6 +8,7 @@ are different kinds of evidence.
 
 | Check | Command | Kind of evidence | Runs in |
 |---|---|---|---|
+| [Ten recent families](recent-families/README.md) | `just recent-families`, add `--r` or `--wasm build/js/univariateML.mjs` | evidence inventory, hold patterns and targeted outcome checks | explicit |
 | [Core diagnostic sweep](diagnostics.md) (the 98 families of 2026-10-31; st, gengamma and expweibull are not in the checked-in sweep; supported holds, invalid/degenerate data) | `just cpp-test` | status/domain regression, not an existence proof | monorepo dev/full |
 | C++ fit goldens | `just cpp-test` | agreement with independent references where present, else regression | ordinary |
 | C++ family cases: holds, limits, closed forms, score residuals | `just cpp-test` | internal identities; closed forms where derived | ordinary |
@@ -15,6 +16,7 @@ are different kinds of evidence.
 | [d/p/q ulp distance to the truth tables](dpqr-ulp/README.md) (2026-12-22, before and after the accuracy pass) | see its README | independent numerical, tabulated points only | manual |
 | [Beta tails and quantiles with two large shapes](beta-large/references.py) | references: see the script; test: `just cpp-test` | independent numerical, 24 points | ordinary |
 | [Silent failures found and fixed in December 2026](silent-failures/README.md) | references: the scripts there; tests: `just cpp-test` | independent numerical, regression points and sweeps | ordinary |
+| [Slash uniqueness derivative bounds](../research/evaluations/2026-12-29-slash-curvature.md) | `python3 dev/research/evaluations/2026-12-29-slash-curvature.py` | exact integer comparisons for the finite part of the proof | explicit |
 | [Random d/p/q sweep](dpqr-sweep/README.md) of every base family; a clean run is not proof of accuracy | `just dpqr-sweep [--seed S --budget SECONDS] [family ...]` | random contradictions judged by a high-precision referee | ordinary, five minutes on one core |
 | [Correctly rounded d/p/q of exp, weibull and logis](../research/evaluations/2026-12-22-rounded-dpqr.md), usable as an oracle | `just cpp-test` | written proofs; independent numerical | ordinary |
 | C++ shared targets: BFGS, sampling, no-throw, CMP, tails | `just cpp-test` | internal identities, finite examples | ordinary |

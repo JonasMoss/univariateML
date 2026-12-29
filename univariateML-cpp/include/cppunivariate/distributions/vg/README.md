@@ -12,7 +12,7 @@ r:
   density: dvg
   sampler: rvg
   control:
-    lambda: Optional held index. The unrestricted likelihood is unbounded. The index must be positive. At 1 the law is asymmetric Laplace.
+    lambda: Optional positive index. Below 1 a free location and two free rates still give unbounded likelihood. At 1 the law is asymmetric Laplace.
     alpha: Optional held positive tail coefficient.
     beta: Optional held tilt with absolute value below alpha.
     mu: Optional held location.
@@ -26,7 +26,11 @@ inference_numeric:
   available: false
   reason: 'Conditional numerical covariance has not been validated. An unrestricted maximum does not exist.'
   classification: 'dev/research/evaluations/2026-12-28-vg.md#conditional-curvature'
-regularity: []
+regularity:
+- regime: variance-gamma location cusp
+  when: "free(mu) && lambda > 1/2 && lambda <= 3/4"
+  reason: The Fisher information for a free location is infinite at this index.
+  source: "dev/research/evaluations/2026-12-29-geometry-checks.md#variance-gamma"
 classification: specialist
 classification_reason: The variance-gamma family models skew and tail behaviour of financial returns.
 group: normal convolutions
@@ -43,32 +47,62 @@ fit:
   certified: partial
   note: >-
     The unrestricted likelihood is unbounded. The tilt-only root and the
-    fixed-rate Laplace location interval are exact reductions. Other conditional
+    fixed-rate Laplace location interval are exact reductions. With alpha
+    or beta held and index strictly between one half and one, equal counts
+    at two values give one or two maximizing points. For free alpha a
+    monotone score determines the shared optimum. One-sided
+    gamma and exponential limits have exact tests below. Other conditional
     fits use gamma and GIG moments and report numerical candidates explicitly.
 limits:
 - kind: nonexistence
   name: unbounded likelihood
   status: Unbounded
   message: likelihood is unbounded
-  when: An observation coincides with a singular location, or a constant sample can be concentrated there.
+  when: A density pole, a one-sided gamma limit at a sample extreme or concentration on constant data makes the likelihood diverge.
   detect: >-
     A free index or an index at most one half permits a spike at an observation.
+    Below index one, two free rates permit a spike at either sample extreme
+    when location is free or held at that extreme.
     A free tail coefficient permits concentration at a constant sample
     equal to the location. If the index and both rates are free, constant
     data permit concentration even with the location held elsewhere.
   firmness: proved
   detect_firmness: proved
-  proof: ['dev/research/evaluations/2026-12-28-vg.md#the-spike']
-  detect_proof: ['dev/research/evaluations/2026-12-28-vg.md#the-spike']
+  proof: ['dev/research/evaluations/2026-12-28-vg.md#the-spike', 'dev/research/evaluations/2026-12-29-vg-location.md#a-second-unbounded-likelihood']
+  detect_proof: ['dev/research/evaluations/2026-12-28-vg.md#the-spike', 'dev/research/evaluations/2026-12-29-vg-location.md#a-second-unbounded-likelihood']
+- name: translated or reflected gamma
+  status: GammaLimit
+  message: one-sided gamma limit
+  when: One gamma rate tends to infinity with the other fixed and the index below one.
+  detect: Both rate coefficients are free and the held location lies strictly outside the sample range.
+  firmness: proved
+  detect_firmness: proved
+  proof: ['dev/research/evaluations/2026-12-29-vg-location.md#fixed-index-closure-and-attainment']
+  detect_proof: ['dev/research/evaluations/2026-12-29-vg-location.md#fixed-index-closure-and-attainment']
+- name: translated or reflected exponential
+  status: ExponentialLimit
+  message: one-sided exponential limit
+  when: At index one a single gamma rate tends to infinity with the other fixed.
+  detect: >-
+    Both rate coefficients are free. The held location leaves residuals
+    of one sign with at least one nonzero value, or location is free
+    and a nonconstant sample has an endpoint median.
+  firmness: proved
+  detect_firmness: proved
+  proof: ['dev/research/evaluations/2026-12-29-vg-location.md#fixed-index-closure-and-attainment']
+  detect_proof: ['dev/research/evaluations/2026-12-29-vg-location.md#fixed-index-closure-and-attainment']
 existence:
   uniqueness: unknown
   statement: >-
-    There is no unrestricted maximum for a nonempty sample. Conditional
-    cases include a unique tilt-only solution and potentially nonunique
-    location estimates at index one.
+    With free location, a free index or a held index at most one half gives
+    unbounded likelihood. Between one half and one the likelihood is also
+    unbounded when both rates are free. Holding alpha or beta in this range
+    gives attainment for nonconstant data and a finite comparison at data
+    points. At index one the location can have a maximizing interval.
   reason: >-
     A free location can equal any observation. At that location the gamma
-    integral diverges when the index is at most one half.
+    integral diverges when the index is at most one half. At higher indices
+    below one a gamma rate can diverge at a sample extreme.
   equivariance:
     group: affine
     map: {alpha: 'alpha/B', beta: 'beta/B', mu: 'A+B*mu'}
@@ -89,12 +123,24 @@ coefficient must exceed the absolute tilt.
 ## Details
 
 With all parameters free the likelihood is unbounded on every nonempty
-sample. Conditioning on a positive index greater than one half avoids the
-singularity. An index of one gives the asymmetric Laplace distribution,
+sample. Above index one half the central density is finite. Below index
+one, letting one gamma rate tend to infinity can still make that density
+diverge at a sample extreme when both rates are free. Holding alpha or
+beta rules out this path. For an index strictly between one half and one
+the location optimum must be an observation. There can be two separate
+maximizing points. An index of one gives the asymmetric Laplace distribution,
 which is symmetric Laplace at zero tilt with scale equal to the reciprocal
 of the tail coefficient. At this index a location fit can have a whole
 interval of maximizers. Other conditional fits may return a local estimate
 without a global certificate or report an unresolved boundary comparison.
+
+With both rate coefficients free and a held index below one, a location
+held strictly outside the data range gives a finite supremum at a
+translated or reflected gamma law. At index one the limit is exponential
+and also applies at a held sample extreme on nonconstant data. With free
+location at this index, a sample extreme that is a median gives the same
+limit on nonconstant data. The limiting rate equals the index divided by
+the mean absolute distance from the threshold.
 
 ## Probability calculations
 

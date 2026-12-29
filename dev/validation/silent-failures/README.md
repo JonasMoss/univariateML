@@ -38,6 +38,15 @@ Hangs went too: `phyper`, `pnhyper`, `dpig`, and the free `dgamma` fit.
   arithmetic of WebAssembly and ARM Macs, where several of these errors were
   far larger.
 
+## Slash uniqueness
+
+The [derivative bounds](../../research/evaluations/2026-12-29-slash-curvature.md)
+behind the `slash` uniqueness flag now have a proof for every real residual
+([#125](https://github.com/JonasMoss/univariateML/issues/125)). An
+[integer check](../../research/evaluations/2026-12-29-slash-curvature.py)
+handles degrees 0 through 31 of the power series. A geometric bound
+handles every higher degree.
+
 ## Still open
 
 - A free-size `bbinom` fit searches sizes up to 1e7. The profile can still
@@ -47,6 +56,3 @@ Hangs went too: `phyper`, `pnhyper`, `dpig`, and the free `dgamma` fit.
   ([#123](https://github.com/JonasMoss/univariateML/issues/123)).
 - `lst`, and with it `st` with `alpha = 0` held, can stop with a numerical failure
   on very wide samples ([#121](https://github.com/JonasMoss/univariateML/issues/121)).
-- The derivative bounds behind the `slash` uniqueness flag were checked on a
-  grid with a factor of two to spare, not proved
-  ([#125](https://github.com/JonasMoss/univariateML/issues/125)).

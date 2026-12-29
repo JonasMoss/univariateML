@@ -6,6 +6,8 @@ quiet_restricted <- function(expr) withCallingHandlers(expr,
 # Coefficients are pulled back to the original units before comparison.
 # The exclusions describe models, not outcomes of particular random draws.
 scale_exclusions <- c(
+  mlferguson = "The model has no free scale.",
+  mlsinexp = "The model has no free scale.",
   mlbeta = "Fixed support (0, 1) is not closed under scaling.",
   mlkumar = "Fixed support (0, 1) is not closed under scaling.",
   mllogitnorm = "Fixed support (0, 1) is not closed under scaling.",
@@ -24,7 +26,7 @@ affine_models <- c("mlbhatt", "mlcauchy", "mlemg", "mlfrechet", "mlged",
                    "mlgev", "mlgumbel", "mlhnorm", "mlhuber", "mllaplace",
                    "mllogis", "mllst", "mlnorm", "mlsged", "mlslash",
                    "mlsn", "mlst", "mlsnorm", "mlsstd", "mlstd", "mltlambda",
-                   "mltriang", "mlunif", "mlnig", "mlhyperbolic", "mlgh", "mlvg")
+                   "mltriang", "mlunif", "mlnig", "mlhyperbolic", "mlgh", "mlvg", "mlsas", "mlssqnorm")
 
 pull_back_scale_fit <- function(fit, model, a, b) {
   p <- setNames(as.numeric(fit), names(fit))

@@ -38,16 +38,7 @@ group: gamma and Weibull
 construction: [generalisation]
 areas: [reliability and survival]
 limits:
-- name: unbounded concentration
-  kind: nonexistence
-  status: Unbounded
-  message: unbounded
-  firmness: proved
-  detect_firmness: proved
-  when: 'The shape tends to infinity and the density concentrates at a common observation'
-  detect: 'The sample is constant, shape is free, and either scale is free, scale equals the observation or the free exponent can compensate for a larger held scale'
-  proof: ["dev/research/evaluations/2026-11-11-pgw-theory-report.md#constant-data-and-all-hold-subsets"]
-  detect_proof: ["dev/research/evaluations/2026-11-25-pgw-math-report.md#attainment-by-held-coefficients"]
+# Keep the two reviewed path numbers stable in the existence and pointwise tables.
 - name: power-transformed Gompertz
   status: PowerGompertzBoundary
   message: power-transformed Gompertz
@@ -66,6 +57,16 @@ limits:
   firmness: proved
   when: '$a=s$, $b\to\infty$, $c=k/b$, with $s,k>0$ fixed: $H(x)\to0$ below $s$ and $(x/s)^k-1$ above $s$.'
   proof: ["dev/research/evaluations/2026-11-25-pgw-math-report.md#bounds-and-exhaustive-competitive-escapes"]
+- name: unbounded concentration
+  kind: nonexistence
+  status: Unbounded
+  message: unbounded
+  firmness: proved
+  detect_firmness: proved
+  when: 'The shape tends to infinity and the density concentrates at a common observation'
+  detect: 'The sample is constant, shape is free, and either scale is free, scale equals the observation or the free exponent can compensate for a larger held scale'
+  proof: ["dev/research/evaluations/2026-11-11-pgw-theory-report.md#constant-data-and-all-hold-subsets"]
+  detect_proof: ["dev/research/evaluations/2026-11-25-pgw-math-report.md#attainment-by-held-coefficients"]
 relations: {}
 
 existence:

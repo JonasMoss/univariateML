@@ -3,7 +3,11 @@ export interface Modifiers { zero?: 'none' | 'truncated' | 'modified' | 'inflate
 export interface ModifierControls extends Modifiers { tol?: number; iterlim?: number }
 export interface IntervalData {lower: Float64Array; upper: Float64Array}
 export interface Tail extends Modifiers { lower?: boolean; log?: boolean }
-export interface Fit<P> { estimates: P; logLik: number; iterations: number; status: 'Ok'; certified: boolean; unique: boolean; fixed: (keyof P)[]; warnings: string[]; restricted: Record<string, string>; [field: string]: unknown }
+export type MaximizerPiece =
+  | {kind: 'progression'; first: number; spacing: number}
+  | {kind: 'points' | 'box' | 'relation'; [field: string]: unknown};
+export interface MaximizerSet { version: number; coordinates: string[]; pieces: MaximizerPiece[] }
+export interface Fit<P> { estimates: P; logLik: number; iterations: number; status: 'Ok'; certified: boolean; unique: boolean | null; maximizer_set?: MaximizerSet; fixed: (keyof P)[]; warnings: string[]; restricted: Record<string, string>; [field: string]: unknown }
 /** Selected stopped fits; catch as Error and inspect kind before narrowing. */
 export interface FitStop extends Error {
   kind: 'invalid' | 'unsupported' | 'limit' | 'budget' | 'nomle' | 'numerical' | 'unresolved' | 'tolerance' | 'conditioning';

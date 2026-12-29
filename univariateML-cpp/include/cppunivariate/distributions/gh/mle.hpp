@@ -1,5 +1,6 @@
 #pragma once
 #include "likelihood.hpp"
+#include "limits.hpp"
 #include "../nig/mle.hpp"
 #include "../hyperbolic/mle.hpp"
 
@@ -7,7 +8,7 @@ namespace cppunivariate {
 
 enum class GhStatus {
   Ok, Unbounded, Limit, InvalidInput, InvalidArgument, Unresolved,
-  IterationFailure, NumericalFailure, Budget
+  IterationFailure, NumericalFailure, Budget, TiltResolution
 };
 
 struct GhResult {
@@ -21,6 +22,46 @@ struct GhResult {
 inline FitOutcome outcome(const GhResult& result) { return result.decision; }
 
 namespace gh_detail {
+
+// E W is the ratio of GIG partitions at successive orders. Evaluate
+// both about their own log modes. Jensen applied to W and 1/W in
+// the GIG moment recurrence brackets log E W by these two modes.
+inline Real tilt_log_mean(double lambda,double alpha,double b,double delta) {
+  const Real rate=log_gamma(alpha,b), scale=std::log(Real(delta));
+  const auto prior=mixing(lambda,scale,rate), weighted=mixing(Real(lambda)+1,scale,rate);
+  const Real gap=weighted.mode-prior.mode;
+  const Real base=std::log(Real(b))+weighted.mode;
+  if (std::abs(gap)<1e-14) return base;
+  return base-prior.loss(gap)+std::log(weighted.normalizer()/prior.normalizer());
+}
+
+// The exact endpoint test has already proved an interior root. Bisect
+// the increasing mean on its positive half, reflecting the answer.
+inline GhStatus tilt_root(const TiltSample& sample,double lambda,double alpha,
+                          double delta,int maxit,int& iterations,double& beta) {
+  if (!sample.sign) { beta=0; return GhStatus::Ok; }
+  const Real target=sample.log_mean();
+  double lo=0, hi=alpha;
+  Real below=-INFINITY, above=INFINITY;
+  while (std::nextafter(lo,hi)<hi) {
+    if (iterations>=solver_budget(maxit)) return GhStatus::IterationFailure;
+    ++iterations;
+    // Bisect exponents first for extremely disparate magnitudes.
+    const int l=std::ilogb(lo>0 ? lo : std::numeric_limits<double>::denorm_min());
+    const int h=std::ilogb(hi);
+    const double b=h-l>4 ? std::ldexp(1.,l+(h-l)/2) : lo+(hi-lo)/2;
+    const Real diff=tilt_log_mean(lambda,alpha,b,delta)-target;
+    if (!std::isfinite(diff)) return GhStatus::NumericalFailure;
+    if (diff==0) { beta=sample.sign*b; return GhStatus::Ok; }
+    if (diff<0) { lo=b; below=diff; }
+    else { hi=b; above=diff; }
+  }
+  // Never substitute the boundary for a finite maximum. Accept a
+  // last interior double if its mean agrees to the method resolution.
+  if (hi==alpha && below < -1e-12) return GhStatus::TiltResolution;
+  beta=sample.sign*(-below<=above ? lo : hi);
+  return GhStatus::Ok;
+}
 
 // At a held index 1 or -1/2 the corresponding existing fit is exact
 // as a reduction, including its own certification and stop metadata.
@@ -103,14 +144,53 @@ inline GhResult gh_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
   // A rounded variance can vanish even for distinct observations.
   const bool constant=std::all_of(x.begin(),x.end(),[&](double v){ return v==x[0]; });
   if (count && ((free[3] && g::spike(x,lambda,mu)) ||
-      (constant && (free[4] || mu==x[0]) && (free[1] || free[0]))))
+      (free[3] && free[1] && free[2] && g::endpoint_spike(x,lambda,mu)) ||
+      (constant && ((free[4] || mu==x[0]) && (free[1] || free[0]))) ||
+      (constant && free[1] && free[2])))
     return fail(GhStatus::Unbounded,OutcomeReason::Unbounded);
   if (count && lambda==1)
     return g::delegated(lambda,hyperbolic_mle(x,alpha,beta,delta,mu,tol,maxit));
   if (count && lambda==-.5)
     return g::delegated(lambda,nig_mle(x,tol,maxit,alpha,beta,delta,mu));
 
-  if (count) {
+  const bool tilt_only=count==1 && free[2];
+  if (tilt_only) {
+    const g::TiltSample sample(x,mu);
+    const int side=sample.endpoint(lambda,alpha,delta);
+    if (side) {
+      // The log-variance kernel has a proper inverse gamma prior here.
+      const double tilt=side*alpha;
+      const g::Law law(lambda,alpha,tilt,delta);
+      g::Real total=0;
+      for (double v:x) {
+        const auto y=special::two_word::sum(v,-mu);
+        total+=law.log_density(y.high,y.low);
+      }
+      r.stop_detail=limit_detail({lambda,tilt,delta,mu},total,StopModel::GhSkewT);
+      if (r.stop_detail.candidates.empty()) return r;
+      r.status=GhStatus::Limit;
+      r.decision=FitOutcome::limit();
+      return r;
+    }
+    const auto status=g::tilt_root(sample,lambda,alpha,delta,maxit,r.iterations,beta);
+    if (status==GhStatus::IterationFailure) return fail(status,OutcomeReason::NoConvergence);
+    if (status!=GhStatus::Ok) return fail(status,OutcomeReason::Evaluation);
+  }
+  if (constant && free[3] && lambda>.5 && !free[1] &&
+      (mu==x[0] || (free[4] && (free[2] || beta==0)))) {
+    // At a central hit the conditional density decreases in W. With
+    // both location and tilt free the symmetric center is a sharp bound.
+    const double tilt=free[2] ? 0 : beta;
+    const g::Law law(lambda,alpha,tilt,0);
+    r.stop_detail=limit_detail({lambda,alpha,tilt,x[0]},n*law.log_density(0),
+                               StopModel::VarianceGamma);
+    if (r.stop_detail.candidates.empty()) return r;
+    r.status=GhStatus::Limit;
+    r.decision=FitOutcome::limit();
+    return r;
+  }
+
+  if (count && !tilt_only) {
     const g::Real unit=constant ? (free[3] ? 1 : delta) : std::sqrt(sum/n);
     if (!(unit>0 && std::isfinite(unit))) return r;
     std::vector<g::Real> y;
@@ -166,8 +246,8 @@ inline GhResult gh_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
       return fail(GhStatus::NumericalFailure,OutcomeReason::Tolerance);
   }
   r.status=GhStatus::Ok;
-  r.decision=count==0 || (count==1 && free[2]) ? FitOutcome::singleton(true)
-                                             : FitOutcome::undetermined();
+  r.decision=count==0 || (count==1 && (free[2] || (free[4] && lambda>=1))) ?
+      FitOutcome::singleton(true) : FitOutcome::undetermined();
   return r;
 }
 

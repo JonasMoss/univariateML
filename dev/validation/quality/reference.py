@@ -177,6 +177,8 @@ def reference(id, dps=DPS):
     e = expr.subs(held).doit()
     e = e.replace(sp.Abs, lambda a: sp.Piecewise((a, a >= 0), (-a, True)))
     fs = [syms[i] for i in free]
+    if all(p['name'] in held_names for p in params):
+        method = f'direct evaluation of the README log density at {dps} digits with all coefficients held'
     data = golden['data']
     out = {'id': id, 'method': method, **evidence, 'free': [params[i]['name'] for i in free], 'not_refined': not_refined}
     with mp.workdps(dps + 10):

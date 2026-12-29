@@ -10,7 +10,8 @@ the migration plan that used to fill this page is in its git history.
   call as invalid arguments.
 - [`just strict`](../validation/README.md#strict-layer-checks-with-a-density-or-a-refinement)
   checks the outcomes. Its list of known failures may only shrink.
-- Pathological families are [held for later](../research/2026-11-14-pathological-families.md).
+- [Three teaching families](../research/evaluations/2026-12-29-teaching.md)
+  exercise finite nonattainment, inconsistency and an unbounded likelihood.
 
 ## Outcome model
 
@@ -39,8 +40,10 @@ Rules agreed with Jonas:
 - **`tol` is a ceiling** on the coefficient error. A fitter may deliver more
   accuracy than asked. The default stays `1e-10` until the strict layer shows
   how often default fits stop on tolerance or conditioning.
-- **Pathological families** use this type and get no enum of their own. They
-  are its acceptance test. No mixtures for now.
+- **Teaching families** use the same public outcome types and reasons.
+  The sine example records an infinite arithmetic progression in a
+  one-dimensional maximizer set. Inconsistency concerns repeated sampling
+  and introduces no new status for a single fit.
 
 The regime table in [relaxed-likelihood.tex](../research/relaxed-likelihood.tex)
 (R1 to R8) is the reference for the kinds and reasons.

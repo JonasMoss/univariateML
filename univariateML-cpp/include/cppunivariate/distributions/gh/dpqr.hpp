@@ -45,15 +45,27 @@ struct Law {
     const Real naive=y/sd-drift;
     if (std::abs(drift)<100 || std::abs(naive)>.5*std::abs(drift)) return naive;
     namespace tw=special::three_word;
-    const tw::Number a{double(alpha)}, b{double(beta)}, d{double(delta)}, l{double(lambda)};
+    // Factor out powers of two before squaring. In particular
+    // gamma^2*delta^2 can overflow even at an ordinary W0.
+    int ea,ed,el,eb;
+    const tw::Number a{std::frexp(double(alpha),&ea)}, b{std::ldexp(double(beta),-ea)};
+    const tw::Number d{std::frexp(double(delta),&ed)}, tilt{std::frexp(double(beta),&eb)};
+    std::frexp(double(lambda),&el);
+    const bool no_product=delta==0 || std::abs(beta)==alpha;
+    const int eh=no_product ? el : lambda==0 ? ea+ed : std::max(el,ea+ed);
+    const tw::Number l{std::ldexp(double(lambda),-eh)};
+    const tw::Number scale{no_product ? 0. : std::ldexp(d.high,ea+ed-eh)};
     const auto g2=tw::multiply(tw::add(a,tw::negative(b)),tw::add(a,b));
-    const auto d2=tw::multiply(d,d);
-    const auto h=tw::root(tw::add(tw::multiply(l,l),tw::multiply(g2,d2)));
+    const auto h=tw::root(tw::add(tw::multiply(l,l),tw::multiply(g2,tw::multiply(scale,scale))));
     const auto w=lambda>=0 ? tw::divide(tw::add(h,l),g2)
-                           : tw::divide(d2,tw::add(h,tw::negative(l)));
-    if (!(w.high>0 && std::isnormal(w.high) && std::isnormal(h.high))) return naive;
+                           : tw::divide(tw::multiply(d,d),tw::add(h,tw::negative(l)));
+    const int exponent=eb+(lambda>=0 ? eh-2*ea : 2*ed-eh);
+    const auto product=tw::multiply(tilt,w);
+    const tw::Number center{std::ldexp(product.high,exponent),std::ldexp(product.low,exponent),
+                            std::ldexp(product.tiny,exponent)};
     const double hi=y;
-    const auto diff=tw::add(tw::Number{hi,double(y-hi+low)},tw::negative(tw::multiply(b,w)));
+    if (!std::isnormal(center.high) || !std::isfinite(hi)) return naive;
+    const auto diff=tw::add(tw::Number{hi,double(y-hi+low)},tw::negative(center));
     return diff.high/sd;
   }
 
@@ -251,28 +263,41 @@ inline double qgh(double p,double lambda,double alpha,double beta,double delta,d
   ExtendedReal lo=0, hi=std::max(sd,std::abs(beta*sd)*sd);
   if (!(hi>0 && std::isfinite(hi))) return special::kNaN;
   const int sense=origin>0 ? 1 : -1;
+  // A broad mixing density can put the initial scale hundreds of
+  // powers of two away from the root. Expand by whole blocks, then
+  // work in asinh(distance/delta) inside the sign bracket.
+  const bool broad=law.normalizer>32;
   for (int i=0; i<2048 && sense*error(dir*hi)>0; ++i) {
     lo=hi;
-    hi*=2;
+    const bool block=broad && hi<std::ldexp(std::numeric_limits<ExtendedReal>::max(),-32);
+    hi=std::ldexp(hi,block ? 32 : 1);
     if (!std::isfinite(hi)) return dir*special::kPosInf;
   }
-  ExtendedReal d=(lo+hi)/2;
+  const bool transformed=broad && hi/delta<std::numeric_limits<ExtendedReal>::max()/2
+                               && hi<std::numeric_limits<ExtendedReal>::max()/2;
+  if (transformed) {
+    lo=std::asinh(lo/delta);
+    hi=std::asinh(hi/delta);
+  }
+  ExtendedReal u=lo+(hi-lo)/2;
   for (int i=0; i<2048; ++i) {
+    const ExtendedReal d=transformed ? delta*std::sinh(u) : u;
     const ExtendedReal err=error(dir*d);
     if (std::isnan(err)) return special::kNaN;
-    if (err==0 || d==lo || d==hi) return mu+dir*d;
-    if (sense*err>0) lo=d;
-    else hi=d;
+    if (err==0 || u==lo || u==hi) return mu+dir*d;
+    if (sense*err>0) lo=u;
+    else hi=u;
     // At extreme log probabilities even the difference between log
     // density and log tail loses the entire Newton correction.
-    if (hi-lo<2e-14*std::abs(mu+dir*d)) return mu+dir*d;
+    if (!transformed && hi-lo<2e-14*std::abs(mu+dir*d)) return mu+dir*d;
     if (target+err < -1e8 || target < -1e8) {
-      d=lo+(hi-lo)/2;
+      u=lo+(hi-lo)/2;
       continue;
     }
     const auto step=sense*err*std::exp(target+err-law.log_density(dir*d));
     if (step!=0 && std::abs(step)<2e-14*std::abs(mu+dir*d)) return mu+dir*d;
-    d=d+step>lo && d+step<hi ? d+step : lo+(hi-lo)/2;
+    const auto next=u+(transformed ? step/std::hypot(ExtendedReal(delta),d) : step);
+    u=next>lo && next<hi ? next : lo+(hi-lo)/2;
   }
   return special::kNaN;
 }

@@ -10,6 +10,33 @@ runnable confidence procedures. The procedures came after that review.
 review and Lean verification, both outstanding. The package fitters and
 `confint` are unchanged.
 
+**Family studies added on 29 December.** The
+[GIG face experiments](../evaluations/2026-12-29-gig-faces.md#moving-pairs-and-nuisance-freedom)
+allow unknown gamma coordinates. The [Ferguson endpoint](../evaluations/2026-12-29-ferguson-endpoint.md)
+has a moving-truth selection law and a separate one-sided procedure
+with finite-sample coverage and a width bound near the uniform law.
+The [variance-gamma location study](../evaluations/2026-12-29-vg-location.md)
+gives Hellinger constants, a Poisson regime and Gaussian experiments
+with moving transitions at indices one half and three quarters.
+At known index its [interval bounds](../evaluations/2026-12-29-vg-location.md#what-the-location-scale-permits)
+match in order even when the global likelihood is unbounded.
+For [sinh–arcsinh](../evaluations/2026-12-29-sas-geometry.md#intrinsic-geometry)
+the same affine limit gives a one-sided parameter with location held
+and a signed parameter with scale held. The two fits have different
+[selection probabilities](../evaluations/2026-12-29-sas-geometry.md#what-an-exact-fit-selects).
+The [generalized hyperbolic experiment](../evaluations/2026-12-29-gh-geometry.md#the-skew-t-experiment)
+at a nonzero skew t boundary gives three rates for the gap between
+tilt and the tail coefficient, including a logarithmic transition.
+For [classical hyperbolic](../evaluations/2026-12-29-hyperbolic-geometry.md)
+the four boundaries give a smoothing process, two different Gaussian
+projections and a Poisson experiment at the exponential corner.
+For [q-Gaussian fits](../evaluations/2026-12-29-qgauss-geometry.md)
+the joint endpoint law changes at the uniform and logarithmic thresholds.
+The [signed square and sine examples](../evaluations/2026-12-29-singular-experiments.md)
+give a simultaneous rank-calibrated interval at a pole and a threshold
+for estimation on growing frequency bands.
+These are written arguments outside the original transfer audit.
+
 ## Five questions about a space of laws
 
 Start with a family of probability laws, without choosing coordinates.
