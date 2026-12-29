@@ -74,6 +74,28 @@ test_that("GH uses the independent Bessel density and inverts deep log tails", {
   expect_gt(q(-log(2), 0, 1, 0, 1, 0, log.p = TRUE), 0)
 })
 
+test_that("GH index one respects each classical hyperbolic hold pattern", {
+  x <- c(-3, -1, 0, .25, 1, 2, 6)
+  pars <- list(alpha = 2, beta = .5, delta = 1, mu = 0)
+  for (mask in 0:15) {
+    args <- c(list(x = x), pars[as.logical(intToBits(mask)[1:4])])
+    direct <- tryCatch(do.call(mlhyperbolic, args), univariateML_limit = identity)
+    gh <- tryCatch(do.call(mlgh, c(list(lambda = 1), args)), univariateML_limit = identity)
+    expect_identical(class(gh), class(direct))
+    if (inherits(direct, "univariateML_limit")) {
+      expect_identical(gh$model, direct$model)
+      expect_identical(gh$estimates, direct$estimates)
+      expect_identical(gh$limit_loglik, direct$limit_loglik)
+      expect_identical(gh$certified, direct$certified)
+    } else {
+      expect_identical(as.numeric(gh)[-1], as.numeric(direct))
+      expect_equal(as.numeric(logLik(gh)), as.numeric(logLik(direct)), tolerance = 1e-12)
+      expect_identical(attr(gh, "certified"), attr(direct, "certified"))
+      expect_identical(attr(gh, "unique"), attr(direct, "unique"))
+    }
+  }
+})
+
 test_that("GH reproduces the classical hyperbolic and NIG laws", {
   x <- c(-8, -2, 0, 1, 5)
   for (index in c(1, -.5)) {

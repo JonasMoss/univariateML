@@ -533,6 +533,25 @@ test('gh separates the unrestricted spike from conditional and fixed fits',()=>{
  assert.ok(Math.abs(tilt.estimates.beta)<1e-12);
  const reduced=m.fitgh(Float64Array.of(-1,1),{lambda:1,mu:0},{});
  assert.equal(reduced.model,'norm');
+ const sample=Float64Array.of(-3,-1,0,.25,1,2,6);
+ const parameters=Object.entries({alpha:2,beta:.5,delta:1,mu:0});
+ for(let mask=0;mask<16;mask++) {
+  const held=Object.fromEntries(parameters.filter((_,i)=>mask>>i&1));
+  const direct=m.fithyperbolic(sample,held,{});
+  const gh=m.fitgh(sample,{lambda:1,...held},{});
+  assert.equal(gh.kind,direct.kind);
+  assert.equal(gh.certified,direct.certified);
+  if(direct.status==='Ok') {
+   assert.deepEqual(gh.estimates,{lambda:1,...direct.estimates});
+   assert.ok(Math.abs(gh.logLik-direct.logLik)<1e-11);
+   assert.equal(gh.unique,direct.unique);
+  } else {
+   assert.equal(gh.kind,'limit');
+   assert.equal(gh.model,direct.model);
+   assert.deepEqual(gh.estimates,direct.estimates);
+   assert.equal(gh.limit_loglik,direct.limit_loglik);
+  }
+ }
  const x=Float64Array.of(-100,-1,0,2,100);
  for (const [order,name] of [[-.5,'nig'],[1,'hyperbolic']]) {
   for (const op of ['d','p']) {
