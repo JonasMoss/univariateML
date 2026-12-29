@@ -614,7 +614,7 @@ one-half claim. With both shapes held the fit is always uniform.
 ## One contact side
 
 **Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
-At $\mu_0=\sigma_0=1$, seven of the 15 free subsets have estimator
+At $\mu_0=\sigma_0=1$, eight of the 15 free subsets have estimator
 limits in each of the three regimes, with either endpoint in contact.
 The other shape $r$ ranges over $[-1,1)$.
 
@@ -652,15 +652,14 @@ The other shape $r$ ranges over $[-1,1)$.
   limit independent of the shape error. The [regular proof](../../lean/Asymptotics/Families/FKMLContactShiftLimit.lean)
   gives the same independence, including at the lower shape bound. The shape law agrees with the fit at known location.
 
-* With [scale and the opposite shape](../../lean/Asymptotics/Families/FKMLContactScaleOppositeFast.lean)
-  free and $r\ge 1/2$, the [scale pinning proof](../../lean/Asymptotics/Families/FKMLContactScaleOppositePin.lean)
+* With scale and the opposite shape free, [scale pinning](../../lean/Asymptotics/Families/FKMLContactScaleOppositePin.lean)
   gives the same independent exponential law for $n(1-\hat\sigma)$.
-  The shape has the same limit as when fitted alone.
+  The [regular proof](../../lean/Asymptotics/Families/FKMLContactScaleShiftLimit.lean)
+  and [critical and fractional proofs](../../lean/Asymptotics/Families/FKMLContactScaleOppositeFast.lean)
+  give the same shape limit as when fitted alone.
 
-Eight regular subsets and seven each for critical and fractional remain.
-With the contact shape held, these are scale with the opposite shape
-in the regular case and both location and scale with the opposite
-shape in all three cases. With the contact shape free, each nonempty subset
+Seven subsets per regime remain. With the contact shape held, only the
+joint fit of location, scale and the opposite shape remains. With the contact shape free, each nonempty subset
 of location and scale remains, with the opposite shape held or free.
 When location is free and the contact shape held, the endpoint limit
 already holds with nuisance parameters free. This count excludes
