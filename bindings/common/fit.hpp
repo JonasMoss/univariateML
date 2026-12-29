@@ -143,7 +143,11 @@ inline void attach_maximizer_set(FitResult& out, const cppunivariate::MaximizerS
   add(selected, out.logLik);
   for (std::size_t k = 0; k < set.size; ++k) {
     const auto& piece = set.pieces[k].value;
-    if (const auto* points = std::get_if<cppunivariate::Points>(&piece)) {
+    if (const auto* p = std::get_if<cppunivariate::Progression>(&piece)) {
+      cppunivariate::Coordinates next;
+      next.values[0] = p->first + p->spacing;
+      if (std::isfinite(next.values[0])) add(next, likelihood(next.values));
+    } else if (const auto* points = std::get_if<cppunivariate::Points>(&piece)) {
       for (std::size_t i = 0; i < points->size; ++i) {
         const auto& point = points->values[i].estimate;
         add(point, likelihood(point.values));

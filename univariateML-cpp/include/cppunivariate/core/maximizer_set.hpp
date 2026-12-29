@@ -61,7 +61,20 @@ struct Relation {
   std::uint8_t driver = 0, dependent = 1;
   bool complement_driver = false, complement_dependent = false;
 };
-struct Piece { std::variant<Points, Box, Relation> value; };
+// A half-infinite lattice in one public coordinate. Values on the wire
+// are rounded representatives of first + k * spacing, k = 0, 1, ...
+struct Progression {
+  double first, spacing;
+  bool valid() const {
+    return std::isfinite(first) && spacing>0 && std::isfinite(spacing);
+  }
+  bool contains(double x) const {
+    if (!valid() || !std::isfinite(x) || x<first) return false;
+    const double k=std::round((x-first)/spacing);
+    return std::fma(k,spacing,first)==x;
+  }
+};
+struct Piece { std::variant<Points, Box, Relation, Progression> value; };
 enum class MaxsetStatus { Ok, Empty, Invalid, Capacity };
 
 inline double maxset_zero(double value) { return value == 0 ? 0 : value; }
@@ -454,6 +467,13 @@ struct MaximizerSet {
     return MaxsetStatus::Ok;
   }
 
+  MaxsetStatus add_progression(Progression p) {
+    if (dimension!=1 || !p.valid()) return MaxsetStatus::Invalid;
+    if (size>=pieces.size()) return MaxsetStatus::Capacity;
+    pieces[size++].value=p;
+    return MaxsetStatus::Ok;
+  }
+
   MaxsetStatus add_box(Box box) {
     if (!valid_dimension()) return MaxsetStatus::Invalid;
     const auto status = normalize(box, dimension);
@@ -480,6 +500,7 @@ struct MaximizerSet {
     for (std::size_t k = 0; k < size; ++k) {
       const auto& piece = pieces[k].value;
       Coordinates point;
+      if (std::holds_alternative<Progression>(piece)) return false;
       if (const auto* points = std::get_if<Points>(&piece)) {
         if (points->size != 1) return false;
         point = points->values[0].estimate;
@@ -521,6 +542,8 @@ struct MaximizerSet {
         }
       } else if (const auto* box = std::get_if<Box>(&piece)) {
         if (cppunivariate::contains(*box, coordinates, dimension)) return true;
+      } else if (const auto* p = std::get_if<Progression>(&piece)) {
+        if (dimension==1 && p->contains(coordinates.values[0])) return true;
       } else if (const auto* relation = std::get_if<Relation>(&piece)) {
         if (relation->driver >= dimension || relation->dependent >= dimension) return false;
         bool match = true;
@@ -569,6 +592,14 @@ struct MaximizerSet {
           if (keep) selected.values[selected.size++] = point;
         }
         status = result.add_points({selected.values.data(), selected.size});
+      } else if (const auto* p = std::get_if<Progression>(&pieces[k].value)) {
+        if (dimension!=1 || !p->valid()) return MaxsetStatus::Invalid;
+        if (!holds[0]) status=result.add_progression(*p);
+        else if (p->contains(*holds[0])) {
+          Point point;
+          point.estimate.values[0]=*holds[0];
+          status=result.add_points({&point,1});
+        } else status=MaxsetStatus::Empty;
       } else if (const auto* box = std::get_if<Box>(&pieces[k].value)) {
         Box selected = *box;
         bool keep = true;
@@ -697,6 +728,10 @@ struct MaximizerSet {
             [](const Point& first, const Point& second) {
               return first.estimate.values < second.estimate.values;
             });
+      }
+      if (const auto* p = std::get_if<Progression>(&a.value)) {
+        const auto& q = std::get<Progression>(b.value);
+        return std::tie(p->first,p->spacing)<std::tie(q.first,q.spacing);
       }
       const auto* box = std::get_if<Box>(&a.value);
       const auto* other_box = std::get_if<Box>(&b.value);
