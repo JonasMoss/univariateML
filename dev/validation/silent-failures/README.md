@@ -61,7 +61,10 @@ two degrees of freedom. Both fitters report the unresolved shape search.
 Run `python3 dev/validation/silent-failures/student.py` to reproduce the
 high-precision [references](student.py).
 
-## Still open
+## Joint negative hypergeometric fits
 
-- Some joint `nhyper` fits take 30 to 50 seconds
-  ([#123](https://github.com/JonasMoss/univariateML/issues/123)).
+The joint `nhyper` search now shares calculations across populations and
+stopping counts. On the sample 500 through 550 the native fit took 0.15 s,
+down from 65.85 s. It still flags the exhausted budget. The
+[paired checks and held-subset census](../../research/evaluations/2026-12-29-nhyper-speed.md)
+record the results for [#123](https://github.com/JonasMoss/univariateML/issues/123).
