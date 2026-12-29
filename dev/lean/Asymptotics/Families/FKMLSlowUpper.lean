@@ -11,7 +11,7 @@ set_option linter.style.header false
 # Upper bounds for slow FKML shape changes
 
 ## Deviations
-Issue #114. Location, scale and the left fractional shape are fixed.
+Issues #114 and #142. Location, scale and the left shape in (½, 1] are fixed.
 The upper bound applies to any nearby competitor of positive density.
 The two-sided bound uses a probability-dependent radius.
 -/
@@ -22,7 +22,7 @@ open Real Set Filter Topology MeasureTheory RealInnerProductSpace
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal
 namespace Asymptotics.FKMLRegular
 
-variable {q : Chart} (hs : 0 < q.1.2) (ha : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
+variable {q : Chart} (hs : 0 < q.1.2) (ha : q.2.1 ∈ Ioc (1 / 2 : ℝ) 1)
     (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
 include hs ha hb
 
@@ -47,7 +47,7 @@ theorem slow_bounds :
   have hi := (powerWeight_L2 hd' hd' 100).integrable_sq
   have hw : Measurable W := by unfold W powerWeight; fun_prop
   have hS : Measurable S := (measurable_leftScore _ _).comp (measurable_const.sub measurable_id)
-  have h₂ : MemLp S 2 unitLaw := FKMLMixed.components ha hb 2
+  have h₂ : MemLp S 2 unitLaw := rightScore_memLp_closed ha.2 hb.2
   refine ⟨W, fun p ↦ W p ^ 2 + (12 * V p ^ 2 + ‖S p‖ ^ 2), hw, powerWeight_L2 hc' hc' 100,
     (hw.pow_const 2).add ((measurable_const.mul (hm.pow_const 2)).add (hS.norm.pow_const 2)),
     (powerWeight_L2 hc' hc' 100).integrable_sq.add ((hi.const_mul 12).add h₂.norm.integrable_sq),
@@ -65,7 +65,7 @@ theorem slow_bounds :
     exact (htail p hp hnot x hy).trans
       (mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (by positivity)) (sq_nonneg _))
   intro hh hq hf
-  have hdom : q ∈ domain := ⟨hs, ⟨by linarith [ha.1], ha.2.le⟩, ⟨hb.1, by linarith [hb.2]⟩⟩
+  have hdom : q ∈ domain := ⟨hs, ⟨by linarith [ha.1], ha.2⟩, ⟨hb.1, by linarith [hb.2]⟩⟩
   have hnorm : ‖x • slowAxis‖ ≤ 1 := by simpa [norm_smul, norm_slowAxis] using hh
   apply le_trans _ (mul_le_mul_of_nonneg_left (le_add_of_nonneg_left (sq_nonneg _)) (sq_nonneg _))
   rw [← sq_abs x]
