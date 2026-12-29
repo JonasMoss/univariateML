@@ -226,6 +226,12 @@ entire normal tail receives a signed or unsigned bound. At the lower face,
 the relative endpoint chord compares the same exact endpoint on both sides.
 A positive-scale endpoint additionally needs nuisance root inclusion.
 
+The [shared Student certificate](../../../../../dev/research/evaluations/2026-12-29-student-cert.md)
+measures local location displacements in units of the proposed ordinary
+t scale. Its curvature box may reach the $t_2$ face under strict atom
+mass. An interior root box must stay strictly above two before conversion
+to standard deviation.
+
 With both nuisance coefficients free, the normal-seam search and root
 inclusion use ordinary t scale and $\tau=1/\nu$. A resolved positive
 normal-face profile score excludes the normal recommendation. Positive

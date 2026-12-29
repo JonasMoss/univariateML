@@ -241,6 +241,14 @@ entire normal tail receives a signed or unsigned bound. At the lower face,
 the relative endpoint chord compares the same exact endpoint on both sides.
 A positive-scale endpoint additionally needs nuisance root inclusion.
 
+For an interior fit near the Cauchy restriction the certificate measures
+location displacements in units of the proposed ordinary scale. Mixed
+derivatives bound the change in nuisance scores across the shape interval.
+The larger curvature box may cover $\nu=1$ under strict atom mass, while
+the interior root enclosure must stay strictly above one. A stalled
+subdivision leaves the comparison unresolved.
+[Derivation and boundary regressions](../../../../../dev/research/evaluations/2026-12-29-student-cert.md).
+
 At the normal limit the inward profile score is
 $\tfrac14\sum_i(z_i^4-3)$, with $z_i$ standardized by the fitted normal.
 A resolved positive score excludes the normal recommendation. When the

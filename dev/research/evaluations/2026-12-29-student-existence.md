@@ -179,14 +179,16 @@ Replaying the same draws preserved the 1,289 finite decisions and
 classified 313 of the remaining samples as normal escapes. The undecided
 fraction fell from 28.4% to 11.0%.
 
-In the [C++ comparison](2026-12-29-student-existence-compare.py) the
-full fitter certified normal escape on all 313 new decisions. Of the
+In the [C++ comparison](2026-12-29-student-existence-compare.py) at
+`79d098b67` the full fitter certified normal escape on all 313 new decisions. Of the
 1,289 finite decisions, it certified 1,197 finite fits and gave no
 certified decision on 92. Existence alone leaves the maximizing
 coefficients to be found. Among the 198 deferred samples the fitter
 certified 181 normal limits and 17 finite fits. Thus all 1,510 cases
 decided by both methods agreed. This comparison tests the implementation
-on those draws and is separate from the proof.
+on those draws and is separate from the proof. The
+[subsequent fitter change](2026-12-29-student-cert.md) certified the
+remaining 92 fits on the same draws.
 
 A separate run used 1,000 fresh samples per cell, standard location and
 scale, and a Gaussian control. The table reports the **percentage
@@ -221,7 +223,7 @@ points. The simulations use binary64 arithmetic with these margins.
 They measure the numerical implementation of the tests. Only the
 examples above use exact arithmetic. Computing the pair divergences
 once per fraction gives a cost of $O(Gn^2+G^2n)$ for $G$ grid points.
-The public solver is unchanged.
+The sample-only tests run independently of the public solver.
 
 Use Python 3 with NumPy and SciPy. The replay used NumPy 2.3.5 and
 SciPy 1.17.0, seeds 42520261127 and 13420261229. The first command
