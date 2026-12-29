@@ -581,6 +581,7 @@ test('sas distinguishes concentration, shape fits and the normal subfamily',()=>
  const shapes=m.fitsas(x,{mu:0,sigma:1},{});
  assert.equal(shapes.certified,true);
  assert.equal(shapes.unique,true);
+ assert.equal(m.fitsas(x,{epsilon:0,delta:1.2},{}).certified,true);
  const normal=m.fitsas(x,{epsilon:0,delta:1},{});
  const reference=m.fitnorm(x,{},{});
  assert.equal(normal.certified,true);

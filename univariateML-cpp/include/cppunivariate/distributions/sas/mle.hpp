@@ -134,7 +134,11 @@ inline SasResult sas_mle(span x,double mu=NAN,double sigma=NAN,double epsilon=NA
     if (free[1]) sigma=unit*std::exp(search.best[1]);
     if (free[2]) epsilon=search.best[2];
     if (free[3]) delta=search.best[3];
-    certified=shapes;
+    // For held symmetric shapes the scale-only fit is strictly
+    // concave in log scale. At delta >= 1 the joint fit is strictly
+    // concave in inverse scale and standardized negative location.
+    const bool symmetric=!free[2] && !free[3] && epsilon==0;
+    certified=shapes || constant || (symmetric && (!free[0] || delta>=1));
   }
   if (!s::valid(mu,sigma,epsilon,delta)) return r;
   r.mu=mu; r.sigma=sigma; r.epsilon=epsilon; r.delta=delta;

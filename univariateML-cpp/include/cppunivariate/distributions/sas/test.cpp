@@ -177,6 +177,25 @@ TEST_CASE("sas: one-sided limits fit the log distances at zero scale") {
   }
 }
 
+TEST_CASE("sas: symmetric shape holds can prove uniqueness or leave real location ties") {
+  namespace c=cppunivariate;
+  const std::vector<double> v{-3,-1,0,.25,1,2,6}, pair{-10,10}, k{2,2};
+  const auto x=mltest::as_span(v);
+  for (auto f:{c::sas_mle(x,0,NAN,0,.4),c::sas_mle(x,NAN,2,0,1.2),
+               c::sas_mle(x,NAN,NAN,0,1.2),c::sas_mle(mltest::as_span(k),NAN,1,.2,.7)}) {
+    REQUIRE(f.status==c::SasStatus::Ok);
+    CHECK(c::outcome(f).certified);
+    CHECK(c::outcome(f).unique);
+  }
+  const auto tied=c::sas_mle(mltest::as_span(pair),NAN,1,0,.25);
+  CHECK_FALSE(c::outcome(tied).certified);
+  const auto ll=[&](double m) {
+    return c::distributions::dsas(-10,m,1,0,.25,true)+c::distributions::dsas(10,m,1,0,.25,true);
+  };
+  CHECK(ll(10)==ll(-10));
+  CHECK(ll(10)>ll(0));
+}
+
 TEST_CASE("sas: score and observed information agree with central differences") {
   namespace s=cppunivariate::sas_detail;
   const std::vector<s::Real> x{-1.5,-.5,0,.25,1,2,4};

@@ -41,7 +41,10 @@ fit:
   certified: partial
   note: >-
     Fixed location and scale give a strictly concave shape problem.
-    The normal subfamily uses its exact fit. At a held location there
+    The normal subfamily uses its exact fit. With both shapes held
+    and zero asymmetry, the scale-only fit is unique, as are location
+    and joint fits for tail weight at least one, whenever attained.
+    At a held location there
     are direct tests for two kinds of finite unattained limits.
     Other conditional solutions
     are checked for local accuracy without a global certificate.
@@ -91,7 +94,9 @@ existence:
     With location and scale held, nonconstant data give a unique shape fit.
     For constant data a free tail parameter gives unbounded likelihood if
     asymmetry is free or the common value equals the held location.
-    Otherwise the shape fit is unique. For other conditional fits on
+    Otherwise the shape fit is unique. With j free parameters and more
+    than 2j observations almost every sample has at most one finite
+    maximizer. For other conditional fits on
     nonconstant samples, compare finite likelihoods with the compatible
     asinh-normal and one-sided log-distance limits after excluding spikes.
   reason: >-

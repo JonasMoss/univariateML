@@ -39,6 +39,9 @@ test_that("SAS reports fitted limits for diverging and vanishing scale", {
   expect_error(mlsas(c(1, 2), mu = 0), class = "univariateML_limit")
   expect_error(mlsas(rep(2, 3), mu = 0, epsilon = 0), class = "univariateML_limit")
   expect_error(mlsas(c(-1, 1), mu = 0, iterlim = 1), "iterlim")
+  x <- c(-3, -1, 0, .25, 1, 2, 6)
+  expect_true(attr(mlsas(x, mu = 0, epsilon = 0, delta = .4), "certified"))
+  expect_true(attr(mlsas(x, epsilon = 0, delta = 1.2), "certified"))
 })
 
 test_that("SAS recovers normal fits and preserves deep log tails", {
