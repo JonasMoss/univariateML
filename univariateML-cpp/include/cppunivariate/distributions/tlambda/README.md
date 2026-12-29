@@ -216,6 +216,11 @@ The [certificate theory](../../../../../dev/research/evaluations/2026-11-07-tlam
   With both nuisances held, shape uses scalar boxes with an incumbent-derived
   negative cutoff from $g_{-a}\le2^{-a-2}$. The inverse brackets bound
   densities on each box; a local proposal does not establish globality.
+  On an interval inside the support, the same left-endpoint brackets also
+  bound the shape score. Summing the signed bounds before integrating can
+  rule out an entire interval whose likelihood cannot reach the incumbent.
+  The density bound remains in force at support contact. See the
+  [derivation and paired checks](../../../../../dev/research/evaluations/2026-12-29-tlambda-shape.md).
 
 The scale reduction above two follows without a shape-profile assumption.
 For $u+v=1$, $u,v>0$, and $\lambda>2$,
