@@ -59,7 +59,8 @@ structure Competitive (t : ℝ) (f : Free) (n : ℕ) (w : Ω) (q : Chart) (p : C
   nonneg : 0 ≤ logGain s t n w q
   cost : 0 ≤ pairPenalty s t n w (toChart c t q)
 
-theorem competitive (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
+theorem competitive_of_subset {g : Free} (hsu : holds t g ⊆ holds t f)
+    (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t g Q)
     {δ : ℝ} (hd : 0 < δ) :
     ∀ᶠ i in highProbability P,
       let q := Q i.1 i.2
@@ -80,7 +81,7 @@ theorem competitive (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
     have he : vec 0 = 0 := by ext i; fin_cases i <;> rfl
     simpa [truth,he]
   have hy : Continuous distanceSum := by unfold distanceSum; fun_prop
-  filter_upwards [fit_event s ht hf hm h,hu.eventually (hl.mem_nhds hz),
+  filter_upwards [fit_event_of_subset s ht hf hsu hm h,hu.eventually (hl.mem_nhds hz),
     Metric.tendsto_nhds.mp hu δ hd,((hv.tendsto _).comp hu).eventually (ge_mem_nhds hx),
     ((hy.tendsto _).comp hu).eventually (ge_mem_nhds
       (show distanceSum (truth c t) < δ by simpa [distanceSum,truth])),
@@ -90,7 +91,7 @@ theorem competitive (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
   have he := chart_coords ht hf hn q
   have hg := trial_gaps_pos s hn hi.1 he
   have hmax : logTotal s t i.1 i.2 (trueParam c t) ≤ logTotal s t i.1 i.2 q :=
-    hi.2.2.2 (truth_mem ht f)
+    hi.2.2.2 (truth_mem ht g)
   unfold q at hmax
   rw [truth_total s ht,hi.2.2.1,EReal.coe_le_coe_iff] at hmax
   refine ⟨⟨hi.1,hq,supported_trial s ht hn hi.1 he,sub_nonneg.mpr hmax,?_⟩,hδ,hy',?_⟩
@@ -103,5 +104,15 @@ theorem competitive (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
   rw [shapeShift,norm_smul,norm_eq_abs,abs_of_nonneg (sqrt_nonneg _),
     inv_mul_cancel_left₀ (by positivity)]
   exact hv'
+
+theorem competitive (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
+    {δ : ℝ} (hd : 0 < δ) :
+    ∀ᶠ i in highProbability P,
+      let q := Q i.1 i.2
+      let z := toChart c t q
+      Competitive s t f i.1 i.2 q (coords ht hf i.1 q) ∧
+      dist z (truth c t) < δ ∧ distanceSum z ≤ δ ∧
+      (√(i.1:ℝ))⁻¹ * ‖shapeShift c t i.1 z‖ ≤ δ :=
+  competitive_of_subset s ht hf (Subset.refl _) hm h hd
 
 end Asymptotics.FKMLTransition

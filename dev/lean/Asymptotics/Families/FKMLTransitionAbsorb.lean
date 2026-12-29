@@ -73,7 +73,8 @@ private theorem bounds {e k X D W T : ℝ}
   · linarith [sq_nonneg W]
   linarith [sq_nonneg (W-1),sq_nonneg W]
 
-theorem localization (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
+theorem localization_of_subset {g : Free} (hsu : holds t g ⊆ holds t f)
+    (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t g Q)
     {R : ℝ} (hR : 0 < R) :
     ∃ B > (0:ℝ), ∀ᶠ i in highProbability P, DataBound s ht R i.1 i.2 →
       let q := Q i.1 i.2
@@ -96,7 +97,7 @@ theorem localization (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
   have hK : 0 < K := by unfold K; positivity
   obtain ⟨δ,hδ,hquad⟩ := quadratic s hr (show 0 < (L+K)/(e*a) by positivity)
   refine ⟨(4*R+2+K)/e+(4*R+2+K)/(k/8)+1,by positivity,?_⟩
-  filter_upwards [hlin,hfix,hpath,hquad,competitive s ht hf hm h
+  filter_upwards [hlin,hfix,hpath,hquad,competitive_of_subset s ht hf hsu hm h
     (lt_min hd (lt_min hδ (lt_min (show 0 < e/16 by positivity)
       (show 0 < e*a/126 by positivity)))),highProbability_atTop P (eventually_gt_atTop 1)]
     with i hl hu hg hq hc hn hdata
@@ -137,5 +138,14 @@ theorem localization (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
   dsimp only [p,z,q,K,k,a,endCost] at *
   rw [hsize] at hshape hquad'
   linarith only [hpos,hshape,hquad',hpen',hfix']
+
+theorem localization (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
+    {R : ℝ} (hR : 0 < R) :
+    ∃ B > (0:ℝ), ∀ᶠ i in highProbability P, DataBound s ht R i.1 i.2 →
+      let q := Q i.1 i.2
+      let p := coords ht hf i.1 q
+      |p.1.1|+|p.1.2| ≤ B ∧ endCost s t i.1 i.2 p.1.1 p.1.2 ≤ B ∧
+      ‖shapeShift c t i.1 (toChart c t q)‖ ≤ B :=
+  localization_of_subset s ht hf (Subset.refl _) hm h hR
 
 end Asymptotics.FKMLTransition

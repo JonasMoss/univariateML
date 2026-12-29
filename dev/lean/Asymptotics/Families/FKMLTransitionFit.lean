@@ -84,13 +84,12 @@ private theorem total_eq (hs : 0 < q.1.2) (hl : q.2.1 ∈ Ioo (0:ℝ) 1)
   rw [← likelihood_fromChart s hm,fromChart_toChart (by norm_num) ht0 hl.1 hr.1]
   rfl
 
-theorem fit_feasible (hn : 1 < n) (hq : q ∈ holds t f) (hl : q.2.1 ∈ Ioo (0:ℝ) 1)
-    (hr : q.2.2 ∈ Ioo (0:ℝ) 1) (hm : IsMaxOn (logTotal s t n w) (holds t f) q) :
+theorem feasible_of_truth (hn : 1 < n) (hq : q ∈ holds t f) (hl : q.2.1 ∈ Ioo (0:ℝ) 1)
+    (hr : q.2.2 ∈ Ioo (0:ℝ) 1) (h : logTotal s t n w (trueParam c t) ≤ logTotal s t n w q) :
     coords ht hf n q ∈ feasible s (shapes t f) t n w ∧
     logTotal s t n w q = ↑(∑ j ∈ Finset.range n, log (densityAt c t (s.obs j w) (toChart c t q))) := by
   have ht0 : 0 < t := by linarith [ht.1]
   have hc : c ∈ Ioo (0:ℝ) 1 := by constructor <;> norm_num
-  have h := show logTotal s t n w (trueParam c t) ≤ logTotal s t n w q from hm (truth_mem ht f)
   rw [total_eq s ht hq.1.1 hl hr] at h ⊢
   rw [total_eq s ht (q := trueParam c t) hc.1 hc ⟨ht0,ht.2⟩,toChart_true hc.1 ht0] at h
   have hu := supported hc.1 ht0 s h
@@ -112,6 +111,12 @@ theorem fit_feasible (hn : 1 < n) (hq : q ∈ holds t f) (hl : q.2.1 ∈ Ioo (0:
   change 0 < (n:ℝ)^t * gap t c (1-x) + (n:ℝ)^t * z.1.2
   rw [← mul_add]
   exact mul_pos (by positivity) hp
+
+theorem fit_feasible (hn : 1 < n) (hq : q ∈ holds t f) (hl : q.2.1 ∈ Ioo (0:ℝ) 1)
+    (hr : q.2.2 ∈ Ioo (0:ℝ) 1) (hm : IsMaxOn (logTotal s t n w) (holds t f) q) :
+    coords ht hf n q ∈ feasible s (shapes t f) t n w ∧
+    logTotal s t n w q = ↑(∑ j ∈ Finset.range n, log (densityAt c t (s.obs j w) (toChart c t q))) :=
+  feasible_of_truth s ht hf hn hq hl hr (hm (truth_mem ht f))
 
 variable [IsProbabilityMeasure P] {Q : ℕ → Ω → Chart}
 
@@ -162,6 +167,29 @@ theorem fit_consistent (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q
   rw [he,mul_zero,EReal.coe_zero,add_zero]
   exact ⟨(hfit n hn).1.1,(hfit n hn).2 hq⟩
 
+theorem fit_event_of_subset {g : Free} (hsu : holds t g ⊆ holds t f)
+    (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t g Q) :
+    ∀ᶠ i in highProbability P,
+      let q := Q i.1 i.2
+      let p := coords ht hf i.1 q
+      p ∈ feasible s (shapes t f) t i.1 i.2 ∧ trial ht hf i.1 p = q ∧
+      logTotal s t i.1 i.2 q =
+        ↑(∑ j ∈ Finset.range i.1, log (densityAt c t (s.obs j i.2) (toChart c t q))) ∧
+      IsMaxOn (logTotal s t i.1 i.2) (holds t g) q := by
+  have hc := highProbability_tendsto (fit_consistent s ht hm h)
+  have hd : ∀ᶠ q in 𝓝 (trueParam c t), q.2 ∈ Ioo (0:ℝ) 1 ×ˢ Ioo (0:ℝ) 1 :=
+    continuous_snd.continuousAt.eventually ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds
+      ⟨by constructor <;> norm_num [trueParam],show t ∈ Ioo (0:ℝ) 1 from ⟨by linarith [ht.1],ht.2⟩⟩)
+  have ha : ∀ᶠ i in highProbability P, Q i.1 i.2 ∈ holds t g ∧
+      IsMaxOn (logTotal s t i.1 i.2) (holds t g) (Q i.1 i.2) := by
+    apply highProbability_of_ae
+    filter_upwards [eventually_ge_atTop 3] with n hn
+    filter_upwards [h] with w hw using hw n hn
+  filter_upwards [ha,hc.eventually hd,highProbability_atTop P (eventually_gt_atTop 1)]
+    with i hi hs hn
+  have he := feasible_of_truth s ht hf hn (hsu hi.1) hs.1 hs.2 (hi.2 (truth_mem ht g))
+  exact ⟨he.1,trial_coords ht hf hn hi.1.1.1 hs.1.1 hs.2.1,he.2,hi.2⟩
+
 theorem fit_event (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q) :
     ∀ᶠ i in highProbability P,
       let q := Q i.1 i.2
@@ -169,19 +197,7 @@ theorem fit_event (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q) :
       p ∈ feasible s (shapes t f) t i.1 i.2 ∧ trial ht hf i.1 p = q ∧
       logTotal s t i.1 i.2 q =
         ↑(∑ j ∈ Finset.range i.1, log (densityAt c t (s.obs j i.2) (toChart c t q))) ∧
-      IsMaxOn (logTotal s t i.1 i.2) (holds t f) q := by
-  have hc := highProbability_tendsto (fit_consistent s ht hm h)
-  have hd : ∀ᶠ q in 𝓝 (trueParam c t), q.2 ∈ Ioo (0:ℝ) 1 ×ˢ Ioo (0:ℝ) 1 :=
-    continuous_snd.continuousAt.eventually ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds
-      ⟨by constructor <;> norm_num [trueParam],show t ∈ Ioo (0:ℝ) 1 from ⟨by linarith [ht.1],ht.2⟩⟩)
-  have ha : ∀ᶠ i in highProbability P, Q i.1 i.2 ∈ holds t f ∧
-      IsMaxOn (logTotal s t i.1 i.2) (holds t f) (Q i.1 i.2) := by
-    apply highProbability_of_ae
-    filter_upwards [eventually_ge_atTop 3] with n hn
-    filter_upwards [h] with w hw using hw n hn
-  filter_upwards [ha,hc.eventually hd,highProbability_atTop P (eventually_gt_atTop 1)]
-    with i hi hs hn
-  have he := fit_feasible s ht hf hn hi.1 hs.1 hs.2 hi.2
-  exact ⟨he.1,trial_coords ht hf hn hi.1.1.1 hs.1.1 hs.2.1,he.2,hi.2⟩
+      IsMaxOn (logTotal s t i.1 i.2) (holds t f) q :=
+  fit_event_of_subset s ht hf (Subset.refl _) hm h
 
 end Asymptotics.FKMLTransition

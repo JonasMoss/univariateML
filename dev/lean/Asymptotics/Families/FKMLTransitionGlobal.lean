@@ -36,12 +36,13 @@ private theorem encode_bound {q : Chart} (n : ℕ)
   simp only [norm_eq_abs]
   exact add_le_add (aux hl (q.2.1-c)) (aux hr (q.2.2-t))
 
-theorem bounded_fit (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
+theorem bounded_fit_of_subset {g : Free} (hsu : holds t g ⊆ holds t f)
+    (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t g Q)
     {R : ℝ} (hR : 0 < R) :
     ∃ B > (0:ℝ), R ≤ B ∧ ∀ᶠ i in highProbability P, DataBound s ht R i.1 i.2 →
       let p := coords ht hf i.1 (Q i.1 i.2)
       ‖p‖ ≤ B ∧ endCost s t i.1 i.2 p.1.1 p.1.2 ≤ B := by
-  obtain ⟨D,hD,hu⟩ := localization s ht hf hm h hR
+  obtain ⟨D,hD,hu⟩ := localization_of_subset s ht hf hsu hm h hR
   let B := R + 2*D + ‖liftShape ht hf‖
   have hB : D ≤ B := by unfold B; linarith [norm_nonneg (liftShape ht hf)]
   refine ⟨B,hD.trans_le hB,by unfold B; linarith [norm_nonneg (liftShape ht hf)],?_⟩
@@ -84,6 +85,13 @@ theorem bounded_fit (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
   have hb := ((liftShape ht hf).le_opNorm _).trans
     (mul_le_mul_of_nonneg_left hu' (norm_nonneg _))
   exact (add_le_add ha hb).trans (by unfold B; linarith only [hR])
+
+theorem bounded_fit (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q)
+    {R : ℝ} (hR : 0 < R) :
+    ∃ B > (0:ℝ), R ≤ B ∧ ∀ᶠ i in highProbability P, DataBound s ht R i.1 i.2 →
+      let p := coords ht hf i.1 (Q i.1 i.2)
+      ‖p‖ ≤ B ∧ endCost s t i.1 i.2 p.1.1 p.1.2 ≤ B :=
+  bounded_fit_of_subset s ht hf (Subset.refl _) hm h hR
 
 theorem upper_bound (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t f Q) :
     UpperBound s ht hf Q := by
