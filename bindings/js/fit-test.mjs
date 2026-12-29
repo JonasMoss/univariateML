@@ -567,3 +567,42 @@ test('sas distinguishes concentration, shape fits and the normal subfamily',()=>
   for(let i=0;i<lp.length;++i) assert.ok(Math.abs(back[i]/lp[i]-1)<1e-11);
  }
 });
+
+test('sinexp reports a finite unattained bound or the whole progression',()=>{
+ for (const x of [Float64Array.of(.25,.3,1.7),Float64Array.of(0,Number.MIN_VALUE),
+                  Float64Array.of(900,901)]) {
+  const e=m.fitsinexp(x,{},{});
+  assert.equal(e.kind,'nomle');
+  assert.equal(e.reason,'unattained');
+  assert.equal(e.model,'');
+  assert.ok(Math.abs(e.loglik_upper-(x.length*Math.LN2-x.reduce((a,b)=>a+b,0)))<1e-12);
+ }
+ for (const x of [0,Math.LN2,1,900]) {
+  const fit=m.fitsinexp(Float64Array.of(x,x),{},{});
+  assert.equal(fit.certified,true);
+  assert.equal(fit.unique,false);
+  const [piece]=fit.maximizer_set.pieces;
+  assert.equal(piece.kind,'progression');
+  assert.equal(piece.first,fit.estimates.freq);
+  assert.equal(fit.maximizers.length,2);
+  for (const k of [0,1,2]) {
+   const ld=m.dsinexp(Float64Array.of(x),[piece.first+k*piece.spacing],true,true)[0];
+   assert.ok(Math.abs(ld-(Math.LN2-x))<1e-12);
+  }
+ }
+ assert.ok(Math.abs(m.dsinexp(Float64Array.of(.37),[1e308],true,true)[0]-.3140441470369262)<1e-12);
+});
+
+test('ferguson distinguishes numerical fits, narrow peaks and the uniform endpoint',()=>{
+ const smooth=m.fitferguson(Float64Array.of(0),{},{});
+ assert.ok(Math.abs(smooth.estimates.theta-.1340553660901163)<1e-11);
+ assert.equal(smooth.certified,false);
+ assert.equal(smooth.unique,null);
+ const peak=m.fitferguson(Float64Array.of(-.2,.999,.999),{},{});
+ assert.equal(peak.estimates.theta,.999);
+ assert.equal(peak.certified,true);
+ assert.ok(Number.isFinite(peak.logLik));
+ assert.equal(m.fitferguson(Float64Array.of(-1,1),{},{}).estimates.theta,1);
+ assert.equal(m.fitferguson(Float64Array.of(0),{},{iterlim:1}).kind,'budget');
+ assert.equal(m.qferguson(Float64Array.of(.5),[.999],true,false)[0],.999);
+});
