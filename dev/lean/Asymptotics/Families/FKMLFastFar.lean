@@ -137,8 +137,7 @@ theorem far_leftScore_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-
   have h₂ := ((B.const_mul (1 - r)).mul J).mul V
   have h₃ := (far_lift V).mul ((((fst_far t).const_sub 1).mul (P 2)).mul (J.pow 2))
   have hh := h₁.add (h₂.sub h₃)
-  simp only [Real.log_one, zero_mul, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), neg_zero,
-    sub_zero, add_zero] at hh
+  simp only [Real.log_one, zero_mul, mul_zero, sub_zero, add_zero] at hh
   apply hh.congr'
   filter_upwards [inside_far t] with z hz
   exact (left_eq hz).symm
@@ -163,7 +162,7 @@ theorem far_fastH_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : 
   have h₇ := ((B.const_mul (r - 1)).mul A).mul J
   have hh := ((((h₀.sub h₁).sub h₂).add h₃).sub (h₄.add h₅)).add (h₆.sub h₇)
   simp only [Real.log_one, zero_mul, mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0),
-    zero_pow (by decide : (3 : ℕ) ≠ 0), sub_zero, add_zero] at hh
+    sub_zero, add_zero] at hh
   apply hh.congr'
   filter_upwards [inside_far t] with z hz
   exact (H_eq hz).symm

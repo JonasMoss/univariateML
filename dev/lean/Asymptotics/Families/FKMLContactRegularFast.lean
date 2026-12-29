@@ -26,12 +26,14 @@ namespace Asymptotics.FKMLContact
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   (s : IIDSample P unitLaw) {t : ℝ} {Q : ℕ → Ω → Chart}
 
+omit [IsProbabilityMeasure P] in
 theorem asHeld (ht : t ∈ Icc (-1:ℝ) 1) (hf : GlobalFit s t oppositeOnly Q) :
     HeldFit s (truth_mem ht oppositeOnly).1 1 (some 1) (some 1) none Q := by
   have he : holds t oppositeOnly =
       domain ∩ FKMLGlobal.holds (some 1) (some 1) (some 1) none := by
     ext ⟨⟨m,σ⟩,a,b⟩
-    simp [holds,oppositeOnly,FKMLGlobal.holds,allowed,and_assoc] <;> tauto
+    simp [holds,oppositeOnly,FKMLGlobal.holds,allowed,and_assoc]
+    tauto
   filter_upwards [hf,sample_interior s] with w hw hp
   filter_upwards [eventually_ge_atTop 3] with n hn
   rw [observed_eq s _ hp,← he]
