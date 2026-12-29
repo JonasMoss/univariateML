@@ -34,6 +34,24 @@ def likelihood(name, row, sample):
     return math.fsum(base + np.log(stdtr(nu + 1, h)))
 
 
+def check_witnesses(fits):
+    center = 1e300
+    scale = 8 * math.ulp(center)
+    far = [center + scale*z for z in (-3, -1, -.25, .125, .75, 2, 4)]
+    for name, sample in (("scale_stop", [0, 1, 2, 4]), ("budget", far), ("ambiguous", [1, 2])):
+        witnesses = fits[name]["candidates"].split("|")[1:]
+        assert len(witnesses) == (2 if name == "ambiguous" else 1)
+        for witness in witnesses:
+            model, lo, hi, *coef = map(float, witness.split(","))
+            if model == 27:  # Half-t witness stores location, df and scale.
+                coef = [coef[0], coef[2], math.inf, coef[1]]
+            else:
+                assert model == 0
+            row = dict(zip(("xi", "omega", "alpha", "nu"), coef, strict=True))
+            value = likelihood(name, row, sample)
+            assert lo <= value <= hi, (name, lo, value, hi)
+
+
 def compare(folder):
     before, after = [read(folder / f"{stem}.tsv") for stem in ("old", "new")]
     golden = json.loads(Path("univariateML-cpp/include/cppunivariate/distributions/st/golden.json").read_text())
@@ -58,15 +76,15 @@ def compare(folder):
         for j, key in enumerate(("xi", "omega", "alpha", "nu")):
             if mask & (1 << j):
                 assert float(row[key]) == golden["estimates"][key]
-    assert after["ambiguous"]["tie"] == "1" and after["ambiguous"]["candidates"].startswith("2|")
-    assert after["budget"]["stop_budget"] == "1" and after["budget"]["candidates"] != "0"
+    assert after["ambiguous"]["tie"] == "1" and after["budget"]["stop_budget"] == "1"
+    check_witnesses(after)
     errors = {}
     for name, sample in samples.items():
         expected = likelihood(name, after[name], sample)
         error = abs(float(after[name]["logLik"]) - expected)
         assert error <= 1e-10 + 1e-13*abs(expected), (name, expected, error)
         errors[name] = error
-    print(f"Matched {len(after)} fits. Checked {len(samples)} likelihoods.")
+    print(f"Matched {len(after)} fits. Checked {len(samples)} likelihoods and four witness intervals.")
     print(f"Absolute errors on ambiguous fit {errors.pop('ambiguous'):.4g}, maximum elsewhere {max(errors.values()):.4g}")
     binding = folder / "binding.tsv"
     if binding.exists():
