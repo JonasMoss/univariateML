@@ -66,6 +66,9 @@ TEST_CASE("sinexp: reduction, cubic tails and large-frequency phase") {
     CHECK(d::psinexp(a,0,false,true)==d::pexp(a,1,false,true));
     CHECK(d::qsinexp(-a,0,false,true)==d::qexp(-a,1,false,true));
   }
+  CHECK(d::qsinexp(-800,3,true,true)==0);
+  CHECK(d::qsinexp(-800,1.5,true,true)>0);
+  CHECK(d::qsinexp(-3000,1.5,true,true)==0);
   CHECK(d::dsinexp(0,1.5,true)==-INFINITY);
   CHECK(d::dsinexp(0,.5,false)==2);
   CHECK(d::psinexp(1000,.5,false,true)==doctest::Approx(-3000+std::log(cppunivariate::pi*cppunivariate::pi/6)).epsilon(1e-14));

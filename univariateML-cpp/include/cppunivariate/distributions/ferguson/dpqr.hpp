@@ -84,7 +84,11 @@ inline double qferguson(double p,double theta,bool lower_tail,bool log_p) {
   // remains accurate for a nearly full-width triangle.
   const double gap=(left ? 2*theta : 0)-law.k*std::expm1(-law.b);
   const double base=theta*.5*gap;
-  if (theta==1 || (theta>0 && lp<=std::log(base))) {
+  // Compare mass to the centre, not to a rounded endpoint CDF.
+  // When theta is just below one the latter can round to F(theta).
+  const double c=theta*.5*law.width;
+  const bool outside=theta>.5 ? std::abs(d.high)>=law.k*.5+c : lp<=std::log(base);
+  if (theta==1 || (theta>0 && outside)) {
     if (theta==1) return (lower_tail ? 2 : -2)*deviation.high;
     const auto u=left==lower_tail ? mass : tw::add({1,0},tw::negative(mass));
     const double x=tw::divide(tw::add(u,{-.5*theta,0}),{.5*theta,0}).high;
@@ -92,7 +96,6 @@ inline double qferguson(double p,double theta,bool lower_tail,bool log_p) {
   }
   // Inside the tent solve the quadratic in distance from the mode.
   // Rationalize the subtractive root, including the flat endpoint.
-  const double c=theta*.5*law.width;
   const double disc=c*c+2*law.k*std::max(0.,std::exp(lp)-base);
   return std::fma(law.width,2*d.high/(law.k+c+std::sqrt(disc)),theta);
 }

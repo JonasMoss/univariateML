@@ -73,6 +73,15 @@ inline double qsinexp(double p,double freq,bool lower_tail,bool log_p) {
   // Integrating a density bounded by 2 gives S(x)<=2*exp(-x).
   // For tiny lower probabilities bisect in log(x), including cubic tails.
   const bool lower=t.lower<t.upper;
+  if (t.lower < -740) {
+    // Below the halfway point of the smallest binary64 interval
+    // the inverse rounds to zero. At an endpoint zero F is cubic.
+    const double m=-1075*sinexp_detail::log2;
+    const double offset=std::remainder(freq,2.)+.5;
+    const double cutoff=offset==0 ? 3*m+std::log(2*pi*pi/3)+2*std::log(freq) :
+      m+sinexp_detail::log2+2*std::log(std::abs(sinexp_detail::sine(offset*.5)));
+    if (t.lower<=cutoff) return 0;
+  }
   if (t.upper < -3000) {
     const double offset=std::remainder(freq,2.)-.5;
     if (offset==0) return (-t.upper+std::log(2*pi*pi/3)+2*std::log(freq))/3;
