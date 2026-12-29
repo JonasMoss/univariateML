@@ -202,10 +202,11 @@ laws certifies the output of the numerical search.
   holds at every fixed truth on the closed square. All correctly held
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
-* With one shape equal to $1/2$ and the other in $[-1,1/2)$, the
-  [global location-only MLE](../../lean/Asymptotics/Families/FKMLCriticalLocation.lean)
-  has a normal limit at rate $\sqrt{n\log n}$, independent of the limiting
-  regular scores. The all-free global law remains open.
+* With one shape equal to $1/2$ and the other in $[-1,1/2)$, Lean proves
+  [all eight global laws with free location](../../lean/Asymptotics/Families/FKMLCriticalGlobal.lean),
+  including the four-parameter fit. The endpoint has a normal limit at
+  rate $\sqrt{n\log n}$, independent of the projected root-n block.
+  The seven fits with location held remain in [#142](https://github.com/JonasMoss/univariateML/issues/142).
 * In either mixed region, $-1\le r<1/2<t<1$, Lean proves all 15
   global MLE laws. These cover [location](../../lean/Asymptotics/Families/FKMLMixedLocation.lean),
   [scale](../../lean/Asymptotics/Families/FKMLScaleOnly.lean),
