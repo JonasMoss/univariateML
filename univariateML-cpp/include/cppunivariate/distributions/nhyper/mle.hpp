@@ -7,9 +7,11 @@
 
 #include "../../special/count_tails.hpp"
 #include "../hyper/mle.hpp"
+#include <array>
 #include <cmath>
 #include <limits>
 #include <numeric>
+#include <vector>
 
 namespace cppunivariate {
 
@@ -44,19 +46,68 @@ inline double log_likelihood(const hyper_detail::Counts& c, double N, double m, 
   return static_cast<double>(ll.value());
 }
 
+inline hyper_detail::Sum composition_increment(const hyper_detail::Counts& c, double N,
+                                               double r, double t) {
+  hyper_detail::Sum d;
+  const ExtendedReal failures = static_cast<ExtendedReal>(N) - t + 1;
+  for (std::size_t j = 0; j < c.value.size(); ++j) {
+    const ExtendedReal y = c.value[j] - r;
+    const ExtendedReal z = hyper_detail::product_difference(r, failures, t, y) /
+        ((t - r) * failures);
+    d.add(c.count[j] * std::log1p(z));
+  }
+  return d;
+}
+
 // The composition log likelihood is concave on [r, N-max(x)+r].
 inline hyper_detail::Peak composition_peak(const hyper_detail::Counts& c, double N, double r) {
   return hyper_detail::unimodal_peak(r, N - c.max + r, false, [&](double t) {
-    hyper_detail::Sum d;
-    for (std::size_t j = 0; j < c.value.size(); ++j) {
-      const ExtendedReal failures = static_cast<ExtendedReal>(N) - t + 1;
-      const ExtendedReal y = c.value[j] - r;
-      const ExtendedReal z = hyper_detail::product_difference(r, failures, t, y) /
-          ((t - r) * failures);
-      d.add(c.count[j] * std::log1p(z));
-    }
-    return d;
+    return composition_increment(c, N, r, t);
   });
+}
+
+// For a joint search, share U(s) = sum_i log(s-x_i) across every line
+// with s = N-m+r+1. Bound storage independently of the population cutoff.
+class JointProfiles {
+  const hyper_detail::Counts& c_;
+  struct Entry { double s = 0, value = 0; };
+  std::vector<Entry> cache_;
+
+  double log_product(double s) {
+    const auto slot = static_cast<std::size_t>(static_cast<std::uint64_t>(s - c_.max - 1) % 65536);
+    if (slot >= cache_.size()) cache_.resize(slot + 1);
+    auto& entry = cache_[slot];
+    if (entry.s != s) {
+      hyper_detail::Sum sum;
+      for (std::size_t j = 0; j < c_.value.size(); ++j)
+        sum.add(c_.count[j] * std::log(s - c_.value[j]));
+      entry = {s, static_cast<double>(sum.value())};
+    }
+    return entry.value;
+  }
+
+ public:
+  explicit JointProfiles(const hyper_detail::Counts& c) : c_(c) {}
+
+  hyper_detail::Peak peak(double N, double r) {
+    // Only use the separated log ratio for clear signs. Near cancellation
+    // the scalar calculation supplies both the sign and the tie scale.
+    const double guard = 1024 * std::numeric_limits<double>::epsilon() * c_.h * (1 + std::log(N));
+    return hyper_detail::unimodal_peak(r, N - c_.max + r, false, [&](double m) {
+      const double d = log_product(N - m + r + 1) + c_.h * std::log(m / ((m - r) * (N - m + 1)));
+      if (!(std::fabs(d) > guard)) return composition_increment(c_, N, r, m);
+      hyper_detail::Sum result;
+      result.add(d);
+      return result;
+    });
+  }
+};
+
+inline double composition_height(const hyper_detail::Counts& c, double N, double m, double r) {
+  ExtendedReal ll = 0;
+  for (std::size_t j = 0; j < c.value.size(); ++j)
+    ll += c.count[j] * nhyper_log_pmf(c.value[j], N - m, m, r);
+  return static_cast<double>(ll);
 }
 
 // P(T=x) = (r/x) P(H_x=r). With m>r and x-r>=r+1, at least
@@ -301,28 +352,36 @@ inline NhyperResult nhyper_mle_search(span x, double r, double N, double m, int 
     out.stop_detail=discrete_face(StopModel::ShiftedNbinom,{face_r,face_p,face_r},face);
     const double margin = 1e-9 * (1 + std::fabs(face));
     double best = -std::numeric_limits<double>::infinity();
-    NhyperResult winner = out;
+    nhyper_detail::UrnPoint winner;
+    nhyper_detail::JointProfiles profiles(c);
     std::int64_t work = 0;
     const auto grid_budget = enumeration_budget(maxit);
     bool face_tie = false;
     auto evaluate = [&](double nn) {
       for (double rr = rlo; rr <= rhi; ++rr) {
-        const NhyperResult f = nhyper_mle(x, rr, nn, nan, maxit);
-        work += std::max(1, f.iterations);
-        if ((f.status != NhyperStatus::Ok && f.status != NhyperStatus::Tie &&
-             f.status != NhyperStatus::Unidentified) || !std::isfinite(f.logLik)) return false;
-        if (f.logLik > best) { best = f.logLik; winner = f;
+        const auto peak = profiles.peak(nn, rr);
+        work += std::max(1, peak.evaluations);
+        const double ll = nhyper_detail::composition_height(c, nn, peak.at, rr);
+        if (!std::isfinite(ll)) return false;
+        if (ll > best) {
+          best = ll;
+          winner = {peak.at, nn, rr, ll};
           out.stop_detail.candidates.erase(std::remove_if(out.stop_detail.candidates.begin(),out.stop_detail.candidates.end(),
             [](const FitCandidate& c){return c.model==StopModel::None;}),out.stop_detail.candidates.end());
-          out.stop_detail.candidates.push_back({{f.m,f.N,f.r},f.logLik,f.logLik}); }
-        if (std::fabs(f.logLik-face) <= margin) face_tie = true;
+          out.stop_detail.candidates.push_back({{peak.at, nn, rr}, ll, ll});
+        }
+        if (std::fabs(ll-face) <= margin) face_tie = true;
         if(work>=grid_budget){out.stop_detail=discrete_budget(out.stop_detail);return false;}
       }
       return true;
     };
     const double lo = c.max;
     if (lo + 255 >= hyper_detail::kMaxCount) return out;
-    for (double nn = lo; nn <= lo + 255; ++nn) if (!evaluate(nn)) return out;
+    std::array<std::int64_t, 257> prefix{};
+    for (std::size_t i = 1; i < prefix.size(); ++i) {
+      if (!evaluate(lo + i - 1)) return out;
+      prefix[i] = work;
+    }
     if (best <= face + margin) {
       // Total draws = failures + r: retain the translation in a non-package law.
       out.stop_detail=discrete_face(StopModel::ShiftedNbinom,{face_r,face_p,face_r},face);
@@ -348,8 +407,15 @@ inline NhyperResult nhyper_mle_search(span x, double r, double N, double m, int 
       if (face + correction(mid) < best-margin) end = mid; else lower = mid;
     }
     if ((end-lo)*(rhi-rlo+1) > grid_budget/4){out.stop_detail=discrete_budget(out.stop_detail);return out;}
-    for (double nn = lo; nn < end; ++nn) if (!evaluate(nn)) return out;
-    out = winner; out.iterations = static_cast<int>(std::min<std::int64_t>(work, std::numeric_limits<int>::max())); out.status = NhyperStatus::Ok;
+    // Charge the original second pass over the initial populations without
+    // replaying them. Their best point and any face tie are already known.
+    work += prefix[static_cast<std::size_t>(std::min(256.0, end - lo))];
+    if (work >= grid_budget) { out.stop_detail = discrete_budget(out.stop_detail); return out; }
+    for (double nn = lo + 256; nn < end; ++nn) if (!evaluate(nn)) return out;
+    // Recover scalar tie evidence and maximizer sets only for the winner.
+    out = nhyper_mle(x, winner.r, winner.N, nan, maxit);
+    out.iterations = static_cast<int>(std::min<std::int64_t>(work, std::numeric_limits<int>::max()));
+    out.status = NhyperStatus::Ok;
     return out;
   }
   if ((std::isnan(r) && std::isnan(m) && !std::isnan(N)) ||
@@ -508,10 +574,7 @@ inline NhyperResult nhyper_mle_search(span x, double r, double N, double m, int 
       out.status = std::isnan(peak.tie) ? NhyperStatus::Ok : NhyperStatus::Tie;
     } else out.status = NhyperStatus::Ok;
   }
-  CPPUNIV_EXTENDED_REAL ll = 0;
-  for (std::size_t j = 0; j < c.value.size(); ++j)
-    ll += c.count[j] * nhyper_log_pmf(c.value[j], out.N - out.m, out.m, r);
-  out.logLik = static_cast<double>(ll);
+  out.logLik = nhyper_detail::composition_height(c, out.N, out.m, r);
   return out;
 }
 // The scalar search's tie margin nominates adjacent candidates. Cancel the
