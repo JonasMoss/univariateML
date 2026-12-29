@@ -205,7 +205,9 @@ laws certifies the output of the numerical search.
 * With a critical side and a fractional side, Lean proves the
   [joint endpoint optimizer, gain and shape-score law](../../lean/Asymptotics/Families/FKMLTransitionOracle.lean)
   for the separated criterion. The [hold geometry](../../lean/Asymptotics/Families/FKMLTransitionDirections.lean)
-  covers the eleven fits with at least two free parameters. Lean proves the
+  covers the eleven fits with at least two free parameters. For each,
+  Lean proves the [physical candidate limit](../../lean/Asymptotics/Families/FKMLTransitionCandidate.lean)
+  and a lower bound on the maximum log likelihood. Lean proves the
   [joint location-scale law](../../lean/Asymptotics/Families/FKMLTransitionFixed.lean)
   with both shapes held. The ten multi-parameter fits with a free shape
   remain open under issue #142. Lean also proves all four

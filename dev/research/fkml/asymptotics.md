@@ -729,6 +729,22 @@ where $H$ is the compensated Poisson log likelihood of exponent $1/t$
 and $U$ its maximizer. This criterion uses true gaps, centering and
 information.
 
+For all eleven patterns the [inverse chart](../../lean/Asymptotics/Families/FKMLTransitionChart.lean)
+turns these directions into physical parameters at true location one and
+scale $c$. Given endpoint coordinates $(x,y)$ and $v\in C$, the
+[trial](../../lean/Asymptotics/Families/FKMLTransitionTrial.lean) respects
+the holds and realizes endpoint shifts $x/\sqrt{n\log n}$ and $y/n^t$
+exactly. Its shape errors multiplied by $\sqrt n$ converge to $v$
+uniformly over bounded sets. The correction in these shape coordinates
+has contributions of orders $1/\sqrt{\log n}$ and $n^{1/2-t}$.
+
+Applying this construction to the separated optimizer gives a
+[physical candidate](../../lean/Asymptotics/Families/FKMLTransitionCandidate.lean)
+with joint parameter limit $((G,U),V)$. With probability tending to one,
+every observation lies strictly inside its support. Its finite log likelihood
+then bounds the held maximum from below. Transferring this limit to the
+maximizing fit still requires control of the likelihood away from the candidate.
+
 When only the fractional shape varies, every measurable eventual
 [global MLE](../../lean/Asymptotics/Families/FKMLTransitionFast.lean)
 satisfies
