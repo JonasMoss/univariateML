@@ -135,6 +135,7 @@ theorem trial_envelope (t : ℝ) (hR : 0 ≤ R) :
   rw [mul_assoc]
   exact mul_le_mul_of_nonneg_left (h u hu z hz hz₁ hz₂) (by positivity)
 
+omit [IsProbabilityMeasure P] in
 private theorem trial_mean_eq (r t R : ℝ) (n : ℕ) (w : Ω) :
     empiricalMean s (trialDifference r t R n) n w =
       normalizedScore s (anchoredTrial r t R n) n w - normalizedScore s (anchoredScore r) n w := by
