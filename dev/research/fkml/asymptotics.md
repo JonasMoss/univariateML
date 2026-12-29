@@ -689,7 +689,7 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
-**One critical side and one regular side (score and optimizer results in Lean).**
+**One critical side and one regular side (global location law in Lean).**
 Orient the probability coordinate from the critical end. Write $r$ for
 the opposite shape in $[-1,1/2)$ and $D_i$ for the corresponding critical
 gaps in units of twice the true scale. Put $R_n=\sqrt{n\log n}$ and
@@ -714,10 +714,26 @@ is [absolutely integrable](../../lean/Asymptotics/Families/FKMLCriticalCross.lea
 The [joint score law](../../lean/Asymptotics/Families/FKMLCriticalJoint.lean)
 gives independence of $G$ and the limiting three-dimensional Gaussian score.
 
+With scale and both shapes held at truth, every measurable eventual
+[global location MLE](../../lean/Asymptotics/Families/FKMLCriticalLocation.lean)
+satisfies
+$$
+  R_n\,\frac{\epsilon(\widehat\mu_n-\mu)}{2\sigma}=G_n+o_P(1),
+  \qquad \epsilon=-1\text{ on the left},\quad \epsilon=+1\text{ on the right}.
+$$
+Thus the limit is standard normal, jointly independent of the limiting
+regular score vector. This includes $r=-1$. The theorem
+`exists_location_limit` supplies a strongly consistent measurable selection
+that maximizes the likelihood for every $n\ge3$ almost surely.
+
+For fits with additional free parameters, [feasible trials](../../lean/Asymptotics/Families/FKMLMultiTrial.lean)
+now include the critical boundary. The [endpoint loss bound](../../lean/Asymptotics/Families/FKMLCriticalCharge.lean)
+holds uniformly over competitors, even outside bounded critical windows.
+
 For a movable endpoint, [separated_limit](../../lean/Asymptotics/Families/FKMLCriticalCompare.lean)
 combines the pole maximizer with the constrained Gaussian optimizer.
 The same file proves `comparison_limit` for any measurable candidates
-satisfying `Comparison`. To apply this to a global FKML fit, the actual
+satisfying `Comparison`. To apply this to the all-free global FKML fit, the actual
 likelihood must still give a feasible comparison with relative error
 $o_P(1+|z-G_n|+\|X-Y\|^2)$, where $X$ is the scaled central fit and $Y$
 the projected optimizer. This step remains open in

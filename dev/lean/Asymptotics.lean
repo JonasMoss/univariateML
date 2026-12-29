@@ -43,6 +43,7 @@ public import Asymptotics.Families.FKMLCriticalCompare
 public import Asymptotics.Families.FKMLCriticalResidual
 public import Asymptotics.Families.FKMLCriticalTangent
 public import Asymptotics.Families.FKMLCriticalLocation
+public import Asymptotics.Families.FKMLCriticalCharge
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
