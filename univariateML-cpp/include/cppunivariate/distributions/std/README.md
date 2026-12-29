@@ -287,6 +287,14 @@ The shared profile search caches grid-point values, avoiding repeated nested
 location profiles without changing the grid, refinement or convergence checks.
 This reuse does not certify that the grid finds every mode.
 
+When standard deviation is held and shape is free, each proposed
+$\nu>2$ gives the ordinary scale $s=\mathrm{sd}\sqrt{(\nu-2)/\nu}$.
+At that scale the shared location search bounds blocks of candidates by
+allowing each observation its own nearest location in the expanded block.
+The [bound and replay](../../../../../dev/research/evaluations/2026-12-29-student-held.md)
+describe the comparison margin and the separate certificate in the
+original standard-deviation coordinates.
+
 At a critical atom b with multiplicity $k=2(n-k)$, the fixed-shape
 ordinary t2 supremum is
 $-n\log2-3\sum_{x_i\ne b}\log|x_i-b|$, approached by ordinary scale

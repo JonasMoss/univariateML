@@ -274,6 +274,17 @@ The shared profile search caches each grid-point value within a search. This
 avoids repeating nested location profiles while preserving the grid, refinement,
 comparisons and convergence checks; it does not strengthen global guarantees.
 
+When scale is held and location and shape are free, the numerical search
+can skip blocks of location candidates at each proposed shape. Projecting
+each observation onto the block gives its greatest possible density there.
+The block includes both neighboring grid points to cover the full refinement
+brackets. A block is skipped only if the summed log bound, with a rounding
+allowance, falls strictly below an evaluated grid value. The full search
+remains available when squared standardized distances could overflow.
+The [paired checks](../../../../../dev/research/evaluations/2026-12-29-student-held.md)
+cover both scale conventions. Global certification uses the separate
+location and shape cover.
+
 The held-location scale route retains residual log magnitudes to avoid squared-residual overflow; the strengthened bracket acceptance is described below.
 
 At a critical half-mass atom b, the fixed-shape Cauchy supremum is
