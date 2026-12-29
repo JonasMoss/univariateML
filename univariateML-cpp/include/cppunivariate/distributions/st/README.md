@@ -326,6 +326,17 @@ half-t and half-normal faces. Half-t face profiling with a held endpoint
 retains the same df restriction. Face comparisons use numerical tolerance;
 these are multistart searches, not global certificates. Location-only, symmetric scale-only and one-sign alpha/scale subsets use the conditional certificates below; other subsets retain the free-coordinate search. No penalized likelihood is used.
 
+During the multistart search, each proposal shares a Student normalizer
+and log degrees of freedom across observations. The skew factor uses a
+Student CDF with $d=\nu+1$ degrees of freedom. For $2<d<10^8$ and
+$d\ne4$, the search tries one incomplete beta tail first. It uses that
+value only when the smaller side is clear and the backend retains full
+precision there. Special shapes, tiny tails and ambiguous choices use the
+general log-CDF calculation. The final derivative checks and the limiting
+model comparisons retain their own evaluations. The [timing and numerical
+comparison](../../../../../dev/research/evaluations/2026-12-29-st-speed.md)
+covers every held subset and selected boundary and failure cases.
+
 A few remote observations stretch the sample range far beyond the spread of
 the others, and the fit to those others is then a narrow peak that a search
 in units of the range misses. With scale free, the same starts are therefore
