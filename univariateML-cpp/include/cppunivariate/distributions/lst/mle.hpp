@@ -390,8 +390,12 @@ inline Maximum maximize(F f,const std::vector<double>& grid,double tol,int maxit
 template<class Envelope>
 inline std::vector<bool> location_exclusions(const std::vector<double>& grid,
     double n,double scale,double df,double mode,Envelope upper) {
+  if(grid.size()<5)return {};
   const double ls=std::log(scale),radius=(grid.back()-grid.front())/std::exp(ls);
+  // Keep the full search when a squared residual could need the log fallback.
   if(!std::isfinite(radius*radius/df))return {};
+  // Allow for sequential sums and cancellation between the common log
+  // normalizer and the nonnegative tail penalties in both evaluations.
   const double margin=256*std::numeric_limits<double>::epsilon()*n;
   const double base=1+n*(std::abs(ls)+std::abs(mode));
   std::vector<bool> skip(grid.size(),false);
@@ -412,7 +416,7 @@ inline std::vector<bool> location_exclusions(const std::vector<double>& grid,
     const auto j=a+(b-a)/2;
     const double value=upper(grid[j],grid[j]);
     if(std::isfinite(value))best=std::max(best,value);
-    pending.push_back({j+1,b});pending.push_back({a,j-1});
+    pending.push_back({j+1,b});pending.push_back({a,j});
   }
   return skip;
 }
@@ -437,7 +441,7 @@ inline LstResult conditional(span x,double df,double mu,double sigma,double tol,
     if(!(represented>0) || !std::isfinite(represented))return -INFINITY;
     double f=0;
     for(double v:x) {
-      const double m=lo==hi?lo:std::clamp(v,lo,hi);
+      const double m=lo<hi?std::clamp(v,lo,hi):lo;
       const double z=(v-m)/represented,q=z*z/df;
       double tail;
       if(std::isfinite(q))tail=std::log1p(q);
