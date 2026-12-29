@@ -182,9 +182,9 @@ if (!requireNamespace("yaml", quietly = TRUE)) {
     if (length(absent)) stop("load_distributions: incomplete taxonomy for ", id, ": ", paste(absent, collapse=", "))
     # Taxonomy is presentation metadata; it does not enter generated R help.
     vocab <- list(
-      group = c("Pareto and Lomax", "Poisson, binomial and negative binomial", "beta and generalised beta", "bounded continuous", "discrete heavy-tailed", "extreme value", "finite sampling", "gamma and Weibull", "modified counts", "normal and Student", "normal convolutions", "other positive", "skewed and robust location-scale"),
+      group = c("Pareto and Lomax", "Poisson, binomial and negative binomial", "beta and generalised beta", "bounded continuous", "discrete heavy-tailed", "extreme value", "finite sampling", "gamma and Weibull", "modified counts", "normal and Student", "normal convolutions", "other positive", "skewed and robust location-scale", "counterexamples"),
       construction = c("base", "compounding", "discretisation", "folding", "generalisation", "location-scale", "modification", "skewing", "transformation", "truncation"),
-      areas = c("actuarial", "counts and ecology", "economics and income", "extremes and environment", "finance", "measurement and errors", "proportions", "rank-frequency", "reliability and survival", "robust modelling", "sampling and quality control", "waiting times and queues"))
+      areas = c("actuarial", "counts and ecology", "economics and income", "extremes and environment", "finance", "measurement and errors", "proportions", "rank-frequency", "reliability and survival", "robust modelling", "sampling and quality control", "waiting times and queues", "teaching"))
     for (key in names(vocab)) {
       values <- unlist(f[[key]])
       if (!is.character(values) || !length(values) || anyNA(values) ||
@@ -376,6 +376,7 @@ if (!requireNamespace("yaml", quietly = TRUE)) {
     name = f$name,
     summary = f$summary,
     group = f$group,
+    select_default = !identical(f$select$default, FALSE),
     construction = f$construction,
     modifiers = f$modifiers %||% list(),
     modifier_eligibility = list(zero = (identical(f$support$type, "integer") &&
