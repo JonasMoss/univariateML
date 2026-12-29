@@ -11,7 +11,8 @@ additional subsets. The PGW, board and closure checks below now pass,
 and the R warning has been added. See also [GIG boundary selection](2026-12-29-gig-faces.md),
 [Ferguson uniqueness](2026-12-29-ferguson-uniqueness.md),
 [Ferguson confidence intervals](2026-12-29-ferguson-endpoint.md),
-[variance-gamma location](2026-12-29-vg-location.md) and
+[variance-gamma location](2026-12-29-vg-location.md),
+[generalized hyperbolic limits](2026-12-29-gh-geometry.md) and
 [sinh–arcsinh conditional limits](2026-12-29-sas-geometry.md).
 
 **None has a complete study across all the questions below.** Power

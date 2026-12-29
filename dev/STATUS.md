@@ -52,6 +52,9 @@ versions of this page are in its git history.
   and [power generalized Weibull](research/evaluations/2026-12-28-pgw-fit.md).
   The [generalized hyperbolic fitter](research/evaluations/2026-12-28-gh.md)
   reports unbounded likelihood for every unrestricted sample and supports conditional fits.
+  The [31 conditional cases](research/evaluations/2026-12-29-gh-geometry.md)
+  include a second spike at sample extremes and an exact test for
+  the skew t limit when only tilt is free.
   The [variance-gamma fitter](research/evaluations/2026-12-28-vg.md) adds the gamma mixing face,
   including the asymmetric Laplace location interval. Below index one
   a one-sided limit can make the likelihood unbounded at a sample

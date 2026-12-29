@@ -24,6 +24,9 @@ For [sinh–arcsinh](../evaluations/2026-12-29-sas-geometry.md#intrinsic-geometr
 the same affine limit gives a one-sided parameter with location held
 and a signed parameter with scale held. The two fits have different
 [selection probabilities](../evaluations/2026-12-29-sas-geometry.md#what-an-exact-fit-selects).
+The [generalized hyperbolic experiment](../evaluations/2026-12-29-gh-geometry.md#the-skew-t-experiment)
+at a nonzero skew t boundary gives three rates for the gap between
+tilt and the tail coefficient, including a logarithmic transition.
 These are written arguments outside the original transfer audit.
 
 ## Five questions about a space of laws

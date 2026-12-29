@@ -34,6 +34,9 @@ covers every choice of held coordinates. The
 [variance-gamma analysis](../evaluations/2026-12-29-vg-location.md)
 gives attainment criteria, law closure and local experiments for
 every hold pattern and interior sampling laws for exact global fits.
+The [generalized hyperbolic analysis](../evaluations/2026-12-29-gh-geometry.md)
+includes two critical tie comparisons beyond ordinary density limits
+and gives a selection law at skew t truths.
 The [sinh–arcsinh study](../evaluations/2026-12-29-sas-geometry.md)
 also includes generic uniqueness and selection at limiting laws.
 In those rows $U$ is the inverse hyperbolic sine of a standard normal

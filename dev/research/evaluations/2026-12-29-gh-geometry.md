@@ -535,3 +535,187 @@ Euclidean distances and the packing number at separation $\epsilon$
 in radius $r$ has order $(r/\epsilon)^j$ for $0<\epsilon<r$ by volume
 comparison. This local experiment exists even when the global
 likelihood diverges.
+
+## The skew t experiment
+
+At a fixed right-hand face $\lambda=-p<0,\ \alpha=\beta>0,\ \delta>0$,
+put $t=\alpha-\beta\ge0$. Reflect for the other side. Exclude the
+symmetric Student corner $\alpha=\beta=0$ from this argument.
+With $\eta=(p,\alpha,\delta,\mu)$, denote the face density by
+$f_\eta$ and $M_\eta(t)=E_\eta e^{-tX}$. The exact density at gap $t$
+is $f_\eta(x)e^{-tx}/M_\eta(t)$. Its right face tail is
+$$
+ f_\eta(x)\sim C x^{-p-1},\qquad
+ C=(\alpha\delta^2/2)^p/\Gamma(p).
+$$
+The left tail is exponentially light. These statements and derivatives
+in $\eta$ follow from the Bessel expansion. At fixed face the free
+nuisance scores have positive definite information $J$ by the same
+tail recovery as before. Their derivatives have at most logarithmic
+growth on the heavy side and polynomial growth on the light side.
+Use just the free coordinates of $\eta$. When tilt is held and
+$\alpha$ free substitute $\alpha=\beta+t$ and delete the $\alpha$
+nuisance coordinate.
+
+### Rates and distances
+
+At fixed $\eta$ the affinity at gaps $t,t'$ is
+$M_\eta((t+t')/2)/\sqrt{M_\eta(t)M_\eta(t')}$. In particular,
+as $t\downarrow0$ the squared distance from the face is equivalent to
+$$
+\begin{cases}
+ (C/2)t^p\int_0^\infty(1-e^{-v/2})^2v^{-p-1}\,dv & p<2,\\
+ (C/8)t^2\log(1/t) & p=2,\\
+ (\operatorname{Var}_\eta X/8)t^2 & p>2 .
+\end{cases}
+$$
+For $p\le2$ integrate the squared change before normalization, using
+$v=tx$ and at two the truncated second moment $C\log(1/t)$.
+The normalizing change is negligible in square-root norm since
+$|1-M_\eta(t)|$ is $O(t^p)$ below one, $O(t\log(1/t))$ at one and
+$O(t)$ above one. Above two use ordinary mean-square differentiation.
+
+For $n$ observations let $t=u/B_n$, with
+$$
+ B_n=(nC/p)^{1/p}\ (p<2),\quad
+ B_n=\sqrt{(C/2)n\log n}\ (p=2),\quad
+ B_n=\sqrt n\ (p>2).
+$$
+Move nuisance by $h/\sqrt n$. For $p<2$ define
+$$
+ S_n=\sum_i X_i/B_n-nE[(X/B_n)1_{\{X\le B_n\}}],\qquad
+ K(u)=\int_0^\infty(e^{-uv}-1+uv1_{\{v\le1\}})p v^{-p-1}\,dv .
+$$
+Then $S_n\Rightarrow S$ with $\log E e^{-uS}=K(u)$. The limiting
+log likelihood relative to truth is
+$$
+ h^\top Z-h^\top J h/2-uS-K(u),\qquad Z\sim N(0,J)
+$$
+with independence. At $p=2$ replace $S$ by a standard normal and
+$K(u)$ by $u^2/2$. Above two use the joint Gaussian shift with
+information $I$ of the nuisance and $EX-X$ scores. If tilt is held,
+add the face $\alpha$ score to the gap score above two. The extra
+movement is negligible through two since $\sqrt n/B_n\to0$ there.
+
+For details, on $x>0$ the scaled measure $nP(X/B_n\in dv)$ below
+two tends to $p v^{-p-1}dv$ and is bounded by a constant times it.
+The light side contributes $O(n/B_n^2)$ after compensation. Thus the
+[compensated calculation](2026-12-29-gig-faces.md#below-two)
+applies also here, including the characteristic functions. At two
+center the sum by its full mean and use
+$nE[X^2 1_{\{|X|\le B_n\}}]/B_n^2\to1$. The nuisance cross term
+through two is bounded on bounded local sets by a constant times
+$$
+ \sqrt n E[(1+\log(1+X))\min(1,X/B_n)1_{\{X\ge0\}}]
+ +O(\sqrt n/B_n)
+$$
+where the integrand is defined as zero on the negative half-line.
+It vanishes by first moments above one, and below or at one by
+$\min(1,x)\le x^r$ with $p/2<r<p$. The same bounds apply to the
+shift of the normalizer, uniformly along the shrinking nuisance
+segment (allow an arbitrarily small loss in the exponent). Together
+with the ordinary face likelihood expansion this gives joint
+convergence uniformly on compact local sets. Above two the Hessian
+is continuous from the right by integrability. Positive definiteness
+follows from the linear growth of the gap score on the heavy side.
+
+For two bounded convergent local alternatives with limits $z,z'$,
+$nH^2$ tends to
+$$
+ [\Psi(z)+\Psi(z')]/2-\Psi((z+z')/2)
+$$
+where $\Psi=h^\top Jh/2+K(u)$ through two and $\Psi=z^\top I z/2$
+above. Indeed the product affinity is the expectation of the geometric
+mean of the two likelihood ratios. These are uniformly integrable
+since each converges to a ratio of mean one. Take the negative log of
+the limiting product affinity. This proves that local nuisance movement
+does not reduce the leading gap distance through two. Above two project
+out the nuisance scores. This also gives two-point lower bounds at
+scale $1/B_n$: a sufficiently small fixed local separation leaves
+product total variation bounded away from one.
+
+### Which fits select the face?
+
+With the face compatible and the fixed-truth spike regimes excluded,
+the **exact** likelihood, extended to proper faces, selects this face
+with limiting probability
+$$
+ 0\quad(0<p\le1),\qquad 1-1/p\quad(1<p<2),\qquad
+ 1/2\quad(p\ge2).
+$$
+Here the exclusion means $\lambda,\delta,\mu$ cannot all be free.
+For a held negative index the fixed-truth spike regimes are absent.
+The local experiment itself needs no such exclusion.
+
+To see the global reduction, repeat the compactness argument for
+interior truth. The face density is bounded with integrable log
+density. Intervals of positive mass, the spacing argument and the
+density upper bounds still apply. Use the true face likelihood as
+benchmark, approachable on every finite sample. The only possible
+maximizing limit is this same face by the tail and support arguments.
+The same proof confines nearly maximizing interior sequences to any
+fixed neighborhood of the face eventually. Thus maximization can be
+restricted to a small closed half-ball, including only the indicated
+face. Approximation from the interior makes this reduction valid
+also for a competing excluded limit.
+
+There is strict concavity in a sufficiently small such neighborhood
+with probability tending to one. In the unrestricted chart the
+nuisance block of the average Hessian tends to $-J$ as the neighborhood
+shrinks, by the face derivative envelopes and differentiation of
+$\log M_\eta(t)$. The gap curvature is $-\operatorname{Var}_{\eta,t}X$.
+Through two its magnitude diverges as the true point is approached
+by Fatou applied to squared differences of independent copies. Each
+mixed derivative divided by this standard deviation vanishes: it is
+a covariance with a uniformly square-integrable nuisance score.
+Truncate that score to a compact interval, where the covariance
+divided by the standard deviation vanishes since
+$E|X|/\sqrt{\operatorname{Var} X}\to0$ for the approaching laws.
+The latter follows by cutting off $|X|$ at a large constant, applying
+Cauchy–Schwarz and using uniform tightness. Control the discarded
+score by Cauchy–Schwarz as well. Above two use continuity and positive
+information. The held-tilt restriction is affine, so preserves the
+concavity. At $t=0$ take continuous limits.
+
+The compact argmax and sphere argument in the
+[GIG analysis](2026-12-29-gig-faces.md#global-fit-and-exact-selection)
+now applies locally. The scaled optimizer converges to the maximizer
+of the displayed experiment over $u\ge0$. Below two this is the
+minimum of $uS+K(u)$ in the gap coordinate, at two the positive
+part of a centered normal, and above two the information projection
+onto the half-space. For $p\le1$ the limiting gap is strictly positive
+almost surely. For $p>1$, to determine exact selection use the sign
+of the inward derivative at the fitted face. The face nuisance estimate
+has error $O_P(1/\sqrt n)$. Through two the sample derivative divided
+by $B_n$ therefore differs by $o_P(1)$ from $(nEX-\sum X_i)/B_n$
+because the face mean is smooth above one. This includes the extra
+held-tilt term. Its limiting sign gives the displayed probabilities
+by the [stable sign calculation](2026-12-29-gig-faces.md#global-fit-and-exact-selection).
+Above two the adjusted derivative has the centered efficient normal
+limit. None of the sign variables has an atom at zero. Under bounded
+moving alternatives use the limiting likelihood ratio to tilt these
+joint limits. This proves the gap rate is attainable locally for
+these exact fits.
+
+## Numerical checks and scope
+
+Run `python3 -W error dev/research/evaluations/2026-12-29-gh-geometry.py`
+from the repository root with mpmath. The [script](2026-12-29-gh-geometry.py)
+uses 85 decimal digits, Bessel integrals and direct inverse gamma
+quadrature. It checks three spike exponents, the off-location path,
+both critical products, the two normal constructions, a separated
+pair with index $0.75$ and five skew t distance regimes. With
+$\alpha=2,\delta=1,p=2$ and displacements $0,1,2$, it gives a face log
+likelihood of $-4.086280720285978$. The R tests also use `besselK`.
+At gap $10^{-23}$ the leading logarithmic distance at $p=2$ has
+relative error about 1.6 percent. These are checks of selected values.
+
+The [fitter](../../../univariateML-cpp/include/cppunivariate/distributions/gh/README.md)
+does not optimize every comparison above. Exact estimator results do
+not certify local candidates. The analysis does not give a full
+classification of small-sample ties or joint experiments at all
+intersections, including the symmetric Student corner. The moving
+alternatives keep the base index fixed. Independent proof review,
+uniform inference across changing indices and formal verification
+remain separate from the evidence for
+[#151](https://github.com/JonasMoss/univariateML/issues/151).
