@@ -652,9 +652,15 @@ The other shape $r$ ranges over $[-1,1)$.
   limit independent of the shape error. The [regular proof](../../lean/Asymptotics/Families/FKMLContactShiftLimit.lean)
   gives the same independence, including at the lower shape bound. The shape law agrees with the fit at known location.
 
-Eight subsets per regime remain. With the contact shape held, these
-are scale with the opposite shape, and both location and scale with
-the opposite shape. With the contact shape free, each nonempty subset
+* With [scale and the opposite shape](../../lean/Asymptotics/Families/FKMLContactScaleOppositeFast.lean)
+  free and $r\ge 1/2$, the [scale pinning proof](../../lean/Asymptotics/Families/FKMLContactScaleOppositePin.lean)
+  gives the same independent exponential law for $n(1-\hat\sigma)$.
+  The shape has the same limit as when fitted alone.
+
+Eight regular subsets and seven each for critical and fractional remain.
+With the contact shape held, these are scale with the opposite shape
+in the regular case and both location and scale with the opposite
+shape in all three cases. With the contact shape free, each nonempty subset
 of location and scale remains, with the opposite shape held or free.
 When location is free and the contact shape held, the endpoint limit
 already holds with nuisance parameters free. This count excludes

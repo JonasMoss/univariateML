@@ -205,6 +205,15 @@ public import Asymptotics.Families.FKMLContactRegularShiftExpansion
 public import Asymptotics.Families.FKMLContactGapShiftCost
 public import Asymptotics.Families.FKMLContactLocOppositeRegularJoint
 public import Asymptotics.Families.FKMLContactShiftLimit
+public import Asymptotics.Families.FKMLContactDirection
+public import Asymptotics.Families.FKMLContactScaleOpposite
+public import Asymptotics.Families.FKMLContactScaleOppositeSample
+public import Asymptotics.Families.FKMLContactRegularScaleUpper
+public import Asymptotics.Families.FKMLContactGapScaleDistance
+public import Asymptotics.Families.FKMLContactGapScaleOpposite
+public import Asymptotics.Families.FKMLContactScaleOppositeTransfer
+public import Asymptotics.Families.FKMLContactScaleOppositePin
+public import Asymptotics.Families.FKMLContactScaleOppositeFast
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass

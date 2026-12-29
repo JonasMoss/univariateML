@@ -252,6 +252,8 @@ laws certifies the output of the numerical search.
   laws in Lean for each regular, critical and fractional opposite side.
   Both orientations cover the four single coefficients, the shape pair,
   location with scale and location with the opposite shape.
+  The critical and fractional cases also cover scale with the opposite
+  shape, bringing each to eight of 15.
 * [Uniform truth with holds](contact.md#uniform-truth-with-holds)
   covers all 15 nonempty free subsets in Lean. The joint laws include both ends
   of the maximizing location interval when scale is held. With location
