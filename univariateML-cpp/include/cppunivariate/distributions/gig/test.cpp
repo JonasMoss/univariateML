@@ -39,6 +39,26 @@ TEST_CASE("gig: inverse Gaussian special case and reciprocal symmetry") {
   CHECK(std::isnan(cppunivariate::distributions::qgig(2.,.5,1.,1.,true,false)));
 }
 
+TEST_CASE("gig: wide log-scale quantiles and their reciprocals") {
+  // Independent upper incomplete gamma bounds, see the dossier (#156).
+  const double p=1.6427283930225955e-7;
+  for (const auto& row : std::array<std::array<double,2>,4>{{
+      {9.260541887984375e-61,5.9124808516581127588e-62},
+      {1e-120,6.93163278922356582e-122},
+      {1e-215,7.4661540118938455691e-217},
+      {1e-295,7.7900339794139630321e-297}}}) {
+    const double z=row[0];
+    CAPTURE(z);
+    for (bool logp : {false,true}) {
+      const double prob=logp ? std::log(p) : p;
+      const double x=cppunivariate::distributions::qgig(prob,-z,z,z,true,logp);
+      const double y=cppunivariate::distributions::qgig(prob,z,z,z,false,logp);
+      CHECK(std::abs(x/row[1]-1)<1e-11);
+      CHECK(std::abs(y*row[1]-1)<1e-11);
+    }
+  }
+}
+
 TEST_CASE("gig: all eight hold patterns and independent golden") {
   const auto g=mltest::load_distribution_golden("gig");
   const auto x=mltest::as_span(g.data);

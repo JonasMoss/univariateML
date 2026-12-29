@@ -53,7 +53,11 @@ inline double qgig(double p, double lambda, double chi, double psi, bool lower_t
     if (e>0) lo = d;
     else hi = d;
     const auto next = d+e*a;
-    d = next>lo && next<hi ? next : (lo+hi)/2;
+    // On broad laws a Newton step deep in a tail can advance by
+    // just one log unit for hundreds of steps. After ten iterations
+    // reserve every other step for bisection of the remaining bracket.
+    const bool bisect = i>=10 && i%2==0;
+    d = !bisect && next>lo && next<hi ? next : (lo+hi)/2;
   }
   return special::kNaN;
 }

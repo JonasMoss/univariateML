@@ -14,6 +14,11 @@ test_that("GIG uses the Bessel normalizer and can invert log tails below underfl
                  tolerance = 1e-11)
   }
   expect_identical(p(2, 0, 4e100, 1e100), .5)
+  z <- 9.260541887984375e-61
+  prob <- 1.6427283930225955e-7
+  ref <- 5.912480851658113e-62
+  expect_equal(q(prob, -z, z, z)/ref, 1, tolerance = 1e-11)
+  expect_equal(q(prob, z, z, z, lower.tail = FALSE)*ref, 1, tolerance = 1e-11)
 })
 
 test_that("GIG reports the actual holds, likelihood and degrees of freedom", {

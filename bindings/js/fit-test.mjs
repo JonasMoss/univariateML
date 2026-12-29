@@ -479,6 +479,13 @@ test('hyperbolic holds preserve certification and change the admissible limits',
  assert.equal(side.estimates.mu,-.1);
 });
 
+test('gig resolves reciprocal quantiles on a broad log scale',()=>{
+ const z=9.260541887984375e-61, prob=Float64Array.of(1.6427283930225955e-7);
+ const ref=5.912480851658113e-62;
+ assert.ok(Math.abs(m.qgig(prob,[-z,z,z],true,false)[0]/ref-1)<1e-11);
+ assert.ok(Math.abs(m.qgig(prob,[z,z,z],false,false)[0]*ref-1)<1e-11);
+});
+
 test('gig distinguishes reciprocal limits, a finite fit and an iteration cap',()=>{
  const x=new Float64Array([1,3,3,3]);
  const g=m.fitgig(x,{},{});
