@@ -1,7 +1,8 @@
 file,expression,proof
 bindings/common/count_maximizers.hpp,outcome.unique = set.singleton(),dev/design/maximizer-sets.md#inventory (singleton after hold slicing)
 bindings/common/count_maximizers.hpp,outcome.uniqueness_known = true,dev/design/maximizer-sets.md#inventory (singleton after hold slicing)
-univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,"out.singleton_proved=bbinom_detail::size_ratio_sign(mx,gap+1,alpha_fixed,beta_fixed)<0 && (gap==0 || bbinom_detail::size_ratio_sign(mx,gap,alpha_fixed,beta_fixed)>0)",univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md
+univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,out.singleton_proved=true,dev/research/evaluations/2026-12-29-bbinom-size.md
+univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,out.singleton_proved=true,dev/research/evaluations/2026-12-29-bbinom-size.md
 univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,result.singleton_proved=!free_a && !free_b,univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md
 univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,out.singleton_proved=out.singleton_proved || (!std::isnan(size) && ((!free_a && !free_b) || (size==1 && free_a!=free_b))),univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md
 univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md

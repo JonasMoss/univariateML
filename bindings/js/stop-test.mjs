@@ -465,6 +465,23 @@ test('Fully held CMP evaluation uses its fixed cap and fails numerically', () =>
   });
 });
 
+test('bbinom certifies a remote size and identifies the negative binomial limit', () => {
+  const x=[2,4,0,1,4,0,1,2,1,4,3,3,0,1,0,0];
+  const fit=api.bbinom.fit(x,{beta:1e9});
+  assert.equal(fit.certified,true);
+  assert.equal(fit.estimates.size,564234131);
+  assert.ok(Math.abs(fit.estimates.alpha-2.880010114647486)<3e-10);
+  assert.throws(()=>api.bbinom.fit(x,{beta:1e9},{iterlim:1}),e=>e.kind==='budget');
+  assert.throws(()=>api.bbinom.fit([0,0,0,2],{alpha:1}),e=>e.kind==='limit' && e.model==='nbinom');
+  assert.equal(api.bbinom.fit([0,0,0,2],{alpha:.99}).estimates.size,32);
+  assert.throws(()=>api.bbinom.fit([0,0,0,10],{alpha:1}),e=>{
+    assert.equal(e.kind,'limit');
+    assert.equal(e.model,'nbinom');
+    assert.deepEqual(e.estimates,{size:1,prob:1/3.5});
+    return true;
+  });
+});
+
 test('bbinom fixed-size coefficient certificate and uncertified inclusion fallback', () => {
   const x=[...Array(10).fill(0),...Array(12).fill(1),...Array(9).fill(2),...Array(4).fill(3)];
   for(const held of [{size:3},{size:3,alpha:2},{size:3,beta:3}]) {

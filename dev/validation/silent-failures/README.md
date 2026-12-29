@@ -23,6 +23,7 @@ script beside it regenerates the references behind the regression tests.
 | `logitnorm` fit | log odds near one cancelled | sigma wrong in the sixth digit |
 | `slash` fit, `sigma` held | uniqueness claimed at an exact tie | both maxima are now returned |
 | `hyper`, `bbinom`, `nhyper` fits | a spent search budget returned the best point so far | stops and names the better limit |
+| `bbinom` with size free | a rising profile stopped at the grid cap | [size bounds](../../research/evaluations/2026-12-29-bbinom-size.md) give 564234131 trials with beta held at 1e9 and certify negative-binomial limits with alpha held |
 | `st` fit | starts in units of the range missed the peak beside an outlier | log likelihood -110.0, now -79.4 |
 
 Hangs went too: `phyper`, `pnhyper`, `dpig`, and the free `dgamma` fit.
@@ -62,8 +63,5 @@ high-precision [references](student.py).
 
 ## Still open
 
-- A free-size `bbinom` fit searches sizes up to 1e7. The profile can still
-  rise there; the fit is then returned uncertified
-  ([#124](https://github.com/JonasMoss/univariateML/issues/124)).
 - Some joint `nhyper` fits take 30 to 50 seconds
   ([#123](https://github.com/JonasMoss/univariateML/issues/123)).

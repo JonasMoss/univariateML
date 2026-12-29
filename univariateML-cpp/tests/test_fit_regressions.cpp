@@ -267,12 +267,13 @@ TEST_CASE("hyper: an unfinished search names the better limit or a sensible urn"
   CHECK(h.logLik >= ref_hyper_held[0] - 1e-8);
 }
 
-TEST_CASE("bbinom: an unfinished size search names the better limit or a far size") {
+TEST_CASE("bbinom: the unbounded size search certifies limits and remote maxima") {
   // The old searches stopped at sizes 3000, 579 and 462, below larger sizes
   // that in turn stay below the negative binomial limit.
   const auto losing = [](const std::vector<int>& x, double alpha, double limit) {
     const auto r = um::bbinom_mle({x.data(), x.size()}, NAN, 1e-10, 500, alpha, NAN);
-    CHECK(um::outcome(r).kind == um::OutcomeKind::Budget);
+    CHECK(um::outcome(r).kind == um::OutcomeKind::Limit);
+    CHECK(um::outcome(r).certified);
     CHECK(r.stop_detail.limit_model == um::StopModel::Nbinom);
     close(r.stop_detail.limit_loglik, limit);
     CHECK(r.logLik < r.stop_detail.limit_loglik);
@@ -284,11 +285,20 @@ TEST_CASE("bbinom: an unfinished size search names the better limit or a far siz
   const std::vector<int> x{107, 93, 134, 116, 57, 77, 236, 117};
   const auto r = um::bbinom_mle({x.data(), x.size()}, NAN, 1e-10, 500, 5, NAN);
   REQUIRE(r.status == um::BbinomStatus::Ok);
-  CHECK_FALSE(um::outcome(r).certified);
+  CHECK(um::outcome(r).certified);
   CHECK(r.size == 1556);
   relative(r.beta, ref_bbinom_large_size[0]);
   close(r.logLik, ref_bbinom_large_size[1]);
   CHECK(r.logLik > r.stop_detail.limit_loglik);
+
+  const std::vector<int> tall{2,4,0,1,4,0,1,2,1,4,3,3,0,1,0,0};
+  const auto far=um::bbinom_mle({tall.data(),tall.size()},NAN,1e-10,500,NAN,1e9);
+  REQUIRE(far.status == um::BbinomStatus::Ok);
+  CHECK(um::outcome(far).certified);
+  CHECK(far.size == 564234131);
+  relative(far.alpha,ref_bbinom_beyond_cap[0]);
+  close(far.logLik,ref_bbinom_beyond_cap[1]);
+  CHECK(far.logLik > ref_bbinom_last_size[1]);
 }
 
 TEST_CASE("nhyper: an unfinished urn search names the better limit or a far urn") {
