@@ -94,7 +94,7 @@ const names=['power','power','exponential','finite','finite','finite','jump'], r
 el('out0').textContent='Left '+names[group(A)]+' · Right '+names[group(B)]
 el('out1').innerHTML='Left '+rates[group(A)]+' · Right '+(group(B)===5?'n<sup>'+fmt(B)+'</sup>':rates[group(B)])
 const mixed=Math.min(A,B)<.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
-el('out2').textContent=A===1&&B===1?'Uniform · 15/15 joint laws':Math.min(A,B)>.5&&Math.max(A,B)<1?'Fractional pair · 15/15 joint laws':Math.max(A,B)<.5?'Regular pair · 15/15 joint laws':mixed?'Mixed · 15/15 joint laws':Math.max(A,B)===.5?(A===B?'Double critical · 15/15 joint laws':'Critical + regular · 15/15 joint laws'):Math.min(A,B)===.5&&Math.max(A,B)<1?'Critical + fractional · 2/15 global laws (either shape alone)':'Finite endpoint gap results · joint law pending'
+el('out2').textContent=A===1&&B===1?'Uniform · 15/15 joint laws':Math.min(A,B)>.5&&Math.max(A,B)<1?'Fractional pair · 15/15 joint laws':Math.max(A,B)<.5?'Regular pair · 15/15 joint laws':mixed?'Mixed · 15/15 joint laws':Math.max(A,B)===.5?(A===B?'Double critical · 15/15 joint laws':'Critical + regular · 15/15 joint laws'):Math.min(A,B)===.5&&Math.max(A,B)<1?'Critical + fractional · 4/15 global laws (all single-parameter fits)':'Finite endpoint gap results · joint law pending'
 }
 function density(){
 const T=(t,l)=>t===0?l:Math.expm1(t*l)/t,q=u=>T(A,Math.log(u))-T(B,Math.log1p(-u)),D=q(.75)-q(.25),m=q(.5),L=A>0?(-1/A-m)/D:-Infinity,R=B>0?(1/B-m)/D:Infinity

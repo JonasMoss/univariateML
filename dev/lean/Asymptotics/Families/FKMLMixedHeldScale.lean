@@ -75,9 +75,9 @@ variable {Q : ℕ → Ω → Chart}
 
 /-- The outward shift is the relative scale error when only scale varies.
 The fitted log-scale score splits into the outward and central scores. -/
-theorem held_scale_equation_closed (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+theorem held_scale_equation_wide (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
-    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) 1)
     (hf : HeldFit s hq q.1.1 none (some q.2.1) (some q.2.2) Q) :
     ∀ᵐ w ∂P, ∀ᶠ n in atTop,
       let x := orient d q
@@ -137,6 +137,20 @@ theorem held_scale_equation_closed (s : IIDSample P unitLaw) (d : Bool) (hq : q 
     rfl
   rw [fromSide_obs s d hi, fit_gap (orient_domain d hq) ht0 htz hph, hez, hshift,
     div_mul_eq_mul_div]
+
+theorem held_scale_equation_closed (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+    (hf : HeldFit s hq q.1.1 none (some q.2.1) (some q.2.2) Q) :
+    ∀ᵐ w ∂P, ∀ᶠ n in atTop,
+      let x := orient d q
+      let v := fun i ↦ mark d (fittedProb (Q n w) (physical q (s.obs i w)))
+      let h := shift x (orient d (Q n w))
+      (∑ i ∈ Finset.range n, (A x.2.1 x.2.2 (v i) + score x.2.1 x.2.2 (v i) 0)) = 0 ∧
+      1 + h = (Q n w).1.2 / q.1.2 ∧
+      ∀ i < n, v i ∈ Ioo (0 : ℝ) 1 ∧
+        gap x.2.1 x.2.2 ((fromSide s d).obs i w) + h = (1 + h) * gap x.2.1 x.2.2 (v i) :=
+  held_scale_equation_wide s d hq ht ⟨hr.1, by linarith [hr.2]⟩ hf
 
 theorem held_scale_equation (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)

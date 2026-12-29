@@ -689,7 +689,7 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
-**One critical side and one fractional side (two global laws in Lean).**
+**One critical side and one fractional side (four global laws in Lean).**
 Read the uniform quantile from the critical end and write $c=1/2$ and
 $c<t<1$ for the two shapes. The endpoint units are the respective true
 half-widths $\sigma/c$ and $\sigma/t$. The [joint score law](../../lean/Asymptotics/Families/FKMLTransitionScore.lean)
@@ -751,8 +751,26 @@ The opposite endpoint stays fixed. After subtracting the centered critical
 pole, the score has finite variance, so its sum is negligible at the
 critical rate. The fitted outward displacement tracks the standardized
 reciprocal-gap sum. Converting this displacement back to a shape error
-gives the factor $-1/2$. The location-only and scale-only fits and the
-eleven multi-parameter global laws remain open under issue #142.
+gives the factor $-1/2$.
+
+For the [location-only and scale-only global fits](../../lean/Asymptotics/Families/FKMLTransitionLinked.lean),
+let $s=1$ for a right fractional endpoint and $s=-1$ for a left one.
+The two limits, stated separately, are
+$$
+ n^t s\,\frac{t(\widehat\mu_n-\mu)}{\sigma}\Rightarrow U,
+ \qquad
+ n^t\left(\frac{\widehat\sigma_n}{\sigma}-1\right)\Rightarrow U.
+$$
+In endpoint units, a fractional displacement $h$ moves the critical end
+by $-ch/t$ for location and by $h$ for scale. Subtracting [both inverse
+gaps](../../lean/Asymptotics/Families/FKMLTransitionDrift.lean) controls the
+[score error](../../lean/Asymptotics/Families/FKMLTransitionPair.lean) even
+near a support boundary. At the fractional pole root the critical pole
+sum is negligible on the $n^t$ scale. [Monotonicity](../../lean/Asymptotics/Families/FKMLTransitionBalance.lean)
+then bounds the fitted fractional score, giving the [optimizer limit](../../lean/Asymptotics/Families/FKMLTransitionTransfer.lean)
+without a preliminary rate assumption. The same proof works for any
+smaller shape in $[1/2,t)$. The eleven multi-parameter global laws
+remain open under issue #142.
 
 **Two critical sides (all 15 global laws in Lean).**
 At $(1/2,1/2)$ the [joint score theorem](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)

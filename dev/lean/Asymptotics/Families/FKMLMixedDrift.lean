@@ -105,7 +105,7 @@ private theorem cutoff {b k : ℝ} (hb : 0 < b) (hk : 0 < k) :
     (eventually_nhdsWithin_of_eventually_nhds (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)))).and
     (h.eventually (ge_mem_nhds hk))).exists
 
-private theorem envelope (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
+private theorem envelope (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ C ≥ (400 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, p ≤ 1 / 2 → |curvature t r p + (1/t-1) / (gap t r p)^2| ≤
       C + ε * ((1/t-1) / (gap t r p)^2) := by
@@ -181,7 +181,7 @@ theorem signed_increment_closed (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
       a * (regularPart q u - regularPart q p) ≤
         (C + 300 * weight q.2.2 p) * |gap q.2.1 q.2.2 u - gap q.2.1 q.2.2 p| +
         ε * |basePole q.2.1 q.2.2 u - basePole q.2.1 q.2.2 p| := by
-  obtain ⟨C,hC,h⟩ := envelope ht hr hε
+  obtain ⟨C,hC,h⟩ := envelope ht ⟨hr.1, by linarith [hr.2]⟩ hε
   have hr' : q.2.2 ∈ Icc (-1 : ℝ) 1 := ⟨hr.1,by linarith [hr.2]⟩
   have ht0 : 0 < q.2.1 := by linarith [ht.1]
   have hc : 0 < C := by linarith

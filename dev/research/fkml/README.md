@@ -205,11 +205,12 @@ laws certifies the output of the numerical search.
 * With a critical side and a fractional side, Lean proves the
   [joint endpoint optimizer, gain and shape-score law](../../lean/Asymptotics/Families/FKMLTransitionOracle.lean)
   for the separated criterion. The [hold geometry](../../lean/Asymptotics/Families/FKMLTransitionDirections.lean)
-  covers the eleven fits with at least two free parameters. Lean also
-  proves the global MLE laws with only the [fractional shape](../../lean/Asymptotics/Families/FKMLTransitionFast.lean)
-  or only the [critical shape](../../lean/Asymptotics/Families/FKMLTransitionCritical.lean)
-  free in either orientation. The other thirteen global laws remain open
-  under issue #142.
+  covers the eleven fits with at least two free parameters. Their global
+  MLE laws remain open under issue #142. Lean proves all four
+  single-parameter global laws in either orientation, covering the
+  [fractional shape](../../lean/Asymptotics/Families/FKMLTransitionFast.lean),
+  [critical shape](../../lean/Asymptotics/Families/FKMLTransitionCritical.lean),
+  [location and scale](../../lean/Asymptotics/Families/FKMLTransitionLinked.lean).
 * At $(1/2,1/2)$ Lean proves [all 15 global MLE laws and their gains](../../lean/Asymptotics/Families/FKMLDoubleGlobal.lean).
   The two endpoint errors have rate $\sqrt{n\log n}$ and the ordinary
   shape errors have rate $\sqrt n$. The [joint score law](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
