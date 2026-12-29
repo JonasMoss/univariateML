@@ -647,8 +647,11 @@ The other shape $r$ ranges over $[-1,1)$.
   Poisson score root divided by $1+r$. Location has the same limit at
   a left contact and its negative at a right contact. The scaled contact
   displacement retains its independent exponential law.
+* With [location and the opposite shape](../../lean/Asymptotics/Families/FKMLContactOppositeFast.lean)
+  free and $1/2\le r<1$, location has its exponential limit independently
+  of the shape error. The shape law agrees with the fit at known location.
 
-The nine subsets per regime still awaiting joint proofs each combine
+The subsets still awaiting joint proofs each combine
 at least one shape with location, scale or both.
 When location is free and the contact shape held, the endpoint limit
 already holds with nuisance parameters free. This count excludes

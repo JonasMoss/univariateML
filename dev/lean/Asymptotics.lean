@@ -186,6 +186,17 @@ public import Asymptotics.Families.FKMLContactLocScaleFractionalSample
 public import Asymptotics.Families.FKMLContactLocScaleFractionalControls
 public import Asymptotics.Families.FKMLContactRegularAbsorb
 public import Asymptotics.Families.FKMLContactFractionalFit
+public import Asymptotics.Families.FKMLContactLocOpposite
+public import Asymptotics.Families.FKMLContactRegularOppositeNorm
+public import Asymptotics.Families.FKMLContactRegularOpposite
+public import Asymptotics.Families.FKMLContactGapOppositeAux
+public import Asymptotics.Families.FKMLContactGapOppositeCompare
+public import Asymptotics.Families.FKMLContactResidual
+public import Asymptotics.Families.FKMLContactResidualBound
+public import Asymptotics.Families.FKMLContactOppositeResidual
+public import Asymptotics.Families.FKMLContactGapOpposite
+public import Asymptotics.Families.FKMLContactOppositeFast
+public import Asymptotics.Families.FKMLContactLocOppositeRegularScore
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass

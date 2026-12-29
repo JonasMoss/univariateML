@@ -72,12 +72,12 @@ theorem loc_scale_accurate (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t
   let H := fun n w ↦ t*sampleMin (leftGaps s 1 t) n w+(1+t)*((Q n w).1.2-1)
   have hf : ∀ᶠ i in highProbability P, (i.1:ℝ)^t*H i.1 i.2 ∈ FKMLJoint.region t 1 g i.1 i.2 :=
     hs.mono fun _ hi ↦ hi.2.2.2.2.1
-  have ha := fractional_absorb s ht (H:=H) (fractional_shift_small s ht hm h) hf
+  have ha := fractional_absorb_closed s ⟨ht.1.le,ht.2⟩ (H:=H) (fractional_shift_small s ht hm h) hf
     (show 0 < k/(D*B) by positivity)
   have hu := (scale_noise_small (fromSide s true) ht).abs
   rw [abs_zero] at hu
   filter_upwards [hs,ha,hW,hu.eventually (ge_mem_nhds (by positivity : 0 < ε/8)),
-    (fractional_min_small s ht).eventually (ge_mem_nhds (by positivity : 0 < ε/8/(D*B)))]
+    (fractional_min_small s ⟨ht.1.le,ht.2⟩).eventually (ge_mem_nhds (by positivity : 0 < ε/8/(D*B)))]
     with i hi hi' hw hu' hmin h0
   obtain ⟨hn,hm0,hσ,hsmall,hfeasible,hg,hp,v,hv,hz⟩ := hi
   have he := scale_bound (fromSide s true) g ht hn (show k ∈ Ioc (0:ℝ) (1/2) from

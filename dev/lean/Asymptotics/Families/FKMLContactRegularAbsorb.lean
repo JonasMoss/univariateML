@@ -22,7 +22,7 @@ open Asymptotics.FKMLFractional Asymptotics.FKMLMixed Asymptotics.Face
 namespace Asymptotics.FKMLContact
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-  (s : IIDSample P unitLaw) {t : ℝ} (ht : t ∈ Ioo (1/2:ℝ) 1)
+  (s : IIDSample P unitLaw) {t : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1)
 
 private def secant (t x h : ℝ) := (1/t-1)/(x*(x+h))
 
@@ -40,7 +40,7 @@ private theorem secant_lower {M : ℝ} (hM : 0 < M) :
   have ht0 : 0 < t := by linarith [ht.1]
   have hb := sub_pos.mpr ((one_lt_div ht0).mpr ht.2)
   let u := orientedRight s
-  obtain ⟨δ,hδ,h⟩ := pole_dominates u ht hr hM
+  obtain ⟨δ,hδ,h⟩ := pole_dominates_closed u ht hr hM
   refine ⟨δ,hδ,?_⟩
   refine highProbability_of_ae_imp (Eventually.of_forall (fun _ ↦ True.intro)) ?_ ?_
   · intro n
@@ -65,7 +65,7 @@ private theorem secant_lower {M : ℝ} (hM : 0 < M) :
   rw [hg,pole_diff hj (add_pos hj hδ),abs_mul,abs_neg,abs_of_pos hδ,abs_of_pos hs,mul_comm]
 
 include ht in
-theorem fractional_absorb {H : ℕ → Ω → ℝ}
+theorem fractional_absorb_closed {H : ℕ → Ω → ℝ}
     (hH : Tendsto (fun i ↦ H i.1 i.2) (highProbability P) (𝓝 0))
     (hf : ∀ᶠ i in highProbability P,
       (i.1:ℝ)^t*H i.1 i.2 ∈ FKMLJoint.region t 1 (rightGaps s 1 t) i.1 i.2)

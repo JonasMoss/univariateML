@@ -56,18 +56,19 @@ theorem fractional_weight :
   change |empiricalMean (fromSide s true) f i.1 i.2 - ∫ p, f p ∂unitLaw| < 1 at he
   linarith only [(abs_lt.mp he).2,le_abs_self (∫ p, f p ∂unitLaw)]
 
-include ht in
+variable (hc : t ∈ Ico (1/2:ℝ) 1)
+include hc in
 theorem fractional_min_small :
     Tendsto (fun i ↦ sampleMin (leftGaps s 1 t) i.1 i.2 * (i.1:ℝ)/(i.1:ℝ)^t)
       (highProbability P) (𝓝 0) := by
   let := isProbabilityMeasure_expMeasure (by norm_num : 0 < (1/2:ℝ))
-  have hr : t ∈ Icc (-1:ℝ) 1 := ⟨by linarith [ht.1],ht.2.le⟩
+  have hr : t ∈ Icc (-1:ℝ) 1 := ⟨by linarith [hc.1],hc.2.le⟩
   rw [Metric.tendsto_nhds]
   intro ε hε
   apply highProbability_of_bounded (boundedInProbability_of_limit (gap_limit s hr))
   intro R hR
   have hd : Tendsto (fun n : ℕ ↦ R/(n:ℝ)^t) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop ((tendsto_rpow_atTop (by linarith [ht.1] : 0 < t)).comp
+    tendsto_const_nhds.div_atTop ((tendsto_rpow_atTop (by linarith [hc.1] : 0 < t)).comp
       tendsto_natCast_atTop_atTop)
   filter_upwards [highProbability_atTop P (hd.eventually (gt_mem_nhds hε))] with i hi hb
   rw [dist_zero_right,norm_div,Real.norm_of_nonneg (by positivity : 0 ≤ (i.1:ℝ)^t),mul_comm]
