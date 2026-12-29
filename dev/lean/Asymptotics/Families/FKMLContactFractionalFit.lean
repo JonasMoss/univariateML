@@ -63,7 +63,7 @@ theorem loc_scale_accurate (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s t
   have hk : 0 < k := by unfold k; positivity
   have hk' : k ≤ 1/6 := min_le_left _ _
   have hkR := (le_div_iff₀ hR).mp (show k ≤ ε/24/R from min_le_right _ _)
-  obtain ⟨C,hC,hb⟩ := fractional_increment ht hk
+  obtain ⟨C,hC,hb⟩ := fractional_increment ⟨ht.1.le,ht.2⟩ hk
   obtain ⟨B,hB,hW⟩ := fractional_weight s ht
   let D := 3*C+2
   have hD : 0 < D := by unfold D; positivity
