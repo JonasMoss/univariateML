@@ -107,6 +107,8 @@ public import Asymptotics.Families.FKMLTransitionFit
 public import Asymptotics.Families.FKMLTransitionCompare
 public import Asymptotics.Families.FKMLTransitionSlope
 public import Asymptotics.Families.FKMLTransitionCorrection
+public import Asymptotics.Families.FKMLTransitionSample
+public import Asymptotics.Families.FKMLTransitionGain
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
