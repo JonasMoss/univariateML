@@ -144,10 +144,10 @@ def bbinom_profile(x, size, alpha=None, beta=None):
     return [mp.exp(t), value(t)]
 
 
-def bbinom_size(x, size, alpha):
+def bbinom_size(x, size, alpha=None, beta=None):
     """The same, checking that the size beats its neighbours."""
-    best = bbinom_profile(x, size, alpha)
-    assert all(bbinom_profile(x, size + d, alpha)[1] < best[1] for d in (-50, -1, 1, 50))
+    best = bbinom_profile(x, size, alpha, beta)
+    assert all(bbinom_profile(x, size + d, alpha, beta)[1] < best[1] for d in (-50, -1, 1, 50))
     return best
 
 
@@ -226,6 +226,7 @@ def references():
         'bbinom_limit_three': negative_binomial([0, 14, 3], mpf(2.61)),
         'bbinom_large_size': bbinom_size([107, 93, 134, 116, 57, 77, 236, 117], 1556, 5),
         'bbinom_last_size': bbinom_profile(TALL, 10 ** 7, beta=1e9),
+        'bbinom_beyond_cap': bbinom_size(TALL, 564234131, beta=1e9),
         'nhyper_limit': negative_binomial([5, 9, 2, 10, 5, 6, 5000], 1, 1),
         'nhyper_limit_large': negative_binomial(LARGE, 999988, 999988),
         'nhyper_urn': nhyper([293, 208, 240, 164, 240, 210], 51, 617, 19),

@@ -107,7 +107,9 @@ test_that("bbinom: P3 unfinished optimizer stops", {
 
 test_that("bbinom: retained free-size guards identify the unresolved profile", {
   expect_error(mlbbinom(c(0,1,2,4,8),size=NULL), "binomial and two-point limits.*no usable bound")
-  expect_identical(attr(mlbbinom(c(0,1,2,4,8),size=NULL,beta=1e9), "certified"), FALSE)
+  far <- mlbbinom(c(0,1,2,4,8),size=NULL,beta=1e9)
+  expect_true(attr(far, "certified"))
+  expect_equal(unname(far["size"]),2079866221,tolerance=0)
   # Fixed alpha with beta proportional to size approaches NB with that
   # alpha held. Reflecting x to N-x would change the observed sample.
   x <- 0:10; alpha <- 2; mu <- 3
@@ -132,7 +134,7 @@ test_that("held beta free-size fit has a certified tail", {
  expect_true(attr(zero,"certified"));expect_false(attr(zero,"unique"))
  expect_equal(attr(zero,"free_positive_shapes"),c(1,0))
  expect_equal(as.numeric(logLik(zero)),0)
- expect_identical(attr(mlbbinom(x,size=NULL,beta=1e9), "certified"), FALSE)
+ expect_true(attr(mlbbinom(x,size=NULL,beta=1e9), "certified"))
 })
 
 test_that("seeded held-beta profiles agree with dense size enumeration", {
@@ -159,9 +161,17 @@ test_that("held alpha free-size certificates and stopping outcomes", {
   expect_equal(attr(zero,"free_positive_shapes"),c(0,1))
   expect_equal(as.numeric(logLik(zero)),0)
   expect_error(mlbbinom(c(3,3),size=NULL,alpha=1), "point mass")
-  expect_identical(attr(mlbbinom(c(0,1001),size=NULL,alpha=1), "certified"), FALSE)
-  # Every size visited loses to the negative binomial limit.
-  expect_error(mlbbinom(c(0,0,0,10),size=NULL,alpha=1), class="univariateML_budget")
+  expect_true(attr(mlbbinom(c(0,1001),size=NULL,alpha=1), "certified"))
+  x <- c(0,0,0,10)
+  e <- tryCatch(mlbbinom(x,size=NULL,alpha=1),error=identity)
+  expect_s3_class(e,"univariateML_limit")
+  expect_identical(e$model,"nbinom")
+  expect_equal(e$estimates,c(size=1,prob=1/3.5))
+  expect_equal(e$limit_loglik,sum(dnbinom(x,size=1,mu=mean(x),log=TRUE)))
+  expect_match(conditionMessage(e),"mlnbinom")
+  flat <- c(0,0,0,2)
+  expect_error(mlbbinom(flat,size=NULL,alpha=1),class="univariateML_limit")
+  expect_equal(unname(mlbbinom(flat,size=NULL,alpha=.99)["size"]),32,tolerance=0)
 })
 
 test_that("signed zero-score face and small finite gains are distinguished", {
@@ -224,13 +234,15 @@ test_that("unattainable coefficient accuracy stops with a finite witness", {
   }
 })
 
-test_that("uncertified bbinom coefficients meet the local accuracy contract", {
-  f <- mlbbinom(c(2,4,0,1,4,0,1,2,1,4,3,3,0,1,0,0),size=NULL,beta=1000000000.0)
-  expect_identical(attr(f,"certified"),FALSE)
-  # The profile still rises at the largest supported size.
-  expect_equal(unname(f["size"]),1e7,tolerance=0)
-  expect_lte(abs(unname(f["alpha"])-162.31774723343676),1e-10*162.31774723343676)
+test_that("a rising beta-binomial profile clears the old size cap", {
+  x <- c(2,4,0,1,4,0,1,2,1,4,3,3,0,1,0,0)
+  f <- mlbbinom(x,size=NULL,beta=1e9)
+  expect_true(attr(f,"certified"))
+  expect_equal(unname(f["size"]),564234131,tolerance=0)
+  expect_lte(abs(unname(f["alpha"])-2.880010114647486),1e-10*2.880010114647486)
   expect_equal(unname(f["beta"]),1000000000.0,tolerance=0)
+  expect_equal(as.numeric(logLik(f)),-27.264802314667833,tolerance=1e-10)
+  expect_error(mlbbinom(x,size=NULL,beta=1e9,iterlim=1),class="univariateML_budget")
 })
 
 test_that("large-count beta-binomial logLik retains the exact-input reference", {

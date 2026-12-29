@@ -67,6 +67,37 @@ TEST_CASE("lst: dpqr location-scale convention and tails") {
   }
 }
 
+TEST_CASE("lst: a wide gap certifies the Cauchy endpoint in original units (#121)") {
+  // Independent roots and values from dev/validation/silent-failures/student.py.
+  for (double unit : {1., -1., 1e-200, 1e200}) {
+    CAPTURE(unit);
+    const std::vector<double> x{3*unit,unit,1e9*unit,0.,2*unit};
+    const auto r = cppunivariate::lst_mle(mltest::as_span(x));
+    REQUIRE(r.status == cppunivariate::LstStatus::Ok);
+    const auto o = cppunivariate::outcome(r);
+    CHECK(o.certified);
+    CHECK(o.uniqueness_known);
+    CHECK(o.unique);
+    CHECK(r.restricted == 16u);
+    CHECK(r.df == 1);
+    CHECK(r.mu/unit == doctest::Approx(1.50000000140453146).epsilon(1e-10));
+    CHECK(r.sigma/std::abs(unit) == doctest::Approx(1.21274862195597915).epsilon(1e-10));
+    CHECK(r.logLik + 5*std::log(std::abs(unit)) == doctest::Approx(-49.9191209195464133).epsilon(1e-10));
+  }
+  const std::vector<double> x{0,1,2,3,1e300};
+  const auto r = cppunivariate::lst_mle(mltest::as_span(x));
+  REQUIRE(r.status == cppunivariate::LstStatus::Ok);
+  CHECK(r.certified);
+  CHECK(r.df == 1);
+  CHECK(r.logLik == doctest::Approx(-1390.023645045081).epsilon(1e-10));
+  const auto small = cppunivariate::lst_mle_certified(mltest::as_span(x),1e-10,200,0);
+  CHECK(small.status == cppunivariate::LstStatus::CertificateBudget);
+  CHECK_FALSE(cppunivariate::t_wide_detail::solve(mltest::as_span(x),1e-10,1).excludes_larger);
+  CHECK_FALSE(cppunivariate::t_wide_detail::solve(mltest::as_span(x),1e-20,200).excludes_larger);
+  const std::vector<double> tied{0,0,1,1e300};
+  CHECK_FALSE(cppunivariate::t_wide_detail::solve(mltest::as_span(tied),1e-10,200).loglik.valid());
+}
+
 TEST_CASE("lst: fixed df score, ties and validation") {
   const std::vector<double> x = {-5,-2,-1,0,0,1,2,9};
   for (double df : {1.0,2.5,10.0}) {
@@ -332,6 +363,55 @@ TEST_CASE("lst and std: iterlim scales certificate budget and preserves witnesse
     CHECK_FALSE(stop.stop_detail.candidates.empty());
     CHECK(cppunivariate::t_certificate(mltest::as_span(x),floor,-1,20).status==cppunivariate::TCertificateStatus::Finite);
   }
+}
+
+TEST_CASE("lst: held-scale screening matches exhaustive location nominations") {
+  // Recreate the original grid and evaluate every nomination with LstCost.
+  const std::vector<std::vector<double>> samples{
+    {-100,-40,-1,-.5,0,.5,1,40,100}, {-3,3}, {-3,-3,-1,0,1,3,3},
+    {-1e8,-1.2,-.4,.1,.3,.9,1.7,1000}, {-8,-8,-8,-1,.1,.15,.2,5,10}
+  };
+  for(const auto& x:samples)for(double s:{.0001,.7,3.}) {
+    auto grid=x;
+    for(std::size_t j=1;j<x.size();++j)for(int k=1;k<8;++k)
+      grid.push_back(x[j-1]+(x[j]-x[j-1])*k/8);
+    for(double v:x)for(double delta:{-.5*s,.5*s})
+      if(v+delta>x.front() && v+delta<x.back())grid.push_back(v+delta);
+    std::sort(grid.begin(),grid.end());
+    grid.erase(std::unique(grid.begin(),grid.end()),grid.end());
+    for(double df:{1.,2.00001,3.,1e6})for(int budget:{1,200}) {
+      CAPTURE(x.front());CAPTURE(s);CAPTURE(df);CAPTURE(budget);
+      const cppunivariate::LstCost cost{mltest::as_span(x),df,true};
+      const auto ll=[&](double mu) {
+        const double p[]={mu,std::log(s)};
+        return -cost(p);
+      };
+      const auto full=cppunivariate::lst_detail::maximize(ll,grid,1e-10*s,budget);
+      const auto r=cppunivariate::lst_detail::conditional(mltest::as_span(x),df,NAN,s,1e-10,budget);
+      if(full.converged) {
+        REQUIRE(r.status==cppunivariate::LstStatus::Ok);
+        CHECK(r.mu==full.point);
+        CHECK(r.logLik==ll(full.point));
+      } else CHECK(r.status==cppunivariate::LstStatus::IterationFailure);
+    }
+  }
+}
+
+TEST_CASE("lst: location exclusions cover adjacent refinement points and tolerate ties") {
+  std::vector<double> grid;
+  for(int i=-64;i<=64;++i)grid.push_back(i);
+  const auto upper=[](double a,double b) {
+    const double d=std::clamp(0.,a,b);
+    return -d*d;
+  };
+  const auto skip=cppunivariate::lst_detail::location_exclusions(grid,1,1,1,0,upper);
+  REQUIRE(skip.size()==grid.size());
+  CHECK(skip.front());CHECK(skip.back());
+  for(int j=63;j<=65;++j)CHECK_FALSE(skip[j]);
+  const auto tied=cppunivariate::lst_detail::location_exclusions(grid,1,1,1,0,
+    [&](double a,double b){return 1e-18*upper(a,b);});
+  CHECK(std::count(tied.begin(),tied.end(),true)==0);
+  CHECK(cppunivariate::lst_detail::location_exclusions(grid,1,1e-300,1,0,upper).empty());
 }
 
 TEST_CASE("lst: held-scale certificate isolates competing maxima and retains ties") {

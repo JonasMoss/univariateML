@@ -33,6 +33,35 @@ TEST_CASE("st: analytic nuisance scores agree with independent finite difference
  }
 }
 
+TEST_CASE("st: proposal Student tails match the full log-CDF bridge") {
+ for(double df:{1.5,2.,2.00001,3.,4.,5.83,31.,128.,5000.,1e7,1e8}) {
+  const double center=.5*std::log(df);
+  for(double logh:{cppunivariate::special::kNegInf,-710.,-329.,-90.,-4.,
+                   std::log(.67),std::log(.7),std::log(.75),std::log(.81),
+                   center-1e-13,center,center+1e-13,1.,3.,6.,40.}) {
+   for(bool negative:{false,true}) {
+    CAPTURE(df);CAPTURE(logh);CAPTURE(negative);
+    const double full=cppunivariate::student_detail::probability_log(logh,negative,df,true,true);
+    CHECK(cppunivariate::st_detail::proposal_logcdf(logh,negative,df)==full);
+   }
+  }
+ }
+}
+
+TEST_CASE("st: batched proposal likelihood keeps the scalar density and summation order") {
+ const std::vector<double> x{-12.,-1.,-.2,0.,1e-190,.1,.8,2.,11.};
+ for(double nu:{.5,1.,1.1,3.,4.,15.,1000.,1e8})
+  for(double alpha:{-10.,-.7,0.,.8,3.})
+   for(double omega:{1e-308,1.3,1e50}) {
+    CAPTURE(nu);CAPTURE(alpha);CAPTURE(omega);
+    const cppunivariate::st_detail::Cost cost{mltest::as_span(x),{0,omega,alpha,nu},{}};
+    const double p[]={0};
+    double sum=0;
+    for(double y:x)sum+=cppunivariate::st_detail::logdensity(y,0,omega,alpha,nu);
+    CHECK(cost(p)==-sum);
+   }
+}
+
 TEST_CASE("st: d/p/q/r against the truth table") {
  mltest::check_dpqr_truth("st",
   [](double x,const std::vector<double>& p,bool log){return cppunivariate::distributions::dst(x,p[0],p[1],p[2],p[3],log);},
@@ -609,4 +638,51 @@ TEST_CASE("st: alpha held at zero returns the Student-t fit on wide samples (#12
     double ll=0;for(double v:s)ll+=cppunivariate::distributions::dst(v,a.xi,a.omega,0,a.nu,true);
     CHECK(ll==doctest::Approx(a.logLik).epsilon(1e-11));
   }
+}
+
+TEST_CASE("st: a verified Cauchy fit at alpha zero preserves both certificates (#121)") {
+  // REMOTE from the original audit. Independent reference in
+  // dev/validation/silent-failures/student.py.
+  const std::vector<double> x{9392571.27868359, -557518653.7759775, -0.008409514540374379,
+                             -4.840389417537837e-06, 0.003019329670436972, 1.2488850058007859};
+  const auto sample = mltest::as_span(x);
+  const auto a = cppunivariate::st_mle(sample,1e-10,200,NAN,NAN,0,NAN);
+  const auto b = cppunivariate::lst_mle(sample);
+  REQUIRE(a.status == cppunivariate::StStatus::Ok);
+  REQUIRE(b.status == cppunivariate::LstStatus::Ok);
+  CHECK(a.certified);
+  CHECK(b.certified);
+  CHECK(cppunivariate::outcome(a).uniqueness_known);
+  CHECK(cppunivariate::outcome(a).unique);
+  CHECK(a.alpha == 0);
+  CHECK(a.nu == 1);
+  CHECK(a.restricted == 64u);
+  CHECK(a.xi == b.mu);
+  CHECK(a.omega == b.sigma);
+  CHECK(a.logLik == b.logLik);
+  CHECK(std::abs(a.xi - 0.001619690620178831) <= 1e-10*a.omega);
+  CHECK(a.omega == doctest::Approx(0.11312057492335401).epsilon(1e-10).scale(0));
+  CHECK(a.logLik == doctest::Approx(-79.71553943379311).epsilon(1e-10));
+}
+
+TEST_CASE("st: a remote outlier alone cannot certify the Cauchy fit (#121)") {
+  std::vector<double> x;
+  for (int j = 0; j < 200; ++j) x.push_back(j);
+  x.push_back(1e12);
+  const auto sample = mltest::as_span(x);
+  const auto a = cppunivariate::st_mle(sample,1e-10,200,NAN,NAN,0,NAN);
+  const auto b = cppunivariate::lst_mle(sample);
+  REQUIRE(b.status == cppunivariate::LstStatus::ShapeUnresolved);
+  CHECK(cppunivariate::outcome(b).reason == cppunivariate::OutcomeReason::Unresolved);
+  CHECK(cppunivariate::outcome(a).reason == cppunivariate::OutcomeReason::Unresolved);
+  REQUIRE_FALSE(a.stop_detail.candidates.empty());
+  const auto& witness = a.stop_detail.candidates.back();
+  REQUIRE(witness.model == cppunivariate::StopModel::Lst);
+  REQUIRE(witness.coef.size() == 3);
+  CHECK(witness.coef[2] == 1);
+  CHECK(witness.loglik_lower <= -1205.6763386050113);
+  CHECK(witness.loglik_upper >= -1205.6763386050113);
+  double better = 0;
+  for (double v : x) better += cppunivariate::distributions::dst(v,99.5,50,0,2,true);
+  CHECK(better > witness.loglik_upper);
 }

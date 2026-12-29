@@ -51,6 +51,7 @@ inline FitResult fit_bbinom(cppunivariate::ispan x, Held size_arg = {}, Held alp
   if(res.status!=cppunivariate::BbinomStatus::Ok && res.stop_detail.budget_exhausted)return done(stop_failure(failure("Beta-binomial search exhausted its work budget before certifying the maximum. Raising iterlim may resolve this stop."),res.stop_detail,outcome_payload(o),{"size","alpha","beta"}));
   PayloadKind stop_kind=PayloadKind::None;
   switch(res.status) {
+    case cppunivariate::BbinomStatus::NbinomLimit: stop_kind=outcome_payload(o);break;
     case cppunivariate::BbinomStatus::BinomialLimit: stop_kind=outcome_payload(o);break;
     case cppunivariate::BbinomStatus::TwoPointLimit: stop_kind=outcome_payload(o);break;
     case cppunivariate::BbinomStatus::PointMass: stop_kind=outcome_payload(o);break;
@@ -74,6 +75,9 @@ inline FitResult fit_bbinom(cppunivariate::ispan x, Held size_arg = {}, Held alp
       break;
     case cppunivariate::BbinomStatus::SizeTooSmall:
       return done(stopped_fail("`size` is smaller than `max(x)`."));
+    case cppunivariate::BbinomStatus::NbinomLimit:
+      return done(stopped_fail("No finite size maximizes the likelihood. The supremum is the negative binomial limit "
+                 "as `size` and `beta` grow together. Use `mlnbinom(x, size = alpha)`."));
     case cppunivariate::BbinomStatus::BinomialLimit:
       return done(stopped_fail("The maximum likelihood estimator does not exist: the likelihood increases "
                  "toward the binomial distribution as `alpha + beta` grows. Use `mlbinom(x, size = " + n_txt + ")` instead."));

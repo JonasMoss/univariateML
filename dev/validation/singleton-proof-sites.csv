@@ -1,7 +1,8 @@
 file,expression,proof
 bindings/common/count_maximizers.hpp,outcome.unique = set.singleton(),dev/design/maximizer-sets.md#inventory (singleton after hold slicing)
 bindings/common/count_maximizers.hpp,outcome.uniqueness_known = true,dev/design/maximizer-sets.md#inventory (singleton after hold slicing)
-univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,"out.singleton_proved=bbinom_detail::size_ratio_sign(mx,gap+1,alpha_fixed,beta_fixed)<0 && (gap==0 || bbinom_detail::size_ratio_sign(mx,gap,alpha_fixed,beta_fixed)>0)",univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md
+univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,out.singleton_proved=true,dev/research/evaluations/2026-12-29-bbinom-size.md
+univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,out.singleton_proved=true,dev/research/evaluations/2026-12-29-bbinom-size.md
 univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,result.singleton_proved=!free_a && !free_b,univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md
 univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,out.singleton_proved=out.singleton_proved || (!std::isnan(size) && ((!free_a && !free_b) || (size==1 && free_a!=free_b))),univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md
 univariateML-cpp/include/cppunivariate/distributions/bbinom/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md
@@ -152,6 +153,7 @@ univariateML-cpp/include/cppunivariate/distributions/lomax/mle.hpp,out.singleton
 univariateML-cpp/include/cppunivariate/distributions/lomax/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/lomax/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#one-winning-region
 univariateML-cpp/include/cppunivariate/distributions/lst/mle.hpp,candidate.singleton_proved=candidate.certified,univariateML-cpp/include/cppunivariate/distributions/lst/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
 univariateML-cpp/include/cppunivariate/distributions/lst/mle.hpp,out.singleton_proved=certify_location,univariateML-cpp/include/cppunivariate/distributions/lst/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
+univariateML-cpp/include/cppunivariate/distributions/lst/mle.hpp,fit.singleton_proved = true,dev/research/evaluations/2026-12-29-wide-student.md; dev/research/evaluations/2026-12-21-rounding-frontier/cauchy.md#a-disk-containing-a-stationary-point
 univariateML-cpp/include/cppunivariate/distributions/lst/mle.hpp,r.singleton_proved=status==LstStatus::Ok,univariateML-cpp/include/cppunivariate/distributions/lst/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
 univariateML-cpp/include/cppunivariate/distributions/lst/mle.hpp,certified.singleton_proved=true,univariateML-cpp/include/cppunivariate/distributions/lst/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers
 univariateML-cpp/include/cppunivariate/distributions/lst/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/lst/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#joint-shape-covers

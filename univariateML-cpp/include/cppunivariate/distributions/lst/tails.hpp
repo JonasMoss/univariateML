@@ -6,12 +6,14 @@ inline double softplus(double x) { return missing_detail::softplus(x); }
 inline double logmode(double df) {
   return special::log_t_mode(df);
 }
-inline double logdensity_log(double logabsx,double df) {
-  const double t=2*logabsx-std::log(df);
+inline double density_penalty(double logabsx,double df,double log_df) {
+  const double t=2*logabsx-log_df;
   // Avoid a subnormal softplus which is subsequently multiplied by df.
-  const double kernel=t < -36 ? std::exp(2*logabsx-std::log(2.0))*(1+1/df)
+  return t < -36 ? std::exp(2*logabsx-std::log(2.0))*(1+1/df)
       : 0.5*(df+1)*softplus(t);
-  return logmode(df)-kernel;
+}
+inline double logdensity_log(double logabsx,double df) {
+  return logmode(df)-density_penalty(logabsx,df,std::log(df));
 }
 // P(|T|<=x)/2 for df>=1e8 and x<=.7 by the density series; NaN if it has not
 // converged. Subtracting a tail from 1/2 would lose the small central mass.

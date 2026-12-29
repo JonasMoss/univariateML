@@ -115,3 +115,30 @@ test_that("st with alpha held at zero returns the Student-t fit on wide samples 
   expect_equal(unname(coef(f)[c("xi", "omega", "nu")]), unname(coef(g)[c("mu", "sigma", "df")]), tolerance = 1e-10)
   expect_identical(attr(f, "certified"), attr(g, "certified"))
 })
+
+test_that("a remote observation can certify the Cauchy endpoint for both t fits (#121)", {
+  x <- c(0, 1, 2, 3, 1e9)
+  expect_warning(f <- mlst(x, alpha = 0), class = "univariateML_restricted")
+  expect_warning(g <- mllst(x), class = "univariateML_restricted")
+  expect_identical(attr(f, "restricted"), c(nu = "lower"))
+  expect_identical(attr(g, "restricted"), c(df = "lower"))
+  for (fit in list(f, g)) {
+    expect_true(attr(fit, "certified"))
+    expect_true(attr(fit, "unique"))
+    expect_equal(as.numeric(logLik(fit)), -49.91912091954641, tolerance = 1e-10)
+  }
+  expect_equal(unname(coef(f)[c("xi", "omega", "nu")]),
+               c(1.5000000014045315, 1.2127486219559792, 1), tolerance = 1e-10)
+})
+
+test_that("the Cauchy witness survives an unresolved Student shape comparison (#121)", {
+  x <- c(0:199, 1e12)
+  for (fit in list(function() mllst(x), function() mlst(x, alpha = 0))) {
+    e <- tryCatch(fit(), univariateML_unresolved = identity)
+    expect_s3_class(e, "univariateML_unresolved")
+    expect_match(conditionMessage(e), "larger degrees of freedom")
+    expect_true("lst" %in% fit_payload(e)$candidates$model)
+    expect_true(is.finite(fit_payload(e)$loglik_lower))
+    expect_identical(fit_payload(e)$loglik_upper, Inf)
+  }
+})
