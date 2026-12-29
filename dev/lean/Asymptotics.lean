@@ -102,6 +102,7 @@ public import Asymptotics.Families.FKMLTransitionChart
 public import Asymptotics.Families.FKMLTransitionTrial
 public import Asymptotics.Families.FKMLTransitionCandidate
 public import Asymptotics.Families.FKMLTransitionLoss
+public import Asymptotics.Families.FKMLTransitionSeparation
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
