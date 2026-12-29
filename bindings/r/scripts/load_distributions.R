@@ -136,6 +136,10 @@ if (!requireNamespace("yaml", quietly = TRUE)) {
   scalar_text <- function(x) is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
   for (key in c("summary", "classification_reason"))
     if (!is.null(f[[key]]) && !scalar_text(f[[key]])) stop("load_distributions: invalid ", key, " for ", id)
+  if (!is.null(f$select) &&
+      (!is.list(f$select) || !setequal(names(f$select), c("default", "reason")) ||
+       !identical(f$select$default, FALSE) || !scalar_text(f$select$reason)))
+    stop("load_distributions: an opt-in model needs select.default false and a reason for ", id)
   if (!is.null(f$classification) &&
       (!scalar_text(f$classification) || !f$classification %in% c("classical", "specialist", "uncommon") ||
        !scalar_text(f$classification_reason))) stop("load_distributions: invalid classification for ", id)

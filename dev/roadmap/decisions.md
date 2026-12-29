@@ -6,6 +6,17 @@ entry stays, marked superseded. Design detail lives in the linked roadmap
 entries, reports and code; this file is the index of what was chosen.
 Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues), not here.
 
+## 2026-12-29
+
+- **Include two teaching examples by explicit selection.** The
+  [likelihood arguments](../research/evaluations/2026-12-29-teaching.md)
+  distinguish a finite unattained supremum
+  ([#148](https://github.com/JonasMoss/univariateML/issues/148)) from an
+  attained maximum with an inconsistent estimator
+  ([#149](https://github.com/JonasMoss/univariateML/issues/149)).
+  These two cases supersede the November deferral. Neither enters
+  automatic model rankings or conventional likelihood inference.
+
 ## 2026-12-26
 
 - **Use finite-sample pivots for FKML inference across regimes.**
@@ -220,7 +231,7 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   coefficient is `invalid-input`; ties follow the declared tail exponent
   `sigma^(alpha (n - k) - k)`. Memo:
   [strict rule questions](../research/2026-11-14-strict-rule-questions.md).
-- **Pathological families held for later** (Jonas: "Let's hold this for
+- **Pathological families held for later** (partly superseded 2026-12-29, Jonas: "Let's hold this for
   later", TASK-214.25). Design note with the `sinexp` and `ssqnorm` proposal
   and the finding that the literal sine family has maximizers on binary64
   data: [pathological families](../research/2026-11-14-pathological-families.md).
