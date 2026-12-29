@@ -21,7 +21,11 @@ group: counterexamples
 areas: [teaching]
 construction: [base]
 relations: {}
-regularity: []
+regularity:
+- regime: inconsistent maximum likelihood estimator
+  when: "free(theta)"
+  reason: The estimate converges to one even when the true parameter is below one.
+  source: "dev/research/evaluations/2026-12-29-teaching.md#ferguson"
 inference_numeric:
 - regime: all
   condition: Free theta.
@@ -65,7 +69,9 @@ A maximum exists on each finite sample. The fit compares the uniform and
 triangular endpoints, peaks at observations and smooth interior candidates.
 The search can stop on its work limit. A separate flag indicates when
 global optimality has been established. That flag concerns only the
-observed sample. Usual likelihood inference is unavailable.
+observed sample. For an estimated parameter, `confint()` warns about
+inconsistency even if the winner is certified and unique. A bootstrap
+distribution of refits can concentrate near one at the wrong truth.
 
 ## Probability calculations
 

@@ -36,8 +36,9 @@ versions of this page are in its git history.
   power) have zero coverage by construction. `confint` warns there and in the
   other documented nonregular regimes
   ([#83](https://github.com/JonasMoss/univariateML/issues/83)).
-  A unique Ferguson fit can still return an interval without warning about
-  inconsistency ([#152](https://github.com/JonasMoss/univariateML/issues/152)).
+  This includes a unique Ferguson estimate
+  ([#152](https://github.com/JonasMoss/univariateML/issues/152)) and the
+  variance-gamma location cusp through index three quarters.
 - **Known wrong answers.** The list of the [strict layer](validation/README.md#strict-layer-checks-with-a-density-or-a-refinement)
   is empty.
 - **Families.** 98, one folder each. The public fitters cover 97 families,

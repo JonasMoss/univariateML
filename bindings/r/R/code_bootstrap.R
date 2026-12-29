@@ -22,6 +22,11 @@
 #'    have poor coverage as they are not studentized, see e.g. Carpenter,
 #'    J., & Bithell, J. (2000).
 #'
+#'    [confint()] checks regularity for the coefficients requested.
+#'    `bootstrapml()` allows arbitrary maps and reducers and does not
+#'    check their coverage. In particular, [mlferguson()] can yield
+#'    bootstrap refits near one even under an interior truth.
+#'
 #' @param object A `univariateML` object.
 #' @param reps Positive integer. The number of bootstrap samples.
 #' @param map A function of the parameters of the `univariateML` object.

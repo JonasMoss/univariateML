@@ -184,7 +184,10 @@ print.univariateML <- function(x, ...) {
 #'    [mlgpd()], integer coefficients, estimates on a boundary or a fitting
 #'    restriction, and singular information. For the endpoints of [mlunif()],
 #'    [mlpareto()] and [mlpower()] the percentile interval excludes the true
-#'    endpoint almost surely. The warning has class `univariateML_irregular`.
+#'    endpoint almost surely. For [mlferguson()] a unique maximum can
+#'    still give an inconsistent estimate that converges to one even
+#'    when the true parameter is below one.
+#'    The warning has class `univariateML_irregular`.
 #'    Its message names the affected coefficients, and it is omitted when
 #'    `parm` selects only unaffected ones.
 #'

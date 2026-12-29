@@ -16,6 +16,21 @@ test_that("Ferguson compares smooth fits, narrow peaks and endpoints", {
   expect_error(mlferguson(.2, theta=2), "theta")
 })
 
+test_that("a unique Ferguson maximum still warns about inconsistent inference", {
+  x <- c(-.1, .999, .999, .4)
+  fit <- mlferguson(x)
+  expect_true(attr(fit, "unique"))
+  set.seed(131)
+  expected <- bootstrapml(fit, reps = 10)
+  set.seed(131)
+  expect_warning(actual <- confint(fit, parm = "theta", reps = 10),
+                 "inconsistent.*theta.*converges to one", class = "univariateML_irregular")
+  expect_identical(actual, expected)
+  expect_silent(bootstrapml(fit, map = function(x) 1 - x[1], reducer = mean, reps = 2))
+  expect_silent(confint(mlferguson(x, theta = .999), reps = 2))
+  expect_error(confint(mlferguson(0), reps = 2), class = "univariateML_unsupported")
+})
+
 test_that("Ferguson's component endpoints and spike probabilities are correct", {
   x <- seq(-1,1,length.out=11)
   expect_equal(dml(x, mlferguson(theta=0)), 1-abs(x))

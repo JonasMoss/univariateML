@@ -26,7 +26,11 @@ inference_numeric:
   available: false
   reason: 'Conditional numerical covariance has not been validated. An unrestricted maximum does not exist.'
   classification: 'dev/research/evaluations/2026-12-28-vg.md#conditional-curvature'
-regularity: []
+regularity:
+- regime: variance-gamma location cusp
+  when: "free(mu) && lambda > 1/2 && lambda <= 3/4"
+  reason: The Fisher information for a free location is infinite at this index.
+  source: "dev/research/evaluations/2026-12-29-geometry-checks.md#variance-gamma"
 classification: specialist
 classification_reason: The variance-gamma family models skew and tail behaviour of financial returns.
 group: normal convolutions

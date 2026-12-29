@@ -61,8 +61,11 @@ existence:
   uniqueness: unknown
   statement: >-
     The unrestricted likelihood is unbounded for every nonempty finite sample.
-    With location and scale held, a finite maximum in the remaining shape
-    parameters is unique. General conditional boundary comparisons remain open.
+    With location and scale held, nonconstant data give a unique shape fit.
+    For constant data a free tail parameter gives unbounded likelihood if
+    asymmetry is free or the common value equals the held location.
+    Otherwise the shape fit is unique. General conditional boundary
+    comparisons remain open.
   reason: >-
     At an observation, shrinking the scale exponentially while reducing
     the tail parameter reciprocally makes the likelihood diverge. At fixed
