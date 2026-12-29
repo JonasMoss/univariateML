@@ -67,6 +67,37 @@ TEST_CASE("lst: dpqr location-scale convention and tails") {
   }
 }
 
+TEST_CASE("lst: a wide gap certifies the Cauchy endpoint in original units (#121)") {
+  // Independent roots and values from dev/validation/silent-failures/student.py.
+  for (double unit : {1., -1., 1e-200, 1e200}) {
+    CAPTURE(unit);
+    const std::vector<double> x{3*unit,unit,1e9*unit,0.,2*unit};
+    const auto r = cppunivariate::lst_mle(mltest::as_span(x));
+    REQUIRE(r.status == cppunivariate::LstStatus::Ok);
+    const auto o = cppunivariate::outcome(r);
+    CHECK(o.certified);
+    CHECK(o.uniqueness_known);
+    CHECK(o.unique);
+    CHECK(r.restricted == 16u);
+    CHECK(r.df == 1);
+    CHECK(r.mu/unit == doctest::Approx(1.50000000140453146).epsilon(1e-10));
+    CHECK(r.sigma/std::abs(unit) == doctest::Approx(1.21274862195597915).epsilon(1e-10));
+    CHECK(r.logLik + 5*std::log(std::abs(unit)) == doctest::Approx(-49.9191209195464133).epsilon(1e-10));
+  }
+  const std::vector<double> x{0,1,2,3,1e300};
+  const auto r = cppunivariate::lst_mle(mltest::as_span(x));
+  REQUIRE(r.status == cppunivariate::LstStatus::Ok);
+  CHECK(r.certified);
+  CHECK(r.df == 1);
+  CHECK(r.logLik == doctest::Approx(-1390.023645045081).epsilon(1e-10));
+  const auto small = cppunivariate::lst_mle_certified(mltest::as_span(x),1e-10,200,0);
+  CHECK(small.status == cppunivariate::LstStatus::CertificateBudget);
+  CHECK_FALSE(cppunivariate::t_wide_detail::solve(mltest::as_span(x),1e-10,1).excludes_larger);
+  CHECK_FALSE(cppunivariate::t_wide_detail::solve(mltest::as_span(x),1e-20,200).excludes_larger);
+  const std::vector<double> tied{0,0,1,1e300};
+  CHECK_FALSE(cppunivariate::t_wide_detail::solve(mltest::as_span(tied),1e-10,200).loglik.valid());
+}
+
 TEST_CASE("lst: fixed df score, ties and validation") {
   const std::vector<double> x = {-5,-2,-1,0,0,1,2,9};
   for (double df : {1.0,2.5,10.0}) {

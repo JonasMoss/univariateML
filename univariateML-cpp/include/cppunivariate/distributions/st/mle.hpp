@@ -32,6 +32,7 @@ inline bool family_point(const StResult&, const FitCandidate& c) {
 inline bool accurate_point(const StResult&, const FitCandidate&) { return false; }
 
 inline FitOutcome outcome(const StResult& r) {
+  if (r.reason == 11) return FitOutcome::failure(OutcomeReason::Unresolved);
   if (r.reason == 9) return FitOutcome::nonexistence(OutcomeReason::Unattained);
   if (r.stop_detail.accuracy_stop == AccuracyStop::Tolerance) return FitOutcome::failure(OutcomeReason::Tolerance);
   if (r.stop_detail.accuracy_stop == AccuracyStop::Conditioning) return FitOutcome::failure(OutcomeReason::Conditioning);
