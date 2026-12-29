@@ -1,5 +1,6 @@
 module
 
+public import UnivariateML.Generic.AEContactProduct
 public import Asymptotics.Families.FKMLUniqueCore
 public import Asymptotics.Families.FKMLUniqueMask
 public import Asymptotics.Families.FKMLUniqueIdentify
@@ -242,5 +243,36 @@ theorem tukey_fixed_two {σ : ℝ} :
   by_cases hr : r ∈ tukeySet m (some σ) (some 2)
   · exact high_valid hr.1 (tukey_high_bounds _ hr).2
   exact iff_of_false (fun h ↦ hr h.1) (fun h ↦ hr h.1)
+
+/-- Product formulation matching the FKML existence results at unit counts. -/
+theorem fkml_wins_iff (hw : ∀ i, 0 < w i) :
+    Wins density (fkmlSet m s a b) w x q ↔
+      q ∈ fkmlSet m s a b ∧ 0 < ∏ i, density (x i) q ^ w i ∧
+        IsMaxOn (fun z ↦ ∏ i, density (x i) z ^ w i) (fkmlSet m s a b) q :=
+  wins_iff_product hw (fun _ h ↦ density_nonneg h.1)
+
+/-- Product formulation for every Tukey shape, including positive contacts. -/
+theorem tukey_wins_iff (hw : ∀ i, 0 < w i) :
+    Wins (tukeyDensity a) (tukeySet m s a) w x q ↔
+      q ∈ tukeySet m s a ∧ 0 < ∏ i, tukeyDensity a (x i) q ^ w i ∧
+        IsMaxOn (fun z ↦ ∏ i, tukeyDensity a (x i) z ^ w i) (tukeySet m s a) q := by
+  apply wins_iff_product hw
+  intro z hz y
+  unfold tukeyDensity
+  split
+  next ha =>
+    cases a with
+    | none => exact (lt_irrefl _ ha).elim
+    | some t =>
+      apply high_nonneg hz.2.1 _ hz.1
+      rw [(tukeySet_held_shape hz).1]
+      exact ha
+  next =>
+    by_cases h : (z,y) ∈ inside
+    · exact (density_pos h).le
+    have hn : ¬ ∃ u ∈ Ioo (0 : ℝ) 1, physical z u = y := fun he ↦ h ⟨hz.1,he⟩
+    rw [density, dite_eq_right hn]
+    have hs := hz.1
+    split <;> positivity
 
 end Asymptotics.FKMLUnique
