@@ -152,7 +152,22 @@ The [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-locs
 
 $\sigma$ is a scale, not a standard deviation. With location free, estimating shape restricts $\nu$ to be at least 1 and includes the attained Cauchy member at $\nu=1$. Unrestricted positive degrees of freedom allow unbounded likelihood through scale collapse. Strictly more than half the observations at one value makes the all-free likelihood unbounded. At exact half mass the finite Cauchy collapse supremum enters the global comparison; it is not an automatic all-free failure. Balanced two-point data select the normal supremum by an exact monotonicity theorem.
 
-The all-free fitter uses the certificate described below. Certification requires root inclusion, a uniform profile neighborhood and exclusion of every other shape interval and the normal tail.
+The main all-free certificate requires root inclusion, a uniform profile neighborhood and exclusion of every other shape interval and the normal tail.
+
+If that calculation fails numerically, a
+[paired-gap bound](../../../../../dev/research/evaluations/2026-12-29-wide-student.md)
+can certify the Cauchy endpoint directly. This helps when outliers make
+the fitted scale tiny in units of the empirical standard deviation.
+Each atom must have strictly less than half the mass. A Cauchy disk
+encloses the unique conditional maximum within the requested tolerance.
+For its mean log likelihood lower bound $L$, pair the smallest observation
+with the largest, the next smallest with the next largest, and so on.
+If the positive pair differences $g_j$ satisfy
+$\sum_j\max(0,\log g_j + L + \log 4)>n\log 2$, every larger shape and
+the normal limit lose strictly. The result is certified with `df = 1`
+and `unique = TRUE`. If only the disk closes and the ordinary fallback
+also fails, the fit reports the unresolved shape comparison and retains
+the Cauchy point as a witness.
 
 With $\nu\ge1$ held fixed, monotone EM nominates location and scale when the norm of the scale-standardized location and log-scale scores is below the requested score tolerance. For held shape at least one, this nominates a point for the root inclusion below. Failure to reach the score tolerance is an error; a small residual alone is not the certificate.
 The normal escape does not apply to this subset.

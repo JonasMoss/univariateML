@@ -47,6 +47,19 @@ behind the `slash` uniqueness flag now have a proof for every real residual
 handles degrees 0 through 31 of the power series. A geometric bound
 handles every higher degree.
 
+## Wide Student samples
+
+For `x = c(0, 1, 2, 3, 1e9)`, `mllst(x)` and `mlst(x, alpha = 0)`
+previously stopped without a fit. Both now certify the unique Cauchy
+maximum with log likelihood $-49.91912091954641$. The
+[proof](../../research/evaluations/2026-12-29-wide-student.md) separates
+the location and scale check from the comparison with larger degrees of
+freedom ([#121](https://github.com/JonasMoss/univariateML/issues/121)).
+For `c(0:199, 1e12)`, the conditional Cauchy fit loses to a point at
+two degrees of freedom. Both fitters report the unresolved shape search.
+Run `python3 dev/validation/silent-failures/student.py` to reproduce the
+high-precision [references](student.py).
+
 ## Still open
 
 - A free-size `bbinom` fit searches sizes up to 1e7. The profile can still
@@ -54,5 +67,3 @@ handles every higher degree.
   ([#124](https://github.com/JonasMoss/univariateML/issues/124)).
 - Some joint `nhyper` fits take 30 to 50 seconds
   ([#123](https://github.com/JonasMoss/univariateML/issues/123)).
-- `lst`, and with it `st` with `alpha = 0` held, can stop with a numerical failure
-  on very wide samples ([#121](https://github.com/JonasMoss/univariateML/issues/121)).

@@ -544,7 +544,11 @@ When alpha is held exactly at zero and xi and nu are free, with omega free or
 held, the fitter delegates to `lst_mle` with the same nu>=1 restriction. Student
 candidate models, budget/tie witnesses and collapse bounds are preserved;
 the normal face is skew-normal with alpha=0, and the df=1 restriction is
-retained. A fit that `lst_mle` returns without a certificate is returned
+retained. With omega free this includes the
+[paired-gap certificate](../../../../../dev/research/evaluations/2026-12-29-wide-student.md)
+for wide samples at nu = 1. If the Cauchy disk closes but the free-shape
+comparison remains unresolved, the stop preserves the Student witness.
+A fit that `lst_mle` returns without a certificate is returned
 with `certified = FALSE`. When nu is held as well, the skew-t search runs first
 and the Student-t fitter is asked only if it stops numerically. With xi held and nu
 free the two fitting domains differ, since Student-t drops the bound nu>=1, so
