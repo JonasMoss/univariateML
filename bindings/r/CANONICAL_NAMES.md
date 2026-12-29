@@ -50,6 +50,7 @@ field names remain internal.
 | gumbel     | Gumbel                  | mu, sigma          | dgumbel       | (-∞, ∞) open     |
 | huber      | Huber                   | mu, sigma, epsilon | dhuber       | (-∞, ∞) open     |
 | hyper | Hypergeometric | m, N, k | stats::dhyper | [0, ∞) integer |
+| ssqnorm | Signed squared normal | mu, sigma | dssqnorm | real |
 | sinexp | Sine-modulated exponential | freq | dsinexp | real |
 | ferguson | Ferguson | theta | dferguson | real |
 | sas | Sinh-arcsinh normal | mu, sigma, epsilon, delta | dsas | real |

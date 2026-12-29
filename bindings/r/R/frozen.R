@@ -33,8 +33,13 @@ ml_fixed_model <- function(name, supplied, call, frozen = FALSE, x = numeric()) 
     if (inherits(old, "error")) stop(old)
   }
   tryCatch(ml_build_fixed_model(name, supplied, call, FALSE, x), error = function(e) {
-    if (inherits(e, "univariateML_evaluation_error") && identical(e$stage, "likelihood")) stop(e)
     old <- diagnose()
+    if (inherits(e, "univariateML_evaluation_error") && identical(e$stage, "likelihood")) {
+      # An infinite density at an interior pole can be a proved no-MLE
+      # outcome even when every coefficient is held. Preserve that reason.
+      if (inherits(old, "univariateML_nomle")) stop(old)
+      stop(e)
+    }
     if (inherits(old, "error")) {
       if (inherits(e, "univariateML_evaluation_error") &&
           inherits(old, "univariateML_numerical")) {

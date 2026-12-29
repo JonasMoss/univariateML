@@ -142,6 +142,7 @@ supply it along with the draw count `k` or stopping count `r`. To estimate
 | Prentice generalized gamma | `mlgengamma` | univariateML |
 | Rayleigh | `mlrayleigh` | univariateML |
 | Shifted Gompertz | `mlsgomp` | univariateML |
+| Signed squared normal | `mlssqnorm` | univariateML |
 | Sine-modulated exponential | `mlsinexp` | univariateML |
 | Sinh-arcsinh normal | `mlsas` | univariateML |
 | Skew Generalized Error | `mlsged` | univariateML |
