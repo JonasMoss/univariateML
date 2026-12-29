@@ -2,7 +2,7 @@
 
 import unittest
 
-from recent_families import (cases, check_records, dossiers, examples, read_csv, verify)
+from recent_families import (cases, check_records, compare_bindings, dossiers, examples, read_csv, verify)
 
 
 class RecentFamilyTest(unittest.TestCase):
@@ -43,13 +43,20 @@ class RecentFamilyTest(unittest.TestCase):
         case = dict(key='example', id='ssqnorm', held={'mu': 1.}, names=['mu', 'sigma'],
                     x=[3., -1.], floor=-5., unique=True)
         fit = dict(kind='estimate', estimates={'mu': 1., 'sigma': 2.}, fixed=['mu'],
-                   logLik=-5., density_sum=-5., unique=True)
+                   logLik=-5., density_sum=-5., unique=True, certified=True)
         verify(case, fit)
         for bad in [dict(estimates={'mu': 1.1, 'sigma': 2.}), dict(fixed=[]),
-                    dict(kind='nomle'), dict(unique=False), dict(density_sum=-1.),
+                    dict(kind='nomle'), dict(unique=False), dict(certified=None), dict(density_sum=-1.),
                     dict(logLik=-6., density_sum=-6.), dict(logLik=None)]:
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 verify(case, dict(fit, **bad))
+
+    def test_unknown_uniqueness_is_distinct_from_multiple_maxima(self):
+        case = {'key': 'example'}
+        fit = dict(kind='estimate', logLik=-3., certified=False, unique=None)
+        for bad in [dict(unique=False), dict(unique=True), dict(certified=True)]:
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, 'disagreement'):
+                compare_bindings([case], [fit], [dict(fit, **bad)])
 
     def test_limit_and_nonexistence_are_distinct(self):
         sample = {c['key']: c for c in examples(self.meta)}

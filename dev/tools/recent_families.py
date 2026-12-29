@@ -116,6 +116,9 @@ def examples(metadata):
               ll=-1-math.log(2*math.pi))
     yield one('gig', 'gamma', [1, 3, 3, 3], {}, model='gamma')
     yield one('gh', 'extreme', [0, 0, 1, 2, 3], {'lambda': -.6}, reason='unbounded')
+    # At order -3/2, beta=3 and alpha=5 give E(X)=3/(1+4).
+    yield one('gh', 'tilt', [.2, .4, 1.2], {'lambda': -1.5, 'alpha': 5, 'delta': 1, 'mu': 0},
+              coef={'beta': 3}, certified=True, unique=True)
     yield one('gh', 'skew t', [0, 1, 2], {'lambda': -2, 'alpha': 2, 'delta': 1, 'mu': 0},
               model='unavailable:gh-skew-t', ll=-4.086280720285978)
     yield one('gh', 'VG', [1, 1, 1], {'lambda': 2, 'alpha': 2, 'mu': 1},
@@ -158,14 +161,18 @@ def verify(case, result):
             require(set(coef) == names, f'{key} incorrect limiting coefficients')
     else:
         require(set(coef) == set(case['names']), f'{key} wrong parameter names {coef}')
+        require(type(result.get('certified')) is bool, f'{key} missing certification')
+        require('unique' in result and (result['unique'] is None or type(result['unique']) is bool),
+                f'{key} invalid uniqueness flag')
         require(set(result.get('fixed') or []) == set(case['held']), f'{key} wrong fixed set')
         for name, value in case['held'].items():
             require(close(coef[name], value), f'{key} changed hold {name}')
         require(close(result.get('density_sum'), ll), f'{key} density sum disagrees {result}')
         if 'floor' in case:
             require(ll >= case['floor']-1e-7*len(case['x']), f'{key} lost to feasible reference')
-        if 'unique' in case:
-            require(result.get('unique') is case['unique'], f'{key} uniqueness drift')
+        for flag in ('certified', 'unique'):
+            if flag in case:
+                require(result[flag] is case[flag], f'{key} {flag} drift')
     if 'll' in case:
         require(close(ll, case['ll']), f'{key} wrong log likelihood {ll}')
     for name, value in case.get('coef', {}).items():
@@ -190,17 +197,20 @@ def run_adapter(batch, module=None):
 
 
 def compare_bindings(batch, r, js):
-    """The binding precisions differ. Compare the attained values and named limits."""
+    """Compare attained values, certification, uniqueness and named limits."""
     for case, left, right in zip(batch, r, js):
         key = case['key']
         if left['kind'] == 'nomle':
             continue  # Each reason was checked against the same expected outcome.
         require(close(left['logLik'], right['logLik']), f'{key} likelihood disagreement')
+        if left['kind'] == 'estimate':
+            for flag in ('certified', 'unique'):
+                require(left[flag] is right[flag], f'{key} {flag} disagreement')
         if left['kind'] == 'limit':
             a, b = left['estimates'], right['estimates']
             require(a.keys() == b.keys() and all(close(a[k], b[k]) for k in a),
                     f'{key} limit disagreement {a} vs {b}')
-    print('R and WebAssembly likelihoods and limit parameters agree')
+    print('R and WebAssembly likelihoods, certification, uniqueness and limit parameters agree')
 
 
 def main():
