@@ -7,6 +7,7 @@ fields use JSON so each distinct boundary path retains its own provenance.
 """
 import argparse
 import csv
+import itertools
 import json
 import re
 import sys
@@ -65,6 +66,35 @@ def dossiers():
         if meta.get('stage') == 'dpqr' and 'existence' not in meta:
             continue
         yield path, meta, yaml.compose(front)
+
+
+def check_supplement(metadata, graded, rows):
+    """Partition eligible dossiers and account for every new nonempty free subset."""
+    expected = set()
+    if graded - metadata.keys():
+        raise ValueError(f'missing graded dossiers: {sorted(graded - metadata.keys())}')
+    for family in metadata.keys() - graded:
+        params = sorted(p['name'] for p in metadata[family]['params'])
+        if not params or len(set(params)) != len(params):
+            raise ValueError(f'{family}: missing or duplicate parameters')
+        for size in range(len(params)):
+            for fixed in itertools.combinations(params, size):
+                free = '+'.join(sorted(set(params) - set(fixed)))
+                expected.add((family, '+'.join(fixed) or 'all free', free))
+    for row in rows:
+        key = row['family'], row['held'], row['free']
+        if key not in expected:
+            raise ValueError(f'supplement.csv: duplicate or unexpected slice {key}')
+        expected.remove(key)
+        for field in ('attainment', 'failure', 'uniqueness', 'fixed_truth',
+                      'model_geometry', 'intrinsic_geometry', 'evidence'):
+            if not (row.get(field) or '').strip():
+                raise ValueError(f'supplement.csv: missing {field} for {key}')
+        for name in row['evidence'].split(';'):
+            if Path(name).name != name or not (ATLAS.parent / 'evaluations' / name).is_file():
+                raise ValueError(f'supplement.csv: missing evidence for {key}: {name}')
+    if expected:
+        raise ValueError(f'supplement.csv: missing {len(expected)} slices, first {min(expected)}')
 
 
 def proof_reference_kind(ref):
@@ -230,8 +260,14 @@ def audit(coverage):
               for row in read_csv('limit-scopes.csv')}
     consumed_scopes = set()
     consumed = set()
-    for path, meta, syntax in dossiers():
+    catalogue = list(dossiers())
+    graded = {family for family, held in reviewed}
+    check_supplement({meta['id']: meta for _, meta, _ in catalogue}, graded,
+                     read_csv('supplement.csv'))
+    for path, meta, syntax in catalogue:
         family = meta['id']
+        if family not in graded:
+            continue
         ex = meta.get('existence') or {}
         ex_node = key(syntax, 'existence')
         ex_source = source(path, ex_node) if ex_node else str(path.relative_to(ROOT))

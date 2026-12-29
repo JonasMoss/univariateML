@@ -6,11 +6,11 @@ choices in the [decision log](roadmap/decisions.md) and background notes in the
 [roadmap](roadmap/). `TASK-…` numbers refer to the former local board. Older
 versions of this page are in its git history.
 
-- **Existence and uniqueness.** [The board](BOARD.md) and
-  [atlas](research/existence-atlas/overview.md) cover an 88-family snapshot.
-  The [ten-family review](research/evaluations/2026-12-29-family-coverage.md)
-  describes the nine additional fitters, the PGW path mismatch that blocks
-  regeneration and the limits of the asymptotic and geometric evidence
+- **Existence and uniqueness.** [The board](BOARD.md) covers all 97 fitters.
+  The [atlas](research/existence-atlas/overview.md) retains the 88 graded
+  families. The [supplement](research/existence-atlas/README.md#supplement)
+  records the other nine across 95 free subsets. Regeneration checks both
+  inventories and the historical PGW path assignments
   ([#151](https://github.com/JonasMoss/univariateML/issues/151)).
 - **d/p/q.** Every family is checked against its truth table. A hunt away from
   the tables in December 2026 found errors that the tables had missed; see

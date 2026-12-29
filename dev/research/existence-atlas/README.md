@@ -6,10 +6,37 @@ proof inputs. The [modifier overview](modifier-overview.md) summarizes the
 with `python3 dev/tools/existence_atlas.py --overview`. Use `--check` to
 validate the saved outputs.
 
-A family at `stage: dpqr` has no fitter. It enters the atlas and the
-[board](../../BOARD.md) once its dossier has an `existence` block. PGW has one.
+A family at `stage: dpqr` has no fitter. It enters the
+[board](../../BOARD.md) once its dossier has an `existence` block.
 FKML does not yet, so its results are tracked in
 [#114](https://github.com/JonasMoss/univariateML/issues/114).
+
+## Supplement
+
+The [graded atlas](atlas.csv) and [written supplement](supplement.csv)
+partition the eligible families. The former contains the 523 reviewed
+regimes from the formal audit. The latter covers all 95 nonempty free
+subsets of the nine later families. Its rows carry **no star or Lean
+grade**. The [ten-family review](../evaluations/2026-12-29-family-coverage.md)
+explains the distinction between likelihood escape and law closure.
+
+For a new family, enter one row per nonempty free subset, with the
+remaining coefficients held. Use sorted names separated by `+` and
+`all free` for the empty held set. Use `open` for an unanswered question
+and `partial` for a restricted result. Cite the dated files under
+[evaluations](../evaluations/) that give the hypotheses. A criterion
+can involve comparisons against limits. A fixed-truth entry about local
+information or DQM leaves global selection open. A named path describes
+only that path. An eventual uniqueness result need not settle every
+sample. See [#151](https://github.com/JonasMoss/univariateML/issues/151).
+
+The [original closure comparison](../law-closure/README.md) preserves
+the historical PGW stage. In the current atlas PGW is a fitted family.
+PGW paths 1 and 2 still mean power-transformed Gompertz and conditional
+Weibull respectively. Path 3 records concentration. The
+[scope table](limit-scopes.csv) lists the applicable held coefficients.
+Run `python3 dev/tools/board.py --check` to check both inventories,
+the closure index, the uniqueness audit and the generated page.
 
 ## Modifier regimes
 

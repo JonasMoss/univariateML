@@ -1,0 +1,96 @@
+family,held,free,attainment,failure,uniqueness,fixed_truth,model_geometry,intrinsic_geometry,evidence
+ferguson,all free,theta,always,none,eventually a.s.,extreme value at one,compact,endpoint packing and finite experiments,2026-12-29-teaching.md;2026-12-29-geometry-checks.md
+gh,all free,alpha+beta+delta+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-gh.md
+gh,alpha,beta+delta+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-gh.md
+gh,beta,alpha+delta+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-gh.md
+gh,delta,alpha+beta+lambda+mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,lambda,alpha+beta+delta+mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,mu,alpha+beta+delta+lambda,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+beta,delta+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-gh.md
+gh,alpha+delta,beta+lambda+mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+lambda,beta+delta+mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+mu,beta+delta+lambda,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,beta+delta,alpha+lambda+mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,beta+lambda,alpha+delta+mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,beta+mu,alpha+delta+lambda,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,delta+lambda,alpha+beta+mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,delta+mu,alpha+beta+lambda,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,lambda+mu,alpha+beta+delta,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+beta+delta,lambda+mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+beta+lambda,delta+mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+beta+mu,delta+lambda,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+delta+lambda,beta+mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+delta+mu,beta+lambda,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+lambda+mu,beta+delta,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,beta+delta+lambda,alpha+mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,beta+delta+mu,alpha+lambda,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,beta+lambda+mu,alpha+delta,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,delta+lambda+mu,alpha+beta,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+beta+delta+lambda,mu,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+beta+delta+mu,lambda,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+beta+lambda+mu,delta,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gh,alpha+delta+lambda+mu,beta,partial,edge possible,unique if attained,open,tilt family,open,2026-12-28-gh.md
+gh,beta+delta+lambda+mu,alpha,partial,partial,partial,open,open,open,2026-12-28-gh.md
+gig,all free,chi+lambda+psi,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,chi,lambda+psi,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,lambda,chi+psi,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,psi,chi+lambda,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,chi+lambda,psi,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,chi+psi,lambda,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gig,lambda+psi,chi,criterion,concentration or gamma face,unique if attained,Gaussian interior,gamma faces,fixed nuisance distances,2026-12-28-gig.md;2026-12-29-geometry-checks.md
+hyperbolic,all free,alpha+beta+delta+mu,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,alpha,beta+delta+mu,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,beta,alpha+delta+mu,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,delta,alpha+beta+mu,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,mu,alpha+beta+delta,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,alpha+beta,delta+mu,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,alpha+delta,beta+mu,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,alpha+mu,beta+delta,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,beta+delta,alpha+mu,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,beta+mu,alpha+delta,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,delta+mu,alpha+beta,criterion,compatible traces or concentration,unique if attained,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,alpha+beta+delta,mu,criterion,compatible traces or concentration,unique if attained,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,alpha+beta+mu,delta,criterion,compatible traces or concentration,partial,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,alpha+delta+mu,beta,criterion,compatible traces or concentration,unique if attained,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+hyperbolic,beta+delta+mu,alpha,criterion,compatible traces or concentration,unique if attained,interior DQM,competitive traces,open,2026-12-28-hyperbolic-theory.md
+qgauss,all free,eta+mu+sigma,criterion,collapse,open,local classification,support and shape regimes,open,2026-11-12-qgauss-theory-report.md
+qgauss,eta,mu+sigma,criterion,collapse or endpoint spike,ties possible,local classification,support and shape regimes,open,2026-11-12-qgauss-theory-report.md
+qgauss,mu,eta+sigma,criterion,hit at held location,open,local classification,support and shape regimes,open,2026-11-12-qgauss-theory-report.md
+qgauss,sigma,eta+mu,always,none,ties possible,local classification,support and shape regimes,open,2026-11-12-qgauss-theory-report.md
+qgauss,eta+mu,sigma,criterion,collapse or endpoint spike,unique if attained,local classification,support and shape regimes,open,2026-11-12-qgauss-theory-report.md
+qgauss,eta+sigma,mu,criterion,support or endpoint spike,ties possible,local classification,support and shape regimes,open,2026-11-12-qgauss-theory-report.md
+qgauss,mu+sigma,eta,always,none,open,local classification,support and shape regimes,open,2026-11-12-qgauss-theory-report.md
+sas,all free,delta+epsilon+mu+sigma,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-29-sas.md
+sas,delta,epsilon+mu+sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
+sas,epsilon,delta+mu+sigma,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-29-sas.md
+sas,mu,delta+epsilon+sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
+sas,sigma,delta+epsilon+mu,partial,partial,partial,open,open,open,2026-12-29-sas.md
+sas,delta+epsilon,mu+sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
+sas,delta+mu,epsilon+sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
+sas,delta+sigma,epsilon+mu,partial,partial,partial,open,open,open,2026-12-29-sas.md
+sas,epsilon+mu,delta+sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
+sas,epsilon+sigma,delta+mu,partial,partial,partial,open,open,open,2026-12-29-sas.md
+sas,mu+sigma,delta+epsilon,criterion,constant exceptions,unique if attained,open,fixed location and scale,open,2026-12-29-sas.md
+sas,delta+epsilon+mu,sigma,partial,partial,partial,open,open,open,2026-12-29-sas.md
+sas,delta+epsilon+sigma,mu,partial,partial,partial,open,open,open,2026-12-29-sas.md
+sas,delta+mu+sigma,epsilon,always,none,unique if attained,open,fixed location and scale,open,2026-12-29-sas.md
+sas,epsilon+mu+sigma,delta,criterion,constant exceptions,unique if attained,open,fixed location and scale,open,2026-12-29-sas.md
+sinexp,all free,freq,binary64 criterion,unattained on distinct values,infinite if attained on binary64,unattained a.s. from n=2,closed in both metrics,local information and separated escape,2026-12-29-teaching.md;2026-12-29-geometry-checks.md
+ssqnorm,all free,mu+sigma,unbounded,location pole,no finite MLE,no MLE,collapse,location separation,2026-12-29-teaching.md;2026-12-29-geometry-checks.md
+ssqnorm,mu,sigma,criterion,infinite at hit,unique if attained,exact chi-square pivot,collapse,exact scale affinity,2026-12-29-teaching.md;2026-12-29-geometry-checks.md
+ssqnorm,sigma,mu,unbounded,location pole,no finite MLE,no MLE,closed,location separation,2026-12-29-teaching.md;2026-12-29-geometry-checks.md
+vg,all free,alpha+beta+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha,beta+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,beta,alpha+lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,lambda,alpha+beta+mu,partial,index dependent,partial,open,cusp and pole,location information threshold,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,mu,alpha+beta+lambda,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha+beta,lambda+mu,unbounded,spike,no finite MLE,no MLE,spike path,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha+lambda,beta+mu,partial,index dependent,partial,open,cusp and pole,location information threshold,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha+mu,beta+lambda,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,beta+lambda,alpha+mu,partial,index dependent,partial,open,cusp and pole,location information threshold,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,beta+mu,alpha+lambda,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,lambda+mu,alpha+beta,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha+beta+lambda,mu,partial,index dependent,ties possible at index one,open,cusp and pole,location information threshold,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha+beta+mu,lambda,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,alpha+lambda+mu,beta,criterion,infinite at singular hit,unique if attained,open,tilt family,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
+vg,beta+lambda+mu,alpha,partial,partial,partial,open,open,open,2026-12-28-vg.md;2026-12-29-geometry-checks.md
