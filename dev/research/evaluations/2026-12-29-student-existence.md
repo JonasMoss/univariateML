@@ -137,3 +137,100 @@ follow by limits, using $\overline{v_i^2}=m_4-1$ at zero. Thus $F_l-B$
 is convex. A negative value at both ends bounds the entire interval
 strictly below zero. Taking the union of the intervals proves strict loss
 for all $0<x\le1$, including the Cauchy member.
+
+## Exact examples
+
+The [rational checks](2026-12-29-student-existence-exact.py) use four
+asymmetric or symmetric integer samples. For a positive rational $r$,
+$\log r\le2(r-1)/(r+1)$ below one and
+$\log r\le(r-1/r)/2$ above one, by differentiation. For a lower
+bound use $j=\lfloor\log_2 r\rfloor$ from integer comparisons and
+$\log r\ge\min(2j/3,3j/4)$ since $2/3\le\log 2\le3/4$.
+All signs below can therefore be checked with fractions.
+
+* On $(0,1,2,3,30)$ the fourth moment is $17215061/5359538>3$.
+* On $(0,1,2,4)$ take four equal intervals and fractions
+  $0,1/2,3/4,1$ in order. Even the rational upper bounds leave
+  $B-F_l>1/50$ at every endpoint. Thus an asymmetric four-point
+  sample escapes. The [earlier symmetry test](2026-11-27-checkable-math-report.md#symmetric-normal-escape)
+  does not apply.
+* On each of the following two samples $m_4<3$ and the rank weights
+  give $D_1>47/60=B(1)$. The specified pair test must defer, regardless
+  of partition. Their actual outcomes differ.
+
+For $(-101,-99,-4,-3,-2,-1,1,2,3,4,99,101)$ a **finite maximum exists**.
+Divide by 100 and take $(m,s,\nu)=(0,1/3,3)$ in those units.
+The [exact comparison](2026-11-04-t-cert-data/exact.py) puts the total
+gain over the fitted normal above $0.49$. Rescaling preserves that gain.
+
+For $(-101,-100,100,102)$ the **normal wins**. To prove it separately,
+use different balanced weights, $1/4$ for each pair crossing from the
+lower two observations to the upper two and zero otherwise.
+Use $l=0$ up to $x=1/4$ and $l=1$ from there to one. The rational
+upper bounds leave margins above $9/10$ and $3/4$ respectively.
+This second choice illustrates how the weights can affect coverage.
+The experiment below uses only the fixed rank formula.
+
+## How often the tests decide
+
+On the [November pilot](2026-11-27-checkable-math-data/simulation.csv)
+the earlier tests left 511 of 1,800 Student samples undecided.
+Replaying the same draws preserved the 1,289 finite decisions and
+classified 313 of the remaining samples as normal escapes. The undecided
+fraction fell from 28.4% to 11.0%.
+
+In the [C++ comparison](2026-12-29-student-existence-compare.py) the
+full fitter certified normal escape on all 313 new decisions. Of the
+1,289 finite decisions, it certified 1,197 finite fits and gave no
+certified decision on 92. Existence alone leaves the maximizing
+coefficients to be found. Among the 198 deferred samples the fitter
+certified 181 normal limits and 17 finite fits. Thus all 1,510 cases
+decided by both methods agreed. This comparison tests the implementation
+on those draws and is separate from the proof.
+
+A separate run used 1,000 fresh samples per cell, standard location and
+scale, and a Gaussian control. The table reports the **percentage
+undecided**, with all [counts](2026-12-29-student-existence.csv) saved.
+The outcome concerns the realized sample. For instance, a sample from
+a finite Student law can select the normal limit.
+
+| Generating law | $n=10$ | $n=30$ | $n=100$ |
+|---|---:|---:|---:|
+| Cauchy | 14.0% | 0.4% | 0.0% |
+| Student, 3 df | 22.0% | 7.0% | 0.5% |
+| Student, 12 df | 24.7% | 14.6% | 16.5% |
+| Normal | 24.2% | 16.5% | 24.2% |
+
+Across this equally weighted design, 7,249 samples passed the finite
+test, 3,105 passed the normal test and 1,646 remained undecided (13.7%).
+The Monte Carlo standard error is at most 1.59 percentage points per
+fresh cell. A zero observed fraction gives no universal guarantee.
+
+## Reproduction and scope
+
+The [simulation](2026-12-29-student-existence.py) uses the same grid for
+the partition endpoints and the candidate mixing fractions,
+
+$$
+ \{0\}\ \cup\ \{2^{-j}:6\le j\le12\}\ \cup\ \{j/32:1\le j\le32\}.
+$$
+
+It requires a margin above $10^{-9}$ for $m_4-3$ or for both endpoint
+slacks in each interval and requires $1+y_i>10^{-9}$ at interior grid
+points. The simulations use binary64 arithmetic with these margins.
+They measure the numerical implementation of the tests. Only the
+examples above use exact arithmetic. Computing the pair divergences
+once per fraction gives a cost of $O(Gn^2+G^2n)$ for $G$ grid points.
+The public solver is unchanged.
+
+Use Python 3 with NumPy and SciPy. The replay used NumPy 2.3.5 and
+SciPy 1.17.0, seeds 42520261127 and 13420261229. The first command
+checks the saved counts. Use `--write` to regenerate them. The last
+command also needs a C++17 compiler and Boost headers and reuses the
+[original pilot](2026-11-27-checkable-math-data/pilot.py) one draw at a time.
+
+~~~sh
+python3 dev/research/evaluations/2026-12-29-student-existence.py
+python3 dev/research/evaluations/2026-12-29-student-existence-exact.py
+python3 dev/research/evaluations/2026-12-29-student-existence-compare.py
+~~~

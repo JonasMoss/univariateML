@@ -115,6 +115,10 @@ existence:
   uniqueness: unknown
   statement: >-
     With all coefficients free, fitting is restricted to $\nu\ge1$; a finite MLE is not guaranteed because scale collapse or the normal limit can intervene. Global uniqueness is unknown. Holding positive $\nu$ removes the normal escape; collapse has exponent $\nu(n-k)-k$ at a location with $k$ ties. With $\mu$ and $\nu$ held, a unique positive scale maximum exists exactly when $\nu(n-k)>k$; equality gives a finite unattained scale-zero supremum. Holding $\mu$ exempts estimated $\nu$ from the lower fitting bound, and any observation at that location then makes the free-scale, free-$\nu$ likelihood unbounded. Holding $\sigma$ removes scale collapse. A joint held profile can certify a finite winner when its boundary and stationary-point comparisons close. Global uniqueness across generic free-shape samples remains open. Holding all coefficients leaves likelihood evaluation.
+    With all parameters free and each atom strictly below half the sample,
+    empirical kurtosis above three guarantees finite attainment. A sufficient
+    test for normal escape uses a bound from pairwise spacings, valid also
+    for asymmetric samples.
   reason: >-
     The scale score at fixed location and shape is $\sum_i(\nu+1)d_i^2/(\nu\sigma^2+d_i^2)-n$. It decreases strictly from $\nu(n-k)-k$ to $-n$ when any residual is nonzero. Its equality case is strictly negative at every positive scale. Free location or shape lacks this monotonicity argument.
   equivariance:
@@ -203,6 +207,17 @@ the optimized normal likelihood. Equality is included. The Cauchy member is
 attained within the fitting domain; it remains eligible as a finite maximum.
 The linked study proves this criterion using uniform nuisance containment
 and convergence of the profile to the normal likelihood.
+
+Under this same strict mass condition, the
+[sample-only tests](../../../../../dev/research/evaluations/2026-12-29-student-existence.md)
+can sometimes settle existence before fitting. A fourth standardized
+moment above three gives a finite fit. For the opposite direction, the
+pairwise distance bound compares every finite Student likelihood with
+the fitted normal. Checking the bound at both ends of each interval in
+$1/\nu$ suffices by convexity when the same pair weights serve both ends.
+If all comparisons are strict in favor of the normal, the supremum is
+unattained. The study measures how often these tests leave the answer
+open. The package continues to use the full search.
 
 ## R notes
 
