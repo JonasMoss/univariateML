@@ -10,10 +10,10 @@ import Mathlib.Tactic
 set_option linter.style.header false
 
 /-!
-# Central scores at one fractional FKML endpoint
+# Central scores at one critical or fractional FKML endpoint
 
 ## Deviations
-Issue #114. Orient the quantile from the fractional end. The score holds
+Issue #114. Orient the quantile from the fast end. The score holds
 that physical endpoint fixed and varies log scale and both shapes.
 The record law concerns trial likelihoods, before global maximization.
 -/
@@ -57,7 +57,8 @@ theorem measurable_score (a b : ℝ) : Measurable (score a b) := by
   · exact hl.sub (hm.div_const _)
   · exact hr
 
-variable (ha : a ∈ Ioo (1 / 2 : ℝ) 1) (hb : b ∈ Ico (-1 : ℝ) (1 / 2))
+section Closed
+variable (ha : a ∈ Ico (1 / 2 : ℝ) 1) (hb : b ∈ Ico (-1 : ℝ) (1 / 2))
 include ha hb
 
 private theorem weighted (f : ℝ → ℝ) (hf : Measurable f) (h2 : MemLp f 2 unitLaw)
@@ -79,7 +80,7 @@ private theorem weighted (f : ℝ → ℝ) (hf : Measurable f) (h2 : MemLp f 2 u
   change _ = (1 - a) * |f u|
   field_simp
 
-theorem components : ∀ i : Fin 3, MemLp (fun u ↦ score a b u i) 2 unitLaw := by
+theorem components_closed : ∀ i : Fin 3, MemLp (fun u ↦ score a b u i) 2 unitLaw := by
   have ha0 : 0 < a := by linarith [ha.1]
   have hb1 : b < 1 := by linarith [hb.2]
   have h₀ := weighted ha hb _ measurable_const (memLp_const (1 : ℝ)) (by
@@ -130,7 +131,7 @@ private theorem inner_eq (a b u : ℝ) (v : V) :
   ring
 
 private theorem square (v : V) : MemLp (fun u ↦ ⟪score a b u, v⟫) 2 unitLaw := by
-  have h := components ha hb
+  have h := components_closed ha hb
   apply ((((h 0).const_mul (v 0)).add ((h 1).const_mul (v 1))).add
     ((h 2).const_mul (v 2))).ae_eq
   filter_upwards with u
@@ -205,7 +206,7 @@ private theorem ends (v : V) :
 
 def info (a b : ℝ) := scoreCovariance unitLaw (score a b)
 
-theorem moments : ScoreMoments unitLaw (score a b) (info a b) := by
+theorem moments_closed : ScoreMoments unitLaw (score a b) (info a b) := by
   apply ScoreMoments.of_projections (measurable_score a b) (square ha hb)
   · intro v
     have hi : IntervalIntegrable (fun u ↦ ⟪score a b u, v⟫) volume 0 1 := by
@@ -245,6 +246,17 @@ theorem moments : ScoreMoments unitLaw (score a b) (info a b) := by
   · exact hv'.2.1
   · exact hv'.2.2.1
   · exact hv'.2.2.2
+
+end Closed
+
+variable (ha : a ∈ Ioo (1 / 2 : ℝ) 1) (hb : b ∈ Ico (-1 : ℝ) (1 / 2))
+include ha hb
+
+theorem components : ∀ i : Fin 3, MemLp (fun u ↦ score a b u i) 2 unitLaw :=
+  components_closed ⟨ha.1.le, ha.2⟩ hb
+
+theorem moments : ScoreMoments unitLaw (score a b) (info a b) :=
+  moments_closed ⟨ha.1.le, ha.2⟩ hb
 
 open Asymptotics.Endpoint Asymptotics.Edge.Window
 attribute [local instance] poissonLaw_probability

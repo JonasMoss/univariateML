@@ -76,14 +76,14 @@ private theorem D.div (hf : D z w f A) (hg : D z w g B) (hw : 0 ≤ w)
 private theorem oneD (z w : ℝ) : D z w (fun _ ↦ 1) 0 :=
   ⟨differentiableAt_const _,by simp⟩
 
-private theorem log_power {a x : ℝ} (ha : 1 / 2 < a) (hx : x ∈ Ioo (0 : ℝ) 1) :
+private theorem log_power {a x : ℝ} (ha : 1 / 2 ≤ a) (hx : x ∈ Ioo (0 : ℝ) 1) :
     x ^ a * |log x| ≤ 2 * (1 - x) := by
   have hp := hx.1
   have h := log_le_sub_one_of_pos (rpow_pos_of_pos hp (-(1 / 2 : ℝ)))
   rw [log_rpow hp,rpow_neg hp.le] at h
   have h' := mul_le_mul_of_nonneg_left h (rpow_pos_of_pos hp (1 / 2)).le
   rw [mul_sub,mul_inv_cancel₀ (rpow_pos_of_pos hp _).ne'] at h'
-  refine (mul_le_mul_of_nonneg_right (rpow_le_rpow_of_exponent_ge hp hx.2.le ha.le)
+  refine (mul_le_mul_of_nonneg_right (rpow_le_rpow_of_exponent_ge hp hx.2.le ha)
     (abs_nonneg _)).trans ?_
   rw [abs_of_nonpos (log_nonpos hp.le hx.2.le)]
   linarith [self_le_rpow_of_le_one hp.le hx.2.le (by norm_num : (1 / 2 : ℝ) ≤ 1)]
@@ -169,7 +169,7 @@ private theorem axis (hx : x z ∈ Ioo (0 : ℝ) 1) (ht : t z ∈ Ioo (1 / 2 : �
     · rw [min_eq_left e,mul_comm (2*H)]
       exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     rw [min_eq_right e]
-    exact (log_power ht.1 hx).trans (by nlinarith [hx.2])
+    exact (log_power ht.1.le hx).trans (by nlinarith [hx.2])
   exact Or.inr h
 
 private theorem Axis.logD (h : Axis z w H L K x t) :

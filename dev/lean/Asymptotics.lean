@@ -35,6 +35,11 @@ public import Asymptotics.Families.FKMLFractionalEnvelope
 public import Asymptotics.Families.FKMLFractionalHolder
 public import Asymptotics.Families.FKMLFractionalIntegrable
 public import Asymptotics.Families.FKMLFractionalLaw
+public import Asymptotics.Families.FKMLCriticalPeak
+public import Asymptotics.Families.FKMLCriticalOracle
+public import Asymptotics.Families.FKMLCriticalCross
+public import Asymptotics.Families.FKMLCriticalJoint
+public import Asymptotics.Families.FKMLCriticalCompare
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
