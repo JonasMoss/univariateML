@@ -94,7 +94,7 @@ const names=['power','power','exponential','finite','finite','finite','jump'], r
 el('out0').textContent='Left '+names[group(A)]+' · Right '+names[group(B)]
 el('out1').innerHTML='Left '+rates[group(A)]+' · Right '+(group(B)===5?'n<sup>'+fmt(B)+'</sup>':rates[group(B)])
 const mixed=Math.min(A,B)<.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
-el('out2').textContent=A===1&&B===1?'Uniform · 15/15 joint laws':Math.min(A,B)>.5&&Math.max(A,B)<1?'Fractional pair · 15/15 joint laws':Math.max(A,B)<.5?'Regular pair · 15/15 joint laws':mixed?'Mixed · 15/15 joint laws':Math.max(A,B)===.5?(A===B?'Double critical · 15/15 joint laws':'Critical + regular · 15/15 joint laws'):Math.min(A,B)===.5&&Math.max(A,B)<1?(A===.5?'Critical + fractional · 15/15 at μ = 1, σ = ½':'Fractional + critical · 15/15 at μ = 1, σ = ½'):'Finite endpoint gap results · joint law pending'
+el('out2').textContent=A===1&&B===1?'Uniform · 15/15 joint laws':Math.min(A,B)>.5&&Math.max(A,B)<1?'Fractional pair · 15/15 joint laws':Math.max(A,B)<.5?'Regular pair · 15/15 joint laws':mixed?'Mixed · 15/15 joint laws':Math.max(A,B)===.5?(A===B?'Double critical · 15/15 joint laws':'Critical + regular · 15/15 joint laws'):Math.min(A,B)===.5&&Math.max(A,B)<1?(A===.5?'Critical + fractional · 15/15 at μ = 1, σ = ½':'Fractional + critical · 15/15 at μ = 1, σ = ½'):'One contact · 9/15 estimator laws'
 }
 function density(){
 const T=(t,l)=>t===0?l:Math.expm1(t*l)/t,q=u=>T(A,Math.log(u))-T(B,Math.log1p(-u)),D=q(.75)-q(.25),m=q(.5),L=A>0?(-1/A-m)/D:-Infinity,R=B>0?(1/B-m)/D:Infinity
@@ -215,7 +215,8 @@ if(transition)joint+=' At μ = 1 and σ = ½, all 15 estimator limits hold joint
 let lean=n===0||critical||transition||(Math.min(A,B)>.5&&Math.max(A,B)<1)||(A===1&&B===1)
 el('pairNote').hidden=!(mixed||transition)
 el('pairNote').innerHTML=mixed?pairNote(A,B):transition?transitionNote(A,B):''
-el('joint').innerHTML=mixed?mixedLaws(A,B):joint+' <b>'+(lean?'Joint law in Lean · 15/15.':'Written joint law · consistency in Lean.')+'</b>'
+const oneContact=Math.max(A,B)===1&&Math.min(A,B)<1
+el('joint').innerHTML=oneContact?joint+' <b>Lean covers all four single coefficients and the shape pair, location with scale, and either location or scale with the opposite shape at μ = σ = 1. Lean also covers location, scale and the opposite shape together.</b>':mixed?mixedLaws(A,B):joint+' <b>'+(lean?'Joint law in Lean · 15/15.':'Written joint law · consistency in Lean.')+'</b>'
 el('rows').innerHTML=rules.map((r,i)=>'<tr class="'+([group(a),group(b)].includes(i)?'active':'')+'"><td>'+r.join('</td><td>')+'</td></tr>').join('')}
 function pick(e){
 let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse()),snap=t=>{let v=Math.max(-1,Math.min(1,Math.round(t*100)/100));return Math.abs(v*2-Math.round(v*2))<.056?Math.round(v*2)/2:v}
