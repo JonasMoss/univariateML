@@ -35,10 +35,10 @@ private theorem common_taylor {q : Chart} {p : ℝ} {B r : ℝ}
   simpa [sub_right_comm] using Convex.norm_image_sub_le_of_norm_hasFDerivWithin_le hd
     (fun x hx ↦ (ha x hx).2) (convex_closedBall _ _) h0 hv'
 
-theorem regular_core_shift (t : ℝ) {d ε : ℝ} (hd : 0 < d) (hε : 0 < ε) :
-    ∃ δ > (0:ℝ), ∀ p ∈ core d, ∀ u : ℝ, |p-u| ≤ δ → ∀ x : ℝ, |x| ≤ δ →
-      |residual (trueParam 1 t) (x • slowAxis) u - residual (trueParam 1 t) (x • slowAxis) p|
-        ≤ ε*x^2 := by
+theorem core_shift (t : ℝ) {d ε : ℝ} (hd : 0 < d) (hε : 0 < ε) :
+    ∃ δ > (0:ℝ), ∀ p ∈ core d, ∀ u : ℝ, |p-u| ≤ δ → ∀ x : ScoreSpace, ‖x‖ ≤ δ →
+      |residual (trueParam 1 t) x u - residual (trueParam 1 t) x p|
+        ≤ ε*‖x‖^2 := by
   let q := trueParam 1 t
   let K := core (d/2)
   have hs : 0 < q.1.2 := by norm_num [q,trueParam]
@@ -61,24 +61,32 @@ theorem regular_core_shift (t : ℝ) {d ε : ℝ} (hd : 0 < d) (hε : 0 < ε) :
   have hp' : p ∈ K := ⟨by linarith [hp.1],by linarith [hp.2]⟩
   have hu' : u ∈ K := ⟨by linarith [hp.1,(abs_le.mp hd').2],
     by linarith [hp.2,(abs_le.mp hd').1]⟩
-  have hh : ‖x • slowAxis‖ ≤ r := by
-    rw [norm_smul,norm_slowAxis,mul_one,norm_eq_abs]
+  have hh : ‖x‖ ≤ r := by
     exact ((le_min_iff.mp (le_min_iff.mp hx).2).2)
   have H (z : ℝ) (hz : z ∈ K) (h : dist z p < b) :
-      |residual q (x • slowAxis) z - ⟪jointHessian q (0,p) (x • slowAxis),x • slowAxis⟫/2|
-        ≤ x^2 * (ε/2) := by
+      |residual q x z - ⟪jointHessian q (0,p) x,x⟫/2|
+        ≤ ‖x‖^2 * (ε/2) := by
     have hJ := hclose z hz p hp' h
     rw [dist_eq_norm] at hJ
     have H := common_taylor hs (hi hz) (jointHessian q (0,p)) (half_pos hε).le (r:=r)
-    rw [show x^2 = ‖x • slowAxis‖^2 by simp [norm_smul,norm_slowAxis]]
     refine H (fun v hv ↦ ⟨(ha z hz v hv).1,?_⟩) hh
     apply (norm_sub_le_norm_sub_add_norm_sub _ (jointHessian q (0,z)) _).trans
     linarith only [hJ,(ha z hz v hv).2]
   have h₁ := H u hu' (by rw [dist_comm,Real.dist_eq]; linarith)
   have h₂ := H p hp' (by simpa using hb)
-  change |residual q (x • slowAxis) u - residual q (x • slowAxis) p| ≤ _
-  refine (abs_sub_le _ (⟪jointHessian q (0,p) (x • slowAxis),x • slowAxis⟫/2) _).trans ?_
-  rw [abs_sub_comm _ (residual q (x • slowAxis) p)]
+  change |residual q x u - residual q x p| ≤ _
+  refine (abs_sub_le _ (⟪jointHessian q (0,p) x,x⟫/2) _).trans ?_
+  rw [abs_sub_comm _ (residual q x p)]
   linarith only [h₁,h₂]
+
+theorem regular_core_shift (t : ℝ) {d ε : ℝ} (hd : 0 < d) (hε : 0 < ε) :
+    ∃ δ > (0:ℝ), ∀ p ∈ core d, ∀ u : ℝ, |p-u| ≤ δ → ∀ x : ℝ, |x| ≤ δ →
+      |residual (trueParam 1 t) (x • slowAxis) u - residual (trueParam 1 t) (x • slowAxis) p|
+        ≤ ε*x^2 := by
+  obtain ⟨δ,hδ,h⟩ := core_shift t hd hε
+  refine ⟨δ,hδ,?_⟩
+  intro p hp u hu x hx
+  simpa [norm_smul,norm_slowAxis] using
+    h p hp u hu (x • slowAxis) (by simpa [norm_smul,norm_slowAxis] using hx)
 
 end Asymptotics.FKMLContact

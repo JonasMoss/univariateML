@@ -30,7 +30,9 @@ variable {q : Chart} (hs : 0 < q.1.2) (ha : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
 include hs ha hb
 
 
-private theorem right_local {c : ℝ} (hc : 0 < c) (hbc : q.2.2 < c) :
+omit ha hb in
+theorem right_local (ha : q.2.1 ∈ Icc (1 / 2 : ℝ) 1)
+    (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) {c : ℝ} (hc : 0 < c) (hbc : q.2.2 < c) :
     ∃ d > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, 1 - p < d → ∀ h : ScoreSpace,
       ‖h‖ * |powerWeight c c 100 p| < 1 →
       |residual q h p| ≤ ‖h‖ ^ 2 * powerWeight c c 100 p ^ 2 := by
@@ -62,7 +64,7 @@ private theorem right_local {c : ℝ} (hc : 0 < c) (hbc : q.2.2 < c) :
   have hd : ‖h‖ * drift q.2.1 q.2.2 p ≤ ‖h‖ / s * min p (1 - p) * slopeQ q.2.1 q.2.2 p := by
     rw [div_mul_eq_mul_div, div_mul_eq_mul_div, le_div_iff₀ hpos]
     linarith only [mul_le_mul_of_nonneg_left hr.2.2 (norm_nonneg h)]
-  have hab {t : ℝ} (ht : t ∈ Ico (-1 : ℝ) 1) : |t - 1| ≤ 2 := by
+  have hab {t : ℝ} (ht : t ∈ Icc (-1 : ℝ) 1) : |t - 1| ≤ 2 := by
     rw [abs_le]; constructor <;> linarith [ht.1, ht.2]
   refine (residual_bound hs hp (hab ⟨by linarith [ha.1], ha.2⟩)
     (hab ⟨hb.1, by linarith [hb.2]⟩) hv (aux _ hr.1) (aux _ hr.2.1) he hd).trans ?_
@@ -81,7 +83,7 @@ theorem right_bounds_all_closed :
   obtain ⟨c, hc, hc'⟩ := exists_between (max_lt (by norm_num : (0 : ℝ) < 1 / 2) hb.2)
   obtain ⟨hc0, hcb⟩ := max_lt_iff.mp hc
   obtain ⟨d, hd, hd'⟩ := exists_between hc'
-  obtain ⟨t, ht, htail⟩ := right_local hs ha hb hc0 hcb
+  obtain ⟨t, ht, htail⟩ := right_local hs ⟨ha.1,ha.2.le⟩ hb hc0 hcb
   obtain ⟨z, hz, hlog⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp
     ((power_log (show 0 < 2 * (d - c) by linarith)).eventually_lt_const zero_lt_one)
   let V := powerWeight d d 100
