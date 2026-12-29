@@ -206,3 +206,24 @@ C++ cases. Both families passed `just quality std lst`. A temporary tree
 incorporating the Student changes from #121 (`7317a11d4`) and #161
 (`51373cad1`) reproduced all 40 native rows exactly apart from timing.
 The branches remain separate.
+
+### Seeded location stress check
+
+The [stress driver](2026-12-29-student-held-data/stress.cpp) uses
+`mt19937` with seed 162. It alternates rounded data, a remote observation,
+a tightly concentrated subsample and ordinary data. The scale unit ranges
+from $2^{-900}$ to $2^{900}$. Some samples have a large common shift.
+Every sixth search has only one iteration. The status and hexadecimal
+location, scale, degrees of freedom and log likelihood matched byte for
+byte on 2,048 searches, including 1,464 successes and 584 iteration
+failures. To replay with the baseline headers above, run
+
+```sh
+for version in old new; do
+  include=univariateML-cpp/include
+  if [ "$version" = old ]; then include="$b/base/$include"; fi
+  g++ -O2 -std=c++17 -I"$include" $CPPFLAGS "$e-data/stress.cpp" -o "$b/stress-$version"
+  "$b/stress-$version" > "$b/stress-$version.txt"
+done
+cmp "$b/stress-old.txt" "$b/stress-new.txt"
+```
