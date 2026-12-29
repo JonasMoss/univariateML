@@ -202,17 +202,13 @@ laws certifies the output of the numerical search.
   holds at every fixed truth on the closed square. All correctly held
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
-* At $(1/2,1/2)$ Lean proves the [joint score law](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
-  and the [optimizer and gain limit under comparison](../../lean/Asymptotics/Families/FKMLDoubleLimit.lean)
-  for all 15 fits. With at least two parameters free, the
-  [separated experiment](../../lean/Asymptotics/Families/FKMLDoubleOracle.lean)
-  has an explicit optimizer with high probability. With both shapes held,
-  Lean proves a [uniform expansion of the actual likelihood](../../lean/Asymptotics/Families/FKMLDoubleSample.lean)
-  and [three global MLE laws with their gains](../../lean/Asymptotics/Families/FKMLDoubleMLE.lean)
-  for location, scale and their joint fit. For the other 12 fits,
-  Lean proves [shape localization at bounded endpoints](../../lean/Asymptotics/Families/FKMLDoubleLocal.lean).
-  The [global limit](../../lean/Asymptotics/Families/FKMLDoubleLocalization.lean)
-  still requires tightness of the two endpoint errors at the critical rate.
+* At $(1/2,1/2)$ Lean proves [all 15 global MLE laws and their gains](../../lean/Asymptotics/Families/FKMLDoubleGlobal.lean).
+  The two endpoint errors have rate $\sqrt{n\log n}$ and the ordinary
+  shape errors have rate $\sqrt n$. The [joint score law](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
+  gives independent Gaussian blocks before projection onto the directions
+  allowed by the holds. The [shape gain bound](../../lean/Asymptotics/Families/FKMLDoublePath.lean)
+  allows arbitrarily small positive fitted gaps. No preliminary rate
+  assumption is needed.
 * With one shape equal to $1/2$ and the other in $[-1,1/2)$, Lean proves
   [all 15 global MLE laws](../../lean/Asymptotics/Families/FKMLCriticalHeld.lean)
   in both orientations. A movable endpoint has a normal limit at rate

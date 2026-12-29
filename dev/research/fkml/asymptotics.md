@@ -689,7 +689,7 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
-**Two critical sides (separated experiment in Lean).**
+**Two critical sides (all 15 global laws in Lean).**
 At $(1/2,1/2)$ the [joint score theorem](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
 uses the same sample for both centered poles and the fixed-endpoint shape
 score. The limiting pole scores are independent standard normals, independent
@@ -731,7 +731,7 @@ shifts with high probability, where $R_n=\sqrt{n\log n}$. Thus on every
 bounded window in $e=R_n(h,k)$, the gain is uniformly
 $e^\top G_n-\|e\|^2/2+o_P(1)$ for the two critical scores $G_n$.
 
-**Global fits with fixed shapes (3/15).**
+**Global fits with fixed shapes (three fits).**
 The [standardized log density](../../lean/Asymptotics/Families/FKMLDoubleConcave.lean)
 is concave on the open support. Along a ray from the truth, shrinking
 $(h,k)$ to $(th,tk)$ for $0<t\le1$ gives a convex combination in inverse
@@ -753,7 +753,7 @@ the line spanned by $(-1,1)$ for location only, the line spanned by
 $(1,1)$ for scale only, or the full plane for both free. The joint
 log likelihood gain tends to half the squared length of the projection.
 
-**Moving shapes (conditional transfer for the other 12 fits).**
+**Moving shapes (12 fits).**
 The [exact coordinates](../../lean/Asymptotics/Families/FKMLDoubleDirections.lean)
 also work when one or both shapes move. For positive fitted shapes $a,b$
 and scale $s$, put
@@ -800,12 +800,35 @@ $v=\sqrt n(a-1/2,b-1/2)$ and arbitrarily small $\epsilon,\eta>0$.
 Positive curvature of $J$ then [bounds the shape error](../../lean/Asymptotics/Families/FKMLDoubleLocal.lean)
 and hence $x$ whenever the scores are bounded.
 
-For the 12 moving-shape fits, [limit_of_endpoint_tight](../../lean/Asymptotics/Families/FKMLDoubleLocalization.lean)
-therefore gives the projected joint law of endpoint errors, ordinary
-shape errors and gain **assuming only endpoint tightness** for a
-measurable global maximizer from sample size three. It remains to prove
-that both outward endpoint errors multiplied by $\sqrt{n\log n}$ are
-bounded in probability.
+**Endpoint tightness with moving shapes.**
+For an original gap $d>0$ and feasible outward shift $h>-d$, put
+$\ell(d,h)=h/d-\log(1+h/d)$. Let $P_n$ sum these losses over the left
+and right gaps with their respective shifts $h,k$, and put $D=|h|+|k|$.
+The [one-sided bounds](../../lean/Asymptotics/Families/FKMLDoublePenalty.lean)
+use $(h/(d+|h|))^2\le 4\ell(d,h)$. By restricting the sum to a fixed
+band of true gaps near zero, $P_n$ dominates any fixed multiple of
+$nD^2$ on a sufficiently small neighborhood, eventually almost surely.
+Concavity also extends the critical-window approximation to a linear
+loss outside that window.
+
+If either gap moves by more than half its true size, the
+[score bound](../../lean/Asymptotics/Families/FKMLDoubleClearance.lean)
+retains $\ell$ explicitly. This controls the logarithm even as a
+fitted gap approaches zero. Summing and [integrating along the shape
+segment](../../lean/Asymptotics/Families/FKMLDoublePath.lean) gives
+a contribution at most $126\|v\|P_n/\sqrt n$ from these losses.
+Consistency makes this at most $P_n/2$ with probability tending to one.
+On bounded score events, completing the square in $v$ bounds the full
+shape gain by $K+KnD^2+P_n/2$ for a fixed $K$.
+
+The [endpoint comparison](../../lean/Asymptotics/Families/FKMLDoubleAbsorb.lean)
+uses another quarter of $P_n$ for the quadratic errors. The remaining
+quarter controls $R_nD$, proving endpoint tightness. Thus
+[global_mle and exists_global_mle](../../lean/Asymptotics/Families/FKMLDoubleGlobal.lean)
+give the projected joint law of endpoint errors, ordinary shape errors
+and log likelihood gain for all 15 fits. The first applies to any
+measurable global maximizing sequence from sample size three. The second
+supplies a strongly consistent such sequence.
 
 **One critical side and one regular side (all 15 global laws in Lean).**
 Orient the probability coordinate from the critical end. Write $r$ for
