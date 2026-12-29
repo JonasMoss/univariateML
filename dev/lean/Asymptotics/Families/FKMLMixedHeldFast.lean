@@ -75,6 +75,16 @@ private theorem fast_stationary {ν : Measure ℝ} (s : IIDSample P ν) {w : Ω}
 
 variable [IsProbabilityMeasure P]
 
+/-- Interior score condition, also available at a fixed opposite contact. -/
+def FastStationary (s : IIDSample P unitLaw) (d : Bool) (q : Chart)
+    (Q : ℕ → Ω → Chart) :=
+    ∀ᵐ w ∂P, ∀ᶠ n in atTop,
+      let z := Q n w
+      let u := fun i ↦ fittedProb z (physical q (s.obs i w))
+      (orient d z).2.1 ∈ Ioo (0 : ℝ) 1 ∧
+      (∀ i < n, u i ∈ Ioo (0 : ℝ) 1 ∧ physical z (u i) = physical q (s.obs i w)) ∧
+      ∑ i ∈ Finset.range n, leftScore (orient d z).2.1 (orient d z).2.2 (mark d (u i)) = 0
+
 theorem held_fast_stationary_wide (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) 1) (hk : q ∈ holds (some m) σ a b)
@@ -333,11 +343,11 @@ def FastEnvelope (x : Chart) : Prop :=
         k * |poleTerm x.2.1 x.2.2 p (shift x y) - basePole x.2.1 x.2.2 p| +
         |shift x y| * W p
 
-theorem fast_stationary_bound (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+theorem fast_stationary_bound_of_event (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
-    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) 1)
+    (hstationary : FastStationary s d q Q)
     (hk : q ∈ holds (some q.1.1) (some q.1.2) a b)
-    (hd : side d a b = none) (hs : side d b a = some (orient d q).2.2)
+    (hs : side d b a = some (orient d q).2.2)
     (hf : HeldFit s hq q.1.1 (some q.1.2) a b Q) (he : FastEnvelope (orient d q)) :
     ∀ k ∈ Ioc (0 : ℝ) (1 / 2), ∃ W : ℝ → ℝ, Measurable W ∧ Integrable W unitLaw ∧
       ∀ b > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n in atTop,
@@ -355,7 +365,7 @@ theorem fast_stationary_bound (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ d
   obtain ⟨W,hmW,hiW,hW⟩ := he k hk'
   refine ⟨W,hmW,hiW,?_⟩
   intro c hc
-  filter_upwards [held_fast_stationary_wide s d hq ht hr hk hd hf, hf, sample_interior s,
+  filter_upwards [hstationary, hf, sample_interior s,
     Strong.held_mle hq (observed s hq)] with w hstat hw hp hcons
   have ho : Continuous (orient d) := by
     cases d <;> unfold orient <;> simp only [Bool.false_eq_true, ↓reduceIte] <;> fun_prop
@@ -407,6 +417,25 @@ theorem fast_stationary_bound (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ d
   congr 1
   dsimp [u, x, y] at heq ⊢
   linear_combination heq
+
+theorem fast_stationary_bound (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) 1)
+    (hk : q ∈ holds (some q.1.1) (some q.1.2) a b)
+    (hd : side d a b = none) (hs : side d b a = some (orient d q).2.2)
+    (hf : HeldFit s hq q.1.1 (some q.1.2) a b Q) (he : FastEnvelope (orient d q)) :
+    ∀ k ∈ Ioc (0 : ℝ) (1 / 2), ∃ W : ℝ → ℝ, Measurable W ∧ Integrable W unitLaw ∧
+      ∀ b > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n in atTop,
+        let x := orient d q
+        let H := shift x (orient d (Q n w))
+        let p := fun i ↦ (fromSide s d).obs i w
+        |H| ≤ b ∧ Interior x.2.1 x.2.2 p n H ∧
+        ∃ E : ℕ → ℝ, (∑ i ∈ Finset.range n, E i) = 0 ∧
+          ∀ i < n, |E i - (poleTerm x.2.1 x.2.2 (p i) H +
+            (remainder x.2.1 x.2.2 (p i) - x.2.1 * score x.2.1 x.2.2 (p i) 1))| ≤
+            k * |poleTerm x.2.1 x.2.2 (p i) H - basePole x.2.1 x.2.2 (p i)| + |H| * W (p i) :=
+  fast_stationary_bound_of_event s d hq ht
+    (held_fast_stationary_wide s d hq ht hr hk hd hf) hk hs hf he
 
 theorem fast_residual_of_centered (s : IIDSample P unitLaw) (d : Bool) (hq : q ∈ domain)
     (ht : (orient d q).2.1 ∈ Ioo (1 / 2 : ℝ) 1)
