@@ -125,4 +125,41 @@ theorem comparison_limit {z : ℕ → Ω → ℝ} {X : ℕ → Ω → V}
     linarith
   linarith only [(abs_lt.mp (hw t hb).2).2, sq_nonneg (t - g)]
 
+/-- For the separated experiment the maximizer satisfies the comparison
+directly. Here the critical displacement is freely movable. -/
+theorem oracle_comparison :
+    Comparison s hr b (oracle (leftGaps s (1/2) r) ⟨hr.1, by linarith [hr.2]⟩)
+      (fun n w ↦ project hr b (normalizedScore s (score (1/2) r) n w)) := by
+  intro ε hε
+  let S := leftGaps s (1/2) r
+  have hr' : r ∈ Icc (-1 : ℝ) 1 := ⟨hr.1, by linarith [hr.2]⟩
+  filter_upwards [oracle_max S hr', global_loss S hr' one_pos hε] with i hi hg
+  let g := reference S i.1 i.2
+  let Z := normalizedScore s (score (1/2) r) i.1 i.2
+  let t := oracle S hr' i.1 i.2
+  have hle : gain S i.1 i.2 g ≤ gain S i.1 i.2 t := hi.2 hg.1
+  have hy : project hr b Z ∈ cone (1/2) r b :=
+    (argmax_spec (cone_closed _ _ b) (cone_zero _ _ b)
+      (matrixInformation (moments_closed (by constructor <;> norm_num :
+        (1/2:ℝ) ∈ Ico (1/2) 1) hr).posDef) Z).1
+  refine ⟨hi.1, hy, ?_⟩
+  simp only [sub_self, norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+    zero_pow, add_zero]
+  linarith only [hle, (abs_lt.mp hg.2.1).1, mul_nonneg hε.le (abs_nonneg (t - g))]
+
+theorem separated_limit (hm : ∀ i, Measurable (s.obs i)) :
+    TendstoInDistribution (fun n w ↦
+      (oracle (leftGaps s (1/2) r) ⟨hr.1, by linarith [hr.2]⟩ n w,
+        project hr b (normalizedScore s (score (1/2) r) n w)))
+      atTop (fun p : ℝ × V ↦ (p.1, project hr b p.2)) (fun _ ↦ P)
+      ((gaussianReal 0 1).prod (multivariateGaussian 0 (info (1/2) r))) := by
+  refine comparison_limit s hr b ?_ ?_ (oracle_comparison s hr b)
+  · intro n
+    have h : ∀ i, Measurable ((leftGaps s (1/2) r).obs i) :=
+      fun i ↦ (measurable_gap _ _).comp (measurable_inside.comp (hm i))
+    exact (measurable_const.mul (measurable_poleFit half_mem _ _ h n)).aemeasurable
+  · intro n
+    exact (project_continuous hr b).measurable.comp_aemeasurable
+      ((joint_score s hr).forall_aemeasurable n).snd
+
 end Asymptotics.FKMLCritical

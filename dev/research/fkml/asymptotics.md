@@ -689,6 +689,40 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
+**One critical side and one regular side (score and optimizer results in Lean).**
+Orient the probability coordinate from the critical end. Write $r$ for
+the opposite shape in $[-1,1/2)$ and $D_i$ for the corresponding critical
+gaps in units of twice the true scale. Put $R_n=\sqrt{n\log n}$ and
+$G_n=R_n^{-1}\sum_i(D_i^{-1}-E[D_i^{-1}])$. For the centered pole criterion
+
+$$
+ L_n(z)=zG_n+\sum_i\left[\log(1+z/(R_nD_i))-z/(R_nD_i)\right],
+$$
+
+[global_loss](../../lean/Asymptotics/Families/FKMLCriticalPeak.lean)
+shows that for every fixed $\delta>0$, with probability tending to one
+$G_n$ is feasible and every feasible $|z-G_n|\ge\delta$ satisfies
+$L_n(G_n)-L_n(z)\ge\delta|z-G_n|/4$. Concavity extends the local expansion
+to this global inequality. The [exact pole maximizer and gain](../../lean/Asymptotics/Families/FKMLCriticalOracle.lean)
+converge jointly to $(G,G^2/2)$ for a standard normal $G$.
+
+The three scores for log scale and the two shapes keep the critical
+endpoint fixed. [Their information](../../lean/Asymptotics/Families/FKMLMixedScore.lean)
+is positive definite even at $r=-1$. Each projection times $p^{1/4}$
+tends to zero at the critical end, so its product with the inverse gap
+is [absolutely integrable](../../lean/Asymptotics/Families/FKMLCriticalCross.lean).
+The [joint score law](../../lean/Asymptotics/Families/FKMLCriticalJoint.lean)
+gives independence of $G$ and the limiting three-dimensional Gaussian score.
+
+For a movable endpoint, [separated_limit](../../lean/Asymptotics/Families/FKMLCriticalCompare.lean)
+combines the pole maximizer with the constrained Gaussian optimizer.
+The same file proves `comparison_limit` for any measurable candidates
+satisfying `Comparison`. To apply this to a global FKML fit, the actual
+likelihood must still give a feasible comparison with relative error
+$o_P(1+|z-G_n|+\|X-Y\|^2)$, where $X$ is the scaled central fit and $Y$
+the projected optimizer. This step remains open in
+[#142](https://github.com/JonasMoss/univariateML/issues/142).
+
 **One fractional side and one regular side (verified in Lean).**
 Orient the quantile from the fractional endpoint, with shape
 $t\in(1/2,1)$ there and $r\in[-1,1/2)$ opposite. Holding the left endpoint
