@@ -29,7 +29,7 @@ variable {b t x y : ℝ}
 
 theorem band_pos (hb : b ∈ Band) : 0 < b := by linarith [hb.1]
 
-private theorem between (ht : t ∈ Band) (hb : b ∈ Band) : uIcc t b ⊆ Band :=
+theorem between (ht : t ∈ Band) (hb : b ∈ Band) : uIcc t b ⊆ Band :=
   fun _ h ↦ ⟨le_trans (le_min ht.1 hb.1) h.1,le_trans h.2 (max_le ht.2 hb.2)⟩
 
 theorem secants (ht : t ∈ Band) (hb : b ∈ Band) :

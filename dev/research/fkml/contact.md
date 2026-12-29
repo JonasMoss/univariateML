@@ -614,7 +614,7 @@ one-half claim. With both shapes held the fit is always uniform.
 ## One contact side
 
 **Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
-At $\mu_0=\sigma_0=1$, eight of the 15 free subsets have estimator
+At $\mu_0=\sigma_0=1$, nine of the 15 free subsets have estimator
 limits in each of the three regimes, with either endpoint in contact.
 The other shape $r$ ranges over $[-1,1)$.
 
@@ -663,12 +663,17 @@ The other shape $r$ ranges over $[-1,1)$.
   the same root-$n$ limit as scale at a left contact and its negative
   at a right contact. The inward endpoint displacement times $n$
   has an independent exponential limit of rate $1/2$.
+* For $1/2\le r<1$, the [same three free coefficients](../../lean/Asymptotics/Families/FKMLContactFastLimit.lean)
+  give three independent limiting variables. The inward contact displacement
+  times $n$ is exponential of rate $1/2$. The opposite endpoint displacement
+  in units of $1/r$ has a standard normal limit at rate $\sqrt{n\log n}$
+  for $r=1/2$ and a Poisson score root limit at rate $n^r$ otherwise.
+  The opposite shape has a root-$n$ Gaussian limit. Dividing that limit
+  by $r(1+r)$ gives the root-$n$ scale limit and the location limit at
+  a left contact. The location sign reverses at a right contact.
 
-Six regular subsets and seven each for critical and fractional remain.
-With the contact shape held, only the critical and fractional fits of
-location, scale and the opposite shape remain. With the contact shape
-free, each nonempty subset
-of location and scale remains, with the opposite shape held or free.
+Six subsets per regime remain. Each frees the contact shape and a
+nonempty subset of location and scale, with the opposite shape held or free.
 When location is free and the contact shape held, the endpoint limit
 already holds with nuisance parameters free. This count excludes
 likelihood gains and selection probabilities.
