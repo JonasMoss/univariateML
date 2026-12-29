@@ -151,7 +151,7 @@ theorem multi_bound_closed (k : Bool) (s : IIDSample P unitLaw) (hq : q ∈ doma
   have h₂ := (abs_le.mp (hcen b y (hbb.trans hδr) (hyy.trans hδr) hky)).1
   have hcost := multi_absorb hc hL (hc' m b (hmm.trans hδρ) (hbb.trans hδρ))
   simp only [A, p, multiChange, multiNet, Finset.sum_add_distrib, Finset.sum_sub_distrib,
-    ← Finset.mul_sum, hstat, mul_zero, sub_zero] at hsum
+    ← Finset.mul_sum, hstat, show pivotFactor k q.2.1 b b = 0 by simp [pivotFactor], zero_mul, sub_zero] at hsum
   have hcorr := multi_centered k ht (hxx.trans hδ₄) (hyy.trans hδ₄) hs.2
   dsimp only
   rw [multi_criterion s q hn', multi_criterion s q hn']

@@ -13,7 +13,7 @@ set_option linter.style.header false
 ## Deviations
 Issue #114. This defines an analytic condition for the joint comparison.
 The reference displaces either location or scale and is stationary in
-that coordinate. Neither candidate needs to maximize the likelihood.
+that coordinate unless both endpoints coincide. Neither candidate needs to maximize the likelihood.
 -/
 
 @[expose] public section
@@ -39,7 +39,7 @@ def MultiBound (k : Bool) (s : IIDSample P unitLaw) (q : Chart) : Prop :=
       (∀ i < n, 0 < gap q.2.1 q.2.2 (s.obs i w) + m) →
       ∀ u : ℕ → ℝ, (∀ i < n, u i ∈ Ioo (0 : ℝ) 1 ∧
         gap q.2.1 q.2.2 (u i) = pivotGap k (gap q.2.1 q.2.2 (s.obs i w)) b) →
-      (∑ i ∈ Finset.range n, pivotRef k q.2.1 q.2.2 (u i)) = 0 →
+      pivotFactor k q.2.1 m b * (∑ i ∈ Finset.range n, pivotRef k q.2.1 q.2.2 (u i)) = 0 →
       let L := fun (a : ℝ) (v : V) ↦ ∑ i ∈ Finset.range n,
         logAt q (s.obs i w) (multiStep k q.2.1 a (v 0) (v 1) (v 2))
       let C := criterion (Matrix.toEuclideanCLM (𝕜 := ℝ) (info q.2.1 q.2.2))
