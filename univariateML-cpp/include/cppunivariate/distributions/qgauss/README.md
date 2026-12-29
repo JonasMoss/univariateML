@@ -228,6 +228,14 @@ values $a<b$ gives the semicircle
 $(\mu-(a+b)/2)^2+\sigma^2=(b-a)^2/4$ with positive scale.
 A representative accompanies each set of maximizers.
 
+The two ends of a maximizing interval can round to the same number.
+The fitter compares their subtraction and addition residuals before
+reporting a single location. With positive shape and two equally
+frequent values, the two location modes merge when
+$\eta(b-a)^2=4\sigma^2$. The sign of the difference determines whether
+one or two modes remain. If two distinct modes cannot be represented
+separately, the solver reports a numerical failure.
+
 ## See also
 
 [mlnorm()], [mllst()], [mlunif()]
