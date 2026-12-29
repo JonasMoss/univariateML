@@ -70,6 +70,13 @@ test('public facade',async()=>{
  assert.throws(()=>api.exp.r(-1,[1],1),RangeError);
  assert.throws(()=>api.exp.r(1,[1],-1),RangeError);
 });
+test('ssqnorm exposes its unbounded likelihood through the public facade',async()=>{
+ const api=await (await import('./index.mjs')).default();
+ const x=Float64Array.of(-2,.5,1);
+ assert.throws(()=>api.ssqnorm.fit(x),{kind:'nomle',reason:'unbounded'});
+ assert.throws(()=>api.ssqnorm.fit(x,{mu:.5,sigma:1}),{kind:'nomle',reason:'unbounded'});
+ assert.equal(api.ssqnorm.fit(x,{mu:0}).estimates.sigma,3.5/3);
+});
 test('sinexp and Ferguson keep their likelihood diagnostics through the public facade',async()=>{
  const api=await (await import('./index.mjs')).default();
  const x=Float64Array.of(.25,.3);

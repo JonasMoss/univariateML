@@ -608,3 +608,27 @@ test('ferguson distinguishes numerical fits, narrow peaks and the uniform endpoi
  assert.equal(center,.999);
  assert.ok(Math.abs(median-.001/.999)<1e-15);
 });
+
+test('ssqnorm distinguishes a likelihood pole from a conditional fit',()=>{
+ const x=Float64Array.of(-3,-1,0,5,9);
+ for(const held of [{},{sigma:2},{mu:0},{mu:0,sigma:2}]) {
+  const stop=m.fitssqnorm(x,held,{});
+  assert.equal(stop.kind,'nomle');
+  assert.equal(stop.reason,'unbounded');
+ }
+ const fit=m.fitssqnorm(x,{mu:2},{});
+ assert.equal(fit.estimates.mu,2);
+ assert.equal(fit.estimates.sigma,4);
+ assert.equal(fit.unique,true);
+ assert.equal(fit.certified,true);
+ assert.deepEqual(fit.fixed,['mu']);
+ const p=[2,4];
+ assert.equal(m.dssqnorm(Float64Array.of(2),p,true,false)[0],Infinity);
+ assert.equal(m.pssqnorm(Float64Array.of(2),p,false,false)[0],.5);
+ for(const lower of [false,true]) {
+  const lp=Float64Array.of(-.2,-5,-1000,-10000);
+  const q=m.qssqnorm(lp,p,lower,true);
+  const back=m.pssqnorm(q,p,lower,true);
+  for(let i=0;i<lp.length;++i) assert.ok(Math.abs(back[i]/lp[i]-1)<1e-12);
+ }
+});
