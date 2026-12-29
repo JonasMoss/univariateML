@@ -33,9 +33,7 @@ int main() {
 """
 
 
-def main():
-    study = runpy.run_path(str(HERE / "2026-12-29-student-existence.py"))
-    pilot = runpy.run_path(str(study["BASELINE"].with_name("pilot.py")))
+def pilot_samples(study, pilot):
     rng = np.random.default_rng(42520261127)
     samples = []
     for family in ("std", "lst"):
@@ -45,7 +43,13 @@ def main():
                     sample = pilot["draw"](rng, family, params, n)
                     if family == "lst":
                         samples.append(sample)
+    return samples
 
+
+def main():
+    study = runpy.run_path(str(HERE / "2026-12-29-student-existence.py"))
+    pilot = runpy.run_path(str(study["BASELINE"].with_name("pilot.py")))
+    samples = pilot_samples(study, pilot)
     before = [pilot["symmetric_student"](row, 1) for row in samples]
     after = [study["classify"](row) for row in samples]
     assert all(old == ("attain" if new == "finite" else "gap")

@@ -168,8 +168,12 @@ inline bool inverse(const System& s,int dim,std::array<std::array<double,3>,3>& 
   // A strict ||I-C H|| <1 also certifies invertibility of C.
   double defect=0;for(int i=0;i<dim;++i){double row=0;for(int j=0;j<dim;++j){I z;for(int k=0;k<dim;++k)z=z+I(C[i][k])*I(s.h[k][j].mid());row+=(I(i==j?1:0)-z).mag();}defect=std::max(defect,row);}return defect<.1;
 }
-inline double nuisance_lower(const System& s){
+inline double nuisance_lower(const System& s,double location_unit=1){
   I a=s.h[0][0],b=s.h[0][1],c=s.h[1][1];
+  if(location_unit!=1){
+    a=a*sq(I(location_unit));
+    b=b*location_unit;
+  }
   double mid=.5*(a.mid()+c.mid()-std::hypot(a.mid()-c.mid(),2*b.mid()));
   return mid-std::sqrt(std::pow((a.hi-a.lo)/2,2)+2*std::pow((b.hi-b.lo)/2,2)+std::pow((c.hi-c.lo)/2,2))-eps*(1+a.mag()+c.mag()+2*b.mag());
 }
@@ -182,7 +186,7 @@ inline bool positive(const System& s,const System& point){
 }
 struct Profile {double v=0,m=0,t=0;I delta;bool collapse=false;};
 struct Engine {
-  Data d;double floor;std::int64_t budget;int maxit;int failure=0; double containedL=0,containedU=0; // 1 budget, 2 numerical, 3 tie
+  Data d;double floor;std::int64_t budget;int maxit;int failure=0; double containedL=0,containedU=0; // 1 budget, 2 numerical, 3 unresolved comparison
   std::map<double,Profile> cache;
   explicit Engine(Data input,double q,std::int64_t b,int it):d(input),floor(q),budget(b),maxit(it){}
   bool containment(double v,double& L,double& U){
@@ -491,17 +495,28 @@ inline bool isolate(Engine& e,const Profile& proposal,Isolation& r){
   const double t=r.p[1]-.5*std::log(r.v0*r.p[2]);
   auto H0=ordinary(e.d,{{r.p[0],t,r.p[2]}},r.v0);
   const I root_t=r.box[1]-log(r.box[2]*r.v0)*.5;
+  // A single outlier can make the empirical SD much larger than the fitted
+  // scale. Use fixed local units (dm/unit, dt) for the nuisance ball, so its
+  // curvature bound uses diag(unit,1) H_nn diag(unit,1). The joint Hessian
+  // stays in the original chart on the enclosing rectangle.
+  const double unit=std::exp(t);
+  if(!(unit>0&&std::isfinite(unit)))return false;
   for(double h:{r.v0>=100?.1/r.v0:.1,r.v0>=100?.03/r.v0:.03,.1,.03,.01,.003,.001,.0003,.0001,.00003,.00001,.000003,.000001,.0000003,.0000001,.00000003,.00000001})for(double radius:{h,3*h,10*h,30*h}){
-    std::array<I,3> box{{{r.p[0]-radius,r.p[0]+radius},{t-radius,t+radius},{r.p[2]-h,r.p[2]+h}}};
+    const I offset(-radius,radius);
+    std::array<I,3> box{{I(r.p[0])+offset*unit,I(t)+offset,{r.p[2]-h,r.p[2]+h}}};
     if(box[2].lo*r.v0<=std::max(e.floor,massfloor))continue;
     if(!(box[0].lo<r.box[0].lo&&r.box[0].hi<box[0].hi&&
          box[1].lo<root_t.lo&&root_t.hi<box[1].hi&&
          box[2].lo<r.box[2].lo&&r.box[2].hi<box[2].hi))continue;
     const System H=ordinary(e.d,box,r.v0);
     if(!positive(H,H0))continue;
-    const double lam=nuisance_lower(H);if(!(lam>0))continue;
-    const auto centre=ordinary(e.d,{{r.p[0],t,box[2]}},r.v0);
-    if(std::hypot(centre.g[0].mag(),centre.g[1].mag())<lam*radius){
+    const double lam=nuisance_lower(H,unit);if(!(lam>0))continue;
+    // Mean value in shape at the fixed centre preserves the cancellation
+    // of the nuisance scores there. H covers the entire segment.
+    const I dq=box[2]-r.p[2];
+    const I gm=(H0.g[0]+H.h[0][2]*dq)*unit;
+    const I gt=H0.g[1]+H.h[1][2]*dq;
+    if(gm.valid()&&gt.valid()&&std::hypot(gm.mag(),gt.mag())<lam*radius){
       r.left=std::nextafter(box[2].lo*r.v0,INFINITY);r.right=std::nextafter(box[2].hi*r.v0,-INFINITY);r.stage=4;return true;}
   }return false;
 }
@@ -666,8 +681,9 @@ inline TCertificateResult t_certificate(span x,double floor,std::int64_t budget=
   std::vector<double> knots;for(const auto& p:e.cache)if(p.first<=tail.N)knots.push_back(p.first);
   for(std::size_t j=1;j<knots.size();++j)push(knots[j-1],knots[j]);
   while(!queue.empty()&&!e.failure){auto s=queue.top();queue.pop();double mid=std::sqrt(s.lo)*std::sqrt(s.hi);
-    if(!(mid>s.lo&&mid<s.hi)){e.failure=3;break;}e.at(mid);push(s.lo,mid);push(mid,s.hi);
     out.stop_detail.segment_loglik_upper=s.upper+data.normal.hi;out.unresolved_shape={{s.lo,s.hi}};
+    // Stalled subdivision is a numerical refusal, with no evidence of a tie.
+    if(!(mid>s.lo&&mid<s.hi)){e.failure=2;break;}e.at(mid);push(s.lo,mid);push(mid,s.hi);
   }
   if(e.failure)return finish_failure();
   if(tail.upper>witness){e.failure=3;return finish_failure();}
