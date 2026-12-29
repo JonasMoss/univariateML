@@ -116,6 +116,8 @@ public import Asymptotics.Families.FKMLTransitionPath
 public import Asymptotics.Families.FKMLTransitionPenalty
 public import Asymptotics.Families.FKMLTransitionNear
 public import Asymptotics.Families.FKMLTransitionLower
+public import Asymptotics.Families.FKMLTransitionQuadratic
+public import Asymptotics.Families.FKMLTransitionLinear
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
