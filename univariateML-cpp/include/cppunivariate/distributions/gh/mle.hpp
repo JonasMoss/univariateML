@@ -1,5 +1,6 @@
 #pragma once
 #include "likelihood.hpp"
+#include "limits.hpp"
 #include "../nig/mle.hpp"
 #include "../hyperbolic/mle.hpp"
 
@@ -103,12 +104,46 @@ inline GhResult gh_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
   // A rounded variance can vanish even for distinct observations.
   const bool constant=std::all_of(x.begin(),x.end(),[&](double v){ return v==x[0]; });
   if (count && ((free[3] && g::spike(x,lambda,mu)) ||
-      (constant && (free[4] || mu==x[0]) && (free[1] || free[0]))))
+      (free[3] && free[1] && free[2] && g::endpoint_spike(x,lambda,mu)) ||
+      (constant && ((free[4] || mu==x[0]) && (free[1] || free[0]))) ||
+      (constant && free[1] && free[2])))
     return fail(GhStatus::Unbounded,OutcomeReason::Unbounded);
   if (count && lambda==1)
     return g::delegated(lambda,hyperbolic_mle(x,alpha,beta,delta,mu,tol,maxit));
   if (count && lambda==-.5)
     return g::delegated(lambda,nig_mle(x,tol,maxit,alpha,beta,delta,mu));
+
+  if (count==1 && free[2]) {
+    const int side=g::tilt_endpoint(x,lambda,alpha,delta,mu);
+    if (side) {
+      // The log-variance kernel has a proper inverse gamma prior here.
+      const double tilt=side*alpha;
+      const g::Law law(lambda,alpha,tilt,delta);
+      g::Real total=0;
+      for (double v:x) {
+        const auto y=special::two_word::sum(v,-mu);
+        total+=law.log_density(y.high,y.low);
+      }
+      r.stop_detail=limit_detail({lambda,tilt,delta,mu},total,StopModel::GhSkewT);
+      if (r.stop_detail.candidates.empty()) return r;
+      r.status=GhStatus::Limit;
+      r.decision=FitOutcome::limit();
+      return r;
+    }
+  }
+  if (constant && free[3] && lambda>.5 && !free[1] &&
+      (mu==x[0] || (free[4] && (free[2] || beta==0)))) {
+    // At a central hit the conditional density decreases in W. With
+    // both location and tilt free the symmetric center is a sharp bound.
+    const double tilt=free[2] ? 0 : beta;
+    const g::Law law(lambda,alpha,tilt,0);
+    r.stop_detail=limit_detail({lambda,alpha,tilt,x[0]},n*law.log_density(0),
+                               StopModel::VarianceGamma);
+    if (r.stop_detail.candidates.empty()) return r;
+    r.status=GhStatus::Limit;
+    r.decision=FitOutcome::limit();
+    return r;
+  }
 
   if (count) {
     const g::Real unit=constant ? (free[3] ? 1 : delta) : std::sqrt(sum/n);
@@ -166,8 +201,8 @@ inline GhResult gh_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
       return fail(GhStatus::NumericalFailure,OutcomeReason::Tolerance);
   }
   r.status=GhStatus::Ok;
-  r.decision=count==0 || (count==1 && free[2]) ? FitOutcome::singleton(true)
-                                             : FitOutcome::undetermined();
+  r.decision=count==0 || (count==1 && (free[2] || (free[4] && lambda>=1))) ?
+      FitOutcome::singleton(true) : FitOutcome::undetermined();
   return r;
 }
 

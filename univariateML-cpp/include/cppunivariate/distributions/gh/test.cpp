@@ -91,6 +91,58 @@ TEST_CASE("gh: unrestricted spike, multiplicity and conditional subfamilies") {
   CHECK(cppunivariate::outcome(ig).certified==cppunivariate::outcome(direct).certified);
 }
 
+TEST_CASE("gh: shrinking scale with diverging drift, and constant samples") {
+  namespace c=cppunivariate;
+  for (double s:{-1.,1.}) {
+    const std::vector<double> data{0,0,s,2*s,3*s};
+    const auto x=mltest::as_span(data);
+    for (double l:{-.6,.75,std::nextafter(1.,0.)}) {
+      CHECK(c::gh_mle(x,l).status==c::GhStatus::Unbounded);
+      CHECK(c::gh_mle(x,l,NAN,NAN,NAN,0).status==c::GhStatus::Unbounded);
+      CHECK(c::gh_mle(x,l,2,NAN,NAN,0,1e-10,1).status!=c::GhStatus::Unbounded);
+      CHECK(c::gh_mle(x,l,NAN,0,NAN,0,1e-10,1).status!=c::GhStatus::Unbounded);
+      CHECK_FALSE(c::gh_detail::endpoint_spike(x,l,s));
+    }
+    CHECK_FALSE(c::gh_detail::endpoint_spike(x,-.6,3*s));
+    CHECK_FALSE(c::gh_detail::endpoint_spike(x,1,NAN));
+  }
+  const std::vector<double> four{0,1,2,3}, ties{0,0,1,2}, same{1,1,1};
+  CHECK(c::gh_detail::endpoint_spike(mltest::as_span(four),-1./3,0));
+  CHECK_FALSE(c::gh_detail::endpoint_spike(mltest::as_span(four),std::nextafter(-1./3,-1.),0));
+  CHECK_FALSE(c::gh_detail::endpoint_spike(mltest::as_span(ties),-1,0));
+  CHECK(c::gh_detail::endpoint_spike(mltest::as_span(ties),std::nextafter(-1.,0.),0));
+  CHECK(c::gh_mle(mltest::as_span(same),2,NAN,NAN,1,0).status==c::GhStatus::Unbounded);
+  const auto vg=c::gh_mle(mltest::as_span(same),2,2,NAN,NAN,1);
+  REQUIRE(vg.status==c::GhStatus::Limit);
+  CHECK(vg.stop_detail.limit_model==c::StopModel::VarianceGamma);
+  CHECK(vg.stop_detail.limit_loglik==doctest::Approx(-3*std::log(2.)).epsilon(1e-12));
+}
+
+TEST_CASE("gh: exact tilt endpoint, reflected skew t density and location certificate") {
+  namespace c=cppunivariate;
+  const double tiny=std::numeric_limits<double>::denorm_min();
+  for (double sign:{-1.,1.}) {
+    std::vector<double> data{0,sign,2*sign};
+    const auto x=mltest::as_span(data);
+    const auto fit=c::gh_mle(x,-2,2,NAN,1,0);
+    REQUIRE(fit.status==c::GhStatus::Limit);
+    CHECK(c::outcome(fit).certified);
+    CHECK(fit.stop_detail.limit_model==c::StopModel::GhSkewT);
+    CHECK(fit.stop_detail.limit_coef[1]==2*sign);
+    CHECK(fit.stop_detail.limit_loglik==doctest::Approx(-4.086280720285978).epsilon(1e-12));
+    CHECK(c::gh_detail::tilt_endpoint(x,-1,2,1,0)==0);
+    data[0]=-sign*tiny;
+    CHECK(c::gh_detail::tilt_endpoint(x,-2,2,1,0)==0);
+    data[0]=sign*tiny;
+    CHECK(c::gh_detail::tilt_endpoint(x,-2,2,1,0)==sign);
+  }
+  const std::vector<double> sym{-2,-1,0,1,2};
+  const auto loc=c::gh_mle(mltest::as_span(sym),2,2,0,1);
+  REQUIRE(loc.status==c::GhStatus::Ok);
+  CHECK(c::outcome(loc).certified);
+  CHECK(loc.mu==doctest::Approx(0));
+}
+
 TEST_CASE("gh: conditional golden and all 32 hold patterns") {
   const auto g=mltest::load_distribution_golden("gh");
   const auto x=mltest::as_span(g.data);

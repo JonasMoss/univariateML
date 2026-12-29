@@ -26,6 +26,32 @@ test_that("GH tilt-only fits are certified and retain the actual holds", {
   expect_equal(unname(e$estimates), c(0, 1))
 })
 
+test_that("GH distinguishes drift spikes and the two proper limiting laws", {
+  expect_error(mlgh(c(-3, -1, 1, 3), lambda = .75), "unbounded")
+  expect_error(mlgh(c(0, 0, 1, 2, 3), lambda = -.6), "unbounded")
+  expect_error(mlgh(rep(1, 3), lambda = 2, delta = 1, mu = 0), "unbounded")
+  y <- 0:2
+  r <- sqrt(1 + y^2)
+  density <- exp(2*y)*2*(2/r)^2.5*besselK(2*r, 2.5)/(4*sqrt(2*pi))
+  for (sign in c(-1, 1)) {
+    e <- tryCatch(mlgh(sign*y, lambda = -2, alpha = 2, delta = 1, mu = 0),
+                  univariateML_limit = identity)
+    expect_true(e$certified)
+    expect_identical(e$model, "unavailable:gh-skew-t")
+    expect_equal(e$estimates, c(lambda = -2, beta = sign*2, delta = 1, mu = 0))
+    expect_equal(e$limit_loglik, sum(log(density)), tolerance = 1e-12)
+  }
+  e <- tryCatch(mlgh(rep(1, 3), lambda = 2, alpha = 2, mu = 1),
+                univariateML_limit = identity)
+  expect_true(e$certified)
+  expect_identical(e$model, "vg")
+  expect_equal(e$estimates, c(lambda = 2, alpha = 2, beta = 0, mu = 1))
+  expect_equal(e$limit_loglik, -3*log(2), tolerance = 1e-12)
+  f <- mlgh(-2:2, lambda = 2, alpha = 2, beta = 0, delta = 1)
+  expect_true(attr(f, "certified"))
+  expect_true(attr(f, "unique"))
+})
+
 test_that("GH uses the independent Bessel density and inverts deep log tails", {
   d <- getFromNamespace("dgh", "univariateML")
   p <- getFromNamespace("pgh", "univariateML")

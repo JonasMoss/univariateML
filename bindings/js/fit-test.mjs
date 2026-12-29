@@ -509,6 +509,24 @@ test('gh separates the unrestricted spike from conditional and fixed fits',()=>{
  }
  const edge=m.fitgh(Float64Array.of(0,1,2,3),{lambda:-1/6,alpha:2,beta:0,mu:0},{});
  assert.equal(edge.reason,'unbounded');
+ assert.equal(m.fitgh(data,{lambda:.75},{}).reason,'unbounded');
+ assert.equal(m.fitgh(Float64Array.of(0,0,1,2,3),{lambda:-.6},{}).reason,'unbounded');
+ const same=Float64Array.of(1,1,1);
+ assert.equal(m.fitgh(same,{lambda:2,delta:1,mu:0},{}).reason,'unbounded');
+ const vg=m.fitgh(same,{lambda:2,alpha:2,mu:1},{});
+ assert.equal(vg.certified,true);
+ assert.equal(vg.model,'vg');
+ assert.deepEqual(vg.estimates,{lambda:2,alpha:2,beta:0,mu:1});
+ assert.ok(Math.abs(vg.limit_loglik+3*Math.log(2))<1e-12);
+ for(const s of [-1,1]) {
+  const limit=m.fitgh(Float64Array.of(0,s,2*s),{lambda:-2,alpha:2,delta:1,mu:0},{});
+  assert.equal(limit.certified,true);
+  assert.equal(limit.model,'unavailable:gh-skew-t');
+  assert.deepEqual(limit.estimates,{lambda:-2,beta:2*s,delta:1,mu:0});
+  assert.ok(Math.abs(limit.limit_loglik+4.086280720285978)<1e-12);
+ }
+ const location=m.fitgh(Float64Array.of(-2,-1,0,1,2),{lambda:2,alpha:2,beta:0,delta:1},{});
+ assert.equal(location.certified,true);
  const tilt=m.fitgh(data,{lambda:2,alpha:2,delta:1,mu:0},{});
  assert.equal(tilt.status,'Ok');
  assert.equal(tilt.certified,true);
