@@ -676,7 +676,10 @@ Six **joint laws** per regime remain. Each frees the contact shape and a
 nonempty subset of location and scale, with the opposite shape held or free.
 Lean proves the [endpoint law](../../lean/Asymptotics/Families/FKMLContactClearance.lean)
 for all six. The clearance between the fitted endpoint and the extreme
-observation is $o_p(1/n)$. Consequently the inward displacement times
+observation is [at most $n^{-9/8}$](../../lean/Asymptotics/Families/FKMLContactFreeRate.lean)
+with probability tending to one. [Fixing the clearance](../../lean/Asymptotics/Families/FKMLContactSliceMax.lean)
+at that value changes the maximized log likelihood by $o_p(1)$ and preserves
+the opposite endpoint. Consequently the inward displacement times
 $n$ converges to an exponential variable of rate $1/2$ in either orientation.
 The other coordinates and their joint dependence still need proof.
 When location is free and the contact shape held, the endpoint limit
