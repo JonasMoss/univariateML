@@ -130,17 +130,40 @@ TEST_CASE("gh: exact tilt endpoint, reflected skew t density and location certif
     CHECK(fit.stop_detail.limit_model==c::StopModel::GhSkewT);
     CHECK(fit.stop_detail.limit_coef[1]==2*sign);
     CHECK(fit.stop_detail.limit_loglik==doctest::Approx(-4.086280720285978).epsilon(1e-12));
-    CHECK(c::gh_detail::tilt_endpoint(x,-1,2,1,0)==0);
+    CHECK(c::gh_detail::TiltSample(x,0).endpoint(-1,2,1)==0);
     data[0]=-sign*tiny;
-    CHECK(c::gh_detail::tilt_endpoint(x,-2,2,1,0)==0);
+    CHECK(c::gh_detail::TiltSample(x,0).endpoint(-2,2,1)==0);
     data[0]=sign*tiny;
-    CHECK(c::gh_detail::tilt_endpoint(x,-2,2,1,0)==sign);
+    CHECK(c::gh_detail::TiltSample(x,0).endpoint(-2,2,1)==sign);
   }
   const std::vector<double> sym{-2,-1,0,1,2};
   const auto loc=c::gh_mle(mltest::as_span(sym),2,2,0,1);
   REQUIRE(loc.status==c::GhStatus::Ok);
   CHECK(c::outcome(loc).certified);
   CHECK(loc.mu==doctest::Approx(0));
+}
+
+TEST_CASE("gh: tilt score near the boundary and after exact cancellation") {
+  namespace c=cppunivariate;
+  for (double s:{-1.,1.}) {
+    std::vector<double> y(3,s*90);
+    const auto x=mltest::as_span(y);
+    const auto lost=c::gh_mle(x,-1.01,2,NAN,1,0);
+    CHECK(lost.status==c::GhStatus::TiltResolution);
+    CHECK(c::outcome(lost).reason==c::OutcomeReason::Evaluation);
+    CHECK_FALSE(c::outcome(lost).certified);
+    // At index -3/2, E(X) = beta/(1+sqrt(alpha^2-beta^2)).
+    std::fill(y.begin(),y.end(),s*1.9999998);
+    const auto near=c::gh_mle(x,-1.5,2,NAN,1,0);
+    REQUIRE(near.status==c::GhStatus::Ok);
+    CHECK(near.beta==s*(2-11*std::numeric_limits<double>::epsilon()));
+    CHECK(c::outcome(near).certified);
+    y[0]=1e30; y[1]=s*1.8; y[2]=-1e30;
+    const auto small=c::gh_mle(x,-1.5,5,NAN,1,0);
+    REQUIRE(small.status==c::GhStatus::Ok);
+    CHECK(small.beta==doctest::Approx(3*s).epsilon(1e-12));
+    CHECK(c::gh_mle(x,-1.5,5,NAN,1,0,1e-10,1).status==c::GhStatus::IterationFailure);
+  }
 }
 
 TEST_CASE("gh: conditional golden and all 32 hold patterns") {

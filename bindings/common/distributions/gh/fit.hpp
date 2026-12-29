@@ -41,6 +41,8 @@ inline FitResult fit_gh(cppunivariate::span x,Held lambda_arg={},Held alpha_arg=
     case cppunivariate::GhStatus::IterationFailure: return stop("GH did not converge. Increase iterlim.");
     case cppunivariate::GhStatus::Unresolved: return stop("The conditional GH likelihood is unresolved.");
     case cppunivariate::GhStatus::NumericalFailure: return stop("GH could not establish numerical accuracy.");
+    case cppunivariate::GhStatus::TiltResolution:
+      return stop("The GH tilt maximum is interior but too close to the boundary to resolve in double precision.");
     case cppunivariate::GhStatus::Ok: break;
   }
   FitResult result;

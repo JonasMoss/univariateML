@@ -26,6 +26,18 @@ test_that("GH tilt-only fits are certified and retain the actual holds", {
   expect_equal(unname(e$estimates), c(0, 1))
 })
 
+test_that("GH separates an unresolved interior tilt from a proper limit", {
+  for (s in c(-1, 1)) {
+    e <- tryCatch(mlgh(rep(s*90, 3), lambda = -1.01, alpha = 2, delta = 1, mu = 0),
+                  error = identity)
+    expect_s3_class(e, "univariateML_numerical")
+    expect_match(conditionMessage(e), "interior")
+    f <- mlgh(rep(s*1.9999998, 3), lambda = -1.5, alpha = 2, delta = 1, mu = 0)
+    expect_true(attr(f, "certified"))
+    expect_identical(f[["beta"]], s*(2-11*.Machine$double.eps))
+  }
+})
+
 test_that("GH distinguishes drift spikes and the two proper limiting laws", {
   expect_error(mlgh(c(-3, -1, 1, 3), lambda = .75), "unbounded")
   expect_error(mlgh(c(0, 0, 1, 2, 3), lambda = -.6), "unbounded")

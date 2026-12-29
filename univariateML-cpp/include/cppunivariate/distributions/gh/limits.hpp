@@ -1,5 +1,6 @@
 #pragma once
 #include "../../core/fixed_uint.hpp"
+#include "dpqr.hpp"
 #include "../../core/span.hpp"
 #include <algorithm>
 #include <cmath>
@@ -21,40 +22,59 @@ inline bool endpoint_spike(span x,double lambda,double mu) {
   return diverges(*bounds.first) || diverges(*bounds.second);
 }
 
-// Exact sign of 2(-lambda-1)|sum(x-mu)| - n alpha delta^2.
 // Each binary64 factor is a multiple of 2^-1152 with integer part
 // below 2^2176 in these units. Three factors, one 64-bit count and
 // the extra bits for subtraction and doubling fit in 104 words.
-inline int tilt_endpoint(span x,double lambda,double alpha,double delta,double mu) {
-  if (!(lambda < -1)) return 0;
-  namespace fu=fixed_uint;
-  typedef fu::Magnitude<104> Integer;
-  const auto add=[](Integer& target,double a) {
+struct TiltSample {
+  using Integer=fixed_uint::Magnitude<104>;
+  Integer sum;
+  std::size_t count;
+  int sign;
+
+  static void add(Integer& target,double a) {
     if (a==0) return;
     int e;
     const auto m=std::uint64_t(std::ldexp(std::frexp(std::abs(a),&e),53));
     target.deposit(m,e-53+1152);
-  };
-  const auto magnitude=[&](double a) {
+  }
+  static Integer magnitude(double a) {
     Integer result;
     add(result,a);
     return result;
-  };
-  Integer pos,neg;
-  for (double v:x) {
-    add(v>0 ? pos : neg,v);
-    add(mu<0 ? pos : neg,mu);
   }
-  const int sign=fu::compare(pos,neg);
-  if (!sign) return 0;
-  const auto sum=sign>0 ? fu::difference(pos,neg) : fu::difference(neg,pos);
-  const auto shape=fu::difference(magnitude(-lambda),magnitude(1));
-  const auto left=fu::multiply(fu::multiply(shape,sum),magnitude(2));
-  Integer n;
-  n.word[0]=x.size();
-  const auto d=magnitude(delta);
-  const auto right=fu::multiply(fu::multiply(n,magnitude(alpha)),fu::multiply(d,d));
-  return fu::compare(left,right)>=0 ? sign : 0;
-}
+  TiltSample(span x,double mu):count(x.size()) {
+    Integer pos,neg;
+    for (double v:x) {
+      add(v>0 ? pos : neg,v);
+      add(mu<0 ? pos : neg,mu);
+    }
+    sign=fixed_uint::compare(pos,neg);
+    sum=sign>0 ? fixed_uint::difference(pos,neg) : fixed_uint::difference(neg,pos);
+  }
+
+  // Exact comparison of 2(-lambda-1)|sum(x-mu)| and n alpha delta^2.
+  int endpoint(double lambda,double alpha,double delta) const {
+    if (!(lambda < -1) || !sign) return 0;
+    namespace fu=fixed_uint;
+    const auto shape=fu::difference(magnitude(-lambda),magnitude(1));
+    const auto left=fu::multiply(fu::multiply(shape,sum),magnitude(2));
+    Integer n;
+    n.word[0]=count;
+    const auto d=magnitude(delta);
+    const auto right=fu::multiply(fu::multiply(n,magnitude(alpha)),fu::multiply(d,d));
+    return fu::compare(left,right)>=0 ? sign : 0;
+  }
+
+  // Convert only after cancellation. Even the absolute empirical
+  // mean may lie outside the floating-point range.
+  Real log_mean() const {
+    for (int i=int(sum.word.size())-1;i>=0;--i) if (sum.word[i]) {
+      Real head=sum.word[i];
+      if (i) head+=std::ldexp(Real(sum.word[i-1]),-64);
+      return std::log(head/count)+(64*i-1152)*gig_detail::log2_value;
+    }
+    return -INFINITY;
+  }
+};
 
 } } // namespace cppunivariate::gh_detail

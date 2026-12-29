@@ -524,6 +524,12 @@ test('gh separates the unrestricted spike from conditional and fixed fits',()=>{
   assert.equal(limit.model,'unavailable:gh-skew-t');
   assert.deepEqual(limit.estimates,{lambda:-2,beta:2*s,delta:1,mu:0});
   assert.ok(Math.abs(limit.limit_loglik+4.086280720285978)<1e-12);
+  const lost=m.fitgh(Float64Array.of(90*s,90*s,90*s),{lambda:-1.01,alpha:2,delta:1,mu:0},{});
+  assert.match(lost.error,/interior/);
+  assert.equal(lost.reason,'evaluation');
+  const near=m.fitgh(Float64Array.of(1.9999998*s),{lambda:-1.5,alpha:2,delta:1,mu:0},{});
+  assert.equal(near.certified,true);
+  assert.equal(near.estimates.beta,s*(2-11*Number.EPSILON));
  }
  const location=m.fitgh(Float64Array.of(-2,-1,0,1,2),{lambda:2,alpha:2,beta:0,delta:1},{});
  assert.equal(location.certified,true);

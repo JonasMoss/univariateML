@@ -134,8 +134,12 @@ coefficients, scale and location makes the likelihood unbounded. With
 only tilt free and index below minus one, the likelihood reaches its
 supremum at a skew t limit if
 $2(-\lambda-1)|\bar x-\mu|\ge\alpha\delta^2$. Otherwise a unique
-interior tilt maximizes the likelihood. With only location free a
-maximum always exists and is unique for index at least one.
+interior tilt maximizes the likelihood. Outside the two subfamily
+reductions the fitter brackets the root of the monotone mean equation.
+If even the last interior double falls short of the required absolute
+mean beyond numerical resolution, the fit reports a numerical failure.
+With only location free a maximum always exists and is unique for
+index at least one.
 
 For the other conditional fits a finite local solution can be returned
 without a global certificate. A small Newton correction and positive
