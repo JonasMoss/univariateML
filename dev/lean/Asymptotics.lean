@@ -144,6 +144,7 @@ public import Asymptotics.Families.FKMLContactShapePair
 public import Asymptotics.Families.FKMLContactShapeTransfer
 public import Asymptotics.Families.FKMLContactGapRows
 public import Asymptotics.Families.FKMLContactEventual
+public import Asymptotics.Families.FKMLContactShapeRegular
 public import Asymptotics.Families.FKMLFractionalLocalization
 public import Asymptotics.Families.FKMLFractionalMLE
 public import Asymptotics.Families.FKMLFractionalMass
