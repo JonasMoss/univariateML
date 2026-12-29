@@ -209,9 +209,13 @@ laws certifies the output of the numerical search.
   Lean proves the [physical candidate limit](../../lean/Asymptotics/Families/FKMLTransitionCandidate.lean)
   and the [likelihood lower bound](../../lean/Asymptotics/Families/FKMLTransitionLower.lean)
   at that candidate. The [global MLE theorem](../../lean/Asymptotics/Families/FKMLTransitionGlobal.lean)
-  gives the same joint limit for every measurable eventual maximizer.
-  This covers all 15 nonempty free subsets at standardized truth with
-  the critical side on the left. In either orientation Lean proves the
+  and its [reflection](../../lean/Asymptotics/Families/FKMLTransitionRight.lean)
+  give the same joint limit for measurable fits maximizing the held
+  likelihood almost surely for every $n\ge 3$. The
+  [joint likelihood-ratio law](../../lean/Asymptotics/Families/FKMLTransitionTotal.lean)
+  includes twice the gain over truth for all eleven patterns.
+  At location one and scale $1/2$, all 15 estimator laws are proved
+  in either orientation. Lean also proves the
   [joint location-scale law](../../lean/Asymptotics/Families/FKMLTransitionFixed.lean)
   with both shapes held and all four
   single-parameter global laws, covering the

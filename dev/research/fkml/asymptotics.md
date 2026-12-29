@@ -689,7 +689,7 @@ Thus in the single-draw characteristic function the mixed product of
 the two exponential increments is $o(1/n)$. Taking the $n$th power
 gives independence. Truncation as above completes the joint score limit.
 
-**One critical side and one fractional side (all 15 global laws in Lean at standardized critical-left truth).**
+**One critical side and one fractional side (all 15 global laws in Lean in both orientations at standardized truth).**
 Read the uniform quantile from the critical end and write $c=1/2$ and
 $c<t<1$ for the two shapes. The endpoint units are the respective true
 half-widths $\sigma/c$ and $\sigma/t$. The [joint score law](../../lean/Asymptotics/Families/FKMLTransitionScore.lean)
@@ -799,8 +799,27 @@ $$
  ((\sqrt{n\log n}\,D_c,n^t D_t),\sqrt n((\widehat c,\widehat t)-(c,t)))
  \Rightarrow ((G,U),V).
 $$
-Lean proves existence and the same limit for every measurable eventual
-global maximizer. The gain above belongs to the separated experiment.
+Lean proves existence and the same limit for every measurable fit that
+maximizes the held likelihood almost surely for every $n\ge 3$.
+For $(\mu,\sigma,a,b)=(1,c,t,c)$ the
+[reflection](../../lean/Asymptotics/Families/FKMLTransitionReflect.lean)
+$x\mapsto 2-x$ sends each parameter vector to $(2-\mu,\sigma,b,a)$.
+It preserves the density even at an included support endpoint, and maps
+the held maximizers exactly onto those of the reflected sample.
+The [critical-right limit](../../lean/Asymptotics/Families/FKMLTransitionRight.lean)
+reports both endpoint and shape errors in critical-first order.
+
+For all eleven patterns in either orientation, the same convergence holds
+[jointly with the gain](../../lean/Asymptotics/Families/FKMLTransitionRatio.lean).
+Writing $\ell_n$ for the physical log likelihood, the
+[likelihood-ratio statistic](../../lean/Asymptotics/Families/FKMLTransitionTotal.lean)
+has limit
+$$
+ 2\{\ell_n(\widehat\theta)-\ell_n(\theta_0)\}
+ \Rightarrow G^2+2H(U)-2q(V).
+$$
+The same $G,U,V$ occur in the estimator limit. The comparison is with
+the true parameter vector.
 
 When only the fractional shape varies, every measurable eventual
 [global MLE](../../lean/Asymptotics/Families/FKMLTransitionFast.lean)
@@ -856,7 +875,6 @@ $|D_c|\le |D_t|$, the [fractional estimate](../../lean/Asymptotics/Families/FKML
 controls $n^t D_t$. This suffices for the [critical estimate](../../lean/Asymptotics/Families/FKMLTransitionCriticalControl.lean)
 on the whole sample space. The resulting critical rate then gives the
 [unconditional joint limit](../../lean/Asymptotics/Families/FKMLTransitionJoint.lean).
-The ten multi-parameter laws with a free shape use the critical-left convention above.
 
 **Two critical sides (all 15 global laws in Lean).**
 At $(1/2,1/2)$ the [joint score theorem](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
