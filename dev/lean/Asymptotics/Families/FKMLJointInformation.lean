@@ -49,19 +49,19 @@ theorem projection (t r u : ℝ) (v : V) :
     ⟪central t r u,v⟫ = v 0 * (score t r u).1 + v 1 * (score t r u).2 := by
   simp [central,vec,PiLp.inner_apply,Fin.sum_univ_two,RCLike.inner_apply,mul_comm]
 
-theorem moments (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+theorem moments_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1) :
     ScoreMoments unitLaw (central t r) (info t r) := by
   apply ScoreMoments.of_projections (measurable_central t r)
   · intro v
     simp only [projection]
-    exact projected_memLp ht hr (v 0,v 1)
+    exact projected_memLp_closed ht hr (v 0,v 1)
   · intro v
-    have hi := (score_memLp ht hr).integrable (by norm_num)
+    have hi := (score_memLp_closed ht hr).integrable (by norm_num)
     have h1 := fst_integral hi
     have h2 := snd_integral hi
     simp only [projection]
     rw [integral_add (hi.fst.const_mul _) (hi.snd.const_mul _),
-      integral_const_mul,integral_const_mul,← h1,← h2,score_mean ht hr]
+      integral_const_mul,integral_const_mul,← h1,← h2,score_mean_closed ht hr]
     simp
   intro v hv
   by_contra h
@@ -72,22 +72,36 @@ theorem moments (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1
     fin_cases i
     · exact congrArg Prod.fst he
     · exact congrArg Prod.snd he
-  apply (information_pos ht hr hn).ne'
+  apply (information_pos_closed ht hr hn).ne'
   rw [← integral_zero (μ := unitLaw) (G := ℝ)]
   apply integral_congr_ae
   filter_upwards [hv] with x hx
   simp only [← projection, hx, sq, mul_zero]
 
-theorem influence_clt (s : IIDSample P unitLaw)
-    (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+theorem influence_clt_closed (s : IIDSample P unitLaw)
+    (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1) :
     TendstoInDistribution (normalizedScore s (influence t r)) atTop id (fun _ ↦ P)
       (multivariateGaussian 0 (info t r)⁻¹) := by
-  have h := (moments ht hr).inverse_information_clt s
+  have h := (moments_closed ht hr).inverse_information_clt s
   refine h.congr (fun n ↦ ae_of_all _ fun w ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
   simp [normalizedScore,influence,map_smul,map_sum]
 
+theorem influence_memLp_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1) :
+    MemLp (influence t r) 2 unitLaw :=
+  (Matrix.toEuclideanCLM (𝕜 := ℝ) (info t r)⁻¹).comp_memLp' (moments_closed ht hr).memLp
+
+theorem moments (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+    ScoreMoments unitLaw (central t r) (info t r) :=
+  moments_closed ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩
+
+theorem influence_clt (s : IIDSample P unitLaw)
+    (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+    TendstoInDistribution (normalizedScore s (influence t r)) atTop id (fun _ ↦ P)
+      (multivariateGaussian 0 (info t r)⁻¹) :=
+  influence_clt_closed s ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩
+
 theorem influence_memLp (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
     MemLp (influence t r) 2 unitLaw :=
-  (Matrix.toEuclideanCLM (𝕜 := ℝ) (info t r)⁻¹).comp_memLp' (moments ht hr).memLp
+  influence_memLp_closed ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩
 
 end Asymptotics.FKMLJoint

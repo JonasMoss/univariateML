@@ -66,7 +66,7 @@ theorem flux_deriv (ht : 0 < t) (hr : 0 < r) (hp : p ∈ Ioo (0 : ℝ) 1) :
   field_simp
   ring
 
-private theorem numerator_bounds (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem numerator_bounds (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     (hp : p ∈ Ioo (0 : ℝ) 1) :
     0 ≤ numerator t r p ∧ numerator t r p ≤ (1+|log p|)*p^t ∧
       numerator t r p ≤ (3+2*|log p|)*(1-p)^r := by
@@ -96,7 +96,7 @@ private theorem numerator_bounds (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Io
         (by nlinarith [mul_nonpos_of_nonpos_of_nonneg hl (Real.rpow_nonneg hy.le r)])
   linarith
 
-theorem component_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem component_bound_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     (hp : p ∈ Ioo (0 : ℝ) 1) :
     |component t r p| ≤ 10+7*|log p| := by
   have hx := hp.1
@@ -154,13 +154,13 @@ private theorem log_memLp : MemLp log 2 unitLaw := by
   norm_num at h' ⊢
   exact h'
 
-theorem component_memLp (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+theorem component_memLp_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1) :
     MemLp (component t r) 2 unitLaw := by
   apply ((memLp_const (10:ℝ)).add (log_memLp.abs.const_mul 7)).mono'
     (measurable_score t r).fst.aestronglyMeasurable
   filter_upwards [ae_restrict_mem measurableSet_Ioo] with x hx
   rw [Real.norm_eq_abs]
-  exact component_bound ht hr hx
+  exact component_bound_closed ht hr hx
 
 private theorem flip : MeasurePreserving (fun p : ℝ ↦ 1-p) unitLaw unitLaw := by
   have hm := (volume.measurePreserving_sub_left (1 : ℝ)).restrict_preimage
@@ -172,16 +172,16 @@ private theorem flip : MeasurePreserving (fun p : ℝ ↦ 1-p) unitLaw unitLaw :
   rw [he] at hm
   exact hm
 
-theorem score_memLp (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+theorem score_memLp_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1) :
     MemLp (score t r) 2 unitLaw := by
-  apply ((component_memLp ht hr).norm.add
-    ((component_memLp hr ht).comp_measurePreserving flip).norm).mono'
+  apply ((component_memLp_closed ht hr).norm.add
+    ((component_memLp_closed hr ht).comp_measurePreserving flip).norm).mono'
       (measurable_score t r).aestronglyMeasurable
   filter_upwards with p
   rw [Prod.norm_def]
   exact max_le (le_add_of_nonneg_right (norm_nonneg _)) (le_add_of_nonneg_left (norm_nonneg _))
 
-private theorem flux_zero (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem flux_zero (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     {F : Filter ℝ} (hf : Ioo (0 : ℝ) 1 ∈ F)
     (hn : Tendsto (numerator t r) F (𝓝 0)) : Tendsto (flux t r) F (𝓝 0) := by
   have ht0 : 0 < t := by linarith [ht.1]
@@ -197,7 +197,7 @@ private theorem flux_zero (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 
       (one_le_rpow_of_pos_of_le_one_of_nonpos hp.1 hp.2.le (sub_nonpos.mpr ht.2.le))
       (rpow_nonneg (sub_nonneg.mpr hp.2.le) _)
 
-private theorem flux_left (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+private theorem flux_left (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1) :
     Tendsto (flux t r) (𝓝[>] 0) (𝓝 0) := by
   have ht0 : 0 < t := by linarith [ht.1]
   have hx : Tendsto (fun x : ℝ ↦ x) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
@@ -209,7 +209,7 @@ private theorem flux_left (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 
   apply flux_zero ht hr (Ioo_mem_nhdsGT zero_lt_one)
   exact h3.congr (fun x ↦ by unfold numerator; rw [mul_comm (log x)])
 
-private theorem flux_right (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+private theorem flux_right (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1) :
     Tendsto (flux t r) (𝓝[<] 1) (𝓝 0) := by
   have hr0 : 0 < r := by linarith [hr.1]
   have hc : ContinuousAt (numerator t r) 1 := by
@@ -230,7 +230,7 @@ theorem displacement_deriv (ht : 0 < t) (hr : 0 < r) (hp : p ∈ Ioo (0 : ℝ) 1
   simp only [mul_neg, mul_one,neg_neg] at h'
   exact (flux_deriv ht hr hp).prodMk h'
 
-theorem score_integral (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem score_integral_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     (hp : p ∈ Ioc (0 : ℝ) 1) :
     (∫ u in Ioo 0 p, score t r u) = displacement t r p := by
   have ht0 : 0 < t := by linarith [ht.1]
@@ -260,18 +260,18 @@ theorem score_integral (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 :
   have hi : IntervalIntegrable (score t r) volume 0 p := by
     rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hp.1.le]
     exact (show IntegrableOn (score t r) (Ioo 0 1) volume from
-      (score_memLp ht hr).integrable (by norm_num)).mono_set (Ioo_subset_Ioo le_rfl hp.2)
+      (score_memLp_closed ht hr).integrable (by norm_num)).mono_set (Ioo_subset_Ioo le_rfl hp.2)
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto hp.1
     (fun u hu ↦ displacement_deriv ht0 hr0 ⟨hu.1,hu.2.trans_le hp.2⟩) hi hl hu
   rwa [intervalIntegral.integral_of_le hp.1.le, integral_Ioc_eq_integral_Ioo,sub_zero] at h
 
-theorem score_mean (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+theorem score_mean_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1) :
     ∫ u, score t r u ∂unitLaw = 0 := by
   have hr0 : 0 < r := by linarith [hr.1]
-  rw [unitLaw,score_integral ht hr ⟨zero_lt_one,le_rfl⟩]
+  rw [unitLaw,score_integral_closed ht hr ⟨zero_lt_one,le_rfl⟩]
   simp [displacement,flux,numerator,Real.zero_rpow hr0.ne']
 
-private theorem separates (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem separates (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     {w : ℝ × ℝ} (he : ∀ p ∈ Ioo (0 : ℝ) 1,
       w.1 * flux t r p - w.2 * flux r t (1 - p) = 0) : w = 0 := by
   have ht0 : 0 < t := by linarith [ht.1]
@@ -299,23 +299,23 @@ private theorem separates (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 
   rw [h1,zero_div,zero_sub,neg_eq_zero] at h2
   exact Prod.ext h1 ((div_eq_zero_iff.mp h2).resolve_right hr0.ne')
 
-theorem projected_memLp (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) (w : ℝ × ℝ) :
+theorem projected_memLp_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1) (w : ℝ × ℝ) :
     MemLp (fun u ↦ w.1 * (score t r u).1 + w.2 * (score t r u).2) 2 unitLaw :=
-  ((component_memLp ht hr).const_mul w.1).add
-    (((component_memLp hr ht).comp_measurePreserving flip).const_mul w.2)
+  ((component_memLp_closed ht hr).const_mul w.1).add
+    (((component_memLp_closed hr ht).comp_measurePreserving flip).const_mul w.2)
 
-theorem information_pos (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem information_pos_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     {w : ℝ × ℝ} (hw : w ≠ 0) :
     0 < ∫ u, (w.1 * (score t r u).1 + w.2 * (score t r u).2)^2 ∂unitLaw := by
   apply lt_of_le_of_ne' (integral_nonneg fun _ ↦ sq_nonneg _)
   intro hz
   have he := (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ fun _ ↦ sq_nonneg _)
-    (projected_memLp ht hr w).integrable_sq).mp hz
+    (projected_memLp_closed ht hr w).integrable_sq).mp hz
   apply hw
   apply separates ht hr
   intro p hp
   have hi : Integrable (score t r) (volume.restrict (Ioo 0 p)) :=
-    (score_memLp ht hr).integrable (by norm_num) |>.mono_measure
+    (score_memLp_closed ht hr).integrable (by norm_num) |>.mono_measure
       (Measure.restrict_mono (Ioo_subset_Ioo le_rfl hp.2.le) le_rfl)
   have hz' : (∫ u in Ioo 0 p, w.1 * (score t r u).1 + w.2 * (score t r u).2) = 0 := by
     apply integral_eq_zero_of_ae
@@ -324,7 +324,38 @@ theorem information_pos (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 
     exact sq_eq_zero_iff.mp hu
   rw [integral_add (hi.fst.const_mul _) (hi.snd.const_mul _), integral_const_mul,
     integral_const_mul, ← fst_integral hi, ← snd_integral hi,
-    score_integral ht hr ⟨hp.1,hp.2.le⟩] at hz'
+    score_integral_closed ht hr ⟨hp.1,hp.2.le⟩] at hz'
   simpa [displacement,sub_eq_add_neg] using hz'
+
+theorem component_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    (hp : p ∈ Ioo (0 : ℝ) 1) :
+    |component t r p| ≤ 10+7*|log p| :=
+  component_bound_closed ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩ hp
+
+theorem component_memLp (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+    MemLp (component t r) 2 unitLaw :=
+  component_memLp_closed ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩
+
+theorem score_memLp (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+    MemLp (score t r) 2 unitLaw :=
+  score_memLp_closed ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩
+
+theorem score_integral (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    (hp : p ∈ Ioc (0 : ℝ) 1) :
+    (∫ u in Ioo 0 p, score t r u) = displacement t r p :=
+  score_integral_closed ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩ hp
+
+theorem score_mean (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) :
+    ∫ u, score t r u ∂unitLaw = 0 :=
+  score_mean_closed ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩
+
+theorem projected_memLp (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1) (w : ℝ × ℝ) :
+    MemLp (fun u ↦ w.1 * (score t r u).1 + w.2 * (score t r u).2) 2 unitLaw :=
+  projected_memLp_closed ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩ w
+
+theorem information_pos (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    {w : ℝ × ℝ} (hw : w ≠ 0) :
+    0 < ∫ u, (w.1 * (score t r u).1 + w.2 * (score t r u).2)^2 ∂unitLaw :=
+  information_pos_closed ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩ hw
 
 end Asymptotics.FKMLJoint
