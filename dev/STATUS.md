@@ -6,9 +6,12 @@ choices in the [decision log](roadmap/decisions.md) and background notes in the
 [roadmap](roadmap/). `TASK-…` numbers refer to the former local board. Older
 versions of this page are in its git history.
 
-- **Existence and uniqueness.** [The board](BOARD.md) is generated from the
-  evidence and has the current counts and open questions. The
-  [atlas](research/existence-atlas/overview.md) has the criteria by regime.
+- **Existence and uniqueness.** [The board](BOARD.md) and
+  [atlas](research/existence-atlas/overview.md) cover an 88-family snapshot.
+  The [ten-family review](research/evaluations/2026-12-29-family-coverage.md)
+  describes the nine additional fitters, the PGW path mismatch that blocks
+  regeneration and the limits of the asymptotic and geometric evidence
+  ([#151](https://github.com/JonasMoss/univariateML/issues/151)).
 - **d/p/q.** Every family is checked against its truth table. A hunt away from
   the tables in December 2026 found errors that the tables had missed; see
   [what was wrong and what is still open](validation/silent-failures/README.md).
@@ -33,9 +36,11 @@ versions of this page are in its git history.
   power) have zero coverage by construction. `confint` warns there and in the
   other documented nonregular regimes
   ([#83](https://github.com/JonasMoss/univariateML/issues/83)).
+  A unique Ferguson fit can still return an interval without warning about
+  inconsistency ([#152](https://github.com/JonasMoss/univariateML/issues/152)).
 - **Known wrong answers.** The list of the [strict layer](validation/README.md#strict-layer-checks-with-a-density-or-a-refinement)
   is empty.
-- **Families.** 93, one folder each. The public fitters cover 92 families,
+- **Families.** 98, one folder each. The public fitters cover 97 families,
   including [generalized inverse Gaussian](research/evaluations/2026-12-28-gig.md)
   and [power generalized Weibull](research/evaluations/2026-12-28-pgw-fit.md).
   The [generalized hyperbolic fitter](research/evaluations/2026-12-28-gh.md)
