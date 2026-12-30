@@ -23,6 +23,7 @@ the equal and unequal rate experiments is asserted.
 @[expose] public section
 noncomputable section
 open Set Filter Topology MeasureTheory ProbabilityTheory
+open Asymptotics.FKMLJoint
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLUnits
 namespace Asymptotics.FKMLLinked
 
@@ -35,7 +36,7 @@ def physicalTarget (loc : Bool) (q : Chart) : ℝ × (ℝ × ℝ) :=
 private theorem fixed_iff (loc : Bool) (p q : Chart) {k : ℝ} (hk : 0 < k) :
     units p k q ∈ atValue loc (physicalTarget loc (units p k p)) ↔
       q ∈ atValue loc (physicalTarget loc p) := by
-  cases loc <;> simp [physicalTarget, atValue, units, change, hk.ne']
+  cases loc <;> simp [physicalTarget, atValue, units, change, hk.ne', sub_eq_zero]
 
 omit [IsProbabilityMeasure P] in
 theorem coverage_iff (hp : ((m,σ),t,r) ∈ domain) (ht : t ∈ Frac)
@@ -104,5 +105,20 @@ theorem physical_event (hp : ((m,σ),t,r) ∈ domain) (ht : t ∈ Frac) (hr : r 
       confidenceSet (FKMLRegular.observed s hp) loc a n w} P := by
   apply (coverage_event s ht hr loc a hn).congr
   filter_upwards [coverage_iff s hp ht loc a] with w hw using (hw n).symm
+
+/-- Reflecting observations reverses the shapes and negates only the location. -/
+theorem mirror (hp : ((m,σ),t,r) ∈ domain) (ht : t ∈ Frac) (hr : r ∈ Frac)
+    (loc : Bool) {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
+    let h' : ((-m,σ),r,t) ∈ domain := ⟨hp.1,hp.2.2,hp.2.1⟩
+    let Y := FKMLRegular.observed (orientedRight s) h'
+    (∀ᵐ w ∂P, ∀ j, Y.obs j w = -(FKMLRegular.observed s hp).obs j w) ∧
+      Tendsto (fun n ↦ P.real {w | physicalTarget loc ((-m,σ),r,t) ∈
+        confidenceSet Y loc a n w}) atTop (𝓝 a) := by
+  refine ⟨?_, physical_coverage (orientedRight s) _ hr ht loc ha ha1⟩
+  filter_upwards [FKMLRegular.sample_interior s] with w hw j
+  change physical ((-m,σ),r,t) (1 - inside (s.obs j w)) = -physical ((m,σ),t,r) (s.obs j w)
+  rw [show inside (s.obs j w) = s.obs j w from ite_eq_left (hw j)]
+  simp only [physical, sub_sub_cancel]
+  ring
 
 end Asymptotics.FKMLLinked
