@@ -79,7 +79,8 @@ theorem joint_gains (hm : ∀ n, AEMeasurable (Q n) P) (hf : GlobalFit s f Q)
       (fun z ↦ ((report f z).2, (report g z).2)) (fun _ ↦ P) law := by
   have h := (joint_score s).continuous_comp
     ((report_continuous f).snd.prodMk (report_continuous g).snd)
-  refine fkml_pair_limit h (fun n ↦ (statistic_measurable s Q hm n).snd)
+  refine fkml_pair_limit (A := fittedGain s Q) (B := fittedGain s T) h
+    (fun n ↦ (statistic_measurable s Q hm n).snd)
     (fun n ↦ (statistic_measurable s T hn n).snd) ?_ ?_
   · intro ε he
     filter_upwards [gain_control s hm hf he] with i hi using hi.1

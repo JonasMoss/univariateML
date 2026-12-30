@@ -132,6 +132,7 @@ public import Asymptotics.Families.FKMLTransitionScalar
 public import Asymptotics.Families.FKMLTransitionOneGain
 public import Asymptotics.Families.FKMLTransitionOneTrack
 public import Asymptotics.Families.FKMLTransitionOneRatio
+public import Asymptotics.Families.FKMLTransitionContrast
 public import Asymptotics.Families.FKMLContactFit
 public import Asymptotics.Families.FKMLContactReflect
 public import Asymptotics.Families.FKMLContactGap
