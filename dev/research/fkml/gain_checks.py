@@ -148,12 +148,18 @@ def coupled_contact(bits, right, regime):
         (multivariateGaussian 0 (FKMLContact.Vector.info {a}.2.2))) :="""
         gain = f"FKMLContact.Vector.gainValue {a}.2.2"
         prefix = "FKMLContact.Vector."
-    else:
+    elif regime == "c":
         bound = "= 1/2"
         law = """(FKMLContact.contactLaw.prod ((gaussianReal 0 1).prod
         (multivariateGaussian 0 (FKMLJoint.info 1 (1/2))))) :="""
         gain = "FKMLContact.criticalReport"
         prefix = "FKMLContact.critical_"
+    else:
+        bound = "∈ Ioo (1/2 : ℝ) 1"
+        law = f"""((Endpoint.poissonLaw (1/{a}.2.2)).prod (FKMLContact.contactLaw.prod
+        (multivariateGaussian 0 (FKMLJoint.info 1 {a}.2.2)))) :="""
+        gain = f"FKMLContact.fractionalReport {a}.2.2"
+        prefix = "FKMLContact.fractional_"
     fits = f"""(hq : q ∈ domain)
     (ha : {a}.2.1 = 1) (ht : {a}.2.2 {bound})
     (hm : ∀ n, AEMeasurable (z n) P) (hf : FKMLMixed.MultiFit s hq {d} {f} z)
@@ -224,7 +230,7 @@ import Asymptotics.Families.FKMLContactShapeGain
 import Asymptotics.Families.FKMLContactSharedGain
 import Asymptotics.Families.FKMLCriticalRatio
 import Asymptotics.Families.FKMLMixedRatio
-import Asymptotics.Families.FKMLContactCriticalRatio
+import Asymptotics.Families.FKMLContactFractionalRatio
 import Asymptotics.Edge.Poisson
 import Mathlib.Tactic
 open Set Filter Topology MeasureTheory ProbabilityTheory Asymptotics
@@ -249,7 +255,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
     for right in (False, True):
         contact(right)
         for i in range(16):
-            for regime in ("r", "c"):
+            for regime in ("r", "c", "f"):
                 coupled_contact(f"{i:04b}", right, regime)
             fast_contact(f"{i:04b}", right)
     print("end GainChecks")
