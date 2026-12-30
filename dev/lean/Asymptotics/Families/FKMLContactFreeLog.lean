@@ -29,9 +29,9 @@ namespace Asymptotics.FKMLContact
 
 variable {t R : ℝ}
 
-private theorem log_bound {n m p : ℝ} (ht : t ∈ Ico (-1:ℝ) 1)
-    (hn : 1 ≤ n) (hm : 0 ≤ m) (hr : n*m ≤ R)
-    (hp : p ∈ Ioo (0:ℝ) 1) (hy : m ≤ gap 1 t p) :
+private theorem log_bound {n m p : ℝ} (ht : t ∈ Ico (-1 : ℝ) 1)
+    (hn : 1 ≤ n) (hm : 0 ≤ m) (hr : n * m ≤ R)
+    (hp : p ∈ Ioo (0 : ℝ) 1) (hy : m ≤ gap 1 t p) :
     |log (gap 1 t p-m+(n^2)⁻¹)| ≤
       |log (2+(2*R)^2)| + |log 3| + 2*|log p| + |log (1-p)| := by
   let D := gap 1 t p-m+(n^2)⁻¹
@@ -45,8 +45,9 @@ private theorem log_bound {n m p : ℝ} (ht : t ∈ Ico (-1:ℝ) 1)
   have hl : p^2/A ≤ D := by
     rw [div_le_iff₀ hA]
     rcases le_total (2*m) (gap 1 t p) with h|h
-    · apply le_trans _ (mul_le_mul_of_nonneg_left (show 2 ≤ A by unfold A;linarith [sq_nonneg (2*R)])
-        hD.le)
+    · apply le_trans _ (mul_le_mul_of_nonneg_left (show 2 ≤ A by
+        unfold A
+        linarith [sq_nonneg (2 * R)]) hD.le)
       unfold D
       nlinarith [hp.2,show 0 < (n^2)⁻¹ by positivity]
     have hpR : p*n ≤ 2*R := by nlinarith [mul_le_mul_of_nonneg_left (hpy.trans h) hn'.le]
@@ -76,11 +77,11 @@ private theorem log_bound {n m p : ℝ} (ht : t ∈ Ico (-1:ℝ) 1)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} (s : IIDSample P unitLaw)
 
-theorem log_sum (ht : t ∈ Ico (-1:ℝ) 1) (_hr : 0 < R) :
-    ∃ C > (0:ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop,
+theorem log_sum (ht : t ∈ Ico (-1 : ℝ) 1) (_hr : 0 < R) :
+    ∃ C > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop,
       let m := sampleMin (leftGaps s 1 t) n w
-      (n:ℝ)*m ≤ R → ∑ j ∈ Finset.range n,
-        (1+|log (((leftGaps s 1 t).obs j w) - m + ((n:ℝ)^2)⁻¹)|) ≤ C * n := by
+      (n : ℝ) * m ≤ R → ∑ j ∈ Finset.range n,
+        (1+|log (((leftGaps s 1 t).obs j w) - m + ((n : ℝ)^2)⁻¹)|) ≤ C * n := by
   let f := fun p : ℝ ↦ 1+(|log (2+(2*R)^2)| + |log 3| + 2*|log p| + |log (1-p)|)
   let C := |∫ p, f p ∂unitLaw| + 1
   have hi : Integrable f unitLaw := (integrable_const _).add
@@ -92,8 +93,8 @@ theorem log_sum (ht : t ∈ Ico (-1:ℝ) 1) (_hr : 0 < R) :
   have hlt : (∫ p, f p ∂unitLaw) < C := by unfold C;linarith [le_abs_self (∫ p, f p ∂unitLaw)]
   filter_upwards [hw.eventually_lt_const hlt,eventually_gt_atTop 0] with n hn hn'
   intro m hm
-  have hn₀ : 0 < (n:ℝ) := by positivity
-  rw [empiricalMean,smul_eq_mul,inv_mul_lt_iff₀ hn₀,mul_comm (n:ℝ)] at hn
+  have hn₀ : 0 < (n : ℝ) := by positivity
+  rw [empiricalMean,smul_eq_mul,inv_mul_lt_iff₀ hn₀,mul_comm (n : ℝ)] at hn
   let g := leftGaps s 1 t
   have hne := Finset.nonempty_range_iff.mpr hn'.ne'
   have hmin : m = (Finset.range n).inf' hne (fun j ↦ g.obs j w) := dite_eq_left hne
@@ -107,7 +108,7 @@ theorem log_sum (ht : t ∈ Ico (-1:ℝ) 1) (_hr : 0 < R) :
   intro j hj
   have hy : m ≤ g.obs j w := by rw [hmin];exact Finset.inf'_le _ hj
   change m ≤ gap 1 t (inside (s.obs j w)) at hy
-  change 1+|log (gap 1 t (inside (s.obs j w))-m+((n:ℝ)^2)⁻¹)| ≤ _
+  change 1+|log (gap 1 t (inside (s.obs j w))-m+((n : ℝ)^2)⁻¹)| ≤ _
   rw [inside,ite_eq_left (hp j)] at hy ⊢
   exact add_le_add le_rfl (log_bound ht (by exact_mod_cast hn') hm₀ hm (hp j) hy)
 
