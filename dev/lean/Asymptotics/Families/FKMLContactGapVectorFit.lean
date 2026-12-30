@@ -55,9 +55,11 @@ def localFit (t : ℝ) (f : Free) (Q : ℕ → Ω → Chart) (n : ℕ) (w : Ω) 
 
 theorem localFit_measurable (t : ℝ) (f : Free) {Q : ℕ → Ω → Chart}
     (hm : ∀ n, AEMeasurable (Q n) P) (n : ℕ) : AEMeasurable (localFit s t f Q n) P := by
+  unfold localFit
   cases ha : active f
-  · simp only [localFit,witness,ha,Bool.false_eq_true,ite_false]
+  · simp only [witness,ha,Bool.false_eq_true,ite_false]
     exact (aemeasurable_const (b:=√(n:ℝ))).smul ((fitCoord_measurable t).comp_aemeasurable (hm n))
-  simpa only [localFit,witness,ha,ite_true,fitFluct] using fitFluct_measurable s t hm n
+  simp only [witness,ha,ite_true]
+  exact fitFluct_measurable s t hm n
 
 end Asymptotics.FKMLContact.Vector
