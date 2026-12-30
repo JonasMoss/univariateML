@@ -18,6 +18,9 @@ It separates fixed-truth evidence from open estimator laws. For FKML
 the [15-mask guide](../evaluations/2026-12-30-fkml-geometry.md) links
 the [pointwise laws](../fkml/physical_limits.md) and the separate
 [exact selection results](../fkml/selection.md).
+For the seven families in [#167](https://github.com/JonasMoss/univariateML/issues/167),
+the [Lean coverage guide](seven-families.md) separates finite-sample
+attainment, consistency and pointwise limits by parameter hold.
 
 ## What happens to the global fit?
 
