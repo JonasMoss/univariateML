@@ -157,6 +157,7 @@ public import Asymptotics.Families.FKMLContactVectorGain
 public import Asymptotics.Families.FKMLContactVectorGainControl
 public import Asymptotics.Families.FKMLContactVectorRatio
 public import Asymptotics.Families.FKMLContactLocation
+public import Asymptotics.Families.FKMLContactClearanceMean
 public import Asymptotics.Families.FKMLContactClearanceScore
 public import Asymptotics.Families.FKMLContactClearanceConstant
 public import Asymptotics.Families.FKMLContactClearanceSpacing
