@@ -73,7 +73,7 @@ for all later prefixes and all maximizers, including nonmeasurable choices. -/
 theorem prefix_winners :
     ∀ᵐ w ∂P, ∀ n > 2 * fkmlDim m σ a b, ∀ q r, Winner s m σ a b n w q →
       Winner s m σ a b n w r →
-      q = r ∨ (m = none ∧ σ ≠ none ∧ q.2 = (1,1) ∧ r.2 = (1,1)) := by
+      q = r ∨ (m = none ∧ σ ≠ none ∧ q.2 = (1, 1) ∧ r.2 = (1, 1)) := by
   let := Strong.probability hp
   let : NullSingletonClass (Strong.law p) := by unfold Strong.law; infer_instance
   have ha : Strong.law p ≪ volume := withDensity_absolutelyContinuous _ _
@@ -93,14 +93,14 @@ theorem prefix_winners :
   exact ae_of_all _ fun _ hlt ↦ (hn hlt).elim
 
 include hp h in
-theorem eventual_unique (hu : p.2 ≠ (1,1) ∨ m ≠ none ∨ σ = none) :
+theorem eventual_unique (hu : p.2 ≠ (1, 1) ∨ m ≠ none ∨ σ = none) :
     ∀ᵐ w ∂P, ∀ᶠ n in atTop, ∃! q, Winner s m σ a b n w q := by
   filter_upwards [prefix_winners hp s h, Strong.held_mle hp s] with w hw ha
   obtain ⟨he,hc⟩ := ha m σ a b h
   have hex : ∀ n ≥ 3, ∃ q, Winner s m σ a b n w q := he
   choose! u hfit using hex
   have ht := hc u (by filter_upwards [eventually_ge_atTop 3] with n hn using hfit n hn)
-  have hn : ∀ᶠ n in atTop, (u n).2 ≠ (1,1) ∨ m ≠ none ∨ σ = none := by
+  have hn : ∀ᶠ n in atTop, (u n).2 ≠ (1, 1) ∨ m ≠ none ∨ σ = none := by
     rcases hu with hne | hother
     · exact (ht.snd_nhds.eventually (isOpen_ne.mem_nhds hne)).mono fun _ h' ↦ Or.inl h'
     exact Eventually.of_forall fun _ ↦ Or.inr hother
@@ -114,7 +114,7 @@ theorem eventual_unique (hu : p.2 ≠ (1,1) ∨ m ≠ none ∨ σ = none) :
 include hp h in
 /-- Exact agreement after an almost surely finite time. No measurability
 of either choice or bound on the rescaling is needed. -/
-theorem choices_agree (hu : p.2 ≠ (1,1) ∨ m ≠ none ∨ σ = none) :
+theorem choices_agree (hu : p.2 ≠ (1, 1) ∨ m ≠ none ∨ σ = none) :
     ∀ᵐ w ∂P, ∀ u v : ℕ → Chart,
       (∀ᶠ n in atTop, Winner s m σ a b n w (u n)) →
       (∀ᶠ n in atTop, Winner s m σ a b n w (v n)) → u =ᶠ[atTop] v := by
@@ -122,9 +122,9 @@ theorem choices_agree (hu : p.2 ≠ (1,1) ∨ m ≠ none ∨ σ = none) :
   filter_upwards [hw,hu,hv] with n hn h₁ h₂ using hn.unique h₁ h₂
 
 include hp h in
-theorem uniform_winners (hu : p.2 = (1,1)) (hs : σ ≠ none) :
+theorem uniform_winners (hu : p.2 = (1, 1)) (hs : σ ≠ none) :
     ∀ᵐ w ∂P, ∀ n ≥ 2, ∀ q, Winner s m σ a b n w q ↔
-      q ∈ fkmlSet m σ a b ∧ q.2 = (1,1) ∧ ∀ i : Fin n, |s.obs i w - q.1.1| ≤ q.1.2 := by
+      q ∈ fkmlSet m σ a b ∧ q.2 = (1, 1) ∧ ∀ i : Fin n, |s.obs i w - q.1.1| ≤ q.1.2 := by
   let := Strong.probability hp
   let : NullSingletonClass (Strong.law p) := by unfold Strong.law; infer_instance
   filter_upwards [distinct_of_atomless s, StrongExcludes.observations s (Strong.positive hp)]
@@ -134,7 +134,7 @@ theorem uniform_winners (hu : p.2 = (1,1)) (hs : σ ≠ none) :
     ⟨⟨hp,h⟩, fun i ↦ hx i.val⟩ hu
 
 include hp in
-private theorem strict_uniform (hu : p.2 = (1,1)) :
+private theorem strict_uniform (hu : p.2 = (1, 1)) :
     ∀ᵐ y ∂Strong.law p, |y - p.1.1| < p.1.2 := by
   let : NullSingletonClass (Strong.law p) := by unfold Strong.law; infer_instance
   have avoid (x : ℝ) : ∀ᵐ y ∂Strong.law p, y ≠ x := by
@@ -151,7 +151,7 @@ private theorem strict_uniform (hu : p.2 = (1,1)) :
   exact (lt_irrefl _ hy).elim
 
 include hp h in
-theorem uniform_interval (hu : p.2 = (1,1)) (hm : m = none) (hs : σ ≠ none) :
+theorem uniform_interval (hu : p.2 = (1, 1)) (hm : m = none) (hs : σ ≠ none) :
     ∀ᵐ w ∂P, ∀ n ≥ 2, ∀ᶠ u in 𝓝 p.1.1, Winner s m σ a b n w ((u,p.1.2),p.2) := by
   subst m
   filter_upwards [uniform_winners hp s h hu hs, StrongExcludes.observations s
@@ -166,8 +166,8 @@ include hp h in
 /-- The only exception is the uniform location interval at fixed scale. -/
 theorem eventual_unique_iff :
     ∀ᵐ w ∂P, ∀ᶠ n in atTop, (∃! q, Winner s m σ a b n w q) ↔
-      p.2 ≠ (1,1) ∨ m ≠ none ∨ σ = none := by
-  by_cases he : p.2 ≠ (1,1) ∨ m ≠ none ∨ σ = none
+      p.2 ≠ (1, 1) ∨ m ≠ none ∨ σ = none := by
+  by_cases he : p.2 ≠ (1, 1) ∨ m ≠ none ∨ σ = none
   · filter_upwards [eventual_unique hp s h he] with w hw
     exact hw.mono fun _ hn ↦ iff_of_true hn he
   have hx := he
@@ -187,20 +187,20 @@ open Asymptotics.Face
 include hp h in
 /-- Even the outer probability of failure of exact uniqueness tends to zero.
 The selector provides a measurable witness excluding the uniform exception. -/
-theorem unique_highProbability (hu : p.2 ≠ (1,1) ∨ m ≠ none ∨ σ = none) :
+theorem unique_highProbability (hu : p.2 ≠ (1, 1) ∨ m ≠ none ∨ σ = none) :
     ∀ᶠ i in highProbability P, ∃! q, Winner s m σ a b i.1 i.2 q := by
   obtain ⟨u,hu'⟩ := Strong.selection hp s (holds_closed m σ a b) h
   have ht : Tendsto (fun i : ℕ × Ω ↦ u.estimate i.1 i.2) (highProbability P) (𝓝 p) :=
     highProbability_tendsto (tendstoInMeasure_of_tendsto_ae
       (fun n ↦ (u.measurable_estimate n).aestronglyMeasurable) (hu'.mono fun _ hw ↦ hw.2))
   have hg : ∀ᶠ i in highProbability P,
-      (u.estimate i.1 i.2).2 ≠ (1,1) ∨ m ≠ none ∨ σ = none := by
+      (u.estimate i.1 i.2).2 ≠ (1, 1) ∨ m ≠ none ∨ σ = none := by
     rcases hu with hne | hother
     · exact (ht.snd_nhds.eventually (isOpen_ne.mem_nhds hne)).mono fun _ h' ↦ Or.inl h'
     exact Eventually.of_forall fun _ ↦ Or.inr hother
   have hw : ∀ᶠ i in highProbability P, Winner s m σ a b i.1 i.2 (u.estimate i.1 i.2) ∧
       ∀ q, Winner s m σ a b i.1 i.2 q → q = u.estimate i.1 i.2 ∨
-        (m = none ∧ σ ≠ none ∧ (u.estimate i.1 i.2).2 = (1,1)) := by
+        (m = none ∧ σ ≠ none ∧ (u.estimate i.1 i.2).2 = (1, 1)) := by
     apply highProbability_of_ae
     filter_upwards [eventually_ge_atTop 3, eventually_gt_atTop (2 * fkmlDim m σ a b)]
       with n hn hd
