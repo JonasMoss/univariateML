@@ -157,6 +157,13 @@ public import Asymptotics.Families.FKMLContactVectorGain
 public import Asymptotics.Families.FKMLContactVectorGainControl
 public import Asymptotics.Families.FKMLContactVectorRatio
 public import Asymptotics.Families.FKMLContactLocation
+public import Asymptotics.Families.FKMLContactFastGainFit
+public import Asymptotics.Families.FKMLContactFastGain
+public import Asymptotics.Families.FKMLContactTinyPole
+public import Asymptotics.Families.FKMLContactGaussianGain
+public import Asymptotics.Families.FKMLContactPoleWindow
+public import Asymptotics.Families.FKMLContactPoleGain
+public import Asymptotics.Families.FKMLContactRetreat
 public import Asymptotics.Families.FKMLContactSharedGain
 public import Asymptotics.Families.FKMLContactScaleGain
 public import Asymptotics.Families.FKMLContactScaleWindow
