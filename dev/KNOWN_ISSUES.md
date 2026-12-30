@@ -66,14 +66,22 @@ nakagami is maintained by the univariateML author.
 
 ## Platform precision (TASK-125)
 
-The Bhattacharjee golden fit moves with the intermediate precision: in the
-x86-64 double-width proxy its three coefficients differed from the native
-80-bit golden by at most 1.61e-8 relatively. The score norm was 5.73e-6
-against the family's 1e-3 gate. The C++ golden check permits 5e-8 relative
-under `BOOST_MATH_NO_LONG_DOUBLE_MATH_FUNCTIONS` or where `long double` has
-no more precision than `double`; x86-64 keeps 1e-12. The R golden test uses
-5e-8 for bhatt on every platform. This is one tested dataset, not a bound on other
-fits or platforms. Not yet run on such hardware. See `dev/research/evaluations/2026-10-30-long-double-report.md`.
+The [native macOS 15 arm64 run](https://github.com/JonasMoss/univariateML/actions/runs/52864050364/job/163652614909)
+at `117ecb380` passed all five Bhattacharjee groups and failed 13 of
+209 CTest groups overall. [#127](https://github.com/JonasMoss/univariateML/issues/127)
+tracks the affected platforms. A successful run of the double-width
+proxy on x86-64 cannot establish native arm64 results.
+
+In the [earlier proxy study](research/evaluations/2026-10-30-long-double-report.md),
+the three Bhattacharjee coefficients differed from the native 80-bit
+golden by at most 1.61e-8 relatively. The score norm was 5.73e-6 against
+the family's 1e-3 gate. Those measurements cover one dataset. Current
+C++ tests apply the separate coefficient check `kFitReferenceTol` as well
+as the platform-specific `kBhattGoldenTol` in
+[test_support.hpp](../univariateML-cpp/tests/test_support.hpp).
+The [R test](../bindings/r/tests/testthat/test_golden_regression.R)
+checks the coefficients at 1e-10 relatively in addition to the 2e-6
+joint check that includes the log likelihood.
 
 For an underflowed gamma upper tail, the asymptotic helper returns NaN if its
 remainder criterion cannot be met within one million terms. Platforms with a
