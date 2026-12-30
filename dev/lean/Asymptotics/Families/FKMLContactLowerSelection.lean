@@ -34,8 +34,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 namespace Regular
 
 private theorem sign_test {I Z x : ℝ} (hi : 0 < I) (hx : 0 ≤ x)
-    (hup : I * x^2 / 2 - Z*x ≤ I/4 * x^2)
-    (hlo : x = 0 → ∀ v ∈ Icc (0:ℝ) 1, -(I * v^2 / 2 - Z*v) ≤ I/4 * v^2) :
+    (hup : I * x ^ 2 / 2 - Z * x ≤ I / 4 * x ^ 2)
+    (hlo : x = 0 → ∀ v ∈ Icc (0 : ℝ) 1, -(I * v ^ 2 / 2 - Z * v) ≤ I / 4 * v ^ 2) :
     x = 0 ↔ Z ≤ 0 := by
   constructor
   · intro h
@@ -83,7 +83,7 @@ theorem lower_iff (h : GlobalFit s (-1) oppositeOnly Q) :
   have hreal {u : ℝ} (hp : ∀ i < n, 0 < density (physical q (s.obs i w)) (move q (u • slowAxis))) :
       extendedTotal (observed s hq) logE n w (move q (u • slowAxis)) = ↑(realTotal s (-1) n w u) :=
     total_real (observed s hq) n w _ hp
-  have trial (v : ℝ) (hv : v ∈ Icc (0:ℝ) 1) :
+  have trial (v : ℝ) (hv : v ∈ Icc (0 : ℝ) 1) :
       realTotal s (-1) n w (v / √(n:ℝ)) ≤ realTotal s (-1) n w d ∧
       ∀ i < n, 0 < density (physical q (s.obs i w)) (move q (d • slowAxis)) := by
     have habs : |v| ≤ 1 := (abs_of_nonneg hv.1).trans_le hv.2
@@ -148,7 +148,7 @@ theorem lower_probability {B : ℕ → Set Ω} (hm : ∀ n, NullMeasurableSet (B
   simp only [iff_iff_implies_and_implies, imp_iff_not_or, ofPred_or, ofPred_and]
   exact ((hm n).compl.union hs).inter (hs.compl.union (hm n))
 
-theorem canonical_lower {c : Bool} (h : GlobalFit s (-1) ⟨false,false,c,true⟩ Q) :
+theorem canonical_lower {c : Bool} (h : GlobalFit s (-1) ⟨false, false, c, true⟩ Q) :
     ∀ᵐ w ∂P, ∀ᶠ n in atTop, (Q n w).2.1 = 1 ∧
       ((Q n w).2.2 = -1 ↔ normalizedScore s (rightScore 1 (-1)) n w ≤ 0) := by
   have hh : GlobalFit s (-1) oppositeOnly Q := by
@@ -163,7 +163,7 @@ variable {m σ : ℝ} {c : Bool}
 
 theorem left_lower_iff {hp : ((m, σ), 1, -1) ∈ domain}
     (hm : ∀ n, AEMeasurable (Q n) P)
-    (h : FKMLMixed.MultiFit s hp false ⟨false,false,c,true⟩ Q) :
+    (h : FKMLMixed.MultiFit s hp false ⟨false, false, c, true⟩ Q) :
     ∀ᵐ w ∂P, ∀ᶠ n in atTop, (Q n w).2.1 = 1 ∧
       ((Q n w).2.2 = -1 ↔ normalizedScore s (rightScore 1 (-1)) n w ≤ 0) := by
   obtain ⟨M,_,hf,he⟩ := contact_left s hm h
@@ -174,7 +174,7 @@ theorem left_lower_iff {hp : ((m, σ), 1, -1) ∈ domain}
 
 theorem right_lower_iff {hp : ((m, σ), -1, 1) ∈ domain}
     (hm : ∀ n, AEMeasurable (Q n) P)
-    (h : FKMLMixed.MultiFit s hp true ⟨false,false,c,true⟩ Q) :
+    (h : FKMLMixed.MultiFit s hp true ⟨false, false, c, true⟩ Q) :
     ∀ᵐ w ∂P, ∀ᶠ n in atTop, (Q n w).2.2 = 1 ∧
       ((Q n w).2.1 = -1 ↔ normalizedScore (orientedRight s) (rightScore 1 (-1)) n w ≤ 0) := by
   obtain ⟨M,_,hf,he⟩ := contact_right s hm h
@@ -186,14 +186,14 @@ theorem right_lower_iff {hp : ((m, σ), -1, 1) ∈ domain}
 
 theorem left_lower_probability {hp : ((m, σ), 1, -1) ∈ domain}
     (hm : ∀ n, AEMeasurable (Q n) P)
-    (h : FKMLMixed.MultiFit s hp false ⟨false,false,c,true⟩ Q) :
+    (h : FKMLMixed.MultiFit s hp false ⟨false, false, c, true⟩ Q) :
     Tendsto (fun n ↦ P {w | (Q n w).2.2 = -1}) atTop (𝓝 (1 / 2)) := by
   apply lower_probability s (fun n ↦ nullMeasurableSet_eq_fun (hm n).snd.snd aemeasurable_const)
   exact (left_lower_iff s hm h).mono fun _ hw ↦ hw.mono fun _ hn ↦ hn.2
 
 theorem right_lower_probability {hp : ((m, σ), -1, 1) ∈ domain}
     (hm : ∀ n, AEMeasurable (Q n) P)
-    (h : FKMLMixed.MultiFit s hp true ⟨false,false,c,true⟩ Q) :
+    (h : FKMLMixed.MultiFit s hp true ⟨false, false, c, true⟩ Q) :
     Tendsto (fun n ↦ P {w | (Q n w).2.1 = -1}) atTop (𝓝 (1 / 2)) := by
   apply lower_probability (orientedRight s)
     (fun n ↦ nullMeasurableSet_eq_fun (hm n).snd.fst aemeasurable_const)
