@@ -70,7 +70,7 @@ theorem negative_on_window (D : (ℕ → ℝ) → (ℕ → ℝ) → ℝ → ℕ 
   rcases hnon.eq_or_lt with he|hp
   · exact he.symm
   have hl := mul_lt_mul_of_pos_right ((div_lt_iff₀ hη).mp hn) hp
-  have hs := mul_le_mul_of_nonneg_right hscore (mul_nonneg (sqrt_nonneg _) hp.le)
+  have hs := mul_le_mul_of_nonneg_right hscore (mul_nonneg (sqrt_nonneg (n:ℝ)) hp.le)
   rw [cost, mul_pow, sq_sqrt (Nat.cast_nonneg n), abs_of_pos hp] at hD
   rw [abs_of_pos hp] at hU
   linarith only [hD,hU,hs,hl,hmax]
