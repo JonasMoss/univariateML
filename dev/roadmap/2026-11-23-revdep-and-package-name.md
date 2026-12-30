@@ -1,10 +1,35 @@
 # Reverse dependencies and the 2.0 package name
 
 Tracked in [#128](https://github.com/JonasMoss/univariateML/issues/128).
+The author will decide whether the breaking changes ship under
+`univariateML` or as a separate package. The checks below compare the
+same downstream source code with two installed builds.
 
-Not now: before the 2.0 release (TASK-150.3), decide whether the breaking tree ships as univariateML 2.0 or as a new
-package next to the CRAN 1.5.0 one. The deciding evidence is a reverse-dependency check, which has never been run on
-this tree (`bindings/r/cran-comments.md` still describes the 1.x release).
+## Reproducing the comparison
+
+Prepare separate R libraries with CRAN 1.5.0 and a development build
+from this checkout. Set `R_LIBS` to a common library of downstream
+dependencies. Include the CRAN builds of kdensity and rvinecopulib
+needed by RealSurvSim and svines. Keep both univariateML libraries out
+of that common directory. Use the same R installation for both runs.
+
+```sh
+just regen
+mkdir -p "$work/candidate"
+(cd "$work" && R CMD build "$repo/univariateML-r")
+R CMD INSTALL -l "$work/candidate" "$work"/univariateML_1.5.0.9000.tar.gz
+R_LIBS="$work/dependencies" bash dev/tools/r-revdeps.sh \
+  "$work/baseline" "$work/candidate" "$work/results" "$work"/packages/*.tar.gz
+```
+
+Here `repo` is the checkout root and `work` is an absolute scratch path.
+Put only the downstream source archives in `packages` and choose a fresh
+results directory. The [driver](../tools/r-revdeps.sh) verifies the selected
+installation, runs `R CMD check --no-manual` in separate directories with
+`_R_CHECK_FORCE_SUGGESTS_=false`, and keeps both sets of logs next to
+`results.tsv`. A nonzero exit after the table means at least one check
+failed or was incomplete. Compare the errors and skips in both logs
+before attributing a change to univariateML.
 
 ## Inventory (CRAN, 2026-11-23, by source grep, not by running checks)
 
@@ -20,21 +45,6 @@ this tree (`bindings/r/cran-comments.md` still describes the 1.x release).
 | svines | Imports | `univariateML_metadata` (support `type` attribute "Z"/"R" to list families), `dml`/`pml`/`qml`, `mlnorm`, `mlstd`, `model_select`, `attr(, "logLik")`, `"model"` |
 | bifrost | Suggests | `bootstrapml`, `model_select`, attributes `support`, `n`, `model`, `logLik`, `density` |
 | rvinecopulib | Suggests | `univariateML_metadata[[paste0("ml", family)]]$support` and its `type` attribute, `dml`/`pml`/`qml`, `attr(, "model")` |
-
-All exports they name still exist, and every family they name explicitly still exists. Likely breakage points:
-kdensity **fails to install**: `meta$density` is now an internal unprefixed name (`core_dnorm`, `dkumar`, ...), which
-passes its namespace filter and then fails to evaluate in kdensity's namespace (fix on either side: a callable
-`density` in the metadata, or kdensity building the start density from `dml`; kdensity is Jonas's own package), the shape of `univariateML_metadata` (the `support` `type` attribute), attribute values such as
-`attr(, "density")` that used to name extraDistr/actuar functions, warnings and errors that callers suppress or match
-(ale suppresses `model_select` warnings), removed controls (`reltol`, `<param>0`) and the retired modifier fitters if a
-caller lists all models.
-
-## To run before deciding
-
-Build the package from this tree and run `R CMD check` on the 10 packages against it and against CRAN 1.5.0
-(`revdepcheck` or `tools::check_packages_in_dir(reverse = ...)`), on simbox (rvinecopulib and ale have heavy
-dependency trees). Outcome: per package, unchanged / fixed by a compatibility shim / needs an upstream change.
-If most break on deliberate contract changes, a new package name avoids forcing 10 maintainers to move at once.
 
 ## Results (2026-11-24, workstation, master 3fe10413 vs CRAN 1.5.0)
 
