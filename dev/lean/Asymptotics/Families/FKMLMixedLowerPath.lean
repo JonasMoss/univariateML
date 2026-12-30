@@ -35,7 +35,7 @@ open FKMLCritical (projectClosed scaled_distance_closed scaled_trial_closed held
 
 variable {d : Bool}
 
-def Decision (ht : t ∈ Ico (1/2:ℝ) 1) (hr : r ∈ Ico (-1:ℝ) (1/2)) (f : Free)
+def Decision (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) (f : Free)
     (ε : ℝ) (Z : V) (y : ℝ) :=
   let Y := projectClosed ht hr f Z
   (y = -1 → Y 2 ≤ ε) ∧ (y ≠ -1 → -ε ≤ ⟪Z - J t r Y,dir⟫)
@@ -44,17 +44,18 @@ def Clear (q : Chart) (p : ℕ → ℝ) (n : ℕ) (R b : ℝ) :=
   ∀ i < n, (1+(R+1))⁻¹ * gap q.2.1 q.2.2 (p i) ≤ gap q.2.1 q.2.2 (p i) + b
 
 set_option maxHeartbeats 2800000 in
+-- The two likelihood comparisons share the scaled trial, charge and hold estimates.
 theorem path (d : Bool) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 ∈ Ico (1/2:ℝ) 1)
-    (hr : (orient d q).2.2 ∈ Ico (-1:ℝ) (1/2)) (he : (orient d q).2.2 = -1)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (he : (orient d q).2.2 = -1)
     (hf : f.slow = true) (hfit : MultiFit s hq d f Q) (hR : 0 < R) (hε : 0 < ε) :
-    ∃ η > (0:ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ b : ℝ,
+    ∃ η > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ b : ℝ,
       let z := orient d q
       let p := fun i ↦ (fromSide s d).obs i w
       let Z := central s d q n w
-      |(n:ℝ)^z.2.1*b| ≤ R → √(n:ℝ) * |b| ≤ η → ‖Z‖ ≤ R → ‖projectClosed ht hr f Z‖ ≤ R →
+      |(n : ℝ)^z.2.1*b| ≤ R → √(n : ℝ) * |b| ≤ η → ‖Z‖ ≤ R → ‖projectClosed ht hr f Z‖ ≤ R →
       Clear z p n R b → (f.active = false → b = 0) →
-      (f.active = true → ∃ u : ℕ → ℝ, (∀ i < n, u i ∈ Ioo (0:ℝ) 1 ∧
+      (f.active = true → ∃ u : ℕ → ℝ, (∀ i < n, u i ∈ Ioo (0 : ℝ) 1 ∧
         gap z.2.1 z.2.2 (u i) = gap z.2.1 z.2.2 (p i) + b) ∧
         ∑ i ∈ Finset.range n, pivotRef false z.2.1 z.2.2 (u i) = 0) →
       Decision ht hr f ε Z (orient d (Q n w)).2.2 := by
@@ -73,7 +74,7 @@ theorem path (d : Bool) (hq : q ∈ domain)
   obtain ⟨c,hc,hcmp⟩ := hbound (R+1) hR'
   obtain ⟨e,he',A,hA,hcost⟩ := held_cost_closed ht hr f hc hR ha.1
   let l := min e a
-  have hl : l ∈ Ioc (0:ℝ) 1 := ⟨lt_min he'.1 ha.1,(min_le_right _ _).trans ha.2⟩
+  have hl : l ∈ Ioc (0 : ℝ) 1 := ⟨lt_min he'.1 ha.1,(min_le_right _ _).trans ha.2⟩
   have hle : l ≤ e := min_le_left _ _
   have hla : l ≤ a := min_le_right _ _
   have hl₀ := hl.1
@@ -84,7 +85,7 @@ theorem path (d : Bool) (hq : q ∈ domain)
   let η := min (l/4) (√(l/K))
   have hη : 0 < η := by unfold η; positivity
   refine ⟨η,hη,?_⟩
-  have hlm : Tendsto (fun n : ℕ ↦ (R+2)/√(n:ℝ)) atTop (𝓝 0) :=
+  have hlm : Tendsto (fun n : ℕ ↦ (R+2)/√(n : ℝ)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
   have hN := tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
   have htop : 0 < (1-z.2.1)/2 := half_pos (sub_pos.mpr ht.2)
@@ -99,7 +100,7 @@ theorem path (d : Bool) (hq : q ∈ domain)
   let v := orient d (Q n w)
   let m := shift z v
   let x := multiCoord false z v
-  let N := √(n:ℝ)
+  let N := √(n : ℝ)
   let Z := central s d q n w
   let Y := projectClosed ht hr f Z
   let p := fun i ↦ S.obs i w
@@ -109,7 +110,7 @@ theorem path (d : Bool) (hq : q ∈ domain)
   have hbk : K*n*b^2 ≤ l := by
     have hb' := pow_le_pow_left₀ (by positivity : 0 ≤ N*|b|)
       (hbn.trans (min_le_right _ _)) 2
-    rw [mul_pow,sq_abs,show N^2 = (n:ℝ) from sq_sqrt (by positivity),sq_sqrt (by positivity),
+    rw [mul_pow,sq_abs,show N^2 = (n : ℝ) from sq_sqrt (by positivity),sq_sqrt (by positivity),
       le_div_iff₀ hK] at hb'
     linarith only [hb']
   have hb' : |b| ≤ (R+2)/N := (le_div_iff₀ hnp).mpr (by rw [mul_comm];linarith [hl.2])
@@ -141,7 +142,7 @@ theorem path (d : Bool) (hq : q ∈ domain)
   obtain ⟨_,_,hdx,hdy,hd,hg,⟨u,hu,hsum⟩,hmax⟩ := hdata
   let W := ∑ i ∈ Finset.range n, charge z.2.1 z.2.2 (p i) m b
   have hW : (A+1)*(N*(m-b))^2 ≤ W := by
-    rw [mul_pow,show N^2 = (n:ℝ) from sq_sqrt (by positivity),← mul_assoc]
+    rw [mul_pow,show N^2 = (n : ℝ) from sq_sqrt (by positivity),← mul_assoc]
     exact hs m b hm'.2.2 hbτ.2.2
   let F := criterion (J z.2.1 z.2.2) Z
   have hcmp' (v' : V) (hv' : ‖v'‖ ≤ D) (hvD : multiChart false z m v' ∈ domain)
@@ -150,8 +151,9 @@ theorem path (d : Bool) (hq : q ∈ domain)
         l*(‖N • v'‖^2 + ‖N • y‖^2) + l := by
     have hineq := hn m b v' y hm'.2.1 hbτ.2.1 hv' (hy'.trans hyτ.2.1)
       hbR hT hclear (by simp) (by simp) hvD hdy hvP hg u hu hsum
-    have hsc (v : V) : ‖N • v‖^2 = (n:ℝ)*‖v‖^2 := by
-      rw [norm_smul,Real.norm_of_nonneg hnp.le,mul_pow,show N^2 = (n:ℝ) from sq_sqrt (by positivity)]
+    have hsc (v : V) : ‖N • v‖^2 = (n : ℝ)*‖v‖^2 := by
+      rw [norm_smul,Real.norm_of_nonneg hnp.le,mul_pow,
+        show N^2 = (n : ℝ) from sq_sqrt (by positivity)]
     rw [hsc,hsc,← mul_add]
     exact (add_le_add (sub_le_sub_left (show total z p n b y ≤ total z p n m x from hmax) _)
       le_rfl).trans (hineq.trans (add_le_add le_rfl hbk))

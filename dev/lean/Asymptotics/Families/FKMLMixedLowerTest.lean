@@ -56,7 +56,7 @@ def face (t : ℝ) (f : Free) : TestedFace V where
 
 def J (t r : ℝ) := Matrix.toEuclideanCLM (𝕜 := ℝ) (info t r)
 
-theorem optimal (ht : t ∈ Ico (1/2:ℝ) 1) (hr : r ∈ Ico (-1:ℝ) (1/2))
+theorem optimal (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
     (he : r = -1) (hf : f.slow = true) (Z : V) :
     (face t f).Optimal (J t r) Z (projectClosed ht hr f Z) := by
   have hid : (face t f).feasible = cone t r f := by
@@ -71,15 +71,15 @@ theorem optimal (ht : t ∈ Ico (1/2:ℝ) 1) (hr : r ∈ Ico (-1:ℝ) (1/2))
   rw [← neg_sub,inner_neg_left,neg_nonpos]
   exact h
 
-theorem cont (ht : t ∈ Ico (1/2:ℝ) 1) (hr : r ∈ Ico (-1:ℝ) (1/2)) (f : Free) :
+theorem cont (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) (f : Free) :
     Continuous (projectClosed ht hr f) :=
   (argmax_lipschitz (cone_closed _ _ f) (cone_convex _ _ f) (cone_zero _ _ f)
     (matrixInformation (moments_closed ht hr).posDef)).continuous
 
 theorem test {L : V →L[ℝ] V} (H : Information L) {B : ℝ}
     (hB : 0 < B) (hR : 0 < R) (hε : 0 < ε) :
-    ∃ δ ∈ Ioc (0:ℝ) 1, ∃ a ∈ Ioc (0:ℝ) 1, a ≤ ε ∧
-      ∀ Z X Y T : V, ‖Z‖ ≤ R → ‖Y‖ ≤ R → ‖X-Y‖ ≤ a → ‖T-Y‖ ≤ a →
+    ∃ δ ∈ Ioc (0 : ℝ) 1, ∃ a ∈ Ioc (0 : ℝ) 1, a ≤ ε ∧
+      ∀ Z X Y T : V, ‖Z‖ ≤ R → ‖Y‖ ≤ R → ‖X-Y‖ ≤ a → ‖T - Y‖ ≤ a →
       criterion L Z (X+δ • dir) ≤ criterion L Z T + B*δ^2 +
         a*(‖X+δ • dir‖^2 + ‖T‖^2) + a → -ε ≤ ⟪Z-L Y,dir⟫ := by
   let D := ‖L‖*R + R + ‖L‖
@@ -108,10 +108,10 @@ theorem test {L : V →L[ℝ] V} (H : Information L) {B : ℝ}
     rw [criterion_sub H]
     have ht := (real_inner_le_norm (L (T-Y)) (T-Y)).trans
       (mul_le_mul_of_nonneg_right (L.le_opNorm _) (norm_nonneg _))
-    have ht' := mul_le_of_le_one_right (by positivity : 0 ≤ ‖L‖ * ‖T-Y‖) (hT.trans ha')
+    have ht' := mul_le_of_le_one_right (by positivity : 0 ≤ ‖L‖ * ‖T - Y‖) (hT.trans ha')
     linarith only [ht,ht',real_inner_le_norm (L Y-Z) (T-Y),
       mul_le_mul hl hT (norm_nonneg _) (show 0 ≤ D by unfold D; positivity),
-      show 0 ≤ ‖L‖*‖T-Y‖ by positivity]
+      show 0 ≤ ‖L‖*‖T - Y‖ by positivity]
   have hlower : -D*a - δ*⟪Z-L Y,dir⟫ ≤ criterion L Z (X+δ • dir) - criterion L Z Y := by
     rw [criterion_sub H]
     have h₁ := (real_inner_le_norm (L Y-Z) (Y-X)).trans

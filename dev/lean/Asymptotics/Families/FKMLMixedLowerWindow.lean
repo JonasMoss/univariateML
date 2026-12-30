@@ -31,37 +31,37 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
   {n : ℕ} {w : Ω} {t r ε R : ℝ}
 
 private theorem small_gap (hq : q ∈ domain) (ht : 0 < q.2.1) {d : ℝ} (hd : 0 < d) :
-    ∃ a ∈ Ioc (0:ℝ) 1, ∀ p ∈ Ioo 0 a, gap q.2.1 q.2.2 p < d := by
+    ∃ a ∈ Ioc (0 : ℝ) 1, ∀ p ∈ Ioo 0 a, gap q.2.1 q.2.2 p < d := by
   have hl : ContinuousAt (fun p : ℝ ↦ p^q.2.1 + q.2.1 * (2*p)) 0 := by
     fun_prop (disch := positivity)
   have h : ∀ᶠ p : ℝ in 𝓝 0, p^q.2.1 + q.2.1 * (2*p) < d :=
     hl.eventually (gt_mem_nhds (by simp [zero_rpow ht.ne',hd]))
   obtain ⟨a,ha,hh⟩ := Metric.eventually_nhds_iff.mp h
-  refine ⟨min a (1/2),⟨by positivity,by simp; norm_num⟩,?_⟩
+  refine ⟨min a (1 / 2),⟨by positivity,by simp; norm_num⟩,?_⟩
   intro p hp
   obtain ⟨h₁,h₂⟩ := lt_min_iff.mp hp.2
   apply (gap_le_power_add ht hq.2.2 ⟨hp.1.le,h₂.le⟩).trans_lt
   exact hh (by simpa [Real.dist_eq,abs_of_pos hp.1])
 
 omit [IsProbabilityMeasure P] in
-theorem window (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1/2:ℝ) 1)
-    (hr : q.2.2 < 1/2) (hR : 1 ≤ R) :
-    ∃ B > (0:ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m : ℝ, ∀ x : V,
-    |m| ≤ R / √(n:ℝ) → ‖x‖ ≤ R / √(n:ℝ) → multiChart false q m x ∈ domain →
+theorem window (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : q.2.2 < 1 / 2) (hR : 1 ≤ R) :
+    ∃ B > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m : ℝ, ∀ x : V,
+    |m| ≤ R / √(n : ℝ) → ‖x‖ ≤ R / √(n : ℝ) → multiChart false q m x ∈ domain →
     (∀ i < n, 0 < gap q.2.1 q.2.2 (s.obs i w) + m) →
-    ∀ r : ℝ, |r| ≤ R / √(n:ℝ) →
+    ∀ r : ℝ, |r| ≤ R / √(n : ℝ) →
     ∃ W : ℕ → ℝ, (∑ i ∈ Finset.range n, W i) ≤ B * n ∧
       ∀ i < n, Good (multiChart false q m x) (physical q (s.obs i w)) r (W i) := by
   have hR₀ : 0 < R := one_pos.trans_le hR
   obtain ⟨K,hK,d,hd,he⟩ := edge hq ht
   obtain ⟨a,ha,hg⟩ := small_gap hq (by linarith [ht.1]) (half_pos hd)
   obtain ⟨L,hL,hw⟩ := Window.sample s hq ha hr (by positivity : 0 < 80 * R)
-  have hl : Tendsto (fun n : ℕ ↦ R / √(n:ℝ)) atTop (𝓝 0) :=
+  have hl : Tendsto (fun n : ℕ ↦ R / √(n : ℝ)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
   refine ⟨K + 181 * L,by positivity,?_⟩
   filter_upwards [hw,sample_interior s] with w hw' hp
   filter_upwards [hw',hl.eventually_lt_const (lt_min (half_pos hd)
-    (by norm_num : (0:ℝ)<1/4))] with n hn hh m x hm hx hz hgap r hstep
+    (by norm_num : (0 : ℝ)<1/4))] with n hn hh m x hm hx hz hgap r hstep
   obtain ⟨W,hW,hmax,hcen⟩ := hn
   obtain ⟨h₁,h₂⟩ := lt_min_iff.mp hh
   refine ⟨fun i ↦ K + 181 * W i ^ 2,?_,?_⟩

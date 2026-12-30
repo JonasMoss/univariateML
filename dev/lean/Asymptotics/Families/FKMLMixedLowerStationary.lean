@@ -39,7 +39,7 @@ def RealMax (q : Chart) (p : ℕ → ℝ) (f : Free) (n : ℕ) (z : Chart) :=
     (∀ i < n, 0 < density (physical q (p i)) v) → logTotal q p n v ≤ logTotal q p n z
 
 omit [IsProbabilityMeasure P] in
-theorem real_max (d : Bool) (hq : q ∈ domain) (hw : ∀ i, s.obs i w ∈ Ioo (0:ℝ) 1)
+theorem real_max (d : Bool) (hq : q ∈ domain) (hw : ∀ i, s.obs i w ∈ Ioo (0 : ℝ) 1)
     (hz : z ∈ domain ∩ multiRegion d f q)
     (hm : IsMaxOn (extendedTotal (observed s hq) logE n w) (domain ∩ multiRegion d f q) z)
     (hp : ∀ i < n, 0 < density (physical (orient d q) ((fromSide s d).obs i w)) (orient d z)) :
@@ -64,7 +64,7 @@ theorem real_max (d : Bool) (hq : q ∈ domain) (hw : ∀ i, s.obs i w ∈ Ioo (
   exact h
 
 theorem step (hz : z ∈ domain ∩ multiHolds f q) (hf : f.slow = true)
-    (hl : ∀ i < n, lower z < physical q (p i)) (hr : z.2.2 + r ∈ Ico (-1:ℝ) 0) :
+    (hl : ∀ i < n, lower z < physical q (p i)) (hr : z.2.2 + r ∈ Ico (-1 : ℝ) 0) :
     move z (r • axis) ∈ domain ∩ multiHolds f q ∧
       ∀ i < n, 0 < density (physical q (p i)) (move z (r • axis)) := by
   rw [move_slow]
@@ -83,8 +83,8 @@ theorem step (hz : z ∈ domain ∩ multiHolds f q) (hf : f.slow = true)
   exact weight_pos hv hu
 
 theorem station (hm : RealMax q p f n z) (hf : f.slow = true)
-    (hl : ∀ i < n, lower z < physical q (p i)) (hz : z.2.2 ∈ Ioo (-1:ℝ) 0)
-    {B : ℝ} {W : ℕ → ℝ} (hW : (∑ i ∈ Finset.range n, W i) ≤ B*n)
+    (hl : ∀ i < n, lower z < physical q (p i)) (hz : z.2.2 ∈ Ioo (-1 : ℝ) 0)
+    {B : ℝ} {W : ℕ → ℝ} (hW : (∑ i ∈ Finset.range n, W i) ≤ B * n)
     (hg : ∀ i < n, Good z (physical q (p i)) r (W i)) :
     logTotal q p n z ≤ logTotal q p n (move z (r • axis)) + B*n*r^2 := by
   let L := fun h : ℝ ↦ ∑ i ∈ Finset.range n, changeLog z (physical q (p i)) h
@@ -92,7 +92,7 @@ theorem station (hm : RealMax q p f n z) (hf : f.slow = true)
     have hc : Tendsto (fun h ↦ z.2.2+h) (𝓝 0) (𝓝 z.2.2) := by
       simpa only [add_zero] using (show Continuous (fun h : ℝ ↦ z.2.2+h) from by fun_prop).tendsto 0
     filter_upwards [hc.eventually (Ioo_mem_nhds hz.1 hz.2)] with h hh
-    obtain ⟨hv,hp⟩ := step hm.1 hf hl (show z.2.2+h ∈ Ico (-1:ℝ) 0 from ⟨hh.1.le,hh.2⟩)
+    obtain ⟨hv,hp⟩ := step hm.1 hf hl (show z.2.2+h ∈ Ico (-1 : ℝ) 0 from ⟨hh.1.le,hh.2⟩)
     simpa only [L,changeLog,zero_smul,move_zero,logTotal] using hm.2 _ hv hp
   unfold Good at hg
   choose! D hd using hg

@@ -32,12 +32,12 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 open FKMLCritical (projectClosed)
 
 theorem selection (d : Bool) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 ∈ Ico (1/2:ℝ) 1)
-    (hr : (orient d q).2.2 ∈ Ico (-1:ℝ) (1/2)) (he : (orient d q).2.2 = -1)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (he : (orient d q).2.2 = -1)
     (hf : f.slow = true) (hm : ∀ n, AEMeasurable (Q n) P) (hfit : MultiFit s hq d f Q) :
     (∀ᶠ i in highProbability P, (orient d (Q i.1 i.2)).2.2 = -1 ↔
       (projectClosed ht hr f (central s d q i.1 i.2)) 2 = 0) ∧
-    Tendsto (fun n ↦ P {w | (orient d (Q n w)).2.2 = -1}) atTop (𝓝 (1/2)) := by
+    Tendsto (fun n ↦ P {w | (orient d (Q n w)).2.2 = -1}) atTop (𝓝 (1 / 2)) := by
   let F := face (orient d q).2.1 f
   have hcmp : TestedFace.Comparison P F (info (orient d q).2.1 (orient d q).2.2)
       (projectClosed ht hr f) (central s d q) (fun n ↦ {w | (orient d (Q n w)).2.2 = -1}) := by

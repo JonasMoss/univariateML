@@ -15,7 +15,7 @@ The entire singular logarithm cancels in this difference.
 
 ## Deviations
 The estimate is for the slow shape alone, a positive displaced gap
-and a fast truth in [1/2,1).
+and a fast truth in [1 / 2,1).
 -/
 
 @[expose] public section
@@ -57,8 +57,8 @@ private theorem input_slow (t r g : ℝ) (x : V) (h : ℝ) :
     input false t r g (x+h • dir) = input false t r g x + h • e₂ := by
   simp [input,dir,e₂,add_assoc]
 
-theorem edge (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1/2:ℝ) 1) :
-    ∃ K > (0:ℝ), ∃ d > (0:ℝ), ∀ p m : ℝ,
+theorem edge (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1 / 2 : ℝ) 1) :
+    ∃ K > (0 : ℝ), ∃ d > (0 : ℝ), ∀ p m : ℝ,
     0 < 1+m → gap q.2.1 q.2.2 p + m ∈ Ioo 0 d → ∀ x : V, ‖x‖ < d →
     ∀ r : ℝ, ‖x + r • dir‖ < d →
       Good (multiChart false q m x) (physical q p) r K := by
@@ -72,7 +72,8 @@ theorem edge (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1/2:ℝ) 1) :
     exact h.comp (f:=fun e : E ↦ a+e) (analyticAt_const.add analyticAt_id)
   obtain ⟨A,hA,b,hb,hf⟩ := FKMLContact.RegularFace.local_bounds ha
   have hu : ∀ᶠ e in 𝓝 a, Valid Z e ∧ ‖e-a‖ ≤ b ∧ AnalyticAt ℝ (smoothLog q.2.1 Z) e := by
-    filter_upwards [(smooth ht₀ hZ hz).1.eventually_analyticAt,H,continuousAt_fst.eventually (lt_mem_nhds (show 0 < a.1 from ht₀)),
+    filter_upwards [(smooth ht₀ hZ hz).1.eventually_analyticAt,H,
+      continuousAt_fst.eventually (lt_mem_nhds (show 0 < a.1 from ht₀)),
       Metric.ball_mem_nhds a hb] with e he₂ he he' he₁
     exact ⟨⟨he',he⟩,by rw [← dist_eq_norm]; exact le_of_lt he₁, he₂⟩
   obtain ⟨d,hd,hd'⟩ := arg_near false ht hu
@@ -104,13 +105,13 @@ theorem edge (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1/2:ℝ) 1) :
       exact (hd' _ hg x hx.le).2.2
     exact h₀.differentiableAt.comp u (f:=fun e ↦ a+e) (by fun_prop)
   have hlin : HasDerivAt (fun c : ℝ ↦ u + c • e₂) e₂ 0 := by
-    simpa using ((hasDerivAt_id' (0:ℝ)).smul_const e₂).const_add u
+    simpa using ((hasDerivAt_id' (0 : ℝ)).smul_const e₂).const_add u
   have hder := hdif.hasFDerivAt.comp_hasDerivAt_of_eq 0 hlin (by simp)
   refine ⟨D,?_,?_⟩
   · apply (hder.add_const C).congr_of_eventuallyEq
     have hc : Continuous (fun h : ℝ ↦ ‖x+h • dir‖) := by fun_prop
     filter_upwards [hc.continuousAt.eventually (gt_mem_nhds
-      (by simpa using hx : ‖x+(0:ℝ) • dir‖ < d))] with h hh
+      (by simpa using hx : ‖x+(0 : ℝ) • dir‖ < d))] with h hh
     exact he h hh
   have hbound := (hf u (r • e₂) hu₀ hv).2.2.2
   rw [map_smul,smul_eq_mul,Real.norm_eq_abs,norm_smul,mul_pow,Real.norm_eq_abs,sq_abs] at hbound

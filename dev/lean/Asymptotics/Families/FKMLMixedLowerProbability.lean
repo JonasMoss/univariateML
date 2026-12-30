@@ -49,9 +49,9 @@ private theorem measurable (d : Bool) (hm : ∀ n, AEMeasurable (Q n) P) (n : �
   exact (hm n).snd.fst
 
 theorem critical (d : Bool) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 ∈ Ico (1/2:ℝ) 1)
-    (hr : (orient d q).2.2 ∈ Ico (-1:ℝ) (1/2)) (he : (orient d q).2.2 = -1)
-    (hc : (orient d q).2.1 = 1/2) (hf : f.slow = true)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (he : (orient d q).2.2 = -1)
+    (hc : (orient d q).2.1 = 1 / 2) (hf : f.slow = true)
     (hm : ∀ n, AEMeasurable (Q n) P) (hfit : MultiFit s hq d f Q) (hε : 0 < ε) :
     ∀ᶠ i in highProbability P,
       Decision ht hr f ε (central s d q i.1 i.2) (orient d (Q i.1 i.2)).2.2 := by
@@ -80,15 +80,15 @@ theorem critical (d : Bool) (hq : q ∈ domain)
 attribute [local instance] poissonLaw_probability
 
 theorem fractional (d : Bool) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 ∈ Ico (1/2:ℝ) 1)
-    (hr : (orient d q).2.2 ∈ Ico (-1:ℝ) (1/2)) (he : (orient d q).2.2 = -1)
-    (hc : 1/2 < (orient d q).2.1) (hf : f.slow = true)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (he : (orient d q).2.2 = -1)
+    (hc : 1 / 2 < (orient d q).2.1) (hf : f.slow = true)
     (hm : ∀ n, AEMeasurable (Q n) P) (hfit : MultiFit s hq d f Q) (hε : 0 < ε) :
     ∀ᶠ i in highProbability P,
       Decision ht hr f ε (central s d q i.1 i.2) (orient d (Q i.1 i.2)).2.2 := by
   let z := orient d q
   let g := gaps s d q
-  have ht' : z.2.1 ∈ Ioo (1/2:ℝ) 1 := ⟨hc,ht.2⟩
+  have ht' : z.2.1 ∈ Ioo (1 / 2 : ℝ) 1 := ⟨hc,ht.2⟩
   have hr' := (orient_domain d hq).2.2
   obtain ⟨B,hB,hp,ha⟩ := pivot_reference s d false hq ht' hr
   unfold PeakLaw at hp
@@ -108,7 +108,7 @@ theorem fractional (d : Bool) (hq : q ∈ domain)
   obtain ⟨η,hη,href⟩ := reference s d hq ht hr he hf hfit hB hD hε
   refine highProbability_of_ae_imp ha ?_ ?_
   · intro n
-    have hmin := (aemeasurable_sampleMin g n).const_mul ((n:ℝ)^z.2.1)
+    have hmin := (aemeasurable_sampleMin g n).const_mul ((n : ℝ)^z.2.1)
     have hobs (i) := (g.law i).aemeasurable
     have hme : AEMeasurable (fun w ↦ ‖residualAt g n w 0‖) P := by
       unfold residualAt Edge.score
@@ -124,7 +124,7 @@ theorem fractional (d : Bool) (hq : q ∈ domain)
   let Y := peakData s d q B n w
   let b := shift z (orient d (B n w))
   have hY : ‖Y‖ ≤ D := ((norm_fst_le _).trans hpair).trans hRD
-  have hb : |(n:ℝ)^z.2.1*b| ≤ D := (norm_fst_le Y.1).trans ((norm_fst_le Y).trans hY)
+  have hb : |(n : ℝ)^z.2.1*b| ≤ D := (norm_fst_le Y.1).trans ((norm_fst_le Y).trans hY)
   have hb' := (hs b (by rw [ite_eq_right hc.ne'];exact hb)).2
   have hpos (i : ℕ) : 0 < g.obs i w := by
     rw [gaps_obs s d hw]

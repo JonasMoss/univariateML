@@ -35,15 +35,15 @@ open FKMLCritical (projectClosed)
 variable {B : ℕ → Ω → Chart} {d : Bool}
 
 theorem reference (d : Bool) (hq : q ∈ domain)
-    (ht : (orient d q).2.1 ∈ Ico (1/2:ℝ) 1)
-    (hr : (orient d q).2.2 ∈ Ico (-1:ℝ) (1/2)) (he : (orient d q).2.2 = -1)
+    (ht : (orient d q).2.1 ∈ Ico (1 / 2 : ℝ) 1)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (he : (orient d q).2.2 = -1)
     (hf : f.slow = true) (hfit : MultiFit s hq d f Q) (hB : PivotBase s hq false B)
     (hR : 0 < R) (hε : 0 < ε) :
-    ∃ η > (0:ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop,
+    ∃ η > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop,
       let z := orient d q
       let b := shift z (orient d (B n w))
       let Z := central s d q n w
-      |(n:ℝ)^z.2.1*b| ≤ R → √(n:ℝ) * |b| ≤ η → ‖Z‖ ≤ R → ‖projectClosed ht hr f Z‖ ≤ R →
+      |(n : ℝ)^z.2.1*b| ≤ R → √(n : ℝ) * |b| ≤ η → ‖Z‖ ≤ R → ‖projectClosed ht hr f Z‖ ≤ R →
       Clear z (fun i ↦ (fromSide s d).obs i w) n R b →
       Decision ht hr f ε Z (orient d (Q n w)).2.2 := by
   obtain ⟨η,hη,h⟩ := path s d hq ht hr he hf hfit hR hε
@@ -63,22 +63,22 @@ theorem reference (d : Bool) (hq : q ∈ domain)
     exact mul_le_of_le_one_left h₀.le (inv_le_one_of_one_le₀ (by linarith))
 
 omit [IsProbabilityMeasure P] in
-theorem measurable_decision (ht : t ∈ Ico (1/2:ℝ) 1) (hr : r ∈ Ico (-1:ℝ) (1/2))
+theorem measurable_decision (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2))
     {Z : Ω → V} {y : Ω → ℝ} (hZ : AEMeasurable Z P) (hy : AEMeasurable y P) :
     NullMeasurableSet {w | Decision ht hr f ε (Z w) (y w)} P := by
-  have h₀ := nullMeasurableSet_eq_fun hy (aemeasurable_const (b:=(-1:ℝ)))
+  have h₀ := nullMeasurableSet_eq_fun hy (aemeasurable_const (b:=(-1 : ℝ)))
   have hY := (cont ht hr f).measurable.comp_aemeasurable hZ
   simp only [Decision,imp_iff_not_or,ofPred_and,ofPred_or,ne_eq,not_not]
   exact (h₀.compl.union (nullMeasurableSet_le (by fun_prop) aemeasurable_const)).inter
     (h₀.union (nullMeasurableSet_le aemeasurable_const (by fun_prop)))
 
-theorem sizes (ht : t ∈ Ico (1/2:ℝ) 1) (hR : 0 < R) {η : ℝ} (hη : 0 < η) :
+theorem sizes (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hR : 0 < R) {η : ℝ} (hη : 0 < η) :
     ∀ᶠ n : ℕ in atTop, ∀ b : ℝ,
-      |(if t = 1/2 then criticalRate n else (n:ℝ)^t)*b| ≤ R →
-      |(n:ℝ)^t*b| ≤ R ∧ √(n:ℝ)*|b| ≤ η := by
+      |(if t = 1 / 2 then criticalRate n else (n : ℝ)^t)*b| ≤ R →
+      |(n : ℝ)^t*b| ≤ R ∧ √(n : ℝ)*|b| ≤ η := by
   have h : ∀ᶠ n : ℕ in atTop, ∀ b : ℝ,
-      |(if t = 1/2 then criticalRate n else (n:ℝ)^t)*b| ≤ R →
-      |(n:ℝ)^t*b| ≤ R ∧ 1 * n * b^2 ≤ 2*η^2/2 := by
+      |(if t = 1 / 2 then criticalRate n else (n : ℝ)^t)*b| ≤ R →
+      |(n : ℝ)^t*b| ≤ R ∧ 1 * n * b^2 ≤ 2*η^2/2 := by
     rcases ht.1.eq_or_lt with eq|hlt
     · subst t
       filter_upwards [FKMLCritical.reference_rates (R:=R) one_pos
