@@ -49,15 +49,15 @@ theorem trial_support (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) :
     ∀ᶠ i in highProbability P,
       let n := i.1
       let w := i.2
-      let m := fixedEdge s t n w
+      ∀ m ∈ Icc 0 (fixedEdge s t n w),
       ∀ u, Regular.ShiftSample (fun j ↦ s.obs j w) u t m n →
       ∀ z : V, ‖z‖ ≤ R/√(n:ℝ) → admissible t m f z → positive t n u z := by
   have hl := tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))
   filter_upwards [fixed_nonneg s ⟨ht.1,by linarith [ht.2]⟩,Regular.scale_guard s ht.2 hR,
     highProbability_atTop P (eventually_gt_atTop 0),
     highProbability_atTop P (hl.eventually (eventually_gt_atTop (2*R)))]
-    with i hm hg hn hs
-  intro n w m u hu z hz ha j hj
+    with i _ hg hn hs
+  intro n w m hm u hu z hz ha j hj
   have hn' : 0 < n := hn
   have hn0 : 0 < (n:ℝ) := Nat.cast_pos.mpr hn'
   have hs' : 2*R < √(n:ℝ) := hs
@@ -67,11 +67,11 @@ theorem trial_support (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) :
     have ho : (leftGaps s 1 t).obs j w = gap 1 t (s.obs j w) := by
       simp only [leftGaps,inside,ite_eq_left (hu j hj).1]
     rw [← ho]
-    apply lt_of_lt_of_le (sub_lt_self _ (margin_mem hn').1)
+    apply lt_of_lt_of_le (hm.2.trans_lt (sub_lt_self _ (margin_mem hn').1))
     rw [sampleMin,dite_eq_left (Finset.nonempty_range_iff.mpr hn'.ne')]
     exact Finset.inf'_le _ (Finset.mem_range.mpr hj)
   rw [move_step _ ha.1,true_gap one_pos,(hu j hj).2.2.1]
-  apply trial_positive (hu j hj).1 ⟨sub_pos.mpr hy,sub_le_self _ hm⟩ ha
+  apply trial_positive (hu j hj).1 ⟨sub_pos.mpr hy,sub_le_self _ hm.1⟩ ha
     (by positivity) hR' hz
   rw [← mul_div_assoc]
   apply (mul_le_mul_of_nonneg_left (le_abs_self _) (by positivity : 0 ≤ 2*R/√(n:ℝ))).trans_lt

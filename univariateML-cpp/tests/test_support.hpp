@@ -122,6 +122,7 @@ constexpr double kGolden_gh = 1e-10;
 constexpr double kGolden_ssqnorm = 1e-10;
 constexpr double kGolden_sinexp = 1e-10;
 constexpr double kGolden_ferguson = 1e-10;
+constexpr double kGolden_fkml = 1e-10;
 constexpr double kGolden_powbend = 1e-10;
 constexpr double kGolden_poilog = 1e-10;
 constexpr double kGolden_sichel = 1e-10;

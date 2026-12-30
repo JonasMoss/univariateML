@@ -56,8 +56,33 @@ private theorem reference_rates {R K ε δ : ℝ} (hK : 0 < K)
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {q : Chart} {Q B : ℕ → Ω → Chart}
 
+omit [IsProbabilityMeasure P] in
+/-- Replace a location-only optimum by the critical score in a joint approximation. -/
+theorem replace_location {A D : ℕ → Ω → ℝ} {X Y : ℕ → Ω → V}
+    {B Z : ℕ → Ω → ℝ}
+    (hb : TendstoInMeasure P (fun n w ↦ B n w - Z n w) atTop (fun _ ↦ 0))
+    (hx : TendstoInMeasure P (fun n w ↦ (A n w, X n w) - (D n w, Y n w))
+      atTop (fun _ ↦ 0))
+    {E : ℕ → Ω → ℝ} (he : ∀ n w, |D n w - E n w| ≤ |B n w - Z n w|) :
+    TendstoInMeasure P (fun n w ↦ (A n w, X n w) - (E n w, Y n w)) atTop (fun _ ↦ 0) := by
+  rw [tendstoInMeasure_iff_norm] at hx hb ⊢
+  intro ε hε
+  have hu : ∀ᶠ i in highProbability P,
+      ‖(A i.1 i.2, X i.1 i.2) - (D i.1 i.2, Y i.1 i.2)‖ < ε/2 := by
+    simpa only [highProbability_iff, not_lt, sub_zero] using hx (ε/2) (by positivity)
+  have hv : ∀ᶠ i in highProbability P, |B i.1 i.2 - Z i.1 i.2| < ε/2 := by
+    simpa only [highProbability_iff, not_lt, sub_zero, norm_eq_abs] using hb (ε/2) (by positivity)
+  suffices ∀ᶠ i in highProbability P,
+      ‖(A i.1 i.2, X i.1 i.2) - (E i.1 i.2, Y i.1 i.2)‖ < ε by
+    simpa only [not_lt, sub_zero] using highProbability_iff.mp this
+  filter_upwards [hu, hv] with i h₁ h₂
+  simp only [Prod.mk_sub_mk, Prod.norm_def, max_lt_iff, norm_eq_abs] at h₁ ⊢
+  have hh := (he i.1 i.2).trans_lt h₂
+  exact ⟨by linarith [h₁.1, abs_sub_le (A i.1 i.2) (D i.1 i.2) (E i.1 i.2)],
+    by linarith [h₁.2]⟩
+
 set_option maxHeartbeats 1000000 in
-theorem joint_of_bound (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q ∈ domain)
+theorem joint_of_bound_and_score (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q ∈ domain)
     (ht : (orient d q).2.1 = 1/2)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1/2))
     (hl : f.loc = true) (hm : ∀ n, AEMeasurable (Q n) P)
@@ -65,7 +90,12 @@ theorem joint_of_bound (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q �
     (hbound : MultiBound false (fromSide s d) (orient d q)) :
     TendstoInDistribution (fun n w ↦ (displacement d q Q n w, multiError d (!f.loc) q Q n w))
       atTop (fun z : ℝ × V ↦ (z.1, project hr f z.2)) (fun _ ↦ P)
-      ((gaussianReal 0 1).prod (multivariateGaussian 0 (info (1/2) (orient d q).2.2))) := by
+      ((gaussianReal 0 1).prod (multivariateGaussian 0 (info (1/2) (orient d q).2.2))) ∧
+    TendstoInMeasure P (fun n w ↦
+        (displacement d q Q n w, multiError d (!f.loc) q Q n w) -
+          (reference (leftGaps (fromSide s d) (1/2) (orient d q).2.2) n w,
+            project hr f (central s d q n w)))
+      atTop (fun _ ↦ 0) := by
   let S := holds none (some q.1.2) (some q.2.1) (some q.2.2)
   have hk : q ∈ S := by simp [S, holds, FKMLGlobal.allowed]
   obtain ⟨M,hM⟩ := Strong.selection hq (FKMLRegular.observed s hq) (holds_closed _ _ _ _) hk
@@ -80,7 +110,13 @@ theorem joint_of_bound (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q �
     refine AEMeasurable.prodMk ?_ (multiError_measurable d (!f.loc) q hm n)
     unfold displacement shift lower unit
     cases d <;> simp only [orient, Bool.false_eq_true, ↓reduceIte] <;> fun_prop
-  refine limit_of_sub_tendstoInMeasure hj hQ ?_
+  suffices he : TendstoInMeasure P (fun n w ↦
+        (displacement d q Q n w, multiError d (!f.loc) q Q n w) -
+          (displacement d q B n w, project hr f (central s d q n w)))
+      atTop (fun _ ↦ 0) by
+    refine ⟨limit_of_sub_tendstoInMeasure hj hQ he, ?_⟩
+    have herr := location_error s d hq ht hr (fun n ↦ (M.measurable_estimate n).aemeasurable) hB
+    exact replace_location herr he (by intro n w; exact le_rfl)
   rw [tendstoInMeasure_iff_norm]
   intro α hα
   let F (n : ℕ) (w : Ω) := (displacement d q Q n w, multiError d (!f.loc) q Q n w) -
@@ -168,5 +204,16 @@ theorem joint_of_bound (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q �
   by_contra! hfar'
   have hu' := hfar _ hfar'
   nlinarith only [hu'.trans_lt hsmall, sq_nonneg α]
+
+theorem joint_of_bound (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 = 1/2)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1/2))
+    (hl : f.loc = true) (hm : ∀ n, AEMeasurable (Q n) P)
+    (hfit : MultiFit s hq d f Q)
+    (hbound : MultiBound false (fromSide s d) (orient d q)) :
+    TendstoInDistribution (fun n w ↦ (displacement d q Q n w, multiError d (!f.loc) q Q n w))
+      atTop (fun z : ℝ × V ↦ (z.1, project hr f z.2)) (fun _ ↦ P)
+      ((gaussianReal 0 1).prod (multivariateGaussian 0 (info (1/2) (orient d q).2.2))) :=
+  (joint_of_bound_and_score s d f hq ht hr hl hm hfit hbound).1
 
 end Asymptotics.FKMLCritical

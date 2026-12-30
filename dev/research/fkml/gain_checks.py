@@ -79,6 +79,63 @@ def transition(bits, right):
   exact FKMLTransition.{result} s ht a b hm hf hn hg""")
 
 
+def fast_regular(bits, right, critical):
+    """Put the fast shape first in the theorem and label the masks in physical order."""
+    flags = bits[:2] + bits[2:][::-1] if right else bits
+    f, g = free("1111"), free(flags)
+    pair = "cr" if critical else "fr"
+    side = pair[::-1] if right else pair
+    d = str(right).lower()
+    a = f"(FKMLMixed.orient {d} q)"
+    if critical:
+        cond = "= 1/2"
+        value = "FKMLCritical.gainValue hr"
+        endpoint = "gaussianReal 0 1"
+        t = "(1/2)"
+        law = "FKMLCritical.ratio_law"
+    else:
+        cond = "∈ Ioo (1/2 : ℝ) 1"
+        value = "FKMLMixed.limitGain ht hr"
+        endpoint = f"Endpoint.poissonLaw (1 / {a}.2.1)"
+        t = f"{a}.2.1"
+        law = "FKMLMixed.ratio_law"
+    emit(f"{side}_{bits}", f"""(hq : q ∈ domain)
+    (ht : {a}.2.1 {cond}) (hr : {a}.2.2 ∈ Ico (-1 : ℝ) (1/2))
+    (hm : ∀ n, AEMeasurable (z n) P) (hf : FKMLMixed.MultiFit s hq {d} {f} z)
+    (hn : ∀ n, AEMeasurable (y n) P) (hg : FKMLMixed.MultiFit s hq {d} {g} y) :
+    TendstoInDistribution (fun n w ↦ 2 * (sampleGain s q z n w - sampleGain s q y n w))
+      atTop (fun u ↦ 2 * ({value} {f} u - {value} {g} u))
+      (fun _ ↦ P) (({endpoint}).prod
+        (multivariateGaussian 0 (FKMLMixed.info {t} {a}.2.2))) :=
+  {law} s {d} hq ht hr hm hf hn hg""")
+
+
+def regular_contact(bits, right):
+    """Compare the full fit against each mask in physical order, including the null."""
+    flags = bits[:2] + bits[2:][::-1] if right else bits
+    f, g = free("1111"), free(flags)
+    d = str(right).lower()
+    side = "re" if right else "er"
+    a = f"(FKMLMixed.orient {d} q)"
+    fits = f"""(hq : q ∈ domain)
+    (ha : {a}.2.1 = 1) (ht : {a}.2.2 ∈ Ico (-1 : ℝ) (1/2))
+    (hm : ∀ n, AEMeasurable (z n) P) (hf : FKMLMixed.MultiFit s hq {d} {f} z)
+    (hn : ∀ n, AEMeasurable (y n) P) (hg : FKMLMixed.MultiFit s hq {d} {g} y) :"""
+    law = f"""(FKMLContact.contactLaw.prod
+        (multivariateGaussian 0 (FKMLContact.Vector.info {a}.2.2))) :="""
+    gain = f"FKMLContact.Vector.gainValue {a}.2.2"
+    emit(f"{side}_{bits}", f"""{fits}
+    TendstoInDistribution (fun n w ↦ (sampleGain s q z n w, sampleGain s q y n w))
+      atTop (fun u ↦ ({gain} {f} u, {gain} {g} u)) (fun _ ↦ P)
+      {law}
+  FKMLContact.Vector.joint_gains s {d} hq ha ht hm hf hn hg""")
+    emit(f"{side}_ratio_{bits}", f"""{fits}
+    TendstoInDistribution (fun n w ↦ 2 * (sampleGain s q z n w - sampleGain s q y n w))
+      atTop (fun u ↦ 2 * ({gain} {f} u - {gain} {g} u)) (fun _ ↦ P)
+      {law}
+  FKMLContact.Vector.ratio_law s {d} hq ha ht hm hf hn hg""")
+
+
 def contact(right):
     """Check the shape reductions and the joint location and scale gain law in both orientations."""
     side, flag, pair = ("right", "true", "a, 1") if right else ("left", "false", "1, a")
@@ -131,16 +188,23 @@ import Asymptotics.Families.FKMLLinkedPhysical
 import Asymptotics.Families.FKMLTransitionContrast
 import Asymptotics.Families.FKMLContactShapeGain
 import Asymptotics.Families.FKMLContactSharedGain
+import Asymptotics.Families.FKMLCriticalRatio
+import Asymptotics.Families.FKMLMixedRatio
+import Asymptotics.Families.FKMLContactVectorRatio
+import Asymptotics.Edge.Poisson
 import Mathlib.Tactic
 open Set Filter Topology MeasureTheory ProbabilityTheory Asymptotics
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLJoint
 open Asymptotics.FKMLRegular Asymptotics.FKMLLinked
 namespace GainChecks
+attribute [local instance] Endpoint.poissonLaw_probability
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     (s : IIDSample P unitLaw) {q : Chart} {z y : ℕ → Ω → Chart} {m σ c : ℝ}
 """)
     for i in range(15):  # All proper restrictions including the simple null.
         regular(f"{i:04b}")
+        for right, critical in product((False, True), repeat=2):
+            fast_regular(f"{i:04b}", right, critical)
     for loc, reflected in product((False, True), repeat=2):
         for label, a, b in [("lt", "2/3", "3/4"), ("gt", "3/4", "2/3"), ("eq", "2/3", "2/3")]:
             inversion(label, a, b, loc, reflected)
@@ -150,4 +214,6 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
             transition(f"{i:04b}", right)
     for right in (False, True):
         contact(right)
+        for i in range(16):
+            regular_contact(f"{i:04b}", right)
     print("end GainChecks")
