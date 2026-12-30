@@ -1037,6 +1037,7 @@ public import Asymptotics.Face.Likelihood
 public import Asymptotics.Face.Local
 public import Asymptotics.Face.Exponential
 public import Asymptotics.Face.Halfspace
+public import Asymptotics.Face.ActiveScore
 public import Asymptotics.Face.BoundGeometry
 public import Asymptotics.Face.BoundProbability
 public import Asymptotics.Face.BoundComparison
