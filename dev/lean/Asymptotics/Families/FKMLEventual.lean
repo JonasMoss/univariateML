@@ -35,8 +35,10 @@ def Completion (P : Measure Ω) (F : (ℕ → Ω → Chart) → Prop) (Q : ℕ �
   ∃ M : ℕ → Ω → Chart, (∀ n, AEMeasurable (M n) P) ∧ F M ∧
     ∀ᵐ w ∂P, ∀ᶠ n in atTop, M n w = Q n w
 
-theorem measurable_domain : MeasurableSet domain :=
-  (measurableSet_lt measurable_const measurable_fst.snd).inter
+theorem measurable_domain : MeasurableSet domain := by
+  unfold domain
+  simp only [Set.ofPred_and]
+  exact (measurableSet_lt measurable_const measurable_fst.snd).inter
     ((measurable_snd.fst measurableSet_Icc).inter (measurable_snd.snd measurableSet_Icc))
 
 private theorem value_version (n : ℕ) {g : Ω → Chart} (hg : AEMeasurable g P) :
@@ -102,7 +104,8 @@ theorem complete {S : Set Chart} (hs : MeasurableSet S) (hd : S ⊆ domain)
   filter_upwards [eventually_ge_atTop 3,hf] with n hn hf'
   exact piecewise_eq_of_mem _ _ _ ((hw n hn).mpr hf')
 
-variable [IsProbabilityMeasure P] {Ω' E : Type*} [MeasurableSpace Ω'] {μ : Measure Ω'} [IsProbabilityMeasure μ]
+variable [IsProbabilityMeasure P] {Ω' E : Type*} [MeasurableSpace Ω']
+  {μ : Measure Ω'} [IsProbabilityMeasure μ]
   [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
   {Y : Ω' → E} (T : ℕ → Ω → Chart → E)
 
