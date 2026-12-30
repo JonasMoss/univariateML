@@ -7,6 +7,17 @@ same downstream source code with two installed builds.
 
 ## Reproducing the comparison
 
+The snapshot's `feed.db` matched the SHA-256 published with the
+[release](https://github.com/r-observatory/cran-feed/releases/tag/v20261230-180753).
+To check the inventory against that database, run the following query.
+
+```sql
+SELECT rev_package, version, type
+FROM reverse_dependencies JOIN packages ON name = rev_package
+WHERE package = 'univariateML' AND is_archived = 0
+ORDER BY rev_package;
+```
+
 Prepare separate R libraries with CRAN 1.5.0 and a development build
 from this checkout. Set `R_LIBS` to a common library of downstream
 dependencies. Include the CRAN builds of kdensity and rvinecopulib
@@ -31,7 +42,10 @@ installation, runs `R CMD check --no-manual` in separate directories with
 failed or was incomplete. Compare the errors and skips in both logs
 before attributing a change to univariateML.
 
-## Inventory (CRAN, 2026-11-23, by source grep, not by running checks)
+## Interfaces used by downstream packages
+
+Source inventory from November 23. The December 30 feed confirms all ten
+names and dependency types.
 
 | Package | Field | What it calls |
 |---|---|---|
