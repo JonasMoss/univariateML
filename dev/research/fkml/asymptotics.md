@@ -2206,28 +2206,51 @@ difference of their gains.
      The [translation alone](../../lean/Asymptotics/Families/FKMLContactTinyPole.lean)
      has vanishing opposite gain.
 
-  The [common expansion](../../lean/Asymptotics/Families/FKMLContactFastGain.lean)
-  leaves the passage from bounded windows to joint optimized gains and
-  ratios for these shapes in
+  The [fitted-coordinate transfer](../../lean/Asymptotics/Families/FKMLContactGainLimit.lean)
+  applies on every filter where the spacing, shape pair, common score,
+  scaled opposite displacement and pole gain converge. The fitted
+  [shape projection](../../lean/Asymptotics/Families/FKMLContactGainShapes.lean)
+  $x_f$ uses the same score $Z$ with covariance $I$ as the quadratic
+  $Q_Z(x)=x^\top Z-x^\top I x/2$. When both shapes and at least one
+  physical coefficient are free, maximize over $x_1\le0$, also imposing
+  $x_2=-t^2x_1$ for held scale or $x_2=t x_1$ for held location.
+  If both physical coefficients are free and just one shape is free,
+  maximize along that coordinate axis with $x_1\le0$. In all other
+  cases $x_f=0$.
+
+  At $t=1/2$ the [joint gain and ratio laws](../../lean/Asymptotics/Families/FKMLContactCriticalRatio.lean)
+  use independent $M\sim\mathrm{Exp}(1/2)$ (rate), $U\sim N(0,1)$
+  and $Z\sim N(0,I)$ for every fit on the same sample. With $A_f$
+  indicating free location or scale, the limiting gain is
+  $A_f M/2+z_f U-z_f^2/2+Q_Z(x_f)$. The [critical shift](../../lean/Asymptotics/Families/FKMLContactCriticalEnd.lean)
+  $z_f$ equals $U$ if the opposite shape is free or both location and
+  scale are free. With opposite shape held and contact shape free, it
+  equals $\max(0,U)$ for location alone and $\min(0,U)$ for scale alone.
+  Otherwise it is zero. For any two masks the twice log likelihood
+  difference is twice the difference of these gains. In particular,
+  the spacing cancels when $A_f=A_g$.
+
+  The fractional peak transfer for $1/2<t<1$ remains in
   [#164](https://github.com/JonasMoss/univariateML/issues/164).
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [86505f31f](https://github.com/JonasMoss/univariateML/commit/86505f31f777537b3d29d865921c2437955b935f)
+At [4e9faf046](https://github.com/JonasMoss/univariateML/commit/4e9faf046dde1ce41ee092bad3dbe28113b7f581)
 the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`,
-`FKMLContactFastGainFit` (including `FKMLContactVectorRatio`),
+`FKMLContactCriticalRatio` (including `FKMLContactFastGainFit` and `FKMLContactVectorRatio`),
 `FKMLContactSharedGain`, `FKMLContactShapeGain`, `FKMLCriticalRatio`, `FKMLMixedRatio` and
 `FKMLTransitionContrast` including `FKMLLinkedCoverage`,
-`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 235 [typed applications](gain_checks.py)
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 299 [typed applications](gain_checks.py)
 passed. They cover 15 proper regular restrictions, the same 15
 restrictions in each critical–regular and fractional–regular orientation,
 12 linked inversions,
-106 single-contact applications (including 32 joint gains and 32 ratios
-for regular opposite shapes and 32 comparisons for faster opposite shapes) and the 14 proper nonempty restrictions
+170 single-contact applications (including 64 joint gains and 64 ratios
+for regular and critical opposite shapes and 32 comparisons for faster
+opposite shapes) and the 14 proper nonempty restrictions
 against the full fit for each
 of the double-critical and two critical–fractional orientations. The mask labels always
 list location, scale, left shape and right shape. The transitive check
-found 795 modules, 9,863 theorems and no axioms outside `propext`,
+found 840 modules, 10,208 theorems and no axioms outside `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds
