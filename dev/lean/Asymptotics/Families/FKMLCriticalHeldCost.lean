@@ -42,17 +42,20 @@ private theorem quadratic {J : V →L[ℝ] V} (H : Information J) {C : Set V}
   linarith only [hv,hx,hq,h₁,h₂,h₃,h₄,
     show 0 ≤ ‖J‖ * ‖X-U‖ by positivity, show 0 ≤ ‖J‖ * ‖T-Y‖ by positivity]
 
-theorem held_cost {r : ℝ} (hr : r ∈ Ico (-1:ℝ) (1/2)) (f : Free)
+def projectClosed {t r : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1) (hr : r ∈ Ico (-1:ℝ) (1/2)) (f : Free) :=
+  Face.argmax (cone_closed t r f) (cone_zero t r f) (matrixInformation (moments_closed ht hr).posDef)
+
+theorem held_cost_closed {t r : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1) (hr : r ∈ Ico (-1:ℝ) (1/2)) (f : Free)
     {c R α : ℝ} (hc : 0 < c) (hR : 0 < R) (hα : 0 < α) :
     ∃ e ∈ Ioc (0:ℝ) 1, ∃ A > (0:ℝ), ∀ (Z X U T : V) (S d : ℝ),
-      let Y := project hr f Z
-      ‖Z‖ ≤ R → ‖Y‖ ≤ R → U ∈ cone (1/2) r f →
+      let Y := projectClosed ht hr f Z
+      ‖Z‖ ≤ R → ‖Y‖ ≤ R → U ∈ cone t r f →
       ‖T-Y‖ ≤ e → ‖X-U‖ ≤ 2*|d| + e*(1+‖X‖^2) → A*d^2 ≤ S →
-      c*S ≤ cost r Z T - cost r Z X + e*(‖X‖^2 + ‖T‖^2) + e →
+      let F := criterion (Matrix.toEuclideanCLM (𝕜 := ℝ) (info t r)) Z
+      c*S ≤ F T - F X + e*(‖X‖^2 + ‖T‖^2) + e →
       ‖X-Y‖ < α ∧ S < α^2/8 := by
-  let J := Matrix.toEuclideanCLM (𝕜 := ℝ) (info (1/2) r)
-  let H : Information J := matrixInformation (moments_closed (by constructor <;> norm_num :
-    (1/2:ℝ) ∈ Ico (1/2) 1) hr).posDef
+  let J := Matrix.toEuclideanCLM (𝕜 := ℝ) (info t r)
+  let H : Information J := matrixInformation (moments_closed ht hr).posDef
   let L := ‖J‖ * R + R + ‖J‖
   have hL : 0 < L := by unfold L; positivity
   have hp := H.positive
@@ -66,7 +69,7 @@ theorem held_cost {r : ℝ} (hr : r ∈ Ico (-1:ℝ) (1/2)) (f : Free)
   let A := 2*L^2/(c*e)
   have hA : 0 < A := by unfold A; positivity
   refine ⟨e,⟨he,he'⟩,A,hA,?_⟩
-  intro Z X U T S d Y hZ hY hU hT hX hd hcost
+  intro Z X U T S d Y hZ hY hU hT hX hd _F hcost
   have hS := (mul_nonneg hA.le (sq_nonneg d)).trans hd
   have hl : ‖J Y - Z‖ + ‖J‖ ≤ L :=
     add_le_add_left ((norm_sub_le _ _).trans (add_le_add
@@ -92,5 +95,15 @@ theorem held_cost {r : ℝ} (hr : r ∈ Ico (-1:ℝ) (1/2)) (f : Free)
       mul_le_mul_of_nonneg_right (min_le_right (c/2) (H.curvature/2)) (sq_nonneg ‖X-Y‖)]
   obtain ⟨h₁,h₂⟩ := habs X Y S hY hS hfin
   exact ⟨by linarith, by nlinarith [sq_nonneg α]⟩
+
+theorem held_cost {r : ℝ} (hr : r ∈ Ico (-1:ℝ) (1/2)) (f : Free)
+    {c R α : ℝ} (hc : 0 < c) (hR : 0 < R) (hα : 0 < α) :
+    ∃ e ∈ Ioc (0:ℝ) 1, ∃ A > (0:ℝ), ∀ (Z X U T : V) (S d : ℝ),
+      let Y := project hr f Z
+      ‖Z‖ ≤ R → ‖Y‖ ≤ R → U ∈ cone (1/2) r f →
+      ‖T-Y‖ ≤ e → ‖X-U‖ ≤ 2*|d| + e*(1+‖X‖^2) → A*d^2 ≤ S →
+      c*S ≤ cost r Z T - cost r Z X + e*(‖X‖^2 + ‖T‖^2) + e →
+      ‖X-Y‖ < α ∧ S < α^2/8 := by
+  exact held_cost_closed (by constructor <;> norm_num : (1/2:ℝ) ∈ Ico (1/2) 1) hr f hc hR hα
 
 end Asymptotics.FKMLCritical
