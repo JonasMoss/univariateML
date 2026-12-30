@@ -47,7 +47,7 @@ def read_csv(name):
 
 
 def source(path, node):
-    return f'{path.relative_to(ROOT)}:{node.start_mark.line + 2}'
+    return f'{path.relative_to(ROOT).as_posix()}:{node.start_mark.line + 2}'
 
 
 def key(node, name):
@@ -141,7 +141,7 @@ def check_proof_references(entries):
         records = ((scope, index, record) for scope, group in limit_groups(meta)
                    for index, record in enumerate(group, 1))
         for scope, index, record in records:
-            location = f'{path.relative_to(ROOT)}: {scope}[{index}]'
+            location = f'{path.relative_to(ROOT).as_posix()}: {scope}[{index}]'
             for field in ('firmness', 'detect_firmness'):
                 if field in record and (not isinstance(record[field], str) or
                                         record[field] not in LIMIT_GRADES):
@@ -186,7 +186,7 @@ def lean_map():
             label = row['regime'].strip()
             regime = label.casefold()
             row['regime'] = aliases.get((row['family'], regime), canonical.get(regime, label))
-            yield f'{path.relative_to(ROOT)}:{line}', row
+            yield f'{path.relative_to(ROOT).as_posix()}:{line}', row
 
 
 def lean_coverage(entries):
@@ -270,7 +270,7 @@ def audit(coverage):
             continue
         ex = meta.get('existence') or {}
         ex_node = key(syntax, 'existence')
-        ex_source = source(path, ex_node) if ex_node else str(path.relative_to(ROOT))
+        ex_source = source(path, ex_node) if ex_node else path.relative_to(ROOT).as_posix()
         params = {p['name']: p for p in meta['params']}
         origins = defaultdict(set)
         holds = defaultdict(list)
@@ -567,10 +567,10 @@ def modifier_lean_coverage(regimes, reviewed):
             reader = csv.DictReader(stream, strict=True)
             try:
                 if tuple(reader.fieldnames or ()) != MODIFIER_LEAN_FIELDS:
-                    issues.append(f'{path.relative_to(ROOT)}: unexpected modifier Lean map header')
+                    issues.append(f'{path.relative_to(ROOT).as_posix()}: unexpected modifier Lean map header')
                     continue
                 for row in reader:
-                    location = f'{path.relative_to(ROOT)}:{reader.line_num}'
+                    location = f'{path.relative_to(ROOT).as_posix()}:{reader.line_num}'
                     try:
                         if None in row or None in row.values():
                             raise ValueError('wrong number of fields')
@@ -611,7 +611,7 @@ def modifier_lean_coverage(regimes, reviewed):
                     except ValueError as error:
                         issues.append(f'{location}: {error}')
             except csv.Error as error:
-                issues.append(f'{path.relative_to(ROOT)}:{reader.line_num}: {error}')
+                issues.append(f'{path.relative_to(ROOT).as_posix()}:{reader.line_num}: {error}')
     return coverage, issues
 
 

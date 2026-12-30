@@ -86,7 +86,8 @@ probe(function(f) {f$relations$truncation_of <- list(list(family='pois',at=list(
 probe(function(f) {f$fit <- NULL; f})
 probe(function(f) {f[c('group','construction','relations','fit','areas','classification','classification_reason')] <- NULL; f}, reject=FALSE)
 """
-        result=subprocess.run(['Rscript','-e',script],cwd=ROOT,text=True,capture_output=True)
+        # Pass the multiline program on stdin to avoid Windows command-line limits.
+        result=subprocess.run(['Rscript','-'],input=script,cwd=ROOT,text=True,capture_output=True)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
 
@@ -354,7 +355,7 @@ class ImmediateDeclarationTest(unittest.TestCase):
     def test_cli_fails_even_when_density_checks_would_pass(self):
         models = self.models(a=dict(special_case_of=[self.special('b'),self.special('c')]),
                              b=dict(special_case_of=[self.special('c')]),c={})
-        with tempfile.TemporaryDirectory(dir=ROOT/'build/tmp') as folder:
+        with tempfile.TemporaryDirectory() as folder:
             with patch.object(relations,'ROOT',Path(folder)), patch.object(relations,'read_models',return_value=models), \
                     patch.object(relations,'check_edge',return_value='verified symbolically'), redirect_stdout(io.StringIO()):
                 self.assertEqual(relations.main(), 1)
@@ -474,7 +475,7 @@ probe('geom',function(f) {f$relations$special_case_of[[2]]$when <- 'prob';f})
 probe('geom',function(f) {f$relations$special_case_of[[2]]$when <- 'system("false")';f})
 probe('nsbeta',function(f) {f$relations$transform_of[[length(f$relations$transform_of)]]$scale <- NULL;f})
 '''
-        result=subprocess.run(['Rscript','-e',script],cwd=ROOT,capture_output=True,text=True)
+        result=subprocess.run(['Rscript','-'],input=script,cwd=ROOT,capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stdout+result.stderr)
 
 if __name__=='__main__': unittest.main()
