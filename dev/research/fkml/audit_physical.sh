@@ -6,9 +6,10 @@ export LEAN_NUM_THREADS=1
 scratch=$(mktemp -d)
 echo "FKML physical limit logs in $scratch"
 python3 -B ../research/fkml/physical_limits.py > "$scratch/Physical.lean"
-# Include the mixed theorem family which also uses the coefficient transfer.
+# Include the mixed report and the other consumers of the shared FKML bounds.
 mapfile -t targets < <(awk '/^import Asymptotics\./ {print $2}' "$scratch/Physical.lean")
-targets+=(Asymptotics.Families.FKMLMultiReport)
+targets+=(Asymptotics.Families.FKML{MultiReport,BothLimit,PivotLimit,ScaleUnboundedJoint})
+targets+=(Asymptotics.Families.FKML{ShiftLimit,StretchLimit,TransitionFixed,TransitionLinked})
 lake "$@" build "${targets[@]}" > "$scratch/build.log" 2>&1 || {
   grep -A12 '^error:' "$scratch/build.log"
   exit 1
