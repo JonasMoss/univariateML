@@ -154,7 +154,7 @@ theorem witness_bound (ht : t ∈ Ico (-1:ℝ) 1) (hm : ∀ n, AEMeasurable (Q n
     simp only [witness,anchor,ha,Bool.false_eq_true,ite_false]
     have hm' := (margin_mem (show 0 < n by omega)).1
     refine ⟨⟨hq.1,hq.2.1,hq.2.2.1,by simp,hq.2.2.2.2⟩,fit_positive s ht' hq hmax,
-      ?_,?_,rfl,rfl,?_,?_⟩
+      ?_,?_,trivial,trivial,?_,?_⟩
     · rw [he n hn]; norm_num
     · simp [edge,he n hn,hq.2.1 hl,hq.2.2.1 hs]
     · simpa using hm'.le

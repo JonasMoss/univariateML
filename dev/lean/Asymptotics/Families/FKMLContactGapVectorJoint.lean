@@ -35,6 +35,20 @@ def report (z : ℝ × V) := (z.1,z.2 0-z.2 1,z.2 0,z.2 1,z.2 2)
 variable [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   (s : IIDSample P unitLaw) {t : ℝ} {f : Free} {Q : ℕ → Ω → Chart}
 
+theorem local_limit (ht : t ∈ Ico (-1:ℝ) (1/2)) (hm : ∀ n, AEMeasurable (Q n) P)
+    (he : TendstoInMeasure P (fun n w ↦ localFit s t f Q n w -
+      optimum t f (normalizedScore s (scores t) n w)) atTop (fun _ ↦ 0)) :
+    TendstoInDistribution (fun n w ↦ (spacing s t n w,localFit s t f Q n w)) atTop
+      (fun z ↦ (z.1,optimum t f z.2)) (fun _ ↦ P)
+      (contactLaw.prod (multivariateGaussian 0 (info t))) := by
+  have hg := joint_limit ht s
+  have hp := continuous_optimum t f
+  have hl := hg.continuous_comp_prodMk_of_tendstoInMeasure_const
+    (show Continuous (fun z : (ℝ × V) × V ↦ (z.1.1,optimum t f z.1.2+z.2)) by fun_prop)
+    he (fun n ↦ (localFit_measurable s t f hm n).sub
+      (hp.measurable.comp_aemeasurable (((moments ht).clt s).forall_aemeasurable n)))
+  exact hl.congr (fun _ ↦ ae_of_all _ fun _ ↦ by simp) (ae_of_all _ fun _ ↦ by simp)
+
 theorem fluct_limit (ht : t ∈ Ico (-1:ℝ) (1/2)) (hm : ∀ n, AEMeasurable (Q n) P)
     (he : TendstoInMeasure P (fun n w ↦ fitFluct s t Q n w -
       optimum t f (normalizedScore s (scores t) n w)) atTop (fun _ ↦ 0)) :
