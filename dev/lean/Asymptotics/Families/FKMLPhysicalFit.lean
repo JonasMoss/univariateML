@@ -82,8 +82,8 @@ def Canonical (x : ℝ → ℝ) (S : Set Chart) (M : ℕ → Ω → Chart) :=
 theorem complete_standard (hp : p ∈ domain) (hc : 0 < c)
     (hm : ∀ n, AEMeasurable (Q n) P) (h : MultiFit s hp d f Q)
     {x : ℝ → ℝ} {S : Set Chart}
-    (hx : ∀ u, x u = physical ((1,c),p.2) u)
-    (hs : S = domain ∩ multiRegion d f ((1,c),p.2)) :
+    (hx : ∀ u, x u = physical ((1, c), p.2) u)
+    (hs : S = domain ∩ multiRegion d f ((1, c), p.2)) :
     Completion P (Canonical s x S) (standardized c p Q) := by
   let X := FKMLRegular.observed s hp
   obtain ⟨m,hm₀⟩ := Strong.selection hp X (multiRegion_closed d f p) (multiRegion_self d f p)
