@@ -73,6 +73,14 @@ def contact(mask, bits, right):
              f"Tendsto (fun n ↦ P {{w | (Q n w).2.{shape} = -1}}) atTop (𝓝 (1 / 2))",
              f"exact {side}_lower_probability s hm h")
     else:
+        if (loc and scale) or opp:
+            slot = 2 if right else 1
+            sample = "(orientedRight s)" if right else "s"
+            emit(f"fast_face_{side}_{bits}", hyp + " (ht : t ∈ Ico (1/2 : ℝ) 1)",
+                 f"(∀ᶠ i in highProbability P, (Q i.1 i.2).2.{slot} = 1 ↔\n    "
+                 f"normalizedScore {sample} (FastFace.testScore {flags} t) i.1 i.2 ≤ 0) ∧\n    "
+                 f"Tendsto (fun n ↦ P {{w | (Q n w).2.{slot} = 1}}) atTop (𝓝 (1 / 2))",
+                 f"exact {side}_fast_face s ht rfl (by simp [FastFace.Adjustable]) hm h")
         hyp += " (ht : t ∈ Ico (-1 : ℝ) 1)"
         q = f"(standardized 1 {p} Q)"
         report = f"(orientedRight s) t (FKMLTransition.reflected {q})" if right else f"s t {q}"
@@ -111,7 +119,7 @@ def single_shape(left):
 
 if __name__ == "__main__":
     for module in ("UniqueSample", "ContactLowerSelection", "ContactLeadingClearance",
-                   "UniformSelection", "ShapeGain", "ContactShiftSelection"):
+                   "UniformSelection", "ShapeGain", "ContactFastFaceSelection"):
         print(f"import Asymptotics.Families.FKML{module}")
     print("""
 open Set MeasureTheory Filter Topology Asymptotics Asymptotics.Face

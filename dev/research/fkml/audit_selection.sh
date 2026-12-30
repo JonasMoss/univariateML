@@ -30,6 +30,8 @@ for i in range(1, 16):
             expected.add(f"lower_{side}_{bits}")
         if i in (5, 9):
             expected.add(f"shift_{side}_{bits}")
+        if i in (7, 11, 14, 15):
+            expected.add(f"fast_face_{side}_{bits}")
         if i >= 4 and i & 2:
             expected.add(f"clearance_{side}_{bits}")
             expected.add(f"leading_{side}_{bits}")
