@@ -35,7 +35,7 @@ inline bool report_endpoint(span x, FitResult& fit, LocalProof& proof, const V& 
   const I allowance = I(1e-10) * std::max({1., optimum.l, -optimum.h});
   if (!((optimum - reported).mag() <= allowance.l &&
         (actual - reported).mag() <= allowance.l)) return false;
-  proof = {bounds, optimum};
+  proof = {bounds, optimum, actual};
   fit = {global ? FitStatus::certified : FitStatus::local, point[0].l, point[1].l,
          point[2].l, point[3].l, reported, fit.evaluations};
   return true;

@@ -133,7 +133,7 @@ struct Contraction {
 
 struct LocalProof {
   V coefficients;
-  I loglik;
+  I loglik, representative;
 };
 
 // The input is a proposal from fit_restricted. All observations must be
@@ -200,7 +200,7 @@ inline bool polish(span x, const Holds& h, FitResult& fit, double tol, int limit
   const double reported = static_cast<double>(ll);
   const I allowance = I(1e-10) * std::max({1., optimum.l, -optimum.h});
   if (!((optimum - reported).mag() <= allowance.l)) return false;
-  proof = {bounds, optimum};
+  proof = {bounds, optimum, lower};
   fit = {FitStatus::local, point[0].l, point[1].l, point[2].l, point[3].l, reported, fit.evaluations};
   return true;
 }

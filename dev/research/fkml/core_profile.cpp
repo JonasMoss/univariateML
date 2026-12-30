@@ -16,5 +16,6 @@ int main() {
   for (double v : {fit.mu, fit.sigma, fit.a, fit.b}) std::cout << ' ' << v;
   for (auto v : result.local.coefficients) std::cout << ' ' << v.l;
   for (auto v : result.local.coefficients) std::cout << ' ' << v.h;
-  std::cout << ' ' << result.local.loglik.l << ' ' << result.local.loglik.h << ' ' << fit.loglik << '\n';
+  std::cout << ' ' << result.local.loglik.l << ' ' << result.local.loglik.h << ' ' << fit.loglik
+            << ' ' << result.comparison.lower << ' ' << result.comparison.upper << '\n';
 }

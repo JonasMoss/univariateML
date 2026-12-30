@@ -12,6 +12,10 @@ struct Exclusion {
   bool exhausted = false;
   bool retried = false;
   bool unique = false;
+  // These are likelihood bounds only. The LocalProof coefficient box
+  // applies globally only after uniqueness has been established.
+  double lower = -std::numeric_limits<double>::infinity();
+  double upper = std::numeric_limits<double>::infinity();
 };
 
 inline bool exclude(span x, const proof::LocalProof& witness, bool shape_only,
@@ -57,11 +61,24 @@ inline bool exclude(span x, const proof::LocalProof& witness, bool shape_only,
   }
   result.nodes = budget - search.remaining;
   result.exhausted = !valid && search.remaining == 0;
+  if (valid) {
+    result.upper = witness.loglik.h;
+  } else if (std::isfinite(tree.pending)) {
+    // The heap retains the parent's valid upper bound until all four
+    // children have been processed. Convert it independently of any
+    // arithmetic error in the unfinished child.
+    Attempt conversion(true);
+    const auto ends = std::minmax_element(raw.begin(), raw.end());
+    const I constant = static_cast<double>(raw.size()) * log_interval(I(*ends.second) - *ends.first);
+    const double upper = tree.global_upper(witness.loglik.h, constant);
+    if (valid) result.upper = std::min(result.upper, upper);
+  }
   return valid;
 }
 
 inline Exclusion compare(span x, const proof::LocalProof& witness, int budget) {
   Exclusion result;
+  result.lower = witness.loglik.l;
   const auto& v = witness.coefficients;
   const bool lower_contact = (v[2].l == 1 && v[3].h == -1) || (v[3].l == 1 && v[2].h == -1);
   const bool shapes = x.size() < 1000 && !lower_contact;

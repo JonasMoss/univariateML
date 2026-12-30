@@ -16,10 +16,10 @@ run <- function(x,budget) {
   line <- system2(exe, input=input, stdout=TRUE)
   stopifnot(length(line)==1L, is.null(attr(line,"status")))
   fields <- strsplit(line, " ",fixed=TRUE)[[1L]]
-  stopifnot(length(fields)==19)
+  stopifnot(length(fields)==21)
   z <- as.double(fields[-1])
   stopifnot(z[1]<=budget, z[2]<=z[1])
-  list(status=fields[1], used=z[1], nodes=z[2], retried=z[3], proof=z[4:17], ll=z[18])
+  list(status=fields[1], used=z[1], nodes=z[2], retried=z[3], proof=z[4:17], ll=z[18], global=z[19:20])
 }
 if (mode=="quick") {
   set.seed(114)
@@ -28,7 +28,9 @@ if (mode=="quick") {
   stopifnot(fit$status=="certified", fit$nodes>0, abs(fit$ll+44.5238002258195)<1e-9)
   short <- run(x,fit$used-1)
   stopifnot(short$status=="budget", short$used==fit$used-1,
-            short$nodes==fit$nodes-1, identical(short$proof,fit$proof))
+            short$nodes==fit$nodes-1, identical(short$proof,fit$proof),
+            identical(fit$proof[13:14],fit$global), all(is.finite(short$global)),
+            short$global[1]<=fit$global[1], short$global[2]>=fit$global[2])
   cat("Profile exclusion and one-short budget passed in",fit$used,"evaluations\n")
 } else {
   run_case <- function(i) {
@@ -40,7 +42,8 @@ if (mode=="quick") {
     ok <- fit$status %in% c("certified","exact_uniform")
     if (fit$status=="certified" && fit$nodes>0) {
       v <- fit$proof
-      stopifnot(all(is.finite(v)), all(v[5:8]<=v[9:12]), v[13]<=v[14])
+      stopifnot(all(is.finite(v)), all(v[5:8]<=v[9:12]), v[13]<=v[14],
+                identical(fit$global,v[13:14]))
       unit <- pmax(c(v[6],v[6],1,1),v[5:8],-v[9:12])
       stopifnot(all(abs(v[1:4]-v[5:8])<=1e-10*unit),
                 all(abs(v[1:4]-v[9:12])<=1e-10*unit),
