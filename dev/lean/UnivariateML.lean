@@ -986,3 +986,4 @@ public import UnivariateML.Family.SichelExistence
 public import UnivariateML.Family.SichelFiniteLimit
 public import UnivariateML.Family.GandhSkew
 public import UnivariateML.Family.GandhSkewBounds
+public import UnivariateML.Family.GandhSkewEnvelope

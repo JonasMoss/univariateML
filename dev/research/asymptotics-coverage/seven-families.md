@@ -57,8 +57,14 @@ or an uncertified optimizer return alone does not establish it.
   at three. See also the [joint rate argument](../../lean/Asymptotics/Families/PowbendJointScale.lean).
   The [joint probability of zero](../../lean/Asymptotics/Families/PowbendContact.lean)
   vanishes through s = 2. The [finite contact test](../../lean/Asymptotics/Families/PowbendFaceTest.lean)
-  uses the zeta fit and rank mean. Nondegenerate laws on the faster scales
-  and exact contact limits for 2 < s ≤ 3 remain open.
+  uses the zeta fit and rank mean. Nondegenerate laws for
+  1 < s < 3 and exact contact limits for 2 < s < 3 remain open.
+* [At s = 3](../../lean/Asymptotics/Families/PowbendThreeLaws.lean) the
+  cutoff times √(n log n) converges in law to max(0, Z), with Z centered
+  Gaussian of variance twice the zero-cutoff normalizer at three.
+  The probability of estimating exactly zero and the probability that a
+  maximizer exists on the face both tend to one half, for fitted and
+  held exponents. The fitted-exponent statement gives marginal laws.
 
 ## Poisson–lognormal
 
@@ -211,8 +217,20 @@ or an uncertified optimizer return alone does not establish it.
   every normal likelihood with arbitrary location and positive scale.
   The [normal limits](../../lean/Asymptotics/Families/PearsonIVGaussianLimit.lean)
   allow skew and power to grow together.
-* The four fits with m and scale free still need full finite-sample tests.
-  The pointwise laws above cover these fits by eventual attainment.
+* [Power and scale both free](../../lean/Asymptotics/Families/PearsonIVPowerCases.lean).
+  The four tests require a single admissible trial matching or exceeding
+  every listed limit. Equality at such a trial suffices. With location
+  held there must be no observation at that location. Compare all normals
+  centered there if skew is held. With skew free, allow any normal center
+  and the two orientations of inverse gamma at the fixed location over
+  all m > 1/2.
+* With location, scale and power free, no tie may exceed half the sample.
+  Compare all normals and finite-skew collapse at m = 1 at each half-tie,
+  allowing precisely the permitted skew values. If skew is also fitted,
+  compare all inverse-gamma limits for m ≥ 1 at every threshold and both
+  orientations, including [simultaneous collapse](../../lean/Asymptotics/Families/PearsonIVPowerAttainment.lean)
+  at a half-tie. These exact existence criteria do not decide numerical
+  equality or assert uniqueness.
 
 ## Finite Zipf–Mandelbrot
 
@@ -267,8 +285,13 @@ or an uncertified optimizer return alone does not establish it.
   shape fit at N ≥ 3 have measurable, strongly consistent selections
   and efficient limits with either known or profiled endpoint. At N = 2
   the reference-shift law also extends to a profiled endpoint. At zero
-  power the shift is unidentified. The joint nonregular analysis of
-  a uniform truth with N ≥ 3 remains open.
+  power the shift is unidentified.
+* [Uniform truth with N ≥ 3](../../lean/Asymptotics/Families/ZipfMandelbrotCone.lean).
+  When both shapes are fitted, the probability that **neither** the
+  fixed-endpoint nor the profiled likelihood has a maximum stays
+  bounded away from zero. No estimator can maximize with probability
+  tending to one in either problem. A fallback rule needs a separate
+  limit theorem.
 * [Indistinguishable truths](../../lean/Asymptotics/Families/ZipfMandelbrotFlat.lean).
   Identical laws preclude any one rule from consistently recovering two
   different shifts at zero power or two distinct points of a two-rank
@@ -363,8 +386,12 @@ argument.
   All three admit [consistent measurable fits](../../lean/Asymptotics/Families/GandhTailFit.lean)
   including at h = 0. They attain almost surely for each positive sample
   size. At h > 0 the [pointwise laws](../../lean/Asymptotics/Families/GandhTailCoordinates.lean)
-  are efficient, allowing h = 0 in the search. The fitted h = 0 limit
-  at boundary truth remains open.
+  are efficient, allowing h = 0 in the search. At true h = 0
+  the [moving-support laws](../../lean/Asymptotics/Families/GandhBoundaryTaylor.lean)
+  give the Gaussian projection in the information metric for the three
+  fits, including every fixed skew. The limiting tail coordinate has half
+  its mass at zero. This atom alone does not prove convergence of the
+  exact selection probability.
 * [g-and-k with only g free](../../lean/Asymptotics/Families/GKTailSkew.lean).
   A maximum exists exactly when some finite skew matches or exceeds the
   likelihood at both infinite-skew limits. Each limit uses zero skew
@@ -405,8 +432,44 @@ argument.
   [bounds both shapes](../../lean/UnivariateML/Family/GandhSkewBounds.lean)
   on each likelihood level. With every observation at the median,
   the likelihood is constant.
-* The free-skew Tukey cases still need statistical laws. The fits with
-  skew and either median or scale free also need finite-sample criteria.
+* [Consistency with median and scale held](../../lean/Asymptotics/Families/GandhSkewShapes.lean)
+  includes both shapes free or skew alone free, even at h = 0.
+  Lean constructs a measurable fit maximizing eventually almost surely
+  and converging almost surely. The [identification proof](../../lean/Asymptotics/Families/GandhSkewModel.lean)
+  recovers exp(g) from the ratio of the two quantile spacings at latent
+  coordinates 1 and −1 on either side of the median.
+* [Tukey median and skew](../../lean/Asymptotics/Families/GandhLocationSkew.lean)
+  with scale and h > 0 held. At each observed value, write m for the
+  number of ties, L for the number strictly below and R for the number
+  strictly above. Attainment is equivalent to both 2m ≤ R + L/h and
+  2m ≤ L + R/h at every such value. Failure of either test makes the
+  [likelihood unbounded](../../lean/Asymptotics/Families/GandhLocationSkewPath.lean).
+  Equality passes because the peak is
+  [strictly smaller in order](../../lean/Asymptotics/Families/GandhLocationSkewBounds.lean)
+  than skew squared. A uniform [small interval bound](../../lean/Asymptotics/Families/GandhSkewWindows.lean)
+  controls the sample fraction near the moving median.
+* [Tukey scale and skew](../../lean/Asymptotics/Families/GandhScaleSkew.lean)
+  with median and h > 0 held. Count the observations on each side of
+  the median. Both counts must be at least h times the number equal to
+  the median. At any observed value strictly below the median, the
+  multiplicity must be no greater than the number of observations
+  strictly above that value. Reverse this test for observed values
+  above the median. Together these inequalities are necessary and
+  sufficient. Failure makes the likelihood unbounded.
+* For h > 0, [median and skew](../../lean/Asymptotics/Families/GandhLocationSkew.lean)
+  and [scale and skew](../../lean/Asymptotics/Families/GandhScaleSkewConsistency.lean)
+  have strongly consistent measurable selectors maximizing eventually
+  almost surely. [Both limits](../../lean/Asymptotics/Families/GandhVariableFits.lean)
+  are efficient. At held h = 0 both likelihoods are unbounded for
+  every nonempty sample.
+* [Free skew with median and scale held](../../lean/Asymptotics/Families/GandhVariableLimit.lean)
+  gives efficient limits at true h > 0, whether h is held or fitted.
+  At h = 0, [skew alone](../../lean/Asymptotics/Families/GandhVariableZero.lean)
+  has a Gaussian limit. With both shapes fitted, the
+  [joint law](../../lean/Asymptotics/Families/GandhVariableZero.lean)
+  in tail, skew order is the Gaussian projection onto nonnegative tail
+  displacement in the information metric. Half the limiting tail mass
+  lies at zero.
 
 ## Verification
 
