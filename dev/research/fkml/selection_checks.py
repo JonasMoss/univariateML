@@ -32,6 +32,21 @@ def uniqueness(mask, bits, uniform):
          proof + f"exact ⟨eventual_unique hp s h {hu}, unique_highProbability hp s h {hu}⟩")
 
 
+def uniform_probability(mask, bits):
+    """The centered uniform comparison tests equality of both shapes to one."""
+    left, right = mask[2:]
+    flags = f"(fun j : Bool ↦ if j then {str(right).lower()} else {str(left).lower()})"
+    region = f"(Uniform.centered m {flags})"
+    hyp = (f"(hs : 0 < σ) (s : IIDSample P (Strong.law (Uniform.param m σ)))\n    "
+           f"(Q : ℕ → Ω → Chart) (hm : ∀ n, Measurable (Q n))\n    "
+           f"(h : ∀ᶠ i in highProbability P, Q i.1 i.2 ∈ {region} ∧\n    "
+           f"IsMaxOn (extendedTotal s logE i.1 i.2) {region} (Q i.1 i.2))")
+    prob = ("1", "1 / 2", "0")[left + right]
+    emit(f"centered_{bits}", hyp,
+         f"Tendsto (fun n ↦ P {{w | (Q n w).2 = (1, 1)}}) atTop (𝓝 ({prob}))",
+         f"simpa using Uniform.selection_probability s hs {flags} Q hm h")
+
+
 def contact(mask, bits, right):
     loc, scale, free, opp = mask
     side, shape = ("right", "1") if right else ("left", "2")
@@ -59,7 +74,7 @@ def contact(mask, bits, right):
 
 if __name__ == "__main__":
     for module in ("UniqueSample", "ContactLowerSelection", "ContactClearanceLaw",
-                   "UniformFull", "UniformChoice", "UniformSelection"):
+                   "UniformSelection"):
         print(f"import Asymptotics.Families.FKML{module}")
     print("""
 open Set MeasureTheory Filter Topology Asymptotics Asymptotics.Face
@@ -72,6 +87,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
     for mask in product((False, True), repeat=4):
         if any(mask):
             bits = "".join(str(int(v)) for v in mask)
+            if mask[:2] == (False, True):
+                uniform_probability(mask, bits)
             for flag in (False, True):
                 uniqueness(mask, bits, flag)
                 contact(mask, bits, flag)

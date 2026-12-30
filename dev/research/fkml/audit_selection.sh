@@ -23,6 +23,8 @@ for i in range(1, 16):
     bits = f"{i:04b}"
     expected.add(f"unique_{bits}")
     expected.add(("interval_" if bits.startswith("10") else "uniform_") + bits)
+    if bits.startswith("01"):
+        expected.add(f"centered_{bits}")
     for side in ("left", "right"):
         if i in (1, 3):
             expected.add(f"lower_{side}_{bits}")
