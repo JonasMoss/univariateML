@@ -1,0 +1,80 @@
+/-
+# Axiom audit for the seven families in #167
+
+After building the modules below, run this file with Lean using the project
+environment and LEAN_NUM_THREADS=1. The check includes transitive dependencies
+of every theorem and definition in the listed modules.
+-/
+import Asymptotics.Basic.FiniteMass
+import Asymptotics.ExpFamily.CountableSelection
+import Asymptotics.ExpFamily.FullSupport
+import Asymptotics.Families.GQuantile
+import Asymptotics.Families.GQuantileHeld
+import Asymptotics.Families.GQuantileMLE
+import Asymptotics.Families.GQuantileNormal
+import Asymptotics.Families.PearsonIV
+import Asymptotics.Families.PearsonIVCauchy
+import Asymptotics.Families.Poilog
+import Asymptotics.Families.PoilogBoundary
+import Asymptotics.Families.Powbend
+import Asymptotics.Families.PowbendBoundary
+import Asymptotics.Families.PowbendConsistency
+import Asymptotics.Families.PowbendCutoff
+import Asymptotics.Families.PowbendGap
+import Asymptotics.Families.PowbendModel
+import Asymptotics.Families.PowbendSelection
+import Asymptotics.Families.Sichel
+import Asymptotics.Families.SichelAttainment
+import Asymptotics.Families.SichelPIG
+import Asymptotics.Families.ZipfMandelbrot
+import Asymptotics.Families.ZipfMandelbrotExponent
+import Asymptotics.Families.ZipfMandelbrotMass
+import Asymptotics.Families.ZipfMandelbrotProfile
+import Asymptotics.Families.ZipfMandelbrotRecovery
+import UnivariateML.Family.GK
+import UnivariateML.Family.GKFit
+import UnivariateML.Family.GKScale
+import UnivariateML.Family.GQuantileNormal
+import UnivariateML.Family.Gandh
+import UnivariateML.Family.PearsonIV
+import UnivariateML.Family.Poilog
+import UnivariateML.Family.PoilogFixed
+import UnivariateML.Family.PoilogZero
+import UnivariateML.Family.Powbend
+import UnivariateML.Family.Sichel
+import UnivariateML.Family.SichelIndex
+import UnivariateML.Family.SichelLimit
+import UnivariateML.Family.SichelRecovery
+import UnivariateML.Family.ZipfMandelbrot
+import UnivariateML.Family.ZipfMandelbrotExponent
+import UnivariateML.Family.ZipfMandelbrotPair
+import UnivariateML.Family.ZipfMandelbrotShape
+import UnivariateML.Generic.GQuantile
+import UnivariateML.Generic.MixedPoisson
+import UnivariateML.Generic.MixedPoissonEntropy
+import Lean
+
+open Lean
+
+set_option maxHeartbeats 0 in
+-- Traverse every declaration and its dependencies in all the imported proof modules.
+run_cmd do
+  let env ← getEnv
+  let ok := [`propext, `Classical.choice, `Quot.sound]
+  let targets := env.header.imports.map (·.module) |>.filter fun m ↦
+    (`Asymptotics).isPrefixOf m || (`UnivariateML).isPrefixOf m
+  let mut nThm : Nat := 0
+  let mut nDef : Nat := 0
+  let mut nMod : Nat := 0
+  for mod in env.header.moduleNames, idx in [0:env.header.moduleNames.size] do
+    unless targets.contains mod do continue
+    nMod := nMod + 1
+    for ci in env.header.moduleData[idx]!.constants do
+      if ci.isAxiom then throwError "axiom {ci.name}"
+      if ci.isTheorem || ci.isDefinition then
+        if ci.isTheorem then nThm := nThm + 1 else nDef := nDef + 1
+        for ax in ← collectAxioms ci.name do
+          unless ok.contains ax do throwError "{ci.name} depends on {ax}"
+  unless nMod > 0 && nMod == targets.size do
+    throwError "checked {nMod} of {targets.size} modules"
+  logInfo m!"{nMod} modules, {nThm} theorems, {nDef} definitions, no extra axioms"
