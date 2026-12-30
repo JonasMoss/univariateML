@@ -10,6 +10,11 @@ below one**. The log likelihood here is the sum. First we prove the
 result when fast endpoints move freely. The last section handles every
 remaining nonempty subset of the four FKML coordinates.
 
+The [prefix uniqueness theorem](selection.md#uniqueness-for-every-mask)
+independently gives almost sure eventual uniqueness and exact agreement
+of all global choices in every case here. See the [comparison with the
+estimator laws](selection.md#comparison-below-contact).
+
 ## Coordinates and scope
 
 Call a side fast if its true shape $t$ is at least $1/2$. On each fast
@@ -2052,5 +2057,6 @@ the uniform positive lower bound on $\beta$. Contact edges and the uniform
 corner are treated in [the contact analysis](contact.md).
 The leading edge expansion is only pointwise, as the
 [drifting shape example](review.md#estimator-laws) shows. This result concerns exact global
-optimization. It does not certify a search algorithm or give finite-sample
-almost-everywhere uniqueness. The Lean results above specify the formalized parts of the argument.
+optimization. The separate [generic uniqueness result](subsets.md#generic-uniqueness-in-lean)
+uses a dimension threshold and allows a uniform interval. Neither argument
+certifies a numerical search on a given sample.

@@ -139,7 +139,7 @@ the imported Asymptotics modules reported
 `propext`, `Classical.choice` and `Quot.sound`.
 
 [Likelihood gains and inference](https://github.com/JonasMoss/univariateML/issues/164),
-[exact selection and uniqueness](https://github.com/JonasMoss/univariateML/issues/165)
+[exact selection and uniqueness](selection.md)
 and [moving truths](https://github.com/JonasMoss/univariateML/issues/166)
 require separate arguments. The [numerical fitter](https://github.com/JonasMoss/univariateML/issues/114)
 also needs its own certificates for individual samples.

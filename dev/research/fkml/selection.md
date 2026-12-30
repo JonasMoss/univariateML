@@ -1,0 +1,392 @@
+# Exact FKML maximizers and contact selection
+
+[Issue #165](https://github.com/JonasMoss/univariateML/issues/165).
+Fix an iid FKML law with positive multiplicative scale, shapes in
+$[-1,1]^2$ and the [inclusive endpoint convention](theory.md). Each of
+the four coefficients is free or held at its true value. All statements
+concern global maxima. The [numerical fitter](https://github.com/JonasMoss/univariateML/issues/114)
+needs separate certificates for individual samples.
+
+## Uniqueness for every mask
+
+There are three different conclusions.
+
+1. The **limiting criterion** has one optimum in the identified
+   coordinates. Below contact the [joint law](asymptotics.md#extension-to-arbitrary-fkml-holds)
+   uses strict concavity on the independent endpoint rows and the
+   regular subspace. At [one contact](contact.md#limiting-constraints)
+   the linear term fixes the remaining endpoint. These arguments give
+   localization of near-optima. Two different finite-sample maximizers
+   could still converge to the same point at every reported scale.
+2. For **exact choices**, `FKMLUnique.choices_agree` gives almost sure
+   eventual equality, hence agreement under any common rescaling,
+   even for pathwise choices without measurability. This uses the next
+   result. Approximate optimizers have no such guarantee.
+3. For the **sample maximum**, `eventual_unique_iff` gives, almost surely
+   for all sufficiently large $n$,
+   $$
+   \#\mathop{\rm argmax}\ell_n=1
+   \quad\Longleftrightarrow\quad
+   (a,b)\ne(1,1)\ \text{or location held or scale free}.
+   $$
+   In the positive cases `unique_highProbability` also bounds the
+   outer probability of failure by a quantity tending to zero.
+   The finite intersection covers all 15 nonempty free subsets together.
+
+The Lean proof is in [FKMLUniqueSample](../../lean/Asymptotics/Families/FKMLUniqueSample.lean).
+`winner_iff` matches the extended log total to the positive product
+criterion. With $d$ free coefficients, `prefix_winners` pulls
+[`ae_fkml`](../../lean/Asymptotics/Families/FKMLUnique.lean) back through
+the absolutely continuous product laws of all prefixes with $n>2d$.
+Observations are almost surely distinct. Distinct winners must be two
+uniforms with location free and scale held. [`Strong.held_mle`](../../lean/Asymptotics/Families/FKMLStrong.lean)
+gives existence for $n\ge3$ and consistency. At nonuniform truth one
+consistent winner eventually excludes the pair of uniforms. For the
+outer probability statement [`Strong.selection`](../../lean/Asymptotics/Families/FKMLStrongSelection.lean)
+gives a measurable witness. There is no deterministic cutoff here for
+eliminating the uniform exception at nonuniform truth.
+
+At uniform truth and held scale, `uniform_winners` identifies exactly
+the feasible uniforms for every $n\ge2$ almost surely. When location is
+free the interval $[X_{(n)}-\sigma,X_{(1)}+\sigma]$ contains a neighborhood
+of the true center (`uniform_interval`). It shrinks even though the
+maximum remains nonunique.
+
+### Comparison below contact
+
+The following holds for each of the 15 subsets, including a free shape
+at $-1$. R, C and F denote $[-1,1/2)$, $1/2$ and $(1/2,1)$. In every
+row the **same** `eventual_unique` and `unique_highProbability` apply
+directly to the physical sample. No limit theorem or Hessian hypothesis
+is needed for that step.
+
+| Shapes in either order | Lean source for the estimator comparison |
+| --- | --- |
+| RR | [`regular_mle` and its cone](asymptotics.md#regular-joint-mle-law-verified-in-lean) |
+| RC, CC, CF | [Physical laws and the mask applications](physical_limits.md) |
+| RF | [Mixed laws](mixed/README.md) and [joint reports](../../lean/Asymptotics/Families/FKMLMultiReport.lean) |
+| FF | [Fractional holds](fractional_lean.md#combined-physical-and-shape-holds) |
+
+The [written curvature argument](asymptotics.md#preliminary-localization-and-concavity)
+proves high-probability uniqueness locally after confinement. The prefix
+proof above independently covers arbitrary holds and also gives the
+almost sure statement. The [below-contact lower-face argument](asymptotics.md#selection-at-the-lower-bounds)
+uses an additional derivative comparison. The estimator laws alone
+do not formalize those exact indicators.
+
+## A single contact
+
+Orient the contact to the left. Write $a_0=1$, $b_0=r<1$,
+$\delta=1-\hat a$, $c=1/\hat a-1$ near truth, and
+$D=(X_{(1)}-\hat L)/\sigma_0$, where $\hat L=\hat\mu-\hat\sigma/\hat a$.
+On the right use $(\hat R-X_{(n)})/\sigma_0$ and swap the shapes.
+Use the [physical sampling and measurability hypotheses](physical_limits.md)
+including almost sure eventual maximization. A held shape equals its
+true value once the fit is admissible. Consistency excludes every
+other shape face separated from truth.
+
+### What Lean verifies
+
+* With **location and scale held**, even a free contact shape is exactly
+  one. See [`shape_only_exact`](../../lean/Asymptotics/Families/FKMLContactShape.lean)
+  and [`reduce_both_shapes`](../../lean/Asymptotics/Families/FKMLContactShapePair.lean).
+  The endpoint is fixed, so $nD$ has the true sample-gap limit
+  $\operatorname{Exp}(1/2)$ in rate notation. If $r=-1$ and the
+  opposite shape is free, the [lower-face proof](../../lean/Asymptotics/Families/FKMLContactLowerSelection.lean)
+  gives, almost surely eventually,
+  $$
+    \hat b=-1\quad\Longleftrightarrow\quad
+    n^{-1/2}\sum_i S_b(U_i)\le0.
+  $$
+  `Regular.lower_iff` uses the quadratic error relative to the squared
+  step. A nonpositive score rules out every positive step near truth.
+  A positive score wins at a sufficiently short trial, however small
+  the score. `left_lower_iff` and `right_lower_iff` transfer this
+  decision. `left_lower_probability` and `right_lower_probability`
+  give the limit $1/2$ by the centered score CLT.
+* With **location or scale free and the contact shape held**,
+  $D=0$ with probability tending to one. See [location pinning](../../lean/Asymptotics/Families/FKMLContactLocation.lean)
+  when location is free, [scale pinning](../../lean/Asymptotics/Families/FKMLContactScale.lean)
+  and [scale with opposite shape](../../lean/Asymptotics/Families/FKMLContactScaleOppositePin.lean).
+* With **location or scale free and the contact shape free**, the
+  [stationary score proof](../../lean/Asymptotics/Families/FKMLContactSharpClearance.lean)
+  gives `pin_iff` and `sharp_clearance`. In both physical orientations
+  [`left_clearance` and `right_clearance`](../../lean/Asymptotics/Families/FKMLContactClearanceLaw.lean)
+  give
+  $$
+  \Pr\{D\ge0,\ (D=0\Longleftrightarrow\delta=0)\}\to1,
+  \qquad nD/\delta=O_P(1)
+  $$
+  with the quotient defined as zero on the face. `ClearanceLaw.scaled`
+  gives $n b_n D=O_P(1)$ whenever $b_n\delta=O_P(1)$.
+
+For the last bound localize the true minimum gap $m$ to $nm\le R$.
+Only observations with $U_i\le(R+1)/n$ can be within $1/n$ of $m$.
+Their count $N_R$ has expectation at most $R+1$. For all other terms
+bound the reciprocal fitted gap by twice the reciprocal gap to
+$m-1/n$. The [reciprocal sum](../../lean/Asymptotics/Families/FKMLContactFreeInverse.lean)
+there is $O(n^{5/4})$ on this window. Off the face the contact score
+vanishes. Its [positive part on a central interval](../../lean/Asymptotics/Families/FKMLContactLeftSum.lean)
+forces $k n\le100\delta(2 C n^{5/4}+N_R/D)$ for fixed $k,C>0$.
+The [initial rate](../../lean/Asymptotics/Families/FKMLContactWindow.lean)
+absorbs the first term, giving the tight ratio. On the face the
+[conditional pinning argument](../../lean/Asymptotics/Families/FKMLContactGapPin.lean)
+handles the zero denominator.
+
+Read $b_n$ from the [one-contact estimator laws](contact.md#one-contact-side).
+Normally $b_n=\sqrt n$, giving $D=O_P(n^{-3/2})$. Exactly when the
+opposite shape is held, $r\ge1/2$ and just one of location and scale
+is free alongside the contact shape, use $b_n=\sqrt{n\log n}$ at
+$r=1/2$ and $b_n=n^r$ for $r>1/2$.
+
+### Exact selection with a moving endpoint
+
+**Written argument for #165.** The indicator probabilities in this
+section and the leading clearance constant below go beyond the Lean
+bounds above. They use the joint local experiment and localization in
+[the contact proof](contact.md#the-fixed-contact-experiment-and-optimization).
+Take at least one of location and scale free. Read probabilities only
+for the faces whose shapes are free.
+
+| Free shape constraints at truth | Limiting probabilities of exact equality |
+| --- | --- |
+| Only $b\ge-1$ | $1/2$ at $-1$ |
+| Only $a\le1$, except the fractional pairs below | $1/2$ at $1$ |
+| $a\le1$, $1/2<r<1$ held, location free and scale held | $r$ at $1$ |
+| $a\le1$, $1/2<r<1$ held, scale free and location held | $1-r$ at $1$ |
+| Both $a\le1$ and $b\ge-1$ | Each face alone has probability $1/4$. Both together have probability $p$ below. |
+
+Here a free opposite shape in the interior contributes no constraint.
+With both bounds present let $J$ be the effective information in the
+inward coordinates $(c,b+1)$ at the fixed contact. Eliminate unconstrained
+nuisance coordinates by the Schur complement, after imposing holds.
+Put $\rho=J_{12}/\sqrt{J_{11}J_{22}}$. Then
+$$
+ p=\tfrac14+\frac{\arcsin\rho}{2\pi},\qquad
+ P(\text{neither})=\tfrac12-p,\qquad
+ P(\text{a specified face})=p+\tfrac14.
+$$
+
+| Other free coefficients | $\rho$ | Both | Neither | Each marginal |
+| --- | ---: | ---: | ---: | ---: |
+| Location | 0.072765 | 0.261591 | 0.238409 | 0.511591 |
+| Scale | 0.607579 | 0.353930 | 0.146070 | 0.603930 |
+| Location and scale | 0.504956 | 0.334246 | 0.165754 | 0.584246 |
+
+These are quadrature values. At $r=-1$, with $q=1-u$, the fixed-left
+quantile in scale units measured from the endpoint is $u+u/q$.
+Its velocities for $c,b+1$ and relative scale are
+$u(1-\log u),(\log q+u)/q,u+u/q$. Use scores
+$-(V/(1+q^{-2}))'$. Omit the scale velocity at held scale, subtract
+it from the first velocity at held location, and profile scale when
+both physical coordinates are free.
+
+#### Why the indicators converge
+
+Use the local coupling of the [joint law](contact.md#limiting-constraints),
+passing to further subsequences as needed. The extra step is to bound
+the directional derivative at a putative **slack** maximum, even when
+the smallest fitted distance is arbitrarily small. A uniform additive
+$o_P(1)$ bound on likelihoods would lose the sign for tiny steps.
+
+Write $h$ for the physical outward contact movement in true scale
+units, $y_i=(X_i-L_0)/\sigma_0$ and $m=\min_i y_i$. Thus $D=m+h$.
+Keep $h$ fixed when testing a shape. In the notation of the contact
+chart,
+$$
+ B=1+c-P(1+h),\qquad
+ H=r(1/b+B)/P-1 \quad (r\ge1/2).
+$$
+Here $P=\sigma_0/\sigma$, $B=(\mu-\mu_0)/\sigma$, $b$ is the trial
+opposite shape and $H$ the opposite outward movement in its own units.
+For $r<1/2$ use $c,b$ when free, adding $P$ if both physical coordinates
+are free. At held scale set $P=1$ and at held location set
+$P=(1+c)/(1+h)$. For $r\ge1/2$ take $H$ as a separate coordinate
+whenever possible. With both physical coordinates free solve for $P$
+using the two equations. With one free and $b$ free solve for $b$.
+These substitutions are smooth with nonzero denominators near truth.
+When $b=r$ is held and just one physical coefficient is free,
+$$
+ H=r(c-h)\quad\text{at held scale},\qquad
+ H=(1+h)/(1+c)-1\quad\text{at held location}.
+$$
+Consequently the scaled opposite movement in these pairs is respectively
+$r b_n c+o_P(1)$ and $-b_n c+o_P(1)$ since $h=O_P(1/n)$.
+If $c$ is held it is zero throughout.
+
+Work first in the unrestricted chart $(h,H,w)$, suppressing $H$ for
+$r<1/2$. The regular coordinates $w$ retain the free shape directions
+before imposing holds. On the slice $h=0$ the normalized regular score
+at localized points is
+$$
+ n^{-1/2}L_w=Z_n-I\sqrt n(w-w_0)+o_P(1).
+$$
+Indeed the regular Hessian law of large numbers on the slice applies
+at $H=0$ up to the shape faces, by the
+[contact log bounds](contact.md#bounds-near-a-contact) and
+[slow tail bounds](asymptotics.md#local-bounds). When present, write
+$R_n=\sqrt{n\log n}$ or $n^r$ for the opposite fast rate. On compact
+scaled windows separated from the opposite support boundary the mixed
+$w,H$ Hessian sums are $O_P(n)$. The singularity there is at most
+inverse distance times a log polynomial, integrable because $r<1$.
+Along the segment to zero the fitted distances are bounded below by
+a positive multiple of the true ones after bounding the scaled minimum
+and imposing positive scaled clearance. At criticality the scaled
+minimum diverges in probability. Thus the regular score change divided
+by $\sqrt n$ is $O_P(\sqrt n/R_n)=o_P(1)$. Also $L_H/R_n$ converges
+to $F'$ at the limiting scaled movement. This follows by squeezing
+between forward and backward slopes in $R_nH$ on that slice, using its
+local concavity, local uniform convergence and differentiability of $F$
+on the strict support domain. The localization result lets these compact
+windows exhaust the fitted points in probability.
+
+Now restore $h$ while holding the other unrestricted coordinates fixed.
+The density of $y$ is bounded near zero. Conditional on $m$, the
+remaining unordered observations have the law truncated above $m$,
+with a uniformly bounded density near zero for small $m$. With
+probability tending to one $m$ and the first spacing exceed $n^{-2}$.
+Truncating at this spacing and applying Markov gives
+$\sum_{y_i>m}1/(y_i-m)=O_P(n\log n)$.
+For nonminimum observations near the contact the mixed derivative
+with respect to $h$ and a slice coordinate is bounded by
+$C(1+|\log x|)^K/x$, $x=y_i+h$, by the implicit log formulas.
+On the segment $x\ge y_i-m$. Multiplication by $|h|=O_P(1/n)$
+therefore gives at most a log polynomial in probability for the
+summed change. On the opposite side the mixed derivative is integrable
+as above, since the opposite endpoint stays fixed during restoration
+when fast. The corresponding change is $O_P(1)$.
+
+At the minimum every derivative at fixed $x$ except the own $c$
+derivative is bounded. The $c$ derivative is bounded **above** uniformly
+for $c>0$, and its original slice value is $O_P(1+\log n)$ in absolute
+value. If $c=0$ and $D=0$, derivatives tangent to this face use the
+inclusive density. Thus the scaled slice derivatives transfer with
+$o_P(1)$ error, with a one-sided upper bound for the $c$ derivative.
+Apply the chain rule along the displayed substitutions. For ordinary
+root-$n$ directions this gives the residual gradient of the restricted
+Gaussian criterion, since $H$ is fixed when independent. For the two
+fast pairs the regular contribution divided by $b_n=R_n$ is negligible
+from above and the limiting upper bound is $rF'$ or $-F'$ respectively.
+
+Every strictly positive limiting inward coordinate forces eventual
+slack on the coupling. At a zero Gaussian coordinate the residual
+is strictly negative almost surely. For each possible subset of
+binding constraints equality would be a nontrivial linear equation
+on a nonsingular Gaussian. In a fast pair the same strict sign at
+zero follows from the continuous law of $F'(0)$ below. A positive
+fitted coordinate on such a branch would have zero directional
+derivative, contradicting the upper bound. The directions used here
+admit both signs locally at every slack fit, even if the other shape
+binds. This proves joint indicator convergence with the estimator laws.
+
+#### Evaluating the signs
+
+With a single Gaussian constraint the efficient score is centered and
+nondegenerate. With two, both bind exactly when the efficient score
+$Z\sim N(0,J)$ has both components nonpositive. The Gaussian quadrant
+formula gives $p$. Binding just the first requires $Z_2>0$ and
+$Z_1-J_{12}Z_2/J_{22}<0$, independent signs, giving $1/4$. Exchange
+the indices for the other event.
+
+In a fast pair the outward opposite process has a decreasing derivative.
+At held scale contact binds for $F'(0)<0$ and at held location for
+$F'(0)>0$. The critical derivative is standard normal. For fractional
+$r$, $F'(0)=(\alpha-1)D_*$ with $\alpha=1/r$ and
+[compensated Poisson integral $D_*$](asymptotics.md#result).
+The change of variable $x=1/y$ gives Lévy measure
+$\alpha x^{-1-\alpha}dx$ on $x>0$. For $u>0$, twice integrating
+the compensated exponential by parts (or taking the right half-plane
+limit of the Laplace integral) gives
+$$
+ \log\phi(u)=\alpha\Gamma(-\alpha)(-iu)^\alpha=(-A+iB)u^\alpha,
+ \qquad A>0,\quad B/A=\tan(\pi\alpha/2).
+$$
+The characteristic function is integrable, hence there is no atom.
+Fourier inversion at zero and the damped sine integral give
+$P(D_*>0)=1/2+\arctan(B/A)/(\pi\alpha)=1-1/\alpha$ using the
+principal arctangent. This gives the complementary probabilities in
+the table, including the reversal between the two holds.
+
+#### Leading clearance on a slack branch
+
+The following refinement is also a written result. Vary $h$ at fixed
+$c$ and fixed remaining independent coordinates in the displayed chart.
+Apart from the pole of the minimum the derivative divided by $n$ tends
+to $-1/2$. Indeed the bounded and dominated terms at fixed unrestricted
+slice coordinates give the [surface term](contact.md#separating-the-moving-contacts).
+The nonminimum poles cost $O_P(c\log n)=o_P(1)$ after division by $n$.
+The chart corrections have bounded coefficients multiplying ordinary
+scores of order $O_P(\sqrt n)$ or an opposite score $O_P(R_n)$, both
+$o_P(n)$. The exceptional own-shape score never occurs since $c$ is
+fixed. This also handles the linked fast pairs.
+
+For $c=0$ positive clearance would permit an improving inward move.
+For $c>0$ the minimum must be interior and the derivative vanishes.
+In the [formula for $x l_x$](contact.md#bounds-near-a-contact) the
+term involving $pK'(p)$ contributes a bounded spatial derivative.
+The positive term is between fixed positive multiples of $c/D$.
+It must supply $n(1/2+o_P(1))$, so $D$ is comparable to $c/n$ on
+this event with high probability. Now $c|\log D|=o_P(1)$ because
+$c\log n=o_P(1)$ and $c|\log c|\to0$ at zero. The refined coefficient
+of $c/D$ is $1/2+o_P(1)$. With ratios taken only on $\{c>0\}$,
+$$
+ {\bf1}_{\{c>0\}}\left(\frac{nD}{c}-1\right)\to_P0,\qquad
+ b_n(nD-\delta)\to_P0.
+$$
+The second assertion uses $c-\delta=O(c^2)$ and exact pinning on
+the face. It preserves the atom at zero and the same leading random
+variable as the scaled deficit.
+
+## Uniform check and evidence
+
+At uniform truth with held location and free scale, the probability
+of **both** fitted shapes equaling one tends to $1$, $1/2$, $1/2$,
+$0$ as neither, just the left, just the right or both shapes are freed.
+See [`Uniform.selection_probability`](../../lean/Asymptotics/Families/FKMLUniformSelection.lean).
+In the last case both root-$n$ deficits have a common limit which
+vanishes with probability $1/2$. Their difference on the finer scale
+prevents joint equality. This is a direct check against reading a
+selection probability from the projected limit alone. The existing
+[separate indicators](contact.md#exact-shape-selection-with-both-shapes-free)
+and [free-location and scale results](contact.md#free-location-and-scale-in-lean)
+use additional comparisons.
+
+Run from the repository root with the [Lean setup](../../lean/README.md).
+Omit the package override for an ordinary local Lake setup.
+
+```sh
+bash dev/research/fkml/audit_selection.sh --packages=/workspace/lean-cloud/packages.json
+bash dev/research/fkml/audit_physical.sh --packages=/workspace/lean-cloud/packages.json
+python3 dev/research/fkml/selection_weights.py
+python3 dev/research/fkml/atlas_check.py
+```
+
+At [d1ea1383b](https://github.com/JonasMoss/univariateML/commit/d1ea1383b5b52f04e962b18409aa6b42c5488800)
+the proof and check sources gave the following results.
+
+* The [selection audit](audit_selection.sh) builds `FKMLUniqueSample`,
+  `FKMLContactLowerSelection`, `FKMLContactClearanceLaw` (including
+  `FKMLContactSharpClearance`) and `FKMLUniformSelection`. Its
+  [typed applications](selection_checks.py) check all 15 nonuniform
+  and 15 uniform masks, including the four intervals, the four centered
+  uniform probabilities, four physical lower-face probabilities and
+  twelve moving-contact clearance laws. All 50 passed. The
+  [transitive audit](../../lean/AsymptoticsAudit.lean) of the imported
+  Asymptotics modules reported `modules 468, theorems 7201, bad 0`.
+  Only `propext`, `Classical.choice` and `Quot.sound` were allowed.
+* The [physical audit](audit_physical.sh) passed all 165 applications
+  and eight additional boundary checks, reporting
+  `modules 785, theorems 9393, bad 0`. The [atlas](atlas_check.py)
+  checked 21 mixed shape pairs.
+* [Numerical cross-checks](selection_weights.py) differentiate the
+  quantile velocities, integrate the scores and check the Gaussian
+  quadrant and fractional sign formulas. These check the limit
+  calculations only.
+
+For [#165](https://github.com/JonasMoss/univariateML/issues/165) the
+remaining formal gap is the uniform control of scores at the moving
+fit and the resulting indicator and leading-constant limits. The
+unrestricted below-contact lower-bound indicator argument is also
+written only. All these results assume fixed truth and the original
+physical holds. [Moving truths](https://github.com/JonasMoss/univariateML/issues/166)
+and median or IQR constraints require other arguments.

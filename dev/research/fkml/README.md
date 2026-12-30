@@ -172,6 +172,7 @@ their existing certification status.
 * [All 15 free subsets, collapse and generic uniqueness](subsets.md)
 * [Estimator and likelihood-gain laws below shape one](asymptotics.md)
 * [Contact edges and the uniform corner](contact.md)
+* [Exact uniqueness, shape selection and endpoint clearance](selection.md)
 * [Moving shapes near one half and one](transitions.md)
 * [Adversarial checks and proof review](review.md)
 * [Actual uniform fits on paired samples](uniform_fit.md)
@@ -315,8 +316,11 @@ laws certifies the output of the numerical search.
   verifies the one-sided optimum and the uniform quadrant selection
   criterion, including deterministic held-location reductions.
 
-Linked test inversion and nonuniform contact
-selection probabilities remain outside the Lean results. The main
+The [selection audit](selection.md#uniform-check-and-evidence) verifies
+eventual uniqueness with the uniform interval exception, exact lower-face
+selection at held location and scale, and the clearance bound at a moving
+single contact. The moving-contact selection probabilities and linked test
+inversion remain outside the Lean results. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
 
