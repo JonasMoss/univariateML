@@ -42,8 +42,8 @@ theorem score_moments (ht : t ∈ Icc (-1 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (
       (show t ∈ Ico (-1 : ℝ) (1 / 2) from ⟨ht.1, hl⟩) hr (by simp)
     simpa [variance, fullScore, projection] using hi
   have hM := moments_closed (show t ∈ Ico (1 / 2 : ℝ) 1 from ⟨hl, h⟩) hr
-  have hz := hM.centered (EuclideanSpace.single 2 1)
-  simp [EuclideanSpace.inner_single_right, score] at hz
+  have hz : (∫ p, rightScore t r p ∂unitLaw) = 0 := by
+    simpa [EuclideanSpace.inner_single_right, score] using hM.centered (EuclideanSpace.single 2 1)
   refine ⟨hz, ?_⟩
   have hi : 0 < info t r 2 2 := hM.posDef.diag_pos
   simpa [variance, info, scoreCovariance, covariance, hz, score, sq] using hi
@@ -88,16 +88,16 @@ theorem lower_iff (d : Bool) (hq : q ∈ domain)
   rw [← hx, ← hr]
   apply sign_test hi (h.feasible hr)
   · have hl := h.lower 0 (by simp) (by simp)
-    simp only [cost, mul_zero, zero_pow, OfNat.ofNat_ne_zero, not_false_eq_true,
-      zero_div, sub_zero, add_zero, neg_nonpos] at hl
+    simp [cost] at hl
     exact le_trans (le_add_of_nonneg_left hl) h.upper
   intro he v hv
   have hup := h.upper
   change _ + cost _ _ X ≤ _ * X ^ 2 at hup
+  change X = 0 at he
   rw [he] at hup
   simp [cost] at hup
   exact le_trans (neg_le_neg (add_le_of_nonpos_left hup))
-    (h.lower v (by rwa [abs_of_nonneg hv.1]) (fun _ ↦ hv.1))
+    (h.lower v (by rw [abs_of_nonneg hv.1]; exact hv.2) (fun _ ↦ hv.1))
 
 theorem lower_probability (d : Bool) (hq : q ∈ domain)
     (hr : (orient d q).2.2 = -1)
@@ -109,8 +109,8 @@ theorem lower_probability (d : Bool) (hq : q ∈ domain)
   have hc := score_limit (fromSide s d) ht hh
   apply ExactSelection.gaussian_probability
     (Real.toNNReal_pos.mpr (score_moments ht hh).2).ne' hc
-  rw [← highProbability_iff (Q := fun i ↦ (orient d (Q i.1 i.2)).2.2 = -1 ↔
-    normalizedScore (fromSide s d) (rightScore (orient d q).2.1 (-1)) i.1 i.2 ≤ 0)]
+  apply (highProbability_iff (P := P) (Q := fun i ↦ (orient d (Q i.1 i.2)).2.2 = -1 ↔
+    normalizedScore (fromSide s d) (rightScore (orient d q).2.1 (-1)) i.1 i.2 ≤ 0)).mp
   have he := lower_iff s d hq hr hd hu hf
   refine highProbability_of_ae_imp (Eventually.of_forall fun _ ↦ True.intro) ?_
     (he.mono fun _ hw ↦ hw.mono fun _ hi _ ↦ hi)
