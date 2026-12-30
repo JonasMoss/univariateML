@@ -117,7 +117,10 @@ def read_snapshot(path, rows, expected_mode):
     else:
         raise ValueError(f'{path}: missing snapshot')
     if expected_mode and provenance_path(path).is_file():
-        mode = 'double' if provenance(path)['no_long_double'] else 'native'
+        double = provenance(path)['no_long_double']
+        if not isinstance(double, bool):
+            raise ValueError(f'{path}: invalid no_long_double flag')
+        mode = 'double' if double else 'native'
         if mode != expected_mode:
             raise ValueError(f'{path}: expected {expected_mode} snapshot, got {mode}')
     for part in parts:
@@ -143,25 +146,36 @@ def read_snapshot(path, rows, expected_mode):
                     raise ValueError(f'{part}:{line}: {error}') from error
         if len(rows) == before:
             raise ValueError(f'{part}: empty snapshot')
+    return parts
 
 def load_one(path):
     rows = {}
     read_snapshot(Path(path), rows, None)
     return rows
 
-def load(paths, expected_mode=None):
+def load(paths, expected_mode=None, seen_files=None):
     rows = {}
     for path in str(paths).split(','):
         if not path:
             raise ValueError('empty snapshot path')
-        read_snapshot(Path(path), rows, expected_mode)
+        parts = read_snapshot(Path(path), rows, expected_mode)
+        if seen_files is not None:
+            for part in parts:
+                info = part.stat()
+                identity = info.st_dev, info.st_ino
+                if identity in seen_files:
+                    raise ValueError(f'{part}: same snapshot file used for both precision modes')
+                seen_files.add(identity)
     return rows
 
 def provenance_path(path):
     path = Path(path)
     if path.is_dir(): return path/'provenance.json'
     name = re.sub(r'\.jsonl(\.gz)?$', '', path.name)
-    return path.parent/(name+'.provenance.json')
+    sidecar = path.parent/(name+'.provenance.json')
+    if path.name == 'snapshot.jsonl.gz' and not sidecar.exists():
+        return path.parent/'provenance.json'
+    return sidecar
 
 def provenance(path):
     return json.loads(provenance_path(path).read_text())

@@ -88,6 +88,22 @@ class SnapshotTests(unittest.TestCase):
         other = self.write("other.jsonl.gz", CASE)
         (self.root / "other.provenance.json").write_text('{"no_long_double": false}')
         self.assertIn("expected double", self.judge(native, other))
+        merged = self.write("snapshot.jsonl.gz", CASE)
+        (self.root / "provenance.json").write_text('{"no_long_double": false}')
+        self.assertIn("expected double", self.judge(native, merged))
+        (self.root / "provenance.json").write_text('{"no_long_double": "false"}')
+        self.assertIn("invalid no_long_double", self.judge(native, merged))
+
+    def test_unlabelled_file_cannot_supply_both_modes(self):
+        one = self.write("one.jsonl.gz", CASE)
+        alias = self.root / "alias.jsonl.gz"
+        alias.hardlink_to(one)
+        for other in [one, alias]:
+            self.assertIn("same snapshot file", self.judge(one, other))
+        route = dict(CASE, family="pois +truncate=tpois")
+        a = self.write("native.jsonl.gz", route)
+        b = self.write("double.jsonl.gz", route)
+        self.assertIn("same snapshot file", self.judge(f"{a},{one}", f"{b},{alias}"))
 
     def test_single_and_combined_with_modifier(self):
         native = self.write("base", CASE)

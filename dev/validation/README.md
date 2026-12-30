@@ -680,7 +680,8 @@ estimates.
 
 Each supplied part must exist and contain cases. Case keys (family, source
 and case) must be unique across the parts of one mode. For a paired run,
-both modes must have identical keys, input fingerprints and recorded inputs.
+the two modes must use distinct files with identical keys, input fingerprints
+and recorded inputs.
 The judge checks precision labels when present, reports each mode's count
 and refuses incomplete comparisons before updating the known list. For
 targeted runs, supply matching subsets or just the native snapshot. Check

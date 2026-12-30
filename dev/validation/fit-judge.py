@@ -123,8 +123,9 @@ def main():
     add_arguments(ap)
     args = ap.parse_args()
     try:
-        native = load(args.native, 'native')
-        double = load(args.double, 'double') if args.double is not None else None
+        seen_files = set()
+        native = load(args.native, 'native', seen_files)
+        double = load(args.double, 'double', seen_files) if args.double is not None else None
         failures = judge(native, double, archive_data())
     except (OSError, EOFError, ValueError, KeyError, TypeError) as error:
         ap.error(f'invalid snapshot: {error}')
