@@ -42,8 +42,23 @@ or an uncertified optimizer return alone does not establish it.
   Z Gaussian of mean zero and variance I. The probability of fitting zero
   tends to one half. A finite maximizing pair on the zero face requires
   exponent above two. For true exponent strictly between one and two the
-  joint cutoff is eventually positive almost surely. The joint weak law at
-  zero and the held-exponent weak laws at or below three remain open under #167.
+  joint cutoff is eventually positive almost surely.
+* [Joint limit above three](../../lean/Asymptotics/Families/PowbendJoint.lean).
+  At true cutoff zero and exponent s > 3, the two fitted coordinates have a
+  projected Gaussian law at √n scale, with exact zero selection tending
+  to probability one half. The proof includes the joint limit with the
+  contact indicator.
+* [Infinite rank variance](../../lean/Asymptotics/Families/PowbendSingular.lean).
+  For 1 < s ≤ 3, the root-n cutoff error vanishes in probability, whether
+  s is fitted or fixed. The joint exponent has the same first-order
+  Gaussian law as if the cutoff were held at zero. The fitted cutoff is
+  tight after multiplication by [n^(1/(s−1))](../../lean/Asymptotics/Families/PowbendRates.lean)
+  for s < 3 or [√(n log n)](../../lean/Asymptotics/Families/PowbendCritical.lean)
+  at three. See also the [joint rate argument](../../lean/Asymptotics/Families/PowbendJointScale.lean).
+  The [joint probability of zero](../../lean/Asymptotics/Families/PowbendContact.lean)
+  vanishes through s = 2. The [finite contact test](../../lean/Asymptotics/Families/PowbendFaceTest.lean)
+  uses the zeta fit and rank mean. Nondegenerate laws on the faster scales
+  and exact contact limits for 2 < s ≤ 3 remain open.
 
 ## Poisson–lognormal
 
@@ -63,9 +78,22 @@ or an uncertified optimizer return alone does not establish it.
   for closed nonempty restrictions. Consistency allows any admissible
   restriction containing the truth.
 * [Held zero log standard deviation](../../lean/Asymptotics/Families/PoilogBoundary.lean)
-  gives the efficient Poisson log-intensity law. Positive-scale pointwise
-  laws and a fitted scale at zero remain open under #167. Holding the
-  scale at zero removes its estimation error from the experiment.
+  gives the efficient Poisson log-intensity law. For positive scale,
+  [regularity](../../lean/Asymptotics/Families/PoilogRegular.lean) and
+  [measurable selection](../../lean/Asymptotics/Families/CountSelection.lean)
+  give efficiency with either or both coordinates free, allowing competition
+  from the Poisson boundary when scale is fitted.
+* **Fitting a scale whose true value is zero.** Write λ = exp μ for the
+  Poisson intensity. With [μ held](../../lean/Asymptotics/Families/PoilogFixedFace.lean),
+  the fitted standard deviation times n^(1/4) converges in distribution to
+  √(2W), where W = max(0, Z)/(λ + 2λ²) and Z is centered normal with
+  variance λ + 2λ². With [both free](../../lean/Asymptotics/Families/PoilogJointLimit.lean),
+  the joint limit of the root-n log-location error and the fourth-root
+  scale is (z₀ − W, √(2W)), with W = max(0, 2z₁)/(2λ²). The centered
+  Gaussian vector z has diagonal covariance (1/λ, λ²/2).
+  In both cases the probability
+  of [selecting exactly zero](../../lean/Asymptotics/Families/PoilogJointFace.lean)
+  tends to one half.
 
 ## Sichel
 
@@ -87,9 +115,14 @@ or an uncertified optimizer return alone does not establish it.
   For fixed λ = −1/2, the mean is √(χ/ψ) and shape χ. The law and likelihood
   identities transfer efficiency to the two free coordinates, reported in
   (ψ, χ) order. The mean–shape chart includes the held-χ case. Holding ψ
-  imposes a curved restriction. That case, other free-parameter limit laws
-  and the remaining finite-sample comparisons with boundary laws are open
-  under #167.
+  imposes a curved restriction in that chart.
+* [Joint and coordinate laws](../../lean/Asymptotics/Families/SichelRegular.lean)
+  use the original Sichel coordinates. All finite λ and positive χ and ψ
+  are covered, including the held-ψ case. The
+  [selection theorem](../../lean/Asymptotics/Families/CountSelection.lean)
+  gives measurable estimators, consistency and efficiency for all seven
+  nonempty choices of free parameters. Deterministic sample comparisons
+  with competing boundary laws outside the cases above remain open.
 
 ## Pearson type IV
 
@@ -104,18 +137,29 @@ or an uncertified optimizer return alone does not establish it.
   The full two-shape exponential family and any nonconstant affine line
   through the truth have almost-sure eventual attainment, consistency
   and efficient limits under the estimation premise. Coordinate lines
-  give the two single-shape fits.
+  give the two single-shape fits. The
+  [finite-sample criteria](../../lean/UnivariateML/Family/PearsonIVShapeFit.lean)
+  on m > 1/2 are nonconstant data for both free, at least one observation
+  off center for m alone, and unconditional attainment for ν alone.
+* [Shapes held](../../lean/UnivariateML/Family/PearsonIVScale.lean).
+  With scale free, strict 2m(n − k) > n at every allowed center gives
+  attainment. Only the held center matters if location is fixed. In that
+  case and with ν = 0 the strict inequality is necessary as well.
+  With both shapes held and m > 1/2, the
+  [location and scale theory](../../lean/Asymptotics/Families/PearsonIVLimit.lean)
+  gives measurable estimators, consistency and efficient limits for either
+  or both free coordinates.
 * [Cauchy slice](../../lean/Asymptotics/Families/PearsonIVCauchy.lean).
   Holding m = 1 and ν = 0, the joint location and scale fit exists
   uniquely if every multiplicity is below n/2. Exactly two distinct
   equally frequent values give a nonunique maximum. All other samples
   have no maximum. A measurable maximizing sequence exists and has the
   efficient Gaussian law.
-* The free-location and free-scale theory beyond these cases remains
-  open under #167, including the fitted m = 1 boundary, ties at the
-  collapse threshold, competing limiting families and the pointwise
-  laws outside the proved submodels. Finite-sample shape attainment
-  for arbitrary deterministic data is separate from eventual attainment.
+* When at least one shape and at least one of location and scale are
+  fitted together, general existence, consistency and limit laws remain
+  open under #167. This includes the fitted m = 1 boundary in the full
+  model. The equality case in the scale comparison also needs analysis
+  beyond the special cases proved above.
 
 ## Finite Zipf–Mandelbrot
 
@@ -151,9 +195,33 @@ or an uncertified optimizer return alone does not establish it.
   s log((v + 2)/(v + 1)). For known N = 2, the [reference-shift
   exponent](../../lean/Asymptotics/Families/ZipfMandelbrotProfile.lean)
   has the efficient scalar limit for any measurable maximizing selection
-  along that curve. The general finite-sample shift comparison,
-  weak laws with shift fitted and decisions between nonunique shape
-  estimates remain open under #167.
+  along that curve.
+* [Known power](../../lean/UnivariateML/Family/ZipfMandelbrotShift.lean).
+  For N ≥ 2, a finite shift maximizer exists exactly when some admissible
+  shift matches or exceeds both endpoint likelihoods. At infinity the law
+  is uniform. At −1 it concentrates at rank one for positive power, is
+  uniform for zero power and has weights (rank − 1)^(−s) for negative power.
+* [Joint finite comparison](../../lean/UnivariateML/Family/ZipfMandelbrotJoint.lean).
+  For N ≥ 2 a maximum exists exactly when an admissible pair matches or
+  beats all the limiting likelihoods for both signs of s. The
+  [compactification](../../lean/UnivariateML/Family/ZipfMandelbrotCompact.lean)
+  uses t = 1/(v+2), w = (1−t)^|s| and u = exp(−t|s|). The limiting sets
+  in the closed unit cube are t = 0 with u = w, t = 1 with w = 0,
+  t = 1 with u = 1, and w = u = 0. The comparison is over real numbers.
+  Uniqueness and numerical decisions require additional work.
+* [Pointwise laws with shift fitted](../../lean/Asymptotics/Families/ZipfMandelbrotLimit.lean).
+  For nonzero true power the shift-only fit at N ≥ 2 and the joint
+  shape fit at N ≥ 3 have measurable, strongly consistent selections
+  and efficient limits with either known or profiled endpoint. At N = 2
+  the reference-shift law also extends to a profiled endpoint. At zero
+  power the shift is unidentified. The joint nonregular analysis of
+  a uniform truth with N ≥ 3 remains open.
+* [Indistinguishable truths](../../lean/Asymptotics/Families/ZipfMandelbrotFlat.lean).
+  Identical laws preclude any one rule from consistently recovering two
+  different shifts at zero power or two distinct points of a two-rank
+  maximizing curve. With one rank all shape pairs induce the same law.
+  At zero power the joint derivative fails the full-rank condition for
+  every endpoint.
 
 ## g-and-k and Tukey g-and-h
 
@@ -189,9 +257,25 @@ argument.
   and [single-coordinate](../../lean/Asymptotics/Families/GQuantileHeld.lean)
   consistency and efficient Gaussian limits in the reported location
   and scale coordinates.
-* Other variable-shape holds, positive asymptotic results away from the
-  normal sections, and the behavior of selected local solutions remain
-  open under #167.
+* **Tukey g-and-h with both shapes held.** At
+  [h = 0](../../lean/UnivariateML/Family/GandhZero.lean) the three existence
+  tests are the same as for g-and-k with shapes held, including cases with
+  one-sided support. For [h > 0](../../lean/Asymptotics/Families/GandhTies.lean)
+  let m be the multiplicity of a candidate center. If m h < n − m at
+  every such center the joint maximum exists. The opposite strict inequality
+  at one center gives an unbounded likelihood. [Scale alone](../../lean/Asymptotics/Families/GandhSections.lean)
+  uses only the held center in this comparison. Median alone always
+  attains a maximum. Equality remains open.
+* **Statistical laws with both shapes held.** The
+  [joint](../../lean/Asymptotics/Families/GQuantilePointwise.lean) and
+  [single-coordinate](../../lean/Asymptotics/Families/GQuantileCoordinates.lean)
+  results give measurable selection, consistency and efficiency for
+  all g-and-k shapes with k ≥ 0 and Tukey shapes with h > 0. They use a
+  [normal pushforward](../../lean/Asymptotics/Families/GQuantileTransport.lean).
+  With h = 0 and nonzero skew the [one-sided model](../../lean/Asymptotics/Families/GandhZeroConsistency.lean)
+  also has measurable selections and consistency for the three fits.
+  Its moving-support pointwise limits remain open, as do unclassified
+  free-shape holds and the behavior of selected local solutions.
 
 ## Verification
 

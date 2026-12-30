@@ -961,3 +961,13 @@ public import UnivariateML.Family.ZipfMandelbrotShape
 public import UnivariateML.Generic.GQuantile
 public import UnivariateML.Generic.MixedPoisson
 public import UnivariateML.Generic.MixedPoissonEntropy
+public import UnivariateML.Family.PearsonIVScale
+public import UnivariateML.Family.PearsonIVShape
+public import UnivariateML.Family.PearsonIVShapeFit
+public import UnivariateML.Family.PoilogHeat
+public import UnivariateML.Family.PoilogHeatEquation
+public import UnivariateML.Family.PoilogPosterior
+public import UnivariateML.Family.ZipfMandelbrotShift
+public import UnivariateML.Family.GandhZero
+public import UnivariateML.Family.ZipfMandelbrotCompact
+public import UnivariateML.Family.ZipfMandelbrotJoint
