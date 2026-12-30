@@ -2944,6 +2944,63 @@
       "historical_validation": ""
     },
     {
+      "family": "fkml",
+      "regime": "shapes below one half",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "Both shapes are in [-1, 1/2).",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "dev/research/fkml/asymptotics.md#coordinates-and-scope",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "No numerical covariance path is available. Active lower bounds require constrained inference.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "fkml",
+      "regime": "moving endpoints below contact",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "At least one shape is at least 1/2 and both shapes are below 1.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "dev/research/fkml/asymptotics.md#extension-to-arbitrary-fkml-holds",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "The endpoint rates depend on which coordinates can move. The package has no numerical inference API.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "fkml",
+      "regime": "contact",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "At least one shape equals 1.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "dev/research/fkml/contact.md#fkml-with-a-contact-edge",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "The package has no inference API for contacts or the uniform corner.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "gandh",
       "regime": "conditional fits",
       "target": "Other hypotheses: not reviewed",
@@ -6200,6 +6257,126 @@
       "implementation": [],
       "checks": [],
       "gap": "Conventional likelihood inference is inappropriate for this inconsistent estimator. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "fkml",
+      "regime": "shapes below one half",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "Both shapes are in [-1, 1/2).; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "dev/research/fkml/asymptotics.md#coordinates-and-scope",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/fkml/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "No numerical covariance path is available. Active lower bounds require constrained inference. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "fkml",
+      "regime": "moving endpoints below contact",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "At least one shape is at least 1/2 and both shapes are below 1.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "dev/research/fkml/asymptotics.md#extension-to-arbitrary-fkml-holds",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/fkml/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "The endpoint rates depend on which coordinates can move. The package has no numerical inference API. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "fkml",
+      "regime": "contact",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "At least one shape equals 1.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "dev/research/fkml/contact.md#fkml-with-a-contact-edge",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/fkml/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "The package has no inference API for contacts or the uniform corner. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
       "caveats": [],
       "monte_carlo": [],
       "historical_sources": "",
@@ -19115,6 +19292,29 @@
         "available": false,
         "reason": "Conventional likelihood inference is inappropriate for this inconsistent estimator.",
         "classification": "dev/research/2026-11-14-pathological-families.md#3-fergusons-example"
+      }
+    ],
+    "fkml": [
+      {
+        "regime": "shapes below one half",
+        "condition": "Both shapes are in [-1, 1/2).",
+        "available": false,
+        "reason": "No numerical covariance path is available. Active lower bounds require constrained inference.",
+        "classification": "dev/research/fkml/asymptotics.md#coordinates-and-scope"
+      },
+      {
+        "regime": "moving endpoints below contact",
+        "condition": "At least one shape is at least 1/2 and both shapes are below 1.",
+        "available": false,
+        "reason": "The endpoint rates depend on which coordinates can move. The package has no numerical inference API.",
+        "classification": "dev/research/fkml/asymptotics.md#extension-to-arbitrary-fkml-holds"
+      },
+      {
+        "regime": "contact",
+        "condition": "At least one shape equals 1.",
+        "available": false,
+        "reason": "The package has no inference API for contacts or the uniform corner.",
+        "classification": "dev/research/fkml/contact.md#fkml-with-a-contact-edge"
       }
     ],
     "foldnorm": [
