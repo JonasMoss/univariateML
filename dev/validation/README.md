@@ -724,10 +724,15 @@ sample (TASK-214.3).
 
 ### Strict layer: checks with a density or a refinement
 
-Four more checks judge the same snapshots, with the same arguments, list and
-ratchet; `just strict` runs them all. The first three read only the snapshot
+Four more checks judge the same snapshots with the same arguments, list and
+ratchet. `just strict` runs them all. The first three read only the snapshot
 and rebuild every input with `fit-snapshot.py`'s own `cases()`, verifying the
 recorded input hash.
+
+The density and seam probes reuse the first lambda passed to
+`check_dpqr_truth` in each family's `test.cpp`. Run
+`python3 dev/validation/test_density_adapters.py` to check coverage and
+the expansion of local namespace aliases before compiling the probes.
 
 - `fit-density.py` (`density`): every estimate's `logLik`, every limit stop's
   `limit_loglik` at its `limit_estimates` where the limit model has a C++

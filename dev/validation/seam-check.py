@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from fractions import Fraction
 from pathlib import Path
+from density_adapters import density_adapters
 from strict_common import ROOT, HERE, ARCHIVE, cached_map, file_fingerprint, fingerprint, pin_threads, positive_jobs
 
 pin_threads()
@@ -29,17 +30,7 @@ def error(a,b):
     return abs(a-b)/max(1,abs(b))
 
 def adapters():
-    out={}
-    for folder in sorted(DISTS.iterdir()):
-        if not (folder/'golden.json').exists(): continue
-        text=(folder/'test.cpp').read_text()
-        part=text.split('mltest::check_dpqr_truth("'+folder.name+'",')
-        if len(part)<2: raise ValueError(('missing density adapter',folder.name))
-        sig,call=re.findall(r'\[\]\(([^\n]*?)\)\s*\{\s*return ([^;]+);\s*\}',part[1])[0]
-        names=[re.search(r'(\w+)\s*$',a)[1] for a in sig.split(',')]
-        mapping=dict(zip(names,['x','p','log']))
-        out[folder.name]=re.sub(r'\b\w+\b',lambda m:mapping.get(m[0],m[0]),call)
-    return out
+    return density_adapters(DISTS)
 
 def support_violations(meta, parameters, data):
     """Closed-support comparisons using exact binary64 rational arithmetic."""
@@ -183,7 +174,7 @@ def probe_cacheable(row):
 
 def reference_fingerprint():
     sources = sorted((HERE/'quality').rglob('*.py'))
-    sources += [HERE/name for name in ('seam-check.py', 'seam_reference.py', 'strict_common.py')]
+    sources += [HERE/name for name in ('seam-check.py', 'seam_reference.py', 'strict_common.py', 'density_adapters.py')]
     return file_fingerprint(sources)
 
 
