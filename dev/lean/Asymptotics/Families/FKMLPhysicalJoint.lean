@@ -81,8 +81,8 @@ theorem joint_limit {hp : p ∈ domain} (mirror : Bool) (ht : 0 < t)
   have H := recover_limit (Q := fun n w ↦ canonicalFit mirror p (Q n w))
     (by norm_num : 0 < c) ht (fun n ↦ hx.measurable.comp_aemeasurable (hm n)) hc hr hz hl
   have hg : Continuous (fun z : (ℝ × ℝ) × Chart ↦ (z.1,physicalError mirror p z.2)) := by
-    cases mirror <;> simp only [physicalError, lengths, unreflect, Bool.false_eq_true, ↓reduceIte] <;>
-      fun_prop
+    cases mirror <;>
+      simp only [physicalError, lengths, unreflect, Bool.false_eq_true, ↓reduceIte] <;> fun_prop
   refine (H.continuous_comp hg).congr (fun n ↦ ae_of_all _ fun w ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
   simp only [Function.comp_apply,joint,← he,physical_error_eq hp]
 
@@ -100,16 +100,17 @@ theorem root_critical : Tendsto (fun n : ℕ ↦ √(n:ℝ)/criticalRate n) atTo
 def doubleData (z : (V × V) × ℝ) : Chart := ((z.1.1 0,z.1.1 1),z.1.2 0,z.1.2 1)
 def transitionData (z : (ℝ × ℝ) × V) : Chart := (z.1,z.2 0,z.2 1)
 
-theorem double_joint {hp : ((m,σ),c,c) ∈ domain} (hm : ∀ n, AEMeasurable (Q n) P)
+theorem double_joint {hp : ((m, σ), c, c) ∈ domain} (hm : ∀ n, AEMeasurable (Q n) P)
     (h : MultiFit s hp false f Q) :
-    TendstoInDistribution (fun n w ↦ joint false ((m,σ),c,c) c doubleRates n (Q n w)) atTop
-      (jointReport false ((m,σ),c,c) c ∘ doubleData ∘ FKMLDouble.report f)
+    TendstoInDistribution (fun n w ↦ joint false ((m, σ), c, c) c doubleRates n (Q n w)) atTop
+      (jointReport false ((m, σ), c, c) c ∘ doubleData ∘ FKMLDouble.report f)
       (fun _ ↦ P) FKMLDouble.law := by
   refine joint_limit s false (by norm_num : 0 < c) (standard_self c hp) ?_
     (root_critical.prodMk_nhds root_critical) hm h ?_
   · filter_upwards [eventually_gt_atTop 1] with n hn
     exact ⟨(FKMLDouble.rate_pos hn).ne',(FKMLDouble.rate_pos hn).ne'⟩
-  exact (double_limit s hm h).continuous_comp (show Continuous doubleData by unfold doubleData; fun_prop)
+  exact (double_limit s hm h).continuous_comp
+    (show Continuous doubleData by unfold doubleData; fun_prop)
 
 theorem transition_rates_pos (t : ℝ) :
     ∀ᶠ n in atTop, (transitionRates t n).1 ≠ 0 ∧ (transitionRates t n).2 ≠ 0 := by
@@ -119,22 +120,22 @@ theorem transition_rates_pos (t : ℝ) :
 
 open FKMLTransition (experiment project shapes bothReport root_ratio)
 
-theorem transition_joint {hp : ((m,σ),c,t) ∈ domain} (ht : t ∈ Ioo c 1)
+theorem transition_joint {hp : ((m, σ), c, t) ∈ domain} (ht : t ∈ Ioo c 1)
     (hf : FKMLDouble.twoFree f) (hm : ∀ n, AEMeasurable (Q n) P) (h : MultiFit s hp true f Q) :
-    TendstoInDistribution (fun n w ↦ joint false ((m,σ),c,t) t (transitionRates t) n (Q n w))
-      atTop (jointReport false ((m,σ),c,t) t ∘ transitionData ∘
+    TendstoInDistribution (fun n w ↦ joint false ((m, σ), c, t) t (transitionRates t) n (Q n w))
+      atTop (jointReport false ((m, σ), c, t) t ∘ transitionData ∘
         fun z ↦ (project ht (shapes t f) (bothReport t z)).1) (fun _ ↦ P) (experiment t) := by
   refine joint_limit s false (show 0 < t by linarith [ht.1]) (standard_self c hp)
     (transition_rates_pos t) (root_critical.prodMk_nhds (root_ratio ht)) hm h ?_
   exact (transition_limit s ht hf hm h).continuous_comp
     (show Continuous transitionData by unfold transitionData; fun_prop)
 
-theorem transition_right_joint {hp : ((m,σ),t,c) ∈ domain} (ht : t ∈ Ioo c 1)
+theorem transition_right_joint {hp : ((m, σ), t, c) ∈ domain} (ht : t ∈ Ioo c 1)
     (hf : FKMLDouble.twoFree f) (hm : ∀ n, AEMeasurable (Q n) P) (h : MultiFit s hp false f Q) :
-    TendstoInDistribution (fun n w ↦ joint true ((m,σ),t,c) t (transitionRates t) n (Q n w))
-      atTop (jointReport true ((m,σ),t,c) t ∘ transitionData ∘
+    TendstoInDistribution (fun n w ↦ joint true ((m, σ), t, c) t (transitionRates t) n (Q n w))
+      atTop (jointReport true ((m, σ), t, c) t ∘ transitionData ∘
         fun z ↦ (project ht (shapes t f) (bothReport t z)).1) (fun _ ↦ P) (experiment t) := by
-  have he : canonicalFit true ((m,σ),t,c) ((m,σ),t,c) = trueParam c t := by
+  have he : canonicalFit true ((m, σ), t, c) ((m, σ), t, c) = trueParam c t := by
     norm_num [canonicalFit,standard_self c hp,FKMLTransition.reflectChart,trueParam]
   refine joint_limit s true (show 0 < t by linarith [ht.1]) he
     (transition_rates_pos t) (root_critical.prodMk_nhds (root_ratio ht)) hm h ?_

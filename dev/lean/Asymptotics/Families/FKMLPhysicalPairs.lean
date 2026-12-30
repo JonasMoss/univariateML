@@ -73,8 +73,8 @@ theorem pair_limit {hp : p ∈ domain} (mirror : Bool) (ht : 0 < t)
   have H := k.solve_limit (Q := fun n w ↦ canonicalFit mirror p (Q n w))
     ht (fun n ↦ hx.measurable.comp_aemeasurable (hm n)) hc hk hr hz hl
   have hg : Continuous (fun z : (ℝ × ℝ) × Chart ↦ (z.1,physicalError mirror p z.2)) := by
-    cases mirror <;> simp only [physicalError, lengths, unreflect, Bool.false_eq_true, ↓reduceIte] <;>
-      fun_prop
+    cases mirror <;>
+      simp only [physicalError, lengths, unreflect, Bool.false_eq_true, ↓reduceIte] <;> fun_prop
   refine (H.continuous_comp hg).congr (fun n ↦ ae_of_all _ fun w ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
   rw [Function.comp_apply,← he]
   have hx' := div_pos (show 0 < c by norm_num) hp.1
@@ -82,40 +82,42 @@ theorem pair_limit {hp : p ∈ domain} (mirror : Bool) (ht : 0 < t)
   · exact Prod.ext rfl (errors_units p hx' (k.rates (R n)) (Q n w))
   exact Prod.ext rfl (errors_reflected p hx' (k.originalRates true (R n)) (Q n w))
 
-theorem double_pair {hp : ((m,σ),c,c) ∈ domain} (hk : k.covers false f)
+theorem double_pair {hp : ((m, σ), c, c) ∈ domain} (hk : k.covers false f)
     (hm : ∀ n, AEMeasurable (Q n) P) (h : MultiFit s hp false f Q) :
-    TendstoInDistribution (fun n w ↦ k.statistic false ((m,σ),c,c) c (doubleRates n) (Q n w))
-      atTop (k.report false ((m,σ),c,c) c 1 ∘ fun z ↦ (doubleData (FKMLDouble.report f z)).1)
+    TendstoInDistribution (fun n w ↦ k.statistic false ((m, σ), c, c) c (doubleRates n) (Q n w))
+      atTop (k.report false ((m, σ), c, c) c 1 ∘ fun z ↦ (doubleData (FKMLDouble.report f z)).1)
       (fun _ ↦ P) FKMLDouble.law := by
   have hr : ∀ᶠ n in atTop, (doubleRates n).2 ≠ 0 :=
     (eventually_gt_atTop 1).mono fun _ hn ↦ (FKMLDouble.rate_pos hn).ne'
+  have hj := (double_joint s hm h).continuous_comp continuous_fst
   refine pair_limit s false (by norm_num : 0 < c) (standard_self c hp) hr
-    (tendsto_const_nhds.congr' (hr.mono fun _ hn ↦ (div_self hn).symm)) hm h ?_
-    ((double_joint s hm h).continuous_comp continuous_fst)
+    (tendsto_const_nhds.congr' (hr.mono fun _ hn ↦ (div_self hn).symm)) hm h ?_ hj
   obtain ⟨M,_,hf,he⟩ := double s hm h
   filter_upwards [hf,he] with w hw hw'
   filter_upwards [eventually_ge_atTop 3,hw'] with n hn he'
   have hz := (hw n hn).1
   rw [he'] at hz
   obtain ⟨_,hl,hs,ha,hb⟩ := hz
-  change k.holds c (standardized c ((m,σ),c,c) Q n w)
+  change k.holds c (standardized c ((m, σ), c, c) Q n w)
   cases k <;> simp only [covers,holds,Bool.false_eq_true,↓reduceIte] at hk ⊢ <;> tauto
 
-open FKMLTransition (experiment project shapes bothReport)
+open FKMLTransition (experiment project bothReport)
 
 theorem ratio_zero (ht : t ∈ Ioo c 1) :
     Tendsto (fun n ↦ (transitionRates t n).1/(transitionRates t n).2) atTop (𝓝 0) := by
-  simpa only [FKMLTransition.Single.coef,FKMLTransition.Single.slope,mul_one,transitionRates]
-    using FKMLTransition.Single.scale.coef_zero ht
+  have h := FKMLTransition.Single.scale.coef_zero ht
+  unfold FKMLTransition.Single.coef at h
+  simpa only [FKMLTransition.Single.slope,mul_one,transitionRates] using h
 
 def endpoints (ht : t ∈ Ioo c 1) (f : Free) (z : FKMLTransition.Input) :=
-  (project ht (shapes t f) (bothReport t z)).1.1
+  (project ht (FKMLTransition.shapes t f) (bothReport t z)).1.1
 
-theorem transition_pair {hp : ((m,σ),c,t) ∈ domain} (ht : t ∈ Ioo c 1)
+theorem transition_pair {hp : ((m, σ), c, t) ∈ domain} (ht : t ∈ Ioo c 1)
     (hf : FKMLDouble.twoFree f) (hk : k.covers true f)
     (hm : ∀ n, AEMeasurable (Q n) P) (h : MultiFit s hp true f Q) :
-    TendstoInDistribution (fun n w ↦ k.statistic false ((m,σ),c,t) t (transitionRates t n) (Q n w))
-      atTop (k.report false ((m,σ),c,t) t 0 ∘ endpoints ht f) (fun _ ↦ P) (experiment t) := by
+    TendstoInDistribution
+      (fun n w ↦ k.statistic false ((m, σ), c, t) t (transitionRates t n) (Q n w))
+      atTop (k.report false ((m, σ), c, t) t 0 ∘ endpoints ht f) (fun _ ↦ P) (experiment t) := by
   refine pair_limit s false (show 0 < t by linarith [ht.1]) (standard_self c hp)
     ((transition_rates_pos t).mono fun _ hn ↦ hn.2) (ratio_zero ht) hm h ?_
     ((transition_joint s ht hf hm h).continuous_comp continuous_fst)
@@ -125,15 +127,16 @@ theorem transition_pair {hp : ((m,σ),c,t) ∈ domain} (ht : t ∈ Ioo c 1)
   have hz := (hw n hn).1
   rw [he'] at hz
   obtain ⟨_,hl,hs,ha,hb⟩ := hz
-  change k.holds t (standardized c ((m,σ),c,t) Q n w)
+  change k.holds t (standardized c ((m, σ), c, t) Q n w)
   cases k <;> simp only [covers,holds,↓reduceIte] at hk ⊢ <;> tauto
 
-theorem transition_right_pair {hp : ((m,σ),t,c) ∈ domain} (ht : t ∈ Ioo c 1)
+theorem transition_right_pair {hp : ((m, σ), t, c) ∈ domain} (ht : t ∈ Ioo c 1)
     (hf : FKMLDouble.twoFree f) (hk : k.covers true f)
     (hm : ∀ n, AEMeasurable (Q n) P) (h : MultiFit s hp false f Q) :
-    TendstoInDistribution (fun n w ↦ k.statistic true ((m,σ),t,c) t (transitionRates t n) (Q n w))
-      atTop (k.report true ((m,σ),t,c) t 0 ∘ endpoints ht f) (fun _ ↦ P) (experiment t) := by
-  have he : canonicalFit true ((m,σ),t,c) ((m,σ),t,c) = trueParam c t := by
+    TendstoInDistribution
+      (fun n w ↦ k.statistic true ((m, σ), t, c) t (transitionRates t n) (Q n w))
+      atTop (k.report true ((m, σ), t, c) t 0 ∘ endpoints ht f) (fun _ ↦ P) (experiment t) := by
+  have he : canonicalFit true ((m, σ), t, c) ((m, σ), t, c) = trueParam c t := by
     norm_num [canonicalFit,standard_self c hp,FKMLTransition.reflectChart,trueParam]
   refine pair_limit s true (show 0 < t by linarith [ht.1]) he
     ((transition_rates_pos t).mono fun _ hn ↦ hn.2) (ratio_zero ht) hm h ?_
@@ -144,7 +147,7 @@ theorem transition_right_pair {hp : ((m,σ),t,c) ∈ domain} (ht : t ∈ Ioo c 1
   have hq := FKMLTransition.mirror_holds.mpr (hw n hn).1
   rw [he'] at hq
   obtain ⟨_,hl,hs,ha,hb⟩ := hq
-  change k.holds t (FKMLTransition.reflectChart (standardized c ((m,σ),t,c) Q n w))
+  change k.holds t (FKMLTransition.reflectChart (standardized c ((m, σ), t, c) Q n w))
   cases k <;> simp only [covers,holds,↓reduceIte] at hk ⊢ <;> tauto
 
 end Asymptotics.FKMLUnits.Pair
