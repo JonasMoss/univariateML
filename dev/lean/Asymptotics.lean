@@ -765,6 +765,7 @@ public import Asymptotics.Families.FKMLUnique
 public import Asymptotics.Families.FKMLUniqueSample
 public import Asymptotics.Families.FKMLContactLowerSelection
 public import Asymptotics.Families.FKMLContactSharpClearance
+public import Asymptotics.Families.FKMLContactClearanceLaw
 public import Asymptotics.Basic.BinaryDecision
 public import Asymptotics.Basic.SelectionPriority
 public import Asymptotics.Basic.BoundaryQuadratic
