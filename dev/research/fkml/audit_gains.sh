@@ -26,6 +26,7 @@ expected.update(f"{pair}_{i:04b}" for pair in ("cc", "cf", "fc") for i in range(
 expected.update(f"contact_{kind}_{side}" for kind in ("gain", "zero", "location", "scale", "shared") for side in ("left", "right"))
 expected.update(f"{pair}{suffix}_{i:04b}" for pair in ("er", "re")
                 for suffix in ("", "_ratio") for i in range(16))
+expected.update(f"window_{side}_{i:04b}" for side in ("left", "right") for i in range(16))
 log = Path(sys.argv[1]).read_text()
 reports = re.findall(r"'GainChecks\.(\w+)' depends on axioms:\s*\[([^]]*)\]", log)
 names = {name for name, _ in reports}

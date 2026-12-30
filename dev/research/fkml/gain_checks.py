@@ -110,6 +110,31 @@ def fast_regular(bits, right, critical):
   {law} s {d} hq ht hr hm hf hn hg""")
 
 
+def fast_contact(bits, right):
+    """Transfer an actual physical maximizing choice into the bounded gain comparison."""
+    flags = bits[:2] + bits[2:][::-1] if right else bits
+    f = free(flags)
+    d = str(right).lower()
+    side = "right" if right else "left"
+    a = f"(FKMLMixed.orient {d} q)"
+    emit(f"window_{side}_{bits}", f"""(hq : q ∈ domain)
+    (ha : {a}.2.1 = 1) (ht : {a}.2.2 ∈ Ico (1/2:ℝ) 1)
+    (hm : ∀ n, AEMeasurable (z n) P) (h : FKMLMixed.MultiFit s hq {d} {f} z) :
+    let u := FKMLContact.sideSample s {d}
+    let t := {a}.2.2
+    ∃ M : ℕ → Ω → Chart, (∀ n, AEMeasurable (M n) P) ∧ FKMLContact.GlobalFit u t {f} M ∧
+      ∀ B > (0:ℝ), ∀ ε > (0:ℝ), ∀ᶠ i in Face.highProbability P,
+        let n := i.1
+        let w := i.2
+        let y := FKMLContact.Vector.witness u t {f} n w (M n w)
+        |y.1.2-1|+|y.2.1-1| ≤ B/Real.sqrt (n:ℝ) →
+        |FKMLContact.bothShift t (M n w)| ≤ B/FKMLContact.profileRate t n →
+        |sampleGain s q z n w - (FKMLContact.spacingGain u t {f} n w +
+          FKMLContact.fittedPole u t M n w + FKMLContact.fittedGaussian u t {f} M n w)| ≤
+          ε*(1+|FKMLContact.fittedPole u t M n w|) :=
+  FKMLContact.physical_window s {d} hq ha ht hm h""")
+
+
 def regular_contact(bits, right):
     """Compare the full fit against each mask in physical order, including the null."""
     flags = bits[:2] + bits[2:][::-1] if right else bits
@@ -190,7 +215,7 @@ import Asymptotics.Families.FKMLContactShapeGain
 import Asymptotics.Families.FKMLContactSharedGain
 import Asymptotics.Families.FKMLCriticalRatio
 import Asymptotics.Families.FKMLMixedRatio
-import Asymptotics.Families.FKMLContactVectorRatio
+import Asymptotics.Families.FKMLContactFastGainFit
 import Asymptotics.Edge.Poisson
 import Mathlib.Tactic
 open Set Filter Topology MeasureTheory ProbabilityTheory Asymptotics
@@ -216,4 +241,5 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
         contact(right)
         for i in range(16):
             regular_contact(f"{i:04b}", right)
+            fast_contact(f"{i:04b}", right)
     print("end GainChecks")
