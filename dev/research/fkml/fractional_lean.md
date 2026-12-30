@@ -281,9 +281,36 @@ must use the same paths. The [equal-shape theorem](../../lean/Asymptotics/Famili
 uses the [unique linked maximum](../../lean/Asymptotics/Families/FKMLLinkedLimit.lean),
 whose gain lies strictly between zero and $G_L+G_R$ almost surely.
 
-These are pointwise results. They do not justify switching between the
-two formulas uniformly as $t-r$ tends to zero. Test inversion for location
-alone and scale alone remains separate.
+## Linked inversion
+
+The null specifies **three** physical coordinates. With location free,
+it specifies scale and both shapes (mask 1000). With scale free, it
+specifies location and both shapes (0100). For each candidate with shapes
+$t,r$ in $(1/2,1)$, form a reference variable by adding twice the lost
+gain above to an independent chi-square variable with two degrees of
+freedom. The Poisson terms in the loss use the same paths. In particular
+the linked gain at equality cannot be simulated independently of the
+two unlinked maxima.
+
+[FKMLLinkedCoverage](../../lean/Asymptotics/Families/FKMLLinkedCoverage.lean)
+proves that the reference distribution is atomless and that its quantile
+has probability $p$ below or at it for every $0<p<1$ (`calibrated`).
+The candidate belongs to `confidenceSet` if there exists a permitted
+fit within half this quantile of every unrestricted log total. This
+definition needs no simultaneous choice over candidate values. Theorems
+`coverage` and `coverage_event` give pointwise limiting coverage $p$ and
+null measurability of the inclusion event for $n\ge3$.
+
+[FKMLLinkedPhysical](../../lean/Asymptotics/Families/FKMLLinkedPhysical.lean)
+proves `coverage_iff` by cancelling the common finite log Jacobian, including
+comparisons with zero likelihood. For iid quantile samples at any real
+location and positive scale, `physical_coverage` and `physical_event`
+give the corresponding assertions in original units. Theorem `mirror`
+identifies the reflected observations almost surely and proves coverage
+with shapes swapped and location negated. These are pointwise laws. They
+give no uniform rule for switching reference laws as $t-r$ tends to zero,
+or guarantee of a connected confidence set. See the
+[typed checks and audit](asymptotics.md#optimized-likelihoods-in-lean).
 
 ## What is optimized
 

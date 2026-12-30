@@ -2025,6 +2025,60 @@ uniform convergence therefore gives the stated restricted criterion.
 The small-ball concavity argument now applies in the new **linear**
 coordinates, proving the extension.
 
+## Optimized likelihoods in Lean
+
+Use iid quantile samples at fixed truth. Compare fits with **true** held
+values on the same observations. A gain is the optimized log total minus
+the log total at truth. The ratio statistic for nested fits is twice the
+difference of their gains.
+
+* **Regular pair.** [FKMLRegularGain](../../lean/Asymptotics/Families/FKMLRegularGain.lean)
+  allows arbitrary location, positive scale, both shapes in $[-1,1/2)$
+  and any two hold masks, including the simple null. The selections
+  must be a.e. measurable at each size and maximize almost surely
+  eventually. Theorem `gain_eq_total` identifies the sum of real log
+  differences with the difference of the extended totals almost surely
+  eventually. The real log convention at zero only extends the statistic
+  before this identity applies. Theorem `gain_expansion` approximates
+  each gain by the negative minimum of the Gaussian quadratic on the
+  corresponding cone, evaluated at the normalized score. Thus
+  `joint_gains` uses one Gaussian vector with the information covariance
+  for both cones and `ratio_law` gives twice the contrast. At a lower
+  shape bound the projection can bind. No general Wilks conclusion is
+  implicit in this statement.
+* **Two fractional sides.** [FKMLJointLR](../../lean/Asymptotics/Families/FKMLJointLR.lean)
+  gives `mle_gain` and `likelihood_ratio` against truth for the full fit
+  with both shapes in $(1/2,1)$ in gap units. The
+  [profile inventory](fractional_lean.md#shape-profiles-and-confidence-sets)
+  covers the three shape restrictions, three physical restrictions, six
+  crossed restrictions and two linked restrictions of the full fit.
+  The comparisons use a common score and common endpoint paths.
+* **Critical sides.** [FKMLDoubleGlobal](../../lean/Asymptotics/Families/FKMLDoubleGlobal.lean)
+  gives `global_mle` including gain for every nonempty mask at $(1/2,1/2)$.
+  With a critical and a fractional side the
+  [total ratio](../../lean/Asymptotics/Families/FKMLTransitionTotal.lean)
+  and [singleton](../../lean/Asymptotics/Families/FKMLTransitionOneRatio.lean)
+  theorems give gains against truth in either orientation. These results
+  use the standardized fits and hypotheses in the
+  [guide](README.md#lean-coverage-of-estimator-limits).
+* **Other edges.** The [mixed peak](../../lean/Asymptotics/Families/FKMLMixedPeak.lean)
+  describes the compensated power criterion. Estimator limits on the mixed,
+  critical–regular and [single-contact](contact.md) edges alone do not
+  identify the optimized physical log total. Uniform-corner comparisons
+  have their own [spacing laws](contact.md). Track further global value
+  transfers and common-sample contrasts in
+  [#164](https://github.com/JonasMoss/univariateML/issues/164).
+
+Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
+from the repository root, dropping the package override for local Lake.
+At [91b2f3368](https://github.com/JonasMoss/univariateML/commit/91b2f3368be90de62081369654d0880924aa5a27)
+the [audit](audit_gains.sh) built `FKMLRegularGain` and `FKMLLinkedPhysical`
+including `FKMLLinkedCoverage`. All 27 [typed applications](gain_checks.py)
+passed, covering the full fit against 15 proper regular restrictions and
+the two linked nulls in both orientations at each rate ordering and a tie.
+The transitive check found 286 modules, 5,377 theorems and no axioms
+outside `propext`, `Classical.choice` and `Quot.sound`.
+
 ## Selection at the lower bounds
 
 In either chart the vector of exact lower-bound indicators for the
