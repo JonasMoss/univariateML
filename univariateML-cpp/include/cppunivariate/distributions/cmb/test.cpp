@@ -1,5 +1,6 @@
 #include "test_support.hpp"
 #include "cppunivariate/distributions/cmb/mle.hpp"
+#include <cstdint>
 #include <vector>
 #include <random>
 TEST_CASE("cmb golden and moment score") {
@@ -202,7 +203,7 @@ TEST_CASE("cmb free size symmetric held probability faces") {
 
 TEST_CASE("cmb truncated entropy dual bounds a two-coordinate grid") {
   const std::vector<int> x{0,1,2,2,3,4};
-  double upper=0;std::size_t work=0;
+  double upper=0;std::uint64_t work=0;
   REQUIRE(cppunivariate::cmb_detail::truncated_upper({x.data(),x.size()},8,upper,work,1000000));
   for(int ia=-12;ia<=12;++ia)for(int iv=-4;iv<=12;++iv) {
     const double a=ia*.25,nu=iv*.25;
@@ -252,7 +253,7 @@ TEST_CASE("cmb fixed-size entropy dual certifies moment solves") {
   for(double p:{nan,.3}) {
     const auto fit=cppunivariate::cmb_mle({x.data(),x.size()},7,1e-10,100,p,nan);
     REQUIRE(fit.status==cppunivariate::CmbStatus::Ok);
-    std::size_t work=0;
+    std::uint64_t work=0;
     const auto candidate=cppunivariate::cmb_detail::size_candidate({x.data(),x.size()},7,p,1e-10,100,work,1000000);
     REQUIRE(candidate.status==cppunivariate::CmbStatus::Ok);
     CHECK(candidate.logLik==doctest::Approx(fit.logLik).epsilon(1e-8));
@@ -328,7 +329,7 @@ TEST_CASE("cmb superlevel probability bounds are conservative") {
 
 TEST_CASE("cmb fixed-odds solver handles a near-endpoint starting step") {
   const std::vector<int> x{0,0,1,2,3,4};
-  std::size_t work=0;
+  std::uint64_t work=0;
   const auto f=cppunivariate::cmb_detail::size_candidate_rescue({x.data(),x.size()},101,.5,1e-10,100,work,10000000);
   REQUIRE(f.status==cppunivariate::CmbStatus::Ok);
   double upper=0;
@@ -350,7 +351,7 @@ TEST_CASE("cmb golden free size is certified and agrees with dense profiles") {
     CHECK(fit.size==(std::isnan(prob)?16.:10.));
     double best=-INFINITY;
     for(int N=7;N<=300;++N) {
-      std::size_t work=0;
+      std::uint64_t work=0;
       const auto f=cppunivariate::cmb_detail::size_candidate_rescue(data,N,prob,1e-10,100,work,10000000);
       REQUIRE(f.status==cppunivariate::CmbStatus::Ok);
       double upper=0;
@@ -385,7 +386,7 @@ TEST_CASE("cmb: structured stop payloads") {
 
 TEST_CASE("cmb: explicit work exhaustion differs from numerical iteration failure") {
   const std::vector<int> x{0,1};
-  std::size_t work=0;
+  std::uint64_t work=0;
   const auto r=cppunivariate::cmb_detail::size_candidate({x.data(),x.size()},1,NAN,1e-10,100,work,0);
   CHECK(r.status==cppunivariate::CmbStatus::IterationFailure);
   CHECK(r.stop_detail.budget_exhausted);
