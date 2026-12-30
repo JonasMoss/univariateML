@@ -479,6 +479,16 @@ public import Asymptotics.Families.FKMLUniformScore
 public import Asymptotics.Families.FKMLUniformFull
 public import Asymptotics.Families.FKMLCollapse
 public import Asymptotics.Families.FKMLGlobalBase
+public import Asymptotics.Families.FKMLUnits
+public import Asymptotics.Families.FKMLEventual
+public import Asymptotics.Families.FKMLPhysicalFit
+public import Asymptotics.Families.FKMLCanonical
+public import Asymptotics.Families.FKMLPhysicalLaws
+public import Asymptotics.Families.FKMLCoefficientRecovery
+public import Asymptotics.Families.FKMLPhysicalJoint
+public import Asymptotics.Families.FKMLRestrictedRecovery
+public import Asymptotics.Families.FKMLPhysicalPairs
+public import Asymptotics.Families.FKMLCriticalPhysical
 public import Asymptotics.Families.FKMLGlobalBridge
 public import Asymptotics.Families.FKMLGlobalCompact
 public import Asymptotics.Families.FKMLGlobalConsistency
@@ -752,6 +762,10 @@ public import Asymptotics.Families.FKMLProfileSelection
 public import Asymptotics.Families.FKMLProfileStationary
 public import Asymptotics.Families.FKMLProfileWilks
 public import Asymptotics.Families.FKMLUnique
+public import Asymptotics.Families.FKMLUniqueSample
+public import Asymptotics.Families.FKMLContactLowerSelection
+public import Asymptotics.Families.FKMLContactSharpClearance
+public import Asymptotics.Families.FKMLContactClearanceLaw
 public import Asymptotics.Basic.BinaryDecision
 public import Asymptotics.Basic.SelectionPriority
 public import Asymptotics.Basic.BoundaryQuadratic

@@ -198,7 +198,7 @@ private theorem criterion_zero {c : ℝ} (hc : 0 < c) :
     exact (criterion_int ht hr hint).mono'
       (criterion_measurable (t := t) (r := r) c).aestronglyMeasurable
       (Eventually.of_forall (criterion_bound (t := t) (r := r) hc.le))
-  have he := ends ht hr e
+  have he := ends ⟨ht.1.le, ht.2⟩ hr e
   have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto zero_lt_one hder hi
     (trunc_end hc he.1) (trunc_end hc he.2)
   rwa [intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo, sub_zero] at h

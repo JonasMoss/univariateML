@@ -29,7 +29,7 @@ variable {q : Chart} {p : ℝ} {h : ScoreSpace}
 /-- The opposite tail cost is negligible even without a shrinking step. -/
 private theorem shift_cost (b : ℝ) {a : ℝ} (ha : a < 1) :
     Tendsto (fun p : ℝ ↦ p ^ (-a) * cost b (1 - p)) (𝓝[>] 0) (𝓝 0) := by
-  have hc := slow_cost b (show (a + 1) / 2 < 1 by linarith)
+  have hc := slow_cost b (show (a + 1) / 2 ≤ 1 by linarith)
     (show 0 < (1 - a) / 2 by linarith)
   rwa [show (1 - a) / 2 - (a + 1) / 2 = -a by ring] at hc
 

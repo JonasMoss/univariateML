@@ -5,6 +5,10 @@ Use the [FKML coordinates and one-sided endpoint density](theory.md).
 Every shape, held or free, belongs to the fitted square. Samples are finite
 and nonempty. Holding a median or IQR gives different constraints.
 
+For iid samples, the [prefix argument](selection.md#uniqueness-for-every-mask)
+combines generic uniqueness with consistency to characterize exactly
+when the maximizer is almost surely eventually unique.
+
 ## Almost-everywhere uniqueness conditional on attainment
 
 Fix the holds and positive integer counts at $m$ ordered distinct levels.

@@ -174,6 +174,7 @@ their existing certification status.
 * [All 15 free subsets, collapse and generic uniqueness](subsets.md)
 * [Estimator and likelihood-gain laws below shape one](asymptotics.md)
 * [Contact edges and the uniform corner](contact.md)
+* [Exact uniqueness, shape selection and endpoint clearance](selection.md)
 * [Moving shapes near one half and one](transitions.md)
 * [Adversarial checks and proof review](review.md)
 * [Actual uniform fits on paired samples](uniform_fit.md)
@@ -190,42 +191,6 @@ laws certifies the output of the numerical search.
 
 ## Lean coverage of estimator limits
 
-### Scope of the six rows in [#142](https://github.com/JonasMoss/univariateML/issues/142)
-
-The source audit at `90a965a15` found all 15 nonempty choices of free
-coordinates in each row. The theorem hypotheses differ. Here R denotes
-$[-1,1/2)$, C denotes $1/2$, F denotes $(1/2,1)$ and E denotes $1$.
-
-| Shapes, in either order | Entry points | True location and scale | Global maximization almost surely |
-|---|---|---|---|
-| RC | [`regime_limit`](../../lean/Asymptotics/Families/FKMLCriticalHeld.lean) with [`MultiFit`](../../lean/Asymptotics/Families/FKMLMultiTrial.lean) | arbitrary, positive scale | eventually |
-| CC | [`global_mle`](../../lean/Asymptotics/Families/FKMLDoubleGlobal.lean) with [`GlobalFit`](../../lean/Asymptotics/Families/FKMLDoubleLocalization.lean) | $(1,1/2)$ | every $n\ge3$ |
-| CF | [eleven multi-parameter fits](../../lean/Asymptotics/Families/FKMLTransitionTotal.lean) and [four singles](../../lean/Asymptotics/Families/FKMLTransitionOneRatio.lean) with [`GlobalFit`](../../lean/Asymptotics/Families/FKMLTransitionFit.lean) or [`RightFit`](../../lean/Asymptotics/Families/FKMLTransitionReflect.lean) | $(1,1/2)$ | every $n\ge3$ |
-| RE, CE, FE | [single-contact declarations and audit](contact.md#one-contact-side) with [`GlobalFit`](../../lean/Asymptotics/Families/FKMLContactFit.lean) or [`RightFit`](../../lean/Asymptotics/Families/FKMLContactReflect.lean) | $(1,1)$ | every $n\ge3$ |
-
-The [90 contact applications](contact_limits.py) count three rows, two
-orientations and 15 masks. They do not test the critical rows without a
-contact. The [double-critical statistic](../../lean/Asymptotics/Families/FKMLDoubleTransfer.lean)
-reports endpoint and shape errors together with the likelihood gain.
-
-For the full scope of #142, the last five rows need a formal transfer to
-general physical units and eventually maximizing choices. For target
-scale $s$ in the table, transform observations by
-$y=1+s(x-\mu_0)/\sigma_0$, apply the same affine map to location and
-multiply scale by $s/\sigma_0$. This preserves the holds and adds
-$n\log(\sigma_0/s)$ to the log likelihood. A reflection about one
-negates the location error and exchanges the shapes. The inverse
-transformation must also be applied to the reported coefficient errors.
-
-An eventually maximizing sequence can disagree with a global fit at
-arbitrarily large finite sample sizes on different paths. A transfer
-can use the [measurable selection](../../lean/Asymptotics/Families/FKMLStrongSelection.lean)
-on failures of the held maximization test. This requires a measurable test
-and a proof that the replacement preserves the limit. The table records
-the current hypotheses. Neither reduction is assumed in the coverage count.
-
-### Results by regime
-
 * [Extreme spacings](../../lean/UnivariateML/Family/FKMLExtremes.lean)
   bounds the joint survival error and power-law gap correction.
 * [Uniform spacings and FKML gaps](../../lean/Asymptotics/Families/FKMLWindows.lean)
@@ -241,6 +206,11 @@ the current hypotheses. Neither reduction is assumed in the coverage count.
   holds at every fixed truth on the closed square. All correctly held
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
+* [Physical limits on the critical lines and contact edges](physical_limits.md)
+  cover RC, CC, CF, RE, CE and FE in both orders. All 15 masks allow
+  arbitrary true location, positive scale and measurable choices maximizing
+  almost surely eventually. The guide gives coefficient rates, reflection
+  signs and the [165-case Lean check](physical_limits.py).
 * With a critical side and a fractional side, Lean proves the
   [joint endpoint optimizer, gain and shape-score law](../../lean/Asymptotics/Families/FKMLTransitionOracle.lean)
   for the separated criterion. The [hold geometry](../../lean/Asymptotics/Families/FKMLTransitionDirections.lean)
@@ -263,8 +233,10 @@ the current hypotheses. Neither reduction is assumed in the coverage count.
   [critical shape](../../lean/Asymptotics/Families/FKMLTransitionCritical.lean),
   [location and scale](../../lean/Asymptotics/Families/FKMLTransitionLinked.lean).
 * At $(1/2,1/2)$ Lean proves [all 15 global MLE laws and their gains](../../lean/Asymptotics/Families/FKMLDoubleGlobal.lean).
-  The two endpoint errors have rate $\sqrt{n\log n}$ and the ordinary
-  shape errors have rate $\sqrt n$. The [joint score law](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
+  The two endpoint errors have rate $\sqrt{n\log n}$. Shape errors
+  in the remaining directions have rate $\sqrt n$. The
+  [physical laws](physical_limits.md#coefficient-rates) recover the faster
+  coefficient rates for singletons and pairs. The [joint score law](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
   gives independent Gaussian blocks before projection onto the directions
   allowed by the holds. The [shape gain bound](../../lean/Asymptotics/Families/FKMLDoublePath.lean)
   allows arbitrarily small positive fitted gaps. No preliminary rate
@@ -289,7 +261,7 @@ the current hypotheses. Neither reduction is assumed in the coverage count.
   slow shape constraint at $r=-1$. See the [proof guide](mixed/README.md).
 * [One contact side](contact.md#one-contact-side) covers all 15 nonempty
   free subsets in Lean for each regular, critical and fractional opposite
-  side at $\mu_0=\sigma_0=1$. Both orientations are covered. The
+  side. The [physical transfer](physical_limits.md) applies to both orientations. The
   [regular projection](../../lean/Asymptotics/Families/FKMLContactVectorLimit.lean)
   includes the lower shape bound at $r=-1$. With both shapes and at least
   one of location and scale free, the [critical and fractional laws](../../lean/Asymptotics/Families/FKMLContactBothLimit.lean)
@@ -346,8 +318,11 @@ the current hypotheses. Neither reduction is assumed in the coverage count.
   verifies the one-sided optimum and the uniform quadrant selection
   criterion, including deterministic held-location reductions.
 
-Linked test inversion and nonuniform contact
-selection probabilities remain outside the Lean results. The main
+The [selection audit](selection.md#uniform-check-and-evidence) verifies
+eventual uniqueness with the uniform interval exception, exact lower-face
+selection at held location and scale, and the clearance bound at a moving
+single contact. The moving-contact selection probabilities and linked test
+inversion remain outside the Lean results. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
 

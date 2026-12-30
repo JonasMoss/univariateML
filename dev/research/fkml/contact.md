@@ -613,9 +613,17 @@ one-half claim. With both shapes held the fit is always uniform.
 
 ## One contact side
 
+See [exact selection and endpoint clearance](selection.md#a-single-contact)
+for the additional face comparisons and their Lean coverage.
+
 **Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
-At $\mu_0=\sigma_0=1$, Lean proves the estimator limits for all 15 nonempty
-free subsets in each regime, with either side at contact. The opposite
+The [physical transfer](physical_limits.md) covers all 15 nonempty free
+subsets in each regime at arbitrary location and positive scale, with
+either side at contact. It permits a measurable global maximizer from
+a random sample size onward. The canonical statements below use
+$\mu_0=\sigma_0=1$ and maximize almost surely for every $n\ge3$.
+Finite-sample equalities refer to those canonical choices. For an eventual
+maximizer they apply once the choices agree. The opposite
 shape $r$ is regular on $[-1,1/2)$, critical at $1/2$ and fractional on
 $(1/2,1)$. In the formulas below the contact shape comes first.
 
@@ -719,8 +727,10 @@ observation by [$n^{-9/8}$](../../lean/Asymptotics/Families/FKMLContactFreeRate.
 with probability tending to one. [Fixing the clearance](../../lean/Asymptotics/Families/FKMLContactSliceMax.lean)
 at that value changes the maximized log likelihood by $o_p(1)$ and
 preserves the opposite endpoint. This allows the other parameters to be
-compared on a common support. The count covers joint estimator laws.
-Likelihood gains and exact selection probabilities are separate questions.
+compared on a common support. The [sharper bound](selection.md#what-lean-verifies)
+gives tight clearance after multiplying by $n$ times the contact shape
+rate. The count covers joint estimator laws. Likelihood gains and exact
+selection probabilities are separate questions.
 
 ### Rechecking the one-contact laws
 
@@ -1065,11 +1075,12 @@ yields $n^{3/2}x_*=\sqrt n\hat c_j+o_p(1)$, as claimed.
 
 ## Limits of the argument
 
-The contact proof does not establish general uniqueness of finite
-maximizers. The finer clearance assertions above use uniform truth with both
-location and scale free. The leading joint
-laws for the other contact fits alone do not settle every exact
-active set or smaller clearance scale. Shapes outside the fitted
+The [prefix theorem](selection.md#uniqueness-for-every-mask) gives eventual
+uniqueness except for the uniform location interval at held scale. The
+finer clearance proof above uses uniform truth with both location and
+scale free. At a [single moving contact](selection.md#exact-selection-with-a-moving-endpoint)
+the exact indicator and leading clearance constant require a separate
+derivative comparison. Shapes outside the fitted
 square and holds in median–IQR coordinates are separate problems.
 The [uniform-truth results](#free-location-and-scale-in-lean) are formalized
 in Lean. The [one-contact estimator laws](#one-contact-side) are also formalized

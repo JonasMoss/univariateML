@@ -1,0 +1,95 @@
+"""Generate typed tests for exact FKML selection (#165). See audit_selection.sh."""
+from itertools import product
+
+
+def emit(name, hypotheses, conclusion, proof):
+    print(f"theorem {name} {hypotheses} :\n    {conclusion} := by\n  {proof}")
+    print(f"#print axioms {name}\n")
+
+
+def uniqueness(mask, bits, uniform):
+    """Use the true held values. Check both sides of the uniform exception."""
+    loc, scale, _, _ = mask
+    shapes = "1, 1" if uniform else "a, b"
+    p = f"((m, σ), {shapes})"
+    values = ("m", "σ", "1", "1") if uniform else ("m", "σ", "a", "b")
+    opts = ["none" if free else f"(some {v})" for free, v in zip(mask, values)]
+    holds = " ".join(opts)
+    hyp = f"(hp : {p} ∈ domain) (s : IIDSample P (Strong.law {p}))"
+    proof = f"have h : {p} ∈ FKMLGlobal.holds {holds} := by simp [FKMLGlobal.holds, allowed]\n  "
+    if uniform and loc and not scale:
+        goal = f"∀ᵐ w ∂P, ∀ n ≥ 2, ∀ᶠ v in 𝓝 m, Winner s {holds} n w ((v, σ), 1, 1)"
+        emit(f"interval_{bits}", hyp, goal,
+             proof + "exact uniform_interval hp s h rfl rfl (by simp)")
+        return
+    if not uniform:
+        hyp += " (hne : (a, b) ≠ ((1 : ℝ), (1 : ℝ)))"
+    hu = "(by simp)" if uniform else "(.inl hne)"
+    goal = (f"(∀ᵐ w ∂P, ∀ᶠ n in atTop, ∃! q, Winner s {holds} n w q) ∧\n    "
+            f"(∀ᶠ i in highProbability P, ∃! q, Winner s {holds} i.1 i.2 q)")
+    kind = "uniform" if uniform else "unique"
+    emit(f"{kind}_{bits}", hyp, goal,
+         proof + f"exact ⟨eventual_unique hp s h {hu}, unique_highProbability hp s h {hu}⟩")
+
+
+def uniform_probability(mask, bits):
+    """The centered uniform comparison tests equality of both shapes to one."""
+    left, right = mask[2:]
+    flags = f"(fun j : Bool ↦ if j then {str(right).lower()} else {str(left).lower()})"
+    region = f"(Uniform.centered m {flags})"
+    hyp = (f"(hs : 0 < σ) (s : IIDSample P (Strong.law (Uniform.param m σ)))\n    "
+           f"(Q : ℕ → Ω → Chart) (hm : ∀ n, Measurable (Q n))\n    "
+           f"(h : ∀ᶠ i in highProbability P, Q i.1 i.2 ∈ {region} ∧\n    "
+           f"IsMaxOn (extendedTotal s logE i.1 i.2) {region} (Q i.1 i.2))")
+    prob = ("1", "1 / 2", "0")[left + right]
+    emit(f"centered_{bits}", hyp,
+         f"Tendsto (fun n ↦ P {{w | (Q n w).2 = (1, 1)}}) atTop (𝓝 ({prob}))",
+         f"simpa using Uniform.selection_probability s hs {flags} Q hm h")
+
+
+def contact(mask, bits, right):
+    loc, scale, free, opp = mask
+    side, shape = ("right", "1") if right else ("left", "2")
+    fixed = not (loc or scale)
+    if not (opp if fixed else free):
+        return
+    t = "-1" if fixed else "t"
+    p = f"((m, σ), {t}, 1)" if right else f"((m, σ), 1, {t})"
+    flags = "⟨" + ", ".join(str(v).lower() for v in mask) + "⟩"
+    hyp = (f"(hp : {p} ∈ domain) (s : IIDSample P unitLaw)\n    "
+           "(Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)\n    "
+           f"(h : FKMLMixed.MultiFit s hp {str(right).lower()} {flags} Q)")
+    if fixed:
+        emit(f"lower_{side}_{bits}", hyp,
+             f"Tendsto (fun n ↦ P {{w | (Q n w).2.{shape} = -1}}) atTop (𝓝 (1 / 2))",
+             f"exact {side}_lower_probability s hm h")
+    else:
+        hyp += " (ht : t ∈ Ico (-1 : ℝ) 1)"
+        q = f"(standardized 1 {p} Q)"
+        report = f"(orientedRight s) t (FKMLTransition.reflected {q})" if right else f"s t {q}"
+        movable = "(.inl rfl)" if loc else "(.inr rfl)"
+        emit(f"clearance_{side}_{bits}", hyp, f"ClearanceLaw {report}",
+             f"exact {side}_clearance s ht hm h rfl {movable}")
+
+
+if __name__ == "__main__":
+    for module in ("UniqueSample", "ContactLowerSelection", "ContactClearanceLaw",
+                   "UniformSelection"):
+        print(f"import Asymptotics.Families.FKML{module}")
+    print("""
+open Set MeasureTheory Filter Topology Asymptotics Asymptotics.Face
+open Asymptotics.FKMLGlobal Asymptotics.FKMLFractional Asymptotics.FKMLUnique
+open Asymptotics.FKMLContact Asymptotics.FKMLUnits
+namespace SelectionChecks
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {m σ a b t : ℝ}
+""")
+    for mask in product((False, True), repeat=4):
+        if any(mask):
+            bits = "".join(str(int(v)) for v in mask)
+            if mask[:2] == (False, True):
+                uniform_probability(mask, bits)
+            for flag in (False, True):
+                uniqueness(mask, bits, flag)
+                contact(mask, bits, flag)
+    print("end SelectionChecks")

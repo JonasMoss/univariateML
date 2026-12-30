@@ -138,7 +138,7 @@ private theorem bounds (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : �
 
 private theorem curv_bound (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (-1 : ℝ) (1 / 2)) :
     ∃ C > (0 : ℝ), ∀ p ∈ Ioc (0 : ℝ) (1 / 2), |K t r p| ≤ C / p ^ 2 := by
-  obtain ⟨C, hC, h⟩ := envelope ht hr zero_lt_one
+  obtain ⟨C, hC, h⟩ := envelope ht ⟨hr.1, by linarith [hr.2]⟩ zero_lt_one
   refine ⟨C + 2, by linarith, fun p hp ↦ ?_⟩
   have hx := hp.1
   have hp1 : p < 1 := by linarith [hp.2]
