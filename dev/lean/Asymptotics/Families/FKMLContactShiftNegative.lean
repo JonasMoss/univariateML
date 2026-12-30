@@ -35,11 +35,11 @@ private def EitherShift (p u : ℕ → ℝ) (m : ℝ) (n : ℕ) : Prop :=
 private theorem either_score :
     ∃ W : ℝ → ℝ, Measurable W ∧ Integrable W unitLaw ∧
       ∀ p u m n, EitherShift p u m n → ∀ j < n,
-        |rightScore 1 (-1) (u j) - rightScore 1 (-1) (p j)| ≤ m*W (p j) := by
+        |rightScore 1 (-1) (u j) - rightScore 1 (-1) (p j)| ≤ m * W (p j) := by
   have ht : (-1:ℝ) ∈ Ico (-1:ℝ) (1/2) := by constructor <;> norm_num
   obtain ⟨A,ha,hi,hA⟩ := regular_score_shift ht
   obtain ⟨B,hb,hj,hB⟩ := scale_regular_score_shift ht
-  refine ⟨fun p ↦ |A p| + |B p|,ha.abs.add hb.abs,hi.abs.add hj.abs,?_⟩
+  refine ⟨fun p ↦ |A p| + |B p|,ha.norm.add hb.norm,hi.abs.add hj.abs,?_⟩
   rintro p u m n ⟨hm,h|⟨hm',h⟩⟩ j hj
   · obtain ⟨hp,hu,he,hle,_⟩ := h j hj
     have h' := hA _ hp _ hu hle
@@ -52,8 +52,8 @@ private theorem either_score :
 
 private theorem either_distance (p u : ℕ → ℝ) (m : ℝ) (n : ℕ)
     (hm : 0 ≤ m) (h : EitherShift p u m n) (j : ℕ) (hj : j < n) :
-    p j ∈ Ioo (0 : ℝ) 1 ∧ u j ∈ Ico (0 : ℝ) 1 ∧ u j ≤ (1+p j)/2 ∧
-      |p j-u j| ≤ 2*m := by
+    p j ∈ Ioo (0 : ℝ) 1 ∧ u j ∈ Ico (0 : ℝ) 1 ∧ u j ≤ (1 + p j) / 2 ∧
+      |p j - u j| ≤ 2 * m := by
   rcases h.2 with h|⟨hhalf,h⟩
   · obtain ⟨hp,hu,_,hle,hd⟩ := h j hj
     rw [abs_of_nonneg (sub_nonneg.mpr hle)]
@@ -99,7 +99,7 @@ theorem shifted_negative (hf : f = locOpposite ∨ f = scaleOpposite)
   let m := sampleMin (leftGaps s 1 (-1)) n w
   have hsmall : (n:ℝ)*m ≤ R := (le_abs_self _).trans hgap
   have hmr : m ∈ Icc 0 (R/(n:ℝ)) :=
-    ⟨loc_scale_min_nonneg s ht' hn', (le_div_iff₀ hn₀).mpr (by rwa [mul_comm])⟩
+    ⟨loc_scale_min_nonneg s ht₁ hn', (le_div_iff₀ hn₀).mpr (by rwa [mul_comm])⟩
   rw [Real.dist_eq,lt_min_iff] at hd
   have hlt : (Q n w).2.2 < 1 := by
     have hh : |(Q n w).2.2 - (-1)| < 1 := hd.2

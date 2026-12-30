@@ -33,10 +33,10 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 theorem negative_on_window (D : (ℕ → ℝ) → (ℕ → ℝ) → ℝ → ℕ → Prop)
     {W : ℝ → ℝ} (hW : Measurable W) (hI : Integrable W unitLaw)
     (hb : ∀ p u m n, D p u m n → ∀ j < n,
-      |rightScore 1 (-1) (u j) - rightScore 1 (-1) (p j)| ≤ m*W (p j))
+      |rightScore 1 (-1) (u j) - rightScore 1 (-1) (p j)| ≤ m * W (p j))
     (hd : ∀ p u m n, 0 ≤ m → D p u m n → ∀ j < n,
-      p j ∈ Ioo (0 : ℝ) 1 ∧ u j ∈ Ico (0 : ℝ) 1 ∧ u j ≤ (1+p j)/2 ∧
-      |p j-u j| ≤ 2*m)
+      p j ∈ Ioo (0 : ℝ) 1 ∧ u j ∈ Ico (0 : ℝ) 1 ∧ u j ≤ (1 + p j) / 2 ∧
+      |p j - u j| ≤ 2 * m)
     (hR : 0 < R) (hη : 0 < η) :
     ∃ δ > (0 : ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)), ∀ u,
       D (fun j ↦ s.obs j w) u m n → ∀ x : ℝ, |x| ≤ δ →
