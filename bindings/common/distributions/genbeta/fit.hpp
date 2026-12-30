@@ -63,12 +63,6 @@ const std::string name = "shape3";
       return overridden(std::move(out), static_cast<int>(r.status));
     return with_outcome(std::move(out), o, static_cast<int>(r.status),{{"shape1",shape1_arg.supplied},{"shape2",shape2_arg.supplied},{"shape3",shape3_arg.supplied},{"scale",scale_arg.supplied}});
   };
-  if(r.status==cppunivariate::GenbetaStatus::Unsupported)
-    return done(fail("Estimating scale with shape2 held is not implemented. Supply scale."));
-  if(!scale_arg.supplied && r.status==cppunivariate::GenbetaStatus::InvalidData)
-    return done(fail("Generalized beta requires a nonempty sample of positive finite observations."));
-  if(!scale_arg.supplied && r.status==cppunivariate::GenbetaStatus::Unbounded)
-    return done(stop_failure(fail("With scale and shape2 free the generalized beta likelihood is unbounded at the sample maximum. Supply scale."),{},outcome_payload(o),{}));
 
   if(r.stop_detail.accuracy_stop!=cppunivariate::AccuracyStop::None)return done(stop_failure(failure("genbeta numerical accuracy failure: requested coefficient accuracy cannot be established."),r.stop_detail,outcome_payload(o),{"shape1","shape2","shape3","scale"}));
   if(r.stop_detail.budget_exhausted)return done(stop_failure(fail("Generalized beta certificate budget exhausted; increase iterlim."),r.stop_detail,outcome_payload(o),{"shape1","shape2","shape3","scale"}));
@@ -81,8 +75,16 @@ const std::string name = "shape3";
     case cppunivariate::GenbetaStatus::PowerBoundary:
       if(!std::isnan(b))return done(stop_failure(fail("Generalized beta selects power with the endpoint held: use `mlgenbeta(x, scale = scale, shape2 = 1)`. `mlpower` estimates its endpoint."),r.stop_detail,outcome_payload(o),{"alpha","beta"},"power"));
       return done(stop_failure(fail(r.allfree_certified?"Generalized beta selects a limiting power law. Use `mlpower`.":"Generalized beta selects a limiting power law (uncertified global comparison). Use `mlpower`."),r.stop_detail,outcome_payload(o),{"alpha","beta"},"power"));
-    case cppunivariate::GenbetaStatus::Unbounded:return done(stop_failure(fail("Generalized beta requires observations strictly between 0 and scale; constant samples with free beta shapes are not supported (the unrestricted likelihood is unbounded)."),{},outcome_payload(o),{}));
-    case cppunivariate::GenbetaStatus::InvalidData:return done(fail("Generalized beta requires observations strictly between 0 and scale."));
+    case cppunivariate::GenbetaStatus::Unsupported:
+      return done(fail("Estimating scale with shape2 held is not implemented. Supply scale."));
+    case cppunivariate::GenbetaStatus::Unbounded:
+      return done(stop_failure(fail(scale_arg.supplied ?
+        "The generalized beta likelihood is unbounded for this constant sample." :
+        "With scale and shape2 free the generalized beta likelihood is unbounded at the sample maximum. Supply scale."),{},outcome_payload(o),{}));
+    case cppunivariate::GenbetaStatus::InvalidData:
+      return done(fail(scale_arg.supplied ?
+        "Generalized beta requires observations strictly between 0 and scale." :
+        "Generalized beta requires a nonempty sample of positive finite observations."));
     case cppunivariate::GenbetaStatus::InvalidFixed:return done(fail("Generalized beta held parameters must be positive finite numbers."));
     case cppunivariate::GenbetaStatus::SearchUnresolved: {
       const char* message="Generalized beta search unresolved; increase iterlim or hold shapes.";

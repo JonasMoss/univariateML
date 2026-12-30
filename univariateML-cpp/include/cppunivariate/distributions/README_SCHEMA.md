@@ -196,7 +196,9 @@ are a list of these records (GEV and Tukey lambda). Mechanisms are `collapse`,
 results; exceptional ties still require diagnostics. The metadata records the
 fitting bounds; adapters implement restrictions and endpoint closure.
 
-Top-level `holds` lists structural exceptions only (A7):
+Top-level `holds` lists structural exceptions only (A7). Follow the
+[shared outcome rule](../../../../dev/COMPLETION.md#no-mle-or-unsupported)
+for the meaning of each status.
 
 ```yaml
 holds:

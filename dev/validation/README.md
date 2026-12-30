@@ -247,6 +247,26 @@ repository-source tests skip if dossiers or codegen are unavailable. The
 identifies the actual skips in that run. An absent fixture may silently omit a
 family in generated d/p/q/r tests; count coverage separately.
 
+### Structural hold checks
+
+The [completion rule](../COMPLETION.md#no-mle-or-unsupported) determines
+the public outcome. After `just regen` and `just js-build`, run these
+checks from the repository root.
+
+```sh
+python3 dev/tools/test_regimes.py
+Rscript -e 'testthat::test_local("univariateML-r", filter="structural_holds", stop_on_failure=TRUE)'
+node --test --test-name-pattern='structural hold decisions' bindings/js/stop-test.mjs
+```
+
+The R and JavaScript tests replay every base hold exception on the
+family's frozen sample with the corresponding frozen coefficients held.
+They check the typed stop and reason, then reject empty data on the same
+hold set. The Python test independently checks the original endpoint
+regimes from [#173](https://github.com/JonasMoss/univariateML/issues/173)
+so a deleted declaration cannot silently narrow both sweeps. These examples
+test dispatch. The mathematical claim still needs its proof.
+
 ## Extended numerical audits
 
 - `nice -n 10 just quality exp` runs one family;

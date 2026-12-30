@@ -158,6 +158,30 @@ reason when inputs are invalid, computation fails or accuracy cannot be
 met. An unsupported request makes no mathematical claim.
 See the [core outcomes](design/consolidation.md) and [R conditions](../bindings/r/R/outcomes.R).
 
+### No MLE or unsupported?
+
+Validate the request first. Reject invalid data, holds or controls as
+`invalid`. For a valid base fit, match the **exact** set of held
+coefficients. In R, omitting a required argument asks for a diagnostic.
+Passing `NULL` explicitly frees it. In JavaScript, omission and `null`
+both free a coefficient.
+
+| Dossier declaration | Required evidence and core outcome | Public result in R and JavaScript |
+|---|---|---|
+| `no-mle` | A proof rules out a finite maximizer for every admissible sample and held value in the regime. The core reports `Nonexistence`. | `nomle` with the proved reason, such as `unbounded` |
+| `not-implemented` | The fitter does not handle that hold set. The core reports `Failure` with reason `Unsupported`. | `unsupported` with reason `unsupported` |
+
+The shared adapter carries the core decision to both bindings. R signals
+`univariateML_<kind>`. JavaScript throws an error with the same `kind` and
+`reason`. Never infer either from message text. For example, freeing all
+three fatigue parameters gives an unbounded likelihood even at tied
+minima. Holding `alpha` and freeing `beta` and `mu` is unsupported.
+
+Within an implemented hold set, use the evidence for the actual sample
+and held values. Preserve named limits, unsupported samples, work limits
+and numerical failures as distinct outcomes. See the
+[binding checks](validation/README.md#structural-hold-checks).
+
 ### Examples of the distinction
 
 | Regime at `6ced8fe2a` | Mathematics | Package |

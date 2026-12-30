@@ -8,6 +8,12 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
 
 ## 2026-12-30
 
+- **Structural holds.** The [outcome rule](../COMPLETION.md#no-mle-or-unsupported)
+  applies after input validation in both bindings. The R wrapper used to
+  reject 21 proved cases before consulting the fitter. Explicit free
+  coefficients now reach the shared decision
+  ([#173](https://github.com/JonasMoss/univariateML/issues/173)).
+
 - **One definition of completion.** [What counts as finished?](../COMPLETION.md)
   brings together the [uniqueness rule](#2026-12-21), the
   [outcome decisions](#2026-12-24) and the [test protocol](#2026-11-20).
