@@ -186,6 +186,10 @@ other shape face separated from truth.
   estimated, the same score equivalence as above holds with probability
   tending to one. The limiting probability of exact binding is $1/2$.
   See [`left_shift_selection` and `right_shift_selection`](../../lean/Asymptotics/Families/FKMLContactShiftSelection.lean).
+* For $-1\le r<1/2$ with a moving endpoint, the
+  [regular projection](#the-regular-opposite-endpoint) decides both
+  free boundaries. Lean gives the individual and joint limiting
+  probabilities in terms of the Gaussian solution in both orientations.
 * For $1/2\le r<1$ with the contact shape free, suppose both physical
   coefficients are free, or one is free and the opposite shape is free.
   Then [the inward score decides exact contact](#the-gaussian-decision-at-a-fast-opposite-endpoint)
@@ -262,8 +266,38 @@ is at most any fixed positive tolerance with high probability.
 The comparison slice leaves the opposite shape unchanged. At contact
 shape one it changes the contact shape by at most twice the clearance
 margin on the localized event, negligible at root $n$.
-Here `selection` and `both` still assume the one-sided residual bound
-`Slack` for a slack fit.
+
+For a slack fit, the [test direction](../../lean/Asymptotics/Families/FKMLContactRegularFacePath.lean)
+keeps the fitted endpoint fixed. With location held we move scale
+in proportion to the contact shape. Otherwise we keep scale fixed.
+The test for the opposite lower bound changes just that shape.
+
+Write $m$ for the minimum in true endpoint units. Keep the fitted
+clearance at every observation except this minimum. There,
+[replace the clearance](../../lean/Asymptotics/Families/FKMLContactRegularFaceSample.lean)
+by $n^{-9/8}$ for the expansion. The [summed quadratic bound](../../lean/Asymptotics/Families/FKMLContactRegularFaceControl.lean)
+uses the original uniforms for the integrable envelope. Along a step
+of size $h/\sqrt n$ the replacement contributes $o(1)$ to the linear
+term. At the true minimum we only need an upper bound on its inward
+derivative. The [one-sided estimates](../../lean/Asymptotics/Families/FKMLContactRegularFacePoint.lean)
+give $64h/\sqrt n$ for an interior minimum, however small its clearance.
+At zero clearance the only possible slack test changes the opposite
+shape, leaving the [contact density constant](../../lean/Asymptotics/Families/FKMLContactRegularFaceMinimum.lean).
+
+[Stationarity on the original sample](../../lean/Asymptotics/Families/FKMLContactRegularFaceStationary.lean)
+now bounds the loss in the modified likelihood by $Ch^2+o(1)$
+on bounded windows. Comparing with the [quadratic expansion](../../lean/Asymptotics/Families/FKMLContactRegularFaceSlope.lean)
+and then taking $h$ small gives the required lower bound on the
+inward residual. The [actual fitted coordinates](../../lean/Asymptotics/Families/FKMLContactRegularFaceTransfer.lean)
+differ from the comparison coordinates by $o_P(1)$ at root $n$.
+Together these steps prove the [slack implication](../../lean/Asymptotics/Families/FKMLContactRegularFaceSlack.lean).
+
+Thus in [both physical orientations](../../lean/Asymptotics/Families/FKMLContactRegularFaceSelection.lean)
+the shape binds exactly when its projected score solution has zero
+inward coordinate, with probability tending to one. The marginal
+probability converges to the corresponding Gaussian projection mass.
+It is $1/2$ for a single constraint. If both shapes can bind, the
+intersection probability is computed with the same score vector.
 
 ### The Gaussian decision at a fast opposite endpoint
 
@@ -326,9 +360,9 @@ for a strictly inward one.
 
 ### Exact selection with a moving endpoint
 
-**Written argument for #165.** The indicator probabilities beyond
-the cases [verified in Lean](#what-lean-verifies) use the joint local
-experiment and localization in
+The following table evaluates the [indicator laws verified in Lean](#what-lean-verifies).
+The Gaussian quadrant and Poisson sign calculations below are written
+arguments. They use the joint local experiment and localization in
 [the contact proof](contact.md#the-fixed-contact-experiment-and-optimization).
 Take at least one of location and scale free. Read probabilities only
 for the faces whose shapes are free.
@@ -556,9 +590,9 @@ python3 dev/research/fkml/atlas_check.py
 ```
 
 * The [selection audit](audit_selection.sh) at
-  [41e3e77af](https://github.com/JonasMoss/univariateML/commit/41e3e77af9084717e08732744a0b3a9e3756ab97)
+  [e9806b6a1](https://github.com/JonasMoss/univariateML/commit/e9806b6a1ebd8e7ccd13e1ef6311ae343419cf85)
   builds `FKMLUniqueSample`, `FKMLShapeGain`, `FKMLRegularLowerSelection`,
-  `FKMLContactRegularFaceBinding`,
+  `FKMLContactRegularFaceSelection`,
   `FKMLContactLowerSelection`, `FKMLContactShiftSelection`,
   `FKMLContactFastFaceSelection`, `FKMLContactLinkedFaceSelection`,
   `FKMLContactLeadingClearance` (including
@@ -572,9 +606,11 @@ python3 dev/research/fkml/atlas_check.py
   the gain and lower-face laws for each one-shape mask, sixteen regular
   single-bound probabilities, eight regular marginal and four joint
   results with both shapes eligible, and twelve binding implications
-  at one contact in left orientation. All 126 passed. The
+  at one contact in left orientation. For regular opposite shapes it
+  also checks 24 physical binding decisions and six intersection
+  probabilities. All 156 passed. The
   [transitive audit](../../lean/AsymptoticsAudit.lean) of the imported
-  Asymptotics modules reported `modules 776, theorems 9921, bad 0`.
+  Asymptotics modules reported `modules 791, theorems 10022, bad 0`.
   Only `propext`, `Classical.choice` and `Quot.sound` were allowed.
 * The [physical audit](audit_physical.sh) at
   [c0edffc97](https://github.com/JonasMoss/univariateML/commit/c0edffc97d6e3a3cf99eb20ffa54f5d5d2ade680)
@@ -588,9 +624,9 @@ python3 dev/research/fkml/atlas_check.py
   calculations only.
 
 For [#165](https://github.com/JonasMoss/univariateML/issues/165) the
-remaining indicator proofs are the slack comparison at a single
-contact with a regular opposite shape and the below-contact mixed
-regular and fast cases with additional free coefficients. The
+remaining indicator proofs concern a free lower bound below contact
+with a critical or fractional opposite shape and additional free
+coefficients. The
 [leading clearance](#leading-clearance-on-a-slack-branch) already
 covers every moving free contact. All results assume fixed truth and the original
 physical holds. [Moving truths](https://github.com/JonasMoss/univariateML/issues/166)
