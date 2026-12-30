@@ -18,6 +18,14 @@ measurable sequences whose probability of failing to maximize goes to zero.
 This premise requires separate evidence for a numerical search. A local optimum
 or an uncertified optimizer return alone does not establish it.
 
+The 65 nonempty sets of free parameters comprise three each for
+power-bend and Poisson–lognormal, seven each for Sichel and finite
+Zipf–Mandelbrot, and fifteen each for Pearson IV, g-and-k and Tukey
+g-and-h. A fully held likelihood evaluates at a single parameter vector.
+For unidentified coordinates the guide describes which quantities are
+estimable. For an unbounded likelihood or persistent nonattainment
+there is no sequence of global fits to which the usual MLE law applies.
+
 ## Power-bend
 
 * [Finite fits](../../lean/UnivariateML/Family/Powbend.lean).
@@ -57,14 +65,45 @@ or an uncertified optimizer return alone does not establish it.
   at three. See also the [joint rate argument](../../lean/Asymptotics/Families/PowbendJointScale.lean).
   The [joint probability of zero](../../lean/Asymptotics/Families/PowbendContact.lean)
   vanishes through s = 2. The [finite contact test](../../lean/Asymptotics/Families/PowbendFaceTest.lean)
-  uses the zeta fit and rank mean. Nondegenerate laws for
-  1 < s < 3 and exact contact limits for 2 < s < 3 remain open.
+  uses the zeta fit and rank mean. The following two results
+  give the faster-scale limits.
 * [At s = 3](../../lean/Asymptotics/Families/PowbendThreeLaws.lean) the
   cutoff times √(n log n) converges in law to max(0, Z), with Z centered
   Gaussian of variance twice the zero-cutoff normalizer at three.
   The probability of estimating exactly zero and the probability that a
   maximizer exists on the face both tend to one half, for fitted and
-  held exponents. The fitted-exponent statement gives marginal laws.
+  held exponents. The [joint two-rate law](../../lean/Asymptotics/Families/PowbendJointThree.lean)
+  gives independence of the clipped normal cutoff and the Gaussian
+  exponent error. Even when restricting the root-n exponent error to
+  any continuity set, exact contact accounts for half its limiting mass.
+* [For 1 < s < 3](../../lean/Asymptotics/Families/PowbendStableLaws.lean)
+  the cutoff times n^(1/(s−1)) converges to the same law whether the
+  exponent is held or fitted. The [joint limit](../../lean/Asymptotics/Families/PowbendStableRates.lean)
+  makes the root-n Gaussian exponent error independent of this cutoff.
+  Write Z = Z(s,0) and set c(x) = x above exponent two, c(x) = x exp(−x)
+  otherwise. The [atomless rank law](../../lean/Asymptotics/Families/PowbendStableAtomless.lean)
+  Q has [characteristic function](../../lean/Asymptotics/Families/PowbendStableKernel.lean)
+
+  $$
+  \exp\left\{Z^{-1}\int_0^\infty
+  (e^{itx}-1-itc(x))\,x^{-s}\,dx\right\}.
+  $$
+
+  For u > 0 the limiting cutoff CDF is Q([−D(u), ∞)), where
+
+  $$
+  D(u) = Z^{-1}\int_0^\infty (c(x)-xe^{-ux})\,x^{-s}\,dx.
+  $$
+
+  The limiting probability of **fitting exactly zero** is zero through
+  exponent two and Q([0, ∞)) for 2 < s < 3. This also holds for the
+  event that a joint maximum exists on the zero face. The proof uses
+  [rank and log-rank independence in the limit](../../lean/Asymptotics/Families/PowbendStablePair.lean)
+  and [uniform control of the fitted exponent](../../lean/Asymptotics/Families/PowbendStableUniform.lean).
+  Lean verifies [affine stability of Q](../../lean/Asymptotics/Families/PowbendStableDilation.lean)
+  with index s−1. The [cutoff law is nondegenerate](../../lean/Asymptotics/Families/PowbendStableSpread.lean)
+  throughout this range. Its mass at zero equals the limiting contact
+  probability, strictly between zero and one for 2 < s < 3.
 
 ## Poisson–lognormal
 
@@ -238,7 +277,9 @@ or an uncertified optimizer return alone does not establish it.
   For every shape restriction the entire joint maximizing set is the
   sample maximum paired with the shape maximizers at that endpoint.
   An empty shape maximizing set is possible. The mathematical endpoint
-  ranges over positive integers without the numerical interface ceiling.
+  ranges over positive integers. The [interface ceiling](../../lean/Asymptotics/Families/ZipfMandelbrotCap.lean)
+  of 2,147,483,647 leaves the entire maximizing set unchanged on
+  admissible samples, almost surely at every positive sample size.
 * [Exact sampling law](../../lean/Asymptotics/Families/ZipfMandelbrot.lean).
   With partial normalizers Z, the endpoint error probability is
   (Z(N−1)/Z(N))ⁿ. The sample maximum eventually equals N almost surely.
