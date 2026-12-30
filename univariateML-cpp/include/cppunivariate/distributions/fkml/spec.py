@@ -17,6 +17,11 @@ def _inverse(z, a, b, precision):
     if b > 0 and z >= 1/b:
         return mp.mpf(1) if b == 1 and z == 1 else mp.nan
     lo, hi, p = mp.mpf(0), mp.mpf(1), mp.mpf('.5')
+    # Newton on the smaller probability avoids iterating between the
+    # last two representable numbers near one. Bisection can also
+    # terminate on a bracket a few working-precision units wide.
+    if z > tail(p, a) - tail(p, b):
+        return 1 - _inverse(-z, b, a, precision)
     for _ in range(2 * precision + 32):
         residual = tail(p, a) - tail(1-p, b) - z
         step = residual / (p**(a-1) + (1-p)**(b-1))
@@ -26,6 +31,8 @@ def _inverse(z, a, b, precision):
             lo = p
         else:
             hi = p
+        if hi-lo <= 16 * mp.eps * p:
+            return (lo+hi)/2
         p = p-step if lo < p-step < hi else (lo+hi)/2
         if p in (0, 1):
             break
@@ -34,7 +41,9 @@ def _inverse(z, a, b, precision):
 
 def inverse(z, a, b):
     if any(isinstance(t, mp.mpf) for t in (z, a, b)):
-        return _inverse(mp.mpf(z), mp.mpf(a), mp.mpf(b), mp.mp.prec)
+        with mp.extraprec(32):
+            result = _inverse(mp.mpf(z), mp.mpf(a), mp.mpf(b), mp.mp.prec)
+        return +result
     # Vectorized bisection in log odds for the numerical multistart search.
     def tail(logp, t):
         return np.expm1(t * logp) / t if t else logp
