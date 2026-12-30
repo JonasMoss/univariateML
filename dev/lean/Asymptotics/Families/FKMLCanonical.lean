@@ -97,4 +97,35 @@ theorem errors_reflected (p : Chart) {k : ℝ} (hk : 0 < k) (r q : Chart) :
   simp only [unreflect, errors, FKMLTransition.reflectChart, Prod.mk.injEq, and_true]
   ring
 
+/-- Rewrite both orientations of a unit-scale contact report directly in
+data units. A held contact shape uses the divisor one. -/
+theorem contact_report {m σ : ℝ} (hσ : 0 < σ) (a b : ℝ) (q : Chart) (r : ℝ) :
+    let z := standard 1 ((m, σ), a, b) q
+    σ * (r * (z.1.1 - 1)) = r * (q.1.1 - m) ∧
+    -σ * (r * (1 - z.1.1)) = r * (q.1.1 - m) ∧
+    σ * (r * (z.1.2 - 1)) = r * (q.1.2 - σ) ∧
+    -σ * (r * (1 - z.1.2)) = r * (q.1.2 - σ) ∧
+    σ * (r * (z.1.1 - z.1.2 / q.2.1)) = r * ((q.1.1 - q.1.2 / q.2.1) - (m - σ)) ∧
+    σ * (r * (2 - (z.1.1 + z.1.2 / q.2.2))) = r * ((m + σ) - (q.1.1 + q.1.2 / q.2.2)) ∧
+    σ * (r * (z.1.1 - z.1.2)) = r * ((q.1.1 - q.1.2) - (m - σ)) ∧
+    σ * (r * (2 - (z.1.1 + z.1.2))) = r * ((m + σ) - (q.1.1 + q.1.2)) := by
+  have h := contact_errors (m := m) hσ a b r q
+  refine ⟨h.1, ?_, h.2.1, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [← h.1]
+    ring
+  · rw [← h.2.1]
+    ring
+  · rw [mul_left_comm, ← (contact_displacement (m := m) hσ b q).1]
+    rfl
+  · rw [mul_left_comm, ← (contact_displacement (m := m) hσ a q).2]
+    rfl
+  · simp only [standard, units, change]
+    field_simp
+    ring
+  simp only [standard, units, change]
+  field_simp
+  ring
+
+theorem standard_shapes (p q : Chart) : (standard 1 p q).2 = q.2 := rfl
+
 end Asymptotics.FKMLUnits

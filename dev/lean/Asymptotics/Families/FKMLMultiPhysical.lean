@@ -109,8 +109,8 @@ theorem endpoint_physical_of_limit {Ω' : Type*} [MeasurableSpace Ω'] {μ : Mea
     (ht0 : 0 < (orient d q).2.1) (hk : k = true → f.loc = false)
     (hm : ∀ n, AEMeasurable (Q n) P) (hf : MultiFit s hq d f Q)
     (hrate : Tendsto B atTop (𝓝 0))
-    (he : ∀ᶠ n in atTop, ∀ w, B n * H n w = √(n:ℝ) * shift (orient d q) (orient d (Q n w)))
-    (hj : TendstoInDistribution (fun n w ↦ (H n w,multiError d k q Q n w)) atTop
+    (he : ∀ᶠ n in atTop, ∀ w, B n * H n w = √(n : ℝ) * shift (orient d q) (orient d (Q n w)))
+    (hj : TendstoInDistribution (fun n w ↦ (H n w, multiError d k q Q n w)) atTop
       Y (fun _ ↦ P) μ) :
     TendstoInDistribution (endpointErrors d q Q H) atTop
       (fun z ↦ physicalTangent (orient d q).2.1 (Y z).1 (Y z).2) (fun _ ↦ P) μ := by

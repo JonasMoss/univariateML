@@ -96,12 +96,34 @@ def contact_case(regime, right, mask, p):
         unfold.append("edge")
     reduce = f"unfold {' '.join(unfold)}; " if unfold else ""
     if "_pair_" in name:
-        reduce += "simp only [Bool.false_eq_true, ↓reduceIte]; "
+        reduce += ("simp only [↓reduceIte]; " if mask[0] else
+                   "simp only [Bool.false_eq_true, ↓reduceIte]; ")
     eq = ", ".join([*unfold, "he"])
-    return f"""(Completion.law ({bridge} s hm h)
+    factors = contact_units(regime, right, mask)
+    # Normalize the first endpoint and every coefficient on the sample
+    # side. The opposite gap keeps the units of its own experiment.
+    rules = ["standardized"]
+    if factors:
+        rules.append("Function.comp_def")
+    if "tripleShift" not in unfold:
+        rules.extend(unfold)
+    if "_pair_" in name:
+        if not mask[0]:
+            rules.append("Bool.false_eq_true")
+        rules.append("↓reduceIte")
+    if any(mask[2:]):
+        rules.append("standard_shapes")
+    if right and all(mask[:2]) and not mask[2] and (mask[3] or regime == "RE"):
+        rules.append("sub_sub")
+    if any(mask[:2]):
+        rules.append("contact_report (m := m) (show 0 < σ from hp.1)")
+    return f"""by
+  have H := (Completion.law ({bridge} s hm h)
     (fun M hm h ↦ {name} {args})
     (by intro n; have hq := measurable_standardized 1 {p} hm n; {sample}{reduce}fun_prop)
-    (by intro M n w he; simp only [{eq}])){contact_units(regime, right, mask)}"""
+    (by intro M n w he; simp only [{eq}])){factors}
+  simp only [{", ".join(rules)}] at H
+  exact H"""
 
 
 def case(regime, right, mask):
@@ -134,13 +156,17 @@ def case(regime, right, mask):
             body = f"{law}_joint s {args}hm h"
     bits = "".join(str(int(x)) for x in mask)
     label = f"{regime}_{'right' if right else 'left'}_{bits}"
+    units_check = ""
+    if regime in REGIMES:
+        second_gap = regime != "RE" and sum(mask) >= 3
+        units_check = f"\n  checkContact ci.type {flag(second_gap)}"
     print(f"""def {label} (hp : {p} ∈ domain)
     (h : FKMLMixed.MultiFit s hp {flag(fast_right)} {flags} Q) :=
   {body}
 run_cmd do
   let ci ← Lean.getConstInfo ``{label}
   unless ci.type.getForallBody.isAppOf ``MeasureTheory.TendstoInDistribution do
-    throwError "Expected convergence in distribution for {label}"
+    throwError "Expected convergence in distribution for {label}"{units_check}
 #print axioms {label}
 """)
     # RC with only the regular shape free fixes the critical end. Also
@@ -171,6 +197,24 @@ namespace PhysicalChecks
 
 -- Use inferred types to check the actual conclusion of each application.
 set_option linter.defProp false
+
+-- Every coefficient must be written as an error of the original fit.
+-- Only the second gap statistic may retain canonical gap coordinates.
+open Lean in
+private def checkContact (ty : Expr) (secondGap : Bool) : Elab.Command.CommandElabM Unit := do
+  let args := ty.getForallBody.getAppArgs
+  -- Last seven arguments are X, filter, limit, and two probability spaces.
+  let mut z := args[args.size - 7]!.getLambdaBody
+  let mut i := 0
+  repeat
+    let pair := z.isAppOfArity ``Prod.mk 4
+    let entry := if pair then z.getAppArgs[2]! else z
+    unless secondGap && i == 1 do
+      if entry.getUsedConstants.any (fun n ↦ n == ``standard || n == ``standardized) then
+        throwError "Contact coordinate {i} still uses standardized units"
+    unless pair do break
+    z := z.getAppArgs[3]!
+    i := i + 1
 
 attribute [local instance] poissonLaw_probability
 local instance : IsProbabilityMeasure (expMeasure (1/2)) :=

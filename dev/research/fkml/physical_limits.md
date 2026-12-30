@@ -93,10 +93,13 @@ singleton laws use rate $F$ except for the critical shape, which uses $C$.
 
 Inverting the units multiplies location and scale errors by $S/s$.
 Reflection negates location and exchanges the shapes and their rates.
-For single contacts $s=1$. The generated checks turn inward movements
-back into signed coefficient errors for the one-coordinate reports,
-multiply inward endpoint displacements by $S$, and retain any second
-endpoint statistic in its canonical units. The [contact proof guide](contact.md#one-contact-side)
+For single contacts $s=1$. The [contact identities](../../lean/Asymptotics/Families/FKMLCanonical.lean)
+give the signed errors in the original coordinates. A unit-scale inward
+movement $u$ of a left contact through location becomes a location error
+$Su$. The same movement through right-contact location, or through scale
+on either side, gives $-Su$. The first endpoint displacement keeps its
+inward sign and is multiplied by $S$. A second endpoint statistic retains
+its canonical gap units. The [contact proof guide](contact.md#one-contact-side)
 gives the underlying exponential, Gaussian and Poisson limits.
 
 ## Reproduction
@@ -112,7 +115,12 @@ python3 dev/research/fkml/atlas_check.py
 
 The script builds the imported laws and the mixed report, checks the
 165 distinct physical applications, and runs the transitive axiom audit
-on the imported Asymptotics modules. The atlas check independently tests
+on the imported Asymptotics modules. Each application must conclude
+convergence in distribution. In the contact reports the audit also checks
+that the coefficient errors and first endpoint use the original fit.
+Eight further applications set the regular shape to $-1$, checking RC
+with a fixed critical endpoint and RE with both shape constraints active,
+as well as both full fits and their reflections. The atlas check independently tests
 mixed numerical formulas. The fixed-truth estimator results alone give
 no general likelihood-ratio calibration, exact face-selection probability,
 moving-truth law or certificate for a numerical fit.

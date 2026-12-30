@@ -101,7 +101,7 @@ private theorem physical_eq (d : Bool) (f : Free) (hp : p ∈ domain) (ht : 0 < 
 variable [IsProbabilityMeasure P]
 
 theorem physical_limit (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hp : p ∈ domain)
-    (ht : (orient d p).2.1 = c) (hr : (orient d p).2.2 ∈ Ico (-1:ℝ) c)
+    (ht : (orient d p).2.1 = c) (hr : (orient d p).2.2 ∈ Ico (-1 : ℝ) c)
     (hm : ∀ n, AEMeasurable (Q n) P) (h : MultiFit s hp d f Q) :
     TendstoInDistribution (fun n w ↦ (displacement d p Q n w,
       FKMLUnits.errors (criticalRates d f n) p (Q n w))) atTop
