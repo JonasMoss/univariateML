@@ -67,11 +67,11 @@ omit [IsProbabilityMeasure P] in
 private theorem heights (ht : t ∈ Ioo (1 / 2 : ℝ) 1) {n : ℕ} {w : Ω}
     (hn : 0 < n) (f : Free) {a b B M : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hM : 0 < M)
-    (hx : ∀ j < n, b ≤ (n:ℝ)^t*(rightGaps s 1 t).obs j w)
+    (hx : ∀ j < n, b ≤ (n : ℝ) ^ t * (rightGaps s 1 t).obs j w)
     (hlo : a ≤ |fractionalFit s ht n w|) (hhi : |fractionalFit s ht n w| ≤ B)
     (hs : |FKMLMixed.residualAt (rightGaps s 1 t) n w 0| ≤ M) {v : ℝ}
     (hd : |v - gainEnd f (fractionalFit s ht n w)| ≤
-      min b ((b⁻¹+M/(1/t-1))⁻¹) / 2)
+      min b ((b⁻¹ + M / (1 / t - 1))⁻¹) / 2)
     (hv : |v - gainEnd f (fractionalFit s ht n w)| ≤ 1) :
     |FKMLJoint.objective t 1 (rightGaps s 1 t) n w v - picked f (fractionalPeak s ht n w)| ≤
       |v - gainEnd f (fractionalFit s ht n w)| *
