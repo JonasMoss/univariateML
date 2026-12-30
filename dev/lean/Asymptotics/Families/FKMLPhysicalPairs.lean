@@ -56,7 +56,7 @@ variable {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
 theorem pair_limit {hp : p ∈ domain} (mirror : Bool) (ht : 0 < t)
     (he : canonicalFit mirror p p = trueParam c t)
     {R : ℕ → ℝ × ℝ} (hr : ∀ᶠ n in atTop, (R n).2 ≠ 0)
-    {l : ℝ} (hz : Tendsto (fun n ↦ (R n).1/(R n).2) atTop (𝓝 l))
+    {l : ℝ} (hz : Tendsto (fun n ↦ (R n).1 / (R n).2) atTop (𝓝 l))
     (hm : ∀ n, AEMeasurable (Q n) P) (h : MultiFit s hp d f Q)
     (hk : ∀ᵐ w ∂P, ∀ᶠ n in atTop, k.holds t (canonicalFit mirror p (Q n w)))
     (hl : TendstoInDistribution (fun n w ↦ (coordinates c t (R n) 0

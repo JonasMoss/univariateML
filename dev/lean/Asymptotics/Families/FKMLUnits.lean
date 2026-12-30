@@ -113,4 +113,22 @@ theorem errors_units (p : Chart) (hk : 0 < k) (r q : Chart) :
   constructor <;> field_simp
   ring
 
+/-- Inward movement at a contact point, with either side at shape one. -/
+theorem contact_displacement {m σ : ℝ} (hσ : 0 < σ) (t : ℝ) (q : Chart) :
+    let x := standard 1 ((m,σ),1,t) q
+    let y := standard 1 ((m,σ),t,1) q
+    σ * (x.1.1-x.1.2/x.2.1) = (q.1.1-q.1.2/q.2.1) - (m-σ) ∧
+    σ * (2-(y.1.1+y.1.2/y.2.2)) = (m+σ) - (q.1.1+q.1.2/q.2.2) := by
+  simp only [standard,units,change,div_eq_mul_inv]
+  constructor <;> field_simp <;> ring
+
+/-- Convert a reported signed coefficient error in the unit-scale experiment.
+For a report written as inward motion, negate the corresponding identity. -/
+theorem contact_errors {m σ : ℝ} (hσ : 0 < σ) (a b r : ℝ) (q : Chart) :
+    let z := standard 1 ((m,σ),a,b) q
+    σ * (r*(z.1.1-1)) = r*(q.1.1-m) ∧ σ * (r*(z.1.2-1)) = r*(q.1.2-σ) ∧ z.2 = q.2 := by
+  simp only [standard,units,change,and_true]
+  constructor <;> field_simp
+  ring
+
 end Asymptotics.FKMLUnits

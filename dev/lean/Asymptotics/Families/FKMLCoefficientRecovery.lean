@@ -71,7 +71,7 @@ theorem recover_limit (ha : 0 < a) (hb : 0 < b)
     (hm : ∀ n, AEMeasurable (Q n) P)
     (hc : ∀ᵐ w ∂P, Tendsto (fun n ↦ Q n w) atTop (𝓝 (trueParam a b)))
     (hr : ∀ᶠ n in atTop, (R n).1 ≠ 0 ∧ (R n).2 ≠ 0)
-    {l : ℝ × ℝ} (hl : Tendsto (fun n ↦ (W n/(R n).1,W n/(R n).2)) atTop (𝓝 l))
+    {l : ℝ × ℝ} (hl : Tendsto (fun n ↦ (W n / (R n).1, W n / (R n).2)) atTop (𝓝 l))
     (h : TendstoInDistribution (fun n w ↦ coordinates a b (R n) (W n) (Q n w))
       atTop Y (fun _ ↦ P) μ) :
     TendstoInDistribution (fun n w ↦ ((coordinates a b (R n) (W n) (Q n w)).1,

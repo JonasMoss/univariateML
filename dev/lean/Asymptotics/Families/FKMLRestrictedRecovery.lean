@@ -83,7 +83,7 @@ theorem solve_limit (ht : 0 < t)
     (hc : ∀ᵐ w ∂P, Tendsto (fun n ↦ Q n w) atTop (𝓝 (trueParam c t)))
     (hk : ∀ᵐ w ∂P, ∀ᶠ n in atTop, k.holds t (Q n w))
     (hr : ∀ᶠ n in atTop, (R n).2 ≠ 0)
-    (hl : Tendsto (fun n ↦ (R n).1/(R n).2) atTop (𝓝 l))
+    (hl : Tendsto (fun n ↦ (R n).1 / (R n).2) atTop (𝓝 l))
     (h : TendstoInDistribution (fun n w ↦ (coordinates c t (R n) 0 (Q n w)).1)
       atTop Y (fun _ ↦ P) μ) :
     TendstoInDistribution (fun n w ↦ ((coordinates c t (R n) 0 (Q n w)).1,

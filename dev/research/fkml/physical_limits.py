@@ -28,6 +28,46 @@ def pair(mask, cf):
     return PAIRS[indices]
 
 
+def contact_units(regime, right, mask):
+    """Linear map on both sides of a contact law.
+
+    The first coordinate of a multi-parameter endpoint report is the
+    inward displacement. Retain any second endpoint in its own gap units.
+    Return signed physical coefficient errors, left shape before right.
+    """
+    loc, scale, contact, opposite = mask
+    swap = False
+    if not (loc or scale):
+        if not (right and contact and opposite):
+            return ""
+        fields, swap = ["", ""], True
+    elif not contact and not (loc and scale):
+        # Location-only and scale-only reports use inward motion.
+        fields = ["-σ * " if right or scale else "σ * "] + [""] * opposite
+    elif not contact:
+        fields = ["σ * "]
+        if opposite and regime != "RE":
+            fields.append("")
+        fields += ["σ * ", "σ * "] + [""] * opposite
+    elif regime == "RE":
+        fields, swap = ["σ * ", "σ * ", "σ * ", "", ""], right
+    elif opposite:
+        fields, swap = ["σ * ", "", "σ * ", "σ * ", "", ""], right
+    elif loc and scale:
+        fields = ["σ * ", "", "σ * ", "σ * ", ""]
+    else:
+        fields = ["σ * ", "σ * ", ""]
+    size = len(fields)
+    parts = [factor + "z" + ".2" * i + (".1" if i + 1 < size else "")
+             for i, factor in enumerate(fields)]
+    if swap:
+        parts[-2:] = reversed(parts[-2:])
+    domain = " × ".join(["ℝ"] * size)
+    result = ", ".join(parts)
+    return f""".continuous_comp
+    (show Continuous (fun z : {domain} ↦ ({result})) by fun_prop)"""
+
+
 def contact_case(regime, right, mask, p):
     """Use the same joint report, with the physical fit as the argument."""
     name, args = application(REGIMES[regime], right, *mask)
@@ -59,10 +99,10 @@ def contact_case(regime, right, mask, p):
         defs += ", Bool.false_eq_true, ↓reduceIte"
     reduce = f"simp only [{defs}]; " if defs else ""
     eq = ", ".join([*unfold, "he"])
-    return f"""Completion.law ({bridge} s hm h)
+    return f"""(Completion.law ({bridge} s hm h)
     (fun M hm h ↦ {name} {args})
     (by intro n; have hq := measurable_standardized 1 {p} hm n; {sample}{reduce}fun_prop)
-    (by intro M n w he; simp only [{eq}])"""
+    (by intro M n w he; simp only [{eq}])){contact_units(regime, right, mask)}"""
 
 
 def case(regime, right, mask):

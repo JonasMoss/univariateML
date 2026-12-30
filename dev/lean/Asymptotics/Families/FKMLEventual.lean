@@ -42,7 +42,8 @@ theorem measurable_domain : MeasurableSet domain := by
     ((measurable_snd.fst measurableSet_Icc).inter (measurable_snd.snd measurableSet_Icc))
 
 private theorem value_version (n : ℕ) {g : Ω → Chart} (hg : AEMeasurable g P) :
-    ∃ v : Ω → EReal, Measurable v ∧ ∀ᵐ w ∂P, g w ∈ domain → v w = extendedTotal X logE n w (g w) := by
+    ∃ v : Ω → EReal, Measurable v ∧
+      ∀ᵐ w ∂P, g w ∈ domain → v w = extendedTotal X logE n w (g w) := by
   classical
   let D := (univ : Set ℝ) ×ˢ domain
   have hD : MeasurableSet D := MeasurableSet.univ.prod measurable_domain
