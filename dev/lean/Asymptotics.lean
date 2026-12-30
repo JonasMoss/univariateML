@@ -488,6 +488,7 @@ public import Asymptotics.Families.FKMLCoefficientRecovery
 public import Asymptotics.Families.FKMLPhysicalJoint
 public import Asymptotics.Families.FKMLRestrictedRecovery
 public import Asymptotics.Families.FKMLPhysicalPairs
+public import Asymptotics.Families.FKMLCriticalPhysical
 public import Asymptotics.Families.FKMLGlobalBridge
 public import Asymptotics.Families.FKMLGlobalCompact
 public import Asymptotics.Families.FKMLGlobalConsistency

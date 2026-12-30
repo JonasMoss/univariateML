@@ -94,4 +94,38 @@ theorem single_right_limit {hp : ((m,σ),t,c) ∈ domain} (ht : t ∈ Ioo c 1)
     cases k <;> simp only [Single.rightError] <;> fun_prop
   exact hc.measurable.comp_aemeasurable (measurable_standardized _ _ hm n)
 
+/-- Multiplier taking the canonical CF singleton back to the data units. -/
+def singleFactor (σ : ℝ) : Single → ℝ
+  | .location | .scale => σ / c
+  | _ => 1
+
+def singleError (mirror : Bool) (m σ t : ℝ) (n : ℕ) (q : Chart) : Single → ℝ
+  | .location => (n:ℝ)^t * (q.1.1-m)
+  | .scale => (n:ℝ)^t * (q.1.2-σ)
+  | .fractional => (n:ℝ)^t * ((if mirror then q.2.1 else q.2.2)-t)
+  | .critical => Endpoint.criticalRate n * ((if mirror then q.2.2 else q.2.1)-c)
+
+theorem single_physical {hp : ((m,σ),c,t) ∈ domain} (ht : t ∈ Ioo c 1)
+    (k : Single) (hm : ∀ n, AEMeasurable (Q n) P) (h : MultiFit s hp true k.mask Q) :
+    TendstoInDistribution (fun n w ↦ singleError false m σ t n (Q n w) k) atTop
+      (fun z ↦ singleFactor σ k * (k.jointReport t z).1) (fun _ ↦ P) (experiment t) := by
+  have hs : 0 < σ := hp.1
+  refine ((single_limit s ht k hm h).continuous_comp
+    (show Continuous (fun x : ℝ ↦ singleFactor σ k * x) by fun_prop)).congr
+    (fun n ↦ ae_of_all _ fun w ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
+  cases k <;> simp [singleFactor,singleError,Single.error,standardized,standard,units,change] <;>
+    field_simp <;> ring
+
+theorem single_right_physical {hp : ((m,σ),t,c) ∈ domain} (ht : t ∈ Ioo c 1)
+    (k : Single) (hm : ∀ n, AEMeasurable (Q n) P) (h : MultiFit s hp false k.mask Q) :
+    TendstoInDistribution (fun n w ↦ singleError true m σ t n (Q n w) k) atTop
+      (fun z ↦ singleFactor σ k * (Single.reverseReport (k.jointReport t z) k).1)
+      (fun _ ↦ P) (experiment t) := by
+  have hs : 0 < σ := hp.1
+  refine ((single_right_limit s ht k hm h).continuous_comp
+    (show Continuous (fun x : ℝ ↦ singleFactor σ k * x) by fun_prop)).congr
+    (fun n ↦ ae_of_all _ fun w ↦ ?_) (ae_of_all _ fun _ ↦ rfl)
+  cases k <;> simp [singleFactor,singleError,Single.rightError,standardized,standard,units,change] <;>
+    field_simp <;> ring
+
 end Asymptotics.FKMLUnits

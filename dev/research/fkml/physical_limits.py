@@ -78,10 +78,10 @@ def case(regime, right, mask):
     if regime in REGIMES:
         body = contact_case(regime, right, mask, p)
     elif regime == "RC":
-        body = f"FKMLCritical.regime_limit s {flag(right)} {flags} hp rfl hr hm h"
+        body = f"FKMLCritical.physical_limit s {flag(right)} {flags} hp rfl hr hm h"
     elif regime == "CF" and sum(mask) == 1:
         k = ("location", "scale", "fractional", "critical")[mask.index(True)]
-        law = "single_right_limit" if right else "single_limit"
+        law = "single_right_physical" if right else "single_physical"
         body = f"{law} s hf .{k} hm h"
     else:
         cf = regime == "CF"
@@ -108,7 +108,7 @@ def main():
         if line.startswith("public import Asymptotics.Families.FKMLContact"):
             print(line.removeprefix("public "))
     print("""import Asymptotics.Families.FKMLPhysicalPairs
-import Asymptotics.Families.FKMLCriticalHeld
+import Asymptotics.Families.FKMLCriticalPhysical
 import Mathlib.Tactic
 
 noncomputable section
