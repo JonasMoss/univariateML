@@ -96,8 +96,20 @@ struct Contraction {
       if (change < 1e-13) break;
     }
     if (!correction(p, step, c)) return false;
+    // Close to a second support endpoint, the Hessian enclosure can
+    // lose definiteness well before the coefficient accuracy floor.
+    // Retry on smaller boxes about the same corrected center, charging
+    // the full derivative pass and rechecking strict inclusion each time.
+    for (double radius : {1e-8, 1e-9, 1e-10, 1e-11}) {
+      if (used >= limit) return false;
+      if (enclose(p, step, c, radius, out)) return true;
+    }
+    return false;
+  }
+
+  bool enclose(const V& p, const V& step, const M& c, double radius, LocalBox& out) const {
     V box;
-    for (int i = 0; i < 4; ++i) box[i] = p[i] + sym(1e-8);
+    for (int i = 0; i < 4; ++i) box[i] = p[i] + sym(radius);
     Result region;
     if (!evaluate(box, region) || !negative_definite(region.H)) return false;
     out.region = box;
