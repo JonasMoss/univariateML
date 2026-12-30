@@ -44,6 +44,19 @@ def inverse(z, a, b):
         with mp.extraprec(32):
             result = _inverse(mp.mpf(z), mp.mpf(a), mp.mpf(b), mp.mp.prec)
         return +result
+    if np.isscalar(z):
+        return _scalar_inverse(float(z), float(a), float(b))
+    return _vector_inverse(z, a, b)
+
+
+@lru_cache(maxsize=4096)
+def _scalar_inverse(z, a, b):
+    # The independent symbolic Hessian repeats the same 500 inversions
+    # in each entry. Keep only scalar keys, never mutable data arrays.
+    return float(_vector_inverse(z, a, b))
+
+
+def _vector_inverse(z, a, b):
     # Vectorized bisection in log odds for the numerical multistart search.
     def tail(logp, t):
         return np.expm1(t * logp) / t if t else logp
