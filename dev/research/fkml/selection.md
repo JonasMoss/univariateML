@@ -74,6 +74,41 @@ almost sure statement. The [below-contact lower-face argument](asymptotics.md#se
 uses an additional derivative comparison. The estimator laws alone
 do not formalize those exact indicators.
 
+### One free shape
+
+Hold both physical coordinates and one shape $t\in[-1,1]$ at truth.
+The other shape $r$ is free in the fitted square, with $r_0<1/2$.
+Orient the sample so that this free shape is on the right. For a free
+left shape reflect the uniforms first. Write $J=E[S_r^2]$,
+$Z_n=n^{-1/2}\sum S_r(U_i)$ and $C(v)=Jv^2/2-Z_nv$. Then $J>0$.
+At $r_0=-1$, almost surely for all sufficiently large $n$,
+$$
+  \hat r_n=-1 \quad\Longleftrightarrow\quad Z_n\le0.
+$$
+In particular the probability of exact equality tends to $1/2$. This
+includes the fixed critical value $t=1/2$, both ends of the held range
+and the case $t=r_0=-1$. The result is pointwise in $t$.
+
+The essential estimate is [`slow_expansion_square`](../../lean/Asymptotics/Families/FKMLSlowExpansion.lean).
+Varying just one shape keeps the opposite quantile term fixed, so its
+cost does not enter the inverse perturbation. The remaining estimates
+there use $|t-1|\le2$ and $t\le1$. For the optimized gain $G$,
+$X=\sqrt n(\hat r_n-r_0)$ and any fixed $R,\varepsilon>0$,
+[`comparison`](../../lean/Asymptotics/Families/FKMLShapeComparison.lean)
+gives almost surely eventually
+$$
+  G+C(X)\le\varepsilon X^2,\qquad
+  -(G+C(v))\le\varepsilon v^2
+$$
+for every $|v|\le R$ in the tangent cone. The first bound uses consistency.
+The second compares the global fit with feasible trials at their actual
+likelihoods. Both hold for any almost surely eventually maximizing choice.
+At the lower bound, taking $\varepsilon=J/4$ and $v=0$ excludes positive
+$X$ for $Z_n\le0$. For $Z_n>0$, $v=\min(1,Z_n/J)$ defeats $X=0$.
+[`lower_iff` and `lower_probability`](../../lean/Asymptotics/Families/FKMLShapeDecision.lean)
+give this argument and the centered normal limit for the score. The
+probability result assumes an a.e. measurable choice at each sample size.
+
 ## A single contact
 
 Orient the contact to the left. Write $a_0=1$, $b_0=r<1$,
@@ -386,7 +421,7 @@ the proof and check sources gave the following results.
 For [#165](https://github.com/JonasMoss/univariateML/issues/165) the
 remaining formal gap is the uniform control of scores at the moving
 fit and the resulting indicator and leading-constant limits. The
-unrestricted below-contact lower-bound indicator argument is also
-written only. All these results assume fixed truth and the original
+below-contact lower-bound indicator argument with other coordinates
+free is also written only. All these results assume fixed truth and the original
 physical holds. [Moving truths](https://github.com/JonasMoss/univariateML/issues/166)
 and median or IQR constraints require other arguments.

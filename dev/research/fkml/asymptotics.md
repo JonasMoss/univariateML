@@ -2075,6 +2075,16 @@ difference of their gains.
   A singleton retains only the critical gain for the critical shape,
   or only the Poisson gain otherwise. All projections use the same
   peak, critical normal and vector of shape scores.
+* **One free shape.** With location, positive scale and either shape
+  $t\in[-1,1]$ held at truth, [FKMLShapeGain](../../lean/Asymptotics/Families/FKMLShapeGain.lean)
+  proves `gain_law` for the remaining shape $r\in[-1,1/2)$. For an a.e.
+  measurable choice maximizing almost surely eventually, the log gain
+  over truth converges to $Z^2/(2J)$ if $r>-1$, and to
+  $\max(0,Z)^2/(2J)$ if $r=-1$. Here $Z\sim N(0,J)$ and $J$ is the
+  corresponding scalar information. The
+  [relative bounds](selection.md#one-free-shape) control both gain and
+  exact equality at the lower bound. The proof uses the same score for
+  both, including when the opposite shape is critical or at contact.
 * **Other edges.** The [mixed peak](../../lean/Asymptotics/Families/FKMLMixedPeak.lean)
   describes the compensated power criterion. Estimator limits on the mixed,
   critical–regular and [single-contact](contact.md) edges alone do not
