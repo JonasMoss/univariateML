@@ -157,6 +157,7 @@ public import Asymptotics.Families.FKMLContactVectorGain
 public import Asymptotics.Families.FKMLContactVectorGainControl
 public import Asymptotics.Families.FKMLContactVectorRatio
 public import Asymptotics.Families.FKMLContactLocation
+public import Asymptotics.Families.FKMLRegularLowerCone
 public import Asymptotics.Families.FKMLRegularLowerSlope
 public import Asymptotics.Families.FKMLRegularLowerStationary
 public import Asymptotics.Families.FKMLRegularWeightedSample
