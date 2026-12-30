@@ -1,8 +1,7 @@
 // Fits that once returned a worse point, an unsupported point or too few
 // digits without saying so. References come from
 // dev/validation/silent-failures/fits.py.
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include "doctest.h"
+#include "doctest_main.hpp"
 
 #include "cppunivariate/distributions/bbinom/mle.hpp"
 #include "cppunivariate/distributions/betapr/mle.hpp"

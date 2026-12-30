@@ -6,8 +6,7 @@
 // The per-distribution sampler checks live in distributions/<id>/test.cpp;
 // this file keeps the shared StdRng smoke test.
 
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include "doctest.h"
+#include "doctest_main.hpp"
 
 #include "cppunivariate/distributions/rng_std.hpp"
 
