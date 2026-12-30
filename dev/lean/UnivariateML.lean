@@ -971,3 +971,16 @@ public import UnivariateML.Family.ZipfMandelbrotShift
 public import UnivariateML.Family.GandhZero
 public import UnivariateML.Family.ZipfMandelbrotCompact
 public import UnivariateML.Family.ZipfMandelbrotJoint
+public import UnivariateML.Family.GKTail
+public import UnivariateML.Family.GKTailBounds
+public import UnivariateML.Family.GKTailGraph
+public import UnivariateML.Family.GandhTail
+public import UnivariateML.Family.GandhTailBounds
+public import UnivariateML.Family.GandhTailGraph
+public import UnivariateML.Family.SichelAxes
+public import UnivariateML.Family.SichelCells
+public import UnivariateML.Family.SichelDirections
+public import UnivariateML.Family.SichelEndpoint
+public import UnivariateML.Family.SichelEscape
+public import UnivariateML.Family.SichelExistence
+public import UnivariateML.Family.SichelFiniteLimit

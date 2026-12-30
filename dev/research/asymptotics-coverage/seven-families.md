@@ -105,6 +105,15 @@ or an uncertified optimizer return alone does not establish it.
   concentrating mixing laws, including each possible single hold.
   With [only the index free](../../lean/UnivariateML/Family/SichelIndex.lean),
   a positive count gives attainment.
+* [All holds with a positive count](../../lean/UnivariateML/Family/SichelExistence.lean).
+  A maximum exists exactly when a finite admissible point matches or
+  beats all accessible boundary log likelihoods. Include the gamma
+  face (χ = 0, λ > 0) and inverse-gamma face (ψ = 0, λ < 0) if compatible
+  with the holds. Also include every Poisson rate if at least two
+  coordinates are free. On the [coordinate axes](../../lean/UnivariateML/Family/SichelAxes.lean),
+  attainment is automatic with χ alone free and λ ≤ 0, or ψ alone free
+  and λ ≥ 0. For the other sign only the corresponding face competes.
+  This is a variational test. It does not resolve numerical equality.
 * [Five count probabilities](../../lean/UnivariateML/Family/SichelRecovery.lean)
   give global separation. [Consistency](../../lean/Asymptotics/Families/Sichel.lean)
   holds for maximizers on admissible restrictions containing the truth.
@@ -121,8 +130,7 @@ or an uncertified optimizer return alone does not establish it.
   are covered, including the held-ψ case. The
   [selection theorem](../../lean/Asymptotics/Families/CountSelection.lean)
   gives measurable estimators, consistency and efficiency for all seven
-  nonempty choices of free parameters. Deterministic sample comparisons
-  with competing boundary laws outside the cases above remain open.
+  nonempty choices of free parameters.
 
 ## Pearson type IV
 
@@ -155,11 +163,27 @@ or an uncertified optimizer return alone does not establish it.
   equally frequent values give a nonunique maximum. All other samples
   have no maximum. A measurable maximizing sequence exists and has the
   efficient Gaussian law.
-* When at least one shape and at least one of location and scale are
-  fitted together, general existence, consistency and limit laws remain
-  open under #167. This includes the fitted m = 1 boundary in the full
-  model. The equality case in the scale comparison also needs analysis
-  beyond the special cases proved above.
+* [All coordinate fits](../../lean/Asymptotics/Families/PearsonIVCoordinates.lean).
+  The injection of free coordinates uses the order location, scale, m, ν.
+  When location, scale and m are all fitted the power domain is m ≥ 1.
+  Otherwise m > 1/2 suffices. At every admissible truth, global
+  [likelihood separation](../../lean/Asymptotics/Families/PearsonIVWald.lean)
+  and [attainment](../../lean/Asymptotics/Families/PearsonIVAttainment.lean)
+  give measurable selections maximizing eventually almost surely and
+  converging almost surely. Every measurable sequence maximizing with
+  probability tending to one is consistent.
+* [Pointwise laws](../../lean/Asymptotics/Families/PearsonIVPointwise.lean).
+  For an interior fit the covariance is the inverse of the free-coordinate
+  information block. When the fitted lower bound m = 1 binds at truth,
+  let Z be centered Gaussian with that covariance and w its covariance
+  column for power, indexed by i. The root-n error has limit
+  Z + max(0, −Zᵢ) w / wᵢ. Holding m at one or fixing location or scale
+  leaves an interior problem. The proof includes the
+  [information identities](../../lean/Asymptotics/Families/PearsonIVLocal.lean)
+  and [constrained likelihood expansion](../../lean/Asymptotics/Families/PearsonIVPowerFace.lean).
+* Deterministic comparisons with possible boundary limits for mixed
+  fits and the remaining equality cases in scale collapse are separate
+  from eventual almost-sure attainment.
 
 ## Finite Zipf–Mandelbrot
 
@@ -274,8 +298,29 @@ argument.
   [normal pushforward](../../lean/Asymptotics/Families/GQuantileTransport.lean).
   With h = 0 and nonzero skew the [one-sided model](../../lean/Asymptotics/Families/GandhZeroConsistency.lean)
   also has measurable selections and consistency for the three fits.
-  Its moving-support pointwise limits remain open, as do unclassified
-  free-shape holds and the behavior of selected local solutions.
+  Its [moving-support limits](../../lean/Asymptotics/Families/GandhZeroCoordinates.lean)
+  are efficient as well. The proof controls the moving support in the
+  [likelihood expansion](../../lean/Asymptotics/Families/GandhZeroExpansion.lean).
+* [g-and-k with fixed skew and free tail](../../lean/UnivariateML/Family/GKTail.lean).
+  If scale is held there is always a maximum with tail alone or median
+  and tail free. With median held and scale and tail free there is a
+  maximum precisely when no observation equals the median. All three
+  have [measurable maximizers](../../lean/Asymptotics/Families/GKTailFit.lean)
+  almost surely for every positive sample size and
+  [consistency](../../lean/Asymptotics/Families/GKTailConsistency.lean)
+  including at true k = 0.
+* [Tukey g-and-h with fixed skew and free tail](../../lean/UnivariateML/Family/GandhTail.lean).
+  The same three finite-sample tests hold. With scale held, h alone
+  or median and h always attain. With median held, scale and h have a
+  maximum exactly when no observation equals that median.
+* [g-and-k with only g free](../../lean/Asymptotics/Families/GKTailSkew.lean).
+  A maximum exists exactly when some finite skew matches or exceeds the
+  likelihood at both infinite-skew limits. Each limit uses zero skew
+  with scale multiplied by 9/5 on one side and 1/5 on the other, reversing
+  sides for the opposite limit. Observations at the median retain the
+  original scale.
+* Further questions concern unclassified free-shape holds, free-shape
+  pointwise limits and the behavior of selected local solutions.
 
 ## Verification
 
