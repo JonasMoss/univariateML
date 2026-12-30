@@ -597,8 +597,10 @@ python3 dev/validation/seam-check.py --family beta,binom \
   --output build/scratch/seam-check/selected.jsonl
 ```
 
-`--case INDEX` restricts the archived replay (repeatable), `--timeout SECONDS`
-sets the audit guard, and `--no-long-double` builds the double-width variant.
+`--case INDEX` selects an archive record and `--golden FAMILY` selects a
+golden sample. Repeat or combine the options to replay just those inputs.
+`--timeout SECONDS` sets the audit guard and `--no-long-double` builds the
+double-width variant.
 JSONL records retain data, holds, returned coefficients, density sums and
 independent attributions. Adjacent summary and provenance JSON record counts
 and source identity. Each invocation regenerates the requested output from
@@ -833,8 +835,10 @@ the expansion of local namespace aliases before compiling the probes.
   In `--records` output, `seconds` measures each record's original computation.
 - `strict-seam.py` (`seam`, `seam-open`) runs `seam-check.py` in each mode into
   `build/strict/seam/` and judges its records. A disagreement or a support
-  violation fails. An archived fit without a terminal result is retried with
-  the snapshot's 300 s guard and fails if it remains unresolved.
+  violation fails. A fit from the archive or a golden sample without a
+  terminal result after 30 s is retried once with the snapshot's 300 s guard
+  and fails if it remains unresolved. Run
+  `python3 dev/validation/test_strict_seam.py` to check selection and retries.
   `build/strict/seam.sqlite3` stores completed probes keyed by the individual
   input, the family's reference sources, the shared reference tools and the
   guard. The C++ probe key covers the compiler, flags and preprocessed source
