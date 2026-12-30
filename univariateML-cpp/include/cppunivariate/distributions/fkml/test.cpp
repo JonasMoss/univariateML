@@ -2,7 +2,7 @@
 #include "test_support.hpp"
 #include "cppunivariate/distributions/fkml/dpqr.hpp"
 #include "cppunivariate/distributions/fkml/global_uniform.hpp"
-#include "cppunivariate/distributions/fkml/checked_search.hpp"
+#include "cppunivariate/distributions/fkml/mle.hpp"
 #include "cppunivariate/distributions/tlambda/dpqr.hpp"
 #include "cppunivariate/distributions/rng_std.hpp"
 #include <cmath>
@@ -215,4 +215,40 @@ TEST_CASE("fkml: span uniform with a rounded midpoint stays feasible") {
   CHECK(fk::holds_detail::within(.1, seed.mu, seed.sigma, 1.));
   CHECK(fk::holds_detail::within(-2., -seed.mu, seed.sigma, 1.));
   CHECK(std::abs(seed.loglik + 5 * std::log(1.9)) < 1e-11);
+}
+
+TEST_CASE("fkml: public outcomes preserve the maximizing set and the accuracy gate") {
+  namespace u = cppunivariate;
+  const auto x = {0., 1., 2.};
+  const u::span data{x.begin(), x.size()};
+  const auto uniform = u::fkml_mle(data);
+  REQUIRE(uniform.status == u::FkmlStatus::Ok);
+  CHECK(outcome(uniform).unique);
+  CHECK(uniform.certified);
+  const auto plateau = u::fkml_mle(data, 1e-10, 2000, NAN, 2.);
+  REQUIRE(plateau.status == u::FkmlStatus::Ok);
+  REQUIRE(plateau.maximizers.size == 1);
+  CHECK_FALSE(outcome(plateau).unique);
+  CHECK(plateau.maximizers.dimension == 4);
+  const auto& box = std::get<u::Box>(plateau.maximizers.pieces[0].value);
+  CHECK(box.axes[0].range.lower == 0);
+  CHECK(box.axes[0].range.upper == 2);
+  CHECK(u::fkml_mle(data, 1e-10, 2000, NAN, 0.).status == u::FkmlStatus::InvalidArgument);
+  CHECK(u::fkml_mle(data, 1e-10, 2000, NAN, 1., -1.1).status == u::FkmlStatus::InvalidArgument);
+  CHECK(u::fkml_mle(data, 1e-10, 2000, 0., 1., 1., 1.).status == u::FkmlStatus::OutsideSupport);
+  const auto held = u::fkml_mle(data, 1e-10, 2000, 1., 1., 1., 1.);
+  CHECK(held.logLik == doctest::Approx(-3 * std::log(2.)));
+  const auto ties = {0., 1., 1.};
+  CHECK(outcome(u::fkml_mle({ties.begin(), ties.size()})).reason == u::OutcomeReason::Unbounded);
+  const auto y = {-.5, .2, -.3, 1.5, .7, -1., .35, -.1, -.9, .6, .7, 1.9};
+  const u::span skew{y.begin(), y.size()};
+  const auto local = u::fkml_mle(skew, 1e-10, 2000, NAN, NAN, -.125);
+  REQUIRE(local.status == u::FkmlStatus::Ok);
+  CHECK_FALSE(outcome(local).certified);
+  CHECK_FALSE(outcome(local).uniqueness_known);
+  const auto short_fit = u::fkml_mle(skew, 1e-10, 1);
+  CHECK(outcome(short_fit).kind == u::OutcomeKind::Budget);
+  CHECK(short_fit.stop_detail.budget_exhausted);
+  CHECK(short_fit.iterations == 128);
+  CHECK(short_fit.stop_detail.candidates.empty());
 }
