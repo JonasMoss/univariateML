@@ -2182,28 +2182,52 @@ difference of their gains.
   uses a feasible perturbation of the projection that respects every
   original hold. The [translated expansion](../../lean/Asymptotics/Families/FKMLContactVectorGain.lean)
   gives both bounds the same limit.
-* **Other contact fits.** The remaining [single-contact](contact.md)
-  comparisons have a critical or fractional opposite shape. Uniform-corner
-  comparisons have their own [spacing laws](contact.md). Track further global value
-  transfers and common-sample contrasts in
+* **Single contact with critical or fractional opposite shape.** At
+  $1/2\le t<1$ the [physical comparison](../../lean/Asymptotics/Families/FKMLContactFastGainFit.lean)
+  covers every mask in either orientation. Write $R_n=\sqrt{n\log n}$
+  at criticality and $R_n=n^t$ otherwise. In canonical coordinates let
+  $H=t(\mu-1+\sigma/b)-1$ be the opposite displacement. The
+  [two-sided retreat bound](../../lean/Asymptotics/Families/FKMLContactRetreat.lean)
+  permits using shape $a$ on the retreated slice even when the original
+  shape is held at one. For a fixed endpoint use the original fit.
+  On every window $\sqrt n(|\sigma-1|+|a-1|)\le B$, $R_n|H|\le B$,
+  the gain over truth is the sum of three terms up to an error bounded
+  with high probability by $\varepsilon(1+|P_n(H)|)$ for every fixed
+  $B,\varepsilon>0$.
+
+  1. Half the $n$-scaled contact spacing when location or scale is free,
+     zero otherwise.
+  2. The [compensated log-gap objective](../../lean/Asymptotics/Families/FKMLContactPoleGain.lean)
+     $P_n(H)$ at the opposite endpoint. The [integrated derivative bound](../../lean/Asymptotics/Families/FKMLContactPoleWindow.lean)
+     permits arbitrarily small positive gaps.
+  3. The [Gaussian quadratic](../../lean/Asymptotics/Families/FKMLContactGaussianGain.lean)
+     at $\sqrt n(a-1,b_*-t)$, where $b_*=t\sigma/(1-t(\sigma/a-1))$.
+     This returns the opposite endpoint to the translated support.
+     The [translation alone](../../lean/Asymptotics/Families/FKMLContactTinyPole.lean)
+     has vanishing opposite gain.
+
+  The [common expansion](../../lean/Asymptotics/Families/FKMLContactFastGain.lean)
+  leaves the passage from bounded windows to joint optimized gains and
+  ratios for these shapes in
   [#164](https://github.com/JonasMoss/univariateML/issues/164).
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [9cb264ce6](https://github.com/JonasMoss/univariateML/commit/9cb264ce69e4c1d72ca2e4d3750af566c8afe32c)
+At [86505f31f](https://github.com/JonasMoss/univariateML/commit/86505f31f777537b3d29d865921c2437955b935f)
 the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`,
-`FKMLContactVectorRatio`, `FKMLContactSharedGain`, `FKMLContactShapeGain`, `FKMLCriticalRatio`, `FKMLMixedRatio` and
+`FKMLContactFastGainFit` (including `FKMLContactVectorRatio`),
+`FKMLContactSharedGain`, `FKMLContactShapeGain`, `FKMLCriticalRatio`, `FKMLMixedRatio` and
 `FKMLTransitionContrast` including `FKMLLinkedCoverage`,
-`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 203 [typed applications](gain_checks.py)
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 235 [typed applications](gain_checks.py)
 passed. They cover 15 proper regular restrictions, the same 15
 restrictions in each critical–regular and fractional–regular orientation,
 12 linked inversions,
-74 single-contact applications (including 32 joint gains and 32 ratios
-for regular opposite shapes) and the 14 proper nonempty restrictions
+106 single-contact applications (including 32 joint gains and 32 ratios
+for regular opposite shapes and 32 comparisons for faster opposite shapes) and the 14 proper nonempty restrictions
 against the full fit for each
 of the double-critical and two critical–fractional orientations. The mask labels always
 list location, scale, left shape and right shape. The transitive check
-found 762 modules, 9,623 theorems and no axioms outside `propext`,
+found 795 modules, 9,863 theorems and no axioms outside `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds
