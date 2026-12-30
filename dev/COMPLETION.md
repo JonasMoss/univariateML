@@ -162,8 +162,8 @@ See the [core outcomes](design/consolidation.md) and [R conditions](../bindings/
 
 Validate the request first. Reject invalid data, holds or controls as
 `invalid`. For a valid base fit, match the **exact** set of held
-coefficients. In R, omitting a required argument asks for a diagnostic.
-Passing `NULL` explicitly frees it. In JavaScript, omission and `null`
+coefficients. In R, omitting a required coefficient triggers the missing-argument
+diagnostic. Passing `NULL` explicitly frees it. In JavaScript, omission and `null`
 both free a coefficient.
 
 | Dossier declaration | Required evidence and core outcome | Public result in R and JavaScript |

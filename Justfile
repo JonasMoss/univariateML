@@ -247,6 +247,13 @@ js-build:
 js-test:
     python3 bindings/js/run-tests.py
 
+# Replay every declared base hold exception after regen and js-build (#173).
+hold-check:
+    python3 dev/tools/test_regimes.py
+    UMVL_TEST_FAMILIES= TESTTHAT_CPUS=1 PKG_BUILD_EXTRA_FLAGS=false \
+      Rscript -e 'options(pkg.build_extra_flags = FALSE); testthat::test_local("univariateML-r", filter = "^structural_holds$", reporter = "summary", stop_on_failure = TRUE, load_package = "source")'
+    UMVL_JS_GROUP_COUNT=1 UMVL_JS_GROUP=0 node --test --test-name-pattern='structural hold decisions' bindings/js/stop-test.mjs
+
 # Derived site data from canonical dossiers (no authored second catalog).
 site-data:
     python3 site/scripts/data.py
