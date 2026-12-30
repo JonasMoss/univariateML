@@ -20,13 +20,14 @@ The default `shape_only=NULL` chooses a search before spending any
 nodes. Both routes compute the global likelihood enclosure, including
 when no local maximum can be verified.
 
-* If the candidate has a [shape of −1](lower_face.md), automatic mode
-  uses hybrid directly. With one such shape the local proof reports
+* If one shape is −1 and the other is 1, automatic mode uses hybrid
+  directly. With a single [shape of −1](lower_face.md) the local proof reports
   `lower_shape` as `"a"` or `"b"`. The winning face stays in the search,
   so `boundary$excluded` is false even on global success. Check
   `certified` for the result. Both shapes at −1 are unsupported.
 * Otherwise below 1,000 observations the default [tries shape-only first](affine_profile.md).
-  It keeps the sample extremes separate when grouping observations.
+  This includes smooth maxima on a lower shape face. The search keeps
+  the sample extremes separate when grouping observations.
   The [paired stress test](shape_stress.md) compares this rule with hybrid.
 * From 1,000 observations the rank proof becomes available, so the
   default retains the hybrid route. Requesting a positive `sweep_limit`

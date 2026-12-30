@@ -233,11 +233,13 @@ and does not assume an exact conditional optimizer.
 
 ## Finishing near the solution
 
-Use affine coordinates $t=(1/2-m)/s,r=1/s$ and
-$dz=dt+(y-1/2)dr$. Enlarge the verified root enclosure and shrink the
+Use affine coordinates $t=(c-m)/s,r=1/s$ with the
+[profile pivot](conditional.md#eliminating-the-two-common-coordinates) $c$
+and $dz=dt+(y-c)dr$. Enlarge the verified root enclosure and shrink the
 added margins until the interval Hessian has strictly negative pivots
 under symmetric elimination. When either fitted shape is below −0.5,
-bisect the block once in each coordinate and check all 16 closed pieces.
+hybrid bisects the block once in each coordinate and checks all 16 closed
+pieces. The shape-only route bisects just the shapes for four pieces.
 Every point of the original convex block then has a negative definite
 Hessian, even when one interval evaluation on that block was inconclusive.
 The number of pieces affects the local verification cost and is separate
@@ -260,11 +262,13 @@ the equivalent affine coordinates of the local worker.
 The [arithmetic assumptions](exclusion.md) apply throughout.
 The fast primitive series uses degree 12 for $|aL|\le1/8$, with
 $e^{1/8}(1/8)^{13}/13!<10^{-20}$, and the integral recurrence elsewhere.
-From depth 19 the interior search uses the more accurate series
-from the local proof. Near the root the fast arithmetic error can
-exceed the likelihood gap even as box widths shrink.
-Arithmetic failure, an unresolved box at shape depth 22 or an exhausted
-node budget prevents promotion.
+Use the more accurate local series for the original span logarithm
+and from depth 19 in both interior and contact searches. Near the root
+the fast arithmetic error can exceed the likelihood gap even as box
+widths shrink. Arithmetic failure, an unresolved box at the depth limit
+or an exhausted node budget prevents promotion. The limit is 31 for
+shape-only and smooth lower-face searches, 26 for other contacts and
+22 for the remaining hybrid searches.
 
 ## Reproduction
 

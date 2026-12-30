@@ -52,8 +52,9 @@ is `cppunivariate::fkml::fit_restricted`.
 
 For all four parameters free, [mlfkml_certified](certified.md) adds a
 sample-dependent interval search and global log likelihood bounds.
-Below 1,000 observations the default [tries shape-only first](affine_profile.md).
-If that proof stalls, hybrid can use the remaining nodes.
+Below 1,000 observations the default [tries shape-only first](affine_profile.md)
+except at a simultaneous lower face and contact. If the proof stalls,
+hybrid can use the remaining nodes.
 Larger samples retain the hybrid search with its rank proof, as do
 calls requesting a positive `sweep_limit`. Use `shape_only=FALSE` to
 force hybrid or `shape_only=TRUE` for strictly shape-only

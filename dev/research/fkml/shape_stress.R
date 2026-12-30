@@ -49,6 +49,13 @@ compare <- function(i) {
   if (oracle) {
     fit <- run(TRUE)
     stopifnot(fit$certified, fit$peaks$excluded, fit$exclusion$stage=="unique")
+    p <- fit$coefficients
+    bounds <- fit$bounds
+    unit <- pmax(c(bounds[2,1], bounds[2,1], 1, 1), bounds[,1], -bounds[,2])
+    ll <- sum(dfkml(x, p[1], p[2], p[3], p[4], log=TRUE))
+    stopifnot(all(abs(bounds-p)<=1e-10*unit),
+              abs(ll-fit$logLik)<=1e-10*max(1,abs(fit$logLik)),
+              diff(fit$logLik_supremum)<=1e-10*max(1,abs(fit$logLik)))
     input <- tempfile()
     on.exit(unlink(input))
     writeBin(as.double(c(fit$coefficients, fit$bounds, fit$logLik_supremum, x)), input)

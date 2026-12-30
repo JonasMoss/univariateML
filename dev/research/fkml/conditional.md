@@ -88,7 +88,10 @@ log density. Unsupported trials have zero likelihood.
 Write $y_i$ for observations normalized to span $[0,1]$ and
 $z_i=t+r y_i$, $r>0$. A numerical Newton solve at the shape midpoint
 proposes anchor probabilities $p_i$. No proof depends on convergence
-of that solve. Choose fixed slopes $k_i$ near the spatial scores there.
+of that solve. When both shape midpoints exceed $3/4$, try support
+gaps $(1-a)/n$ and $(1-b)/n$, with the first gap zero on a contact
+trial. This puts both extreme observations near the corresponding
+endpoints even when the support is almost uniform. Choose fixed slopes $k_i$ near the spatial scores there.
 Set the last processed slope to the **exact negative sum** of the others, enclosing
 it by interval addition. For every shape in the rectangle let
 $q_i=Q(p_i,a,b)$ and bound $|h'(q_i)-k_i|\le M_i$ using the
@@ -214,8 +217,10 @@ $$
 
 Use the same fixed slopes $k_i$ summing to zero. At the numerical trial
 $(t_0,r_0)$ write $z_{i0}=t_0+r_0 y_i$, $e_i=z_{i0}-q_i$,
-$m_i=g_i-k_i$, and $w_i=(1,y_i-1/2)^T$. Let $d$ be the displacement
-in centered shift and rate, so $D_i=e_i+w_i^T d$. The residual after
+$m_i=g_i-k_i$, and $w_i=(1,y_i-c)^T$ for a fixed pivot $c$. Let $d$
+be the displacement in shift $t+cr$ and rate, so $D_i=e_i+w_i^T d$.
+The slope sum vanishes, so this change leaves the summed linear term
+unchanged. The residual after
 subtracting the fixed slope is bounded above by
 
 $$
@@ -266,12 +271,26 @@ across observations and between the residual and the profile gain.
 The intervals need only enclose the coefficients for each shape pair.
 The mean-value derivatives need not be constant across the rectangle.
 
-The worker tries this extension on selected cells down to $-1$. It skips standardized endpoint hulls extending past magnitude 50.
-A positive rate enclosure is passed to the shape split only when its
-radius is less than its lower endpoint times the smaller of 0.1 and
-eight times the shape radius. These scheduling choices affect cost.
-Inconclusive checks retain the box search. A valid upper bound remains
-available even if the enclosure is too wide.
+The worker tries this extension on selected cells down to $-1$.
+The usual pivot is $1/2$. On a smooth lower face, or in shape-only
+mode with a fitted shape below $-1/2$ and fitted rate above 32, it uses
+the fitted location in units of the sample span. This reduces interval
+cancellation when converting shift and rate back to location as
+$m=c-(t+cr)/r$. The [local block](peaks.md#finishing-near-the-solution)
+uses the same pivot.
+
+The usual work cutoff for the standardized endpoint hulls is 50.
+Smooth lower faces and shape-only fits below $-1/2$ allow 1,024.
+On those wide shape-only searches the numerical anchor solve starts
+from matching the sample quartiles to the current shape pair. The
+verified bounds still cover the entire inherited box.
+
+The hybrid search retains a positive rate enclosure if its radius is
+less than its lower endpoint times the smaller of 0.1 and eight times
+the shape radius. The shape-only search also accepts wider enclosures
+from depth 11. In wide shape-only searches it intersects the resulting
+location and scale intervals with the inherited box. Every competitive
+point belongs to both, so an empty intersection excludes the cell.
 
 ## Keeping only the shape dimensions
 

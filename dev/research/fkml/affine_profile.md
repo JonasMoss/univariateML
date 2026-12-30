@@ -35,7 +35,9 @@ mode split only shapes, including on the contact face.
 The [conditional dual](conditional.md) can exclude a shape cell or
 contract the entire enclosure. A bound on the whole inherited box
 can also exclude it. When these checks are insufficient, the polygon
-below can reject or contract a negative-shape cell. Otherwise retain
+below can reject or contract a negative-shape cell. With a fitted shape
+below $-1/2$, the same check is available from depth 9 for nonnegative
+cells where the dual fails. Otherwise retain
 the enclosure and bisect the shapes. The solver can stop inconclusively
 on arithmetic failure, depth 31 or budget exhaustion. It cannot fall
 back to a nuisance tree. The [heap interruption argument](peaks.md#profile-bounds-and-interruption)
@@ -69,7 +71,11 @@ coverage.
 
 On a bounded side extend to the outer support endpoint with a
 verified ordinary tangent or the constant cap. Drop to a low constant
-outside the support. On an unbounded side use successive doubled
+outside the support. Raise the terminal vertex to at least the
+exterior constant $-512$. This keeps the last segment nonincreasing
+outward even when a small positive shape places the endpoint far
+beyond the last anchor. Raising a vertex preserves the upper bound.
+On an unbounded side use successive doubled
 distances and the power or density chord through at least $2^{26}$,
 beyond all required $|z_i|\le2^{25}$. Extend the polygon constantly
 outside its outer knots. Those extensions need only dominate on
@@ -118,7 +124,11 @@ For the remaining observations the worker uses
 wider groups on coarse shape cells and limits group width by the
 inherited rate ceiling. For samples up to 30 the target width tends
 to zero as the shape cells shrink. Larger samples keep a floor on
-the target before the rate cap. Group choice affects tightness only.
+the target before the rate cap. On wide heavy-tail searches, remove
+that floor once the target falls below 0.0002. Below a target of 0.01,
+also limit the standardized group width to 0.5 at the rate ceiling.
+The logit grid spacing decreases to 0.25 from depth 10 and 0.125 from
+depth 14 in those searches. These choices affect cost and tightness.
 
 ## Finite maximization and retaining every mode
 
@@ -220,7 +230,7 @@ nuisance subdivisions. The counts below are charged checks.
 Across these searches the polygon excluded 12,731 cells in 22,271
 attempts. One check short of the normal size-30 proof, the search
 retained an upper bound and left the global fit uncertified. The
-[C++ challenges](affine_profile_test.cpp) cover 72,225 polygon values and pointwise curvature bounds,
+[C++ challenges](affine_profile_test.cpp) cover 74,153 polygon values and pointwise curvature bounds,
 6,750 integrated curvature inequalities, 100 competitive hulls, exact
 uniform contact and the two off-center witnesses from the
 [multiple-mode example](mode_profile.md). These checks complement
