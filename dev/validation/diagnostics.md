@@ -74,8 +74,10 @@ returns the successful search result with `certified = FALSE`, including when
 its certificate allowance expires. The flag withdraws only the global-optimality
 claim; the [accuracy contract](../design/accuracy-contract.md) holds for every
 `Ok` fit, certified or not. Stop when a separated feasible likelihood bound refutes the
-candidate (a reachable face can supply that bound), the search fails, inputs are invalid, or mathematics proves
-nonexistence, a strictly winning limit, or distinct tied maxima. The C++ result's
+candidate (a reachable face can supply that bound), the search fails, inputs are invalid,
+or mathematics proves nonexistence or a strictly winning limit. Return a proved
+tie as an estimate with its full set under the [outcome rules](../COMPLETION.md#what-a-call-can-claim).
+The C++ result's
 `bool certified` travels through the common binding's `extra {"certified",0/1}`.
 Shared R `common_result` supplies a logical element and the estimates attribute;
 JS carries 0/1. No per-family R conversion is needed.

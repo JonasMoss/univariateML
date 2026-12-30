@@ -75,7 +75,7 @@ test:
 test-runner-check:
 	Rscript bindings/r/scripts/test_run_local_tests.R
 
-# Exhaustive pre-merge/release suite, including slow independent oracles.
+# Full R tier and prerequisites. See dev/COMPLETION.md for the other integration checks.
 test-full: truth-check test-runner-check
 	UMVL_TEST_TIER=full just test
 

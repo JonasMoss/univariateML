@@ -20,7 +20,8 @@ sample conditions, fitted domain (including endpoints) and any modifier.
 For software, add the binding and revision. With everything held, the
 package evaluates a supplied law. Count that separately from estimation.
 For a family-wide claim, list the regimes covered and account for exclusions.
-An unlisted regime has no grade from that inventory.
+Report the narrower result if any promised regime is open, unsupported or
+unverified. An unlisted regime has no grade from that inventory.
 
 ## Mathematical results
 
@@ -28,7 +29,8 @@ A claim is **settled** when a written proof, a precise citation or a checked
 formal proof establishes it under the stated assumptions. Give the argument
 or link to it. A counterexample settles a universal yes/no question, but may
 leave a classification open. Mark weaker results **partial** and identify the
-missing implication. A search without a witness leaves the question **open**.
+missing implication. A numerical search that finds no counterexample leaves
+the question **open**.
 
 For a complete finite-sample answer in a base regime, answer all three
 questions about the **global** likelihood.
@@ -111,9 +113,9 @@ when all three conditions hold.
    stopping rule, guarantees and exceptions. Record an unsupported hold as
    `not-implemented` with its reason. Reserve `no-mle` for a proof covering
    every admissible sample in that regime.
-2. **The advertised interface delivers it.** Exercise the C++ implementation
-   and each promised binding, including the assembled R package for an R
-   feature. Keep generated documentation, examples and capability records
+2. **The advertised interface delivers it.** Exercise the affected core
+   code and each promised binding, including the assembled R package for
+   an R feature. Keep generated documentation, examples and capability records
    consistent. A `stage: dpqr` family offers probability functions only.
    A prototype or a row in [capabilities.csv](validation/capabilities.csv)
    alone cannot establish support. Give the actual sample restriction if
@@ -130,11 +132,13 @@ when all three conditions hold.
 ### What a call can claim
 
 Every successful fit must justify the [accuracy contract](design/accuracy-contract.md)
-for each free coefficient and `logLik`, even when uncertified. The default
-coefficient tolerance is `1e-10` with the stated scale floor. A small score
-alone is insufficient. [Correct rounding](correct-rounding/README.md) is
-a separate claim. Read the flags on the result, since `fit.certified` in the
-dossier describes the method's scope.
+for each free coefficient and `logLik`, even when uncertified. The error
+bound is `tol * max(abs(theta_star), scale floor)`, where `theta_star`
+is the coefficient at the reported local or global maximum. The default
+`tol` is `1e-10`.
+A small score alone is insufficient. [Correct rounding](correct-rounding/README.md)
+is a separate claim. Read the flags on the result, since `fit.certified` in
+the dossier describes the method's scope.
 
 | `certified` | `unique` | Required interpretation of an estimate |
 |---|---|---|
@@ -146,15 +150,18 @@ dossier describes the method's scope.
 Never decide a tie by likelihood tolerance. Inference requires known
 uniqueness. A certified **limit** requires excluding every finite winner.
 A limit decided by a margin must say so and carry `certified = FALSE`.
-Reserve **nonexistence** for proof. A **budget** stop or **failure** reports
-what prevented a result. An unsupported request makes no mathematical claim.
+Reserve **nonexistence** for proof. Exhausted search work without a usable
+candidate gives a **budget** stop. If certification alone runs out of work,
+return the accurate candidate uncertified. Report a **failure** with its
+reason when inputs are invalid, computation fails or accuracy cannot be
+met. An unsupported request makes no mathematical claim.
 See the [core outcomes](design/consolidation.md) and [R conditions](../bindings/r/R/outcomes.R).
 
 ### Examples of the distinction
 
 | Regime at `6ced8fe2a` | Mathematics | Package |
 |---|---|---|
-| [Fatigue](../univariateML-cpp/include/cppunivariate/distributions/fatigue/README.md), only `alpha` held | Three stars for the listed regime. | `not-implemented`. The package cannot estimate the free threshold in this call. |
+| [Birnbaum–Saunders](../univariateML-cpp/include/cppunivariate/distributions/fatigue/README.md) (`fatigue`), only `alpha` held | Three stars for the listed regime. | The dossier marks this `not-implemented`. The package cannot estimate the free threshold in this call. |
 | [Beta-binomial](../univariateML-cpp/include/cppunivariate/distributions/bbinom/README.md), all free | The general tie question remains open. | `mlbbinom(c(0,0,0), size = NULL)` returns a certified set. The same call on `c(0,1,2)` is unsupported. |
 
 ## Checks for a change
@@ -171,17 +178,24 @@ gives the recipes and their limits.
 | Integrated batch | Run `UMVL_TEST_TIER=full just cpp-test`, `just cpp-test-no-long-double`, `just test-full` (full R tier and prerequisites), `just js-build`, `just js-test` and `just site-check`. Generate base and modifier snapshots in native and double-only modes at that revision, then run `just strict` on all four. |
 
 Record the revision and local changes, commands, environment, cases run,
-seeds and tolerances where applicable, results, skips, exceptions and gaps.
+seeds and tolerances where applicable. Separate passes, failures, permitted
+failures, skips and gaps.
 Check the intended cases actually ran and snapshot inputs match. Missing,
 empty or stale evidence leaves that claim **unverified**. A targeted pass
 supports only the tested change. See [recording evidence](validation/README.md#recording-evidence-and-decisions).
 
 ## Acceptance and release
 
-On the issue, match each acceptance criterion to the proof or tested change,
-link the commit and evidence, and name any exclusions and follow-up issues.
-Close once the accepted scope is on GitHub. A pushed work branch preserves
-work. It does not by itself establish acceptance or integration.
+Match each acceptance criterion on the issue to its evidence. A short
+report can use these four lines, omitting inapplicable parts.
+
+- **Scope** — regime, binding, revision and exclusions.
+- **Mathematics** — exact conclusion, assumptions, proof link and Lean coverage.
+- **Package** — supported calls, restrictions, observed outcomes and verification record.
+- **Decision** — criteria met, remaining gaps and follow-up issue numbers.
+
+Close once the accepted scope is on GitHub. Pushing a work branch alone
+establishes neither acceptance nor integration.
 Follow the [repository workflow](../AGENTS.md#workflow).
 
 Release readiness requires evidence for the actual candidate, including the

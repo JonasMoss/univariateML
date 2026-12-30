@@ -1,5 +1,8 @@
 # Validation guide
 
+Use [Checks for a change](../COMPLETION.md#checks-for-a-change) to decide
+which checks are required. This guide explains how to run and interpret them.
+
 The checks below test specific inputs, not entire parameter spaces. A pass can
 contain skips; inspect them and any permitted failures. Source and tolerances in
 the linked code govern when they differ from a report. Mathematical proofs,
@@ -9,7 +12,7 @@ are different kinds of evidence.
 | Check | Command | Kind of evidence | Runs in |
 |---|---|---|---|
 | [Ten recent families](recent-families/README.md) | `just recent-families`, add `--r` or `--wasm build/js/univariateML.mjs` | evidence inventory, hold patterns and targeted outcome checks | explicit |
-| [Core diagnostic sweep](diagnostics.md) (the 98 families of 2026-10-31; st, gengamma and expweibull are not in the checked-in sweep; supported holds, invalid/degenerate data) | `just cpp-test` | status/domain regression, not an existence proof | monorepo dev/full |
+| [Core diagnostic sweep](diagnostics.md) for the [included families](diagnostics-audit.cpp), holds and invalid or degenerate samples | `just cpp-test` | status and domain regression | monorepo dev/full |
 | C++ fit goldens | `just cpp-test` | agreement with independent references where present, else regression | ordinary |
 | C++ family cases: holds, limits, closed forms, score residuals | `just cpp-test` | internal identities; closed forms where derived | ordinary |
 | C++ truth tables | `just cpp-test` | independent numerical, given the README density | ordinary |
@@ -26,11 +29,11 @@ are different kinds of evidence.
 | R scale equivariance, restrictions, parameter infrastructure | `just test` | internal identities; contracts | ordinary (generator test: checkout only) |
 | Codegen signature, control and example checks | `just gen` | contracts, not numerics | every regeneration |
 | Self-contained R package | `just check-standalone` | self-containment under CRAN-like conditions | extended |
-| Quality harness: likelihood, score, observed information, eight starts | `just quality` | independent numerical; multistart is not a proof | extended, needs Python tools |
+| Quality harness on stored golden estimates, including likelihood, score, observed information and eight starts | `just quality` | independent numerical comparisons without rerunning the fitter | extended, needs Python tools |
 | Truth-table regeneration | `just dpqr-truth` | produces the oracle; rewrites tracked files | extended, needs Python tools |
 | Slow-oracle sweep | `dev/research/ml-behaviour-sweep.R` | independent optimizer on finite samples | historical, needs extraDistr |
 | C++ export without R; assembly reproducibility | `dev/tools/` scripts | portability; reproducibility | extended |
-| Existence, uniqueness and limit results | dossier `## Details`, `ml-behaviour.tex`, reports | proof, where a proof is given | not a check |
+| Existence, uniqueness and limit results | dossier `## Details`, [atlas and supplement](../research/existence-atlas/README.md), [board](../BOARD.md) | follow each claim to its proof | separate mathematical review |
 
 From the repository root, keep temporary files in the worktree:
 
@@ -63,7 +66,8 @@ testthat workers, which inherit a single make job each.
 `UMVL_TEST_TIER=cran|dev|full` selects coverage. The common testthat helper
 uses `cran` when `NOT_CRAN` is absent or false and `dev` otherwise;
 `just test` explicitly defaults to `dev`, and `just test-full` selects `full`.
-Invalid tier names are errors. R CMD check uses serial tests unless the caller
+R rejects invalid tiers. CTest uses the value as a label filter, so check
+the selected test count. R CMD check uses serial tests unless the caller
 sets `TESTTHAT_PARALLEL=true`; local recipes use four testthat workers.
 The package's `Config/testthat/start-first` field brings the costly test files
 forward in the existing queue.
@@ -374,10 +378,9 @@ Alternatives considered:
 
 ## Interpreting fitting evidence
 
-Existence is a property of a sample and parameter space. Proofs and unresolved
-conditions belong in each dossier's `## Details`, [ml-behaviour.tex](../research/ml-behaviour.tex),
-and the [hold](../research/evaluations/2026-10-30-holds-bbinom-report.md)
-and [limit](../research/evaluations/2026-10-29-p0b.md) reports. A finite
+Existence is a property of a sample and parameter space. State the result
+and unresolved conditions in the dossier's `## Details` and link the
+[mathematical evidence](../COMPLETION.md#mathematical-results). A finite
 candidate, optimizer convergence or a small score does not prove existence.
 A proof of globality needs appropriate inequalities, bounds or exhaustive
 finite enumeration. An eight-start oracle can expose a better candidate but
@@ -517,22 +520,18 @@ custom code is redundant. Before replacing it, establish its contract, protected
 cases, rationale and comparison evidence. Record unknown rationale as unknown.
 Keep layout moves separate from changes to numerical behavior.
 
-Validation records state the tested source revision, commands, environment,
-workloads or seeds, tolerances and results. Distinguish passes, failures,
-permitted failures, skips and missing coverage. Golden regression, internal
-identities, independent numerical comparisons and mathematical proofs support
-different claims. Inference additionally needs checks of coverage or test
-calibration under its stated assumptions; likelihood agreement alone is
-insufficient.
+Use the [completion rules](../COMPLETION.md#checks-for-a-change) for the run
+record. Link the evidence from the issue and say which claims it supports.
 
 ## Changed-family checks
 
 `just test-changed [base]` defaults to `main` and includes
 committed changes since the merge base, working-tree changes and untracked files.
-`just test-changed main --dry-run` explains selection without building. Family
-folders in the core and common/R bindings select their family; reverse literal
-header includes add dependent families transitively. Dossier edits count because
-their front matter generates bindings and fixtures. Shared implementation,
+`just test-changed origin/main --dry-run` explains selection without building.
+Family folders in the core and common/R bindings select families with an
+`mle.hpp`. Reverse literal header includes add dependent families transitively.
+Check the selection for a probability-only dossier, whose front matter can
+change generated bindings without selecting a fitter. Shared implementation,
 generator, harness and build changes select all families and use the ordinary
 recipes. Documentation outside dossiers selects nothing.
 
@@ -551,8 +550,9 @@ This is an iteration shortcut, not merge validation. It never runs relations,
 the site, independent quality oracles, or cross-family R files outside the
 listed loops; a family-only selection also omits C++ shared targets. Include
 relationships follow implementation headers; cross-family comparison tests that
-include the umbrella header remain full-suite coverage. Run
-the ordinary suites and any task-specific checks before finishing a change.
+include the umbrella header remain full-suite coverage. Follow the
+[test protocol](../COMPLETION.md#checks-for-a-change) for family work,
+shared changes and integration.
 
 ## Fitter log-likelihood seam
 
@@ -630,6 +630,18 @@ are unchanged; `provenance.json` records the source hash, commit, compiler and
 flags. The baselines of master `8a702cc2` (native and double-only, 13,754 cases each,
 two native runs identical) are stored with the
 [baseline report](../research/evaluations/2026-11-12-fit-snapshot-report.md).
+
+For the four inputs expected by `just strict`, run the following from the
+same checkout. Check provenance, nonempty case counts and matching keys
+between the two precision modes for each pair before judging them.
+
+```sh
+python3 dev/validation/fit-snapshot.py --output build/snapshots/native
+python3 dev/validation/fit-snapshot.py --output build/snapshots/double --no-long-double
+python3 dev/validation/fit-snapshot.py --output build/snapshots/routes-native --modifier-routes
+python3 dev/validation/fit-snapshot.py --output build/snapshots/routes-double --modifier-routes --no-long-double
+just strict
+```
 
 Where an adapter reports the shared outcome
 ([consolidation plan](../design/consolidation.md), step 4), a record also
