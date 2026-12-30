@@ -348,6 +348,33 @@ python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLHalf Asymptotics.
   UnivariateML.Family.FKMLContact
 ```
 
+## Package validation
+
+The [500-observation reference](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/golden.json)
+keeps the sample frozen at [0276e047f](https://github.com/JonasMoss/univariateML/commit/0276e047f).
+The [independent density](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/spec.py)
+inverts the quantile at arbitrary precision and differentiates it implicitly.
+The 50-digit fit agreed with the original four estimates to within
+$6.1\times10^{-15}$ in relative error. Its observed Hessian was negative
+definite. An eight-start numerical search found a log likelihood within
+$4.6\times10^{-13}$ of the reference. These checks measure numerical
+agreement on one sample. The [profile checks](peaks.md#library-implementation)
+use interval exclusion to establish global results on separate samples.
+
+The [C++ tests](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/test.cpp)
+and [R tests](../../../bindings/r/distributions/fkml/test.R) exercise
+conditional fits, budget stops, exact ties and local versus global results.
+To repeat the checks from the repository root, first run the two package
+suites. The family filter includes the shared R checks. Omit it to test
+all families. The last two commands leave the frozen sample unchanged.
+
+```sh
+just cpp-test
+UMVL_TEST_FAMILIES=fkml just test
+just quality fkml
+just golden-reference fkml
+```
+
 ## Reproduce from the repository root
 
 Use C++17 with Boost.Math on the include path, Python with mpmath, SciPy
