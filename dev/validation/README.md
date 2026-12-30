@@ -508,8 +508,9 @@ computational tradeoffs and unresolved guarantees.
 Preserve the reasons for material choices and changes. Retain significant
 rejected or reverted approaches when they explain the current design, with
 dated decisions and links to commits, derivations, reproducers or benchmarks.
-Recover lasting conclusions from existing reports into current documentation;
-keep the original evidence accessible. Important findings must not exist only
+Recover lasting conclusions from existing reports into current documentation.
+Git history keeps the original evidence; the [working rules](../../AGENTS.md#working-rules)
+say what stays in the tree. Important findings must not exist only
 in chat, task summaries, ignored build output or temporary files.
 
 An apparent overlap with Boost or another implementation is not evidence that
