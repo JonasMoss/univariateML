@@ -147,7 +147,10 @@ theorem close (hA : 0 < A) (hd : 0 < d) (ha : 0 < a) (hM : 0 < M)
     exact hz j hj
   have h₃ (j) (hj : j < n) : d ≤ x j + v := by linarith [h₂ j hj,(abs_le.mp hvu).1]
   have hB := (ha.trans_le hza).trans_le hzb
-  have hu' : |u| ≤ B := by rcases hu with rfl|rfl; simpa using hB.le; exact hzb
+  have hu' : |u| ≤ B := by
+    rcases hu with rfl|rfl
+    · simpa using hB.le
+    exact hzb
   have hvb : |v| ≤ B+1 := by linarith [(abs_sub_abs_le_abs_sub v u).trans hvu']
   apply height_diff hA h₀ (fun j hj ↦ by linarith [h₂ j hj]) (fun j hj ↦ hd.trans_le (h₃ j hj))
   · exact slope_bound hA hd ha hM h₀ h₁ (fun j hj ↦ by linarith [h₂ j hj])
