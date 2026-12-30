@@ -157,6 +157,8 @@ public import Asymptotics.Families.FKMLContactVectorGain
 public import Asymptotics.Families.FKMLContactVectorGainControl
 public import Asymptotics.Families.FKMLContactVectorRatio
 public import Asymptotics.Families.FKMLContactLocation
+public import Asymptotics.Families.FKMLContactPeakControl
+public import Asymptotics.Families.FKMLContactFractionalEnd
 public import Asymptotics.Families.FKMLContactCriticalRatio
 public import Asymptotics.Families.FKMLContactCriticalEnd
 public import Asymptotics.Families.FKMLContactGainEnd
