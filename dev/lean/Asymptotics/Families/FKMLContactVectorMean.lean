@@ -31,7 +31,7 @@ theorem location_mean_shift (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0
     ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)), ∀ u,
       Regular.ShiftSample (fun j ↦ s.obs j w) u t m n →
       |(∑ j ∈ Finset.range n, locationScore 1 t (u j)) - n/2| ≤ n*ε := by
-  filter_upwards [location_mean_window s ht.2 hR he] with w hw
+  filter_upwards [location_mean_window s (ht.2.trans (by norm_num : (1:ℝ)/2 < 1)) hR he] with w hw
   filter_upwards [hw] with n hn m hm u hu
   apply hn m hm u
   intro i hi

@@ -82,6 +82,7 @@ theorem location_mean (ht : t < 1) (hi : Integrable (locationScore 1 t) unitLaw)
   · rfl
   norm_num [displacement]
 
+-- The compact-core comparison and both tail estimates share one sample event.
 set_option maxHeartbeats 900000 in
 theorem location_mean_window (ht : t < 1) (_hR : 0 < R) (he : 0 < ε) :
     ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)), ∀ u : ℕ → ℝ,
