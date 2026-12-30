@@ -17,8 +17,10 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'dev/tools'))
 sys.path.insert(0, str(ROOT / 'dev/validation'))
 from existence_keys import limit_groups
+from lean_sources import check_sources, locate
 
 DIST = ROOT / 'univariateML-cpp/include/cppunivariate/distributions'
 ATLAS = ROOT / 'dev/research/existence-atlas'
@@ -520,31 +522,8 @@ def read_modifier_proofs(path, regimes):
 
 
 def modifier_lean_source(row, sources):
-    path = (ROOT / row['file']).resolve()
-    lean_root = ROOT / 'dev/lean'
-    if (Path(row['file']).is_absolute() or not path.is_relative_to(lean_root)
-            or path.suffix != '.lean' or not path.is_file()):
-        raise ValueError(f"missing Lean source {row['file']!r}")
-    if path not in sources:
-        lines = path.read_text(encoding='utf-8').splitlines()
-        scopes = []
-        namespaces = []
-        for line in lines:
-            namespaces.append('.'.join(filter(None, scopes)))
-            if match := re.fullmatch(r'namespace\s+([\w.]+)', line):
-                scopes.append(match[1])
-            elif re.search(r'(?:^|\s)section(?:\s+\w+)?$', line):
-                scopes.append('')
-            elif scopes and re.fullmatch(r'end(?:\s+[\w.]+)?', line):
-                scopes.pop()
-        sources[path] = lines, namespaces
-    lines, namespaces = sources[path]
-    index = int(row['line']) - 1
-    namespace, _, name = row['theorem'].rpartition('.')
-    if not 0 <= index < len(lines) or namespaces[index] != namespace:
-        raise ValueError(f"wrong source location for {row['theorem']}")
-    if not re.match(rf'^\s*(?:theorem|lemma)\s+{re.escape(name)}(?=\s|[:({{])', lines[index]):
-        raise ValueError(f"wrong declaration at {row['file']}:{row['line']}")
+    lines, index = locate(row, sources)
+    name = row['theorem'].rpartition('.')[2]
     signature = ' '.join(row['hypotheses_and_conclusion'].split())
     declaration = ' '.join(' '.join(lines[index:]).split())
     if (not row['statement'].strip() or not signature
@@ -590,7 +569,10 @@ def modifier_lean_coverage(regimes, reviewed):
                             if grades:
                                 raise ValueError('proof markers cannot carry reviewed coverage')
                             continue
-                        modifier_lean_source(row, sources)
+                        try:
+                            modifier_lean_source(row, sources)
+                        except ValueError as error:
+                            raise ValueError(f'{family} / {regime} / {modifier}: {error}') from error
                         for target, grade in grades.items():
                             held, separator, question = target.partition('/')
                             if regime == 'generic' and separator:
@@ -807,6 +789,11 @@ def main():
                         help='validate an alternate modifier proof file without writing outputs')
     args = parser.parse_args()
     entries = list(lean_map())
+    source_issues = check_sources(entries)
+    if source_issues:
+        for issue in source_issues:
+            print(issue)
+        return 1
     if args.check:
         saved = read_csv('atlas.csv')
         issues = check_proof_references(entries) + check(entries, saved) + check_regressions(saved)

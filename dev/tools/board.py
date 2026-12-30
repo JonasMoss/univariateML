@@ -143,8 +143,9 @@ def render():
         out += ['', '</details>', '']
     out += ['## How far to trust it', '',
             '`python3 dev/tools/board.py --check` compares the page with its inputs and runs the atlas,',
-            'uniqueness audit and closure index checks. It checks selected references. It cannot verify',
-            'every cited declaration, compile Lean or judge whether the theorems imply the claims.', '',
+            'uniqueness audit and closure index checks. It looks up qualified theorem names in the',
+            '[Lean sources](research/existence-atlas/README.md). Compilation and review of whether',
+            'the statements prove the claims remain separate checks.', '',
             f'{ties} count fits are settled by an explicit tie. For those, Lean proves that a finite list contains every '
             'best fit,', 'and the tie itself was checked outside Lean, on paper or by exact computation.', '',
             'Some Lean theorems take Schanuel\'s conjecture as a hypothesis. It is '

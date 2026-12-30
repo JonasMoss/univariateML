@@ -43,8 +43,9 @@ explicit. Legacy labels in fragments are resolved by
 `proofs.csv` supplies claim wording, direction, and written or cited
 references. A blank status and evidence preserve the wording of a claim whose
 proof is supplied by the Lean map. Run
-`python3 dev/tools/existence_atlas.py --check` to compare scopes and
-theorem references against the maps. It compares the saved and regenerated
+`python3 dev/tools/existence_atlas.py --check` to compare scopes against
+the maps and [check declarations](README.md) in the cited source files.
+It compares the saved and regenerated
 statuses with the [pre-derivation baseline](proof-status-baseline.csv).
 An intentional downgrade requires the exact claim, replacement status and
 reason in [the exceptions list](proof-status-exceptions.csv).
