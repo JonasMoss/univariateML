@@ -80,14 +80,19 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
     {Q : ℕ → Ω → Chart}
 
 set_option maxHeartbeats 1800000 in
-theorem held_limit (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q ∈ domain)
+theorem held_limit_and_score (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q ∈ domain)
     (ht : (orient d q).2.1 = 1/2)
     (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1/2))
     (hl : f.loc = false) (hm : ∀ n, AEMeasurable (Q n) P)
     (hfit : MultiFit s hq d f Q) :
     TendstoInDistribution (fun n w ↦ (displacement d q Q n w, multiError d false q Q n w))
       atTop (fun z : ℝ × V ↦ (if f.active then z.1 else 0, project hr f z.2)) (fun _ ↦ P)
-      ((gaussianReal 0 1).prod (multivariateGaussian 0 (info (1/2) (orient d q).2.2))) := by
+      ((gaussianReal 0 1).prod (multivariateGaussian 0 (info (1/2) (orient d q).2.2))) ∧
+    TendstoInMeasure P (fun n w ↦
+        (displacement d q Q n w, multiError d false q Q n w) -
+          (if f.active then reference (leftGaps (fromSide s d) (1/2) (orient d q).2.2) n w else 0,
+            project hr f (central s d q n w)))
+      atTop (fun _ ↦ 0) := by
   let S := holds none (some q.1.2) (some q.2.1) (some q.2.2)
   have hk : q ∈ S := by simp [S, holds, FKMLGlobal.allowed]
   obtain ⟨M,hM⟩ := Strong.selection hq (FKMLRegular.observed s hq) (holds_closed _ _ _ _) hk
@@ -104,7 +109,13 @@ theorem held_limit (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q ∈ d
     refine AEMeasurable.prodMk ?_ (multiError_measurable d false q hm n)
     unfold displacement shift lower unit
     cases d <;> simp only [orient, Bool.false_eq_true, ↓reduceIte] <;> fun_prop
-  refine limit_of_sub_tendstoInMeasure hj hQ ?_
+  suffices he : TendstoInMeasure P (fun n w ↦
+        (displacement d q Q n w, multiError d false q Q n w) -
+          (if f.active then displacement d q B n w else 0, project hr f (central s d q n w)))
+      atTop (fun _ ↦ 0) by
+    refine ⟨limit_of_sub_tendstoInMeasure hj hQ he, ?_⟩
+    have herr := location_error s d hq ht hr (fun n ↦ (M.measurable_estimate n).aemeasurable) hB
+    exact replace_location herr he (by intro n w; cases f.active <;> simp [B])
   rw [tendstoInMeasure_iff_norm]
   intro α hα
   let F (n : ℕ) (w : Ω) := (displacement d q Q n w, multiError d false q Q n w) -
@@ -222,6 +233,16 @@ theorem held_limit (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q ∈ d
   change |criticalRate n * m - criticalRate n * b| < α
   rw [← mul_sub]
   exact lt_of_not_ge fun hfar' ↦ (not_le.mpr hsmall) (hfar m hfar')
+
+theorem held_limit (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq : q ∈ domain)
+    (ht : (orient d q).2.1 = 1/2)
+    (hr : (orient d q).2.2 ∈ Ico (-1 : ℝ) (1/2))
+    (hl : f.loc = false) (hm : ∀ n, AEMeasurable (Q n) P)
+    (hfit : MultiFit s hq d f Q) :
+    TendstoInDistribution (fun n w ↦ (displacement d q Q n w, multiError d false q Q n w))
+      atTop (fun z : ℝ × V ↦ (if f.active then z.1 else 0, project hr f z.2)) (fun _ ↦ P)
+      ((gaussianReal 0 1).prod (multivariateGaussian 0 (info (1/2) (orient d q).2.2))) :=
+  (held_limit_and_score s d f hq ht hr hl hm hfit).1
 
 /-- All subsets, in either orientation. The endpoint coordinate vanishes
 when its three determining parameters are held. The other coordinates
