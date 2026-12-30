@@ -13,8 +13,16 @@ test('structural hold decisions survive the public fit facade', () => {
       const label=`${id} held ${rule.held.join('+') || 'none'}`;
       const expected=rule.status==='no-mle'
         ? {kind:'nomle',reason:'unbounded'} : {kind:'unsupported',reason:'unsupported'};
-      assert.throws(()=>api[id].fit(g.data,held,control),expected,label);
-      assert.throws(()=>api[id].fit([],held,control),{kind:'invalid',reason:'invalid-input'},label);
+      const [lo,hi]=[Math.min(...g.data),Math.max(...g.data)];
+      const samples={golden:g.data,ties:[lo,hi,lo,hi],constant:Array(3).fill(g.data[0])};
+      const invalid={empty:[],nonfinite:[g.data[0],Infinity]};
+      const omitted=Object.fromEntries(rule.held.map(k=>[k,g.estimates[k]]));
+      for(const args of [held,omitted]) {
+        for(const [name,x] of Object.entries(samples))
+          assert.throws(()=>api[id].fit(x,args,control),expected,`${label} ${name}`);
+        for(const [name,x] of Object.entries(invalid))
+          assert.throws(()=>api[id].fit(x,args,control),{kind:'invalid',reason:'invalid-input'},`${label} ${name}`);
+      }
     }
   }
   assert.throws(()=>api.fatigue.fit([-2,-2,1]), {kind:'nomle',reason:'unbounded'});

@@ -12,15 +12,25 @@ test_that("structural hold exceptions reach the right public stop", {
       args <- setNames(vector("list", length(meta$names)), meta$names)
       if (length(held)) args[held] <- g$estimates[held]
       call_fit <- function(x) tryCatch(do.call(get(id), c(list(x = x), args)), error = identity)
-      err <- call_fit(g$data)
       kind <- switch(rule$status, "no-mle" = "nomle", "not-implemented" = "unsupported")
-      expect_identical(class(err)[1], paste0("univariateML_", kind), info = label)
-      expect_identical(err$kind, kind, info = label)
-      expect_identical(err$reason, if (kind == "nomle") "unbounded" else "unsupported", info = label)
-      expect_true(nzchar(conditionMessage(err)), info = label)
-      bad <- call_fit(numeric())
-      expect_identical(class(bad)[1], "univariateML_invalid", info = label)
-      expect_identical(bad$reason, "invalid-input", info = label)
+      valid <- list(golden = g$data, ties = rep(range(g$data), 2L),
+                    constant = rep(g$data[1L], 3L))
+      for (sample in names(valid)) {
+        info <- paste(label, sample)
+        err <- call_fit(valid[[sample]])
+        expect_identical(class(err)[1], paste0("univariateML_", kind), info = info)
+        expect_identical(err$kind, kind, info = info)
+        expect_identical(err$reason, if (kind == "nomle") "unbounded" else "unsupported", info = info)
+        expect_true(nzchar(conditionMessage(err)), info = info)
+      }
+      invalid <- list(empty = numeric(), nonfinite = c(g$data[1L], Inf))
+      for (sample in names(invalid)) {
+        info <- paste(label, sample)
+        bad <- call_fit(invalid[[sample]])
+        expect_identical(class(bad)[1], "univariateML_invalid", info = info)
+        expect_identical(bad$kind, "invalid", info = info)
+        expect_identical(bad$reason, "invalid-input", info = info)
+      }
     }
   }
 })

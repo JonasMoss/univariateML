@@ -43,6 +43,7 @@ for(const c of cases) {
     assert.equal(r.reason,reason,label);
     const invalid=m['fit'+c.id](new Float64Array(),held,c.control);
     assert.equal(invalid.kind,'invalid',label);
+    assert.equal(invalid.reason,'invalid-input',label);
     continue;
    }
    if(r.error) {

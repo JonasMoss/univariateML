@@ -259,9 +259,11 @@ just hold-check
 
 The [R](../../bindings/r/tests/testthat/test_structural_holds.R) and
 [JavaScript](../../bindings/js/stop-test.mjs) tests replay every base hold exception on the
-family's frozen sample with the corresponding frozen coefficients held.
-They check the typed stop and reason, then reject empty data on the same
-hold set. The [Python test](../tools/test_regimes.py) independently checks the original endpoint
+family's frozen sample, tied extrema and constant data, holding the
+corresponding frozen coefficients. They check the typed stop and reason,
+then reject empty and nonfinite data on the same hold set. JavaScript
+checks both omitted and explicit `null` arguments.
+The [Python test](../tools/test_regimes.py) independently checks the original endpoint
 regimes from [#173](https://github.com/JonasMoss/univariateML/issues/173)
 so a deleted declaration cannot silently narrow both sweeps. These examples
 test dispatch. The mathematical claim still needs its proof.
