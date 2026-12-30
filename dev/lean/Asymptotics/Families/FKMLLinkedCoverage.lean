@@ -54,14 +54,15 @@ private theorem lost_meas (loc : Bool) (ht : t ∈ Frac) (hr : r ∈ Frac) :
   have right : AEMeasurable (fun z : Paths ↦ (peak (1/r) z.2).2) (pathsLaw t r) :=
     (FKMLFractional.peak_measurable (exponent hr).1 (exponent hr).2).snd.comp_quasiMeasurePreserving
       Measure.quasiMeasurePreserving_snd
+  unfold lost
   by_cases he : t = r
   · subst r
-    simp only [lost, ↓reduceIte]
+    simp only [↓reduceIte]
     exact (left.add right).sub
       (peak_measurable (exponent ht).1 (exponent ht).2 (ratio_ne ht ht loc)).snd
   by_cases h : r < t
-  · simpa only [lost, he, h, ↓reduceIte] using right
-  · simpa only [lost, he, h, ↓reduceIte] using left
+  · simpa only [he, h, ↓reduceIte] using right
+  · simpa only [he, h, ↓reduceIte] using left
 
 def reference (loc : Bool) (t r : ℝ) : Measure ℝ :=
   (((pathsLaw t r).map (lost loc t r)).prod (chiSquareLaw 2)).map FKMLCross.combine
@@ -114,7 +115,7 @@ theorem reference_eq (loc : Bool) (ht : t ∈ Frac) (hr : r ∈ Frac) :
     AEMeasurable.map_map_of_aemeasurable combine_meas.aemeasurable hg']
   congr 1
   funext z
-  simp [limit, FKMLCross.combine, g, f, FKMLProfile.loss, FKMLProfile.project, project_fixed]
+  simp [limit, FKMLCross.combine, g, f, MeasurableEquiv.prodAssoc, FKMLProfile.loss, FKMLProfile.project, project_fixed]
   ring
 
 theorem calibrated (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
@@ -122,12 +123,13 @@ theorem calibrated (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
     (hn : ∀ n, AEMeasurable (T n) P) (hf : Held s t r (restricted loc t r) T) :
     letI := reference_probability loc ht hr
     TendstoInDistribution (statistic s t r Q T) atTop id (fun _ ↦ P) (reference loc t r) := by
-  letI := reference_probability loc ht hr
+  let := reference_probability loc ht hr
   have hlim : TendstoInDistribution (statistic s t r Q T) atTop
       (limit loc t r) (fun _ ↦ P) (experimentLaw t r) := by
     by_cases he : t = r
     · subst r
-      simpa only [limit, lost, ↓reduceIte, loss] using equal_profile s ht hm h hn hf
+      unfold limit
+      simpa only [lost, ↓reduceIte, loss] using equal_profile s ht hm h hn hf
     have hne := profile s ht hr he hm h hn hf
     have eq : limit loc t r = FKMLCross.lrLimit t r (decide (r < t)) (decide (t < r)) := by
       funext z
@@ -202,7 +204,7 @@ theorem coverage (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
     filter_upwards [eventually_ge_atTop 3] with n hn
     filter_upwards [hf] with w hw using hw n hn
   let c := criticalValue loc t r p
-  letI := reference_probability loc ht hr
+  let := reference_probability loc ht hr
   have hl := calibrated s ht hr (fun n ↦ (m.measurable_estimate n).aemeasurable) hu
     (fun n ↦ (f.measurable_estimate n).aemeasurable) hv
   refine transfer (B := fun n ↦ {w | statistic s t r m.estimate f.estimate n w ≤ c})

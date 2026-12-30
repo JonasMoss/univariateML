@@ -515,6 +515,7 @@ public import Asymptotics.Families.FKMLCrossShape
 public import Asymptotics.Families.FKMLLinkedBalance
 public import Asymptotics.Families.FKMLLinkedCompare
 public import Asymptotics.Families.FKMLLinkedCorrection
+public import Asymptotics.Families.FKMLLinkedCoverage
 public import Asymptotics.Families.FKMLLinkedDef
 public import Asymptotics.Families.FKMLLinkedEqual
 public import Asymptotics.Families.FKMLLinkedEqualGain
