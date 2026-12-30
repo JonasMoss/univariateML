@@ -408,6 +408,12 @@ prevalence assignments are editorial first-version judgements, not a usage surve
   `yes`, `partial`, `no`, or `unknown`; YAML booleans are invalid. Use `unknown`
   only when the fitting evidence is genuinely absent. `note` states scope and evidence;
   certification is about fitting, not inference regularity or coverage.
+  For sample-dependent restrictions within an implemented base fit, include
+  `fit.sample_restrictions` with one `{held, condition}` per affected hold set.
+  Use exact coefficient names (`[]` for all free) and state the supported
+  or excluded samples in words. See [beta-binomial](bbinom/README.md).
+  The [regime table](../../../../dev/REGIMES.md) displays these conditions.
+  Use `holds` for a whole unsupported regime.
 - `relations`: a map (empty `{}` allowed) with lists `special_case_of`, `transform_of`, `truncation_of` and/or
   `modification_of`, `convolution_of`, `mixture_of`, and/or `discretisation_of` (defined below). Ordinary one-parent edges have `family` (an existing different id) and `at`,
   mapping **every parent coefficient** to a numeric constant or pure arithmetic

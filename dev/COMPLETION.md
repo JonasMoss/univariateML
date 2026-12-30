@@ -6,8 +6,9 @@
 
 This is the authoritative definition of completion for univariateML. Change
 the criteria here and record the reason in the [decision log](roadmap/decisions.md).
-The [board](BOARD.md) reports proof grades. The family dossiers describe
-the software. [GitHub Issues](https://github.com/JonasMoss/univariateML/issues)
+The [regime table](REGIMES.md) brings together the [board](BOARD.md) grades
+and the package support declared in the family dossiers for each base hold set.
+[GitHub Issues](https://github.com/JonasMoss/univariateML/issues)
 tracks the work and its acceptance.
 
 **Give two answers for the same scope.** What is proved? What can a user

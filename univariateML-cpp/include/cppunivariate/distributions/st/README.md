@@ -63,6 +63,7 @@ fit:
   method: multistart
   certified: 'partial'
   note: certificate.hpp and README.md, Conditional certificates. Global certificates cover alpha-only, location-only, symmetric scale-only, one-sign alpha/scale fits, and constant-data location/alpha faces with df held or free, plus the exact symmetric all-nuisance Student reduction; other subsets retain numerical profiling and face comparisons.
+  sample_restrictions: [{held: [], condition: "Two distinct observations are unsupported when n = 2."}]
 areas: [robust modelling]
 classification: specialist
 classification_reason: Flexible heavy-tailed Azzalini skew model.

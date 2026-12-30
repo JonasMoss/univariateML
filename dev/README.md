@@ -11,6 +11,7 @@ Use the [completion rules](COMPLETION.md) to judge a claim or close a change.
 
 | Question | Where to look |
 |---|---|
+| What is proved and implemented for this hold set? | [Regime table](REGIMES.md) or `just regimes --csv` |
 | What is proved for these held parameters? | [Board](BOARD.md), [atlas and supplement](research/existence-atlas/README.md) |
 | Can I fit this sample? | [Family dossiers](../univariateML-cpp/include/cppunivariate/distributions/), [declared capabilities](validation/capabilities.csv), [public outcomes](../bindings/r/R/outcomes.R) |
 | Which checks apply and what ran? | [Required checks](COMPLETION.md#checks-for-a-change), [validation recipes](validation/README.md), evidence on the [issue](https://github.com/JonasMoss/univariateML/issues) |

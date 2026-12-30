@@ -262,9 +262,13 @@ site-dev: site-data
 site-check: site-build
     python3 site/scripts/check.py
 
-# Rewrite dev/BOARD.md, the state of existence and uniqueness. `just board --check` verifies it.
+# Rewrite dev/BOARD.md and dev/REGIMES.md. Use --check to verify both pages and their sources.
 board *args:
     python3 dev/tools/board.py {{args}}
+
+# Show proof and package status by family and hold set. Use --csv for a filterable export.
+regimes *args:
+    python3 dev/tools/regimes.py {{args}}
 
 # Check the ten-family study. Add --r or --wasm path/to/module.mjs for built bindings.
 recent-families *args:

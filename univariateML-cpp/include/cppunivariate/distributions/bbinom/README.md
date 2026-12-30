@@ -126,8 +126,8 @@ fit:
   method: profile-search
   certified: partial
   note: "bbinom/mle.hpp and acceptance.hpp: Certified fixed-size finite fits require a negative-curvature region, score-based enclosures transported to every free public shape, and strict tangent/chord exclusion outside that region. Binomial-limit stops use a signed uniform near-face bound; size-two saturated fits are algebraic. Certificates are conditional on computed comparisons with practical floating-point margins. Unclosed finite or face comparisons, coefficient inclusion and certificate work limits return the successful finite search result uncertified; a failed local solve without a candidate stops. Free-size fits with a held shape use signed tail and interval comparisons; the unrestricted free-size fit is supported for all-zero samples. See Details, Fixed-size coefficient acceptance."
-areas:
-- counts and ecology
+  sample_restrictions: [{held: [], condition: "All observations must be zero."}]
+areas: [counts and ecology]
 classification: specialist
 classification_reason: Used to model overdispersed success counts with heterogeneous binomial probabilities.
 summary: Beta-binomial provides a model for overdispersed success counts with heterogeneous binomial probabilities.
