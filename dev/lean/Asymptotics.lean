@@ -351,6 +351,7 @@ public import Asymptotics.Families.FKMLContactGapTrialFree
 public import Asymptotics.Families.FKMLContactGapTrialFit
 public import Asymptotics.Families.FKMLContactFreeSlice
 public import Asymptotics.Families.FKMLContactFreeRate
+public import Asymptotics.Families.FKMLContactFreeLog
 public import Asymptotics.Families.FKMLContactLeftSum
 public import Asymptotics.Families.FKMLContactLeftScore
 public import Asymptotics.Families.FKMLContactGapSupport

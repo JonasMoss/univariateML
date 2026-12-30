@@ -13,6 +13,12 @@ set_option linter.style.header false
 Issue #142. Moving the minimum outward by n⁻² bounds the distance
 below by a constant multiple of the squared original probability,
 even at tied minima. The resulting logarithmic envelope is integrable.
+
+## Deviations
+
+The sample sum bound is conditional on the window n m ≤ R. It applies
+to distances from a contact moved outward by n⁻². The unshifted
+distance at a minimum can be zero.
 -/
 
 public section
