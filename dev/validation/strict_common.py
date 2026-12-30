@@ -105,29 +105,66 @@ def snapshot_module():
 def number(text):
     return float(text) if text in ('nan', 'inf', '-inf') else float.fromhex(text)
 
+def read_snapshot(path, rows, expected_mode):
+    """Read every supplied shard exactly once. A directory also has a merged
+    .jsonl.gz on full runs, so only the per-family .jsonl files count there."""
+    if path.is_dir():
+        parts = sorted(path.glob('*.jsonl'))
+        if not parts:
+            raise ValueError(f'{path}: no snapshot shards')
+    elif path.is_file():
+        parts = [path]
+    else:
+        raise ValueError(f'{path}: missing snapshot')
+    if expected_mode and provenance_path(path).is_file():
+        mode = 'double' if provenance(path)['no_long_double'] else 'native'
+        if mode != expected_mode:
+            raise ValueError(f'{path}: expected {expected_mode} snapshot, got {mode}')
+    for part in parts:
+        before = len(rows)
+        opener = gzip.open if part.suffix == '.gz' else open
+        with opener(part, 'rt', encoding='utf-8') as source:
+            for line, text in enumerate(source, 1):
+                if line == 1 and text.startswith('#'):
+                    fields = text.split()
+                    if expected_mode and len(fields) >= 3 and fields[2] in ('native', 'double'):
+                        if fields[2] != expected_mode:
+                            raise ValueError(f'{part}: expected {expected_mode} snapshot, got {fields[2]}')
+                    continue
+                try:
+                    row = json.loads(text)
+                    key = row['family'], row['source'], row['case']
+                    if not all(isinstance(k, str) and k for k in key):
+                        raise ValueError('invalid case key')
+                    if key in rows:
+                        raise ValueError(f'duplicate snapshot case {key}')
+                    rows[key] = row
+                except (ValueError, KeyError, TypeError) as error:
+                    raise ValueError(f'{part}:{line}: {error}') from error
+        if len(rows) == before:
+            raise ValueError(f'{part}: empty snapshot')
+
 def load_one(path):
     rows = {}
-    path = Path(path)
-    if path.is_file():
-        with gzip.open(path, 'rt') as source:
-            for text in source:
-                r = json.loads(text); rows[(r['family'], r['source'], r['case'])] = r
-        return rows
-    for part in sorted(path.glob('*.jsonl')):
-        for text in part.read_text().splitlines()[1:]:
-            r = json.loads(text); rows[(r['family'], r['source'], r['case'])] = r
+    read_snapshot(Path(path), rows, None)
     return rows
 
-def load(paths):
+def load(paths, expected_mode=None):
     rows = {}
-    for path in str(paths).split(','): rows.update(load_one(path))
+    for path in str(paths).split(','):
+        if not path:
+            raise ValueError('empty snapshot path')
+        read_snapshot(Path(path), rows, expected_mode)
     return rows
+
+def provenance_path(path):
+    path = Path(path)
+    if path.is_dir(): return path/'provenance.json'
+    name = re.sub(r'\.jsonl(\.gz)?$', '', path.name)
+    return path.parent/(name+'.provenance.json')
 
 def provenance(path):
-    path = Path(path)
-    if path.is_dir(): return json.loads((path/'provenance.json').read_text())
-    name = re.sub(r'\.jsonl(\.gz)?$', '', path.name)
-    return json.loads((path.parent/(name+'.provenance.json')).read_text())
+    return json.loads(provenance_path(path).read_text())
 
 def mode_of(paths):
     """'native' or 'double', from the snapshots' provenance; all parts must agree."""

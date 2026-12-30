@@ -678,6 +678,15 @@ Each argument is one precision mode: snapshot directories or stored
 family's coordinates, so a held window bound is not looked for among its
 estimates.
 
+Each supplied part must exist and contain cases. Case keys (family, source
+and case) must be unique across the parts of one mode. For a paired run,
+both modes must have identical keys, input fingerprints and recorded inputs.
+The judge checks precision labels when present, reports each mode's count
+and refuses incomplete comparisons before updating the known list. For
+targeted runs, supply matching subsets or just the native snapshot. Check
+the requested scope separately, since both modes could omit the same cases.
+Run `python3 dev/validation/test_fit_judge.py` for the input checks.
+
 Failures are compared with `strict-known.json`: one not listed makes the run
 fail; a listed one that passes is reported and removed with `--prune`. Adding
 entries (`--add <card>`, `--match REGEX` to restrict, `--finding SLUG` to group
