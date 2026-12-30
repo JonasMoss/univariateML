@@ -80,8 +80,8 @@ $$
 $$
 at lag $h$. This is the Matérn $5/2$ form with length scale $2\sqrt5$.
 [HuberTail.matern_correlation](../../lean/Asymptotics/Families/HuberTailBase.lean)
-checks the identity. [Issue #88](https://github.com/JonasMoss/univariateML/issues/88)
-tracks the state space interpretation and the comparison with Laplace truth.
+checks the identity. The [state-space derivation](2026-12-30-huber-markov.md)
+explains the three decay rates and compares the filter with Laplace truth.
 
 Define
 $$

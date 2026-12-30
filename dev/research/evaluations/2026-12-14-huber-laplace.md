@@ -3,7 +3,9 @@
 Written proof, 14 December 2026. This uses
 [global consistency](2026-12-14-huber-global.md) and adapts the
 [double Pareto argument](2026-12-13-gb2-edges.md#double-pareto-truth)
-to a compactly supported change in log density.
+to a compactly supported change in log density. The
+[state-space derivation](2026-12-30-huber-markov.md) explains how to simulate
+the limiting likelihood on a logarithmic grid.
 
 **Lean status.** With $m=s=0$ and $0\le u=n^{1/3}h\le T$ for fixed
 $T>0$, [HuberCore.likelihood_limit](../../lean/Asymptotics/Families/HuberCoreLikelihood.lean)
