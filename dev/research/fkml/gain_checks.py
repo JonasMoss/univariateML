@@ -164,7 +164,7 @@ import Asymptotics.Families.FKMLContactShapeGain
 import Asymptotics.Families.FKMLContactSharedGain
 import Asymptotics.Families.FKMLCriticalRatio
 import Asymptotics.Families.FKMLMixedRatio
-import all Asymptotics.Edge.Poisson
+import Asymptotics.Edge.Poisson
 import Mathlib.Tactic
 open Set Filter Topology MeasureTheory ProbabilityTheory Asymptotics
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLJoint
