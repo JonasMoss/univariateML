@@ -50,6 +50,29 @@ theorem trial_bracket {X Y : ℕ → Ω → ℝ} (hy : BoundedInProbability P Y)
 variable [IsProbabilityMeasure P] {Ω' : Type*} [MeasurableSpace Ω'] {ν : Measure Ω'}
   [IsProbabilityMeasure ν] {E X S : ℕ → Ω → ℝ} {I : ℝ} {Z : Ω' → ℝ × ℝ}
 
+theorem trial_error (hI : 0 < I)
+    (hl : TendstoInDistribution (fun n w ↦ (E n w,S n w)) atTop Z (fun _ ↦ P) ν)
+    (h : ∀ R > (0:ℝ), ∀ t : ℝ, ∀ δ > (0:ℝ), ∀ᶠ i in highProbability P,
+      E i.1 i.2 ≤ R →
+      (t*I + δ < S i.1 i.2 → t < X i.1 i.2) ∧ (S i.1 i.2 < t*I - δ → X i.1 i.2 < t)) :
+    TendstoInMeasure P (fun n w ↦ X n w - S n w/I) atTop (fun _ ↦ 0) := by
+  have hb : BoundedInProbability P E :=
+    boundedInProbability_of_limit (hl.continuous_comp continuous_fst)
+  have hs : BoundedInProbability P (fun n w ↦ S n w/I) :=
+    boundedInProbability_of_limit (hl.continuous_comp
+      (show Continuous (fun z : ℝ × ℝ ↦ z.2/I) by fun_prop))
+  apply trial_bracket hs
+  intro t δ hδ
+  apply highProbability_of_bounded hb
+  intro R hR
+  filter_upwards [h R hR t _ (mul_pos hδ hI)] with i hi hE
+  have hh := hi ((le_abs_self _).trans hE)
+  constructor
+  · intro hu
+    exact hh.1 (by linarith [(lt_div_iff₀ hI).mp hu])
+  · intro hu
+    exact hh.2 (by linarith [(div_lt_iff₀ hI).mp hu])
+
 theorem trial_joint (hI : 0 < I)
     (hl : TendstoInDistribution (fun n w ↦ (E n w,S n w)) atTop Z (fun _ ↦ P) ν)
     (hm : ∀ n, AEMeasurable (X n) P)
@@ -58,23 +81,7 @@ theorem trial_joint (hI : 0 < I)
       (t*I + δ < S i.1 i.2 → t < X i.1 i.2) ∧ (S i.1 i.2 < t*I - δ → X i.1 i.2 < t)) :
     TendstoInDistribution (fun n w ↦ (E n w,X n w)) atTop
       (fun z ↦ ((Z z).1,(Z z).2/I)) (fun _ ↦ P) ν := by
-  have hb : BoundedInProbability P E :=
-    boundedInProbability_of_limit (hl.continuous_comp continuous_fst)
-  have hs : BoundedInProbability P (fun n w ↦ S n w/I) :=
-    boundedInProbability_of_limit (hl.continuous_comp
-      (show Continuous (fun z : ℝ × ℝ ↦ z.2/I) by fun_prop))
-  have he : TendstoInMeasure P (fun n w ↦ X n w - S n w/I) atTop (fun _ ↦ 0) := by
-    apply trial_bracket hs
-    intro t δ hδ
-    apply highProbability_of_bounded hb
-    intro R hR
-    filter_upwards [h R hR t _ (mul_pos hδ hI)] with i hi hE
-    have hh := hi ((le_abs_self _).trans hE)
-    constructor
-    · intro hu
-      exact hh.1 (by linarith [(lt_div_iff₀ hI).mp hu])
-    · intro hu
-      exact hh.2 (by linarith [(div_lt_iff₀ hI).mp hu])
+  have he := trial_error hI hl h
   have hc := hl.continuous_comp_prodMk_of_tendstoInMeasure_const
     (show Continuous (fun z : (ℝ × ℝ) × ℝ ↦ (z.1.1,z.1.2/I + z.2)) by fun_prop)
     he (fun n ↦ (hm n).sub ((hl.forall_aemeasurable n).snd.div_const _))

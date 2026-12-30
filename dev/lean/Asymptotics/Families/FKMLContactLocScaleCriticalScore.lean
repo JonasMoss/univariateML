@@ -115,6 +115,32 @@ private theorem correction_small :
     Real.norm_of_nonneg (by positivity : 0 ≤ (√(log (i.1:ℝ)))⁻¹)]
   exact (mul_le_mul_of_nonneg_left hb (by positivity)).trans_lt hi
 
+omit [IsProbabilityMeasure P] in
+private theorem anchored_decomposition (n : ℕ) :
+    ∀ᵐ w ∂P, (3/2:ℝ)*reference (rightGaps s 1 c) n w +
+        (√(log (n:ℝ)))⁻¹ * normalizedScore s correction n w =
+      (criticalRate n)⁻¹ * ∑ j ∈ Finset.range n, anchoredScore c (s.obs j w) := by
+  filter_upwards [sample_interior s] with w hw
+  have href : reference (rightGaps s 1 c) n w =
+      (criticalRate n)⁻¹ * ∑ j ∈ Finset.range n, basePole c 1 (1-s.obs j w) := by
+    simp only [reference,Edge.score,rightGaps,basePole,poleTerm,inside,hw,ite_true,add_zero,
+      mul_inv,show 1/c-1 = 1 by norm_num,one_mul,← Finset.mul_sum,Finset.sum_sub_distrib,
+      Finset.sum_const,Finset.card_range,nsmul_eq_mul]
+    ring
+  simp only [href,normalizedScore,smul_eq_mul,correction,Finset.sum_sub_distrib,← Finset.mul_sum]
+  rw [criticalRate,Real.sqrt_mul (by positivity : 0 ≤ (n:ℝ)),mul_inv]
+  ring
+
+theorem critical_anchored_error :
+    Tendsto (fun i ↦ (criticalRate i.1)⁻¹ *
+      (∑ j ∈ Finset.range i.1, anchoredScore c (s.obs j i.2)) -
+      (3/2:ℝ)*reference (rightGaps s 1 c) i.1 i.2) (highProbability P) (𝓝 0) := by
+  refine (highProbability_tendsto (correction_small s)).snd_nhds.congr' ?_
+  apply highProbability_of_ae
+  filter_upwards with n
+  filter_upwards [anchored_decomposition s n] with w hw
+  rw [← hw,add_sub_cancel_left]
+
 theorem critical_anchored_limit :
     TendstoInDistribution (fun n w ↦ (spacing s c n w,
       (criticalRate n)⁻¹ * ∑ j ∈ Finset.range n, anchoredScore c (s.obs j w))) atTop
@@ -125,18 +151,7 @@ theorem critical_anchored_limit :
   have h' := h.add_of_tendstoInMeasure_const (correction_small s)
     (fun n ↦ aemeasurable_const.prodMk (aemeasurable_const.mul (hc.forall_aemeasurable n)))
   refine h'.congr (fun n ↦ ?_) (ae_of_all _ fun z ↦ add_zero _)
-  filter_upwards [sample_interior s] with w hw
-  have href : reference (rightGaps s 1 c) n w =
-      (criticalRate n)⁻¹ * ∑ j ∈ Finset.range n, basePole c 1 (1-s.obs j w) := by
-    simp only [reference,Edge.score,rightGaps,basePole,poleTerm,inside,hw,ite_true,add_zero,
-      mul_inv,show 1/c-1 = 1 by norm_num,one_mul,← Finset.mul_sum,Finset.sum_sub_distrib,
-      Finset.sum_const,Finset.card_range,nsmul_eq_mul]
-    ring
-  apply Prod.ext
-  · simp
-  simp only [Pi.add_apply,Function.comp_apply,Prod.snd_add,href,normalizedScore,
-    smul_eq_mul,correction,Finset.sum_sub_distrib,← Finset.mul_sum]
-  rw [criticalRate,Real.sqrt_mul (by positivity : 0 ≤ (n:ℝ)),mul_inv]
-  ring
+  filter_upwards [anchored_decomposition s n] with w hw
+  exact Prod.ext (add_zero _) hw
 
 end Asymptotics.FKMLContact

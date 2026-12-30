@@ -96,6 +96,7 @@ private theorem fitted_support (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasu
 def asymptoticValue (t : ℝ) (f : Free) (m p : ℝ) (Z x : Pair) :=
   (if active f then m/2 else 0) + p + Both.gain t Z x
 
+-- Combining the four stochastic limits requires extra reduction of the fitted chart.
 set_option maxHeartbeats 1400000 in
 theorem limit_of_fit (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
     (h : GlobalFit s t f Q) (hl : L ≤ highProbability P) {m z p : ℝ} {x Z : Pair}

@@ -55,7 +55,8 @@ theorem min_negligible (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hl : L ≤ highProbabil
   rw [zero_mul] at hh
   refine hh.congr' ?_
   filter_upwards [(size_top hl).eventually (eventually_gt_atTop 0)] with i hi
-  simp only [Function.comp_apply, spacing, ← mul_assoc, div_mul_cancel₀ _ (by positivity : (i.1:ℝ) ≠ 0)]
+  simp only [Function.comp_apply, spacing, ← mul_assoc,
+    div_mul_cancel₀ _ (by positivity : (i.1:ℝ) ≠ 0)]
 
 theorem pinned_diff (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
     (h : GlobalFit s t f Q) (hl : L ≤ highProbability P)
