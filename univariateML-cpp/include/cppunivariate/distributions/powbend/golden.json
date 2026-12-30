@@ -1,0 +1,41 @@
+{
+  "id": "powbend",
+  "name": "Power-bend",
+  "n": 500,
+  "seed": 13096,
+  "sampler": "rpowbend",
+  "sampler_args": {
+    "s": -1,
+    "omega": 0.29999999999999999
+  },
+  "estimates": {
+    "s": -1.1787036781788647,
+    "omega": 0.32129488973441533
+  },
+  "fixed": [],
+  "logLik": -1379.019992273506,
+  "n_obs": 500,
+  "data": [4, 6, 4, 7, 2, 3, 11, 20, 8, 2, 10, 8, 16, 3, 4, 5, 14, 13, 2, 4, 8, 1, 3, 2, 11, 3, 6, 7, 8, 10, 12, 2, 8, 6, 8, 22, 3, 9, 8, 14, 5, 9, 3, 31, 9, 15, 5, 2, 9, 6, 5, 4, 1, 5, 3, 7, 3, 18, 1, 3, 14, 11, 4, 9, 2, 1, 13, 16, 5, 1, 2, 2, 17, 4, 6, 5, 2, 6, 12, 7, 4, 10, 9, 9, 12, 5, 3, 2, 3, 9, 2, 5, 3, 15, 3, 1, 5, 4, 3, 7, 8, 7, 3, 2, 2, 3, 10, 5, 16, 2, 1, 3, 3, 6, 14, 11, 13, 3, 13, 10, 9, 14, 3, 10, 5, 2, 8, 12, 10, 3, 6, 10, 3, 5, 4, 11, 9, 4, 3, 7, 8, 9, 7, 8, 8, 2, 4, 9, 9, 5, 4, 9, 4, 7, 6, 9, 5, 1, 7, 2, 4, 7, 11, 9, 3, 16, 7, 25, 3, 5, 3, 9, 8, 5, 1, 4, 4, 8, 3, 6, 4, 4, 33, 5, 3, 5, 4, 15, 1, 5, 8, 14, 4, 7, 5, 10, 7, 2, 5, 3, 5, 4, 3, 11, 11, 7, 1, 11, 9, 3, 3, 4, 5, 1, 4, 19, 4, 4, 8, 1, 7, 4, 10, 8, 5, 7, 2, 4, 8, 2, 18, 6, 8, 10, 11, 6, 13, 2, 8, 7, 9, 7, 4, 15, 1, 3, 7, 7, 13, 6, 9, 3, 2, 10, 11, 30, 5, 3, 10, 3, 1, 3, 5, 10, 9, 4, 6, 4, 2, 2, 12, 8, 5, 8, 6, 12, 9, 2, 9, 2, 1, 5, 5, 4, 6, 5, 4, 6, 9, 22, 6, 6, 10, 6, 3, 6, 8, 1, 4, 6, 20, 5, 7, 19, 11, 8, 1, 4, 4, 3, 8, 3, 4, 8, 3, 4, 13, 5, 8, 5, 1, 3, 2, 13, 11, 12, 4, 7, 3, 11, 4, 7, 6, 2, 3, 3, 4, 5, 7, 7, 9, 3, 8, 1, 10, 6, 10, 11, 7, 11, 2, 3, 13, 12, 13, 12, 11, 6, 8, 9, 4, 7, 3, 7, 5, 8, 7, 6, 7, 3, 18, 4, 4, 16, 3, 6, 4, 6, 3, 11, 5, 5, 1, 12, 3, 9, 13, 8, 5, 5, 6, 8, 4, 6, 4, 5, 10, 11, 9, 1, 10, 7, 2, 1, 1, 8, 3, 6, 19, 7, 1, 6, 8, 8, 3, 8, 4, 6, 8, 4, 3, 6, 2, 10, 3, 13, 6, 2, 5, 4, 4, 4, 9, 8, 4, 7, 7, 12, 2, 14, 14, 2, 9, 19, 4, 6, 4, 8, 8, 12, 12, 5, 10, 4, 5, 3, 2, 8, 3, 7, 14, 2, 6, 6, 9, 5, 13, 2, 9, 14, 6, 6, 2, 13, 5, 13, 2, 15, 11, 1, 1, 4, 7, 1, 14, 11, 1, 12, 12, 7, 10, 9, 2, 3, 10, 15, 4, 1, 6, 8],
+  "reference": {
+    "method": "damped Newton at 50 digits on the README log density, from the fitted values",
+    "precision_digits": 50,
+    "estimates": {
+      "s": "-1.178703678178864644186642",
+      "omega": "0.3212948897344153068425347"
+    },
+    "logLik": "-1379.01999227350602563278",
+    "free": [
+      "s",
+      "omega"
+    ],
+    "not_refined": {},
+    "score_norm": "1.45e-57",
+    "information_negative_definite": true,
+    "global": {
+      "kind": "dossier optimality/uniqueness proof",
+      "statement": "The unrestricted maximum exists exactly when the sample range is at least two. With a single free coefficient it exists unless all observations are one. Every attained maximum is unique.",
+      "reason": "The sufficient statistics are log rank and rank. Strict concavity gives uniqueness. An interior empirical statistic keeps maximizing sequences bounded, and the admissible zero-cutoff boundary includes the zeta law."
+    },
+    "input_sha256": "d9470bef7c258e946a798942a1a35070d4aa737d7ff27d7a94fd475155e2b37c"
+  }
+}

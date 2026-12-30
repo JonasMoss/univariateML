@@ -2944,6 +2944,25 @@
       "historical_validation": ""
     },
     {
+      "family": "gandh",
+      "regime": "conditional fits",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "Any free subset with a finite estimate.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/gandh/README.md#inference",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "Conditional information and numerical covariance have not been validated.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "gengamma",
       "regime": "finite interior including Q=0",
       "target": "Other hypotheses: not reviewed",
@@ -3001,6 +3020,25 @@
       "historical_validation": ""
     },
     {
+      "family": "gk",
+      "regime": "conditional fits",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "Any free subset with a finite estimate.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/gk/README.md#inference",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "Conditional information and numerical covariance have not been validated.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "hyperbolic",
       "regime": "finite interior",
       "target": "Other hypotheses: not reviewed",
@@ -3039,6 +3077,25 @@
       "historical_validation": ""
     },
     {
+      "family": "pearson4",
+      "regime": "finite interior",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "Finite location and skew, positive scale and m strictly above one half away from the fitting restriction.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "dev/research/evaluations/2026-11-08-pearson4-theory-report.md#fitter-and-inference",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "The numerical covariance and the limit comparisons have no general validation.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "pgw",
       "regime": "finite positive interior",
       "target": "Other hypotheses: not reviewed",
@@ -3054,6 +3111,44 @@
       "implementation": [],
       "checks": [],
       "gap": "Finite positive models have nonsingular information. Numerical covariance and the derivatives needed for inference have not been validated.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "poilog",
+      "regime": "interior and Poisson boundary",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "Finite meanlog and nonnegative sdlog, with any free subset.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/poilog/README.md#inference",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "Numerical covariance is unvalidated. A free sdlog at zero gives a singular score.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "powbend",
+      "regime": "all masks",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "Finite exponent and admissible cutoff rate.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/powbend/README.md#details",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "The fitted model has no validated covariance implementation.",
       "historical_sources": "",
       "historical_validation": ""
     },
@@ -3153,6 +3248,25 @@
       "historical_validation": ""
     },
     {
+      "family": "sichel",
+      "regime": "finite interior",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "Finite lambda, positive chi and psi and any free subset.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/sichel/README.md#inference",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "Numerical covariance has not been validated for inference.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "sinexp",
       "regime": "all",
       "target": "Other hypotheses: not reviewed",
@@ -3244,6 +3358,25 @@
       "implementation": [],
       "checks": [],
       "gap": "Conditional numerical covariance has not been validated. An unrestricted maximum does not exist.",
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "zipfmand",
+      "regime": "all masks",
+      "target": "Other hypotheses: not reviewed",
+      "status": "unreviewed",
+      "procedures": "No audited procedure for this scope",
+      "theory": "Unreviewed estimator limit; DQM alone is insufficient",
+      "assumptions": "Finite exponent, positive number of ranks and admissible shift.",
+      "dqm": "Unreviewed",
+      "information": "Unreviewed",
+      "rank": "Unreviewed",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/zipfmand/README.md#details",
+      "calibration": "",
+      "implementation": [],
+      "checks": [],
+      "gap": "The fitted model has no validated covariance implementation.",
       "historical_sources": "",
       "historical_validation": ""
     },
@@ -6575,6 +6708,46 @@
       "historical_validation": ""
     },
     {
+      "family": "gandh",
+      "regime": "conditional fits",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "Any free subset with a finite estimate.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/gandh/README.md#inference",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/gandh/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "Conditional information and numerical covariance have not been validated. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "gb2",
       "regime": "primary interior",
       "kind": "covariance",
@@ -9283,6 +9456,46 @@
       "implementation": [],
       "checks": [],
       "gap": "Numerical covariance has not been validated for inference. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "gk",
+      "regime": "conditional fits",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "Any free subset with a finite estimate.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/gk/README.md#inference",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/gk/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "Conditional information and numerical covariance have not been validated. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
       "caveats": [],
       "monte_carlo": [],
       "historical_sources": "",
@@ -15169,6 +15382,46 @@
       "historical_validation": ""
     },
     {
+      "family": "pearson4",
+      "regime": "finite interior",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "Finite location and skew, positive scale and m strictly above one half away from the fitting restriction.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "dev/research/evaluations/2026-11-08-pearson4-theory-report.md#fitter-and-inference",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/pearson4/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "The numerical covariance and the limit comparisons have no general validation. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "pgw",
       "regime": "finite positive interior",
       "kind": "covariance",
@@ -15336,6 +15589,46 @@
       "historical_validation": ""
     },
     {
+      "family": "poilog",
+      "regime": "interior and Poisson boundary",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "unreviewed",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "Finite meanlog and nonnegative sdlog, with any free subset.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/poilog/README.md#inference",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/poilog/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "Numerical covariance is unvalidated. A free sdlog at zero gives a singular score. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
       "family": "pois",
       "regime": "interior",
       "kind": "covariance",
@@ -15484,6 +15777,46 @@
           "failure_count": 0
         }
       ],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "powbend",
+      "regime": "all masks",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "Finite exponent and admissible cutoff rate.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/powbend/README.md#details",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/powbend/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "The fitted model has no validated covariance implementation. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
       "historical_sources": "",
       "historical_validation": ""
     },
@@ -16543,6 +16876,46 @@
           "failure_count": 0
         }
       ],
+      "historical_sources": "",
+      "historical_validation": ""
+    },
+    {
+      "family": "sichel",
+      "regime": "finite interior",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "Finite lambda, positive chi and psi and any free subset.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/sichel/README.md#inference",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/sichel/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "Numerical covariance has not been validated for inference. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
       "historical_sources": "",
       "historical_validation": ""
     },
@@ -18442,6 +18815,46 @@
       ],
       "historical_sources": "",
       "historical_validation": ""
+    },
+    {
+      "family": "zipfmand",
+      "regime": "all masks",
+      "kind": "covariance",
+      "target": "Free-coefficient covariance",
+      "status": "invalid for the procedure",
+      "procedures": "Sandwich and observed covariance \u00b7 C++ and R vcov (default sandwich)",
+      "theory": "Implemented numerical covariance scope; availability does not establish estimator asymptotics or coverage",
+      "assumptions": "Finite exponent, positive number of ranks and admissible shift.; IID; successful fit interior to the stated free submodel, correct free mask and nonsingular well-conditioned sensitivity. Observed inference requires correct specification and regular estimator asymptotics; robust sandwich inference additionally requires finite score variance, an identifiable KL target and an estimating-equation expansion.",
+      "dqm": "Conditional classification in the linked source",
+      "information": "Derivative eligibility only; no automatic finite-information claim",
+      "rank": "Available scopes exclude structural null directions; runtime singular, indefinite and ill-conditioned solves still fail",
+      "evidence": "univariateML-cpp/include/cppunivariate/distributions/zipfmand/README.md#details",
+      "calibration": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check",
+      "evidence_links": [
+        {
+          "label": "Canonical dossier",
+          "path": "univariateML-cpp/include/cppunivariate/distributions/zipfmand/README.md"
+        },
+        {
+          "label": "Independent derivative validation",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#independent-derivative-validation"
+        },
+        {
+          "label": "Pilot Monte Carlo table",
+          "path": "dev/research/evaluations/2026-11-01-vcov-scores-report.md#monte-carlo-sanity-check"
+        },
+        {
+          "label": "R vcov interface and assumptions",
+          "path": "dev/research/evaluations/2026-11-01-vcov-r-report.md#interface-and-mathematical-scope"
+        }
+      ],
+      "implementation": [],
+      "checks": [],
+      "gap": "The fitted model has no validated covariance implementation. Pointwise SE/SD comparisons are not coverage validation. Evidence uses recorded truth points and held subsets, not every regime; failed replications can select results. Near-singular sn/bhatt members, bnbinom weak identification at n = 500 and invtrgamma finite-sample bias require caution.",
+      "caveats": [],
+      "monte_carlo": [],
+      "historical_sources": "",
+      "historical_validation": ""
     }
   ],
   "numeric_eligibility": {
@@ -18749,6 +19162,15 @@
         "classification": "dev/roadmap/2026-10-30-inference-and-dqm.md#standard-models"
       }
     ],
+    "gandh": [
+      {
+        "regime": "conditional fits",
+        "condition": "Any free subset with a finite estimate.",
+        "available": false,
+        "reason": "Conditional information and numerical covariance have not been validated.",
+        "classification": "univariateML-cpp/include/cppunivariate/distributions/gandh/README.md#inference"
+      }
+    ],
     "gb2": [
       {
         "regime": "primary interior",
@@ -18909,6 +19331,15 @@
         "available": false,
         "reason": "Numerical covariance has not been validated for inference.",
         "classification": "dev/research/evaluations/2026-12-28-gig.md#interior-inference"
+      }
+    ],
+    "gk": [
+      {
+        "regime": "conditional fits",
+        "condition": "Any free subset with a finite estimate.",
+        "available": false,
+        "reason": "Conditional information and numerical covariance have not been validated.",
+        "classification": "univariateML-cpp/include/cppunivariate/distributions/gk/README.md#inference"
       }
     ],
     "gompertz": [
@@ -19371,6 +19802,15 @@
         "classification": "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
       }
     ],
+    "pearson4": [
+      {
+        "regime": "finite interior",
+        "condition": "Finite location and skew, positive scale and m strictly above one half away from the fitting restriction.",
+        "available": false,
+        "reason": "The numerical covariance and the limit comparisons have no general validation.",
+        "classification": "dev/research/evaluations/2026-11-08-pearson4-theory-report.md#fitter-and-inference"
+      }
+    ],
     "pgw": [
       {
         "regime": "finite positive interior",
@@ -19388,6 +19828,15 @@
         "classification": "dev/research/evaluations/2026-11-04-dqm-c-report.md#e-poisson-inverse-gaussian"
       }
     ],
+    "poilog": [
+      {
+        "regime": "interior and Poisson boundary",
+        "condition": "Finite meanlog and nonnegative sdlog, with any free subset.",
+        "available": false,
+        "reason": "Numerical covariance is unvalidated. A free sdlog at zero gives a singular score.",
+        "classification": "univariateML-cpp/include/cppunivariate/distributions/poilog/README.md#inference"
+      }
+    ],
     "pois": [
       {
         "regime": "interior",
@@ -19401,6 +19850,15 @@
         "condition": "lambda = 0 or lambda nonfinite",
         "reason": "zero rate is an attained boundary and infinite rate is not an interior model",
         "classification": "dev/roadmap/2026-10-30-inference-and-dqm.md#standard-models"
+      }
+    ],
+    "powbend": [
+      {
+        "regime": "all masks",
+        "available": false,
+        "condition": "Finite exponent and admissible cutoff rate.",
+        "reason": "The fitted model has no validated covariance implementation.",
+        "classification": "univariateML-cpp/include/cppunivariate/distributions/powbend/README.md#details"
       }
     ],
     "power": [
@@ -19504,6 +19962,15 @@
         "available": true,
         "condition": "finite b > 0 and eta > 0; either or both free",
         "classification": "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+      }
+    ],
+    "sichel": [
+      {
+        "regime": "finite interior",
+        "condition": "Finite lambda, positive chi and psi and any free subset.",
+        "available": false,
+        "reason": "Numerical covariance has not been validated for inference.",
+        "classification": "univariateML-cpp/include/cppunivariate/distributions/sichel/README.md#inference"
       }
     ],
     "sinexp": [
@@ -19703,6 +20170,15 @@
         "condition": "one or more coefficients at an excluded boundary or nonfinite limit",
         "reason": "this scope requires the stated finite interior parameters; boundary behavior is separate",
         "classification": "dev/research/evaluations/2026-10-31-inference-1-report.md#family-by-family-classification"
+      }
+    ],
+    "zipfmand": [
+      {
+        "regime": "all masks",
+        "available": false,
+        "condition": "Finite exponent, positive number of ranks and admissible shift.",
+        "reason": "The fitted model has no validated covariance implementation.",
+        "classification": "univariateML-cpp/include/cppunivariate/distributions/zipfmand/README.md#details"
       }
     ]
   }

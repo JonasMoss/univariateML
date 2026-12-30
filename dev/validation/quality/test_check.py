@@ -30,6 +30,18 @@ class GoldenChecks(unittest.TestCase):
         self.assertEqual(r['oracle']['status'], 'fail')
         self.assertGreater(r['oracle']['gap'], .5)
 
+    def test_complex_log_gamma_and_its_derivatives(self):
+        # At m=1 a symmetric pair has zero skew score. At zero skew
+        # the Cauchy density at each point is 1/(2*pi).
+        import math
+        r = self.run_fixture(
+            [dict(name='nu', role='skewness', domain='(-inf, inf)', simulate=0)],
+            '2*re(loggamma(1+I*nu/2))-log(pi)-log(1+(x-2)**2)-nu*atan(x-2)',
+            dict(nu=0), -2 * math.log(2 * math.pi), [1, 3])
+        for key in ('logLik', 'score_hessian', 'oracle'):
+            self.assertEqual(r[key]['status'], 'pass', r[key])
+        self.assertAlmostEqual(r['score_hessian']['information'][0][0], math.pi**2 / 6)
+
     def test_closed_lower_endpoint_uses_outward_score(self):
         r = self.run_fixture(
             [dict(name='scale', role='scale', domain='[1, inf)', simulate=2)],

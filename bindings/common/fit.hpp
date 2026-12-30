@@ -175,6 +175,8 @@ inline void attach_maximizer_set(FitResult& out, const cppunivariate::MaximizerS
       std::array<double, 2> drivers{};
       if (relation->form == cppunivariate::RelationForm::CountRatio)
         drivers = {range.lower, range.upper};
+      else if (relation->form == cppunivariate::RelationForm::TwoRankOdds)
+        drivers = {0, 1};
       else if (relation->form == cppunivariate::RelationForm::AdjacentBinomial)
         drivers = {range.lower, range.lower + 1};
       else if (std::isfinite(range.lower) && std::isfinite(range.upper)) {
@@ -331,6 +333,7 @@ inline std::string stop_model(cppunivariate::StopModel model) {
     case cppunivariate::StopModel::ReflectedHalfGed:return "unavailable:reflected-half-ged";
     case cppunivariate::StopModel::Gamma:return "gamma";
     case cppunivariate::StopModel::GhSkewT:return "unavailable:gh-skew-t";
+    case cppunivariate::StopModel::PoissonInvGamma:return "unavailable:poisson-inverse-gamma";
     case cppunivariate::StopModel::VarianceGamma:return "vg";
     case cppunivariate::StopModel::InvGamma:return "invgamma";
     default:return "";
@@ -396,6 +399,7 @@ inline std::vector<std::string> stop_names(const std::string& model,const std::v
   if(model=="unavailable:reflected-half-ged")return {"mu","scale","nu"};
   if(model=="gamma")return {"shape","scale"};
   if(model=="unavailable:gh-skew-t")return {"lambda","beta","delta","mu"};
+  if(model=="unavailable:poisson-inverse-gamma")return {"shape","scale"};
   if(model=="vg")return {"lambda","alpha","beta","mu"};
   if(model=="invgamma")return {"alpha","beta"};
   return names;

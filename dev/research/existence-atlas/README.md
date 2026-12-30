@@ -16,10 +16,12 @@ its ideal likelihood results. The package fitter is tracked in
 
 The [graded atlas](atlas.csv) and [written supplement](supplement.csv)
 partition the eligible families. The former contains the 523 reviewed
-regimes from the formal audit. The latter covers all 110 nonempty free
-subsets of the ten later families. Its rows carry **no star or Lean
+regimes from the formal audit. The latter covers all 175 nonempty free
+subsets of the 17 later families. Its rows carry **no star or Lean
 grade**. The [ten-family review](../evaluations/2026-12-29-family-coverage.md)
 explains the distinction between likelihood escape and law closure.
+The [seven-family review](../evaluations/2026-12-30-seven-families.md)
+records the evidence and unresolved questions for the latest additions.
 
 For a new family, enter one row per nonempty free subset, with the
 remaining coefficients held. Use sorted names separated by `+` and

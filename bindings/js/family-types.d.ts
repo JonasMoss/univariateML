@@ -27,6 +27,7 @@ export interface GeneratedAPI {
   fpareto: Family<{shape1: number; shape2: number; shape3: number; scale: number; min: number}, [shape1: number, shape2: number, shape3: number, scale: number, min: number], {tol?: number; iterlim?: number}>;
   frechet: Family<{lambda: number; mu: number; sigma: number}, [lambda: number, mu: number, sigma: number], {tol?: number; iterlim?: number}>;
   gamma: Family<{shape: number; scale: number}, [shape: number, scale: number], {tol?: number; iterlim?: number}>;
+  gandh: Family<{mu: number; sigma: number; g: number; h: number}, [mu: number, sigma: number, g: number, h: number], {tol?: number; iterlim?: number}>;
   gb2: Family<{shape1: number; shape2: number; shape3: number; scale: number}, [shape1: number, shape2: number, shape3: number, scale: number], {tol?: number; iterlim?: number}>;
   ged: Family<{mean: number; sd: number; nu: number}, [mean: number, sd: number, nu: number], {tol?: number; iterlim?: number}>;
   genbeta: Family<{shape1: number; shape2: number; shape3: number; scale: number}, [shape1: number, shape2: number, shape3: number, scale: number], {tol?: number; iterlim?: number}>;
@@ -35,6 +36,7 @@ export interface GeneratedAPI {
   gev: Family<{mu: number; sigma: number; xi: number}, [mu: number, sigma: number, xi: number], {tol?: number; iterlim?: number}>;
   gh: Family<{lambda: number; alpha: number; beta: number; delta: number; mu: number}, [lambda: number, alpha: number, beta: number, delta: number, mu: number], {tol?: number; iterlim?: number}>;
   gig: Family<{lambda: number; chi: number; psi: number}, [lambda: number, chi: number, psi: number], {tol?: number; iterlim?: number}>;
+  gk: Family<{mu: number; sigma: number; g: number; k: number}, [mu: number, sigma: number, g: number, k: number], {tol?: number; iterlim?: number}>;
   gompertz: Family<{a: number; b: number}, [a: number, b: number], {tol?: number; iterlim?: number}>;
   gpd: Family<{mu: number; sigma: number; xi: number}, [mu: number, sigma: number, xi: number], {tol?: number; iterlim?: number}>;
   gumbel: Family<{mu: number; sigma: number}, [mu: number, sigma: number], {tol?: number; iterlim?: number}>;
@@ -73,15 +75,19 @@ export interface GeneratedAPI {
   pareto2: Family<{shape: number; scale: number; min: number}, [shape: number, scale: number, min: number], {tol?: number; iterlim?: number}>;
   pareto3: Family<{shape: number; scale: number; min: number}, [shape: number, scale: number, min: number], {tol?: number; iterlim?: number}>;
   pareto4: Family<{shape1: number; shape2: number; scale: number; min: number}, [shape1: number, shape2: number, scale: number, min: number], {tol?: number; iterlim?: number}>;
+  pearson4: Family<{location: number; scale: number; m: number; nu: number}, [location: number, scale: number, m: number, nu: number], {tol?: number; iterlim?: number}>;
   pgw: Family<{scale: number; shape: number; exponent: number}, [scale: number, shape: number, exponent: number], {tol?: number; iterlim?: number}>;
   pig: Family<{mean: number; shape: number}, [mean: number, shape: number], {tol?: number; iterlim?: number}>;
+  poilog: Family<{meanlog: number; sdlog: number}, [meanlog: number, sdlog: number], {tol?: number; iterlim?: number}>;
   pois: Family<{lambda: number}, [lambda: number], Record<string, never>>;
+  powbend: Family<{s: number; omega: number}, [s: number, omega: number], {tol?: number; iterlim?: number}>;
   power: Family<{alpha: number; beta: number}, [alpha: number, beta: number], Record<string, never>>;
   qgauss: Family<{mu: number; sigma: number; eta: number}, [mu: number, sigma: number, eta: number], {tol?: number; iterlim?: number}>;
   rayleigh: Family<{sigma: number}, [sigma: number], Record<string, never>>;
   sas: Family<{mu: number; sigma: number; epsilon: number; delta: number}, [mu: number, sigma: number, epsilon: number, delta: number], {tol?: number; iterlim?: number}>;
   sged: Family<{mean: number; sd: number; nu: number; xi: number}, [mean: number, sd: number, nu: number, xi: number], {tol?: number; iterlim?: number}>;
   sgomp: Family<{b: number; eta: number}, [b: number, eta: number], {tol?: number; iterlim?: number}>;
+  sichel: Family<{lambda: number; chi: number; psi: number}, [lambda: number, chi: number, psi: number], {tol?: number; iterlim?: number}>;
   sinexp: Family<{freq: number}, [freq: number], Record<string, never>>;
   skellam: Family<{mu1: number; mu2: number}, [mu1: number, mu2: number], {tol?: number; iterlim?: number}>;
   slash: Family<{mu: number; sigma: number}, [mu: number, sigma: number], {tol?: number; iterlim?: number}>;
@@ -99,4 +105,5 @@ export interface GeneratedAPI {
   weibull: Family<{shape: number; scale: number}, [shape: number, scale: number], {tol?: number; iterlim?: number}>;
   yulesimon: Family<{rho: number}, [rho: number], {tol?: number; iterlim?: number}>;
   zeta: Family<{s: number}, [s: number], {tol?: number; iterlim?: number}>;
+  zipfmand: Family<{N: number; s: number; v: number}, [N: number, s: number, v: number], {tol?: number; iterlim?: number}>;
 }
