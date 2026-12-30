@@ -1,7 +1,44 @@
 ---
 id: fkml
 name: Generalized lambda (FKML)
-stage: dpqr
+holds: []
+fit:
+  method: profile-search
+  certified: partial
+  note: >-
+    With all four coefficients free, compare the peaks of the profiled
+    likelihood over the closed shape square. Exact uniform fits and
+    some conditional fits also have global proofs. An estimate without
+    global exclusion has a verified local optimum and unknown uniqueness.
+regularity:
+- regime: moving left endpoint
+  when: "a >= 0.5 && (free(mu) || free(sigma) || free(a))"
+  reason: The moving left endpoint has a faster rate than the square root of the sample size.
+  source: "dev/research/fkml/asymptotics.md#extension-to-arbitrary-fkml-holds"
+- regime: moving right endpoint
+  when: "b >= 0.5 && (free(mu) || free(sigma) || free(b))"
+  reason: The moving right endpoint has a faster rate than the square root of the sample size.
+  source: "dev/research/fkml/asymptotics.md#extension-to-arbitrary-fkml-holds"
+- regime: constrained tail shape
+  when: "(free(a) && a == -1) || (free(b) && b == -1)"
+  reason: A free shape at its lower bound has a constrained limit.
+  source: "dev/research/fkml/asymptotics.md#selection-at-the-lower-bounds"
+limits:
+- name: scale collapse
+  status: Unbounded
+  kind: nonexistence
+  message: "scale collapse"
+  when: 'The free scale tends to zero at an observed location'
+  detect: 'Some eligible level has negative collapse exponent. With all parameters free this means a strict majority at one value'
+  firmness: proved
+  detect_firmness: proved
+  proof: ["dev/research/fkml/subsets.md#existence-rules"]
+  detect_proof: ["dev/research/fkml/subsets.md#existence-rules"]
+examples: |
+  set.seed(114)
+  x <- rnorm(30)
+  mlfkml(x)
+  mlfkml(x, a = 0, b = 0)
 existence:
   uniqueness: unknown
   statement: >-
@@ -35,6 +72,13 @@ params:
 r:
   density: dfkml
   sampler: rfkml
+  control:
+    mu: Location to hold fixed, or NULL to estimate.
+    sigma: Positive multiplicative scale to hold fixed, or NULL to estimate.
+    a: Left shape in [-1, 1] to hold fixed, or NULL to estimate.
+    b: Right shape in [-1, 1] to hold fixed, or NULL to estimate.
+    tol: Requested relative coefficient accuracy with a scale floor for location and a unit floor for shapes.
+    iterlim: Shared budget of 128 times min(iterlim, 100000) likelihood evaluations, derivative passes and profile boxes.
 log_density: '-log(sigma) - log(u**(a-1) + (1-u)**(b-1))'
 inference_numeric:
 - regime: shapes below one half
@@ -96,6 +140,21 @@ decay at zero and a finite endpoint above zero. At a finite endpoint
 the density tends to zero for a shape below one and to $1/(2\sigma)$
 at one. Equal shapes recover the symmetric Tukey family. At $a=b=1$
 the law is uniform on $[\mu-\sigma,\mu+\sigma]$.
+
+The fitter accepts at most 10,000 observations and supports all 15
+nonempty choices of free coefficients. With all coefficients free, a
+strict majority at a single value makes the likelihood unbounded.
+A half tie can require an unresolved comparison with a scale-zero
+limit. With scale held, the maximizing locations for a uniform fit
+may form a closed interval.
+
+An estimate with `certified = FALSE` passed the local accuracy checks.
+Its global optimality and uniqueness remain open. In particular, holding
+a single shape generally gives this weaker result. The
+[profile search](../../../../../dev/research/fkml/peaks.md#library-implementation)
+shares a budget with the preliminary search and local verification.
+If it runs out of work, the stop can include a candidate and bounds on
+the global log likelihood. Those bounds alone give no coefficient guarantee.
 
 At uniform truth, [Lean](../../../../../dev/lean/Asymptotics/Families/FKMLUniform.lean)
 verifies the joint limit of the midpoint, half-range, known-center scale

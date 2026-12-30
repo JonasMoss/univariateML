@@ -6,8 +6,7 @@ choices in the [decision log](roadmap/decisions.md) and background notes in the
 [roadmap](roadmap/). `TASK-…` numbers refer to the former local board. Older
 versions of this page are in its git history.
 
-- **Existence and uniqueness.** [The board](BOARD.md) covers all 97 fitters
-  and the ideal FKML likelihood.
+- **Existence and uniqueness.** [The board](BOARD.md) covers all 98 fitters.
   The [atlas](research/existence-atlas/overview.md) retains the 88 graded
   families. The [supplement](research/existence-atlas/README.md#supplement)
   records ten families across 110 free subsets. Regeneration checks both
@@ -54,7 +53,7 @@ versions of this page are in its git history.
   variance-gamma location cusp through index three quarters.
 - **Known wrong answers.** The list of the [strict layer](validation/README.md#strict-layer-checks-with-a-density-or-a-refinement)
   is empty.
-- **Families.** 98, one folder each. The public fitters cover 97 families,
+- **Families.** 98, one folder each. The public fitters cover all 98 families,
   including [generalized inverse Gaussian](research/evaluations/2026-12-28-gig.md)
   and [power generalized Weibull](research/evaluations/2026-12-28-pgw-fit.md).
   The [generalized hyperbolic fitter](research/evaluations/2026-12-28-gh.md)
@@ -78,9 +77,9 @@ versions of this page are in its git history.
   Its [boundary analysis](research/evaluations/2026-12-29-hyperbolic-geometry.md)
   gives the sampling laws of exact optimizers near normal, asymmetric
   Laplace and one-sided GIG limits.
-  [FKML](research/fkml/README.md) has probability functions. Its
-  [fitter](https://github.com/JonasMoss/univariateML/issues/114)
-  remains a research prototype. Zero modification
+  The [FKML fitter](../univariateML-cpp/include/cppunivariate/distributions/fkml/README.md)
+  distinguishes [profile certificates](research/fkml/peaks.md#library-implementation)
+  from estimates with only a local proof. Zero modification
   and truncation are [settings of the base families](design/modifiers.md).
   [Three teaching examples](research/evaluations/2026-12-29-teaching.md)
   cover finite nonattainment (`sinexp`), inconsistent estimation
