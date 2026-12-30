@@ -36,15 +36,15 @@ variable {a p : ℝ}
 
 def sign (L : Bool) : ℝ := if L then 1 else -1
 
-private theorem near_location (ht : t ∈ Ico (1/2:ℝ) 1) (ha : a ∈ Icc (1/2:ℝ) 1)
+private theorem location_bounds (ht : t < 1) (ha : a ∈ Icc (1/2:ℝ) 1)
     (hp : p ∈ Ioo (0:ℝ) 1) (hu : p ≤ 1/2) :
-    locationScore a t p ≤ 2 ∧ -(p^(-a)) ≤ locationScore a t p ∧
+    locationScore a t p ≤ (1-t)*2 ∧ -(p^(-a)) ≤ locationScore a t p ∧
     (a = 1 → 0 ≤ locationScore a t p) := by
   have hp₀ := hp.1
   have hw : 1-p ∈ Ioo (0:ℝ) 1 := ⟨sub_pos.mpr hp.2,sub_lt_self _ hp.1⟩
   have h₁ := hw.1
   have hd := sub_nonneg.mpr ha.2
-  have ht' := sub_nonneg.mpr ht.2.le
+  have ht' := sub_nonneg.mpr ht.le
   have hl : 0 ≤ contribution a t p := by unfold contribution;positivity
   have hr : 0 ≤ contribution t a (1-p) := by
     unfold contribution
@@ -52,11 +52,10 @@ private theorem near_location (ht : t ∈ Ico (1/2:ℝ) 1) (ha : a ∈ Icc (1/2:
     positivity
   unfold locationScore
   refine ⟨?_,?_,?_⟩
-  · refine (sub_le_self _ hl).trans ((le_abs_self _).trans ((contribution_bound ht.2 hw).trans ?_))
-    have h := rpow_le_rpow_of_exponent_ge hw.1 hw.2.le (show -1 ≤ -t by linarith [ht.2])
+  · refine (sub_le_self _ hl).trans ((le_abs_self _).trans ((contribution_bound ht hw).trans ?_))
+    have h := rpow_le_rpow_of_exponent_ge hw.1 hw.2.le (show -1 ≤ -t by linarith [ht])
     rw [rpow_neg_one] at h
-    refine (mul_le_of_le_one_left (rpow_pos_of_pos hw.1 _).le (by linarith [ht.1])).trans
-      (h.trans ?_)
+    apply mul_le_mul_of_nonneg_left (h.trans ?_) ht'
     rw [inv_le_comm₀ hw.1 (by norm_num)]
     linarith
   · rcases ha.2.eq_or_lt with he|he
@@ -68,6 +67,13 @@ private theorem near_location (ht : t ∈ Ico (1/2:ℝ) 1) (ha : a ∈ Icc (1/2:
   intro he
   subst a
   simpa [contribution] using hr
+
+private theorem near_location (ht : t ∈ Ico (1/2:ℝ) 1) (ha : a ∈ Icc (1/2:ℝ) 1)
+    (hp : p ∈ Ioo (0:ℝ) 1) (hu : p ≤ 1/2) :
+    locationScore a t p ≤ 2 ∧ -(p^(-a)) ≤ locationScore a t p ∧
+    (a = 1 → 0 ≤ locationScore a t p) := by
+  obtain ⟨h, h'⟩ := location_bounds ht.2 ha hp hu
+  exact ⟨by linarith [ht.1], h'⟩
 
 private theorem p_log (ha : a ∈ Icc (1/2:ℝ) 1) (hp : p ∈ Ioo (0:ℝ) 1) :
     -2 ≤ p^a*log p := by
