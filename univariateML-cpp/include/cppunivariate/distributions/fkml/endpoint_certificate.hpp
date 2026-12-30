@@ -135,7 +135,20 @@ inline bool single_contact(span x, const Holds& h, FitResult& fit, double tol, i
     std::swap(bounds[2], bounds[3]);
     std::swap(point[2], point[3]);
   }
-  const I optimum = face.ll - constant;
+  // The value over the full parameter box can be much wider than the
+  // profile gap near a second endpoint. Enclose the optimum between
+  // the midpoint value and its tangent on the concave contact face.
+  if (fit.evaluations >= limit) return false;
+  ++fit.evaluations;
+  const V mid{-1, root[1].mid(), 1, root[3].mid()};
+  const auto at = derivatives(rest, mid, k);
+  if (!at.valid()) return false;
+  const I lower = at.ll - constant;
+  I upper = lower;
+  for (int i : {1, 3})
+    if (!fixed[i]) upper = upper + at.g[i] * (root[i] - mid[i]);
+  const I optimum(std::max(lower.l, (face.ll - constant).l),
+                  std::min(upper.h, (face.ll - constant).h));
   return report_endpoint(x, fit, proof, point, bounds, optimum, actual, tol, limit, false);
 }
 
