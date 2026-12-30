@@ -7,8 +7,9 @@ stopifnot(all(seeds %in% names(sizes)))
 for (seed in seeds) {
   set.seed(as.integer(seed))
   x <- rfkml(sizes[[seed]],a=-.7,b=.1)
-  fit <- mlfkml_certified(x, nodes=500000L)
-  stopifnot(fit$certified, fit$exclusion$stage=="unique", fit$exclusion$nodes<=500000L,
+  fit <- mlfkml_certified(x)
+  stopifnot(fit$certified, fit$exclusion$stage=="unique", fit$exclusion$nodes<=100000L,
+            fit$peaks$shape_only==(seed!="81068"),
             fit$peaks$excluded, !fit$boundary$excluded, identical(fit$lower_shape,"a"),
             all(fit$bounds["a",]==-1), all(fit$bounds[,1]<=fit$coefficients),
             all(fit$coefficients<=fit$bounds[,2]), diff(fit$logLik_supremum)<1e-8,

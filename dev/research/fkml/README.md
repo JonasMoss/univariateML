@@ -22,7 +22,8 @@ stopping rules control local search resolution. Public fitter registration
 requires the package's coefficient accuracy contract and regression checks.
 
 The [lower shape proof](lower_face.md) certifies all five stress fits at −1,
-including a simultaneous maximum contact. Four require a larger node budget.
+including a simultaneous maximum contact. All five now finish within
+the default 100,000 checks on the [fixed stress samples](shape_stress.md).
 
 [Finite-sample inference](inference.md) covers the full shape square with
 a simulation test for a specified pair and simultaneous confidence regions

@@ -177,12 +177,12 @@ search run faster in [17 of 20 paired timings](../../../../../dev/research/fkml/
 The research fitter now tries shape-only first below 1,000 observations,
 keeping the extremes separate and allowing hybrid to use any remaining
 budget if the proof stalls. The [stress test](../../../../../dev/research/fkml/shape_stress.md)
-certified 106 of 120 cases under automatic routing and 96 under hybrid at
-the same 100,000-node budget. The default uses hybrid directly for larger
-samples, explicitly requested stepped sweeps and candidates with a
-[shape of −1](../../../../../dev/research/fkml/lower_face.md).
-All five lower shape cases have global certificates, four with an
-increased budget of 500,000 nodes.
+certified all 120 fixed samples under automatic routing and 99 under
+hybrid at the same 100,000-node budget. All five
+[lower shape fits](../../../../../dev/research/fkml/lower_face.md) finished
+within this budget. The default uses hybrid directly for larger samples,
+explicitly requested stepped sweeps and a simultaneous lower shape and
+opposite contact. Other samples may still exhaust the search budget.
 A [conditional concavity check](../../../../../dev/research/fkml/conditional.md)
 can eliminate both coordinates in one step, with interval subdivision
 as a fallback. For negative shapes a joint quadratic can offset
@@ -218,7 +218,10 @@ The [held-coordinate theorems](../../../../../dev/research/fkml/subsets.md#held-
 cover all 15 nonempty free subsets. Fixed scale uses a support intersection.
 Free scale uses the collapse exponents, followed at zero by a comparison
 with every admissible limiting height. The numerical fitter can leave
-that comparison unresolved.
+that comparison unresolved. For $d$ free parameters and at least $2d+1$
+distinct levels with fixed multiplicities, [generic uniqueness](../../../../../dev/research/fkml/subsets.md#generic-uniqueness-in-lean)
+holds conditional on positive attainment, apart from a feasible uniform
+interval when location is free and scale held.
 
 The [fractional endpoint proofs](../../../../../dev/research/fkml/fractional_lean.md)
 verify the centered power criterion and its limiting maximizer in Lean.

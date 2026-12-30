@@ -3,12 +3,63 @@
 [Issue #114](https://github.com/JonasMoss/univariateML/issues/114) ·
 [Research interface](certified.md) · [Paired replay](shape_stress.R)
 
-Use the [shape-only search](affine_profile.md) first for ordinary samples
-and let hybrid use the remaining nodes if the first proof stalls. Seven
-samples that hybrid certified were missed by strict shape-only. At the
-same budget, ten samples went the other way. The default aims to retain
-certificates. A retry costs time and has fewer nodes available than a
-fresh hybrid run.
+## Default-budget replay
+
+The automatic search at `532920b3f` certified a unique global maximum
+for every fixed sample, using at most 90,388 of 100,000 nodes. Hybrid
+certified 99. On those 99 both methods returned identical coefficients,
+coefficient enclosures and likelihood bounds. The two searches share a
+candidate and local proof. The separate high-precision checks below
+test the local solution independently.
+
+| Size | Automatic | Hybrid | Automatic retries | Largest automatic search |
+|---:|---:|---:|---:|---:|
+| 12 | 40/40 | 39/40 | 4 | 90,388 |
+| 30 | 40/40 | 32/40 | 1 | 69,680 |
+| 80 | 40/40 | 28/40 | 0 | 31,047 |
+
+The five retries were the negative-shape contacts in the
+[contact replay](#contact-replay). The earlier retries for seeds 81109
+and 81120 now finish directly in 4,464 and 1,680 nodes. The
+[shared budget test](test.R) checks seed 81004 with 44,916 nodes and
+one fewer. A search that ends early must leave the global coefficients
+uncertified.
+
+### Fourteen recovered certificates
+
+The four [smooth lower faces](lower_face.md) previously required a larger
+budget. The other ten samples had no global certificate in the
+[previous replay](#previous-lower-shape-replay).
+
+| Seed | Sample size | Maximizer | Checks | Shape depth |
+|---:|---:|---|---:|---:|
+| 81018 | 30 | interior | 9,899 | 13 |
+| 81028 | 80 | lower face | 24,503 | 12 |
+| 81038 | 12 | interior | 14,785 | 17 |
+| 81048 | 30 | lower face | 33,953 | 12 |
+| 81053 | 80 | interior | 1,600 | 15 |
+| 81054 | 80 | interior | 2,332 | 19 |
+| 81058 | 80 | lower face | 15,910 | 12 |
+| 81071 | 30 | maximum contact | 15,588 | 22 |
+| 81087 | 80 | interior | 16,240 | 12 |
+| 81088 | 80 | interior | 31,047 | 13 |
+| 81090 | 80 | minimum contact | 3,800 | 22 |
+| 81104 | 30 | interior | 6,096 | 21 |
+| 81113 | 80 | interior | 2,120 | 18 |
+| 81118 | 80 | lower face | 11,699 | 12 |
+
+For seed 81090 the original contraction box was too wide to bound
+curvature on the contact face. The [smaller box](local_fit.md)
+verifies the two free scores, and [changing the Hessian basis](peaks.md#curvature-near-a-fitted-extreme)
+preserves cancellation when checking the surrounding neighborhood.
+Near the uniform corner the anchor solve starts with small support
+gaps. The same interval tests apply to every proposed anchor.
+
+For large spans the [profile calculation](conditional.md#eliminating-the-two-common-coordinates)
+centers the rate direction near the sample cluster. The
+[polygon sweep](affine_profile.md) refines the grouping and keeps the
+intersection of the old and new competitive enclosures. The result
+still covers separated conditional modes.
 
 ## Design
 
@@ -17,7 +68,17 @@ replay. The second argument specifies replicates per family and size.
 
 ```sh
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 Rscript dev/research/fkml/shape_stress.R 4 4 > stress.csv
+OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 Rscript dev/research/fkml/shape_stress.R 4 4 oracle > replay.csv
 ```
+
+The first command compares both searches and checks the 120 automatic
+certificates. The second runs only the 14 rows above. It checks the
+coefficient radii and the summed log density, then passes the original
+binary64 sample to [the contact check](contact_check.py) at 50 digits
+or [the smooth check](local_check.py) at 55 digits. All 14 independent
+score solutions and their likelihoods were inside the certified
+intervals. The four lower faces also had strictly negative inward
+scores. Global exclusion comes from the interval worker.
 
 Both searches receive the same unsorted sample, tolerance $10^{-10}$
 and 100,000 nodes. Warm the worker once and alternate which method runs
@@ -30,14 +91,14 @@ The first 60 samples helped diagnose the endpoint grouping problem.
 The second 60 exposed the need for a retry. These are regression cases,
 so the frequencies below do not estimate performance on unseen data.
 
-## Lower shape replay
+## Previous lower shape replay
 
-The current automatic rule takes [lower shape candidates](lower_face.md)
+At `90a965a15` the automatic rule took [lower shape candidates](lower_face.md)
 directly to hybrid. At 100,000 nodes automatic certified 106/120 and
 hybrid certified 96/120. Both added seed 81068 and retained every
 previous success. Replaying just the four remaining lower shape fits
 with 500,000 nodes brought the combined automatic count to 110/120.
-Seed 81090 and nine cases requiring global exclusion remain open in #114.
+Seed 81090 lacked a local proof and nine other cases lacked global exclusion.
 
 ## Earlier results after extending contact certification
 
@@ -132,8 +193,8 @@ node limit does not impose a time limit.
   applies to singleton groups with zero within-group variance.
 * Seeds 81109 and 81120 stopped before exhausting the budget. Hybrid then completed both proofs. On seed 81109,
   the strict attempt needed 9,631 nodes and the retry 26,632.
-  The [one-node-short test](test.R) checks that 36,262 nodes leave the
-  result uncertified and that the likelihood enclosure remains valid.
+  The original one-node-short test left the result uncertified at
+  36,262 nodes.
 * Explicit `shape_only=TRUE` forbids retries. The automatic rule preserves
   the preliminary likelihood bounds, the rank route from 1,000 observations
   and the stepped sweep when requested. The [interface](certified.md)

@@ -120,6 +120,29 @@ theorem above, including its interval exception.
 | $(\mu,\sigma,a)$ or $(\mu,\sigma,b)$ | movable center | 7 |
 | $(\mu,\sigma,a,b)$ | movable center | 9 |
 
+## Uniqueness audit for [#114](https://github.com/JonasMoss/univariateML/issues/114)
+
+All 15 nonempty free subsets meet the
+[real-data stopping rule](../../roadmap/decisions.md#2026-12-21)
+conditional on positive attainment. Fix the held values and multiplicities.
+The [dimension count](../../lean/Asymptotics/Families/FKMLUniqueMask.lean)
+gives one for each free coordinate. Thus the strict inequality in
+`ae_fkml` gives exactly the sufficient level counts in the table.
+Restricting injective level vectors to their ordered chamber preserves
+the null-set conclusion. The product in `fkml_wins_iff` uses the given
+multiplicities, so repeating a level never increases the level count.
+
+Only four subsets permit multiple uniform winners on an open set. They
+free location, hold scale and allow either, both or neither shape to
+vary. Every held shape must equal one. In these fits `fkml_fixed`
+reduces the winning locations to the intersection of the closed
+intervals $[x_i-\sigma,x_i+\sigma]$. The interval has positive length
+exactly when $x_m-x_1<2\sigma$, is a singleton at equality and is empty
+above it. Outside this case, distinct positive winners at or above the
+stated level count occur only on a null set. These are mathematical statements
+about fixed multiplicities. A given numerical result still needs its
+own certificate.
+
 ## Lean coverage of existence
 
 [FKMLGlobalAttainment](../../lean/Asymptotics/Families/FKMLGlobalAttainment.lean)

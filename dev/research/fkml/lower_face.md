@@ -10,11 +10,11 @@ derivative into the square at the fitted point.
 
 | Seed | n | Checks | Depth | b | Log likelihood | Inward score |
 |---:|---:|---:|---:|---:|---:|---:|
-| 81028 | 80 | 181740 | 19 | 0.069693 | −211.115299 | −1.72769 |
-| 81048 | 30 | 419521 | 21 | −0.102174 | −63.768847 | −1.67243 |
-| 81058 | 80 | 271079 | 19 | 0.230162 | −208.950285 | −0.56983 |
+| 81028 | 80 | 24503 | 12 | 0.069693 | −211.115299 | −1.72769 |
+| 81048 | 30 | 33953 | 12 | −0.102174 | −63.768847 | −1.67243 |
+| 81058 | 80 | 15910 | 12 | 0.230162 | −208.950285 | −0.56983 |
 | 81068 | 12 | 39478 | 17 | 1 | −23.036572 | −1.88454 |
-| 81118 | 80 | 142028 | 17 | 0.041279 | −203.315572 | −4.07989 |
+| 81118 | 80 | 11699 | 12 | 0.041279 | −203.315572 | −4.07989 |
 
 Run from the repository root with Rcpp and Python mpmath installed.
 Pass individual seed numbers to select a subset.
@@ -23,8 +23,9 @@ Pass individual seed numbers to select a subset.
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 Rscript dev/research/fkml/lower_sweep.R
 ~~~
 
-The [replay](lower_sweep.R) sets a 500,000-node budget. Only seed
-81068 finished within the default 100,000 nodes. Each replay checks
+The [replay](lower_sweep.R) uses the default 100,000 nodes. The
+four smooth faces now take 11,699 to 33,953 checks with shape splits
+alone. The simultaneous contact still starts in hybrid mode. Each replay checks
 the global certificate, then independently solves the free score
 equations at high precision and checks the enclosures and inward sign.
 

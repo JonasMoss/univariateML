@@ -6,6 +6,16 @@ entry stays, marked superseded. Design detail lives in the linked roadmap
 entries, reports and code; this file is the index of what was chosen.
 Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues), not here.
 
+## 2026-12-30
+
+- **Try shape-only first for smooth FKML lower faces.** Below 1,000
+  observations with the default sweep settings, retain a direct hybrid
+  search for a simultaneous lower shape and opposite contact. This narrows
+  the [December 26 exception](#2026-12-26). The four smooth lower faces
+  in the [paired replay](../research/fkml/shape_stress.md) now fit within
+  100,000 checks. Keep the shared retry budget and the uncertified
+  outcome for incomplete searches. See [#114](https://github.com/JonasMoss/univariateML/issues/114).
+
 ## 2026-12-29
 
 - **Add the signed squared normal to the teaching families.**
@@ -34,6 +44,7 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   See [#114](https://github.com/JonasMoss/univariateML/issues/114).
 
 - **Use hybrid directly for FKML candidates with a shape of −1.**
+  Superseded for smooth faces on [December 30](#2026-12-30).
   This exception to the small-sample rule below lets the search refine
   nuisance parameters in the heavy tail. The [five replays](../research/fkml/lower_face.md)
   retain the default budget for ordinary calls. See [#114](https://github.com/JonasMoss/univariateML/issues/114).
