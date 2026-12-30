@@ -396,20 +396,22 @@ python3 dev/research/fkml/selection_weights.py
 python3 dev/research/fkml/atlas_check.py
 ```
 
-At [d1ea1383b](https://github.com/JonasMoss/univariateML/commit/d1ea1383b5b52f04e962b18409aa6b42c5488800)
-the proof and check sources gave the following results.
-
-* The [selection audit](audit_selection.sh) builds `FKMLUniqueSample`,
+* The [selection audit](audit_selection.sh) at
+  [04372fe2e](https://github.com/JonasMoss/univariateML/commit/04372fe2e9754ef1a96592c3846b3847e1475e8d)
+  builds `FKMLUniqueSample`, `FKMLShapeGain`,
   `FKMLContactLowerSelection`, `FKMLContactClearanceLaw` (including
   `FKMLContactSharpClearance`) and `FKMLUniformSelection`. Its
   [typed applications](selection_checks.py) check all 15 nonuniform
   and 15 uniform masks, including the four intervals, the four centered
-  uniform probabilities, four physical lower-face probabilities and
-  twelve moving-contact clearance laws. All 50 passed. The
+  uniform probabilities, four physical lower-face probabilities,
+  twelve moving-contact clearance laws, and the gain and lower-face
+  laws for each one-shape mask. All 54 passed. The
   [transitive audit](../../lean/AsymptoticsAudit.lean) of the imported
-  Asymptotics modules reported `modules 468, theorems 7201, bad 0`.
+  Asymptotics modules reported `modules 473, theorems 7259, bad 0`.
   Only `propext`, `Classical.choice` and `Quot.sound` were allowed.
-* The [physical audit](audit_physical.sh) passed all 165 applications
+* The [physical audit](audit_physical.sh) at
+  [d1ea1383b](https://github.com/JonasMoss/univariateML/commit/d1ea1383b5b52f04e962b18409aa6b42c5488800)
+  passed all 165 applications
   and eight additional boundary checks, reporting
   `modules 785, theorems 9393, bad 0`. The [atlas](atlas_check.py)
   checked 21 mixed shape pairs.

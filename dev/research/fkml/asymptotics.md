@@ -2085,6 +2085,13 @@ difference of their gains.
   [relative bounds](selection.md#one-free-shape) control both gain and
   exact equality at the lower bound. The proof uses the same score for
   both, including when the opposite shape is critical or at contact.
+* **Both shapes free at a single contact with location and scale held.**
+  In either orientation, let the true shapes be $1$ and $r$ with
+  $-1\le r<1$. The [physical fit](../../lean/Asymptotics/Families/FKMLContactShapeGain.lean)
+  eventually agrees almost surely with the fit that holds the first
+  shape at one and optimizes only $r$. The extra log likelihood is
+  exactly zero from then on. When $r<1/2$, the gain over truth has the
+  one-shape law above. Both conclusions are pointwise in the true parameters.
 * **Other edges.** The [mixed peak](../../lean/Asymptotics/Families/FKMLMixedPeak.lean)
   describes the compensated power criterion. Estimator limits on the mixed,
   critical–regular and [single-contact](contact.md) edges alone do not
@@ -2095,15 +2102,15 @@ difference of their gains.
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [8cc37c57c](https://github.com/JonasMoss/univariateML/commit/8cc37c57ca8ef4642b19e56dab3b9545f8fd4727)
-the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`
-and `FKMLTransitionContrast` including `FKMLLinkedCoverage`,
-`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 69 [typed applications](gain_checks.py)
-passed. They cover 15 proper regular restrictions, 12 linked inversions
-and the 14 proper nonempty restrictions against the full fit for each
+At [6e4274c90](https://github.com/JonasMoss/univariateML/commit/6e4274c90cdf72bdd9a021788310498296566968)
+the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`,
+ `FKMLContactShapeGain` and `FKMLTransitionContrast` including `FKMLLinkedCoverage`,
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 73 [typed applications](gain_checks.py)
+passed. They cover 15 proper regular restrictions, 12 linked inversions,
+four single-contact applications and the 14 proper nonempty restrictions against the full fit for each
 of the three critical pairs described above. The mask labels always
 list location, scale, left shape and right shape. The transitive check
-found 430 modules, 7,026 theorems and no axioms outside `propext`,
+found 471 modules, 7,412 theorems and no axioms outside `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds
