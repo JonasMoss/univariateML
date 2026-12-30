@@ -81,7 +81,10 @@ Thus the negative log denominator has score $-T_i/D$ and Hessian
 $T_iT_j/D^2-T_{ij}/D$. Add the derivatives of $n\log r$.
 
 Up to seven numerical Newton steps suggest a center $c$. Use the
-interval Hessian $H$ on a box of radii $10^{-8}$ in all four coordinates.
+interval Hessian $H$ on a box of radius $10^{-8}$ in all four coordinates.
+On a single-contact face the radius is four times the larger absolute
+bound on the two free Newton corrections, clipped to $[10^{-12},10^{-8}]$.
+This limits interval widening when the other extreme is close to contact.
 Interval symmetric elimination verifies negative definiteness. For
 the computed point preconditioner $C$, require
 $\|I-CH\|_\infty<1$ and strict containment of

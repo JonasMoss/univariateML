@@ -122,6 +122,16 @@ ref <- c(-.35370974271017295, 1.07962930867219222, 1, .529419834142642816)
 stopifnot(all(contact$bounds[,1]<=ref & ref<=contact$bounds[,2]),
           contact$logLik_supremum[1]<=-31.6408791436270671,
           contact$logLik_supremum[2]>=-31.6408791436270671)
+# A near-uniform contact previously failed before any global comparisons.
+set.seed(81090)
+mixture <- rnorm(80, sample(c(-2,2), 80, TRUE))
+narrow <- mlfkml_certified(mixture)
+stopifnot(narrow$certified, narrow$contact=="minimum", narrow$peaks$excluded,
+          narrow$exclusion$nodes<=100000, narrow$coefficients["a"]==1,
+          all(narrow$bounds[,1]<=narrow$coefficients & narrow$coefficients<=narrow$bounds[,2]))
+mirror <- suppressWarnings(mlfkml_certified(-mixture, nodes=1L))
+stopifnot(!mirror$certified, mirror$contact=="maximum", !is.null(mirror$local),
+          is.null(mirror$bounds), mirror$exclusion$stage=="budget")
 cat("Global contact checks passed\n")
 
 # The support endpoints must stay separate during grouping. This sample

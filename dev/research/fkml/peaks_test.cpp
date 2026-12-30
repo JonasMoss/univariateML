@@ -346,10 +346,37 @@ int main() {
     previous = tree.pending;
   }
 
+  // Independently transform the pointwise implicit-derivative Hessian.
+  // Contact keeps only the rate and opposite shape directions.
+  auto challenge_basis = [&](const vector<I> &data, V box, bool face) {
+    M original = neighborhood_hessian(data, box, {}, face);
+    Shear basis(original, face);
+    M wide = neighborhood_hessian(data, box, basis, face);
+    M directions{{V{1, 0, basis.shift[2], basis.shift[3]}, basis.rate,
+                  V{0, 0, 1, 0}, V{0, 0, 0, 1}}};
+    for (int k = 0; k < 32; ++k) {
+      V point = box;
+      for (auto &v : point)
+        v = pick(v);
+      auto ref = derivatives(data, point, face);
+      for (int i = 0; i < 4; ++i)
+        for (int j = 0; j < 4; ++j) {
+          if (face && (i % 2 == 0 || j % 2 == 0))
+            continue;
+          I value;
+          for (int l = 0; l < 4; ++l)
+            for (int m = 0; m < 4; ++m)
+              value = value + directions[l][i] * ref.H[l][m] * directions[m][j];
+          check(wide[i][j].l <= value.l && value.h <= wide[i][j].h);
+        }
+    }
+  };
+  challenge_basis({.03, .2, .4, .7, 1}, {-1, 2.05 + sym(.0001), 1, .946 + sym(.0001)}, true);
   vector<I> data{-.4, -.1, .1, .3};
   for (double a : {-.9, 0., .1, .8})
     for (double b : {-.8, -.1, 0., .9}) {
       V box{sym(.01), 1 + sym(.01), a + sym(.01), b + sym(.01)};
+      challenge_basis(data, box, false);
       M wide = neighborhood_hessian(data, box);
       for (int k = 0; k < 32; ++k) {
         V point = box;

@@ -5,7 +5,28 @@
 #include "mode_profile.hpp"
 #include <optional>
 
-M neighborhood_hessian(const vector<I> &x, V box) {
+// Add a linear combination of shift and rate directions to each
+// shape direction. The midpoint Hessian only chooses the basis.
+// Recompute the entire interval Hessian in that basis.
+struct Shear {
+  V shift{}, rate{0, 1, 0, 0};
+  Shear() = default;
+  Shear(const M &h, bool face) {
+    double u = h[0][0].mid(), v = h[1][0].mid(), w = h[1][1].mid();
+    if (face) {
+      rate[3] = -h[1][3].mid() / w;
+      return;
+    }
+    double det = u * w - v * v;
+    for (int j : {2, 3}) {
+      double x = h[0][j].mid(), y = h[1][j].mid();
+      shift[j] = (v * y - w * x) / det;
+      rate[j] = (v * x - u * y) / det;
+    }
+  }
+};
+
+M neighborhood_hessian(const vector<I> &x, V box, Shear basis = {}, bool face = false) {
   // Coordinates z = t + r*x
   auto [t, r, a, b] = box;
   check(r.l > 0 && a.mag() <= 1 && b.l >= -1 && b.h < 1);
@@ -29,6 +50,8 @@ M neighborhood_hessian(const vector<I> &x, V box) {
     I gb = sq(v) * Y * (1 + d * R) - 2 * w * v * f * R;
     Primitive al(L.l, a.l), ah(L.h, a.h), bl(R.l, b.l), bh(R.h, b.h);
     V u{1, y, 0 - I(ah.first.l, al.first.h), I(bh.first.l, bl.first.h)};
+    for (int j : {2, 3})
+      u[j] = u[j] + basis.shift[j] + y * basis.rate[j];
     V q{0, 0, ga, gb}, l{0, 0, L, 0 - R};
     for (int i = 0; i < 4; ++i)
       for (int j = 0; j <= i; ++j)
@@ -37,12 +60,14 @@ M neighborhood_hessian(const vector<I> &x, V box) {
     h[2][2] = h[2][2] - g * I(al.second.l, ah.second.h);
     h[3][3] = h[3][3] + g * I(bl.second.l, bh.second.h);
   }
-  h[1][1] = h[1][1] - int(x.size()) / sq(r);
+  I curvature = (int(x.size()) + int(face)) / sq(r);
+  for (int i = 1; i < 4; ++i)
+    for (int j = 1; j <= i; ++j)
+      h[i][j] = h[j][i] = h[i][j] - curvature * basis.rate[i] * basis.rate[j];
   return h;
 }
 
-bool strictly_concave(const vector<I> &x, V box) {
-  M h = neighborhood_hessian(x, box);
+bool negative_definite(M h) {
   for (int i = 0; i < 4; ++i) {
     if (h[i][i].h >= 0)
       return false;
@@ -51,6 +76,10 @@ bool strictly_concave(const vector<I> &x, V box) {
         h[j][k] = h[j][k] + h[j][i] * h[i][k] / (0 - h[i][i]);
   }
   return true;
+}
+bool strictly_concave(const vector<I> &x, V box) {
+  M h = neighborhood_hessian(x, box);
+  return negative_definite(h) || negative_definite(neighborhood_hessian(x, box, Shear(h, false)));
 }
 // For long tails the interval Hessian over a single block can be too
 // wide. Verify the same strict inequality on a closed cover instead.
@@ -352,8 +381,8 @@ struct Peaks {
 
   void refine(vector<Cell> &heap, const Cell &parent, I a, I b) {
     int level = parent.level + 1;
-    // Near an interior root, fast series error can dominate the likelihood gap.
-    precise = !contact && level >= 19;
+    // Near a root, fast series error can dominate the likelihood gap.
+    precise = level >= 19;
     depth = max(depth, level);
     Cell child{a, b, level, parent.upper, {}};
     bool concave = a.l >= 0 && b.l >= 0;

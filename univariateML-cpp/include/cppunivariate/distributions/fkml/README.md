@@ -157,6 +157,8 @@ A [double-contact argument](../../../../../dev/research/fkml/contact_fit.md#both
 proves the sample-span uniform is a strict local maximum for every
 nonconstant sample on the fitted square. Global optimality still requires
 excluding rivals. Single contacts allow a negative opposite shape.
+Near contact the research worker can [change the Hessian basis](../../../../../dev/research/fkml/peaks.md#curvature-near-a-fitted-extreme)
+to verify curvature when the endpoint and shape effects nearly cancel.
 [Adaptive blocks](../../../../../dev/research/fkml/block_bound.md) tighten
 the global likelihood and rank bounds for irregular spacings.
 [Interior checks](../../../../../dev/research/fkml/local_fit.md) verify

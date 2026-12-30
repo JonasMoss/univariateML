@@ -65,7 +65,14 @@ bool anchors(const vector<I> &x, double a, double b, double t, double r, vector<
     r = min(r, .95 * (left + right));
     t = clamp(t, -.99 * left, .99 * right - r);
   }
-  if (face) {
+  // Near the uniform corner both gaps are small. Start at gaps
+  // proportional to the endpoint penalties. Only trial points depend
+  // on this choice, and the dual rechecks every slope by intervals.
+  bool corner = a > .75 && b > .75;
+  if (corner) {
+    t = -left + (face ? 0 : (1 - a) / n);
+    r = right - t - (1 - b) / n;
+  } else if (face) {
     t = -left;
     r = min(r, .95 * (left + right));
   }
@@ -84,7 +91,7 @@ bool anchors(const vector<I> &x, double a, double b, double t, double r, vector<
         if (!(u > lo && u < hi))
           u = .5 * (lo + hi);
       }
-      if (!(u > 1e-10 && u < 1 - 1e-10))
+      if (!(u > 1e-13 && u < 1 - 1e-13))
         return false;
       p[i] = u;
       double v = 1 - u, X = pow(u, -a), Y = pow(v, -b);
@@ -102,7 +109,7 @@ bool anchors(const vector<I> &x, double a, double b, double t, double r, vector<
       g = tr = 0;
       tt = 1;
     }
-    if (abs(g) + abs(h) < 1e-9 * n) {
+    if (abs(g) + abs(h) < (corner ? 1e-6 : 1e-9) * n) {
       if (center)
         *center = {t, r};
       return true;

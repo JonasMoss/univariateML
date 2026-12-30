@@ -69,9 +69,14 @@ V certify(const vector<I> &data, V p, bool contact = false) {
   auto center = evaluate(p);
   M c = precondition(center.H);
   auto step = multiply(c, center.g);
+  // Close to a second contact, a wide trial box can obscure the
+  // curvature of the face. The full contraction test still applies.
+  double radius = 1e-8;
+  if (contact)
+    radius = min(radius, max(1e-12, 4 * max(step[1].mag(), step[3].mag())));
   V box;
   for (int i = 0; i < 4; ++i)
-    box[i] = p[i] + sym(1e-8);
+    box[i] = p[i] + sym(radius);
   auto H = evaluate(box).H;
   // Strict concavity by interval Schur complements.
   M h = H;
@@ -145,9 +150,12 @@ V contact_region(const vector<I> &x, I r, I b, bool shape_only) {
       // Verify curvature on a cover of the whole face rectangle.
       // Splitting reduces interval widening in the Schur complement.
       auto concave = [&](auto &&self, I u, I v, int depth) -> bool {
-        M H = neighborhood_hessian(rest, {-1, u, 1, v});
-        H[1][1] = H[1][1] - inv(sq(u));
-        if (H[1][1].h < 0 && (H[3][3] + sq(H[1][3]) / (0 - H[1][1])).h < 0)
+        auto negative = [](const M &h) {
+          return h[1][1].h < 0 && (h[3][3] + sq(h[1][3]) / (0 - h[1][1])).h < 0;
+        };
+        V cell{-1, u, 1, v};
+        M H = neighborhood_hessian(rest, cell, {}, true);
+        if (negative(H) || negative(neighborhood_hessian(rest, cell, Shear(H, true), true)))
           return true;
         if (!depth)
           return false;

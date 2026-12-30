@@ -149,6 +149,27 @@ the remaining scale terms have form
 $r(\sum g_i y_i-m\sum g_i)+n\log r$.
 A tangent to $\log r$ at any positive trial value gives an upper bound.
 
+## Curvature near a fitted extreme
+
+Near contact, varying the shape can move an endpoint almost as much
+as varying the location or scale. Bounding Hessian entries independently
+then loses the cancellation in a direction that keeps the endpoint fixed.
+
+If symmetric elimination fails, write the midpoint Hessian in blocks
+$H_{xx},H_{xs},H_{ss}$ for the affine coordinates $x$ and shapes $s$.
+Choose a numerical $B$ near $-H_{xx}^{-1}H_{xs}$ and take increments
+$(dx+B\,ds,ds)$. This triangular map is invertible for any finite $B$.
+On a single-contact face use just the free rate and opposite shape.
+
+In each observation's Hessian, replace the shape components of the
+quantile residual gradient by $u_s+(1,y)B$. The shape-only terms stay
+unchanged. Replace the curvature of $n\log r$ by
+$-n vv^T/r^2$ where $v$ is the new rate gradient, counting the contact
+observation as well. These interval operations enclose the transformed
+Hessian throughout the original rectangle. Negative definiteness in
+either basis suffices. The [point challenges](peaks_test.cpp) transform
+an independent implicit-derivative Hessian after summation.
+
 ## Profile bounds and interruption
 
 The [worker](peaks.hpp) maintains a max-heap of shape rectangles.
