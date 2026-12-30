@@ -160,8 +160,8 @@ def render(metadata, rows):
             '“Written” reports the supplement without assigning a Lean grade. '
             '“Ungraded” means neither inventory lists this hold set. Only “open” identifies an open question.',
             '- **Package.** These are [declarations](validation/capabilities.csv) for base models. '
-            'A “no-mle” declaration concerns the entire regime. A binding may still return '
-            'an unsupported call. “not-implemented” makes no claim about existence. '
+            'A “no-mle” declaration concerns every admissible sample in the regime. '
+            '“not-implemented” makes no claim about existence. '
             'Evaluation holds every parameter fixed. Probability only means the family has no fitter. '
             'See the dossier for domains, held values, exceptions and defaults. '
             'Check [modifiers](research/existence-atlas/modifier-overview.md) separately.',

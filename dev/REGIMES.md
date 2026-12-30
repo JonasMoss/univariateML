@@ -4,17 +4,16 @@
 
 | Declared package support | Hold sets |
 |---|---:|
-| implemented | 611 |
-| evaluation | 104 |
+| implemented | 626 |
+| evaluation | 105 |
 | no-mle | 38 |
-| probability only | 16 |
 | not-implemented | 7 |
 
 ## Reading a row
 
 - **Mathematics.** Read the [atlas](research/existence-atlas/atlas.csv) for exact conditions and the [uniqueness audit](research/evaluations/2026-12-21-uniqueness-audit/regimes.csv) for the verdict given attainment. “iff” means necessary and sufficient. “a.e.” means almost everywhere under the stated sample conditions. An exact criterion can allow several maximizers.
 - **Grade.** Stars apply to [uniqueness](COMPLETION.md#lean-and-board-grades). A count tie can have three stars with a separately checked witness. “Written” reports the supplement without assigning a Lean grade. “Ungraded” means neither inventory lists this hold set. Only “open” identifies an open question.
-- **Package.** These are [declarations](validation/capabilities.csv) for base models. A “no-mle” declaration concerns the entire regime. A binding may still return an unsupported call. “not-implemented” makes no claim about existence. Evaluation holds every parameter fixed. Probability only means the family has no fitter. See the dossier for domains, held values, exceptions and defaults. Check [modifiers](research/existence-atlas/modifier-overview.md) separately.
+- **Package.** These are [declarations](validation/capabilities.csv) for base models. A “no-mle” declaration concerns every admissible sample in the regime. “not-implemented” makes no claim about existence. Evaluation holds every parameter fixed. Probability only means the family has no fitter. See the dossier for domains, held values, exceptions and defaults. Check [modifiers](research/existence-atlas/modifier-overview.md) separately.
 - **Certification.** The dossier rates the family method across its supported fits. Read the [outcome of each call](COMPLETION.md#what-a-call-can-claim) for its guarantee. This table records no numerical test verdicts.
 
 Regenerate with `just regimes`, export with `just regimes --csv` and check the sources and generated pages with `just board --check`.
@@ -382,26 +381,33 @@ The fitter checks narrow data spikes and both endpoints and bounds scores on the
 
 ### fkml
 
-[Generalized lambda (FKML)](../univariateML-cpp/include/cppunivariate/distributions/fkml/README.md) · Probability functions only · [Review 1](research/evaluations/2026-12-30-fkml-geometry.md)
+[Generalized lambda (FKML)](../univariateML-cpp/include/cppunivariate/distributions/fkml/README.md) · Method certification **partial** · [Review 1](research/evaluations/2026-12-30-fkml-geometry.md)
 
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
-| all free | a+b+mu+sigma | criterion | unbounded or finite collapse at a sample level | unique if attained a.e. for m >= 9 | written | probability only |
-| a | b+mu+sigma | criterion | unbounded or finite collapse at a sample level | unique if attained a.e. for m >= 7 | written | probability only |
-| b | a+mu+sigma | criterion | unbounded or finite collapse at a sample level | unique if attained a.e. for m >= 7 | written | probability only |
-| mu | a+b+sigma | criterion | unbounded or finite collapse at held location | unique if attained a.e. for m >= 7 | written | probability only |
-| sigma | a+b+mu | always | none | unique if attained a.e. for m >= 7 except feasible uniform interval | written | probability only |
-| a+b | mu+sigma | criterion | unbounded or finite collapse at a sample level | unique if attained a.e. for m >= 5 | written | probability only |
-| a+mu | b+sigma | criterion | unbounded or finite collapse at held location | unique if attained a.e. for m >= 5 | written | probability only |
-| a+sigma | b+mu | always | none | unique if attained a.e. for m >= 5 except feasible uniform interval | written | probability only |
-| b+mu | a+sigma | criterion | unbounded or finite collapse at held location | unique if attained a.e. for m >= 5 | written | probability only |
-| b+sigma | a+mu | always | none | unique if attained a.e. for m >= 5 except feasible uniform interval | written | probability only |
-| mu+sigma | a+b | always | none | unique if attained a.e. for m >= 5 | written | probability only |
-| a+b+mu | sigma | criterion | unbounded or finite collapse at held location | unique if attained a.e. for m >= 3 | written | probability only |
-| a+b+sigma | mu | criterion | zero likelihood | unique if attained a.e. for m >= 3 except feasible uniform interval | written | probability only |
-| a+mu+sigma | b | criterion | zero likelihood | unique if attained a.e. for m >= 3 | written | probability only |
-| b+mu+sigma | a | criterion | zero likelihood | unique if attained a.e. for m >= 3 | written | probability only |
-| a+b+mu+sigma | — | — | — | — | ungraded | probability only |
+| all free | a+b+mu+sigma | criterion | unbounded or finite collapse at a sample level | unique if attained a.e. for m >= 9 | written | implemented |
+| a | b+mu+sigma | criterion | unbounded or finite collapse at a sample level | unique if attained a.e. for m >= 7 | written | implemented |
+| b | a+mu+sigma | criterion | unbounded or finite collapse at a sample level | unique if attained a.e. for m >= 7 | written | implemented |
+| mu | a+b+sigma | criterion | unbounded or finite collapse at held location | unique if attained a.e. for m >= 7 | written | implemented |
+| sigma | a+b+mu | always | none | unique if attained a.e. for m >= 7 except feasible uniform interval | written | implemented |
+| a+b | mu+sigma | criterion | unbounded or finite collapse at a sample level | unique if attained a.e. for m >= 5 | written | implemented |
+| a+mu | b+sigma | criterion | unbounded or finite collapse at held location | unique if attained a.e. for m >= 5 | written | implemented |
+| a+sigma | b+mu | always | none | unique if attained a.e. for m >= 5 except feasible uniform interval | written | implemented |
+| b+mu | a+sigma | criterion | unbounded or finite collapse at held location | unique if attained a.e. for m >= 5 | written | implemented |
+| b+sigma | a+mu | always | none | unique if attained a.e. for m >= 5 except feasible uniform interval | written | implemented |
+| mu+sigma | a+b | always | none | unique if attained a.e. for m >= 5 | written | implemented |
+| a+b+mu | sigma | criterion | unbounded or finite collapse at held location | unique if attained a.e. for m >= 3 | written | implemented |
+| a+b+sigma | mu | criterion | zero likelihood | unique if attained a.e. for m >= 3 except feasible uniform interval | written | implemented |
+| a+mu+sigma | b | criterion | zero likelihood | unique if attained a.e. for m >= 3 | written | implemented |
+| b+mu+sigma | a | criterion | zero likelihood | unique if attained a.e. for m >= 3 | written | implemented |
+| a+b+mu+sigma | — | — | — | — | ungraded | evaluation |
+
+<details>
+<summary>Certification scope from the dossier</summary>
+
+With all four coefficients free, compare the peaks of the profiled likelihood over the closed shape square. Exact uniform fits and some conditional fits also have global proofs. An estimate without global exclusion has a verified local optimum and unknown uniqueness.
+
+</details>
 
 ### foldnorm
 

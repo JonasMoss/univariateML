@@ -51,12 +51,17 @@ class RegimeTests(unittest.TestCase):
         self.assertEqual((fixed['package'], fixed['family_certified']), ('evaluation', ''))
 
     def test_staged_with_or_without_a_review(self):
-        for row in self.rows:
-            if row['family'] == 'fkml':
+        # Exercise the staged case without assuming any current family stays staged.
+        metadata, atlas, audit, supplement, caps = deepcopy(self.data)
+        metadata['fkml']['stage'] = 'dpqr'
+        metadata['fkml'].pop('fit')
+        caps = [c for c in caps if c['family'] != 'fkml']
+        metadata['pending'] = {'stage': 'dpqr', 'params': [{'name': 'x'}]}
+        rows = regimes.collect(metadata, atlas, audit, supplement, caps)
+        for row in rows:
+            if row['family'] in ('pending', 'fkml'):
                 self.assertEqual((row['package'], row['family_certified']), ('probability only', ''))
-        data = deepcopy(self.data)
-        data[0]['pending'] = {'stage': 'dpqr', 'params': [{'name': 'x'}]}
-        pending = [r for r in regimes.collect(*data) if r['family'] == 'pending']
+        pending = [r for r in rows if r['family'] == 'pending']
         self.assertEqual(len(pending), 2)
         self.assertTrue(all(r['source'] == 'ungraded' for r in pending))
 
