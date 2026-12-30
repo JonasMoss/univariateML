@@ -24,8 +24,8 @@ expected.update(f"{param}{suffix}_{order}"
                 for order in ("lt", "gt", "eq"))
 expected.update(f"{pair}_{i:04b}" for pair in ("cc", "cf", "fc") for i in range(1, 15))
 expected.update(f"contact_{kind}_{side}" for kind in ("gain", "zero", "location", "scale", "shared") for side in ("left", "right"))
-expected.update(f"{pair}_{i:04b}" for pair, bit in (("er", 2), ("re", 1))
-                for i in range(4, 16) if i & bit)
+expected.update(f"{pair}{suffix}_{i:04b}" for pair in ("er", "re")
+                for suffix in ("", "_ratio") for i in range(16))
 log = Path(sys.argv[1]).read_text()
 reports = re.findall(r"'GainChecks\.(\w+)' depends on axioms:\s*\[([^]]*)\]", log)
 names = {name for name, _ in reports}

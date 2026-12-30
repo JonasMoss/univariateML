@@ -111,23 +111,29 @@ def fast_regular(bits, right, critical):
 
 
 def regular_contact(bits, right):
-    """Both masks free the contact shape and at least one physical coefficient."""
+    """Compare the full fit against each mask in physical order, including the null."""
     flags = bits[:2] + bits[2:][::-1] if right else bits
     f, g = free("1111"), free(flags)
     d = str(right).lower()
     side = "re" if right else "er"
     a = f"(FKMLMixed.orient {d} q)"
-    emit(f"{side}_{bits}", f"""(hq : q ∈ domain)
+    fits = f"""(hq : q ∈ domain)
     (ha : {a}.2.1 = 1) (ht : {a}.2.2 ∈ Ico (-1 : ℝ) (1/2))
     (hm : ∀ n, AEMeasurable (z n) P) (hf : FKMLMixed.MultiFit s hq {d} {f} z)
-    (hn : ∀ n, AEMeasurable (y n) P) (hg : FKMLMixed.MultiFit s hq {d} {g} y) :
+    (hn : ∀ n, AEMeasurable (y n) P) (hg : FKMLMixed.MultiFit s hq {d} {g} y) :"""
+    law = f"""(FKMLContact.contactLaw.prod
+        (multivariateGaussian 0 (FKMLContact.Vector.info {a}.2.2))) :="""
+    gain = f"FKMLContact.Vector.gainValue {a}.2.2"
+    emit(f"{side}_{bits}", f"""{fits}
     TendstoInDistribution (fun n w ↦ (sampleGain s q z n w, sampleGain s q y n w))
-      atTop (fun u ↦ (FKMLContact.Vector.gainValue {a}.2.2 {f} u,
-        FKMLContact.Vector.gainValue {a}.2.2 {g} u)) (fun _ ↦ P)
-      (FKMLContact.contactLaw.prod
-        (multivariateGaussian 0 (FKMLContact.Vector.info {a}.2.2))) :=
-  FKMLContact.Vector.joint_gains s {d} hq ha ht (by simp [FKMLContact.Vector.moving])
-    (by simp [FKMLContact.Vector.moving]) hm hf hn hg""")
+      atTop (fun u ↦ ({gain} {f} u, {gain} {g} u)) (fun _ ↦ P)
+      {law}
+  FKMLContact.Vector.joint_gains s {d} hq ha ht hm hf hn hg""")
+    emit(f"{side}_ratio_{bits}", f"""{fits}
+    TendstoInDistribution (fun n w ↦ 2 * (sampleGain s q z n w - sampleGain s q y n w))
+      atTop (fun u ↦ 2 * ({gain} {f} u - {gain} {g} u)) (fun _ ↦ P)
+      {law}
+  FKMLContact.Vector.ratio_law s {d} hq ha ht hm hf hn hg""")
 
 
 def contact(right):
@@ -208,7 +214,6 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
             transition(f"{i:04b}", right)
     for right in (False, True):
         contact(right)
-        for physical, slow in product(("01", "10", "11"), "01"):
-            shapes = slow + "1" if right else "1" + slow
-            regular_contact(physical + shapes, right)
+        for i in range(16):
+            regular_contact(f"{i:04b}", right)
     print("end GainChecks")
