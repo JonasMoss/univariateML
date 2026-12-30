@@ -12,7 +12,7 @@ stopifnot(system2("c++",c("-std=c++17","-IunivariateML-cpp/include","-O3","-ffp-
                         "-Wall","-Wextra","-Werror","dev/research/fkml/core_profile.cpp",
                         "-o",shQuote(exe)))==0)
 run <- function(x,budget) {
-  input <- paste(length(x),budget,paste(sprintf("%.17g",x),collapse=" "))
+  input <- paste(length(x),as.integer(budget),paste(sprintf("%.17g",x),collapse=" "))
   line <- system2(exe, input=input, stdout=TRUE)
   stopifnot(length(line)==1L, is.null(attr(line,"status")))
   fields <- strsplit(line, " ",fixed=TRUE)[[1L]]
