@@ -1,4 +1,5 @@
 """Regression tests for the base regime table (#172)."""
+from collections import Counter
 from copy import deepcopy
 from itertools import combinations
 from pathlib import Path
@@ -38,6 +39,31 @@ class RegimeTests(unittest.TestCase):
         self.assertEqual(self.by_key['dgamma', 'all free']['uniqueness_rule_in_lean'], 'part')
         self.assertEqual(self.by_key['ferguson', 'all free']['source'], 'supplement')
         self.assertFalse(self.by_key['ferguson', 'all free']['uniqueness_rule_in_lean'])
+
+    def test_free_endpoint_exceptions(self):
+        # The two binding sweeps read the dossiers. Detect a lost declaration
+        # even if the capability table was regenerated without it (#173).
+        counts = Counter()
+        for row in self.rows:
+            family = row['family']
+            free = set(row['free'].split('+'))
+            if family == 'fatigue' and 'mu' in free:
+                unbounded = {'alpha', 'beta'} <= free
+            elif family == 'genbeta' and 'scale' in free:
+                unbounded = 'shape2' in free
+            elif family == 'fpareto' and 'min' in free and (
+                    {'shape2', 'shape3'} & free or {'shape1', 'scale'} <= free):
+                unbounded = True
+            elif family == 'pareto2' and row['held'] == 'all free':
+                unbounded = True
+            elif family == 'pareto3' and {'min', 'shape'} <= free:
+                unbounded = True
+            else:
+                continue
+            expected = 'no-mle' if unbounded else 'not-implemented'
+            self.assertEqual(row['package'], expected, (family, row['held']))
+            counts[expected] += 1
+        self.assertEqual(counts, {'no-mle': 21, 'not-implemented': 7})
 
     def test_restrictions_and_omissions(self):
         joint = self.by_key['bbinom', 'all free']

@@ -5,6 +5,27 @@ import assert from 'node:assert/strict';
 import create from './index.mjs';
 const api = await create();
 
+test('structural hold decisions survive the public fit facade', () => {
+  const cases=JSON.parse(readFileSync(new URL('../../build/js/generated/fit-cases.json',import.meta.url)));
+  for(const {id,g,holds,control} of cases) {
+    for(const rule of holds) {
+      const held=Object.fromEntries(Object.entries(g.estimates).map(([k,v])=>[k,rule.held.includes(k)?v:null]));
+      const label=`${id} held ${rule.held.join('+') || 'none'}`;
+      const expected=rule.status==='no-mle'
+        ? {kind:'nomle',reason:'unbounded'} : {kind:'unsupported',reason:'unsupported'};
+      assert.throws(()=>api[id].fit(g.data,held,control),expected,label);
+      assert.throws(()=>api[id].fit([],held,control),{kind:'invalid',reason:'invalid-input'},label);
+    }
+  }
+  assert.throws(()=>api.fatigue.fit([-2,-2,1]), {kind:'nomle',reason:'unbounded'});
+  assert.throws(()=>api.genbeta.fit([1,2,2],{shape1:1}), {kind:'nomle',reason:'unbounded'});
+  assert.throws(()=>api.genbeta.fit([0,1]), {kind:'invalid',reason:'invalid-input'});
+  assert.throws(()=>api.fpareto.fit([1,2],{shape1:-1}), {kind:'invalid',reason:'invalid-argument'});
+  assert.throws(()=>api.pareto3.fit([1,2],{scale:-1}), {kind:'invalid',reason:'invalid-argument'});
+  assert.equal(api.fatigue.fit([1,2,3],{mu:0}).status,'Ok');
+  assert.equal(api.genbeta.fit([.2,.4,.7],{scale:1,shape1:1,shape3:1}).status,'Ok');
+});
+
 function comparisonFit(run, check) {
   const fit=run();
   assert.equal(fit.status,'Ok');
