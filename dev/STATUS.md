@@ -6,10 +6,11 @@ choices in the [decision log](roadmap/decisions.md) and background notes in the
 [roadmap](roadmap/). `TASK-…` numbers refer to the former local board. Older
 versions of this page are in its git history.
 
-- **Existence and uniqueness.** [The board](BOARD.md) covers all 97 fitters.
+- **Existence and uniqueness.** [The board](BOARD.md) covers all 97 fitters
+  and the ideal FKML likelihood.
   The [atlas](research/existence-atlas/overview.md) retains the 88 graded
   families. The [supplement](research/existence-atlas/README.md#supplement)
-  records the other nine across 95 free subsets. Regeneration checks both
+  records ten families across 110 free subsets. Regeneration checks both
   inventories and the historical PGW path assignments
   ([#151](https://github.com/JonasMoss/univariateML/issues/151)).
 - **d/p/q.** Every family is checked against its truth table. A hunt away from
@@ -20,8 +21,8 @@ versions of this page are in its git history.
   tracked in [#90](https://github.com/JonasMoss/univariateML/issues/90).
 - **Asymptotics.** The [coverage map](research/asymptotics-coverage/README.md)
   has the counts and verdicts, and the [law closure audit](research/law-closure/README.md)
-  the masks outside the atlas. The Lean asymptotics programme has been paused
-  since 2026-12-06. New written results include
+  the masks outside the atlas. The [FKML applications](research/fkml/physical_limits.md)
+  cover critical and contact cases in Lean. New written results include
   [GIG face selection](research/evaluations/2026-12-29-gig-faces.md),
   [variance-gamma location rates](research/evaluations/2026-12-29-vg-location.md) and
   [Ferguson under moving truths](research/evaluations/2026-12-29-ferguson-endpoint.md).

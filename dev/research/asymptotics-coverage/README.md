@@ -13,8 +13,11 @@ sets see the [intrinsic geometry programme](../geometry/README.md).
 The counts below concern the original pointwise inventory. For the
 fuller list of possible truths see the [law closure chapters](../law-closure/README.md)
 and [additional pointwise cases](../law-closure/review.csv).
-For the nine later families see the [supplement](../existence-atlas/README.md#supplement).
-It separates fixed-truth evidence from open estimator laws.
+For the ten later families see the [supplement](../existence-atlas/README.md#supplement).
+It separates fixed-truth evidence from open estimator laws. For FKML
+the [15-mask guide](../evaluations/2026-12-30-fkml-geometry.md) links
+the [pointwise laws](../fkml/physical_limits.md) and the separate
+[exact selection results](../fkml/selection.md).
 
 ## What happens to the global fit?
 

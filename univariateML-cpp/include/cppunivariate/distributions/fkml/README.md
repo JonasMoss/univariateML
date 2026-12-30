@@ -2,6 +2,23 @@
 id: fkml
 name: Generalized lambda (FKML)
 stage: dpqr
+existence:
+  uniqueness: unknown
+  statement: >-
+    With all four coefficients free, a maximum exists when every
+    multiplicity is below half the sample size. A strict majority gives
+    unbounded likelihood. At exactly half a finite trial must reach every
+    collapse ceiling. Holding scale reduces positive attainment to support
+    feasibility. With scale free the collapse test uses the held location
+    or all observed levels when location is free. For $d$ free coefficients
+    and fixed counts at more than $2d$ distinct levels, a positive maximum
+    is unique for almost every level vector except for a feasible uniform
+    location interval at held scale.
+  reason: >-
+    In the all-free fit, scale collapse at a level of multiplicity $k$
+    has exponent $n-2k$. Holding a shape can make one tail decay faster.
+    For uniqueness the dimension bound for distinct nonuniform competitors
+    is $2d$. Feasible uniforms at held scale all reach the density bound.
 support:
   type: real
   lower: "if (a > 0) mu - sigma/a else -Inf"
@@ -53,6 +70,10 @@ The [standalone R inference prototype](../../../../../dev/research/fkml/inferenc
 tests specified shape pairs and projects simultaneous order-statistic bands
 across the whole square, including contacts. The availability flags above
 refer to package integration.
+
+The [15 choices of free coefficients](../../../../../dev/research/evaluations/2026-12-30-fkml-geometry.md)
+have separate attainment, uniqueness and closure results. These refer
+to the ideal maximum on the fitted square.
 
 ## Details
 

@@ -8,15 +8,16 @@ validate the saved outputs.
 
 A family at `stage: dpqr` has no fitter. It enters the
 [board](../../BOARD.md) once its dossier has an `existence` block.
-FKML does not yet, so its results are tracked in
+[FKML](../evaluations/2026-12-30-fkml-geometry.md) qualifies through
+its ideal likelihood results. The package fitter is tracked in
 [#114](https://github.com/JonasMoss/univariateML/issues/114).
 
 ## Supplement
 
 The [graded atlas](atlas.csv) and [written supplement](supplement.csv)
 partition the eligible families. The former contains the 523 reviewed
-regimes from the formal audit. The latter covers all 95 nonempty free
-subsets of the nine later families. Its rows carry **no star or Lean
+regimes from the formal audit. The latter covers all 110 nonempty free
+subsets of the ten later families. Its rows carry **no star or Lean
 grade**. The [ten-family review](../evaluations/2026-12-29-family-coverage.md)
 explains the distinction between likelihood escape and law closure.
 
@@ -49,6 +50,12 @@ In those rows $U$ is the inverse hyperbolic sine of a standard normal
 variable. The one-sided laws are translated or reflected exponentials
 of affine transforms of $U$. See
 [#151](https://github.com/JonasMoss/univariateML/issues/151).
+
+For [FKML](../evaluations/2026-12-30-fkml-geometry.md) $m$ counts
+distinct levels with fixed multiplicities. Uniqueness is conditional
+on positive attainment. The [Lean declaration map](../fkml/subsets.md)
+covers existence and failure separately from generic uniqueness.
+These results do not change the original formal grades.
 
 The [original closure comparison](../law-closure/README.md) preserves
 the historical PGW stage. In the current atlas PGW is a fitted family.

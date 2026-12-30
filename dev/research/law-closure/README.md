@@ -22,7 +22,7 @@ The new count includes 45 mathematical slices outside the atlas.
 It does not measure the number of laws, estimators, implementations
 or formal proofs. The older tables stay fixed for comparison.
 The [supplement](../existence-atlas/README.md#supplement) records the
-95 additional subsets separately, with partial results and open questions
+110 additional subsets separately, with partial results and open questions
 identified. The index checks that the two sets of families together
 cover every eligible dossier.
 
