@@ -44,15 +44,15 @@ working on them.
   singular at the normal, and the full continuation is the Pearson system.
   The [symmetric q-Gaussian](2026-11-15-qgauss-family.md) has its own fitter.
 
-- [2026-11-11 — Poisson–lognormal counts](2026-11-11-poisson-lognormal.md)
-  *(banked; density settled in principle, ML open)*: Lambert-W centred
-  trapezoid rule with a certificate sketch, heat-equation derivative
-  identities, local Poisson criterion, open global existence and uniqueness.
+- [2026-11-12 — Power-bend](2026-11-12-powbend.md) and
+  [finite Zipf–Mandelbrot](2026-11-12-zipf-mandelbrot.md) share the
+  power-law sums. The latter accepts an explicit support size or
+  estimates the endpoint when requested.
 
-- [2026-11-11 — Sichel (Poisson–GIG counts)](2026-11-11-sichel.md)
-  *(banked; after GIG)*: three-parameter count family with PIG as the
-  $\nu=-1/2$ slice and NB, Poisson and Poisson–inverse-gamma as faces;
-  weak $\nu$ identification, general-order Bessel recurrence.
+- [2026-11-11 — Poisson–lognormal counts](2026-11-11-poisson-lognormal.md)
+  and [Sichel](2026-11-11-sichel.md) have numerical fitters.
+  The [evidence for #167](../research/evaluations/2026-12-30-seven-families.md)
+  distinguishes proved cases from numerical candidates for all seven additions.
 
 - [2026-11-11 — Zero modification and truncation as modifiers](2026-11-11-zero-and-truncation-modifiers.md)
   *(proposal; knobs only, decided 2026-11-11)*: `zero` and `truncate` knobs on base families instead of
@@ -60,14 +60,15 @@ working on them.
   table for holds and modifiers, and the zipf domain issue.
 
 - [2026-11-08 — The Pearson system as one family](2026-11-08-pearson-system.md)
-  *(banked)*: types as partial-fraction cases of the Pearson ODE, type
-  boundaries as root collisions, free thresholds, type IV's complex-gamma
-  normaliser, and why one model shows nearly every ML failure.
+  covers types as partial-fraction cases of the Pearson ODE and type
+  boundaries as root collisions. Type IV has a separate
+  [hold inventory](../research/evaluations/2026-11-08-pearson4-theory-data/subsets.md)
+  and fitter.
 
 - [2026-11-08 — Quantile-defined families](2026-11-08-quantile-defined-families.md)
-  *(banked; not highest priority)*: g-and-k first, then g-and-h and the FKML
-  generalized lambda; shared inverse and profile machinery from TASK-151, the
-  GLD log-concavity proof, GPD face and spacings notes.
+  discusses g-and-k, g-and-h and the FKML generalized lambda. The first
+  two now share conditional likelihood machinery. Both unrestricted
+  likelihoods are unbounded.
 
 - [2026-11-08 — Pre-generated tlambda inverse table](2026-11-08-tlambda-pregenerated-inverse-table.md)
   *(banked option)*: replace the first-use seed table with generated constants

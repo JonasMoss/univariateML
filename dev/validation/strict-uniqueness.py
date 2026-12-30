@@ -51,7 +51,7 @@ def proof_sites():
             expression = " ".join(source[match.start():claim_end(source, match)].split())
             if re.fullmatch(r"FitOutcome::estimate\([^,]+,\s*false\)", expression):
                 continue
-            yield str(path.relative_to(ROOT)), expression
+            yield path.relative_to(ROOT).as_posix(), expression
 
 
 def main():

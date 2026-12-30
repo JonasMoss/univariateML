@@ -1,5 +1,5 @@
-test_that("all 97 families build, evaluate, simulate and hold coefficients", {
-  expect_length(univariateML_metadata, 97L)
+test_that("all 104 families build, evaluate, simulate and hold coefficients", {
+  expect_length(univariateML_metadata, 104L)
   directory <- Sys.getenv("UMVL_DISTRIBUTIONS_DIR")
   for (name in umvl_filter_families(names(univariateML_metadata))) {
     meta <- univariateML_metadata[[name]]
