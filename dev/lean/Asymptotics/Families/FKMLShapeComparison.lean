@@ -116,6 +116,7 @@ theorem comparison (d : Bool) (hq : q ∈ domain)
       rw [slow_density s d hq hint _ hn.1.1 hmove i]
       exact hp i hi)
     change _ + n * variance x.2.1 x.2.2 * u ^ 2 / 2 ≤ _ at h
+    unfold L at heq
     rw [identity S x hn' w u, hsq u, heq, add_sub_cancel_left] at h
     exact h
   intro v hv hv'
@@ -127,7 +128,8 @@ theorem comparison (d : Bool) (hq : q ∈ domain)
   have hdom : move x (y • slowAxis) ∈ domain := by
     have hm : -1 ≤ x.2.2 + y := by
       rcases hlo with hh | hh
-      · exact hh ▸ (show -1 ≤ -1 + y from le_add_of_nonneg_right (div_nonneg (hv' hh) hN.le))
+      · rw [hh]
+        exact le_add_of_nonneg_right (div_nonneg (hv' hh) hN.le)
       linarith [hy'.1]
     have hM : x.2.2 + y ≤ 1 := by change R / _ < 1 - x.2.2 at hhi; linarith [hy'.2]
     simpa [domain, move, slowAxis] using
