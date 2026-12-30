@@ -156,10 +156,15 @@ stopifnot(!stepped$peaks$shape_only, !stepped$certified,
                        silent=TRUE), "try-error"))
 cat("Automatic FKML search checks passed\n")
 
-# The automatic retry uses the remaining nodes only. Strict mode must
-# return the partial proof even when hybrid could finish the search.
+# The near-uniform sample that previously required a retry now
+# completes using only shape splits.
 set.seed(81109)
-u <- runif(30)
+direct <- mlfkml_certified(runif(30), shape_only=TRUE)
+stopifnot(direct$certified, direct$peaks$shape_only, direct$peaks$tails["splits"]==0)
+
+# A negative opposite shape still exercises the shared retry budget.
+set.seed(81004)
+u <- rfkml(12, a=.15, b=.8)
 strict <- suppressWarnings(mlfkml_certified(u, shape_only=TRUE))
 rescued <- mlfkml_certified(u)
 one_short <- suppressWarnings(mlfkml_certified(u, nodes=rescued$exclusion$nodes-1L))

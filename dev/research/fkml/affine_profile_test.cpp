@@ -85,6 +85,22 @@ int main() {
       }
     }
 
+  // Near the zero-shape axis the tangent at the far endpoint can
+  // drop below the exterior constant. Check the envelope on both sides.
+  for (bool reflect : {false, true}) {
+    I a(-502. / 512, -501. / 512), b(1. / 512, 2. / 512);
+    if (reflect)
+      swap(a, b);
+    Polygon poly(a, b, .25, true);
+    for (long double l : {a.l, a.h})
+      for (long double r : {b.l, b.h})
+        for (int i = -120; i <= 120; ++i) {
+          long double p = 1 / (1 + expl(-i * .1L));
+          long double z = primitive_ld(p, l) - primitive_ld(1 - p, r);
+          check(-logl(powl(p, l - 1) + powl(1 - p, r - 1)) <= polygon_value(poly, z) + 1e-11L);
+          ++points;
+        }
+  }
   // Neither off-center witness may be lost, even with both modes
   // represented by a single interval. The high cutoff rejects both.
   Polygon twin(-1, -1, .5);

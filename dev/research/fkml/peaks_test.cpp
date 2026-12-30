@@ -169,11 +169,15 @@ void challenge_power() {
                   check(lo > 0 && hi < 1);
                   ll -= logl(powl(lo, a - 1) + powl(1 - lo, b - 1));
                 }
-                auto proof = profile_dual::bound(x, A, B, boxes, double(ll) - 1e-10);
+                // Alternate between the sample midpoint and an off-center pivot.
+                double pivot = box.m.mid() < m ? .5 : .875;
+                auto proof = profile_dual::bound(x, A, B, boxes, double(ll) - 1e-10,
+                                                 false, false, false, pivot);
                 if (!proof.power)
                   continue;
                 check(proof.upper >= ll && proof.rate.l <= r && r <= proof.rate.h);
-                check(proof.shift.l <= t + r / 2 && t + r / 2 <= proof.shift.h);
+                check(proof.pivot == pivot);
+                check(proof.shift.l <= t + pivot * r && t + pivot * r <= proof.shift.h);
                 ++checked;
                 both += a < 0 && b < 0;
                 deep += min(a, b) < -.5;
