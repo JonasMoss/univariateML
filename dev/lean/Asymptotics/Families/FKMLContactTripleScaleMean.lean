@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Families.FKMLContactPerturbed
 public import Asymptotics.Families.FKMLContactTripleScore
 public import Asymptotics.Families.FKMLContactShiftFit
 import Asymptotics.Families.FKMLContactScaleCore
@@ -24,9 +25,9 @@ namespace Asymptotics.FKMLContact.Triple
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   (s : IIDSample P unitLaw) {t R ε : ℝ}
 
-theorem scale_mean_shift (ht : t ∈ Ico (-1:ℝ) (1/2)) (_hR : 0 < R) (he : 0 < ε) :
+theorem scale_mean_shift_perturbed (ht : t ∈ Ico (-1:ℝ) (1/2)) (_hR : 0 < R) (he : 0 < ε) :
     ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)), ∀ u,
-      Regular.ShiftSample (fun j ↦ s.obs j w) u t m n →
+      Regular.Perturbed (fun j ↦ s.obs j w) u t m n →
       |(∑ j ∈ Finset.range n, scaleScore 1 t (u j)) + n/2| ≤ n*ε := by
   have ht' : t ∈ Ico (-1:ℝ) 1 := ⟨ht.1,by linarith [ht.2]⟩
   have he' : 0 < ε/3 := by positivity
@@ -82,5 +83,13 @@ theorem scale_mean_shift (ht : t ∈ Ico (-1:ℝ) (1/2)) (_hR : 0 < R) (he : 0 <
   unfold f at hsum
   rw [abs_le] at hsum hbase ⊢
   constructor <;> linarith
+
+theorem scale_mean_shift (ht : t ∈ Ico (-1:ℝ) (1/2)) (_hR : 0 < R) (he : 0 < ε) :
+    ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)), ∀ u,
+      Regular.ShiftSample (fun j ↦ s.obs j w) u t m n →
+      |(∑ j ∈ Finset.range n, scaleScore 1 t (u j)) + n/2| ≤ n*ε := by
+  filter_upwards [scale_mean_shift_perturbed s ht _hR he] with w hw
+  filter_upwards [hw] with n hn m hm u hu
+  exact hn m hm u (hu.perturbed hm.1)
 
 end Asymptotics.FKMLContact.Triple

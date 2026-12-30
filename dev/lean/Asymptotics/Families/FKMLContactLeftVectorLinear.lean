@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Families.FKMLContactPerturbed
 public import Asymptotics.Families.FKMLContactLeftVectorMove
 public import Asymptotics.Families.FKMLContactRegularVectorRate
 import Mathlib.Tactic
@@ -17,9 +18,9 @@ namespace Asymptotics.FKMLContact.Vector
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   (s : IIDSample P unitLaw) {t R ε : ℝ}
 
-theorem score_shift (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
+theorem score_shift_perturbed (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
     ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)), ∀ u,
-      Regular.ShiftSample (fun j ↦ s.obs j w) u t m n →
+      Regular.Perturbed (fun j ↦ s.obs j w) u t m n →
       (∀ j < n, (n:ℝ)^(-2:ℝ) ≤ u j) → ∀ z : V, ‖z‖ ≤ R*logWindow n →
       |(∑ j ∈ Finset.range n, ⟪scores t (u j),z⟫) -
         ⟪normalizedScore s (scores t) n w,√(n:ℝ) • z⟫| ≤ ε := by
@@ -40,8 +41,8 @@ theorem score_shift (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
   have hpoint (j : ℕ) (hj : j ∈ Finset.range n) :
       |⟪scores t (u j),z⟫ - ⟪scores t (s.obs j w),z⟫| ≤
         ‖z‖*((1+log (n:ℝ))*(R/(n:ℝ))^((3:ℝ)/4)*W (s.obs j w)) := by
-    obtain ⟨hp,_,hg,hle,hd⟩ := hu j (Finset.mem_range.mp hj)
-    exact h n hn' _ ⟨by positivity,(div_le_one hn₀).mpr hr⟩ _ hm _ hp _
+    obtain ⟨hp,_,⟨r,hr',hg,hd⟩,hle,_⟩ := hu j (Finset.mem_range.mp hj)
+    exact h n hn' _ ⟨by positivity,(div_le_one hn₀).mpr hr⟩ r ⟨hr'.1,hr'.2.trans hm.2⟩ _ hp _
       (hfloor j (Finset.mem_range.mp hj)) hle hd hg z
   rw [normalizedScore,real_inner_smul_left,real_inner_smul_right,
     inv_mul_cancel_left₀ (sqrt_pos.mpr hn₀).ne',sum_inner,← Finset.sum_sub_distrib]
@@ -50,5 +51,15 @@ theorem score_shift (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
   apply le_trans _ hrate
   exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsum (by positivity))
     (norm_nonneg _)).trans (mul_le_mul_of_nonneg_right hz (by positivity))
+
+theorem score_shift (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
+    ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)), ∀ u,
+      Regular.ShiftSample (fun j ↦ s.obs j w) u t m n →
+      (∀ j < n, (n:ℝ)^(-2:ℝ) ≤ u j) → ∀ z : V, ‖z‖ ≤ R*logWindow n →
+      |(∑ j ∈ Finset.range n, ⟪scores t (u j),z⟫) -
+        ⟪normalizedScore s (scores t) n w,√(n:ℝ) • z⟫| ≤ ε := by
+  filter_upwards [score_shift_perturbed s ht hR he] with w hw
+  filter_upwards [hw] with n hn m hm u hu
+  exact hn m hm u (hu.perturbed hm.1)
 
 end Asymptotics.FKMLContact.Vector

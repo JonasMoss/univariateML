@@ -73,6 +73,30 @@ def contact(mask, bits, right):
              f"Tendsto (fun n ↦ P {{w | (Q n w).2.{shape} = -1}}) atTop (𝓝 (1 / 2))",
              f"exact {side}_lower_probability s hm h")
     else:
+        if (loc and scale) or opp:
+            slot = 2 if right else 1
+            sample = "(orientedRight s)" if right else "s"
+            emit(f"fast_face_{side}_{bits}", hyp + " (ht : t ∈ Ico (1/2 : ℝ) 1)",
+                 f"(∀ᶠ i in highProbability P, (Q i.1 i.2).2.{slot} = 1 ↔\n    "
+                 f"normalizedScore {sample} (FastFace.testScore {flags} t) i.1 i.2 ≤ 0) ∧\n    "
+                 f"Tendsto (fun n ↦ P {{w | (Q n w).2.{slot} = 1}}) atTop (𝓝 (1 / 2))",
+                 f"exact {side}_fast_face s ht rfl (by simp [FastFace.Adjustable]) hm h")
+        else:
+            slot = 2 if right else 1
+            sample = "(orientedRight s)" if right else "s"
+            flag = str(loc).lower()
+            tail = "Iic" if loc else "Ici"
+            decision = (f"(∀ᶠ i in highProbability P, (Q i.1 i.2).2.{slot} = 1 ↔\n    "
+                        f"LinkedFace.signed {sample} {flag} t i.1 i.2 ≤ 0) ∧\n    "
+                        f"Tendsto (fun n ↦ P {{w | (Q n w).2.{slot} = 1}}) atTop")
+            emit(f"linked_critical_{side}_{bits}", hyp.replace(p, p.replace("t", "(1/2)")),
+                 decision.replace(" t i.", " (1/2) i.") + " (𝓝 (1 / 2))",
+                 f"simpa [LinkedFace.mass] using {side}_linked_face s (L:={flag}) "
+                 "(hp:=hp) (by constructor <;> norm_num) hm h")
+            emit(f"linked_fractional_{side}_{bits}", hyp + " (ht : t ∈ Ioo (1/2 : ℝ) 1)",
+                 decision + f" (𝓝 ((Endpoint.poissonRootLaw (1/t) : Measure ℝ) ({tail} 0)))",
+                 f"simpa only [LinkedFace.mass, ite_eq_right ht.1.ne', Bool.false_eq_true, ↓reduceIte] using "
+                 f"{side}_linked_face s (L:={flag}) ⟨ht.1.le,ht.2⟩ hm h")
         hyp += " (ht : t ∈ Ico (-1 : ℝ) 1)"
         q = f"(standardized 1 {p} Q)"
         report = f"(orientedRight s) t (FKMLTransition.reflected {q})" if right else f"s t {q}"
@@ -109,9 +133,151 @@ def single_shape(left):
                  f"{'none' if left else 'some t'}) (b := {'some t' if left else 'none'}) rfl rfl hf hm")
 
 
+def regular(mask, bits):
+    """Check regular physical holds, with one or two active shape bounds."""
+    loc, scale, left, right = mask
+    base = ["none" if loc else "(some m)", "none" if scale else "(some σ)"]
+    reg = "FKMLRegular"
+    lower = f"{reg}.Lower"
+    for j, enabled in enumerate((left, right)):
+        if not enabled:
+            continue
+        other = (right, left)[j]
+        side = ("left", "right")[j]
+        flag = ("false", "true")[j]
+        shapes = ("-1, t", "t, -1")[j]
+        p = f"((m, σ), {shapes})"
+        holds = base + ["none" if left else "(some t)", "none" if right else "(some t)"]
+        binding = f"(⟨{', '.join(holds)}⟩ : {reg}.Holds)"
+        opposite = "Ioo" if other else "Ico"
+        hyp = (f"(hp : {p} ∈ domain) (ht : t ∈ {opposite} (-1 : ℝ) (1/2))\n    "
+               f"(s : IIDSample P unitLaw) (Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)\n    "
+               f"(h : {reg}.GlobalChoice s hp {binding} Q)")
+        ht = "⟨ht.1.le,ht.2⟩" if other else "ht"
+        fixed = "(by constructor <;> norm_num)"
+        args = (f"{fixed} {ht}", f"{ht} {fixed}")[j]
+        held = f"(by simp [{reg}.Holds.set, FKMLGlobal.holds, FKMLGlobal.allowed])"
+        active = f"(by simp [{lower}.Active, {lower}.shape, {lower}.hold])"
+        inactive = f"(by simp [{lower}.Active, {lower}.shape, {lower}.hold, ht.1.ne'])" if other else active
+        emit(f"regular_single_{side}_{bits}", hyp,
+             f"Tendsto (fun n ↦ P {{w | (Q n w).2.{1+j} = -1}}) atTop (𝓝 (1/2))",
+             f"exact {lower}.single s hp {args} {held} hm h (j := {flag}) {active} {inactive}")
+    if left and right:
+        p = "((m, σ), -1, -1)"
+        binding = f"(⟨{', '.join(base)}, none, none⟩ : {reg}.Holds)"
+        hyp = (f"(hp : {p} ∈ domain) (s : IIDSample P unitLaw)\n    "
+               f"(Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)\n    "
+               f"(h : {reg}.GlobalChoice s hp {binding} Q)")
+        start = (f"have ha : {p}.2.1 ∈ Ico (-1 : ℝ) (1/2) := by constructor <;> norm_num\n  "
+                 f"have hb : {p}.2.2 ∈ Ico (-1 : ℝ) (1/2) := by constructor <;> norm_num\n  ")
+        args = f"s hp ha hb {held} hm h"
+        opt = f"{reg}.optimizer (q := {p}) {binding} (by constructor <;> norm_num) (by constructor <;> norm_num)"
+        for j, side in enumerate(("left", "right")):
+            flag = ("false", "true")[j]
+            emit(f"regular_pair_{side}_{bits}", hyp,
+                 f"(∀ᶠ i in highProbability P, (Q i.1 i.2).2.{1+j} = -1 ↔\n    "
+                 f"  ({opt} ({lower}.score s {p} i.1 i.2)) {2+j} = 0) ∧\n    "
+                 f"Tendsto (fun n ↦ P {{w | (Q n w).2.{1+j} = -1}}) atTop\n    "
+                 f"  (𝓝 ({lower}.mass (q := {p}) (by constructor <;> norm_num) (by constructor <;> norm_num) {binding} {flag}))",
+                 start + f"exact {lower}.selection {args} (j := {flag}) {active}")
+        emit(f"regular_joint_{bits}", hyp,
+             "Tendsto (fun n ↦ P {w | (Q n w).2 = (-1,-1)}) atTop\n    "
+             f"  (𝓝 (ProbabilityTheory.multivariateGaussian 0 ({reg}.information (-1) (-1))\n    "
+             f"    {{Z | ({opt} Z) 2 = 0 ∧ ({opt} Z) 3 = 0}}))",
+             start + f"exact {lower}.joint {args} {active} {active}")
+
+
+def mixed_lower(mask, bits, right):
+    """Use the actual slow coordinate for each orientation and each endpoint rate."""
+    if not mask[3]:
+        return
+    side = ("left", "right")[right]
+    index = 1 if right else 2
+    flag = str(right).lower()
+    flags = "⟨" + ", ".join(str(v).lower() for v in mask) + "⟩"
+    hr = "(by constructor <;> norm_num)"
+    for regime, t in (("critical", "(1/2)"), ("fractional", "t")):
+        p = f"((m, σ), -1, {t})" if right else f"((m, σ), {t}, -1)"
+        hyp = ("(ht : t ∈ Ioo (1/2 : ℝ) 1) " if t == "t" else "") + (
+            f"(hp : {p} ∈ domain) (s : IIDSample P unitLaw)\n    "
+            "(Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)\n    "
+            f"(h : FKMLMixed.MultiFit s hp {flag} {flags} Q)")
+        ht = "⟨ht.1.le, ht.2⟩" if t == "t" else hr
+        emit(f"mixed_{regime}_{side}_{bits}", hyp,
+             f"(∀ᶠ i in highProbability P, (Q i.1 i.2).2.{index} = -1 ↔\n    "
+             f"(FKMLCritical.projectClosed (t:={t}) (r:=-1) {ht} {hr} {flags}\n    "
+             f"(FKMLMixed.central s {flag} {p} i.1 i.2)) 2 = 0) ∧\n    "
+             f"Tendsto (fun n ↦ P {{w | (Q n w).2.{index} = -1}}) atTop (𝓝 (1/2))",
+             f"exact FKMLMixed.Lower.selection s {flag} hp "
+             f"(show {t} ∈ Ico (1/2 : ℝ) 1 from {ht}) "
+             f"(show (-1:ℝ) ∈ Ico (-1 : ℝ) (1/2) from {hr}) rfl rfl hm h")
+
+
+def regular_contact(mask, bits, right):
+    """Test the exact events in physical units, including all joint probabilities."""
+    loc, scale, fast, slow = mask
+    if not (loc or scale):
+        return
+    side = ("left", "right")[right]
+    sample = "(orientedRight s)" if right else "s"
+    flags = "⟨" + ", ".join(str(v).lower() for v in mask) + "⟩"
+    enabled = "(by simp [RegularFace.Enabled])"
+    for j, active in enumerate((fast, slow)):
+        if not active:
+            continue
+        flag = str(bool(j)).lower()
+        index = (1 + (j ^ right))
+        other = 3 - index
+        t = "(-1)" if j else "t"
+        p = f"((m, σ), {t}, 1)" if right else f"((m, σ), 1, {t})"
+        ht = "(by constructor <;> norm_num)" if j else "ht"
+        hyp = ("" if j else "(ht : t ∈ Ico (-1 : ℝ) (1/2)) ") + (
+            f"(hp : {p} ∈ domain) (s : IIDSample P unitLaw)\n    "
+            "(Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)\n    "
+            f"(h : FKMLMixed.MultiFit s hp {str(right).lower()} {flags} Q)")
+        name = ("upper", "lower")[j]
+        prob = f"RegularFace.mass {t} {flags} {flag}" if fast and slow else "1 / 2"
+        proof = f"have hd := RegularFace.{side} s (b:={flag}) {ht} {enabled} (by simp) hm h\n  "
+        if not (fast and slow):
+            proof += f"rw [RegularFace.half {ht} {enabled} {enabled}] at hd\n  "
+        emit(f"moving_{name}_{side}_{bits}", hyp,
+             f"(∀ᶠ i in highProbability P, (Q i.1 i.2).2.{index} = {1-2*j} ↔\n    "
+             f"RegularFace.coord {flag} (RegularFace.predicted {sample} {t} {flags} i.1 i.2) = 0) ∧\n    "
+             f"Tendsto (fun n ↦ P {{w | (Q n w).2.{index} = {1-2*j}}}) atTop (𝓝 ({prob}))",
+             proof + "exact hd")
+        if j and fast:
+            emit(f"moving_joint_{side}_{bits}", hyp,
+                 f"Tendsto (fun n ↦ P {{w | (Q n w).2.{other} = 1 ∧ (Q n w).2.{index} = -1}})\n    "
+                 f"atTop (𝓝 (RegularFace.joint (-1) {flags}))",
+                 f"exact RegularFace.{side}_joint s {ht} {enabled} {enabled} hm h")
+
+
+def binding_coordinate(mask, bits):
+    """The one-contact implication only runs from binding to a small predicted coordinate."""
+    loc, scale, fast, slow = mask
+    if not (loc or scale):
+        return
+    flags = "⟨" + ", ".join(str(v).lower() for v in mask) + "⟩"
+    for j, enabled in enumerate((fast, slow)):
+        if enabled:
+            flag = ("false", "true")[j]
+            t = ("t", "(-1)")[j]
+            ht = "(ht : t ∈ Ico (-1 : ℝ) (1/2)) " if not j else ""
+            name = ("contact", "opposite")[j]
+            emit(f"coordinate_{name}_{bits}",
+                 ht + "(s : IIDSample P unitLaw) (Q : ℕ → Ω → Chart)\n    "
+                 f"(hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s {t} {flags} Q) "
+                 "(ε : ℝ) (he : 0 < ε)",
+                 f"∀ᶠ i in highProbability P, (Q i.1 i.2).2.{1+j} = {1-2*j} →\n    "
+                 f"  RegularFace.coord {flag} (RegularFace.predicted s {t} {flags} i.1 i.2) ≤ ε",
+                 f"exact RegularFace.bound_coordinate s {'ht' if not j else '(by constructor <;> norm_num)'} "
+                 f"(b := {flag}) (by simp [RegularFace.Enabled]) hm h he")
+
+
 if __name__ == "__main__":
     for module in ("UniqueSample", "ContactLowerSelection", "ContactLeadingClearance",
-                   "UniformSelection", "ShapeGain", "ContactShiftSelection"):
+                   "RegularLowerSelection", "MixedLowerSelection", "ContactRegularFaceSelection",
+                   "UniformSelection", "ShapeGain", "ContactFastFaceSelection", "ContactLinkedFaceSelection"):
         print(f"import Asymptotics.Families.FKML{module}")
     print("""
 open Set MeasureTheory Filter Topology Asymptotics Asymptotics.Face
@@ -124,11 +290,15 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
     for mask in product((False, True), repeat=4):
         if any(mask):
             bits = "".join(str(int(v)) for v in mask)
+            regular(mask, bits)
+            binding_coordinate(mask, bits)
             if mask[:2] == (False, True):
                 uniform_probability(mask, bits)
             for flag in (False, True):
                 uniqueness(mask, bits, flag)
                 contact(mask, bits, flag)
+                mixed_lower(mask, bits, flag)
+                regular_contact(mask, bits, flag)
     for left in (False, True):
         single_shape(left)
     print("end SelectionChecks")

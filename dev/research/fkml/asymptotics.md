@@ -2287,6 +2287,12 @@ to the indicators $1_{\{v_j=0\}}$ of their projected Gaussian solution
 alone binds with limiting probability one half. With two constraints the
 joint weights depend on the information matrix.
 
+Lean proves agreement with the projected sample decisions for
+[regular pairs](selection.md#regular-lower-faces) and for a lower
+bound [opposite a critical or fractional endpoint](selection.md#a-lower-bound-opposite-a-fast-endpoint).
+These proofs compare feasible inward steps. The following argument
+uses a smooth extension.
+
 Indeed fix the projected active set. The solution on the other coordinates
 is their inverse principal information matrix times the corresponding
 score. At each active coordinate the residual gradient is a nonzero

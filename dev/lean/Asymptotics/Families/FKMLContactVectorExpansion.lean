@@ -1,5 +1,6 @@
 module
 
+public import Asymptotics.Families.FKMLContactPerturbed
 public import Asymptotics.Families.FKMLContactVectorTail
 public import Asymptotics.Families.FKMLContactRegularVectorCore
 import all Asymptotics.Families.FKMLRegularTail
@@ -44,9 +45,9 @@ private theorem centered {n : ℕ} (hn : 0 < n) (w : Ω) {d : ℝ} {x : V}
   rw [abs_le]
   constructor <;> linarith only [aux hc,aux hi,aux h]
 
-theorem expansion (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
+theorem expansion_perturbed (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
     ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)),
-      ∀ u, Regular.ShiftSample (fun j ↦ s.obs j w) u t m n → (∀ j < n, (n:ℝ)^(-2:ℝ) ≤ u j) →
+      ∀ u, Regular.Perturbed (fun j ↦ s.obs j w) u t m n → (∀ j < n, (n:ℝ)^(-2:ℝ) ≤ u j) →
       ∀ x : V, ‖x‖ ≤ R*logWindow n → shifted t x ∈ domain →
       let E := (∑ i ∈ Finset.range n, FKMLRegular.residual (trueParam 1 t) (step x) (u i)) +
         n * form t x x / 2
@@ -154,5 +155,18 @@ theorem expansion (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
     (fun i hi ↦ (hlocal i (Finset.mem_range.mp hi)).2 hx')).trans hbd
   rw [Finset.sum_neg_distrib,hsum] at h₄
   linarith only [h₄,hcen.1,hη]
+
+theorem expansion (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
+    ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)),
+      ∀ u, Regular.ShiftSample (fun j ↦ s.obs j w) u t m n → (∀ j < n, (n:ℝ)^(-2:ℝ) ≤ u j) →
+      ∀ x : V, ‖x‖ ≤ R*logWindow n → shifted t x ∈ domain →
+      let E := (∑ i ∈ Finset.range n, FKMLRegular.residual (trueParam 1 t) (step x) (u i)) +
+        n * form t x x / 2
+      ((∀ i < n, 0 < density (physical (trueParam 1 t) (u i)) (move (trueParam 1 t) (step x))) →
+        E ≤ ε*(1+n*‖x‖^2)) ∧
+      (‖x‖ ≤ R/√(n:ℝ) → -E ≤ ε*(1+n*‖x‖^2)) := by
+  filter_upwards [expansion_perturbed s ht hR he] with w hw
+  filter_upwards [hw] with n hn m hm u hu
+  exact hn m hm u (hu.perturbed hm.1)
 
 end Asymptotics.FKMLContact.Vector

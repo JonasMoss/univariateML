@@ -470,8 +470,9 @@ percentages or replace the independent numerical and inference audits above.
   `just regen`, source build including vignettes/manual, and
   `R CMD check --as-cran` via rcmdcheck. Errors and warnings fail; notes remain
   visible in logs. The check uses the CRAN test tier, not the full oracle suite.
-  Tarballs, check logs and environment records are retained for 14 days, including
-  on failure. It does not test old R releases, R-devel or CRAN's infrastructure.
+  The workflow retains check logs, golden drift and environment records for
+  14 days, including on failure. Source tarballs stay on the runner.
+  It does not test old R releases, R-devel or CRAN's infrastructure.
 - [site](../../.github/workflows/site.yaml): Ubuntu, Emscripten 6.0.13 (matching
   the workstation), locked npm dependencies and Node 22.23.4; `just js-build`,
   `just js-test`, `just site-check`. Caches cover SDK downloads, npm downloads and
