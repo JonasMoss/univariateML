@@ -65,11 +65,13 @@ theorem joint_deriv {n : ℕ} {w : Ω} {Y a b : ℝ} (ht : 0 < t) (hn : 0 < n)
 
 variable [IsProbabilityMeasure P]
 
-theorem both_gradient_zero (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
-    (h : GlobalFit s t f Q) (hfast : f.fast = true) (hslow : f.slow = true)
-    (hfree : f.loc = true ∨ f.scale = true) {ε : ℝ} (he : 0 < ε) :
+theorem gradient_zero_at (ht : t ∈ Ico (1/2:ℝ) 1) (Y : ℕ → Ω → ℝ)
+    (hfloor : ∀ᶠ i in highProbability P, ∀ j < i.1,
+      (i.1:ℝ)^(-2:ℝ) ≤ gap t 1 (1-s.obs j i.2)+Y i.1 i.2)
+    (hsmall : ∀ δ > (0:ℝ), ∀ᶠ i in highProbability P,
+      √(i.1:ℝ)*|fixedEdge s t i.1 i.2| ≤ δ ∧ √(i.1:ℝ)*|Y i.1 i.2| ≤ δ) {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ i in highProbability P,
-      ‖(√(i.1:ℝ))⁻¹ • jointSum s t i.1 i.2 (bothShift t (Q i.1 i.2)) 1 t -
+      ‖(√(i.1:ℝ))⁻¹ • jointSum s t i.1 i.2 (Y i.1 i.2) 1 t -
         normalizedScore s (FKMLJoint.score 1 t) i.1 i.2‖ ≤ ε := by
   let := isProbabilityMeasure_expMeasure (by norm_num : 0 < (1/2:ℝ))
   apply highProbability_of_bounded (boundedInProbability_of_limit
@@ -79,12 +81,12 @@ theorem both_gradient_zero (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurabl
   obtain ⟨η,hη,hr⟩ := far_span_sum s ht (show 0 < R+1 by positivity) he
   have hu : ∀ᶠ i in highProbability P, ∀ j, s.obs j i.2 ∈ Ioo (0:ℝ) 1 :=
     highProbability_of_ae (Eventually.of_forall fun _ ↦ sample_interior s)
-  filter_upwards [hs,hr,(both_rate s ht hm h hfast hslow hfree).2,hu,
+  filter_upwards [hs,hr,hfloor,hu,
     highProbability_atTop P (eventually_gt_atTop 0),
-    both_root_small s ht hm h hfast hslow hfree (lt_min hδ hη)]
+    hsmall _ (lt_min hδ hη)]
     with i hs' hr' hf hp hn hd hb
   have ht0 : 0 < t := by linarith [ht.1]
-  let Y := bothShift t (Q i.1 i.2)
+  let Y := Y i.1 i.2
   have ho : openAt s t i.1 i.2 Y := fun j hj ↦
     lt_of_lt_of_le (rpow_pos_of_pos (by positivity) _) (hf j hj)
   have hl := hs' (edge_bound s hn hb) Y ho (hd.2.trans (min_le_left _ _))
@@ -105,5 +107,15 @@ theorem both_gradient_zero (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurabl
   rw [smul_eq_mul]
   congr 1
   exact Finset.sum_congr rfl fun j _ ↦ (J_component ht0 (hp j)).symm
+
+theorem both_gradient_zero (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
+    (h : GlobalFit s t f Q) (hfast : f.fast = true) (hslow : f.slow = true)
+    (hfree : f.loc = true ∨ f.scale = true) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ i in highProbability P,
+      ‖(√(i.1:ℝ))⁻¹ • jointSum s t i.1 i.2 (bothShift t (Q i.1 i.2)) 1 t -
+        normalizedScore s (FKMLJoint.score 1 t) i.1 i.2‖ ≤ ε := by
+  exact gradient_zero_at s ht (fun n w ↦ bothShift t (Q n w))
+    (both_rate s ht hm h hfast hslow hfree).2
+    (fun _ ↦ both_root_small s ht hm h hfast hslow hfree) he
 
 end Asymptotics.FKMLContact
