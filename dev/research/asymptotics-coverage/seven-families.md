@@ -153,6 +153,16 @@ or an uncertified optimizer return alone does not establish it.
   With scale free, strict 2m(n − k) > n at every allowed center gives
   attainment. Only the held center matters if location is fixed. In that
   case and with ν = 0 the strict inequality is necessary as well.
+  More generally the [exact test](../../lean/Asymptotics/Families/PearsonIVCollapseFit.lean)
+  requires 2m(n − k) ≥ n at every allowed center and one finite trial
+  at least as good as every limiting value for equality centers. In the
+  limit the location offset divided by scale is zero with center held
+  and ν/(2m) when free. The [sign tests](../../lean/Asymptotics/Families/PearsonIVCollapseSigns.lean)
+  settle some ties without optimization. At a held center t with equality,
+  ν(xᵢ − t) ≤ 0 throughout rules out attainment. A positive value of
+  ν times the sum of reciprocal nonzero residuals guarantees attainment.
+  For m = 1 and nonzero skew a [half-tie at an extreme](../../lean/Asymptotics/Families/PearsonIVCollapsePairs.lean)
+  with the same sign condition rules out a joint location and scale maximum.
   With both shapes held and m > 1/2, the
   [location and scale theory](../../lean/Asymptotics/Families/PearsonIVLimit.lean)
   gives measurable estimators, consistency and efficient limits for either
@@ -162,7 +172,14 @@ or an uncertified optimizer return alone does not establish it.
   uniquely if every multiplicity is below n/2. Exactly two distinct
   equally frequent values give a nonunique maximum. All other samples
   have no maximum. A measurable maximizing sequence exists and has the
-  efficient Gaussian law.
+  efficient Gaussian law. Lean also characterizes the
+  [entire maximizing set](../../lean/Asymptotics/Families/PearsonIVCollapseCauchy.lean)
+  for a half-tie.
+* With scale held, [location and power](../../lean/Asymptotics/Families/PearsonIVFixedScalePower.lean)
+  attain exactly for nonconstant data when skew is held. With a fixed
+  proper power, [location and skew](../../lean/Asymptotics/Families/PearsonIVFixedScale.lean)
+  always attain. With location held, an observation at that location
+  gives unbounded likelihood if power and scale are both fitted.
 * [All coordinate fits](../../lean/Asymptotics/Families/PearsonIVCoordinates.lean).
   The injection of free coordinates uses the order location, scale, m, ν.
   When location, scale and m are all fitted the power domain is m ≥ 1.
@@ -181,9 +198,17 @@ or an uncertified optimizer return alone does not establish it.
   leaves an interior problem. The proof includes the
   [information identities](../../lean/Asymptotics/Families/PearsonIVLocal.lean)
   and [constrained likelihood expansion](../../lean/Asymptotics/Families/PearsonIVPowerFace.lean).
-* Deterministic comparisons with possible boundary limits for mixed
-  fits and the remaining equality cases in scale collapse are separate
-  from eventual almost-sure attainment.
+* [Scale and skew with fixed power](../../lean/Asymptotics/Families/PearsonIVInverseFit.lean).
+  Require 2m(n − k) ≥ n at every allowed center. A maximum then exists
+  exactly when one finite point matches or beats all competing limits.
+  With location held, compare finite-skew collapse at equality and the
+  inverse-gamma laws when all data lie strictly on one side of the center.
+  With location free, compare both orientations at every threshold, plus
+  the simultaneous collapse and infinite-skew limits at equality centers.
+  The proof includes the [normalizing integral](../../lean/Asymptotics/Families/PearsonIVInversePartition.lean).
+* Five mixed fits with m free still need full finite-sample tests. These
+  are the four fits with m and scale free, and the fit with scale alone
+  held. The pointwise laws above cover these fits by eventual attainment.
 
 ## Finite Zipf–Mandelbrot
 
@@ -289,7 +314,14 @@ argument.
   every such center the joint maximum exists. The opposite strict inequality
   at one center gives an unbounded likelihood. [Scale alone](../../lean/Asymptotics/Families/GandhSections.lean)
   uses only the held center in this comparison. Median alone always
-  attains a maximum. Equality remains open.
+  attains a maximum.
+* [Symmetric Tukey ties](../../lean/Asymptotics/Families/GandhSymmetricFit.lean).
+  With g = 0 and h > 0, equality m h = n − m gives
+  [unbounded likelihood](../../lean/Asymptotics/Families/GandhSymmetric.lean)
+  for h < 1. At h = 1 the [finite supremum](../../lean/Asymptotics/Families/GandhHalf.lean)
+  is approached but never attained. For h > 1 a maximum exists if every
+  allowed center satisfies the weak inequality m h ≤ n − m. These tests
+  apply with location free or held. Equality for nonzero skew remains open.
 * **Statistical laws with both shapes held.** The
   [joint](../../lean/Asymptotics/Families/GQuantilePointwise.lean) and
   [single-coordinate](../../lean/Asymptotics/Families/GQuantileCoordinates.lean)
@@ -308,19 +340,48 @@ argument.
   have [measurable maximizers](../../lean/Asymptotics/Families/GKTailFit.lean)
   almost surely for every positive sample size and
   [consistency](../../lean/Asymptotics/Families/GKTailConsistency.lean)
-  including at true k = 0.
+  including at true k = 0. The [pointwise laws](../../lean/Asymptotics/Families/GKTailPointwise.lean)
+  are efficient for k > 0. At true k = 0, Lean proves the Gaussian projection
+  in the information metric jointly with the indicator of selecting zero.
+  The selection probability tends to one half. The smooth extension to
+  slightly negative k is used only for the derivatives.
 * [Tukey g-and-h with fixed skew and free tail](../../lean/UnivariateML/Family/GandhTail.lean).
   The same three finite-sample tests hold. With scale held, h alone
   or median and h always attain. With median held, scale and h have a
   maximum exactly when no observation equals that median.
+  All three admit [consistent measurable fits](../../lean/Asymptotics/Families/GandhTailFit.lean)
+  including at h = 0. They attain almost surely for each positive sample
+  size. At h > 0 the [pointwise laws](../../lean/Asymptotics/Families/GandhTailCoordinates.lean)
+  are efficient, allowing h = 0 in the search. The fitted h = 0 limit
+  at boundary truth remains open.
 * [g-and-k with only g free](../../lean/Asymptotics/Families/GKTailSkew.lean).
   A maximum exists exactly when some finite skew matches or exceeds the
   likelihood at both infinite-skew limits. Each limit uses zero skew
   with scale multiplied by 9/5 on one side and 1/5 on the other, reversing
   sides for the opposite limit. Observations at the median retain the
   original scale.
-* Further questions concern unclassified free-shape holds, free-shape
-  pointwise limits and the behavior of selected local solutions.
+* [All other g-and-k fits with g free](../../lean/Asymptotics/Families/GKSkewFit.lean).
+  In the six cases with at least one of median, scale or tail fixed and
+  another fitted, the same comparison ranges over **all** allowed values
+  of the other parameters. When the median moves, its limiting value can
+  coincide with observations. For those observations the [extra term](../../lean/Asymptotics/Families/GKSkewMedian.lean)
+  uses the slope of the skew transform at every possible limiting product
+  of skew and latent coordinate. [Compact bounds](../../lean/Asymptotics/Families/GKSkewLevels.lean)
+  justify the [comparison](../../lean/Asymptotics/Families/GKSkewComparison.lean).
+  A free median requires nonconstant data. With median held and scale
+  fitted at fixed tail, one observation off the median suffices to apply
+  the comparison. With tail also fitted, every observation must be off
+  the median. With median and scale held and all data at that median,
+  the likelihood is constant.
+* [Global g-and-k consistency](../../lean/Asymptotics/Families/GKSkewConsistency.lean)
+  holds whenever at least one of median, scale and tail is held. Lean
+  proves [strong exclusion](../../lean/Asymptotics/Families/GKSkewWald.lean)
+  and constructs [measurable selections](../../lean/Asymptotics/Basic/StrongFit.lean)
+  that maximize eventually almost surely and converge almost surely.
+  The [jump at infinite skew](../../lean/Asymptotics/Families/GKSkewIdentify.lean)
+  distinguishes each limiting density from a finite true density.
+* Open questions include g-and-k limits with skew fitted, the remaining
+  free-skew Tukey cases and the behavior of selected local solutions.
 
 ## Verification
 
