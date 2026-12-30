@@ -3,7 +3,7 @@ module
 public import Asymptotics.Families.FKMLContactShiftNegative
 public import Asymptotics.Families.FKMLCanonical
 public import Asymptotics.Face.Halfspace
-import Asymptotics.Face.SignMargin
+import Asymptotics.Face.ExactSelection
 import Mathlib.Tactic
 
 set_option linter.style.header false
@@ -61,17 +61,18 @@ private theorem shifted_decision (hf : f = locOpposite ∨ f = scaleOpposite)
   suffices hs : ∀ᶠ i in highProbability P, Y i.1 i.2 = -1 ↔ Z i.1 i.2 ≤ 0 from
     ⟨hs, ExactSelection.gaussian_probability hv hc (B := fun n ↦ {w | Y n w = -1})
       (highProbability_iff.mp hs)⟩
-  apply highProbability_of_away hc (by
-    rw [ae_iff]
-    simpa only [id_eq, not_not, setOf_eq_eq_singleton] using
-      (measure_singleton (μ := gaussianReal 0 (info (-1)).toNNReal) (0 : ℝ)))
+  rw [highProbability_iff]
+  apply ExactSelection.sign_bridge hc (measure_singleton _) (B := fun n ↦ {w | Y n w = -1})
   intro η hη
   have hclose : ∀ᶠ i in highProbability P,
       |√(i.1:ℝ)*((Q i.1 i.2).2.2-(-1)) - project (-1) (Z i.1 i.2)| < η/info (-1) := by
     simpa only [highProbability_iff,not_lt,Real.dist_eq,sub_zero] using
       tendstoInMeasure_iff_dist.mp herr _ (div_pos hη hi)
-  filter_upwards [shifted_negative s hf hm h η hη,hclose,heq] with i hneg hx he' hz
-  change η ≤ |Z i.1 i.2| at hz
+  have hall := (shifted_negative s hf hm h η hη).and (hclose.and heq)
+  refine ⟨_,highProbability_iff.mp hall,?_⟩
+  rintro n w ⟨hneg,hx,he'⟩ hz
+  change Y n w = -1 ↔ Z n w ≤ 0
+  have hz : η ≤ |Z n w| := hz.le
   rw [← he']
   constructor
   · intro hb
@@ -82,7 +83,7 @@ private theorem shifted_decision (hf : f = locOpposite ∨ f = scaleOpposite)
     exact (not_lt_of_ge (div_le_div_of_nonneg_right hz hi.le)) hx
   intro hn
   rw [abs_of_nonpos hn] at hz
-  exact hneg (show Z i.1 i.2 ≤ -η by linarith)
+  exact hneg (show Z n w ≤ -η by linarith)
 
 variable {m σ : ℝ}
 

@@ -51,15 +51,24 @@ def contact(mask, bits, right):
     loc, scale, free, opp = mask
     side, shape = ("right", "1") if right else ("left", "2")
     fixed = not (loc or scale)
-    if not (opp if fixed else free):
+    shifted = loc != scale and opp and not free
+    if not (opp if fixed else free or shifted):
         return
-    t = "-1" if fixed else "t"
+    t = "-1" if fixed or shifted else "t"
     p = f"((m, σ), {t}, 1)" if right else f"((m, σ), 1, {t})"
     flags = "⟨" + ", ".join(str(v).lower() for v in mask) + "⟩"
     hyp = (f"(hp : {p} ∈ domain) (s : IIDSample P unitLaw)\n    "
            "(Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)\n    "
            f"(h : FKMLMixed.MultiFit s hp {str(right).lower()} {flags} Q)")
-    if fixed:
+    if shifted:
+        which = "(.inl rfl)" if loc else "(.inr rfl)"
+        sample = "(orientedRight s)" if right else "s"
+        emit(f"shift_{side}_{bits}", hyp,
+             f"(∀ᶠ i in highProbability P, (Q i.1 i.2).2.{shape} = -1 ↔\n    "
+             f"normalizedScore {sample} (FKMLRegular.rightScore 1 (-1)) i.1 i.2 ≤ 0) ∧\n    "
+             f"Tendsto (fun n ↦ P {{w | (Q n w).2.{shape} = -1}}) atTop (𝓝 (1 / 2))",
+             f"exact {side}_shift_selection s {which} hm h")
+    elif fixed:
         emit(f"lower_{side}_{bits}", hyp,
              f"Tendsto (fun n ↦ P {{w | (Q n w).2.{shape} = -1}}) atTop (𝓝 (1 / 2))",
              f"exact {side}_lower_probability s hm h")
@@ -100,7 +109,7 @@ def single_shape(left):
 
 if __name__ == "__main__":
     for module in ("UniqueSample", "ContactLowerSelection", "ContactClearanceLaw",
-                   "UniformSelection", "ShapeGain"):
+                   "UniformSelection", "ShapeGain", "ContactShiftSelection"):
         print(f"import Asymptotics.Families.FKML{module}")
     print("""
 open Set MeasureTheory Filter Topology Asymptotics Asymptotics.Face

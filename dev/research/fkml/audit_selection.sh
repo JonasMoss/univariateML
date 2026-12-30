@@ -28,6 +28,8 @@ for i in range(1, 16):
     for side in ("left", "right"):
         if i in (1, 3):
             expected.add(f"lower_{side}_{bits}")
+        if i in (5, 9):
+            expected.add(f"shift_{side}_{bits}")
         if i >= 4 and i & 2:
             expected.add(f"clearance_{side}_{bits}")
 log = Path(sys.argv[1]).read_text()

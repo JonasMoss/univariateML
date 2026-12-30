@@ -143,6 +143,10 @@ other shape face separated from truth.
   $D=0$ with probability tending to one. See [location pinning](../../lean/Asymptotics/Families/FKMLContactLocation.lean)
   when location is free, [scale pinning](../../lean/Asymptotics/Families/FKMLContactScale.lean)
   and [scale with opposite shape](../../lean/Asymptotics/Families/FKMLContactScaleOppositePin.lean).
+  When **exactly one** of location and scale is free and $r=-1$ is
+  estimated, the same score equivalence as above holds with probability
+  tending to one. The limiting probability of exact binding is $1/2$.
+  See [`left_shift_selection` and `right_shift_selection`](../../lean/Asymptotics/Families/FKMLContactShiftSelection.lean).
 * With **location or scale free and the contact shape free**, the
   [stationary score proof](../../lean/Asymptotics/Families/FKMLContactSharpClearance.lean)
   gives `pin_iff` and `sharp_clearance`. In both physical orientations
@@ -155,7 +159,29 @@ other shape face separated from truth.
   with the quotient defined as zero on the face. `ClearanceLaw.scaled`
   gives $n b_n D=O_P(1)$ whenever $b_n\delta=O_P(1)$.
 
-For the last bound localize the true minimum gap $m$ to $nm\le R$.
+For the moving endpoint with contact shape held, let $x\ge0$ be
+the step from $-1$, $J$ the scalar information and $Z$ the normalized
+score. Profile location or scale at the sample minimum $m$. On $nm\le R$
+the [shifted likelihood comparison](../../lean/Asymptotics/Families/FKMLContactLowerWindow.lean)
+at a sufficiently small fitted step gives
+$$
+  0\le \ell(x)-\ell(0)
+  \le \sqrt n Z x-\tfrac12 J n x^2+
+         \tfrac12 J(x+n x^2)+C_R x .
+$$
+The [endpoint bound](../../lean/Asymptotics/Families/FKMLContactLowerTail.lean)
+is crucial. Increasing the opposite shape from $-1$ shortens the
+quantile, so the inverse moves right. For shifted probabilities $u$
+near zero, including the fitted minimum $u=0$, the upper residual
+is at most $Cux$. This retains a factor $x$ throughout the
+[weighted expansion](../../lean/Asymptotics/Families/FKMLContactRegularShiftExpansion.lean).
+Consequently $Z\le-\eta$ [forces equality](../../lean/Asymptotics/Families/FKMLContactShiftNegative.lean)
+for fixed $\eta>0$ and large $n$. For $Z\ge\eta$ the projected
+estimator approximation excludes equality with high probability.
+Tightness removes the minimum window and the Gaussian limit removes
+the score strip around zero.
+
+For the free contact clearance bound localize the true minimum gap $m$ to $nm\le R$.
 Only observations with $U_i\le(R+1)/n$ can be within $1/n$ of $m$.
 Their count $N_R$ has expectation at most $R+1$. For all other terms
 bound the reciprocal fitted gap by twice the reciprocal gap to
