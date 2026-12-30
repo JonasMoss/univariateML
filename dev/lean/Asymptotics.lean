@@ -526,6 +526,7 @@ public import Asymptotics.Families.FKMLLinkedLaw
 public import Asymptotics.Families.FKMLLinkedLimit
 public import Asymptotics.Families.FKMLLinkedPaths
 public import Asymptotics.Families.FKMLLinkedPeaks
+public import Asymptotics.Families.FKMLLinkedPhysical
 public import Asymptotics.Families.FKMLLinkedResidual
 public import Asymptotics.Families.FKMLLinkedSlowGain
 public import Asymptotics.Families.FKMLLinkedSmall

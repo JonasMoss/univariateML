@@ -115,7 +115,8 @@ theorem gain_expansion (s : IIDSample P unitLaw) (hq : q ∈ domain)
     (aemeasurable_const (b := √(n : ℝ))).smul ((offset_measurable q).comp_aemeasurable (hm n))
   have hy (n : ℕ) : AEMeasurable (Y n) P := hclt.forall_aemeasurable n
   have hv (n : ℕ) : AEMeasurable (fun w ↦ value b ha hb (Z n w)) P :=
-    (value_continuous b ha hb).measurable.comp_aemeasurable ((vector_clt ha hb s).forall_aemeasurable n)
+    (value_continuous b ha hb).measurable.comp_aemeasurable
+      ((vector_clt ha hb s).forall_aemeasurable n)
   have hxt : BoundedInProbability P X := restricted_mle_localization s hq ha hb hK z hm hf
   have hyt : BoundedInProbability P Y := boundedInProbability_of_limit hclt
   rw [tendstoInMeasure_iff_norm]
@@ -132,7 +133,8 @@ theorem gain_expansion (s : IIDSample P unitLaw) (hq : q ∈ domain)
     simp only [imp_iff_not_or, ofPred_or]
     exact (nullMeasurableSet_le (hy n).norm aemeasurable_const).compl.union
       ((nullMeasurableSet_le (hx n).norm aemeasurable_const).compl.union
-        (nullMeasurableSet_lt ((sampleGain_measurable s q hm n).sub (hv n)).norm aemeasurable_const))
+        (nullMeasurableSet_lt ((sampleGain_measurable s q hm n).sub (hv n)).norm
+          aemeasurable_const))
   have hcmp := pathwise_comparison s hq ha hb hK z hf (max R T) (ε/3)
     (by positivity) (by positivity)
   filter_upwards [hf, hcmp, fisher_expansion hq.1 ha hb s] with w hw hc hl

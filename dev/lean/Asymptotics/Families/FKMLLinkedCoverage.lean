@@ -106,7 +106,8 @@ theorem reference_eq (loc : Bool) (ht : t ∈ Frac) (hr : r ∈ Frac) :
       (multivariateGaussian 0 (info t r)⁻¹)).symm.map_eq
   have hg : AEMeasurable g ((experimentLaw t r).map f) := by
     rw [he]
-    exact ((lost_meas loc ht hr).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst).prodMk
+    exact AEMeasurable.prodMk
+      ((lost_meas loc ht hr).comp_quasiMeasurePreserving Measure.quasiMeasurePreserving_fst)
       (hm.comp measurable_snd).aemeasurable
   have hg' := hg.comp_aemeasurable hf.aemeasurable
   unfold reference
@@ -115,7 +116,8 @@ theorem reference_eq (loc : Bool) (ht : t ∈ Frac) (hr : r ∈ Frac) :
     AEMeasurable.map_map_of_aemeasurable combine_meas.aemeasurable hg']
   congr 1
   funext z
-  simp [limit, FKMLCross.combine, g, f, MeasurableEquiv.prodAssoc, FKMLProfile.loss, FKMLProfile.project, project_fixed]
+  simp [limit, FKMLCross.combine, g, f, MeasurableEquiv.prodAssoc,
+    FKMLProfile.loss, FKMLProfile.project, project_fixed]
   ring
 
 theorem calibrated (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
