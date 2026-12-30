@@ -120,7 +120,26 @@ convergence in distribution. In the contact reports the audit also checks
 that the coefficient errors and first endpoint use the original fit.
 Eight further applications set the regular shape to $-1$, checking RC
 with a fixed critical endpoint and RE with both shape constraints active,
-as well as both full fits and their reflections. The atlas check independently tests
-mixed numerical formulas. The fixed-truth estimator results alone give
-no general likelihood-ratio calibration, exact face-selection probability,
-moving-truth law or certificate for a numerical fit.
+as well as both full fits and their reflections. The atlas check
+independently tests mixed numerical formulas.
+
+## Verified scope
+
+At [60956df56](https://github.com/JonasMoss/univariateML/commit/60956df56a115b985f45e1f2b64ee7346a5b2b82)
+the commands above passed. RC, CF, RE, CE and FE each contributed 30
+applications, and CC contributed 15. The eight additional boundary checks
+also passed. The atlas check covered 21 mixed shape pairs.
+
+The build included all 296 contact imports, `FKMLPhysicalPairs`,
+`FKMLCriticalPhysical`, `FKMLMultiReport`, `FKMLBothLimit`, `FKMLPivotLimit`,
+`FKMLScaleUnboundedJoint`, `FKMLShiftLimit`, `FKMLStretchLimit`,
+`FKMLTransitionFixed` and `FKMLTransitionLinked`. The transitive audit of
+the imported Asymptotics modules reported
+`modules 782, theorems 9363, bad 0`. The only permitted axioms were
+`propext`, `Classical.choice` and `Quot.sound`.
+
+[Likelihood gains and inference](https://github.com/JonasMoss/univariateML/issues/164),
+[exact selection and uniqueness](https://github.com/JonasMoss/univariateML/issues/165)
+and [moving truths](https://github.com/JonasMoss/univariateML/issues/166)
+require separate arguments. The [numerical fitter](https://github.com/JonasMoss/univariateML/issues/114)
+also needs its own certificates for individual samples.

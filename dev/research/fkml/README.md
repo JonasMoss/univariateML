@@ -230,8 +230,10 @@ laws certifies the output of the numerical search.
   [critical shape](../../lean/Asymptotics/Families/FKMLTransitionCritical.lean),
   [location and scale](../../lean/Asymptotics/Families/FKMLTransitionLinked.lean).
 * At $(1/2,1/2)$ Lean proves [all 15 global MLE laws and their gains](../../lean/Asymptotics/Families/FKMLDoubleGlobal.lean).
-  The two endpoint errors have rate $\sqrt{n\log n}$ and the ordinary
-  shape errors have rate $\sqrt n$. The [joint score law](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
+  The two endpoint errors have rate $\sqrt{n\log n}$. Shape errors
+  in the remaining directions have rate $\sqrt n$. The
+  [physical laws](physical_limits.md#coefficient-rates) recover the faster
+  coefficient rates for singletons and pairs. The [joint score law](../../lean/Asymptotics/Families/FKMLDoubleJoint.lean)
   gives independent Gaussian blocks before projection onto the directions
   allowed by the holds. The [shape gain bound](../../lean/Asymptotics/Families/FKMLDoublePath.lean)
   allows arbitrarily small positive fitted gaps. No preliminary rate
