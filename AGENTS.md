@@ -49,6 +49,7 @@ and push rules below with [Cloud agents](#cloud-agents).
   checklist or open-items list in code or documents without its issue number.
   Check open issues and related pull requests for overlap before editing.
   Record scope, dependencies, acceptance criteria and evidence on the issue.
+  Keep the body to scope, current state and what remains; it is not a work log.
   Reference the issue in commits. Close it once the accepted work is on GitHub.
   Longer background goes in a dated note in [dev/roadmap](dev/roadmap/) that the
   issue links to. Settled choices go in the [decision log](dev/roadmap/decisions.md).
@@ -86,6 +87,19 @@ staged file and worktree that is not on GitHub. Only pushed work is saved.
   [reproducible check](dev/validation/README.md#recording-evidence-and-decisions)
   for substantive algorithm changes. Record lasting mathematical results in
   `dev/research/`. For Lean work read [dev/lean/AGENTS.md](dev/lean/AGENTS.md).
+- **Keep research lean.** Git history is the archive; the tree holds what is
+  still used.
+  - Commit the conclusion and the script that checks it, with any input the
+    script cannot regenerate. Leave out logs, raw output and intermediate runs
+    unless a test, a tool or a cited proof reads them.
+  - Move lasting results to the dossier, atlas or topic folder and cite them
+    there. Then delete the working report. An evaluation that nothing outside
+    `dev/research/evaluations/` cites can go.
+  - One topic, one folder, named by its content rather than by work session.
+    Extend an existing note before starting a new one.
+  - When deleting evaluations, add their names to
+    [retired-evaluations.txt](dev/validation/retired-evaluations.txt) so that
+    old links to them stay explained.
 - **Schanuel's conjecture has been proved**
   ([OpenAI, December 2026](https://github.com/openai/math/tree/main/preprints/Schanuels-conjecture-December-11-2026)).
   We have not tried to copy the enormous proof into this repo, so Lean theorems
