@@ -22,7 +22,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 omit [IsProbabilityMeasure P] in
 theorem both_observation {H a σ e : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1)
     {n : ℕ} {w : Ω} (hn : 0 < n) (hu : ∀ j, s.obs j w ∈ Ioo (0:ℝ) 1)
-    (he : e = fixedEdge s t n w) (hf : openAt s t n w H)
+    (he : e ≤ fixedEdge s t n w) (hf : openAt s t n w H)
     (ha : a ∈ Icc (1/2:ℝ) 1) (hs : 0 < σ)
     (hb : farShape t e H a σ ∈ Ioo (0:ℝ) 1) {j : ℕ} (hj : j < n) :
     let b := farShape t e H a σ
@@ -53,9 +53,9 @@ theorem both_sum (ht : t ∈ Ico (1/2:ℝ) 1) (hk : k ∈ Ioc (0:ℝ) 1) :
     ∃ D > (0:ℝ), ∃ δ > (0:ℝ), ∀ᶠ i in highProbability P,
       let n := i.1
       let w := i.2
-      let e := fixedEdge s t n w
+      ∀ e ∈ Icc 0 (fixedEdge s t n w),
       ∀ a ∈ Icc (1/2:ℝ) 1, ∀ σ H, openAt s t n w H → bothDistance a σ e H ≤ δ →
-      ∃ ρ ∈ Icc (1/2:ℝ) 2, ∃ U : ℝ,
+      ∃ ρ ∈ Icc (1/2:ℝ) 2, ρ = t*σ/farShape t e H a σ ∧ ∃ U : ℝ,
         HasDerivAt (fun y ↦ realTotal s t n w (bothChart t e y a σ)) (U/ρ) H ∧
         |U - rawPole s t n w H - ∑ j ∈ Finset.range n, bothNoise t (1-s.obs j w)| ≤
           D*n*bothDistance a σ e H +
@@ -67,20 +67,19 @@ theorem both_sum (ht : t ∈ Ico (1/2:ℝ) 1) (hk : k ∈ Ioc (0:ℝ) 1) :
   have hp : ∀ᶠ i in highProbability P, ∀ j, s.obs j i.2 ∈ Ioo (0:ℝ) 1 :=
     highProbability_of_ae (Eventually.of_forall fun _ ↦ sample_interior s)
   refine ⟨B,by unfold B; positivity,min r u,by positivity,?_⟩
-  filter_upwards [hw,hp,highProbability_atTop P (eventually_gt_atTop 0),
-    fixed_nonneg s (show t ∈ Ico (-1:ℝ) 1 from ⟨by linarith [ht.1],ht.2⟩)] with i hmean hp' hn he
-  intro n w e a ha σ H hf hs
+  filter_upwards [hw,hp,highProbability_atTop P (eventually_gt_atTop 0)] with i hmean hp' hn
+  intro n w e he a ha σ H hf hs
   obtain ⟨hb,hρ,_,_,_,hσ⟩ := hu' a σ e H (le_min_iff.mp hs).2
   have hpos := lt_of_lt_of_le (by norm_num : (0:ℝ)<1/2) hσ.1
   let b := farShape t e H a σ
-  have h (j : ℕ) (hj : j < n) := both_observation s ht hn hp' (e:=e) rfl hf ha hpos
+  have h (j : ℕ) (hj : j < n) := both_observation s ht hn hp' (e:=e) he.2 hf ha hpos
     (show b ∈ Ioo (0:ℝ) 1 from ⟨lt_trans (by norm_num) hb.1,hb.2⟩) hj
   choose! v hv hg hd using h
-  refine ⟨_,hρ,∑ j ∈ Finset.range n, -b*leftScore b a (v j),?_,?_⟩
+  refine ⟨_,hρ,rfl,∑ j ∈ Finset.range n, -b*leftScore b a (v j),?_,?_⟩
   · rw [Finset.sum_div]
     exact HasDerivAt.fun_sum (fun j hj ↦ hd j (Finset.mem_range.mp hj))
   have hh := (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j hj ↦
-    hc (le_min_iff.mp hs).1 he ha.2 ⟨sub_pos.mpr (hp' j).2,sub_lt_self _ (hp' j).1⟩
+    hc (le_min_iff.mp hs).1 he.1 ha.2 ⟨sub_pos.mpr (hp' j).2,sub_lt_self _ (hp' j).1⟩
       (hv j (Finset.mem_range.mp hj)) (hg j (Finset.mem_range.mp hj)))
   rw [Finset.sum_sub_distrib,Finset.sum_sub_distrib,Finset.sum_add_distrib,
     ← Finset.sum_mul,← Finset.mul_sum _ _ k] at hh

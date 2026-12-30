@@ -27,18 +27,15 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
     {Q : ℕ → Ω → Chart}
 
 include ht in
-theorem fractional_opposite_limit (hm : ∀ n, AEMeasurable (Q n) P)
+theorem fractional_opposite_accurate (hm : ∀ n, AEMeasurable (Q n) P)
     (hf : GlobalFit s t oppositeOnly Q) :
-    TendstoInDistribution (fun (n : ℕ) w ↦ (n:ℝ)^t*((Q n w).2.2-t)) atTop
-      (fun z ↦ -poissonRoot (1/t) z * t) (fun _ ↦ P) (poissonLaw (1/t)) := by
-  have ht' : t ∈ Icc (-1:ℝ) 1 := ⟨by linarith [ht.1],ht.2.le⟩
+    ∀ ε > (0 : ℝ), ∀ᶠ i in highProbability P,
+      Accurate (rightGaps s 1 t) i.1 i.2
+        (scaledShift true (FKMLGlobal.trueParam 1 t) Q i.1 i.2) ε := by
   have hr : (1:ℝ) ∈ Icc (-1:ℝ) 1 := ⟨by norm_num,le_rfl⟩
   let g := rightGaps s 1 t
   let V := scaledShift true (FKMLGlobal.trueParam 1 t) Q
   have hv := shift_measurable true (FKMLGlobal.trueParam 1 t) hm
-  refine shape_of_shift (a:=some 1) (b:=none) s true (truth_mem ht' oppositeOnly).1 (show 0 < t by linarith [ht.1])
-    ⟨⟨rfl,rfl⟩,rfl,mem_univ _⟩ hm (asHeld s ht' hf) (fun n ↦ (n:ℝ)^t)
-    (scalar_peak ht hr g hv ?_)
   intro ε hε
   apply highProbability_of_bounded (truth_tight ht hr g)
   intro R hR
@@ -69,6 +66,19 @@ theorem fractional_opposite_limit (hm : ∀ n, AEMeasurable (Q n) P)
   have h2 := mul_le_mul_of_nonneg_left
     ((abs_sub X (residualAt g n w 0)).trans (add_le_add le_rfl h0)) hk.le
   linarith only [h1,h2,hn.2,hsmall,hkR,mul_le_mul_of_nonneg_right hk' (abs_nonneg X),hε]
+
+include ht in
+theorem fractional_opposite_limit (hm : ∀ n, AEMeasurable (Q n) P)
+    (hf : GlobalFit s t oppositeOnly Q) :
+    TendstoInDistribution (fun (n : ℕ) w ↦ (n:ℝ)^t*((Q n w).2.2-t)) atTop
+      (fun z ↦ -poissonRoot (1/t) z * t) (fun _ ↦ P) (poissonLaw (1/t)) := by
+  have ht' : t ∈ Icc (-1:ℝ) 1 := ⟨by linarith [ht.1],ht.2.le⟩
+  have hr : (1:ℝ) ∈ Icc (-1:ℝ) 1 := ⟨by norm_num,le_rfl⟩
+  let g := rightGaps s 1 t
+  have hv := shift_measurable true (FKMLGlobal.trueParam 1 t) hm
+  refine shape_of_shift (a:=some 1) (b:=none) s true (truth_mem ht' oppositeOnly).1 (show 0 < t by linarith [ht.1])
+    ⟨⟨rfl,rfl⟩,rfl,mem_univ _⟩ hm (asHeld s ht' hf) (fun n ↦ (n:ℝ)^t)
+    (scalar_peak ht hr g hv (fractional_opposite_accurate s ht hm hf))
 
 include ht in
 theorem fractional_opposite_right_limit (hm : ∀ n, AEMeasurable (Q n) P)

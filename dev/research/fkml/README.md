@@ -324,7 +324,7 @@ laws certifies the output of the numerical search.
 
 The [selection audit](selection.md#uniform-check-and-evidence) verifies
 eventual uniqueness with the uniform interval exception, exact lower-face
-selection at held location and scale, and the clearance bound at a moving
+selection at held location and scale, and the leading clearance at a moving
 single contact. The [gain inventory](asymptotics.md#optimized-likelihoods-in-lean)
 gives the joint regular, double-critical and critical–fractional
 comparisons, their assumptions and audit. Moving

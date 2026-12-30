@@ -49,24 +49,27 @@ theorem both_rate (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P
   linarith only [hi,hb,abs_sub_abs_le_abs_sub ((i.1:ℝ)^t*bothShift t (Q i.1 i.2))
     (empiricalRoot s t i.1 i.2)]
 
+theorem fixed_root_small (ht : t ∈ Ico (1/2:ℝ) 1) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ i in highProbability P, √(i.1:ℝ)*|fixedEdge s t i.1 i.2| ≤ ε := by
+  let := isProbabilityMeasure_expMeasure (by norm_num : 0 < (1/2:ℝ))
+  have hg := gap_limit s (show t ∈ Icc (-1:ℝ) 1 from ⟨by linarith [ht.1],ht.2.le⟩)
+  have hs : Tendsto (fun n : ℕ ↦ √(n:ℝ)/(n:ℝ)) atTop (𝓝 0) := by
+    apply (tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))).inv_tendsto_atTop.congr'
+    filter_upwards [eventually_gt_atTop 0] with n hn
+    rw [Pi.inv_apply,Function.comp_apply,inv_eq_one_div,div_eq_div_iff (by positivity) (by positivity),
+      one_mul,mul_self_sqrt (by positivity)]
+  refine root_bound he (boundedInProbability_of_limit hg)
+    (eventually_gt_atTop (0:ℕ) |>.mono fun n hn ↦ Nat.cast_pos.mpr hn) hs ?_
+  filter_upwards [highProbability_atTop P (eventually_gt_atTop 0)] with i hn
+  rw [mul_comm]
+  exact (le_div_iff₀ (by positivity : 0 < (i.1:ℝ))).mp (edge_bound s hn le_rfl)
+
 theorem both_root_small (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
     (h : GlobalFit s t f Q) (hfast : f.fast = true) (hslow : f.slow = true)
     (hfree : f.loc = true ∨ f.scale = true) {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ i in highProbability P, √(i.1:ℝ)*|fixedEdge s t i.1 i.2| ≤ ε ∧
       √(i.1:ℝ)*|bothShift t (Q i.1 i.2)| ≤ ε := by
-  let := isProbabilityMeasure_expMeasure (by norm_num : 0 < (1/2:ℝ))
-  have hg := gap_limit s (show t ∈ Icc (-1:ℝ) 1 from ⟨by linarith [ht.1],ht.2.le⟩)
-  apply Eventually.and
-  · have hs : Tendsto (fun n : ℕ ↦ √(n:ℝ)/(n:ℝ)) atTop (𝓝 0) := by
-      apply (tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop (R:=ℝ))).inv_tendsto_atTop.congr'
-      filter_upwards [eventually_gt_atTop 0] with n hn
-      rw [Pi.inv_apply,Function.comp_apply,inv_eq_one_div,div_eq_div_iff (by positivity) (by positivity),
-        one_mul,mul_self_sqrt (by positivity)]
-    refine root_bound he (boundedInProbability_of_limit hg)
-      (eventually_gt_atTop (0:ℕ) |>.mono fun n hn ↦ Nat.cast_pos.mpr hn) hs ?_
-    filter_upwards [highProbability_atTop P (eventually_gt_atTop 0)] with i hn
-    rw [mul_comm]
-    exact (le_div_iff₀ (by positivity : 0 < (i.1:ℝ))).mp (edge_bound s hn le_rfl)
+  refine (fixed_root_small s ht he).and ?_
   refine root_bound (X:=fun n w ↦ bothShift t (Q n w)) he (both_rate s ht hm h hfast hslow hfree).1 (profileRate_pos t) (sqrt_div_profileRate ht) ?_
   filter_upwards [highProbability_atTop P (profileRate_pos t)] with i hi
   rw [norm_eq_abs,abs_mul,abs_of_pos hi]

@@ -37,13 +37,15 @@ private theorem radial_deriv {n : ℕ} {w : Ω} {Y : ℝ} (ht : 0 < t) (hn : 0 <
 
 variable [IsProbabilityMeasure P]
 
-theorem gradient_uniform (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
-    (h : GlobalFit s t f Q) (hfast : f.fast = true) (hslow : f.slow = true)
-    (hfree : f.loc = true ∨ f.scale = true) {ε : ℝ} (hε : 0 < ε) :
+theorem gradient_at (ht : t ∈ Ico (1/2:ℝ) 1) (Y : ℕ → Ω → ℝ)
+    (hfloor : ∀ᶠ i in highProbability P, ∀ j < i.1,
+      (i.1:ℝ)^(-2:ℝ) ≤ gap t 1 (1-s.obs j i.2)+Y i.1 i.2)
+    (hsmall : ∀ δ > (0:ℝ), ∀ᶠ i in highProbability P,
+      √(i.1:ℝ)*|fixedEdge s t i.1 i.2| ≤ δ ∧ √(i.1:ℝ)*|Y i.1 i.2| ≤ δ) {ε : ℝ} (hε : 0 < ε) :
     ∃ d ∈ Ioc (0:ℝ) (1/4), ∀ᶠ i in highProbability P,
       let n := i.1
       let w := i.2
-      let Y := bothShift t (Q n w)
+      let Y := Y n w
       ∀ a b : ℝ, |a-1| ≤ d → |b-t| ≤ d → a ≤ 1 →
       let x := (√(n:ℝ)*(a-1),√(n:ℝ)*(b-t))
       ‖(√(n:ℝ))⁻¹ • jointSum s t n w Y a b -
@@ -53,9 +55,9 @@ theorem gradient_uniform (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurable 
     highProbability_of_ae (Eventually.of_forall fun _ ↦ sample_interior s)
   refine ⟨d,hd,?_⟩
   filter_upwards [hs,hu,highProbability_atTop P (eventually_gt_atTop 0),
-    both_gradient_zero s ht hm h hfast hslow hfree hε,
-    both_root_small s ht hm h hfast hslow hfree one_pos,
-    (both_rate s ht hm h hfast hslow hfree).2] with i hs' hp hn h₀ hsmall hf
+    gradient_zero_at s ht Y hfloor hsmall hε,
+    hsmall _ one_pos,
+    hfloor] with i hs' hp hn h₀ hsmall hf
   intro n w Y a b ha hb ha' x
   have hn' : 1 ≤ (n:ℝ) := by exact_mod_cast (show 1 ≤ n from hn)
   have hn₀ := zero_lt_one.trans_le hn'
@@ -97,5 +99,20 @@ theorem gradient_uniform (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurable 
     linarith [hd.2,(abs_le.mp h₁).1]
   change 0 < t+r*(u*x.2)
   linarith [hd.2,ht.1,(abs_le.mp h₂).1]
+
+theorem gradient_uniform (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
+    (h : GlobalFit s t f Q) (hfast : f.fast = true) (hslow : f.slow = true)
+    (hfree : f.loc = true ∨ f.scale = true) {ε : ℝ} (hε : 0 < ε) :
+    ∃ d ∈ Ioc (0:ℝ) (1/4), ∀ᶠ i in highProbability P,
+      let n := i.1
+      let w := i.2
+      let Y := bothShift t (Q n w)
+      ∀ a b : ℝ, |a-1| ≤ d → |b-t| ≤ d → a ≤ 1 →
+      let x := (√(n:ℝ)*(a-1),√(n:ℝ)*(b-t))
+      ‖(√(n:ℝ))⁻¹ • jointSum s t n w Y a b -
+        (normalizedScore s (FKMLJoint.score 1 t) n w - fisher t x)‖ ≤ ε*(1+‖x‖) := by
+  exact gradient_at s ht (fun n w ↦ bothShift t (Q n w))
+    (both_rate s ht hm h hfast hslow hfree).2
+    (fun _ ↦ both_root_small s ht hm h hfast hslow hfree) hε
 
 end Asymptotics.FKMLContact.Both

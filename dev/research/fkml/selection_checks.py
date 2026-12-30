@@ -16,7 +16,7 @@ def uniqueness(mask, bits, uniform):
     opts = ["none" if free else f"(some {v})" for free, v in zip(mask, values)]
     holds = " ".join(opts)
     hyp = f"(hp : {p} ∈ domain) (s : IIDSample P (Strong.law {p}))"
-    proof = f"have h : {p} ∈ FKMLGlobal.holds {holds} := by simp [FKMLGlobal.holds, allowed]\n  "
+    proof = f"have h : {p} ∈ FKMLGlobal.holds {holds} := by simp [FKMLGlobal.holds, FKMLGlobal.allowed]\n  "
     if uniform and loc and not scale:
         goal = f"∀ᵐ w ∂P, ∀ n ≥ 2, ∀ᶠ v in 𝓝 m, Winner s {holds} n w ((v, σ), 1, 1)"
         emit(f"interval_{bits}", hyp, goal,
@@ -79,6 +79,8 @@ def contact(mask, bits, right):
         movable = "(.inl rfl)" if loc else "(.inr rfl)"
         emit(f"clearance_{side}_{bits}", hyp, f"ClearanceLaw {report}",
              f"exact {side}_clearance s ht hm h rfl {movable}")
+        emit(f"leading_{side}_{bits}", hyp, f"LeadingClearance {report}",
+             f"exact {side}_leading_clearance s ht hm h rfl {movable}")
 
 
 def single_shape(left):
@@ -108,7 +110,7 @@ def single_shape(left):
 
 
 if __name__ == "__main__":
-    for module in ("UniqueSample", "ContactLowerSelection", "ContactClearanceLaw",
+    for module in ("UniqueSample", "ContactLowerSelection", "ContactLeadingClearance",
                    "UniformSelection", "ShapeGain", "ContactShiftSelection"):
         print(f"import Asymptotics.Families.FKML{module}")
     print("""

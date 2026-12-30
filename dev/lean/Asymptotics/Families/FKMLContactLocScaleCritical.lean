@@ -69,20 +69,12 @@ def CriticalTrialLimit : Prop :=
     (∑ j ∈ Finset.range n, anchoredScore c (s.obs j w))/criticalRate n)
       atTop (fun _ ↦ -t*(9/4))
 
-theorem critical_loc_scale_of_trial (ht : CriticalTrialLimit s)
-    (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s c locScale Q) :
-    TendstoInDistribution (fun (n : ℕ) w ↦ ((n:ℝ)*((Q n w).1.1-(Q n w).1.2),
-      criticalRate n*((Q n w).1.1-1),criticalRate n*((Q n w).1.2-1))) atTop
-      (fun z ↦ (z.1,(2/3)*z.2,(2/3)*z.2)) (fun _ ↦ P)
-      (contactLaw.prod (gaussianReal 0 1)) := by
-  refine loc_scale_transfer s half_range (a:=criticalRate)
-    (Z:=fun z : ℝ × ℝ ↦ (z.1,(2/3)*z.2)) hm h critical_sublinear ?_
-  have heq : (fun z : ℝ × ℝ ↦ (z.1,(2/3)*z.2)) =
-      fun z : ℝ × ℝ ↦ (z.1,((3/2)*z.2)/(9/4)) := by
-    funext z; congr 1; ring
-  rw [heq]
-  refine trial_joint (show 0 < (9/4:ℝ) by norm_num) (critical_anchored_limit s)
-    (fun n ↦ aemeasurable_const.mul ((hm n).fst.snd.sub aemeasurable_const)) ?_
+theorem critical_scale_bounds (ht : CriticalTrialLimit s) (h : GlobalFit s c locScale Q) :
+    ∀ R > (0:ℝ), ∀ t : ℝ, ∀ δ > (0:ℝ), ∀ᶠ i in highProbability P,
+      spacing s c i.1 i.2 ≤ R →
+      let S := (criticalRate i.1)⁻¹ * ∑ j ∈ Finset.range i.1, anchoredScore c (s.obs j i.2)
+      let X := criticalRate i.1*((Q i.1 i.2).1.2-1)
+      (t*(9/4) + δ < S → t < X) ∧ (S < t*(9/4) - δ → X < t) := by
   intro R hR t δ hδ
   have he (x : ℝ) (hx : 0 ≤ x) : ∀ᶠ i in highProbability P,
       |(∑ j ∈ Finset.range i.1, criticalTrial t x i.1 (s.obs j i.2))/criticalRate i.1 -
@@ -130,6 +122,22 @@ theorem critical_loc_scale_of_trial (ht : CriticalTrialLimit s)
       (by rwa [div_lt_iff₀ hs,zero_mul] at hv')
     rw [mul_comm,← lt_div_iff₀ hs]
     linarith
+
+theorem critical_loc_scale_of_trial (ht : CriticalTrialLimit s)
+    (hm : ∀ n, AEMeasurable (Q n) P) (h : GlobalFit s c locScale Q) :
+    TendstoInDistribution (fun (n : ℕ) w ↦ ((n:ℝ)*((Q n w).1.1-(Q n w).1.2),
+      criticalRate n*((Q n w).1.1-1),criticalRate n*((Q n w).1.2-1))) atTop
+      (fun z ↦ (z.1,(2/3)*z.2,(2/3)*z.2)) (fun _ ↦ P)
+      (contactLaw.prod (gaussianReal 0 1)) := by
+  refine loc_scale_transfer s half_range (a:=criticalRate)
+    (Z:=fun z : ℝ × ℝ ↦ (z.1,(2/3)*z.2)) hm h critical_sublinear ?_
+  have heq : (fun z : ℝ × ℝ ↦ (z.1,(2/3)*z.2)) =
+      fun z : ℝ × ℝ ↦ (z.1,((3/2)*z.2)/(9/4)) := by
+    funext z; congr 1; ring
+  rw [heq]
+  refine trial_joint (show 0 < (9/4:ℝ) by norm_num) (critical_anchored_limit s)
+    (fun n ↦ aemeasurable_const.mul ((hm n).fst.snd.sub aemeasurable_const)) ?_
+  exact critical_scale_bounds s ht h
 
 theorem critical_loc_scale_right_of_trial (ht : CriticalTrialLimit (orientedRight s))
     (hm : ∀ n, AEMeasurable (Q n) P) (h : RightFit s c locScale Q) :
