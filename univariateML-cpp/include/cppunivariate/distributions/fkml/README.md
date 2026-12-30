@@ -167,6 +167,12 @@ cannot be returned as an estimate. The
 [replay](../../../../../dev/research/fkml/mask_check.py) compares all
 15 masks with independent 55-digit solutions.
 
+The [global profile comparison](global_certificate.hpp) checks
+competing shape cells for the all-free fit. It uses the
+[bounded search](../../../../../dev/research/fkml/peaks.md#library-implementation)
+after local verification. If exclusion stops early, even a small
+likelihood gap gives no global coefficient guarantee.
+
 ## See also
 
 The [identification proof](../../../../../dev/research/fkml/theory.md#identification-on-the-fitted-square)

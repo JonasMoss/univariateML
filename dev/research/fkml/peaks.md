@@ -270,6 +270,45 @@ or an exhausted node budget prevents promotion. The limit is 31 for
 shape-only and smooth lower-face searches, 26 for other contacts and
 22 for the remaining hybrid searches.
 
+## Library implementation
+
+The [bounded search](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/global_certificate.hpp)
+starts with the [local verification](local_fit.md#core-verification-with-held-coefficients).
+Its global profile comparison covers the all-free square. The
+[heap](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/profile_search.hpp)
+implements the same shape subdivision, conditional bounds and competing
+nuisance covers as the research worker. It uses the space between sample
+ranks to bound small scale. The separate rank tree, optional mode sweeps
+and preliminary edge passes of the standalone interface are omitted.
+The joint cover includes the closed edges and corners. A strictly
+positive improvement over the span uniform is required for an ordinary
+nonuniform proof. The uniform comparison uses threshold zero.
+
+The [arithmetic](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/profile_arithmetic.hpp)
+records invalid operations within a scoped attempt. For instance an
+invalid dual bound cannot prune the current rectangle. If no independent
+fallback verifies it, the search cannot claim a unique global solution.
+Failed curvature attempts may retry on smaller neighborhoods. Each
+attempt restores the calling thread's arithmetic settings on exit.
+
+The same budget covers proposals, local refinement, the first global
+search and any hybrid retry. The local coefficient enclosure belongs
+to a global optimum only on successful exclusion. On interruption the
+surviving heap key gives an upper bound for rival likelihoods, possibly
+infinite. Include the local optimum's upper bound, convert the competitor
+bound back to sample units and retain the smaller valid upper bound
+across attempts. The local lower bound remains a feasible likelihood
+level. The log likelihood at the rounded coefficients has its own
+enclosure, which can differ from the interval at the exact stationary
+point.
+
+Run `Rscript dev/research/fkml/core_profile.R` for the normal example
+at the full and one-short budgets. The optional arguments `2 oracle`
+replay fourteen difficult cases with two workers and independent score
+checks. Use `2 all` for all 120 samples. The
+[case definitions](shape_cases.R) are shared with the
+[research replay](shape_stress.md).
+
 ## Reproduction
 
 Run `Rscript dev/research/fkml/peaks_sweep.R` from the root.
