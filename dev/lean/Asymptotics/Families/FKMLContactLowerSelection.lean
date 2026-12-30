@@ -5,6 +5,7 @@ public import Asymptotics.Families.FKMLCanonical
 public import Asymptotics.Face.Halfspace
 import all Asymptotics.Families.FKMLContactRegularCompare
 import all Asymptotics.Families.FKMLRegularGlobal
+import Asymptotics.Families.FKMLShapeDecision
 import Mathlib.Tactic
 
 set_option linter.style.header false
@@ -32,22 +33,6 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
     (s : IIDSample P unitLaw) {Q : ℕ → Ω → Chart}
 
 namespace Regular
-
-private theorem sign_test {I Z x : ℝ} (hi : 0 < I) (hx : 0 ≤ x)
-    (hup : I * x ^ 2 / 2 - Z * x ≤ I / 4 * x ^ 2)
-    (hlo : x = 0 → ∀ v ∈ Icc (0 : ℝ) 1, -(I * v ^ 2 / 2 - Z * v) ≤ I / 4 * v ^ 2) :
-    x = 0 ↔ Z ≤ 0 := by
-  constructor
-  · intro h
-    by_contra! hz
-    let v := min 1 (Z / I)
-    have hv : 0 < v := lt_min one_pos (div_pos hz hi)
-    have hv' : v * I ≤ Z := (le_div_iff₀ hi).mp (min_le_right _ _)
-    nlinarith only [hlo h v ⟨hv.le,min_le_left _ _⟩, mul_le_mul_of_nonneg_right hv' hv.le,
-      mul_pos hi (sq_pos_of_pos hv)]
-  intro hz
-  by_contra hne
-  nlinarith only [hup, mul_nonpos_of_nonpos_of_nonneg hz hx, mul_pos hi (sq_pos_of_ne_zero hne)]
 
 /-- Eventually the MLE hits the lower bound exactly on the nonpositive
 score event. The proof compares with a short positive trial when needed. -/
@@ -108,7 +93,7 @@ theorem lower_iff (h : GlobalFit s (-1) oppositeOnly Q) :
   change _ + n * info (-1) * d^2 / 2 ≤ _ at hU
   rw [expansion_eq s (-1) hn' w d,aux d] at hU
   rw [← sub_eq_zero, ← mul_eq_zero_iff_left hn₀.ne']
-  apply sign_test hi (mul_nonneg hn₀.le hd)
+  apply FKMLMixed.SingleShape.sign_test hi (mul_nonneg hn₀.le hd)
   · unfold cost at hU
     linarith only [hU,hzero.1]
   intro hx v hv
