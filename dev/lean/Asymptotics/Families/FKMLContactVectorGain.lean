@@ -63,16 +63,16 @@ theorem shifted_total (ht : t ∈ Ico (-1 : ℝ) (1/2)) {n : ℕ} {w : Ω}
   rw [← shifted_base s ht hp hu,h₁]
   ring
 
-theorem shifted_expansion (ht : t ∈ Ico (-1 : ℝ) (1/2)) (hR : 0 < R) (hε : 0 < ε) :
+theorem shifted_expansion_perturbed (ht : t ∈ Ico (-1 : ℝ) (1/2)) (hR : 0 < R) (hε : 0 < ε) :
     ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R / (n:ℝ)),
-      ∀ u, Regular.ShiftSample (fun j ↦ s.obs j w) u t m n →
+      ∀ u, Regular.Perturbed (fun j ↦ s.obs j w) u t m n →
       (∀ j < n, (n:ℝ)^(-2:ℝ) ≤ u j) →
       ∀ x : V, ‖√(n:ℝ) • x‖ ≤ R → shifted t x ∈ domain → positive t n u x →
       |shiftedSum t n u x - shiftedSum t n u 0 +
         cost t (normalizedScore s (scores t) n w) (√(n:ℝ) • x)| ≤ ε := by
   let η := ε / (2 * (1 + R^2))
   have hη : 0 < η := by unfold η; positivity
-  filter_upwards [expansion s ht hR hη, shifted_cost s ht hR hη] with w ha hc
+  filter_upwards [expansion_perturbed s ht hR hη, shifted_cost_perturbed s ht hR hη] with w ha hc
   filter_upwards [ha, hc, trial_window hR, eventually_gt_atTop 0]
     with n hn hn' hw hn₀ m hm u hu hmin x hx hd hp
   have hs : (0:ℝ) < √(n:ℝ) := by positivity
@@ -88,5 +88,16 @@ theorem shifted_expansion (ht : t ∈ Ico (-1 : ℝ) (1/2)) (hR : 0 < R) (hε : 
       (by unfold η; field_simp; exact le_rfl)
   rw [abs_le] at hh ⊢
   constructor <;> linarith only [hh, he.1 hp, he.2 hxr, hbound]
+
+theorem shifted_expansion (ht : t ∈ Ico (-1 : ℝ) (1/2)) (hR : 0 < R) (hε : 0 < ε) :
+    ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R / (n:ℝ)),
+      ∀ u, Regular.ShiftSample (fun j ↦ s.obs j w) u t m n →
+      (∀ j < n, (n:ℝ)^(-2:ℝ) ≤ u j) →
+      ∀ x : V, ‖√(n:ℝ) • x‖ ≤ R → shifted t x ∈ domain → positive t n u x →
+      |shiftedSum t n u x - shiftedSum t n u 0 +
+        cost t (normalizedScore s (scores t) n w) (√(n:ℝ) • x)| ≤ ε := by
+  filter_upwards [shifted_expansion_perturbed s ht hR hε] with w hw
+  filter_upwards [hw] with n hn m hm u hu
+  exact hn m hm u (hu.perturbed hm.1)
 
 end Asymptotics.FKMLContact.Vector
