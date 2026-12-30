@@ -141,6 +141,7 @@ public import Asymptotics.Families.FKMLContactShapeOrder
 public import Asymptotics.Families.FKMLContactShape
 public import Asymptotics.Families.FKMLContactPin
 public import Asymptotics.Families.FKMLContactLocation
+public import Asymptotics.Families.FKMLCriticalGain
 public import Asymptotics.Families.FKMLMixedGainSum
 public import Asymptotics.Families.FKMLMixedGainStep
 public import Asymptotics.Families.FKMLContactSharedGain
