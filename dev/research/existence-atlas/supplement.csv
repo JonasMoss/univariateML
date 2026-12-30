@@ -15,6 +15,21 @@ fkml,a+b+mu,sigma,criterion,unbounded or finite collapse at held location,unique
 fkml,a+b+sigma,mu,criterion,zero likelihood,unique if attained a.e. for m >= 3 except feasible uniform interval,consistent; eventual uniqueness except at uniform truth,weak and Hellinger closed,Gaussian and endpoint laws with a single displacement direction for finite endpoints,2026-12-30-fkml-geometry.md
 fkml,a+mu+sigma,b,criterion,zero likelihood,unique if attained a.e. for m >= 3,consistent; eventual uniqueness,weak and Hellinger closed,Gaussian and endpoint laws with endpoint motion only through free shapes,2026-12-30-fkml-geometry.md
 fkml,b+mu+sigma,a,criterion,zero likelihood,unique if attained a.e. for m >= 3,consistent; eventual uniqueness,weak and Hellinger closed,Gaussian and endpoint laws with endpoint motion only through free shapes,2026-12-30-fkml-geometry.md
+gandh,all free,g+h+mu+sigma,unbounded,spike,no finite MLE,no MLE,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,g,h+mu+sigma,unbounded,spike,no finite MLE,no MLE,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,h,g+mu+sigma,unbounded,spike,no finite MLE,no MLE,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,mu,g+h+sigma,unbounded,spike,no finite MLE,no MLE,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,sigma,g+h+mu,unbounded,spike,no finite MLE,no MLE,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,g+h,mu+sigma,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,g+mu,h+sigma,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,g+sigma,h+mu,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,h+mu,g+sigma,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,h+sigma,g+mu,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,mu+sigma,g+h,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,g+h+mu,sigma,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,g+h+sigma,mu,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,g+mu+sigma,h,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gandh,h+mu+sigma,g,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
 gh,all free,alpha+beta+delta+lambda+mu,unbounded,spike,no finite MLE,no MLE,VG at positive index; t at negative index; one-sided GIG and endpoints; normal; atoms,interior Gaussian shift; skew t experiment where compatible,2026-12-29-gh-geometry.md;2026-12-28-gh.md
 gh,alpha,beta+delta+lambda+mu,unbounded,spike,no finite MLE,no MLE,VG at positive index; t at negative index; normal; atoms,interior Gaussian shift; skew t experiment where compatible,2026-12-29-gh-geometry.md;2026-12-28-gh.md
 gh,beta,alpha+delta+lambda+mu,unbounded,spike,no finite MLE,no MLE,VG at positive index; t at negative index; normal; atoms,interior Gaussian shift; skew t experiment where compatible,2026-12-29-gh-geometry.md;2026-12-28-gh.md
@@ -53,6 +68,21 @@ gig,psi,chi+lambda,criterion,concentration or gamma,unique if attained,Gaussian 
 gig,chi+lambda,psi,criterion,inverse gamma,unique if attained,Gaussian interior and face selection,weak and Hellinger closure,local experiments at compatible faces,2026-12-29-gig-faces.md;2026-12-28-gig.md;2026-12-29-geometry-checks.md
 gig,chi+psi,lambda,always,none,unique if attained,Gaussian interior,closed in Hellinger,regular affinity,2026-12-29-gig-faces.md;2026-12-28-gig.md;2026-12-29-geometry-checks.md
 gig,lambda+psi,chi,criterion,gamma,unique if attained,Gaussian interior and face selection,weak and Hellinger closure,local experiments at compatible faces,2026-12-29-gig-faces.md;2026-12-28-gig.md;2026-12-29-geometry-checks.md
+gk,all free,g+k+mu+sigma,unbounded,spike,no finite MLE,no MLE,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,g,k+mu+sigma,unbounded,spike,no finite MLE,no MLE,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,k,g+mu+sigma,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,mu,g+k+sigma,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,sigma,g+k+mu,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,g+k,mu+sigma,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,g+mu,k+sigma,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,g+sigma,k+mu,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,k+mu,g+sigma,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,k+sigma,g+mu,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,mu+sigma,g+k,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,g+k+mu,sigma,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,g+k+sigma,mu,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,g+mu+sigma,k,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
+gk,k+mu+sigma,g,partial,partial,open,open,normal quantile transformation,open,2026-12-30-seven-families.md
 hyperbolic,all free,alpha+beta+delta+mu,criterion,compatible traces or concentration,at most one finite maximum a.e. for n > 8,interior normal for exact MLE; Laplace smoothing; normal selection; GIG selection,Laplace; normal; one-sided GIG and exponential; atoms,interior Gaussian shift; smoothing process; normal tangent set; GIG projection and exponential Poisson experiment,2026-12-29-hyperbolic-geometry.md;2026-12-28-hyperbolic-theory.md;2026-12-29-gh-geometry.md
 hyperbolic,alpha,beta+delta+mu,criterion,Laplace limit,at most one finite maximum a.e. for n > 6,interior normal for exact MLE; Laplace smoothing,Laplace,interior Gaussian shift; smoothing process,2026-12-29-hyperbolic-geometry.md;2026-12-28-hyperbolic-theory.md;2026-12-29-gh-geometry.md
 hyperbolic,beta,alpha+delta+mu,criterion,compatible traces or concentration,at most one finite maximum a.e. for n > 6,interior normal for exact MLE; Laplace smoothing; normal selection,Laplace; normal; atoms,interior Gaussian shift; smoothing process; normal tangent set,2026-12-29-hyperbolic-geometry.md;2026-12-28-hyperbolic-theory.md;2026-12-29-gh-geometry.md
@@ -68,6 +98,27 @@ hyperbolic,alpha+beta+delta,mu,always,none,unique if attained,interior normal fo
 hyperbolic,alpha+beta+mu,delta,criterion,Laplace limit,at most one finite maximum a.e. for n > 2,interior normal for exact MLE; Laplace smoothing,Laplace,interior Gaussian shift; smoothing process,2026-12-29-hyperbolic-geometry.md;2026-12-28-hyperbolic-theory.md;2026-12-29-gh-geometry.md
 hyperbolic,alpha+delta+mu,beta,always,none,unique if attained,interior normal for exact MLE,closed,interior Gaussian shift,2026-12-29-hyperbolic-geometry.md;2026-12-28-hyperbolic-theory.md;2026-12-29-gh-geometry.md
 hyperbolic,beta+delta+mu,alpha,criterion,concentration on constant data,unique if attained,interior normal for exact MLE,atoms,interior Gaussian shift,2026-12-29-hyperbolic-geometry.md;2026-12-28-hyperbolic-theory.md;2026-12-29-gh-geometry.md
+pearson4,all free,location+m+nu+scale,criterion,collapse or excluded limits,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,location,m+nu+scale,criterion,collapse or excluded limits,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,m,location+nu+scale,criterion,collapse or excluded limits,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,nu,location+m+scale,criterion,collapse or excluded limits,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,scale,location+m+nu,criterion,collapse or excluded limits,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,location+m,nu+scale,criterion,collapse or excluded limits,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,location+nu,m+scale,criterion,collapse or excluded limits,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,location+scale,m+nu,criterion,shape concentration,unique if attained,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,m+nu,location+scale,criterion,collapse or excluded limits,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,m+scale,location+nu,always,none,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,nu+scale,location+m,criterion,collapse or excluded limits,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,location+m+nu,scale,criterion,collapse or excluded limits,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,location+m+scale,nu,always,none,unique if attained,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,location+nu+scale,m,criterion,shape concentration,unique if attained,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+pearson4,m+nu+scale,location,always,none,open,open,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
+poilog,all free,meanlog+sdlog,criterion,zero sample limit,partial,open,Poisson at zero scale,zero scale has zero first derivative,2026-12-30-seven-families.md
+poilog,meanlog,sdlog,criterion,zero sample limit,partial,open,Poisson at zero scale,zero scale has zero first derivative,2026-12-30-seven-families.md
+poilog,sdlog,meanlog,criterion,zero sample limit,unique if attained,open,Poisson at zero scale,zero scale has zero first derivative,2026-12-30-seven-families.md
+powbend,all free,omega+s,criterion,point mass or adjacent counts,unique if attained,open,exponential family with zeta boundary,interior Fisher information,2026-12-30-seven-families.md
+powbend,omega,s,criterion,all ones,unique if attained,open,exponential family with zeta boundary,interior Fisher information,2026-12-30-seven-families.md
+powbend,s,omega,criterion,all ones,unique if attained,open,exponential family with zeta boundary,interior Fisher information,2026-12-30-seven-families.md
 qgauss,all free,eta+mu+sigma,criterion,collapse,unique if attained a.e. for n >= 4,regular normal and endpoint laws; Cauchy projection,Hellinger closed; weak adds location atoms,Gaussian and Poisson regimes; moving critical exponent,2026-12-29-qgauss-geometry.md;2026-11-12-qgauss-theory-report.md;2026-12-27-qgauss-fit.md
 qgauss,eta,mu+sigma,criterion,collapse or endpoint spike,unique if attained a.e. for n >= 4,regular normal and endpoint laws; no finite MLE for held spiking shapes,Hellinger closed; weak adds location atoms,Gaussian and Poisson regimes; moving critical exponent,2026-12-29-qgauss-geometry.md;2026-11-12-qgauss-theory-report.md;2026-12-27-qgauss-fit.md
 qgauss,mu,eta+sigma,criterion,hit at held location,unique if attained a.e. for n >= 4,regular normal and endpoint laws,Hellinger closed; weak adds location atoms,Gaussian and Poisson regimes; moving critical exponent,2026-12-29-qgauss-geometry.md;2026-11-12-qgauss-theory-report.md;2026-12-27-qgauss-fit.md
@@ -90,6 +141,13 @@ sas,delta+epsilon+mu,sigma,criterion,constant cases,a.e. for n > 2 when attained
 sas,delta+epsilon+sigma,mu,always,none,a.e. for n > 2 when attained; two-point ties possible,interior normal,closed,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
 sas,delta+mu+sigma,epsilon,always,none,unique if attained,interior normal,closed,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
 sas,epsilon+mu+sigma,delta,criterion,constant cases,unique if attained,interior normal,atoms,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
+sichel,all free,chi+lambda+psi,partial,partial,open,open,GIG mixture,open,2026-12-30-seven-families.md
+sichel,chi,lambda+psi,partial,partial,open,open,GIG mixture,open,2026-12-30-seven-families.md
+sichel,lambda,chi+psi,partial,partial,open,open,GIG mixture,open,2026-12-30-seven-families.md
+sichel,psi,chi+lambda,partial,partial,open,open,GIG mixture,open,2026-12-30-seven-families.md
+sichel,chi+lambda,psi,partial,partial,open,open,GIG mixture,open,2026-12-30-seven-families.md
+sichel,chi+psi,lambda,partial,partial,open,open,GIG mixture,open,2026-12-30-seven-families.md
+sichel,lambda+psi,chi,partial,partial,open,open,GIG mixture,open,2026-12-30-seven-families.md
 sinexp,all free,freq,binary64 criterion,unattained on distinct values,infinite if attained on binary64,unattained a.s. from n=2,weakly compact and Hellinger closed with separated escape,uniform local normality and finite band threshold,2026-12-29-singular-experiments.md;2026-12-29-teaching.md;2026-12-29-geometry-checks.md
 ssqnorm,all free,mu+sigma,unbounded,location pole,no finite MLE,"no MLE, location estimable at n^-2",weak location atoms and Hellinger closed,Poisson location experiment and rank-calibrated intervals with independent scale shift,2026-12-29-singular-experiments.md;2026-12-29-teaching.md;2026-12-29-geometry-checks.md
 ssqnorm,mu,sigma,criterion,infinite at hit,unique if attained,exact chi-square pivot,weak location atoms and Hellinger closed,exact scale affinity,2026-12-29-singular-experiments.md;2026-12-29-teaching.md;2026-12-29-geometry-checks.md
@@ -109,3 +167,10 @@ vg,alpha+beta+lambda,mu,criterion,pole,cusp criterion; quantile interval at one;
 vg,alpha+beta+mu,lambda,criterion,spike at hit,at most one finite maximum a.e. for n > 2,interior normal for exact MLE,atom closure,information and Gaussian shift,2026-12-29-vg-uniqueness.md;2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
 vg,alpha+lambda+mu,beta,criterion,infinite at singular hit,unique if attained,interior normal for exact MLE,closed at fixed index,rate information and Gaussian shift,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
 vg,beta+lambda+mu,alpha,criterion,singular hit or concentration,unique if attained,interior normal for exact MLE,atom closure,rate information and Gaussian shift,2026-12-29-vg-location.md;2026-12-28-vg.md;2026-12-29-geometry-checks.md
+zipfmand,all free,N+s+v,partial,partial,partial,open,finite support with geometric limits,open,2026-12-30-seven-families.md
+zipfmand,N,s+v,partial,partial,partial,open,finite support with geometric limits,open,2026-12-30-seven-families.md
+zipfmand,s,N+v,partial,partial,partial,open,finite support with geometric limits,open,2026-12-30-seven-families.md
+zipfmand,v,N+s,criterion,endpoint atoms,unique for N > 1,open,finite support with geometric limits,open,2026-12-30-seven-families.md
+zipfmand,N+s,v,partial,partial,partial,open,finite support with geometric limits,open,2026-12-30-seven-families.md
+zipfmand,N+v,s,criterion,endpoint atoms,unique for N > 1,open,finite support with geometric limits,open,2026-12-30-seven-families.md
+zipfmand,s+v,N,always,none,unique,open,finite support with geometric limits,open,2026-12-30-seven-families.md

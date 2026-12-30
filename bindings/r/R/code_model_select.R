@@ -4,7 +4,10 @@
 #'
 #' @param x a (non-empty) numeric vector of data values.
 #' @param models a character vector containing the distribution models to
-#'   select from; see `print(univariateML_models)`. The default excludes teaching counterexamples.
+#'   select from; see `print(univariateML_models)`. The default excludes teaching
+#'   counterexamples and the g-and-k and Tukey g-and-h families, whose
+#'   unrestricted likelihoods are unbounded. To compare a conditional fit,
+#'   name the family in `models` and supply the held coefficients in `...`.
 #' @param criterion the model selection criterion. Must be one of `"AIC"`,
 #'   `"BIC"`, and `"logLik"`, ignoring case. Defaults to `"AIC"`.
 #' @param na.rm logical. Should missing values be removed?

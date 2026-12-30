@@ -1,6 +1,7 @@
 import re
 """Check real fitter goldens against symbolic README densities."""
 import argparse
+from functools import lru_cache
 import json
 import warnings
 import time
@@ -11,7 +12,7 @@ import sympy as sp
 import yaml
 from quality.density import bessel_derivatives, density_expression
 from scipy.optimize import minimize
-from scipy.special import expit, kv, polygamma
+from scipy.special import expit, kv, polygamma, loggamma
 ROOT = Path(__file__).resolve().parents[4]
 DISTS = ROOT / 'univariateML-cpp/include/cppunivariate/distributions'
 
@@ -113,6 +114,14 @@ def check(id, golden=None):
 
     def total(e):
         """Scalar branches avoid invalid powers in inactive Piecewise arms."""
+        if e.has(sp.I):
+            # SciPy's polygamma accepts real arguments only. The complex
+            # normalizer is constant over the observations in Pearson IV.
+            with mp.workdps(30):
+                funcs = {'polygamma': lru_cache(maxsize=16)(mp.polygamma)}
+                f = sp.lambdify([*syms, x], e, [funcs, 'mpmath'], cse=True)
+                coeff = tuple(map(mp.mpf, theta))
+                return float(mp.fsum(f(*coeff, mp.mpf(v)) for v in data))
         f = sp.lambdify([*syms, x], e, [{'OrderK': lambda *args: float(order_k(*args)), 'besselk': kv, 'polygamma': polygamma}, 'math'], cse=False)
         return float(sum((f(*theta, float(v)) for v in data)))
     try:
@@ -138,7 +147,10 @@ def check(id, golden=None):
         result['score_hessian'] = {'status': 'skipped', 'reason': 'no regular parameters'}
         result['oracle'] = {'status': 'skipped', 'gap': 0.0, 'reason': 'no regular parameters'}
         return result
-    f = sp.lambdify([*syms, x], expr, 'scipy', cse=True)
+    # SymPy maps loggamma to the real-only scipy.special.gammaln.
+    # Use the analytic continuation for complex arguments (Pearson IV).
+    modules = [{'loggamma': loggamma}, 'scipy'] if expr.has(sp.I) else 'scipy'
+    f = sp.lambdify([*syms, x], expr, modules, cse=True)
 
     def encode(t):
         z = []

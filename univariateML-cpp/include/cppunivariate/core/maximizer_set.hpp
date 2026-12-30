@@ -47,7 +47,7 @@ struct Box {
   std::array<CountOrder, 4> order{};
   std::uint8_t order_size = 0;
 };
-enum class RelationForm { Product, PartOverSum, CountRatio, Semicircle, AdjacentBinomial };
+enum class RelationForm { Product, PartOverSum, CountRatio, Semicircle, AdjacentBinomial, TwoRankOdds };
 struct Level {
   double value = 0;
   std::uint64_t numerator = 0, denominator = 0;
@@ -190,6 +190,14 @@ inline double relation_level(const Relation& r) {
       static_cast<double>(r.level.denominator) : r.level.value;
 }
 
+// log(n1/n2) for two positive rank frequencies. Subtract in the
+// integer domain so nearly equal counts retain their difference.
+inline double rank_log_odds(const Level& level) {
+  const auto n = level.numerator, d = level.denominator;
+  return n >= d ? std::log1p(static_cast<double>(n - d) / d)
+                : -std::log1p(static_cast<double>(d - n) / n);
+}
+
 inline double relation_solve(const Relation& r, double x) {
   if (r.form == RelationForm::Semicircle) {
     const double a = r.anchors[0], b = r.anchors[1];
@@ -223,6 +231,11 @@ inline double relation_solve(const Relation& r, double x) {
       return x * (static_cast<double>(r.level.denominator - r.level.numerator) /
                   static_cast<double>(r.level.numerator));
     return x * ((1 - level) / level);
+  }
+  if (r.form == RelationForm::TwoRankOdds) {
+    if (x == -1) return 0;
+    if (x == maxset_inf) return std::copysign(maxset_inf, rank_log_odds(r.level));
+    return rank_log_odds(r.level) / std::log1p(1 / (1 + x));
   }
   if (r.form == RelationForm::AdjacentBinomial)
     return level / ((x - r.anchors[0]) + level);
@@ -325,6 +338,12 @@ inline MaxsetStatus normalize(Relation& r, std::size_t dimension) {
         r.axes[r.driver] = interval(static_cast<double>(lo * n), static_cast<double>(hi * n), true, true, true);
         r.axes[r.dependent] = interval(static_cast<double>(lo * d), static_cast<double>(hi * d), true, true, true);
       }
+      break;
+    case RelationForm::TwoRankOdds:
+      if (x.integer || y.integer || x.range.lower < -1 ||
+          (x.range.lower == -1 && x.range.lower_closed) ||
+          !r.level.numerator || !r.level.denominator ||
+          r.level.numerator == r.level.denominator) return MaxsetStatus::Invalid;
       break;
     case RelationForm::AdjacentBinomial:
       if (!x.integer || y.integer || !std::isfinite(r.anchors[0]) ||
@@ -653,6 +672,12 @@ struct MaximizerSet {
             auto inverse = selected;
             std::swap(inverse.level.numerator, inverse.level.denominator);
             x = other = relation_solve(inverse, y);
+          } else if (selected.form == RelationForm::TwoRankOdds) {
+            if (y == 0) continue;
+            const double a = rank_log_odds(selected.level) / y;
+            if (!(a > 0)) continue;
+            x = other = 1 / std::expm1(a) - 1;
+            if (x <= -1 || !std::isfinite(x)) return MaxsetStatus::Invalid;
           } else if (selected.form == RelationForm::AdjacentBinomial) {
             const double size = std::round(selected.anchors[0] +
                 relation_level(selected) * ((1 - y) / y));

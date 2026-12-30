@@ -19,6 +19,7 @@ public import Asymptotics.Families.FKMLRegularUpper
 public import Asymptotics.Families.FKMLRegularLocalize
 public import Asymptotics.Families.FKMLRegularGlobal
 public import Asymptotics.Families.FKMLRegularCone
+public import Asymptotics.Families.FKMLRegularGain
 public import Asymptotics.Families.FKMLRegularMLE
 public import Asymptotics.Families.FKMLFractionalAbsorb
 public import Asymptotics.Families.FKMLFractionalAffinity
@@ -514,6 +515,7 @@ public import Asymptotics.Families.FKMLCrossShape
 public import Asymptotics.Families.FKMLLinkedBalance
 public import Asymptotics.Families.FKMLLinkedCompare
 public import Asymptotics.Families.FKMLLinkedCorrection
+public import Asymptotics.Families.FKMLLinkedCoverage
 public import Asymptotics.Families.FKMLLinkedDef
 public import Asymptotics.Families.FKMLLinkedEqual
 public import Asymptotics.Families.FKMLLinkedEqualGain
@@ -524,6 +526,7 @@ public import Asymptotics.Families.FKMLLinkedLaw
 public import Asymptotics.Families.FKMLLinkedLimit
 public import Asymptotics.Families.FKMLLinkedPaths
 public import Asymptotics.Families.FKMLLinkedPeaks
+public import Asymptotics.Families.FKMLLinkedPhysical
 public import Asymptotics.Families.FKMLLinkedResidual
 public import Asymptotics.Families.FKMLLinkedSlowGain
 public import Asymptotics.Families.FKMLLinkedSmall

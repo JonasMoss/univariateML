@@ -22,6 +22,7 @@ inline std::string maxset_form(cppunivariate::RelationForm form) {
     case cppunivariate::RelationForm::Product: return "product";
     case cppunivariate::RelationForm::PartOverSum: return "part_over_sum";
     case cppunivariate::RelationForm::CountRatio: return "count_ratio";
+    case cppunivariate::RelationForm::TwoRankOdds: return "two_rank_odds";
     case cppunivariate::RelationForm::AdjacentBinomial: return "adjacent_binomial";
     case cppunivariate::RelationForm::Semicircle: return "semicircle";
   }
@@ -106,6 +107,8 @@ inline std::string maxset_message(const cppunivariate::MaximizerSet& set, const 
               (relation->complement_dependent ? "(1 - " + y + ")" : y);
         else if (relation->form == cppunivariate::RelationForm::PartOverSum)
           equation = x + "/(" + x + " + " + y + ")";
+        else if (relation->form == cppunivariate::RelationForm::TwoRankOdds)
+          equation = "((" + x + " + 2)/(" + x + " + 1))^" + y;
         else if (relation->form == cppunivariate::RelationForm::AdjacentBinomial)
           equation = "(" + x + " - " + maxset_number(relation->anchors[0], true) +
               ") * " + y + "/(1 - " + y + ")";

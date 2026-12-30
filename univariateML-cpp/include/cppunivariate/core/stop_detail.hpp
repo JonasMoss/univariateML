@@ -43,7 +43,8 @@ enum class StopModel { None, Weibull, Pareto, InvWeibull, Power, Exp, InvExp,
   TranslatedInvGauss, ReflectedInvGauss,
   AsymmetricLaplace, TranslatedGigOne, ReflectedGigOne,
   PowerGompertz, ThresholdWeibull, TranslatedGamma, ReflectedGamma,
-  AsinhNormal, TranslatedExpAsinh, ReflectedExpAsinh, GhSkewT, VarianceGamma
+  AsinhNormal, TranslatedExpAsinh, ReflectedExpAsinh, GhSkewT, VarianceGamma,
+  PoissonInvGamma
 };
 struct FitCandidate {
   std::vector<double> coef;

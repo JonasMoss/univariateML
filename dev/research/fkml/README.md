@@ -312,7 +312,9 @@ laws certifies the output of the numerical search.
 * [Combined physical and shape holds](fractional_lean.md#combined-physical-and-shape-holds)
   complete the 15 nonempty free subsets for two fractional true shapes.
   Lean verifies endpoint and likelihood-ratio laws for all eight additional
-  fits and pointwise coverage for the six with one free shape.
+  fits. [Linked inversion](fractional_lean.md#linked-inversion) completes
+  pointwise coverage for location alone and scale alone at any positive
+  scale, including reflected data and equal rates.
 * [Gaussian terms](../../lean/UnivariateML/Family/FKMLGaussian.lean)
   verifies projection, optimal gain and stability for the cone and
   scalar quadratic problems, conditional on the limit experiment.
@@ -323,8 +325,9 @@ laws certifies the output of the numerical search.
 The [selection audit](selection.md#uniform-check-and-evidence) verifies
 eventual uniqueness with the uniform interval exception, exact lower-face
 selection at held location and scale, and the clearance bound at a moving
-single contact. The moving-contact selection probabilities and linked test
-inversion remain outside the Lean results. The main
+single contact. The [gain inventory](asymptotics.md#optimized-likelihoods-in-lean)
+gives the joint regular comparisons, their assumptions and audit. Moving
+contact selection probabilities still need a separate argument. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
 

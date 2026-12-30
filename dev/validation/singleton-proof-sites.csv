@@ -70,6 +70,8 @@ univariateML-cpp/include/cppunivariate/distributions/fatigue/certificate.hpp,joi
 univariateML-cpp/include/cppunivariate/distributions/fatigue/certificate.hpp,result.singleton_proved=fa && candidates.size()==1,univariateML-cpp/include/cppunivariate/distributions/fatigue/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#fatigue
 univariateML-cpp/include/cppunivariate/distributions/fatigue/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/fatigue/README.md; dev/research/evaluations/2026-11-25-uniq-cover-math-report.md#fatigue
 univariateML-cpp/include/cppunivariate/distributions/ferguson/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-29-singleton-review.md#ferguson
+univariateML-cpp/include/cppunivariate/distributions/fkml/search.hpp,FitOutcome::singleton(true),dev/research/fkml/README.md#interpreting-results; dev/research/fkml/certified.md; dev/research/fkml/global_corner.md; dev/research/fkml/scalar_certificate.md; dev/research/fkml/joint_certificate.md; dev/research/fkml/contact_fit.md
+univariateML-cpp/include/cppunivariate/distributions/fkml/search.hpp,FitOutcome::singleton(true),dev/research/fkml/global_uniform.md; univariateML-cpp/include/cppunivariate/distributions/fkml/restricted.hpp (uniform_fit)
 univariateML-cpp/include/cppunivariate/distributions/foldnorm/mle.hpp,out.singleton_proved=fs || fm,univariateML-cpp/include/cppunivariate/distributions/foldnorm/README.md; dev/research/evaluations/2026-11-25-transfer-math-report.md
 univariateML-cpp/include/cppunivariate/distributions/foldnorm/mle.hpp,out.singleton_proved=half_proved,dev/research/evaluations/2026-11-25-foldnorm-math-report.md#uniform-winner-tests
 univariateML-cpp/include/cppunivariate/distributions/foldnorm/mle.hpp,FitOutcome::singleton(r.certified),univariateML-cpp/include/cppunivariate/distributions/foldnorm/README.md
@@ -245,3 +247,9 @@ univariateML-cpp/include/cppunivariate/distributions/weibull/mle.hpp,FitOutcome:
 univariateML-cpp/include/cppunivariate/distributions/yulesimon/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/yulesimon/README.md
 univariateML-cpp/include/cppunivariate/distributions/zeta/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/zeta/README.md
 univariateML-cpp/include/cppunivariate/distributions/zeta/truncation.hpp,"FitOutcome::estimate(true, !r.unidentified)",univariateML-cpp/include/cppunivariate/distributions/zeta/README.md
+univariateML-cpp/include/cppunivariate/distributions/gk/conditional.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#gk
+univariateML-cpp/include/cppunivariate/distributions/pearson4/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#pearson4
+univariateML-cpp/include/cppunivariate/distributions/poilog/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#poilog
+univariateML-cpp/include/cppunivariate/distributions/powbend/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#powbend
+univariateML-cpp/include/cppunivariate/distributions/sichel/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#sichel
+univariateML-cpp/include/cppunivariate/distributions/zipfmand/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#zipfmand
