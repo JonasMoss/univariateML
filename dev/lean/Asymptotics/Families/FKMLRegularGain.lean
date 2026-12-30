@@ -1,6 +1,7 @@
 module
 
-public import all Asymptotics.Families.FKMLRegularMLE
+public import Asymptotics.Families.FKMLRegularMLE
+import all Asymptotics.Families.FKMLRegularMLE
 import all Asymptotics.Families.FKMLRegularGlobal
 import Mathlib.Tactic
 
@@ -45,7 +46,8 @@ theorem logValue_measurable : Measurable logValue := by
   have hρ : Measurable (fun x : D ↦ density x.val.1 x.val.2) :=
     (upperSemicontinuousOn_univ_iff.mp (density_usc.comp (g := fun x : D ↦ x.val)
       (by fun_prop) (fun x _ ↦ x.property))).measurable
-  simpa only [logValue, D, dite_eq_ite] using
+  unfold logValue
+  simpa only [D, dite_eq_ite] using
     hρ.log.dite (g := fun _ : ↥(Dᶜ) ↦ (0 : ℝ)) measurable_const hD
 
 def sampleGain (s : IIDSample P unitLaw) (q : Chart) (z : ℕ → Ω → Chart)
@@ -86,7 +88,8 @@ theorem gain_eq_total (s : IIDSample P unitLaw) (hq : q ∈ domain) (hK : q ∈ 
     (ne_bot_of_gt (lt_of_lt_of_le (EReal.bot_lt_coe _) hfit))
   rw [total_real _ _ _ _ htrue, total_real _ _ _ _ hpos, ← EReal.coe_add]
   simp only [sampleGain, logValue, mem_prod, mem_univ, hn.1.1, hq, and_self,
-    ↓reduceIte, Finset.sum_sub_distrib, add_sub_cancel]
+    ↓reduceIte, Finset.sum_sub_distrib, observed]
+  rw [add_comm, sub_add_cancel]
 
 def value (b : Holds) (ha : q.2.1 ∈ Ico (-1 : ℝ) (1 / 2))
     (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) (u : ScoreSpace) :=
@@ -185,7 +188,7 @@ theorem joint_gains (s : IIDSample P unitLaw) (hq : q ∈ domain)
       ‖sampleGain s q y i.1 i.2 - value b' ha hb (Z i.1 i.2)‖ < ε := by
     simpa only [Face.highProbability_iff, not_lt, sub_zero] using hy ε he
   simpa only [Function.comp_apply, Prod.mk_sub_mk, sub_zero, Prod.norm_def,
-    max_lt_iff, not_lt] using Face.highProbability_iff.mp (h₁.and h₂)
+    ← max_lt_iff, not_lt] using Face.highProbability_iff.mp (h₁.and h₂)
 
 /-- Twice the difference of the gains for any two correctly specified
 hold patterns, in particular the full and a nested restricted model. -/
@@ -196,8 +199,9 @@ theorem ratio_law (s : IIDSample P unitLaw) (hq : q ∈ domain)
     (hm : ∀ n, AEMeasurable (z n) P) (hn : ∀ n, AEMeasurable (y n) P) :
     TendstoInDistribution (fun n w ↦ 2 * (sampleGain s q z n w - sampleGain s q y n w))
       atTop (fun u ↦ 2 * (value b ha hb u - value b' ha hb u)) (fun _ ↦ P)
-      (multivariateGaussian 0 (information q.2.1 q.2.2)) :=
-  (joint_gains s hq ha hb hK hK' hf hg hm hn).continuous_comp
+      (multivariateGaussian 0 (information q.2.1 q.2.2)) := by
+  have h := (joint_gains s hq ha hb hK hK' hf hg hm hn).continuous_comp
     (show Continuous (fun p : ℝ × ℝ ↦ 2 * (p.1 - p.2)) by fun_prop)
+  exact h
 
 end Asymptotics.FKMLRegular
