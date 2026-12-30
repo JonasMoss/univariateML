@@ -157,6 +157,7 @@ public import Asymptotics.Families.FKMLContactVectorGain
 public import Asymptotics.Families.FKMLContactVectorGainControl
 public import Asymptotics.Families.FKMLContactVectorRatio
 public import Asymptotics.Families.FKMLContactLocation
+public import Asymptotics.Families.FKMLContactRegularFaceSlack
 public import Asymptotics.Families.FKMLContactRegularFaceTransfer
 public import Asymptotics.Families.FKMLContactRegularFaceSlope
 public import Asymptotics.Families.FKMLContactRegularFaceStationary
