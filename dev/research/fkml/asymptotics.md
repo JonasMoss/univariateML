@@ -2230,27 +2230,52 @@ difference of their gains.
   difference is twice the difference of these gains. In particular,
   the spacing cancels when $A_f=A_g$.
 
-  The fractional peak transfer for $1/2<t<1$ remains in
-  [#164](https://github.com/JonasMoss/univariateML/issues/164).
+  For $1/2<t<1$ the [joint fractional laws](../../lean/Asymptotics/Families/FKMLContactFractionalRatio.lean)
+  replace $(U,z_f U-z_f^2/2)$ by a Poisson root and a selected height.
+  Let $(R,H)$ denote the root and peak of the same compensated Poisson
+  log likelihood of index $1/t$. The pair is independent of $(M,Z)$.
+  Apply the critical shift rule to $R$ to get $z_f$. The gain is
+  $A_f M/2+H\,1_{\{z_f\ne0\}}+Q_Z(x_f)$. In particular, when just
+  location and contact shape are free the peak contributes for $R>0$.
+  When just scale and contact shape are free it contributes for $R<0$.
+
+  The [endpoint comparison](../../lean/Asymptotics/Families/FKMLContactFractionalEnd.lean)
+  identifies the projected empirical root. To pass from displacement to
+  [height](../../lean/Asymptotics/Families/FKMLContactFractionalHeight.lean),
+  bound the change in score by its change between zero and the root
+  and apply [two tangent inequalities](../../lean/Asymptotics/Families/FKMLContactPeakControl.lean).
+  The [atomless root law](../../lean/Asymptotics/Families/FKMLContactRootAway.lean)
+  makes the probability of the omitted near-zero region arbitrarily
+  small. The [joint mapping](../../lean/Asymptotics/Families/FKMLContactPeakJoint.lean)
+  uses one $(M,R,H,Z)$ for both masks. Twice the difference of the two
+  gains is the ratio limit, with the two peak terms cancelling whenever
+  the masks select the same side on that draw.
+
+  Both faster endpoint laws assume a fixed truth, positive scale and
+  correctly held coefficients. The two sequences can be any a.e.
+  measurable, almost surely eventually global fits on the original
+  sample. With a right contact, orient the shape flags as contact then
+  opposite. The reported sample gains use physical units, including in
+  the fully fixed case. See [#164](https://github.com/JonasMoss/univariateML/issues/164).
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [4e9faf046](https://github.com/JonasMoss/univariateML/commit/4e9faf046dde1ce41ee092bad3dbe28113b7f581)
+At [c0edffc97](https://github.com/JonasMoss/univariateML/commit/c0edffc97d6e3a3cf99eb20ffa54f5d5d2ade680)
 the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`,
-`FKMLContactCriticalRatio` (including `FKMLContactFastGainFit` and `FKMLContactVectorRatio`),
+`FKMLContactFractionalRatio` (including `FKMLContactCriticalRatio`,
+`FKMLContactFastGainFit` and `FKMLContactVectorRatio`),
 `FKMLContactSharedGain`, `FKMLContactShapeGain`, `FKMLCriticalRatio`, `FKMLMixedRatio` and
 `FKMLTransitionContrast` including `FKMLLinkedCoverage`,
-`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 299 [typed applications](gain_checks.py)
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 363 [typed applications](gain_checks.py)
 passed. They cover 15 proper regular restrictions, the same 15
 restrictions in each critical–regular and fractional–regular orientation,
 12 linked inversions,
-170 single-contact applications (including 64 joint gains and 64 ratios
-for regular and critical opposite shapes and 32 comparisons for faster
-opposite shapes) and the 14 proper nonempty restrictions
+234 single-contact applications (including 96 joint gains and 96 ratios
+across the three opposite shape regimes and 32 window comparisons) and the 14 proper nonempty restrictions
 against the full fit for each
 of the double-critical and two critical–fractional orientations. The mask labels always
 list location, scale, left shape and right shape. The transitive check
-found 840 modules, 10,208 theorems and no axioms outside `propext`,
+found 850 modules, 10,343 theorems and no axioms outside `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds
