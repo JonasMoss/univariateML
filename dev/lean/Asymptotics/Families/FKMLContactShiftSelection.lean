@@ -54,7 +54,7 @@ private theorem shifted_decision (hf : f = locOpposite ∨ f = scaleOpposite)
       (fun n ↦ nullMeasurableSet_eq_fun (hm n).snd.snd (hy n)) ?_
     exact he.mono fun _ hw ↦ hw.mono fun _ hn _ ↦ hn
   have herr : TendstoInMeasure P (fun (n : ℕ) w ↦ √(n:ℝ)*((Q n w).2.2-(-1)) -
-      project (-1) (Z n w)) atTop (fun _ ↦ 0) := by
+      Regular.project (-1) (Z n w)) atTop (fun _ ↦ 0) := by
     rcases hf with rfl|rfl
     · exact regular_shift_error s ht hm h
     exact regular_scale_shift_error s ht hm h
@@ -65,19 +65,24 @@ private theorem shifted_decision (hf : f = locOpposite ∨ f = scaleOpposite)
   apply ExactSelection.sign_bridge hc (measure_singleton _) (B := fun n ↦ {w | Y n w = -1})
   intro η hη
   have hclose : ∀ᶠ i in highProbability P,
-      |√(i.1:ℝ)*((Q i.1 i.2).2.2-(-1)) - project (-1) (Z i.1 i.2)| < η/info (-1) := by
+      |√(i.1:ℝ)*((Q i.1 i.2).2.2-(-1)) - Regular.project (-1) (Z i.1 i.2)| < η/info (-1) := by
     simpa only [highProbability_iff,not_lt,Real.dist_eq,sub_zero] using
       tendstoInMeasure_iff_dist.mp herr _ (div_pos hη hi)
   have hall := (shifted_negative s hf hm h η hη).and (hclose.and heq)
-  refine ⟨_,highProbability_iff.mp hall,?_⟩
-  rintro n w ⟨hneg,hx,he'⟩ hz
+  let G : ℕ → Set Ω := fun n ↦ {w | η < |Z n w| → (Y n w = -1 ↔ Z n w ≤ 0)}
+  refine ⟨G,?_,fun _ _ hg ↦ hg⟩
+  apply (highProbability_iff (P := P) (Q := fun i ↦ i.2 ∈ G i.1)).mp
+  filter_upwards [hall] with i hi
+  obtain ⟨n,w⟩ := i
+  obtain ⟨hneg,hx,he'⟩ := hi
+  intro hz
   change Y n w = -1 ↔ Z n w ≤ 0
   have hz : η ≤ |Z n w| := hz.le
   rw [← he']
   constructor
   · intro hb
     by_contra! hpos
-    rw [hb,sub_self,mul_zero,zero_sub,abs_neg,project,if_pos rfl,
+    rw [hb,sub_self,mul_zero,zero_sub,abs_neg,Regular.project,ite_eq_left rfl,
       max_eq_right (div_pos hpos hi).le,abs_of_pos (div_pos hpos hi)] at hx
     rw [abs_of_pos hpos] at hz
     exact (not_lt_of_ge (div_le_div_of_nonneg_right hz hi.le)) hx
