@@ -230,16 +230,20 @@ inline FatigueResult fatigue_mle_shifted(span x, double mu, double tol, int maxi
     FatigueResult out{nan,nan,nan,0,FatigueStatus::SearchFailure};
     out.transformation_failure=true;return out;
   };
-  if(std::isnan(mu)) return {nan,nan,nan,0,FatigueStatus::Unsupported};
-  if(!std::isfinite(mu)) return {nan,nan,nan,0,FatigueStatus::InvalidInput};
-  if(x.empty() || !(tol>0 && std::isfinite(tol)) || maxit<1 ||
+  const bool free_mu=std::isnan(mu);
+  if((!free_mu && !std::isfinite(mu)) || x.empty() || !(tol>0 && std::isfinite(tol)) || maxit<1 ||
      (!std::isnan(alpha) && !(alpha>0 && std::isfinite(alpha))) ||
      (!std::isnan(beta) && !(beta>0 && std::isfinite(beta))))
     return {nan,nan,nan,0,FatigueStatus::InvalidInput};
   bool constant=true;
   for(double v:x) {
-    if(!std::isfinite(v) || !(v>mu))return {nan,nan,nan,0,FatigueStatus::InvalidInput};
+    if(!std::isfinite(v) || (!free_mu && !(v>mu)))return {nan,nan,nan,0,FatigueStatus::InvalidInput};
     constant=constant && v==x[0];
+  }
+  if(free_mu) {
+    // The joint collapse in the dossier diverges at every minimum, including ties.
+    if(std::isnan(alpha) && std::isnan(beta))return {nan,nan,INFINITY,0,FatigueStatus::Unbounded};
+    return {nan,nan,nan,0,FatigueStatus::Unsupported};
   }
   if(constant && std::isnan(alpha) && std::isnan(beta))return {nan,nan,nan,0,FatigueStatus::Unbounded};
   std::vector<double> shifted(x.size());

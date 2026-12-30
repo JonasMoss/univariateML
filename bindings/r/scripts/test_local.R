@@ -13,7 +13,7 @@ if (nzchar(families)) {
   available <- sub("^test-dist-(.*)\\.R$", "\\1",
                    list.files("tests/testthat", "^test-dist-.*\\.R$"))
   if (any(!ids %in% available)) stop("Unknown test families: ", paste(setdiff(ids, available), collapse = ","))
-  shared <- c("conformance", "golden_regression", "generated-dpqr",
+  shared <- c("conformance", "structural_holds", "golden_regression", "generated-dpqr",
               "scale_equivariance", "frozen", "diagnostics", "audit-input",
               "input_checks", "restricted")
   filter <- paste0("^(", paste(c(paste0("dist-", ids), shared), collapse = "|"), ")$")

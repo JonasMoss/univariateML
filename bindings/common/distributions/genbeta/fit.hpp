@@ -11,6 +11,8 @@ inline FitResult fit_genbeta(cppunivariate::span x, Held shape1_arg = {}, Held s
   const Held shape3 = shape3_arg;
   const double scale = scale_arg.supplied?scale_arg.value:NAN;
 
+  if(scale_arg.supplied && !(scale>0 && std::isfinite(scale)))
+    return invalid_argument(fail("Held `scale` must be a positive finite number."));
   if(!(tol>0)||!std::isfinite(tol)||iterlim<1)
     return invalid_argument(fail("`tol` must be positive and finite and `iterlim` must be positive."));
   std::vector<std::string> fixed;
@@ -46,7 +48,7 @@ const std::string name = "shape3";
   }
 
   const double a=checked_value_0,b=checked_value_1,t=checked_value_2;
-  fixed.push_back("scale");
+  if(scale_arg.supplied)fixed.push_back("scale");
   const auto r=cppunivariate::genbeta_mle(x,scale,tol,iterlim,a,b,t);
   // Preserve the representative's effective dimension for R likelihood criteria.
   if(r.product_ridge)fixed.insert(fixed.end()-1,"shape3");
@@ -61,8 +63,12 @@ const std::string name = "shape3";
       return overridden(std::move(out), static_cast<int>(r.status));
     return with_outcome(std::move(out), o, static_cast<int>(r.status),{{"shape1",shape1_arg.supplied},{"shape2",shape2_arg.supplied},{"shape3",shape3_arg.supplied},{"scale",scale_arg.supplied}});
   };
-  if(r.status==cppunivariate::GenbetaStatus::Unsupported)return done(failure("Estimating scale is not supported. The unrestricted likelihood is unbounded when shape2 is free or below one. With other held shapes, a finite MLE may exist but is not computed. Supply scale."));
-
+  if(r.status==cppunivariate::GenbetaStatus::Unsupported)
+    return done(fail("Estimating scale with shape2 held is not implemented. Supply scale."));
+  if(!scale_arg.supplied && r.status==cppunivariate::GenbetaStatus::InvalidData)
+    return done(fail("Generalized beta requires a nonempty sample of positive finite observations."));
+  if(!scale_arg.supplied && r.status==cppunivariate::GenbetaStatus::Unbounded)
+    return done(stop_failure(fail("With scale and shape2 free the generalized beta likelihood is unbounded at the sample maximum. Supply scale."),{},outcome_payload(o),{}));
 
   if(r.stop_detail.accuracy_stop!=cppunivariate::AccuracyStop::None)return done(stop_failure(failure("genbeta numerical accuracy failure: requested coefficient accuracy cannot be established."),r.stop_detail,outcome_payload(o),{"shape1","shape2","shape3","scale"}));
   if(r.stop_detail.budget_exhausted)return done(stop_failure(fail("Generalized beta certificate budget exhausted; increase iterlim."),r.stop_detail,outcome_payload(o),{"shape1","shape2","shape3","scale"}));
@@ -76,7 +82,7 @@ const std::string name = "shape3";
       if(!std::isnan(b))return done(stop_failure(fail("Generalized beta selects power with the endpoint held: use `mlgenbeta(x, scale = scale, shape2 = 1)`. `mlpower` estimates its endpoint."),r.stop_detail,outcome_payload(o),{"alpha","beta"},"power"));
       return done(stop_failure(fail(r.allfree_certified?"Generalized beta selects a limiting power law. Use `mlpower`.":"Generalized beta selects a limiting power law (uncertified global comparison). Use `mlpower`."),r.stop_detail,outcome_payload(o),{"alpha","beta"},"power"));
     case cppunivariate::GenbetaStatus::Unbounded:return done(stop_failure(fail("Generalized beta requires observations strictly between 0 and scale; constant samples with free beta shapes are not supported (the unrestricted likelihood is unbounded)."),{},outcome_payload(o),{}));
-    case cppunivariate::GenbetaStatus::InvalidData:return done(fail("Generalized beta requires observations strictly between 0 and scale; constant samples with free beta shapes are not supported (the unrestricted likelihood is unbounded)."));
+    case cppunivariate::GenbetaStatus::InvalidData:return done(fail("Generalized beta requires observations strictly between 0 and scale."));
     case cppunivariate::GenbetaStatus::InvalidFixed:return done(fail("Generalized beta held parameters must be positive finite numbers."));
     case cppunivariate::GenbetaStatus::SearchUnresolved: {
       const char* message="Generalized beta search unresolved; increase iterlim or hold shapes.";

@@ -64,6 +64,9 @@ test_that('every holdable subset fits golden data or gives a declared reason', {
         setequal(held, intersect(regular, holdable)), held_sets)
     }
     for (held in held_sets) {
+      # The dedicated structural hold sweep checks every declared exception
+      # in every tier, including its class and reason.
+      if (any(vapply(meta$holds, function(h) setequal(unlist(h$held), held), logical(1)))) next
       # Non-coefficient controls remain as in the golden.
       # Required coefficients are explicit NULL
       # unless held in this subset; regular coefficients use their default.
@@ -88,16 +91,7 @@ test_that('every holdable subset fits golden data or gives a declared reason', {
           expect_match(conditionMessage(fit), 'Estimating size together with both shapes is not implemented.', fixed = TRUE)
           next
         }
-        # Free-coordinate exceptions enumerate exact held sets. Only an
-        # unsupported adapter coefficient covers supersets containing it.
-        exceptions <- Filter(function(h) {
-          hheld <- unlist(h$held)
-          setequal(hheld,held) || (h$status == 'not-implemented' && length(hheld) &&
-            any(!hheld %in% holdable) && all(hheld %in% held))
-        },meta$holds)
-        reasons <- vapply(exceptions, `[[`, '', 'reason')
-        limits <- vapply(meta$limits,function(l) if(!is.null(l$message)) l$message else if(!is.null(l$model)) paste0('ml', l$model) else if(!is.null(l$name)) sub(';.*$', '', sub('^shifted ', '', l$name)) else '', '')
-        declared <- c(reasons,limits)
+        declared <- vapply(meta$limits,function(l) if(!is.null(l$message)) l$message else if(!is.null(l$model)) paste0('ml', l$model) else if(!is.null(l$name)) sub(';.*$', '', sub('^shifted ', '', l$name)) else '', '')
         declared <- declared[nzchar(declared)]
         expect_true(any(vapply(declared,function(reason)
           grepl(tolower(reason),tolower(conditionMessage(fit)),fixed=TRUE),logical(1))),

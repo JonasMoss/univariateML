@@ -47,7 +47,7 @@ test_that("fatigue holds a translated threshold and checks shifted support", {
   expect_equal(attr(translated,"logLik"),attr(base,"logLik"))
   expect_identical(attr(translated,"fixed"),"mu")
   expect_equal(sum(dml(x-5,translated,log=TRUE)),attr(base,"logLik"))
-  expect_error(mlfatigue(x, mu=NULL),"unbounded for every sample with a unique minimum")
+  expect_error(mlfatigue(x, mu=NULL),"unbounded at the sample minimum",class="univariateML_nomle")
   expect_error(mlfatigue(x, mu=min(x)),"strictly above")
   expect_error(mlfatigue(x, mu=Inf),"finite")
 })
