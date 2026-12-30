@@ -2069,6 +2069,25 @@ difference of their gains.
   then uses the common scores and the actual fitted coordinates.
   The proof couples these coordinates to both projections before
   taking the difference of the optimized log likelihoods.
+* **Fractional and regular.** For either orientation with $1/2<t<1$
+  and $-1\le r<1/2$, [FKMLMixedRatio](../../lean/Asymptotics/Families/FKMLMixedRatio.lean)
+  gives physical `joint_gains` and `ratio_law` with the same choice
+  requirements and flag order as the critical–regular case, replacing
+  the critical shape by the fractional one. Replace $G^2/2$ in that
+  formula by the maximum of the compensated Poisson log likelihood at
+  exponent $1/t$. Use the slow information and cone at $(t,r)$. Both
+  gains use the same peak and the same independent Gaussian vector.
+
+  A single location-only maximum supplies the reference displacement.
+  The [power expansion](../../lean/Asymptotics/Families/FKMLMixedGainPower.lean)
+  keeps the logarithm of every gap. The
+  [comparison](../../lean/Asymptotics/Families/FKMLMixedGainReference.lean)
+  bounds the optimized physical gain from above by comparing it directly
+  with the reference and from below by evaluating a feasible trial.
+  At held location the trial adjusts scale, or the fractional shape if
+  scale is held. The [clearance argument](../../lean/Asymptotics/Families/FKMLMixedGainPath.lean)
+  uses the same sample minimum and inverse-gap score as the reference.
+  With the endpoint fixed both comparisons take place at displacement zero.
 * **Two fractional sides.** [FKMLJointLR](../../lean/Asymptotics/Families/FKMLJointLR.lean)
   gives `mle_gain` and `likelihood_ratio` against truth for the full fit
   with both shapes in $(1/2,1)$ in gap units. The
@@ -2142,28 +2161,28 @@ difference of their gains.
   in either orientation is $(E,E)$ for one mean-one exponential $E$.
   Twice the difference tends to zero in probability. This compares
   two nonnested fits and leaves their finer ordering open.
-* **Other edges.** The [mixed peak](../../lean/Asymptotics/Families/FKMLMixedPeak.lean)
-  describes the compensated power criterion. Estimator limits on the mixed
-  and [single-contact](contact.md) edges alone do not
-  identify the optimized physical log total. Uniform-corner comparisons
+* **Other contact fits.** The remaining [single-contact](contact.md)
+  comparisons require the optimized physical log totals, in addition
+  to the estimator limits. Uniform-corner comparisons
   have their own [spacing laws](contact.md). Track further global value
   transfers and common-sample contrasts in
   [#164](https://github.com/JonasMoss/univariateML/issues/164).
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [2b7860049](https://github.com/JonasMoss/univariateML/commit/2b7860049e38cccbbe4402583cecf5dbebcd52f5)
+At [987983d54](https://github.com/JonasMoss/univariateML/commit/987983d5478a909349c4759462747bb683256144)
 the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`,
-`FKMLContactSharedGain`, `FKMLContactShapeGain`, `FKMLCriticalRatio` and
+`FKMLContactSharedGain`, `FKMLContactShapeGain`, `FKMLCriticalRatio`, `FKMLMixedRatio` and
 `FKMLTransitionContrast` including `FKMLLinkedCoverage`,
-`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 109 [typed applications](gain_checks.py)
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 139 [typed applications](gain_checks.py)
 passed. They cover 15 proper regular restrictions, the same 15
-restrictions in each critical–regular orientation, 12 linked inversions,
+restrictions in each critical–regular and fractional–regular orientation,
+12 linked inversions,
 ten single-contact applications and the 14 proper nonempty restrictions
 against the full fit for each
 of the double-critical and two critical–fractional orientations. The mask labels always
 list location, scale, left shape and right shape. The transitive check
-found 581 modules, 8,351 theorems and no axioms outside `propext`,
+found 586 modules, 8,384 theorems and no axioms outside `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds
