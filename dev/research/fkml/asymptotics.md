@@ -2075,6 +2075,50 @@ difference of their gains.
   A singleton retains only the critical gain for the critical shape,
   or only the Poisson gain otherwise. All projections use the same
   peak, critical normal and vector of shape scores.
+* **One free shape.** With location, positive scale and either shape
+  $t\in[-1,1]$ held at truth, [FKMLShapeGain](../../lean/Asymptotics/Families/FKMLShapeGain.lean)
+  proves `gain_law` for the remaining shape $r\in[-1,1/2)$. For an a.e.
+  measurable choice maximizing almost surely eventually, the log gain
+  over truth converges to $Z^2/(2J)$ if $r>-1$, and to
+  $\max(0,Z)^2/(2J)$ if $r=-1$. Here $Z\sim N(0,J)$ and $J$ is the
+  corresponding scalar information. The
+  [relative bounds](selection.md#one-free-shape) control both gain and
+  exact equality at the lower bound. The proof uses the same score for
+  both, including when the opposite shape is critical or at contact.
+* **Both shapes free at a single contact with location and scale held.**
+  In either orientation, let the true shapes be $1$ and $r$ with
+  $-1\le r<1$. The [physical fit](../../lean/Asymptotics/Families/FKMLContactShapeGain.lean)
+  eventually agrees almost surely with the fit that holds the first
+  shape at one and optimizes only $r$. The extra log likelihood is
+  exactly zero from then on. When $r<1/2$, the gain over truth has the
+  one-shape law above. Both conclusions are pointwise in the true parameters.
+* **Location alone free at one contact.** In either orientation and
+  any physical units, the [optimized gain](../../lean/Asymptotics/Families/FKMLContactLocationGain.lean)
+  over truth tends to an exponential variable of mean one for every
+  fixed $-1\le r<1$ opposite the contact. In true scale units let $m$
+  be the minimum gap from the contact. The
+  [log density increment](../../lean/Asymptotics/Families/FKMLContactLocationSlope.lean)
+  is exactly $m$ times a location score at an intermediate probability,
+  even for the observation at the fitted endpoint. The
+  [uniform mean](../../lean/Asymptotics/Families/FKMLContactLocationMean.lean)
+  tends to $1/2$ using an integrable power bound. Thus the
+  [gain on that sample](../../lean/Asymptotics/Families/FKMLContactTranslationGain.lean)
+  is $nm/2+o_P(1)$, where $nm$ tends to an exponential of rate $1/2$.
+* **Scale alone and its contrast with location alone.** Fix the same
+  shapes and use the same observations. The
+  [scale-only gain](../../lean/Asymptotics/Families/FKMLContactScaleGain.lean)
+  is also $nm/2+o_P(1)$. With high probability the scale in true
+  scale units is $1-m$. For each observation the
+  [log increment](../../lean/Asymptotics/Families/FKMLContactScaleSlope.lean)
+  equals $\log(1-m)$ times a scale score at an intermediate scale.
+  Cauchy's mean value theorem uses log absolute distance from the
+  center. At the center the score is $-1$ and only the density
+  normalizer changes. The [mean score](../../lean/Asymptotics/Families/FKMLContactScaleWindow.lean)
+  tends to $-1/2$ even though the intermediate scales can differ.
+  The [joint limit](../../lean/Asymptotics/Families/FKMLContactSharedGain.lean)
+  in either orientation is $(E,E)$ for one mean-one exponential $E$.
+  Twice the difference tends to zero in probability. This compares
+  two nonnested fits and leaves their finer ordering open.
 * **Other edges.** The [mixed peak](../../lean/Asymptotics/Families/FKMLMixedPeak.lean)
   describes the compensated power criterion. Estimator limits on the mixed,
   critical–regular and [single-contact](contact.md) edges alone do not
@@ -2085,15 +2129,17 @@ difference of their gains.
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [8cc37c57c](https://github.com/JonasMoss/univariateML/commit/8cc37c57ca8ef4642b19e56dab3b9545f8fd4727)
-the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`
-and `FKMLTransitionContrast` including `FKMLLinkedCoverage`,
-`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 69 [typed applications](gain_checks.py)
-passed. They cover 15 proper regular restrictions, 12 linked inversions
-and the 14 proper nonempty restrictions against the full fit for each
+At [b5133d0ea](https://github.com/JonasMoss/univariateML/commit/b5133d0ea8e027dba3d8e6de58402bc29810a5b9)
+the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`,
+`FKMLContactSharedGain`, `FKMLContactShapeGain` and `FKMLTransitionContrast`
+including `FKMLLinkedCoverage`,
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 79 [typed applications](gain_checks.py)
+passed. They cover 15 proper regular restrictions, 12 linked inversions,
+ten single-contact applications and the 14 proper nonempty restrictions
+against the full fit for each
 of the three critical pairs described above. The mask labels always
 list location, scale, left shape and right shape. The transitive check
-found 430 modules, 7,026 theorems and no axioms outside `propext`,
+found 510 modules, 7,747 theorems and no axioms outside `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds

@@ -11,7 +11,7 @@ set_option linter.style.header false
 # FKML inverse control when only the slow shape varies
 
 ## Deviations
-Issue #114. The fast shape is on the left. Holding that shape, location
+Issue #114. The fixed shape is on the left. Holding that shape, location
 and scale fixed keeps the left endpoint fixed. At small probabilities the
 right-tail quantile cost is of order at most the probability itself.
 -/
@@ -131,7 +131,7 @@ private theorem slow_ready_right (hb : q.2.2 < 1) (hc : 0 < c) (hbc : q.2.2 < c)
 
 /-- The local inverse radius on both tails can use an exponent below one
 half, regardless of the fast shape. -/
-theorem slow_ready_tails (ha : q.2.1 ∈ Ioc (1 / 2 : ℝ) 1)
+theorem slow_ready_tails (ha : q.2.1 ∈ Icc (-1 : ℝ) 1)
     (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) {c : ℝ} (hc : 0 < c) (hbc : q.2.2 < c) :
     ∃ d > (0 : ℝ), ∀ p ∈ Ioo (0 : ℝ) 1, p ∉ core d →
       SlowReady q p (min p (1 - p) ^ c) := by

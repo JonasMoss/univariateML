@@ -51,15 +51,24 @@ def contact(mask, bits, right):
     loc, scale, free, opp = mask
     side, shape = ("right", "1") if right else ("left", "2")
     fixed = not (loc or scale)
-    if not (opp if fixed else free):
+    shifted = loc != scale and opp and not free
+    if not (opp if fixed else free or shifted):
         return
-    t = "-1" if fixed else "t"
+    t = "-1" if fixed or shifted else "t"
     p = f"((m, σ), {t}, 1)" if right else f"((m, σ), 1, {t})"
     flags = "⟨" + ", ".join(str(v).lower() for v in mask) + "⟩"
     hyp = (f"(hp : {p} ∈ domain) (s : IIDSample P unitLaw)\n    "
            "(Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)\n    "
            f"(h : FKMLMixed.MultiFit s hp {str(right).lower()} {flags} Q)")
-    if fixed:
+    if shifted:
+        which = "(.inl rfl)" if loc else "(.inr rfl)"
+        sample = "(orientedRight s)" if right else "s"
+        emit(f"shift_{side}_{bits}", hyp,
+             f"(∀ᶠ i in highProbability P, (Q i.1 i.2).2.{shape} = -1 ↔\n    "
+             f"normalizedScore {sample} (FKMLRegular.rightScore 1 (-1)) i.1 i.2 ≤ 0) ∧\n    "
+             f"Tendsto (fun n ↦ P {{w | (Q n w).2.{shape} = -1}}) atTop (𝓝 (1 / 2))",
+             f"exact {side}_shift_selection s {which} hm h")
+    elif fixed:
         emit(f"lower_{side}_{bits}", hyp,
              f"Tendsto (fun n ↦ P {{w | (Q n w).2.{shape} = -1}}) atTop (𝓝 (1 / 2))",
              f"exact {side}_lower_probability s hm h")
@@ -72,9 +81,35 @@ def contact(mask, bits, right):
              f"exact {side}_clearance s ht hm h rfl {movable}")
 
 
+def single_shape(left):
+    """The other shape ranges over the whole fitted interval, including one half."""
+    bits, slot, flag = ("0010", 1, "true") if left else ("0001", 2, "false")
+    fixed = "none (some t)" if left else "(some t) none"
+    name = "FKMLMixed.SingleShape"
+    for lower in (False, True):
+        r = "-1" if lower else "a"
+        pair = f"{r}, t" if left else f"t, {r}"
+        p = f"((m, σ), {pair})"
+        hyp = (f"(hp : {p} ∈ domain) (s : IIDSample P unitLaw)\n    "
+               f"(Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)\n    "
+               f"(hf : FKMLMixed.HeldFit s hp m (some σ) {fixed} Q)")
+        if lower:
+            emit(f"shape_lower_{bits}", hyp,
+                 f"Tendsto (fun n ↦ P {{w | (Q n w).2.{slot} = -1}}) atTop (𝓝 (1 / 2))",
+                 f"exact {name}.lower_probability s {flag} hp rfl (a := "
+                 f"{'none' if left else 'some t'}) (b := {'some t' if left else 'none'}) rfl rfl hf hm")
+        else:
+            emit(f"shape_gain_{bits}", hyp + " (ha : a ∈ Ico (-1 : ℝ) (1 / 2))",
+                 f"TendstoInDistribution (FKMLRegular.sampleGain s {p} Q) atTop\n    "
+                 f"({name}.gain ({name}.variance t a) a) (fun _ ↦ P)\n    "
+                 f"(ProbabilityTheory.gaussianReal 0 ({name}.variance t a).toNNReal)",
+                 f"exact {name}.gain_law s {flag} hp ha (a := "
+                 f"{'none' if left else 'some t'}) (b := {'some t' if left else 'none'}) rfl rfl hf hm")
+
+
 if __name__ == "__main__":
     for module in ("UniqueSample", "ContactLowerSelection", "ContactClearanceLaw",
-                   "UniformSelection"):
+                   "UniformSelection", "ShapeGain", "ContactShiftSelection"):
         print(f"import Asymptotics.Families.FKML{module}")
     print("""
 open Set MeasureTheory Filter Topology Asymptotics Asymptotics.Face
@@ -92,4 +127,6 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
             for flag in (False, True):
                 uniqueness(mask, bits, flag)
                 contact(mask, bits, flag)
+    for left in (False, True):
+        single_shape(left)
     print("end SelectionChecks")

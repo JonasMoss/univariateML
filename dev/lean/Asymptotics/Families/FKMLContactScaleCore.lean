@@ -32,20 +32,20 @@ theorem scale_continuous {u : ℝ} (hu : u ∈ Ioo (0:ℝ) 1) :
   fun_prop (disch := first | left; positivity | positivity)
 
 include hr in
-theorem fitted_score_core (hd : 0 < d) (F : ℝ → ℝ → ℝ)
+theorem fitted_score_core_at {ε : ℝ} (he : 0 < ε) (hd : 0 < d) (F : ℝ → ℝ → ℝ)
     (hc : ∀ p ∈ Ioo (0:ℝ) 1, ContinuousAt (fun z : ℝ × ℝ ↦ F z.1 z.2) (r,p)) :
     ∀ᶠ q in 𝓝 (trueParam 1 r), ∀ p ∈ core d, ∀ v ∈ Ioo (0:ℝ) 1, q ∈ domain →
       physical q v = physical (trueParam 1 r) p →
-      |F q.2.2 v - F r p| < 1/8 := by
+      |F q.2.2 v - F r p| < ε := by
   let x := trueParam 1 r
   have hx := (truth_mem (show r ∈ Icc (-1:ℝ) 1 from ⟨hr.1,hr.2.le⟩) scaleOnly).1
   apply (isCompact_Icc (a:=d) (b:=1-d)).eventually_forall_of_forall_eventually
     (P:=fun q p ↦ ∀ v ∈ Ioo (0:ℝ) 1, q ∈ domain → physical q v = physical x p →
-      |F q.2.2 v - F r p| < 1/8)
+      |F q.2.2 v - F r p| < ε)
   intro p hp
   have hu : p ∈ Ioo (0:ℝ) 1 := ⟨hd.trans_le hp.1,hp.2.trans_lt (sub_lt_self _ hd)⟩
   have hF := hc p hu
-  obtain ⟨δ,hδ,hclose⟩ := Metric.continuousAt_iff.mp hF (1/16) (by norm_num)
+  obtain ⟨δ,hδ,hclose⟩ := Metric.continuousAt_iff.mp hF (ε/2) (half_pos he)
   let a := min (δ/2) (min (p/2) ((1-p)/2))
   have ha : 0 < a := by
     have := hu.1
@@ -69,17 +69,25 @@ theorem fitted_score_core (hd : 0 < d) (F : ℝ → ℝ → ℝ)
     (physical_strictMono hx hl hu (sub_lt_self _ ha)),hP.tendsto.eventually_lt hH.tendsto
     (physical_strictMono hx hu hh (lt_add_of_pos_right _ ha)),
     Metric.tendsto_nhds.mp hB.tendsto δ hδ,
-    Metric.tendsto_nhds.mp hC.tendsto (1/16) (by norm_num)] with z h1 h2 hB' h3 v hv hz he
+    Metric.tendsto_nhds.mp hC.tendsto (ε/2) (half_pos he)] with z h1 h2 hB' h3 v hv hz he
   have h₁ := (physical_strictMono hz).lt_iff_lt hl hv |>.mp (he.symm ▸ h1)
   have h₂ := (physical_strictMono hz).lt_iff_lt hv hh |>.mp (he.symm ▸ h2)
   have h4 := hclose (x:=(z.1.2.2,v)) (by
     rw [Prod.dist_eq,max_lt_iff]
     exact ⟨hB',by rw [Real.dist_eq,abs_lt]; constructor <;> linarith⟩)
   rw [Real.dist_eq,abs_lt] at h4
-  change dist (F r z.2) (F r p) < 1/16 at h3
+  change dist (F r z.2) (F r p) < ε/2 at h3
   rw [Real.dist_eq,abs_lt] at h3
   rw [abs_lt]
   constructor <;> linarith only [h3,h4]
+
+include hr in
+theorem fitted_score_core (hd : 0 < d) (F : ℝ → ℝ → ℝ)
+    (hc : ∀ p ∈ Ioo (0:ℝ) 1, ContinuousAt (fun z : ℝ × ℝ ↦ F z.1 z.2) (r,p)) :
+    ∀ᶠ q in 𝓝 (trueParam 1 r), ∀ p ∈ core d, ∀ v ∈ Ioo (0:ℝ) 1, q ∈ domain →
+      physical q v = physical (trueParam 1 r) p →
+      |F q.2.2 v - F r p| < 1/8 :=
+  fitted_score_core_at hr (by norm_num : (0 : ℝ) < 1/8) hd F hc
 
 include hr in
 theorem scale_core (hd : 0 < d) :

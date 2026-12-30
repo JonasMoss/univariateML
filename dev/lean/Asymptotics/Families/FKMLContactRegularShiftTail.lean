@@ -81,7 +81,7 @@ theorem shifted_slow_bounds_two_sided (ht : t ∈ Ico (-1:ℝ) (1/2)) :
           0 < density (physical (trueParam 1 t) u) (move (trueParam 1 t) (x • slowAxis)) →
           residual (trueParam 1 t) (x • slowAxis) u ≤ x ^ 2 * B p) := by
   obtain ⟨c,hc,d,hd,δ,hδ,h⟩ := slow_bounds_explicit (q:=trueParam 1 t) one_pos
-    (show (1:ℝ) ∈ Ioc (1/2:ℝ) 1 from ⟨by norm_num,le_rfl⟩) ht
+    (show (1 : ℝ) ∈ Icc (-1 : ℝ) 1 by norm_num) ht
   obtain ⟨S,hS,h₂,hb⟩ := rightScore_shift_bound_two_sided ht.2
   let W := powerWeight c c 200
   let V := powerWeight d d 200

@@ -141,6 +141,14 @@ public import Asymptotics.Families.FKMLContactShapeOrder
 public import Asymptotics.Families.FKMLContactShape
 public import Asymptotics.Families.FKMLContactPin
 public import Asymptotics.Families.FKMLContactLocation
+public import Asymptotics.Families.FKMLContactSharedGain
+public import Asymptotics.Families.FKMLContactScaleGain
+public import Asymptotics.Families.FKMLContactScaleWindow
+public import Asymptotics.Families.FKMLContactScaleSlope
+public import Asymptotics.Families.FKMLContactLocationGain
+public import Asymptotics.Families.FKMLContactTranslationGain
+public import Asymptotics.Families.FKMLContactLocationMean
+public import Asymptotics.Families.FKMLContactLocationSlope
 public import Asymptotics.Families.FKMLContactRegularScore
 public import Asymptotics.Families.FKMLContactRegularCompare
 public import Asymptotics.Families.FKMLContactRegular
@@ -620,6 +628,10 @@ public import Asymptotics.Families.FKMLSlowUpper
 public import Asymptotics.Families.FKMLSlowInfo
 public import Asymptotics.Families.FKMLSlowCore
 public import Asymptotics.Families.FKMLSlowExpansion
+public import Asymptotics.Families.FKMLShapeComparison
+public import Asymptotics.Families.FKMLShapeDecision
+public import Asymptotics.Families.FKMLShapeGain
+public import Asymptotics.Families.FKMLContactShapeGain
 public import Asymptotics.Families.FKMLSlowSlice
 public import Asymptotics.Families.FKMLSlowCriterion
 public import Asymptotics.Families.FKMLSlowOptimizer
@@ -770,6 +782,10 @@ public import Asymptotics.Families.FKMLProfileWilks
 public import Asymptotics.Families.FKMLUnique
 public import Asymptotics.Families.FKMLUniqueSample
 public import Asymptotics.Families.FKMLContactLowerSelection
+public import Asymptotics.Families.FKMLContactLowerTail
+public import Asymptotics.Families.FKMLContactShiftSelection
+public import Asymptotics.Families.FKMLContactShiftNegative
+public import Asymptotics.Families.FKMLContactLowerWindow
 public import Asymptotics.Families.FKMLContactSharpClearance
 public import Asymptotics.Families.FKMLContactClearanceLaw
 public import Asymptotics.Basic.BinaryDecision
