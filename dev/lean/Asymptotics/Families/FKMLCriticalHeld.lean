@@ -27,26 +27,41 @@ namespace Asymptotics.FKMLCritical
 
 variable {q z : Chart} {f : Free} {R e b : ℝ}
 
-private theorem scaled_trial (hq : q ∈ domain) (ht : q.2.1 = 1/2)
-    (hr : q.2.2 ∈ Ico (-1:ℝ) (1/2)) (hl : f.loc = false)
+theorem scaled_trial_closed (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1/2 : ℝ) 1)
+    (hr : q.2.2 ∈ Ico (-1:ℝ) (1/2))
     (hR : 0 < R) (he : e ∈ Ioc (0:ℝ) 1) :
-    ∀ᶠ n : ℕ in atTop, ∀ (Y : V) (b : ℝ), Y ∈ cone (1/2) q.2.2 f → ‖Y‖ ≤ R →
-      |b| ≤ 1/4 → √(n:ℝ)*|b| ≤ e/4 → (f.scale = false → f.fast = false → b = 0) →
+    ∀ᶠ n : ℕ in atTop, ∀ (Y : V) (b : ℝ), Y ∈ cone q.2.1 q.2.2 f → ‖Y‖ ≤ R →
+      |b| ≤ 1/4 → 2*|b| ≤ 1-q.2.1 → √(n:ℝ)*|b| ≤ e/4 → (f.active = false → b = 0) →
       ∃ y : V, multiChart false q b y ∈ domain ∩ multiHolds f q ∧
         ‖√(n:ℝ) • y - Y‖ ≤ e ∧ ‖√(n:ℝ) • y‖ ≤ R+1 ∧ ‖y‖ ≤ (R+1)/√(n:ℝ) := by
   have lim (A : ℝ) : Tendsto (fun n : ℕ ↦ A / √(n:ℝ)) atTop (𝓝 0) :=
     tendsto_const_nhds.div_atTop (tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)
+  have hfree : f.loc = true → f.loc = false → f.scale = true ∧ f.fast = true := by
+    intro h h'; simp [h] at h'
   filter_upwards [FKMLRegular.shape_recovery hr R, eventually_gt_atTop 0,
+    (lim R).eventually (ge_mem_nhds (sub_pos.mpr ht.2)),
+    eventually_all.mpr (fun h : f.loc = true ↦ multiChart_trial_closed hq ht hr (hfree h) R),
     (lim R).eventually_lt_const (by norm_num : (0:ℝ) < 1/4),
-    (lim (16*R^2)).eventually_lt_const (half_pos he.1)] with n hs hn h1 h2 Y b hy hY hb hb' hf
+    (lim (16*R^2)).eventually_lt_const (half_pos he.1)] with n hs hn htop hfree' h1 h2 Y b hy hY hb hbb hb' hf
   let N := √(n:ℝ)
   have hp : 0 < N := sqrt_pos.mpr (by exact_mod_cast hn)
   let v := N⁻¹ • Y
   have hv : ‖v‖ ≤ R/N := by
     rw [show ‖v‖ = ‖Y‖/N by simp [v,norm_smul,abs_of_pos hp,div_eq_inv_mul]]
     exact div_le_div_of_nonneg_right hY hp.le
-  obtain ⟨y,hd,hdist⟩ := held_trial hq ht hl (cone_scale hy (inv_nonneg.mpr hp.le))
-    (hs _ ((PiLp.norm_apply_le Y 2).trans hY) hy.2.2.2.2) (hv.trans h1.le) hb hf
+  have hv' := cone_scale hy (inv_nonneg.mpr hp.le)
+  have htrial : ∃ y : V, multiChart false q b y ∈ domain ∩ multiHolds f q ∧
+      ‖y-v‖ ≤ 2*|b| + 16*‖v‖^2 := by
+    cases hl : f.loc with
+    | false =>
+      exact held_trial_closed hq ht hl hv'
+        (hs _ ((PiLp.norm_apply_le Y 2).trans hY) hy.2.2.2.2) (hv.trans h1.le)
+        hb (hv.trans htop) hbb (fun h₁ h₂ ↦ hf (by simp [Free.active, hl, h₁, h₂]))
+    | true =>
+      refine ⟨v, ?_, by rw [sub_self, norm_zero]; positivity⟩
+      simpa only [hl, Bool.not_true] using
+        hfree' hl b (by linarith [(abs_le.mp hb).1]) Y hy hY
+  obtain ⟨y,hd,hdist⟩ := htrial
   have hsmall : ‖N • y - Y‖ ≤ e := by
     rw [← show N • v = Y from smul_inv_smul₀ hp.ne' Y, ← smul_sub, norm_smul,
       Real.norm_eq_abs,abs_of_pos hp]
@@ -62,13 +77,20 @@ private theorem scaled_trial (hq : q ∈ domain) (ht : q.2.1 = 1/2)
   rw [norm_smul,Real.norm_eq_abs,abs_of_pos hp] at hy'
   exact (le_div_iff₀' hp).mpr hy'
 
-private theorem scaled_distance (hq : q ∈ domain) (ht : q.2.1 = 1/2) (hl : f.loc = false)
+theorem scaled_distance_closed (hq : q ∈ domain) (ht : q.2.1 ∈ Ico (1/2 : ℝ) 1)
     {N : ℝ} (hp : 0 < N) (he : 16 ≤ e*N) (hb : N*|b| ≤ e/4)
     (hz : z ∈ domain ∩ multiHolds f q)
     (hn : ‖multiCoord false q z‖ ≤ 1/4) (hm : |shift q z| ≤ 1/4) :
-    ∃ U ∈ cone (1/2) q.2.2 f, ‖N • multiCoord false q z - U‖ ≤
+    ∃ U ∈ cone q.2.1 q.2.2 f, ‖N • multiCoord false q z - U‖ ≤
       2*|N*(shift q z-b)| + e*(1+‖N • multiCoord false q z‖^2) := by
-  obtain ⟨u,hu,hd⟩ := held_distance hq ht hl hz hn hm
+  have hd' : ∃ u ∈ cone q.2.1 q.2.2 f, ‖multiCoord false q z - u‖ ≤
+      2*|shift q z| + 16*‖multiCoord false q z‖^2 := by
+    cases hl : f.loc with
+    | false => exact held_distance_closed hq ht hl hz hn hm
+    | true =>
+      refine ⟨multiCoord false q z, ?_, by rw [sub_self, norm_zero]; positivity⟩
+      simpa [hl] using multiCoord_mem hq (by linarith [ht.1]) hz (by simp [hl]) 1
+  obtain ⟨u,hu,hd⟩ := hd'
   refine ⟨N • u, cone_scale hu hp.le, ?_⟩
   rw [← smul_sub, norm_smul, norm_smul, Real.norm_eq_abs, abs_of_pos hp, abs_mul,abs_of_pos hp]
   have ha : |shift q z| ≤ |shift q z-b| + |b| := by simpa using abs_add_le (shift q z-b) b
@@ -162,7 +184,7 @@ theorem held_limit_and_score (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq
   filter_upwards [hw,hcw,hsw,htw,href,hconv.2.1.eventually (ge_mem_nhds hτ),
     hconv.2.2.eventually (ge_mem_nhds hτ),reference_rates (R := R+1) hK he0 hτ,
     reference_rates (R := R+1) (K := 1) one_pos (show 0 < 2*(e/4)^2 by positivity) hτ,
-    scaled_trial hz htZ hr hl hR he,hN,eventually_gt_atTop 0]
+    scaled_trial_closed (f:=f) hz ht' hr hR he,hN,eventually_gt_atTop 0]
     with n hF hn hs htrial hB' hm' hx' hrate hrate' htr hN hn0 hsep hbase' hboth
   simp only [Function.comp_apply, Prod.norm_def, Real.norm_eq_abs, max_le_iff] at hbase' hboth
   let v := orient d (Q n w)
@@ -193,11 +215,12 @@ theorem held_limit_and_score (s : IIDSample P unitLaw) (d : Bool) (f : Free) (hq
       (matrixInformation (moments_closed (by constructor <;> norm_num :
         (1/2:ℝ) ∈ Ico (1/2) 1) hr).posDef) Z).1
   simp only [τ,le_min_iff] at hm' hx' hbτ hyτ
-  obtain ⟨y,hyD,hTY,hT,hy'⟩ := htr Y b hy hY hbτ.1 hbn (by
-    intro h₁ h₂; simp [b,Free.active,hl,h₁,h₂])
+  obtain ⟨y,hyD,hTY,hT,hy'⟩ := htr Y b (by rwa [htZ]) hY hbτ.1
+    (by linarith [hbτ.1]) hbn (by intro h; simp [b,h])
   have hv : v ∈ domain ∩ multiHolds f z := ⟨orient_domain d hF.1.1,hF.1.2⟩
-  obtain ⟨U,hU,hX⟩ := scaled_distance hz htZ hl hnp
+  obtain ⟨U,hU,hX⟩ := scaled_distance_closed hz ht' hnp
     (by rw [mul_comm]; exact (div_le_iff₀ he0).mp hN) hbn hv hx'.1 hm'.1
+  rw [htZ] at hU
   have hdata : MultiData false z (fun i ↦ a.obs i w) n m b x y := by
     refine htrial b hbR ?_ y hy' (by simp) hyD
     by_cases hact : f.active = true
