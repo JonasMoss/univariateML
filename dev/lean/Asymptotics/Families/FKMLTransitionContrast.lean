@@ -2,6 +2,7 @@ module
 
 public import Asymptotics.Families.FKMLDoubleRatio
 public import Asymptotics.Families.FKMLTransitionOneRatio
+import all Asymptotics.Families.FKMLTransitionCompetitive
 import Mathlib.Tactic
 
 set_option linter.style.header false
@@ -36,7 +37,7 @@ def Restriction.mask : Restriction → Free
   | .many f _ => f
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    (s : IIDSample P unitLaw) {t : ℝ} (ht : t ∈ Ioo (1/2 : ℝ) 1)
+    (s : IIDSample P unitLaw) {t : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
     {Q T : ℕ → Ω → Chart}
 
 /-- Twice the gain in the common experiment. -/
@@ -69,7 +70,8 @@ theorem total_control (a : Restriction) (hm : ∀ n, AEMeasurable (Q n) P)
       with i hi hj hn
     rw [truth_total s ht, ← EReal.coe_add] at hj
     simp only [totalRatio, ite_eq_left hn, hj, truth_total s ht, EReal.toReal_coe,
-      add_sub_cancel_left, withGain, twiceValue, ← mul_sub, abs_mul, abs_of_pos zero_lt_two]
+      add_sub_cancel_left, withGain, twiceValue, ← mul_sub, abs_mul,
+      abs_of_pos (zero_lt_two : (0 : ℝ) < 2)]
     exact (mul_comm (2 : ℝ) _).trans_lt ((lt_div_iff₀ zero_lt_two).mp hi.2.2)
 
 theorem joint_totals (a b : Restriction)
