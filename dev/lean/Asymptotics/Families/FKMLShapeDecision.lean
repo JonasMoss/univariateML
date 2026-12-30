@@ -88,15 +88,15 @@ theorem lower_iff (d : Bool) (hq : q ∈ domain)
   rw [← hx, ← hr]
   apply sign_test hi (h.feasible hr)
   · have hl := h.lower 0 (by simp) (by simp)
-    simp [cost] at hl
-    exact le_trans (le_add_of_nonneg_left hl) h.upper
+    have hl' : 0 ≤ sampleGain s q Q n w := by simpa [cost] using hl
+    exact le_trans (le_add_of_nonneg_left hl') h.upper
   intro he v hv
   have hup := h.upper
   change _ + cost _ _ X ≤ _ * X ^ 2 at hup
   change X = 0 at he
   rw [he] at hup
-  simp [cost] at hup
-  exact le_trans (neg_le_neg (add_le_of_nonpos_left hup))
+  have hup' : sampleGain s q Q n w ≤ 0 := by simpa [cost] using hup
+  exact le_trans (neg_le_neg (add_le_of_nonpos_left hup'))
     (h.lower v (by rw [abs_of_nonneg hv.1]; exact hv.2) (fun _ ↦ hv.1))
 
 theorem lower_probability (d : Bool) (hq : q ∈ domain)
