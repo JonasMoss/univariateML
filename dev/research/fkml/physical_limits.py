@@ -94,10 +94,9 @@ def contact_case(regime, right, mask, p):
             unfold += ["FKMLTransition.reflected", "FKMLTransition.reflectChart"]
     if unfold and not right and "tripleShift" not in unfold:
         unfold.append("edge")
-    defs = ", ".join(unfold)
+    reduce = f"unfold {' '.join(unfold)}; " if unfold else ""
     if "_pair_" in name:
-        defs += ", Bool.false_eq_true, ↓reduceIte"
-    reduce = f"simp only [{defs}]; " if defs else ""
+        reduce += "simp only [Bool.false_eq_true, ↓reduceIte]; "
     eq = ", ".join([*unfold, "he"])
     return f"""(Completion.law ({bridge} s hm h)
     (fun M hm h ↦ {name} {args})
@@ -138,7 +137,20 @@ def case(regime, right, mask):
     print(f"""def {label} (hp : {p} ∈ domain)
     (h : FKMLMixed.MultiFit s hp {flag(fast_right)} {flags} Q) :=
   {body}
+run_cmd do
+  let ci ← Lean.getConstInfo ``{label}
+  unless ci.type.getForallBody.isAppOf ``MeasureTheory.TendstoInDistribution do
+    throwError "Expected convergence in distribution for {label}"
 #print axioms {label}
+""")
+    # RC with only the regular shape free fixes the critical end. Also
+    # check simultaneous lower/upper constraints for RE with both free.
+    if (regime, bits) in {("RC", "0001"), ("RC", "1111"),
+                          ("RE", "0011"), ("RE", "1111")}:
+        truth = p.replace("t", "(-1)")
+        print(f"""#check fun (hp : {truth} ∈ domain)
+    (h : FKMLMixed.MultiFit s hp {flag(fast_right)} {flags} Q) ↦
+  {label} (s := s) (hm := hm) (t := -1) (hr := by constructor <;> norm_num) hp h
 """)
 
 
@@ -156,6 +168,9 @@ open Set Real MeasureTheory ProbabilityTheory Asymptotics Asymptotics.FKMLFracti
 open Asymptotics.FKMLGlobal Asymptotics.FKMLUnits Asymptotics.FKMLContact
 open Asymptotics.Threshold Asymptotics.Endpoint
 namespace PhysicalChecks
+
+-- Use inferred types to check the actual conclusion of each application.
+set_option linter.defProp false
 
 attribute [local instance] poissonLaw_probability
 local instance : IsProbabilityMeasure (expMeasure (1/2)) :=
