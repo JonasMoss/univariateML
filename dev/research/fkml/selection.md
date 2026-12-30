@@ -147,6 +147,11 @@ other shape face separated from truth.
   estimated, the same score equivalence as above holds with probability
   tending to one. The limiting probability of exact binding is $1/2$.
   See [`left_shift_selection` and `right_shift_selection`](../../lean/Asymptotics/Families/FKMLContactShiftSelection.lean).
+* For $1/2\le r<1$ with the contact shape free, suppose both physical
+  coefficients are free, or one is free and the opposite shape is free.
+  Then [the inward score decides exact contact](#the-gaussian-decision-at-a-fast-opposite-endpoint)
+  with high probability. The probability of exact equality to one tends
+  to $1/2$ in all eight physical cases.
 * With **location or scale free and the contact shape free**, the
   [stationary score proof](../../lean/Asymptotics/Families/FKMLContactSharpClearance.lean)
   gives `pin_iff` and `sharp_clearance`. In both physical orientations
@@ -201,6 +206,38 @@ Normally $b_n=\sqrt n$, giving $D=O_P(n^{-3/2})$. Exactly when the
 opposite shape is held, $r\ge1/2$ and just one of location and scale
 is free alongside the contact shape, use $b_n=\sqrt{n\log n}$ at
 $r=1/2$ and $b_n=n^r$ for $r>1/2$.
+
+### The Gaussian decision at a fast opposite endpoint
+
+Write $Z=(Z_a,Z_b)$ for the normalized shape scores at fixed endpoints.
+For the four masks below define $T=-(Z_a+wZ_b)$, with $B,C$ the
+cross information and opposite shape information in these coordinates.
+For a right contact apply the same rule to reflected observations.
+[The physical theorems](../../lean/Asymptotics/Families/FKMLContactFastFaceSelection.lean)
+give $\Pr\{(\hat a=1)\Longleftrightarrow(T\le0)\}\to1$. The
+[score calculation](../../lean/Asymptotics/Families/FKMLContactFastFaceSign.lean)
+proves centering and strictly positive variance, hence probability
+$1/2$ for either decision.
+
+| Free physical coefficients | Opposite shape | $w$ |
+| --- | --- | ---: |
+| Location and scale | Free | $-B/C$ |
+| Location and scale | Held | $0$ |
+| Location | Free | $-r^2$ |
+| Scale | Free | $r$ |
+
+A positive limiting $T$ gives a strictly negative projected contact
+coordinate. For negative $T$ the residual derivative toward one is
+strictly positive. To exclude an arbitrarily small slack optimum,
+[vary the shapes with both endpoints fixed](../../lean/Asymptotics/Families/FKMLContactFastFaceStationary.lean).
+A slack maximum has zero derivative. Restoring the actual contact from
+the regularized minimum changes this derivative from below by at most
+$o_P(\sqrt n)$. At the minimum the derivative is [bounded from below](../../lean/Asymptotics/Families/FKMLContactFastFacePoint.lean)
+even for arbitrarily small positive clearance. Away from the minimum
+the log odds change only through the left gap and the
+[sum of the errors](../../lean/Asymptotics/Families/FKMLContactFastFaceSum.lean)
+is $O_P((1+\log n)n^{2/5})$. The [gradient comparison](../../lean/Asymptotics/Families/FKMLContactFastFaceResidual.lean)
+now excludes slackness outside a shrinking score strip.
 
 ### Exact selection with a moving endpoint
 
@@ -434,20 +471,21 @@ python3 dev/research/fkml/atlas_check.py
 ```
 
 * The [selection audit](audit_selection.sh) at
-  [4119ee806](https://github.com/JonasMoss/univariateML/commit/4119ee806660cecb91d78793c7b4c4ea61070f66)
+  [6b00db1fc](https://github.com/JonasMoss/univariateML/commit/6b00db1fc8ef655d40cf94b368c6c1adf18a24c8)
   builds `FKMLUniqueSample`, `FKMLShapeGain`,
   `FKMLContactLowerSelection`, `FKMLContactShiftSelection`,
-  `FKMLContactLeadingClearance` (including
+  `FKMLContactFastFaceSelection`, `FKMLContactLeadingClearance` (including
   `FKMLContactSharpClearance`) and `FKMLUniformSelection`. Its
   [typed applications](selection_checks.py) check all 15 nonuniform
   and 15 uniform masks, including the four intervals, the four centered
   uniform probabilities, four physical lower-face probabilities,
-  four shifted sign decisions with their limiting probabilities,
+  four shifted sign decisions and eight fast-endpoint sign decisions
+  with their limiting probabilities,
   twelve moving-contact clearance laws, their twelve leading constants,
   and the gain and lower-face
-  laws for each one-shape mask. All 70 passed. The
+  laws for each one-shape mask. All 78 passed. The
   [transitive audit](../../lean/AsymptoticsAudit.lean) of the imported
-  Asymptotics modules reported `modules 750, theorems 9658, bad 0`.
+  Asymptotics modules reported `modules 758, theorems 9753, bad 0`.
   Only `propext`, `Classical.choice` and `Quot.sound` were allowed.
 * The [physical audit](audit_physical.sh) at
   [c0edffc97](https://github.com/JonasMoss/univariateML/commit/c0edffc97d6e3a3cf99eb20ffa54f5d5d2ade680)
