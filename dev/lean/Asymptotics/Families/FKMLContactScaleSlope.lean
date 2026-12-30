@@ -73,7 +73,7 @@ private theorem radial_slope (ha : 0 < a) (hab : a < b)
   linarith only [he]
 
 private theorem height_scale (hp : p ∈ Ioo (0 : ℝ) 1) (hv : v ∈ Ico (0 : ℝ) 1)
-    (hm : 0 < 1 - m) (he : gap 1 t v = (gap 1 t p - m)/(1-m)) :
+    (hm : 0 < 1 - m) (he : gap 1 t v = (gap 1 t p - m) / (1 - m)) :
     ∃ u ∈ Ioo (0 : ℝ) 1, u ∈ uIcc p v ∧
       logHeight t (1-v) - logHeight t (1-p) - log (1-m) =
         log (1-m) * scaleScore 1 t u := by
@@ -137,14 +137,14 @@ private theorem contact_mono (t : ℝ) {u v : ℝ} (h : u ≤ v) (hv : v < 1) :
 
 private theorem intermediate_scale {u : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) (hv : v ∈ Ico (0 : ℝ) 1)
     (hu : u ∈ uIcc p v) (hm : 0 < 1 - m) (hm' : 0 ≤ m)
-    (he : physical ((1,1-m),1,t) v = gap 1 t p) :
+    (he : physical ((1, 1 - m), 1, t) v = gap 1 t p) :
     ∃ σ ∈ Icc (1-m) 1, physical ((1,σ),1,t) u = gap 1 t p := by
   let f := fun σ : ℝ ↦ physical ((1,σ),1,t) u
   have hc : Continuous f := by simp only [f, physical]; fun_prop
   have h₁ : f 1 = gap 1 t u := true_gap one_pos t u
   have hs : 1-m ≤ 1 := sub_le_self _ hm'
   have hmono (x y : ℝ) (h : x ≤ y) (hy : y < 1) :
-      physical ((1,1-m),1,t) x ≤ physical ((1,1-m),1,t) y := by
+      physical ((1, 1 - m), 1, t) x ≤ physical ((1, 1 - m), 1, t) y := by
     have hh := contact_mono t h hy
     rw [← true_gap one_pos,← true_gap one_pos] at hh
     simp only [physical,trueParam,one_mul,add_le_add_iff_left] at hh ⊢
@@ -152,22 +152,23 @@ private theorem intermediate_scale {u : ℝ} (hp : p ∈ Ioo (0 : ℝ) 1) (hv : 
   rcases le_total p v with h|h
   · rw [uIcc_of_le h] at hu
     exact intermediate_value_Icc hs hc.continuousOn (show gap 1 t p ∈ Icc (f (1-m)) (f 1) from
-      ⟨(hmono u v hu.2 hv.2).trans_eq he, (contact_mono t hu.1 (hu.2.trans_lt hv.2)).trans_eq h₁.symm⟩)
+      ⟨(hmono u v hu.2 hv.2).trans_eq he,
+        (contact_mono t hu.1 (hu.2.trans_lt hv.2)).trans_eq h₁.symm⟩)
   rw [uIcc_of_ge h] at hu
   exact intermediate_value_Icc' hs hc.continuousOn (show gap 1 t p ∈ Icc (f 1) (f (1-m)) from
     ⟨h₁.trans_le (contact_mono t hu.2 hp.2),he.symm.trans_le (hmono v u hu.1 (hu.2.trans_lt hp.2))⟩)
 
 theorem scale_increment (ht : t ∈ Ico (-1 : ℝ) 1) (hp : p ∈ Ioo (0 : ℝ) 1)
     (hm : 0 < 1 - m) (hm' : 0 ≤ m)
-    (hf : 0 < density (gap 1 t p) ((1,1-m),1,t))
-    (hs : ∀ v ∈ Ioo (0 : ℝ) 1, physical ((1,1-m),1,t) v = gap 1 t p →
+    (hf : 0 < density (gap 1 t p) ((1, 1 - m), 1, t))
+    (hs : ∀ v ∈ Ioo (0 : ℝ) 1, physical ((1, 1 - m), 1, t) v = gap 1 t p →
       1 / 2 * (1 - p) ≤ 1 - v) :
     ∃ u ∈ Ioo (0 : ℝ) 1, 1 / 2 * (1 - p) ≤ 1 - u ∧
       (∃ σ ∈ Icc (1 - m) 1, physical ((1,σ),1,t) u = gap 1 t p) ∧
-      log (density (gap 1 t p) ((1,1-m),1,t)) - log (density (gap 1 t p) (trueParam 1 t)) =
+      log (density (gap 1 t p) ((1, 1 - m), 1, t)) - log (density (gap 1 t p) (trueParam 1 t)) =
         log (1-m) * scaleScore 1 t u := by
-  have hv : ∃ v ∈ Ico (0 : ℝ) 1, physical ((1,1-m),1,t) v = gap 1 t p := by
-    by_cases h : ∃ v ∈ Ioo (0 : ℝ) 1, physical ((1,1-m),1,t) v = gap 1 t p
+  have hv : ∃ v ∈ Ico (0 : ℝ) 1, physical ((1, 1 - m), 1, t) v = gap 1 t p := by
+    by_cases h : ∃ v ∈ Ioo (0 : ℝ) 1, physical ((1, 1 - m), 1, t) v = gap 1 t p
     · obtain ⟨v,hv,he⟩ := h
       exact ⟨v,⟨hv.1.le,hv.2⟩,he⟩
     rw [density,dite_eq_right h] at hf

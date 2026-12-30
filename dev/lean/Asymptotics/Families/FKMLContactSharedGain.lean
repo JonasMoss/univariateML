@@ -133,7 +133,8 @@ theorem right_scale_gain {hp : ((μ, σ), t, 1) ∈ domain}
     let := isProbabilityMeasure_expMeasure (by norm_num : 0 < (1/2:ℝ))
     TendstoInDistribution (sampleGain s ((μ, σ), t, 1) Q) atTop (fun z : ℝ ↦ z / 2)
       (fun _ ↦ P) (expMeasure (1/2)) :=
-  scale_limit_of_error (orientedRight s) ht (sampleGain_measurable s _ hm) (right_scale_error s ht hm h)
+  scale_limit_of_error (orientedRight s) ht (sampleGain_measurable s _ hm)
+    (right_scale_error s ht hm h)
 
 theorem right_shared_gain {hp : ((μ, σ), t, 1) ∈ domain}
     (ht : t ∈ Ico (-1 : ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
@@ -141,7 +142,8 @@ theorem right_shared_gain {hp : ((μ, σ), t, 1) ∈ domain}
     (hn : ∀ n, AEMeasurable (T n) P) (hg : FKMLMixed.MultiFit s hp true locationOnly T) :
     SharedGain P (sampleGain s ((μ, σ), t, 1) T) (sampleGain s ((μ, σ), t, 1) Q) := by
   refine shared_of_errors (orientedRight s) ht (sampleGain_measurable s _ hn)
-    (sampleGain_measurable s _ hm) (translation_error (orientedRight s) ht (sampleGain_measurable s _ hn) ?_)
+    (sampleGain_measurable s _ hm)
+    (translation_error (orientedRight s) ht (sampleGain_measurable s _ hn) ?_)
     (right_scale_error s ht hm h)
   obtain ⟨M,_,hf,he⟩ := contact_right s hn hg
   refine physical_translation s true hp ht ?_ hg (orientedRight s) ?_ ((right_iff s).mp hf) ?_
