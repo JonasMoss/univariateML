@@ -1,9 +1,9 @@
 # Scalar FKML coefficient certificates
 
 [Issue #114](https://github.com/JonasMoss/univariateML/issues/114).
-The [restricted fitter](restricted.hpp) checks the nonuniform square
+The [restricted fitter](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/restricted.hpp) checks the nonuniform square
 $0\le a,b\le1$ when both shapes and exactly one of location and scale
-are held. The [certificate](scalar_certificate.hpp) is sufficient. Failure
+are held. The [certificate](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/scalar_certificate.hpp) is sufficient. Failure
 to enclose a sign, excessive likelihood error, limited arithmetic precision
 or insufficient remaining work leaves the original candidate uncertified.
 The uniform corner keeps its separate analytic treatment.

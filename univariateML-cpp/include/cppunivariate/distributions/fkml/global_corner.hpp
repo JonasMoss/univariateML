@@ -1,28 +1,26 @@
 #pragma once
 #include "scalar_certificate.hpp"
 
-// Sufficient full-square result. See global_corner.md.
+// Sufficient full-square result. See dev/research/fkml/global_corner.md.
 namespace cppunivariate::fkml::global_corner {
 namespace sc = scalar_certificate;
-using sc::Box;
+typedef sc::Box Box;
 
 // Precondition: sorted finite observations in the proposed orientation.
 inline bool separated(const std::vector<double>& y) {
   const auto k=y.size()/2;
   if (k<10 || y.size()!=2*k+1 || y[k]<=y[0]) return false;
-  using global_uniform::distance;
-  using global_uniform::times;
-  const auto unit=distance(y[0],y[k]);
-  if (fixed_uint::compare(times(distance(y[0],y[k-1]),512),unit)>0) return false;
+  const auto unit=global_uniform::distance(y[0],y[k]);
+  if (fixed_uint::compare(global_uniform::times(global_uniform::distance(y[0],y[k-1]),512),unit)>0) return false;
   global_uniform::UInt total;
-  auto required=times(unit,128);
+  auto required=global_uniform::times(unit,128);
   for (std::size_t i=0;i<k;++i) {
-    global_uniform::accumulate(total,distance(y[0],y[i]));
-    if (fixed_uint::compare(required,distance(y[0],y[k+1+i]))>0) return false;
+    global_uniform::accumulate(total,global_uniform::distance(y[0],y[i]));
+    if (fixed_uint::compare(required,global_uniform::distance(y[0],y[k+1+i]))>0) return false;
     // The preceding test bounds required by a binary64 span before doubling.
-    required=times(required,2);
+    required=global_uniform::times(required,2);
   }
-  return fixed_uint::compare(times(total,32),unit)<=0;
+  return fixed_uint::compare(global_uniform::times(total,32),unit)<=0;
 }
 
 // For a distance z in scale units the survival probability v solves

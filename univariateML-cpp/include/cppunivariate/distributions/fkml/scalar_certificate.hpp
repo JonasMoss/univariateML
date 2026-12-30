@@ -1,8 +1,8 @@
 #pragma once
-#include "mle.hpp"
+#include "search.hpp"
 #include <cfenv>
 
-// See scalar_certificate.md for the real-arithmetic argument and error
+// See dev/research/fkml/scalar_certificate.md for the real-arithmetic argument and error
 // bounds. The numerical inverse only proposes a bracket. Its answers
 // never determine a certified sign without an independent interval check.
 namespace cppunivariate {

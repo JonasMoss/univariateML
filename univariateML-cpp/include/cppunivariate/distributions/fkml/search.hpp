@@ -1,4 +1,9 @@
 #pragma once
+
+// Candidate generator for the FKML likelihood. Free location and scale
+// are recovered from the two outer probability gaps. A mesh termination
+// alone provides no accuracy guarantee. Only the independent checks in
+// restricted.hpp or a global uniform proof can promote a candidate.
 #include <cppunivariate/distributions/fkml/dpqr.hpp>
 #include <cppunivariate/distributions/fkml/global_uniform.hpp>
 #include "trial.hpp"
@@ -211,7 +216,7 @@ inline bool exact_sum(double x, double y, double expected) {
 // NaN denotes a free shape. tol controls local simplex diameter in the
 // probability chart, never a coefficient certificate. maxit counts candidate
 // likelihood evaluations across all strata, including invalid proposals.
-inline FitResult fit(span x, double tol=1e-6, int maxit=5000,
+inline FitResult search_free_affine(span x, double tol=1e-10, int maxit=5000,
                      double a=NAN, double b=NAN) {
   const auto s=classify_sample(x);
   if (s.kind==SampleCase::invalid || !(tol>0 && tol<1) || maxit<1 ||

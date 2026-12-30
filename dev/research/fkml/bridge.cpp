@@ -1,5 +1,5 @@
 // [[Rcpp::plugins(cpp17)]]
-#include "restricted.hpp"
+#include <cppunivariate/distributions/fkml/restricted.hpp>
 #include <Rcpp.h>
 
 namespace fd = cppunivariate::distributions;

@@ -1,6 +1,6 @@
 #pragma once
 #include <cppunivariate/distributions/fkml/holds.hpp>
-#include "mle.hpp"
+#include "search.hpp"
 #include "joint_certificate.hpp"
 #include "contact_certificate.hpp"
 #include "global_corner.hpp"
@@ -159,7 +159,9 @@ struct Poll {
 
 }  // namespace restricted_detail
 
-inline FitResult fit_restricted(span x, const Holds& h, double tol=1e-6, int maxit=5000) {
+// This is the search stage. An uncertified proposal still needs a
+// coefficient accuracy check before a public fitter can return it.
+inline FitResult fit_restricted(span x, const Holds& h, double tol=1e-10, int maxit=5000) {
   if (!(tol>0 && tol<1) || maxit<1) return {FitStatus::invalid};
   const auto decision=classify_holds(x,h);
   if (decision.kind==HoldCase::invalid) return {FitStatus::invalid};
@@ -172,7 +174,7 @@ inline FitResult fit_restricted(span x, const Holds& h, double tol=1e-6, int max
     if (corner && corner->status==FitStatus::certified) return *corner;
     const int used=corner ? corner->evaluations : 0;
     if (used>=maxit) return {FitStatus::budget,NAN,NAN,NAN,NAN,NAN,used};
-    auto result=fit(x,tol,maxit-used,h.a.value_or(NAN),h.b.value_or(NAN));
+    auto result=search_free_affine(x,tol,maxit-used,h.a.value_or(NAN),h.b.value_or(NAN));
     result.evaluations+=used;
     if (!h.a || !h.b) return result;
     if (*h.a==1 || *h.b==1) return contact_certificate::check(x,result,tol,maxit);

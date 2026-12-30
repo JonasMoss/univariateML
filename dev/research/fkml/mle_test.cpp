@@ -1,4 +1,4 @@
-#include "mle.hpp"
+#include <cppunivariate/distributions/fkml/search.hpp>
 
 #include <initializer_list>
 
@@ -6,7 +6,7 @@ namespace fkml = cppunivariate::fkml;
 
 static fkml::FitResult run(std::initializer_list<double> x, double a=NAN, double b=NAN,
                            int budget=5000) {
-  return fkml::fit({x.begin(),x.size()},1e-6,budget,a,b);
+  return fkml::search_free_affine({x.begin(),x.size()},1e-6,budget,a,b);
 }
 int main() {
   namespace dist = cppunivariate::distributions;

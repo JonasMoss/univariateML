@@ -2,6 +2,7 @@
 #include "test_support.hpp"
 #include "cppunivariate/distributions/fkml/dpqr.hpp"
 #include "cppunivariate/distributions/fkml/global_uniform.hpp"
+#include "cppunivariate/distributions/fkml/restricted.hpp"
 #include "cppunivariate/distributions/tlambda/dpqr.hpp"
 #include "cppunivariate/distributions/rng_std.hpp"
 #include <cmath>
@@ -113,4 +114,44 @@ TEST_CASE("fkml: the uniform sufficient tests use exact sample widths") {
   CHECK(wins({-1., 0., 1.}));
   CHECK_FALSE(wins({0., 0., 0., 1.}));
   CHECK_FALSE(wins({-1., 0., 0., 0., 1.}));
+}
+
+TEST_CASE("fkml: certified uniforms preserve ties and distinguish a singleton") {
+  namespace fk = cppunivariate::fkml;
+  const auto x = {0., 1., 2.};
+  const cppunivariate::span observations{x.begin(), x.size()};
+  const auto interval = fk::fit_restricted(observations, {{}, 2., {}, {}});
+  REQUIRE(interval.status == fk::FitStatus::uniform_interval);
+  CHECK(outcome(interval).certified);
+  CHECK_FALSE(outcome(interval).unique);
+  CHECK(interval.mu_lower == 0.);
+  CHECK(interval.mu_upper == 2.);
+  const auto point = fk::fit_restricted(observations, {{}, 1., {}, {}});
+  REQUIRE(point.status == fk::FitStatus::exact_uniform);
+  CHECK(point.mu == 1.);
+  CHECK(outcome(point).unique);
+  const auto free = fk::fit_restricted(observations, {});
+  CHECK(free.status == fk::FitStatus::exact_uniform);
+  CHECK(free.sigma == 1.);
+}
+
+TEST_CASE("fkml: restricted search keeps the budget and certificate separate") {
+  namespace fk = cppunivariate::fkml;
+  const auto x = {-2., -1., -.25, 0., .5, 1., 3.};
+  const cppunivariate::span observations{x.begin(), x.size()};
+  const auto budget = fk::fit_restricted(observations, {}, 1e-10, 1);
+  CHECK(budget.status == fk::FitStatus::budget);
+  CHECK(budget.evaluations == 1);
+  CHECK_FALSE(std::isfinite(budget.loglik));
+  const fk::Holds logistic{{}, {}, 0., 0.};
+  const auto joint = fk::fit_restricted(observations, logistic);
+  CHECK(joint.evaluations <= 5000);
+  CHECK(joint.a == 0.);
+  CHECK(joint.b == 0.);
+  CHECK(std::isfinite(joint.loglik));
+  const bool wide = std::numeric_limits<long double>::is_iec559 &&
+                    std::numeric_limits<long double>::digits >= 64;
+  CHECK(outcome(joint).certified == wide);
+  const auto narrow = fk::fit_restricted(observations, logistic, 1e-20);
+  CHECK_FALSE(outcome(narrow).certified);
 }

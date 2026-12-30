@@ -1,4 +1,4 @@
-#include "restricted.hpp"
+#include <cppunivariate/distributions/fkml/restricted.hpp>
 #include <iomanip>
 #include <iostream>
 int main() {

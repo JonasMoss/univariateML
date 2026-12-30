@@ -1,7 +1,7 @@
 # Joint location and scale certificates for FKML
 
 [Issue #114](https://github.com/JonasMoss/univariateML/issues/114).
-Use [fit_restricted](restricted.hpp) with both shapes held in $[0,1]$.
+Use [fit_restricted](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/restricted.hpp) with both shapes held in $[0,1]$.
 The [scalar proof](scalar_certificate.md) supplies the interval arithmetic,
 its platform assumptions, the spatial score $g$ and strict log concavity
 except at the uniform corner. The following checks are sufficient. Failure
@@ -22,7 +22,7 @@ G_r=n/(1+r)+\sum_i z_i g((1+r)z_i+t),\qquad
 G_t=\sum_i g((1+r)z_i+t).
 $$
 
-[The check](joint_certificate.hpp) uses numerical Newton steps to propose
+[The check](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/joint_certificate.hpp) uses numerical Newton steps to propose
 a center and a probe on either side along each inverse information column.
 Only the verified interval scores affect the certificate. For the point
 $d$ maximizing the likelihood the supporting tangent at each probe gives
@@ -51,7 +51,7 @@ the observations on this face have standardized positions $w_i-1$.
 The log likelihood is strictly concave in $1/\sigma$, with scale score
 $\sigma\ell_\sigma=-\sum_i[1+w_i g(w_i-1)]$.
 
-[The contact check](contact_certificate.hpp) brackets the scale by
+[The contact check](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/contact_certificate.hpp) brackets the scale by
 opposite verified score signs at $l,h$. It encloses the exact location
 by adding the anchor to $[l,h]$ before reflection. The reported location
 can differ from the exact contact to keep all observations in support.

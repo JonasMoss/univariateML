@@ -134,7 +134,7 @@ $$
 $$
 
 The left side strictly decreases with scale from at least $2(k+1)$
-to zero. This proves uniqueness. The [implementation](global_corner.hpp)
+to zero. This proves uniqueness. The [implementation](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/global_corner.hpp)
 checks the sample inequalities in exact binary64 integer units.
 The running near sum times 32 is below $2^{2168}$ in these units.
 The far threshold doubles only after comparison with a binary64 span,

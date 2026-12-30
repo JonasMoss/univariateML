@@ -48,7 +48,7 @@ mlfkml(c(-1,0,1), sigma=2)       # interval of maximizing locations
 
 The functions `dfkml`, `pfkml`, `qfkml` and `rfkml` use scalar parameters
 in the order mu, sigma, a, b. In `mlfkml` each NULL means free.
-Leave at least one parameter free. The [C++ entry point](restricted.hpp)
+Leave at least one parameter free. The [C++ entry point](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/restricted.hpp)
 is `cppunivariate::fkml::fit_restricted`.
 
 For all four parameters free, [mlfkml_certified](certified.md) adds a
@@ -111,12 +111,12 @@ identification guarantees a unique finite-sample optimum.
 ## Interpreting results
 
 [Held-coordinate decisions](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/holds.hpp) use integer arithmetic for support
-and collapse signs at binary64 inputs. [The fitter](mle.hpp) searches
+and collapse signs at binary64 inputs. [The fitter](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/search.hpp) searches
 the shape interior, four edges and four corners when both shapes are free
 and the global uniform tests are inconclusive.
 It uses probability gaps beyond the two extremes to recover location and
-scale. With location or scale held, [restricted fits](restricted.hpp)
-search using feasible location or scale slack. The [Newton shortcut](trial.hpp)
+scale. With location or scale held, [restricted fits](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/restricted.hpp)
+search using feasible location or scale slack. The [Newton shortcut](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/trial.hpp)
 scores trial points with a fallback to the core density. The search rechecks
 each stratum winner with the core density before comparing candidates.
 

@@ -1,5 +1,5 @@
 // Compare actual candidate fits on paired uniform samples.
-#include "restricted.hpp"
+#include <cppunivariate/distributions/fkml/restricted.hpp>
 #include <iostream>
 #include <iomanip>
 #include <random>
