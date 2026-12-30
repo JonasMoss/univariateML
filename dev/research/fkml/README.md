@@ -188,6 +188,42 @@ laws certifies the output of the numerical search.
 
 ## Lean coverage of estimator limits
 
+### Scope of the six rows in [#142](https://github.com/JonasMoss/univariateML/issues/142)
+
+The source audit at `90a965a15` found all 15 nonempty choices of free
+coordinates in each row. The theorem hypotheses differ. Here R denotes
+$[-1,1/2)$, C denotes $1/2$, F denotes $(1/2,1)$ and E denotes $1$.
+
+| Shapes, in either order | Entry points | True location and scale | Global maximization almost surely |
+|---|---|---|---|
+| RC | [`regime_limit`](../../lean/Asymptotics/Families/FKMLCriticalHeld.lean) with [`MultiFit`](../../lean/Asymptotics/Families/FKMLMultiTrial.lean) | arbitrary, positive scale | eventually |
+| CC | [`global_mle`](../../lean/Asymptotics/Families/FKMLDoubleGlobal.lean) with [`GlobalFit`](../../lean/Asymptotics/Families/FKMLDoubleLocalization.lean) | $(1,1/2)$ | every $n\ge3$ |
+| CF | [eleven multi-parameter fits](../../lean/Asymptotics/Families/FKMLTransitionTotal.lean) and [four singles](../../lean/Asymptotics/Families/FKMLTransitionOneRatio.lean) with [`GlobalFit`](../../lean/Asymptotics/Families/FKMLTransitionFit.lean) or [`RightFit`](../../lean/Asymptotics/Families/FKMLTransitionReflect.lean) | $(1,1/2)$ | every $n\ge3$ |
+| RE, CE, FE | [single-contact declarations and audit](contact.md#one-contact-side) with [`GlobalFit`](../../lean/Asymptotics/Families/FKMLContactFit.lean) or [`RightFit`](../../lean/Asymptotics/Families/FKMLContactReflect.lean) | $(1,1)$ | every $n\ge3$ |
+
+The [90 contact applications](contact_limits.py) count three rows, two
+orientations and 15 masks. They do not test the critical rows without a
+contact. The [double-critical statistic](../../lean/Asymptotics/Families/FKMLDoubleTransfer.lean)
+reports endpoint and shape errors together with the likelihood gain.
+
+For the full scope of #142, the last five rows need a formal transfer to
+general physical units and eventually maximizing choices. For target
+scale $s$ in the table, transform observations by
+$y=1+s(x-\mu_0)/\sigma_0$, apply the same affine map to location and
+multiply scale by $s/\sigma_0$. This preserves the holds and adds
+$n\log(\sigma_0/s)$ to the log likelihood. A reflection about one
+negates the location error and exchanges the shapes. The inverse
+transformation must also be applied to the reported coefficient errors.
+
+An eventually maximizing sequence can disagree with a global fit at
+arbitrarily large finite sample sizes on different paths. A transfer
+can use the [measurable selection](../../lean/Asymptotics/Families/FKMLStrongSelection.lean)
+on failures of the held maximization test. This requires a measurable test
+and a proof that the replacement preserves the limit. The table records
+the current hypotheses. Neither reduction is assumed in the coverage count.
+
+### Results by regime
+
 * [Extreme spacings](../../lean/UnivariateML/Family/FKMLExtremes.lean)
   bounds the joint survival error and power-law gap correction.
 * [Uniform spacings and FKML gaps](../../lean/Asymptotics/Families/FKMLWindows.lean)
