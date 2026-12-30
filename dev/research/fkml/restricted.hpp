@@ -1,5 +1,5 @@
 #pragma once
-#include "holds.hpp"
+#include <cppunivariate/distributions/fkml/holds.hpp>
 #include "mle.hpp"
 #include "joint_certificate.hpp"
 #include "contact_certificate.hpp"

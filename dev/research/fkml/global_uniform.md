@@ -109,8 +109,8 @@ than $1+10^{-12}$. These bounds control likelihood alone.
 
 ## Computation
 
-[The C++ tests](global_uniform.hpp) use the integer representation of
-binary64 in units of $2^{-1074}$ from [holds.hpp](holds.hpp).
+[The C++ tests](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/global_uniform.hpp) use the integer representation of
+binary64 in units of $2^{-1074}$ from [holds.hpp](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/holds.hpp).
 For raw distance $T$ from the minimum the put comparison is
 $2W\sum_i(T-T_i)_+\ge nT^2$, with equality required at the maximum.
 The sum advances by prefix count times gap. Distances are below

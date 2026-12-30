@@ -1,4 +1,4 @@
-#include "sample.hpp"
+#include <cppunivariate/distributions/fkml/sample.hpp>
 
 #include <initializer_list>
 #include <limits>

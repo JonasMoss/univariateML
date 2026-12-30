@@ -11,7 +11,7 @@ namespace cppunivariate {
 namespace fkml {
 
 // Empty fields are free FKML coordinates. The shape square applies even
-// when a shape is held. See subsets.md for the mathematical decision rule.
+// when a shape is held. See dev/research/fkml/subsets.md.
 struct Holds {
   std::optional<double> mu, sigma, a, b;
 };

@@ -11,7 +11,7 @@
 namespace cppunivariate {
 namespace fkml {
 
-// TASK-241 and TASK-276, all four coefficients free on [-1,1]^2.
+// All four coefficients free on [-1,1]^2.
 // An existence decision certifies no numerical coefficients. The only
 // solved fit here is represented exactly by its two uniform endpoints.
 enum class SampleCase {

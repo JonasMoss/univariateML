@@ -1,6 +1,6 @@
 #pragma once
 #include <cppunivariate/distributions/fkml/dpqr.hpp>
-#include "global_uniform.hpp"
+#include <cppunivariate/distributions/fkml/global_uniform.hpp>
 #include "trial.hpp"
 #include <cppunivariate/core/outcome.hpp>
 

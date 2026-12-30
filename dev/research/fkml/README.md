@@ -100,7 +100,7 @@ out-of-range results.
 [Distribution functions](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/dpqr.hpp) invert the smaller tail in log probability
 by bisection. Separate extreme-input checks run natively and with emulated binary64
 intermediates. This does not certify all rounding cases or platform math libraries.
-[Sample decisions](sample.hpp) apply when all four parameters are free.
+[Sample decisions](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/sample.hpp) apply when all four parameters are free.
 The classifier recognizes balanced two-level samples. The fitter also
 checks [global uniform certificates](global_uniform.md) for samples
 dominating the span uniform in convex order and for two tight clusters. For other half ties the sufficient spacing check compares
@@ -110,7 +110,7 @@ identification guarantees a unique finite-sample optimum.
 
 ## Interpreting results
 
-[Held-coordinate decisions](holds.hpp) use integer arithmetic for support
+[Held-coordinate decisions](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/holds.hpp) use integer arithmetic for support
 and collapse signs at binary64 inputs. [The fitter](mle.hpp) searches
 the shape interior, four edges and four corners when both shapes are free
 and the global uniform tests are inconclusive.

@@ -1,11 +1,10 @@
 #pragma once
 #include "holds.hpp"
 
-// Sufficient tests over the entire fitted square. See global_uniform.md.
+// Sufficient tests over the entire fitted square. See dev/research/fkml/global_uniform.md.
 namespace cppunivariate::fkml::global_uniform {
-using holds_detail::UInt;
-using holds_detail::magnitude;
-using fixed_uint::multiply;
+
+typedef holds_detail::UInt UInt;
 
 inline void accumulate(UInt& total, const UInt& value) {
   for (std::size_t i=0;i<value.word.size();++i) total.add(i,value.word[i]);
@@ -15,15 +14,15 @@ inline void accumulate(UInt& total, const UInt& value) {
 inline UInt times(const UInt& value, std::size_t n) {
   UInt factor;
   factor.word[0]=n;
-  return multiply(value,factor);
+  return fixed_uint::multiply(value,factor);
 }
 
 // Precondition: finite lo <= hi. Units are 2^-1074.
 inline UInt distance(double lo, double hi) {
-  if (lo>=0) return fixed_uint::difference(magnitude(hi),magnitude(lo));
-  if (hi<=0) return fixed_uint::difference(magnitude(lo),magnitude(hi));
-  auto result=magnitude(lo);
-  accumulate(result,magnitude(hi));
+  if (lo>=0) return fixed_uint::difference(holds_detail::magnitude(hi),holds_detail::magnitude(lo));
+  if (hi<=0) return fixed_uint::difference(holds_detail::magnitude(lo),holds_detail::magnitude(hi));
+  auto result=holds_detail::magnitude(lo);
+  accumulate(result,holds_detail::magnitude(hi));
   return result;
 }
 
@@ -36,7 +35,7 @@ inline bool spreads(const std::vector<double>& y, const UInt& width) {
     if (y[i]==y[i-1]) continue;
     accumulate(put,times(distance(y[i-1],y[i]),i));
     const auto t=distance(y.front(),y[i]);
-    const int sign=fixed_uint::compare(multiply(twice,put),times(multiply(t,t),y.size()));
+    const int sign=fixed_uint::compare(fixed_uint::multiply(twice,put),times(fixed_uint::multiply(t,t),y.size()));
     if (sign<0) return false;
     if (y[i]==y.back()) return sign==0;
   }

@@ -24,7 +24,7 @@ proves the sign reduction. On the fitted square, `subhalf`, `critical_half`
 and `two_candidates` justify pruning by multiplicity. These arithmetic
 results require no SC. Given exact inputs on a common positive grid and
 the stated size bounds, `scale_comparison` and `capacity` justify the signs
-and 67-word capacity in [holds.hpp](../fkml/holds.hpp). Decoder correctness,
+and 67-word capacity in [holds.hpp](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/holds.hpp). Decoder correctness,
 machine arithmetic and the [likelihood implications](../fkml/subsets.md)
 remain outside this arithmetic proof. The separate [analytic Lean results](../fkml/subsets.md#lean-coverage-of-existence)
 establish boundedness exactly for samples without a strict majority in the

@@ -30,7 +30,7 @@ $S_\mu=\sigma\ell_\mu=-\sum g$ and
 $S_\sigma=-A\ell_A=-\sum(1+zg)$. A numerical bisection proposes a
 point $c$ and two bracketing values $l<c<r$. The proposal is disposable.
 We check feasibility at $c$ and both ends using the integer tests in
-[holds.hpp](holds.hpp). Each feasible end must have a strictly positive
+[holds.hpp](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/holds.hpp). Each feasible end must have a strictly positive
 score on the left or a strictly negative score on the right. Infeasible
 ends already bound the feasible interval because the centre is feasible.
 This traps the unique global maximum, including a possible contact.

@@ -5,7 +5,7 @@ public import Std
 /-!
 # Exact FKML support and scale-collapse comparisons
 
-The arithmetic layer of `dev/research/fkml/holds.hpp` and `subsets.md`.
+The arithmetic layer of the FKML core header `holds.hpp` and `dev/research/fkml/subsets.md`.
 All binary64 inputs are rational. The tests below eliminate divisions from
 support and collapse comparisons, including equality at a finite boundary.
 

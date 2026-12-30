@@ -1,4 +1,4 @@
-#include "global_uniform.hpp"
+#include <cppunivariate/distributions/fkml/global_uniform.hpp>
 #include <iostream>
 
 int main() {
