@@ -18,7 +18,7 @@ from pathlib import Path
 import re
 import sys
 
-expected = set()
+expected = {f"shape_{kind}_{bits}" for kind in ("lower", "gain") for bits in ("0010", "0001")}
 for i in range(1, 16):
     bits = f"{i:04b}"
     expected.add(f"unique_{bits}")
