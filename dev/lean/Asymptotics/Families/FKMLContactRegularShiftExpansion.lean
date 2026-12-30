@@ -26,14 +26,14 @@ namespace Asymptotics.FKMLContact.Regular
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   (s : IIDSample P unitLaw) {t R ε : ℝ}
 
-private theorem summed {n : ℕ} {x : ℝ} {B F : ℕ → ℝ} (hn : 0 < (n:ℝ))
+private theorem summed {n : ℕ} {x : ℝ} {B F : ℕ → ℝ} {ρ : ℝ} (hρ : 0 ≤ ρ) (hn : 0 < (n:ℝ))
     (hb : ∑ i ∈ Finset.range n, B i ≤ n * ε)
-    (h : ∀ i < n, F i ≤ ε*x^2 + (x^2+(n:ℝ)⁻¹)*B i) :
-    ∑ i ∈ Finset.range n, F i ≤ ε + 2*ε*(n*x^2) := by
+    (h : ∀ i < n, F i ≤ ε*x^2 + (x^2+(n:ℝ)⁻¹*ρ)*B i) :
+    ∑ i ∈ Finset.range n, F i ≤ ε*ρ + 2*ε*(n*x^2) := by
   apply (Finset.sum_le_sum (s:=Finset.range n) (fun i hi ↦ h i (Finset.mem_range.mp hi))).trans
   rw [Finset.sum_add_distrib,Finset.sum_const,Finset.card_range,nsmul_eq_mul,← Finset.mul_sum]
   apply (add_le_add le_rfl (mul_le_mul_of_nonneg_left hb (by positivity :
-    0 ≤ x^2+(n:ℝ)⁻¹))).trans
+    0 ≤ x^2+(n:ℝ)⁻¹*ρ))).trans
   exact le_of_eq (by field_simp;ring)
 
 private theorem centered {n : ℕ} (hn : 0 < n) (w : Ω) {d x : ℝ}
@@ -60,8 +60,11 @@ private theorem centered {n : ℕ} (hn : 0 < n) (w : Ω) {d x : ℝ}
   rw [abs_le]
   constructor <;> linarith only [hu,hl,hi',hi'']
 
-theorem shifted_expansion_two_sided {K : ℝ} (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε)
-    (hK : 0 < K) :
+theorem shifted_expansion_weighted {K : ℝ} (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε)
+    (hK : 0 < K) {ρ : ℝ → ℝ} (hρ : ∀ x, 0 ≤ ρ x)
+    (hupper : ∃ C > (0 : ℝ), ∃ δ > (0 : ℝ), ∀ u ∈ Ico (0 : ℝ) δ, ∀ x : ℝ, |x| ≤ δ →
+      move (trueParam 1 t) (x • slowAxis) ∈ domain →
+      residual (trueParam 1 t) (x • slowAxis) u ≤ C*u*ρ x) :
     ∃ δ > (0:ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)),
       ∀ u : ℕ → ℝ, (∀ i < n, s.obs i w ∈ Ioo (0:ℝ) 1 ∧ u i ∈ Ico (0:ℝ) 1 ∧
         u i ≤ (1+s.obs i w)/2 ∧ |s.obs i w-u i| ≤ K*m) →
@@ -70,13 +73,18 @@ theorem shifted_expansion_two_sided {K : ℝ} (ht : t ∈ Ico (-1:ℝ) (1/2)) (h
       let E := (∑ i ∈ Finset.range n, residual (trueParam 1 t) (x • slowAxis) (u i)) +
         n * info t * x ^ 2 / 2
       ((∀ i < n, 0 < density (physical (trueParam 1 t) (u i)) (move (trueParam 1 t) (x • slowAxis))) →
-        E ≤ ε*(1+n*x^2)) ∧
+        E ≤ ε*(ρ x+n*x^2)) ∧
       (|x| ≤ R/√(n:ℝ) → -E ≤ ε*(1+n*x^2)) := by
   have he' : 0 < ε/4 := by positivity
   let q := trueParam 1 t
   have hs : 0 < q.1.2 := one_pos
   obtain ⟨W,B,hw,hw',hm,hi,hn,a,ha,H⟩ := shifted_slow_bounds_two_sided ht
-  obtain ⟨C,hC,b,hb,hzero⟩ := shift_zero ht
+  obtain ⟨C₀,hC₀,b₀,hb₀,hzero⟩ := shift_zero ht
+  obtain ⟨C₁,hC₁,b₁,hb₁,hup₁⟩ := hupper
+  let C := max C₀ C₁
+  let b := min b₀ b₁
+  have hC : 0 < C := lt_max_of_lt_left hC₀
+  have hb : 0 < b := lt_min hb₀ hb₁
   let D := fun p ↦ B p + C*(K*R)
   have hD (p) : 0 ≤ D p := add_nonneg (hn _) (by positivity)
   obtain ⟨d₀,hd₀,_,htail⟩ := tail_mean s (B:=D) (hm.add measurable_const)
@@ -108,10 +116,10 @@ theorem shifted_expansion_two_sided {K : ℝ} (ht : t ∈ Ico (-1:ℝ) (1/2)) (h
   let F := residual q (x • slowAxis)
   let G := fun i ↦ F (u i) - (core d).indicator F (s.obs i w)
   let A := fun i ↦ outside d D (s.obs i w)
-  let bound := fun i ↦ ε/4*x^2+(x^2+(n:ℝ)⁻¹)*A i
+  let bound := fun (ρ : ℝ) i ↦ ε/4*x^2+(x^2+(n:ℝ)⁻¹*ρ)*A i
   have hlocal (i) (hil : i < n) :
-      (0 < density (physical q (u i)) (move q (x • slowAxis)) → G i ≤ bound i) ∧
-      (|x| ≤ R/√(n:ℝ) → -G i ≤ bound i) := by
+      (0 < density (physical q (u i)) (move q (x • slowAxis)) → G i ≤ bound (ρ x) i) ∧
+      (|x| ≤ R/√(n:ℝ) → -G i ≤ bound 1 i) := by
     let p := s.obs i w
     obtain ⟨hp,hui,hup,hmv⟩ := hu i hil
     have hmK : K*m ≤ (K*R)/n := by
@@ -128,24 +136,32 @@ theorem shifted_expansion_two_sided {K : ℝ} (ht : t ∈ Ico (-1:ℝ) (1/2)) (h
       exact ⟨fun _ ↦ hh.2,fun _ ↦ neg_le.mpr hh.1⟩
     have heq : G i = F (u i) := by unfold G;rw [indicator_of_notMem hpi,sub_zero]
     have heq' : A i = D p := indicator_of_mem (mem_compl hpi) _
-    have hdom : x^2*B p + (n:ℝ)⁻¹*(C*(K*R)) ≤ bound i := by
+    have hdom (y : ℝ) (hy : 0 ≤ y) : x^2*B p + (n:ℝ)⁻¹*(C*(K*R))*y ≤ bound y i := by
       unfold bound
       rw [heq']
       unfold D
       have hb₁ := mul_nonneg (sq_nonneg x) (mul_pos hC (mul_pos hK hR)).le
-      have hb₂ := mul_nonneg (inv_nonneg.mpr hn0.le) (hn p)
+      have hb₂ := mul_nonneg (mul_nonneg (inv_nonneg.mpr hn0.le) hy) (hn p)
       linarith only [hb₁,hb₂,mul_nonneg he'.le (sq_nonneg x)]
     rw [heq]
     rcases lt_or_ge (u i) (p/2) with hnear|hfar
     · have hu' : u i ≤ K*m := by unfold p at *;linarith
-      have hh := (hzero _ ⟨hui.1,hu'.trans_lt hmb⟩ x hxb hq).2
-      have he' : |F (u i)| ≤ bound i := by
-        apply hh.trans
-        apply le_trans _ hdom
-        apply le_trans _ (le_add_of_nonneg_left (mul_nonneg (sq_nonneg x) (hn p)))
+      have hbound (y : ℝ) (hy : 0 ≤ y) {A : ℝ} (hA : A ≤ C) :
+          A*u i*y ≤ bound y i := by
+        refine le_trans ?_ ((le_add_of_nonneg_left (mul_nonneg (sq_nonneg x) (hn p))).trans
+          (hdom y hy))
+        apply mul_le_mul_of_nonneg_right _ hy
         rw [mul_left_comm _ C,inv_mul_eq_div]
-        exact mul_le_mul_of_nonneg_left (hu'.trans hmK) hC.le
-      exact ⟨fun _ ↦ (le_abs_self _).trans he',fun _ ↦ (neg_le_abs _).trans he'⟩
+        exact (mul_le_mul_of_nonneg_right hA hui.1).trans
+          (mul_le_mul_of_nonneg_left (hu'.trans hmK) hC.le)
+      have hh := (hzero _ ⟨hui.1,(hu'.trans_lt hmb).trans_le (min_le_left _ _)⟩ x
+        (hxb.trans (min_le_left _ _)) hq).2
+      have hl := hup₁ _ ⟨hui.1,(hu'.trans_lt hmb).trans_le (min_le_right _ _)⟩ x
+        (hxb.trans (min_le_right _ _)) hq
+      refine ⟨fun _ ↦ hl.trans (hbound _ (hρ x) (le_max_right _ _)),fun _ ↦ ?_⟩
+      have h₀ := hbound _ zero_le_one (le_max_left C₀ C₁)
+      rw [mul_one] at h₀
+      exact (neg_le_abs _).trans (hh.trans h₀)
     have hnot : u i ∉ core a := by
       intro hmem
       have hd₂ := (le_min_iff.mp hd').2
@@ -153,12 +169,13 @@ theorem shifted_expansion_two_sided {K : ℝ} (ht : t ∈ Ico (-1:ℝ) (1/2)) (h
       unfold p
       exact ⟨by linarith [hmem.1],by linarith [hmem.2]⟩
     have hh := H p hp _ ⟨(half_pos hp.1).trans_le hfar,hui.2⟩ hfar hup hnot x
-    have hb' := (le_add_of_nonneg_right (by positivity : 0 ≤ (n:ℝ)⁻¹*(C*(K*R)))).trans hdom
-    refine ⟨fun hf ↦ (hh.2 hx1 hq hf).trans hb',fun hxr' ↦ ?_⟩
+    have hb' (y : ℝ) (hy : 0 ≤ y) : x^2*B p ≤ bound y i :=
+      (le_add_of_nonneg_right (by positivity)).trans (hdom y hy)
+    refine ⟨fun hf ↦ (hh.2 hx1 hq hf).trans (hb' _ (hρ x)),fun hxr' ↦ ?_⟩
     have hw₁ : ‖x • slowAxis‖ * |W p| < 1 :=
       product_small hR hn' (hnorm.le.trans hxr') (by rw [abs_abs]; exact hmax' i hil)
     rw [hnorm] at hw₁
-    exact (neg_le_abs _).trans ((hh.1 hw₁).trans hb')
+    exact (neg_le_abs _).trans ((hh.1 hw₁).trans (hb' _ zero_le_one))
   have hsum : ∑ i ∈ Finset.range n, G i = (∑ i ∈ Finset.range n, F (u i)) -
       ∑ i ∈ Finset.range n, (core d).indicator F (s.obs i w) := by unfold G;rw [Finset.sum_sub_distrib]
   dsimp only
@@ -168,13 +185,32 @@ theorem shifted_expansion_two_sided {K : ℝ} (ht : t ∈ Ico (-1:ℝ) (1/2)) (h
     (∑ i ∈ Finset.range n,(core d).indicator F (s.obs i w)) + _ ≤ _ at hcen
   constructor
   · intro hf
-    have h₄ := summed (x:=x) (F:=G) hn0 hbs.le (fun i hil ↦ (hlocal i hil).1 (hf i hil))
+    have h₄ := summed (x:=x) (F:=G) (hρ x) hn0 hbs.le (fun i hil ↦ (hlocal i hil).1 (hf i hil))
     rw [hsum] at h₄
-    linarith only [h₄,hcen.2,he]
+    linarith only [h₄,hcen.2,mul_nonneg he.le (hρ x)]
   intro hx'
-  have h₄ := summed (x:=x) (F:=fun i ↦ -G i) hn0 hbs.le (fun i hil ↦ (hlocal i hil).2 hx')
+  have h₄ := summed (x:=x) (F:=fun i ↦ -G i) zero_le_one hn0 hbs.le (fun i hil ↦ (hlocal i hil).2 hx')
   rw [Finset.sum_neg_distrib,hsum] at h₄
   linarith only [h₄,hcen.1,he]
+
+theorem shifted_expansion_two_sided {K : ℝ} (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε)
+    (hK : 0 < K) :
+    ∃ δ > (0:ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)),
+      ∀ u : ℕ → ℝ, (∀ i < n, s.obs i w ∈ Ioo (0:ℝ) 1 ∧ u i ∈ Ico (0:ℝ) 1 ∧
+        u i ≤ (1+s.obs i w)/2 ∧ |s.obs i w-u i| ≤ K*m) →
+      ∀ x : ℝ, |x| ≤ δ →
+      move (trueParam 1 t) (x • slowAxis) ∈ domain →
+      let E := (∑ i ∈ Finset.range n, residual (trueParam 1 t) (x • slowAxis) (u i)) +
+        n * info t * x ^ 2 / 2
+      ((∀ i < n, 0 < density (physical (trueParam 1 t) (u i)) (move (trueParam 1 t) (x • slowAxis))) →
+        E ≤ ε*(1+n*x^2)) ∧
+      (|x| ≤ R/√(n:ℝ) → -E ≤ ε*(1+n*x^2)) := by
+  apply shifted_expansion_weighted s ht hR he hK (ρ := fun _ ↦ 1) (fun _ ↦ zero_le_one)
+  obtain ⟨C,hC,b,hb,hzero⟩ := shift_zero ht
+  refine ⟨C,hC,b,hb,?_⟩
+  intro u hu x hx hq
+  rw [mul_one]
+  exact (le_abs_self _).trans (hzero u hu x hx hq).2
 
 theorem shifted_expansion (ht : t ∈ Ico (-1:ℝ) (1/2)) (hR : 0 < R) (he : 0 < ε) :
     ∃ δ > (0:ℝ), ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop, ∀ m ∈ Icc 0 (R/(n:ℝ)),
