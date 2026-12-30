@@ -8,10 +8,14 @@ import Mathlib.Tactic
 
 set_option linter.style.header false
 
-/-! # Information projection for regular FKML fits with a free contact shape, issue #142
+/-! # Information projection for regular FKML fits at a contact shape, issue #142
 
 The coordinates are scale and the two shapes. At a fixed contact endpoint,
-holding location equates the scale and contact-shape increments.
+holding location equates the scale and contact-shape increments. Holding the contact
+shape fixes its increment to zero.
+
+## Deviations
+The regular opposite shape may be on the lower face.
 -/
 
 @[expose] public section
@@ -22,7 +26,7 @@ namespace Asymptotics.FKMLContact.Vector
 
 def cone (t : ℝ) (f : Free) : Set V :=
   {z | z 1 ≤ 0 ∧ (f.scale = false → z 0 = 0) ∧ (f.loc = false → z 0 = z 1) ∧
-    (f.slow = false → z 2 = 0) ∧ (t = -1 → 0 ≤ z 2)}
+    (f.slow = false → z 2 = 0) ∧ (t = -1 → 0 ≤ z 2) ∧ (f.fast = false → z 1 = 0)}
 
 theorem cone_zero (t : ℝ) (f : Free) : (0:V) ∈ cone t f := by simp [cone]
 
@@ -37,18 +41,20 @@ theorem cone_closed (t : ℝ) (f : Free) : IsClosed (cone t f) := by
     ((hi (f.scale = false) _ (isClosed_eq (hc 0) continuous_const)).inter
     ((hi (f.loc = false) _ (isClosed_eq (hc 0) (hc 1))).inter
     ((hi (f.slow = false) _ (isClosed_eq (hc 2) continuous_const)).inter
-      (hi (t = -1) _ (isClosed_le continuous_const (hc 2))))))
+      ((hi (t = -1) _ (isClosed_le continuous_const (hc 2))).inter
+        (hi (f.fast = false) _ (isClosed_eq (hc 1) continuous_const))))))
 
 theorem cone_convex (t : ℝ) (f : Free) : Convex ℝ (cone t f) := by
   intro x hx y hy a b ha hb _
   simp only [cone,mem_ofPred_eq,PiLp.add_apply,PiLp.smul_apply,smul_eq_mul]
   refine ⟨add_nonpos (mul_nonpos_of_nonneg_of_nonpos ha hx.1)
-    (mul_nonpos_of_nonneg_of_nonpos hb hy.1),?_,?_,?_,?_⟩
+    (mul_nonpos_of_nonneg_of_nonpos hb hy.1),?_,?_,?_,?_,?_⟩
   · intro h; simp [hx.2.1 h,hy.2.1 h]
   · intro h; rw [hx.2.2.1 h,hy.2.2.1 h]
   · intro h; simp [hx.2.2.2.1 h,hy.2.2.2.1 h]
   · intro h
-    exact add_nonneg (mul_nonneg ha (hx.2.2.2.2 h)) (mul_nonneg hb (hy.2.2.2.2 h))
+    exact add_nonneg (mul_nonneg ha (hx.2.2.2.2.1 h)) (mul_nonneg hb (hy.2.2.2.2.1 h))
+  · intro h; simp [hx.2.2.2.2.2 h,hy.2.2.2.2.2 h]
 
 def cost (t : ℝ) (Z x : V) : ℝ :=
   (∫ u, ⟪scores t u,x⟫^2 ∂unitLaw)/2 - ⟪Z,x⟫
