@@ -2053,14 +2053,28 @@ difference of their gains.
   covers the three shape restrictions, three physical restrictions, six
   crossed restrictions and two linked restrictions of the full fit.
   The comparisons use a common score and common endpoint paths.
-* **Critical sides.** [FKMLDoubleGlobal](../../lean/Asymptotics/Families/FKMLDoubleGlobal.lean)
-  gives `global_mle` including gain for every nonempty mask at $(1/2,1/2)$.
-  With a critical and a fractional side the
-  [total ratio](../../lean/Asymptotics/Families/FKMLTransitionTotal.lean)
+* **Two critical sides.** At location one, scale $1/2$ and shapes
+  $(1/2,1/2)$, use a.e. measurable choices maximizing for every $n\ge3$
+  almost surely. For any two nonempty masks
+  [FKMLDoubleRatio](../../lean/Asymptotics/Families/FKMLDoubleRatio.lean)
+  proves the exact common-baseline identity `gain_control` with probability
+  tending to one. Theorem `gain_difference` cancels this baseline in the
+  extended log totals. Theorems `joint_gains` and `ratio_law` use a single
+  pair of independent standard normal endpoint scores and the same
+  independent Gaussian shape vector in both projections.
+* **Critical and fractional.** With the same physical coefficients and
+  choice requirements, set one shape to $1/2$ and the other to $t$ in
+  $(1/2,1)$. The [total](../../lean/Asymptotics/Families/FKMLTransitionTotal.lean)
   and [singleton](../../lean/Asymptotics/Families/FKMLTransitionOneRatio.lean)
-  theorems give gains against truth in either orientation. These results
-  use the standardized fits and hypotheses in the
-  [guide](README.md#lean-coverage-of-estimator-limits).
+  laws compare with truth. [FKMLTransitionContrast](../../lean/Asymptotics/Families/FKMLTransitionContrast.lean)
+  proves `joint_totals` and `contrast` for any two nonempty masks with
+  critical left shape and `right_contrast` with critical right shape.
+  Flags are location, scale, **fractional** shape, **critical** shape.
+  Each total already includes the factor two. With at least two free
+  coordinates both fits retain both endpoint gains, which then cancel.
+  A singleton retains only the critical gain for the critical shape,
+  or only the Poisson gain otherwise. All projections use the same
+  peak, critical normal and vector of shape scores.
 * **Other edges.** The [mixed peak](../../lean/Asymptotics/Families/FKMLMixedPeak.lean)
   describes the compensated power criterion. Estimator limits on the mixed,
   critical–regular and [single-contact](contact.md) edges alone do not
@@ -2071,13 +2085,16 @@ difference of their gains.
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [91b2f3368](https://github.com/JonasMoss/univariateML/commit/91b2f3368be90de62081369654d0880924aa5a27)
-the [audit](audit_gains.sh) built `FKMLRegularGain` and `FKMLLinkedPhysical`
-including `FKMLLinkedCoverage`. All 27 [typed applications](gain_checks.py)
-passed, covering the full fit against 15 proper regular restrictions and
-the two linked nulls in both orientations at each rate ordering and a tie.
-The transitive check found 286 modules, 5,377 theorems and no axioms
-outside `propext`, `Classical.choice` and `Quot.sound`.
+At [8cc37c57c](https://github.com/JonasMoss/univariateML/commit/8cc37c57ca8ef4642b19e56dab3b9545f8fd4727)
+the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`
+and `FKMLTransitionContrast` including `FKMLLinkedCoverage`,
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 69 [typed applications](gain_checks.py)
+passed. They cover 15 proper regular restrictions, 12 linked inversions
+and the 14 proper nonempty restrictions against the full fit for each
+of the three critical pairs described above. The mask labels always
+list location, scale, left shape and right shape. The transitive check
+found 430 modules, 7,026 theorems and no axioms outside `propext`,
+`Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds
 

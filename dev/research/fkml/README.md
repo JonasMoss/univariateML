@@ -324,7 +324,8 @@ The [selection audit](selection.md#uniform-check-and-evidence) verifies
 eventual uniqueness with the uniform interval exception, exact lower-face
 selection at held location and scale, and the clearance bound at a moving
 single contact. The [gain inventory](asymptotics.md#optimized-likelihoods-in-lean)
-gives the joint regular comparisons, their assumptions and audit. Moving
+gives the joint regular, double-critical and critical–fractional
+comparisons, their assumptions and audit. Moving
 contact selection probabilities still need a separate argument. The main
 verification script checks the Std modules. With the
 [Lean dependencies](../../lean/README.md) installed, check these results with
