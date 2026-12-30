@@ -135,30 +135,39 @@ def fast_contact(bits, right):
   FKMLContact.physical_window s {d} hq ha ht hm h""")
 
 
-def regular_contact(bits, right):
+def coupled_contact(bits, right, regime):
     """Compare the full fit against each mask in physical order, including the null."""
     flags = bits[:2] + bits[2:][::-1] if right else bits
     f, g = free("1111"), free(flags)
     d = str(right).lower()
-    side = "re" if right else "er"
+    side = regime + "e" if right else "e" + regime
     a = f"(FKMLMixed.orient {d} q)"
+    if regime == "r":
+        bound = "∈ Ico (-1 : ℝ) (1/2)"
+        law = f"""(FKMLContact.contactLaw.prod
+        (multivariateGaussian 0 (FKMLContact.Vector.info {a}.2.2))) :="""
+        gain = f"FKMLContact.Vector.gainValue {a}.2.2"
+        prefix = "FKMLContact.Vector."
+    else:
+        bound = "= 1/2"
+        law = """(FKMLContact.contactLaw.prod ((gaussianReal 0 1).prod
+        (multivariateGaussian 0 (FKMLJoint.info 1 (1/2))))) :="""
+        gain = "FKMLContact.criticalReport"
+        prefix = "FKMLContact.critical_"
     fits = f"""(hq : q ∈ domain)
-    (ha : {a}.2.1 = 1) (ht : {a}.2.2 ∈ Ico (-1 : ℝ) (1/2))
+    (ha : {a}.2.1 = 1) (ht : {a}.2.2 {bound})
     (hm : ∀ n, AEMeasurable (z n) P) (hf : FKMLMixed.MultiFit s hq {d} {f} z)
     (hn : ∀ n, AEMeasurable (y n) P) (hg : FKMLMixed.MultiFit s hq {d} {g} y) :"""
-    law = f"""(FKMLContact.contactLaw.prod
-        (multivariateGaussian 0 (FKMLContact.Vector.info {a}.2.2))) :="""
-    gain = f"FKMLContact.Vector.gainValue {a}.2.2"
     emit(f"{side}_{bits}", f"""{fits}
     TendstoInDistribution (fun n w ↦ (sampleGain s q z n w, sampleGain s q y n w))
       atTop (fun u ↦ ({gain} {f} u, {gain} {g} u)) (fun _ ↦ P)
       {law}
-  FKMLContact.Vector.joint_gains s {d} hq ha ht hm hf hn hg""")
+  {prefix}joint_gains s {d} hq ha ht hm hf hn hg""")
     emit(f"{side}_ratio_{bits}", f"""{fits}
     TendstoInDistribution (fun n w ↦ 2 * (sampleGain s q z n w - sampleGain s q y n w))
       atTop (fun u ↦ 2 * ({gain} {f} u - {gain} {g} u)) (fun _ ↦ P)
       {law}
-  FKMLContact.Vector.ratio_law s {d} hq ha ht hm hf hn hg""")
+  {prefix}ratio_law s {d} hq ha ht hm hf hn hg""")
 
 
 def contact(right):
@@ -215,7 +224,7 @@ import Asymptotics.Families.FKMLContactShapeGain
 import Asymptotics.Families.FKMLContactSharedGain
 import Asymptotics.Families.FKMLCriticalRatio
 import Asymptotics.Families.FKMLMixedRatio
-import Asymptotics.Families.FKMLContactFastGainFit
+import Asymptotics.Families.FKMLContactCriticalRatio
 import Asymptotics.Edge.Poisson
 import Mathlib.Tactic
 open Set Filter Topology MeasureTheory ProbabilityTheory Asymptotics
@@ -240,6 +249,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
     for right in (False, True):
         contact(right)
         for i in range(16):
-            regular_contact(f"{i:04b}", right)
+            for regime in ("r", "c"):
+                coupled_contact(f"{i:04b}", right, regime)
             fast_contact(f"{i:04b}", right)
     print("end GainChecks")

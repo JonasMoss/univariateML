@@ -28,14 +28,14 @@ open Asymptotics.Face Asymptotics.Threshold Asymptotics.Endpoint
 open Asymptotics.FKMLJoint (Pair)
 namespace Asymptotics.FKMLContact
 
-local notation "c" => (1/2:ℝ)
+local notation "c" => (1 / 2 : ℝ)
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   (s : IIDSample P unitLaw) {Q : ℕ → Ω → Chart} {L : Filter (ℕ × Ω)}
 
 omit [IsProbabilityMeasure P] in
 theorem pole_critical_eq {n : ℕ} {w : Ω} (hn : 0 < n) (hR : 0 < criticalRate n)
-    (hp : ∀ j, s.obs j w ∈ Ioo (0:ℝ) 1) (H : ℝ) :
+    (hp : ∀ j, s.obs j w ∈ Ioo (0 : ℝ) 1) (H : ℝ) :
     poleGain s c n w H = FKMLCritical.gain (rightGaps s 1 c) n w (criticalRate n * H) := by
   rw [poleGain_eq s (by norm_num) hn hp]
   simp only [FKMLCritical.gain, FKMLCritical.contrast, FKMLCritical.reference, Edge.score,
@@ -52,7 +52,7 @@ theorem critical_pole_limit (hl : L ≤ highProbability P) {z g : ℝ}
     Tendsto (fun i ↦ fittedPole s c Q i.1 i.2) L (𝓝 (z*g-z^2/2)) := by
   have h := (hz.mul hg).sub ((hz.pow 2).div_const 2)
   obtain ⟨B,hB,hbound⟩ := eventually_bounded hz
-  have hp : ∀ᶠ i in highProbability P, ∀ j, s.obs j i.2 ∈ Ioo (0:ℝ) 1 :=
+  have hp : ∀ᶠ i in highProbability P, ∀ j, s.obs j i.2 ∈ Ioo (0 : ℝ) 1 :=
     highProbability_of_ae (Eventually.of_forall fun _ ↦ sample_interior s)
   rw [Metric.tendsto_nhds]
   intro ε hε

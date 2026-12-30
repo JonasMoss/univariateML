@@ -48,7 +48,7 @@ theorem sqrt_top (hl : L ≤ highProbability P) :
   tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.comp (size_top hl))
 
 omit [IsProbabilityMeasure P] in
-theorem slower {X : ℕ → Ω → ℝ} {x : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1)
+theorem slower {X : ℕ → Ω → ℝ} {x : ℝ} (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (hl : L ≤ highProbability P)
     (hx : Tendsto (fun i ↦ profileRate t i.1 * X i.1 i.2) L (𝓝 x)) :
     Tendsto (fun i ↦ √(i.1:ℝ)*X i.1 i.2) L (𝓝 0) := by
@@ -59,7 +59,7 @@ theorem slower {X : ℕ → Ω → ℝ} {x : ℝ} (ht : t ∈ Ico (1/2:ℝ) 1)
   simp only [Function.comp_apply]
   rw [div_mul_eq_mul_div,← mul_assoc,mul_right_comm,mul_div_cancel_right₀ _ hi.ne']
 
-theorem edge_slow (ht : t ∈ Ico (1/2:ℝ) 1) (f : Free) (hl : L ≤ highProbability P) :
+theorem edge_slow (ht : t ∈ Ico (1 / 2 : ℝ) 1) (f : Free) (hl : L ≤ highProbability P) :
     Tendsto (fun i ↦ √(i.1:ℝ)*anchor s t f i.1 i.2) L (𝓝 0) := by
   rw [Metric.tendsto_nhds]
   intro ε he
@@ -70,7 +70,7 @@ theorem edge_slow (ht : t ∈ Ico (1/2:ℝ) 1) (f : Free) (hl : L ≤ highProbab
   · exact hi.trans_lt (half_lt_self he)
   simpa using he
 
-private theorem fitted_support (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
+private theorem fitted_support (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
     (h : GlobalFit s t f Q) :
     ∀ᶠ i in highProbability P,
       let q := Q i.1 i.2
@@ -96,9 +96,9 @@ private theorem fitted_support (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasu
 def asymptoticValue (t : ℝ) (f : Free) (m p : ℝ) (Z x : Pair) :=
   (if active f then m/2 else 0) + p + Both.gain t Z x
 
--- Combining the four stochastic limits requires extra reduction of the fitted chart.
 set_option maxHeartbeats 1400000 in
-theorem limit_of_fit (ht : t ∈ Ico (1/2:ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
+-- Combining the four stochastic limits requires extra reduction of the fitted chart.
+theorem limit_of_fit (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
     (h : GlobalFit s t f Q) (hl : L ≤ highProbability P) {m z p : ℝ} {x Z : Pair}
     (hg : Tendsto (fun i ↦ spacing s t i.1 i.2) L (𝓝 m))
     (hz : Tendsto (fun i ↦ scaledEnd t Q i.1 i.2) L (𝓝 z))

@@ -41,14 +41,14 @@ theorem gain_end_cases (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hm : ∀ n, AEMeasurabl
     (hp : ∀ a, GlobalFit s t (pairMask a) Q →
       Tendsto (fun i ↦ scaledEnd t Q i.1 i.2) L (𝓝 (gainEnd (pairMask a) u)))
     (hr : GlobalFit s t locOpposite Q →
-      Tendsto (fun i ↦ profileRate t i.1*oppositeShift s t Q i.1 i.2) L (𝓝 u))
+      Tendsto (fun i ↦ profileRate t i.1 * oppositeShift s t Q i.1 i.2) L (𝓝 u))
     (hs : GlobalFit s t scaleOpposite Q →
-      Tendsto (fun i ↦ profileRate t i.1*scaleOppositeShift s t Q i.1 i.2) L (𝓝 u))
+      Tendsto (fun i ↦ profileRate t i.1 * scaleOppositeShift s t Q i.1 i.2) L (𝓝 u))
     (hd : GlobalFit s t locScale Q → Tendsto (fun i ↦ scaledEnd t Q i.1 i.2) L (𝓝 u))
     (hv : GlobalFit s t spanMask Q →
-      Tendsto (fun i ↦ profileRate t i.1*shift t (Q i.1 i.2)) L (𝓝 u))
+      Tendsto (fun i ↦ profileRate t i.1 * shift t (Q i.1 i.2)) L (𝓝 u))
     (hy : GlobalFit s t locScaleOpposite Q →
-      Tendsto (fun i ↦ profileRate t i.1*tripleShift s t Q i.1 i.2) L (𝓝 u))
+      Tendsto (fun i ↦ profileRate t i.1 * tripleShift s t Q i.1 i.2) L (𝓝 u))
     (hb : ∀ g : Free, GlobalFit s t g Q → g.fast = true → g.slow = true →
       (g.loc = true ∨ g.scale = true) → Tendsto (fun i ↦ scaledEnd t Q i.1 i.2) L (𝓝 u)) :
     Tendsto (fun i ↦ scaledEnd t Q i.1 i.2) L (𝓝 (gainEnd f u)) := by
@@ -71,7 +71,7 @@ theorem gain_end_cases (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hm : ∀ n, AEMeasurabl
   · exact profile_end s (by linarith [ht.1]) h rfl hl (hv h)
   · exact hb _ h rfl rfl (.inl rfl)
 
-local notation "c" => (1/2:ℝ)
+local notation "c" => (1 / 2 : ℝ)
 open Asymptotics.FKMLCritical (reference)
 
 private theorem physical_critical_end (hm : ∀ n, AEMeasurable (Q n) P)
@@ -104,12 +104,14 @@ theorem critical_end_limit (hm : ∀ n, AEMeasurable (Q n) P)
     rw [reference_gaps] at he
     have hh := add_error ((highProbability_tendsto he).mono_left hl) hu
     refine hh.congr fun i ↦ ?_
-    rw [FKMLCritical.displacement,shift_identity (by norm_num),scaledEnd,profileRate,ite_eq_left rfl]
+    rw [FKMLCritical.displacement,shift_identity (by norm_num),
+      scaledEnd,profileRate,ite_eq_left rfl]
   · intro a hp
     refine clipped_end s ht hp hl hu
       (boundedInProbability_of_limit ((reference_joint s).continuous_comp continuous_fst)) ?_
     intro ε hε
-    have htight := boundedInProbability_of_limit ((reference_joint s).continuous_comp continuous_snd)
+    have htight := boundedInProbability_of_limit
+      ((reference_joint s).continuous_comp continuous_snd)
     have hd := half_pos hε
     have hh := profile_close s ht hm hp (Z:=reference (rightGaps s 1 c)) htight hd
       (by positivity : 0 < ε/2/4)

@@ -64,8 +64,8 @@ theorem clipped_end {a : Bool} (ht : t ∈ Ico (1 / 2 : ℝ) 1)
     (h : GlobalFit s t (pairMask a) Q) (hl : L ≤ highProbability P)
     {U : ℕ → Ω → ℝ} {u : ℝ} (hu : Tendsto (fun i ↦ U i.1 i.2) L (𝓝 u))
     (hb : BoundedInProbability P (spacing s t))
-    (he : ∀ ε > (0:ℝ), ∀ᶠ i in highProbability P,
-      |profileRate t i.1*shift t (Q i.1 i.2) -
+    (he : ∀ ε > (0 : ℝ), ∀ᶠ i in highProbability P,
+      |profileRate t i.1 * shift t (Q i.1 i.2) -
         projectShift a t (fixedEdge s t i.1 i.2) (profileRate t i.1) (U i.1 i.2)| < ε) :
     Tendsto (fun i ↦ scaledEnd t Q i.1 i.2) L (𝓝 (gainEnd (pairMask a) u)) := by
   have hs := (highProbability_tendsto (edge_small s ht hb)).mono_left hl
@@ -136,7 +136,7 @@ theorem reference_gaps (t : ℝ) :
     funext j w
     change gap t 1 (inside (1-inside (s.obs j w))) = _
     have hp := inside_mem (s.obs j w)
-    have h : 1-inside (s.obs j w) ∈ Ioo (0:ℝ) 1 :=
+    have h : 1-inside (s.obs j w) ∈ Ioo (0 : ℝ) 1 :=
       ⟨sub_pos.mpr hp.2,sub_lt_self _ hp.1⟩
     rw [show inside (1-inside (s.obs j w)) = 1-inside (s.obs j w) from ite_eq_left h]
   unfold leftGaps rightGaps

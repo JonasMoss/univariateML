@@ -56,13 +56,13 @@ theorem localize {E : Type*} [NormedAddCommGroup E] [ProperSpace E]
 
 theorem eventually_bounded {ι E : Type*} [NormedAddCommGroup E] {L : Filter ι}
     {f : ι → E} {x : E} (h : Tendsto f L (𝓝 x)) :
-    ∃ B > (0:ℝ), ∀ᶠ i in L, ‖f i‖ ≤ B :=
+    ∃ B > (0 : ℝ), ∀ᶠ i in L, ‖f i‖ ≤ B :=
   ⟨‖x‖+1,by positivity,h.norm.eventually (ge_mem_nhds (lt_add_one _))⟩
 
 section
 variable {ι : Type*} {L : Filter ι} {r a b e H σ : ι → ℝ} {A B t : ℝ}
 
-theorem unscale (hr : Tendsto r L atTop) (ha : Tendsto (fun i ↦ r i*(a i-t)) L (𝓝 A)) :
+theorem unscale (hr : Tendsto r L atTop) (ha : Tendsto (fun i ↦ r i * (a i - t)) L (𝓝 A)) :
     Tendsto a L (𝓝 t) := by
   have h := (ha.div_atTop hr).add_const t
   rw [zero_add] at h
@@ -71,11 +71,11 @@ theorem unscale (hr : Tendsto r L atTop) (ha : Tendsto (fun i ↦ r i*(a i-t)) L
   rw [mul_div_cancel_left₀ _ hi.ne',sub_add_cancel]
 
 theorem scale_limit_of_shapes (ht : 0 < t) (hr : Tendsto r L atTop)
-    (ha : Tendsto (fun i ↦ r i*(a i-1)) L (𝓝 A))
-    (hb : Tendsto (fun i ↦ r i*(b i-t)) L (𝓝 B))
-    (he : Tendsto (fun i ↦ r i*e i) L (𝓝 0)) (hh : Tendsto (fun i ↦ r i*H i) L (𝓝 0))
+    (ha : Tendsto (fun i ↦ r i * (a i - 1)) L (𝓝 A))
+    (hb : Tendsto (fun i ↦ r i * (b i - t)) L (𝓝 B))
+    (he : Tendsto (fun i ↦ r i * e i) L (𝓝 0)) (hh : Tendsto (fun i ↦ r i * H i) L (𝓝 0))
     (hs : ∀ᶠ i in L, σ i = fullScale t (e i) (H i) (a i) (b i)) :
-    Tendsto (fun i ↦ r i*(σ i-1)) L (𝓝 ((A+B/(t*t))/(1+1/t))) := by
+    Tendsto (fun i ↦ r i * (σ i-1)) L (𝓝 ((A+B/(t*t))/(1+1/t))) := by
   have hA := unscale hr ha
   have hB := unscale hr hb
   have hn := (((hh.div_const t).sub he).add (ha.div hA one_ne_zero)).add
@@ -93,11 +93,11 @@ theorem scale_limit_of_shapes (ht : 0 < t) (hr : Tendsto r L atTop)
   ring
 
 theorem reference_limit_of_shapes (ht : 0 < t) (hr : Tendsto r L atTop)
-    (ha : Tendsto (fun i ↦ r i*(a i-1)) L (𝓝 A))
-    (hb : Tendsto (fun i ↦ r i*(b i-t)) L (𝓝 B))
-    (he : Tendsto (fun i ↦ r i*e i) L (𝓝 0)) (hh : Tendsto (fun i ↦ r i*H i) L (𝓝 0))
+    (ha : Tendsto (fun i ↦ r i * (a i - 1)) L (𝓝 A))
+    (hb : Tendsto (fun i ↦ r i * (b i - t)) L (𝓝 B))
+    (he : Tendsto (fun i ↦ r i * e i) L (𝓝 0)) (hh : Tendsto (fun i ↦ r i * H i) L (𝓝 0))
     (hs : ∀ᶠ i in L, σ i = fullScale t (e i) (H i) (a i) (b i)) :
-    Tendsto (fun i ↦ r i*(refShape t (a i) (σ i)-t)) L (𝓝 B) := by
+    Tendsto (fun i ↦ r i * (refShape t (a i) (σ i)-t)) L (𝓝 B) := by
   have hA := unscale hr ha
   have hB := unscale hr hb
   have hS := unscale hr (scale_limit_of_shapes ht hr ha hb he hh hs)
@@ -109,7 +109,7 @@ theorem reference_limit_of_shapes (ht : 0 < t) (hr : Tendsto r L atTop)
   refine h.congr' ?_
   filter_upwards [hs,hA.eventually (lt_mem_nhds one_pos),hB.eventually (lt_mem_nhds ht),
     hd.eventually (lt_mem_nhds one_pos)] with i hi hai hbi hdi
-  let D := 1-t*(σ i/a i-1)
+  let D := 1-t*(σ i/a i - 1)
   have hD : 0 < D := hdi
   have hmul : σ i*(1/a i+1/b i) = 1+(1+H i)/t-e i := by
     rw [hi,fullScale,div_mul_cancel₀ _ (by positivity)]
@@ -119,8 +119,8 @@ theorem reference_limit_of_shapes (ht : 0 < t) (hr : Tendsto r L atTop)
     linarith only [hmul]
   have hb' : refShape t (a i) (σ i) = t*σ i/D := by simp [D,refShape,farShape]
   rw [hb',hid]
-  change r i*(b i-t)+b i*(r i*H i-t*(r i*e i))/D =
-    r i*(b i*(D+H i-t*e i)/D-t)
+  change r i * (b i - t)+b i*(r i * H i-t*(r i * e i))/D =
+    r i * (b i*(D+H i-t*e i)/D-t)
   field_simp
   ring
 
