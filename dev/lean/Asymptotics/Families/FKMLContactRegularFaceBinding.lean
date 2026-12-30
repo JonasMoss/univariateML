@@ -113,7 +113,8 @@ theorem both (ht : t ∈ Ico (-1 : ℝ) (1 / 2)) (ha : Enabled t f false)
     (hs : ∀ b, Slack s t f b Q) :
     Tendsto (fun n ↦ P {w | (Q n w).2.1 = 1 ∧ (Q n w).2.2 = -1}) atTop (𝓝 (joint t f)) :=
   (comparison s ht ha hm h (hs false)).both (comparison s ht hb hm h (hs true))
-    (moments ht).posDef (continuous_optimum t f) (optimal ht ha) (optimal ht hb) ((moments ht).clt s)
+    (moments ht).posDef (continuous_optimum t f) (optimal ht ha) (optimal ht hb)
+    ((moments ht).clt s)
 
 end RegularFace
 end Asymptotics.FKMLContact

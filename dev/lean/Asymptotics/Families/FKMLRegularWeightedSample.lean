@@ -77,7 +77,8 @@ theorem sample (hq : q ∈ domain) (hd : d ∈ Ioc (0 : ℝ) 1) (ht : t < 1 / 2)
       ∀ h : ScoreSpace, ‖h‖ ≤ R / √(n : ℝ) → move q h ∈ domain →
         ∀ i < n, Covered q.2.1 q.2.2 (s.obs i w) t d → Center q (s.obs i w) (move q h) (W i) := by
   obtain ⟨r, hr, hr'⟩ := exists_between ht
-  obtain ⟨W, hm, hi, hw⟩ := envelope (d := d / 2) ⟨half_pos hd.1, (half_le_self hd.1.le).trans hd.2⟩ hr'
+  obtain ⟨W, hm, hi, hw⟩ := envelope (d := d / 2)
+    ⟨half_pos hd.1, (half_le_self hd.1.le).trans hd.2⟩ hr'
   let B := ∫ p, W p ^ 2 ∂unitLaw
   refine ⟨|B| + 1, by positivity, ?_⟩
   have hv := (tendsto_const_nhds (x := R)).div_atTop

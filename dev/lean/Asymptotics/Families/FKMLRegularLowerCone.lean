@@ -119,7 +119,10 @@ theorem displacement (hq : Active q b j) (z : Chart) (n : ℕ) :
 theorem path (hq : Active q b j) (hz : z ∈ domain ∩ b.set)
     (hl : shape j z ≠ -1) (hu : shape j z < 1) :
     ∀ᶠ r : ℝ in 𝓝 0, move z (r • dir j) ∈ domain ∩ b.set := by
-  have hs : -1 ≤ shape j z := by cases j; exact hz.1.2.1.1; exact hz.1.2.2.1
+  have hs : -1 ≤ shape j z := by
+    cases j
+    · exact hz.1.2.1.1
+    exact hz.1.2.2.1
   have hd : ∀ᶠ r : ℝ in 𝓝 0, shape j z + r ∈ Icc (-1 : ℝ) 1 := by
     have hh : Tendsto (fun r : ℝ ↦ shape j z + r) (𝓝 0) (𝓝 (shape j z)) := by
       simpa using (tendsto_id : Tendsto (fun x : ℝ ↦ x) (𝓝 0) (𝓝 0)).const_add (shape j z)

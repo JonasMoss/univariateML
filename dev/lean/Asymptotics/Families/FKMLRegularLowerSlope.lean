@@ -38,7 +38,8 @@ theorem step_size {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     have hc : Continuous (fun y : ℝ ↦ C * y) := by fun_prop
     simpa using hc
       |>.continuousWithinAt (x := 0) (s := Ioi 0) |>.tendsto
-  obtain ⟨δ, hd, hc⟩ := ((show ∀ᶠ x : ℝ in 𝓝[>] 0, x ∈ Ioo 0 1 from (Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1))).and
+  obtain ⟨δ, hd, hc⟩ := ((show ∀ᶠ x : ℝ in 𝓝[>] 0, x ∈ Ioo 0 1 from
+    (Ioo_mem_nhdsGT (by norm_num : (0 : ℝ) < 1))).and
     (ht.eventually_lt_const (half_pos he))).exists
   have hδ := hd.1
   refine ⟨δ, ⟨hδ, hd.2.le⟩, δ * ε / 6, by positivity, fun Z x h ↦ ?_⟩
