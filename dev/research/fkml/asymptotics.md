@@ -2161,6 +2161,17 @@ difference of their gains.
   in either orientation is $(E,E)$ for one mean-one exponential $E$.
   Twice the difference tends to zero in probability. This compares
   two nonnested fits and leaves their finer ordering open.
+* **Free contact shape with regular opposite shape.** For $-1\le t<1/2$,
+  free the contact shape and at least one of location and scale. The six
+  masks in either orientation have [joint physical gains](../../lean/Asymptotics/Families/FKMLContactVectorRatio.lean)
+  driven by one mean-one exponential and one independent Gaussian
+  three-vector. Each gain adds the exponential to the improvement
+  from projecting the score on its own cone. The exponential cancels
+  when comparing two such fits. The [translation](../../lean/Asymptotics/Families/FKMLContactVectorGain.lean)
+  moves the edge to the minimum gap minus $n^{-9/8}$ in true scale
+  units. The [comparison](../../lean/Asymptotics/Families/FKMLContactVectorGainControl.lean)
+  bounds the resulting loss by a constant times
+  $n\,n^{-9/8}(2+|\log n^{-9/8}|)$, which vanishes.
 * **Other contact fits.** The remaining [single-contact](contact.md)
   comparisons require the optimized physical log totals, in addition
   to the estimator limits. Uniform-corner comparisons
@@ -2170,19 +2181,19 @@ difference of their gains.
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [987983d54](https://github.com/JonasMoss/univariateML/commit/987983d5478a909349c4759462747bb683256144)
+At [ae64d3eda](https://github.com/JonasMoss/univariateML/commit/ae64d3edad2caea51fb7cac74c05c076b721c290)
 the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`,
-`FKMLContactSharedGain`, `FKMLContactShapeGain`, `FKMLCriticalRatio`, `FKMLMixedRatio` and
+`FKMLContactVectorRatio`, `FKMLContactSharedGain`, `FKMLContactShapeGain`, `FKMLCriticalRatio`, `FKMLMixedRatio` and
 `FKMLTransitionContrast` including `FKMLLinkedCoverage`,
-`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 139 [typed applications](gain_checks.py)
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 151 [typed applications](gain_checks.py)
 passed. They cover 15 proper regular restrictions, the same 15
 restrictions in each critical–regular and fractional–regular orientation,
 12 linked inversions,
-ten single-contact applications and the 14 proper nonempty restrictions
+22 single-contact applications and the 14 proper nonempty restrictions
 against the full fit for each
 of the double-critical and two critical–fractional orientations. The mask labels always
 list location, scale, left shape and right shape. The transitive check
-found 586 modules, 8,384 theorems and no axioms outside `propext`,
+found 762 modules, 9,608 theorems and no axioms outside `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds
