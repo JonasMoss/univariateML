@@ -81,6 +81,22 @@ def contact(mask, bits, right):
                  f"normalizedScore {sample} (FastFace.testScore {flags} t) i.1 i.2 ≤ 0) ∧\n    "
                  f"Tendsto (fun n ↦ P {{w | (Q n w).2.{slot} = 1}}) atTop (𝓝 (1 / 2))",
                  f"exact {side}_fast_face s ht rfl (by simp [FastFace.Adjustable]) hm h")
+        else:
+            slot = 2 if right else 1
+            sample = "(orientedRight s)" if right else "s"
+            flag = str(loc).lower()
+            tail = "Iic" if loc else "Ici"
+            decision = (f"(∀ᶠ i in highProbability P, (Q i.1 i.2).2.{slot} = 1 ↔\n    "
+                        f"LinkedFace.signed {sample} {flag} t i.1 i.2 ≤ 0) ∧\n    "
+                        f"Tendsto (fun n ↦ P {{w | (Q n w).2.{slot} = 1}}) atTop")
+            emit(f"linked_critical_{side}_{bits}", hyp.replace(p, p.replace("t", "(1/2)")),
+                 decision.replace(" t i.", " (1/2) i.") + " (𝓝 (1 / 2))",
+                 f"simpa [LinkedFace.mass] using {side}_linked_face s (L:={flag}) "
+                 "(hp:=hp) (by constructor <;> norm_num) hm h")
+            emit(f"linked_fractional_{side}_{bits}", hyp + " (ht : t ∈ Ioo (1/2 : ℝ) 1)",
+                 decision + f" (𝓝 ((Endpoint.poissonRootLaw (1/t) : Measure ℝ) ({tail} 0)))",
+                 f"simpa [LinkedFace.mass, ht.1.ne'] using "
+                 f"{side}_linked_face s (L:={flag}) ⟨ht.1.le,ht.2⟩ hm h")
         hyp += " (ht : t ∈ Ico (-1 : ℝ) 1)"
         q = f"(standardized 1 {p} Q)"
         report = f"(orientedRight s) t (FKMLTransition.reflected {q})" if right else f"s t {q}"
@@ -119,7 +135,7 @@ def single_shape(left):
 
 if __name__ == "__main__":
     for module in ("UniqueSample", "ContactLowerSelection", "ContactLeadingClearance",
-                   "UniformSelection", "ShapeGain", "ContactFastFaceSelection"):
+                   "UniformSelection", "ShapeGain", "ContactFastFaceSelection", "ContactLinkedFaceSelection"):
         print(f"import Asymptotics.Families.FKML{module}")
     print("""
 open Set MeasureTheory Filter Topology Asymptotics Asymptotics.Face
