@@ -16,7 +16,7 @@ def uniqueness(mask, bits, uniform):
     opts = ["none" if free else f"(some {v})" for free, v in zip(mask, values)]
     holds = " ".join(opts)
     hyp = f"(hp : {p} ∈ domain) (s : IIDSample P (Strong.law {p}))"
-    proof = f"have h : {p} ∈ FKMLGlobal.holds {holds} := by simp [FKMLGlobal.holds, allowed]\n  "
+    proof = f"have h : {p} ∈ FKMLGlobal.holds {holds} := by simp [FKMLGlobal.holds, FKMLGlobal.allowed]\n  "
     if uniform and loc and not scale:
         goal = f"∀ᵐ w ∂P, ∀ n ≥ 2, ∀ᶠ v in 𝓝 m, Winner s {holds} n w ((v, σ), 1, 1)"
         emit(f"interval_{bits}", hyp, goal,
