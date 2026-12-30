@@ -95,7 +95,7 @@ def contact(mask, bits, right):
                  "(hp:=hp) (by constructor <;> norm_num) hm h")
             emit(f"linked_fractional_{side}_{bits}", hyp + " (ht : t ∈ Ioo (1/2 : ℝ) 1)",
                  decision + f" (𝓝 ((Endpoint.poissonRootLaw (1/t) : Measure ℝ) ({tail} 0)))",
-                 f"simpa [LinkedFace.mass, ht.1.ne'] using "
+                 f"simpa only [LinkedFace.mass, if_neg ht.1.ne', Bool.false_eq_true, ↓reduceIte] using "
                  f"{side}_linked_face s (L:={flag}) ⟨ht.1.le,ht.2⟩ hm h")
         hyp += " (ht : t ∈ Ico (-1 : ℝ) 1)"
         q = f"(standardized 1 {p} Q)"
