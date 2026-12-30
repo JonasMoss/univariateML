@@ -74,7 +74,7 @@ struct Result {
 };
 
 // Trial quantile equation Q(p,a,b)=t+r*z, where z=(x-m0)/s0.
-inline Result derivatives(const std::vector<I> &data, V theta, bool contact = false) {
+inline Result derivatives(const std::vector<I> &data, V theta, int contacts = 0) {
   auto [t, r, a, b] = theta;
   Result s{};
   if (!(r.l > 0 && a.mag() <= 1 && b.mag() <= 1 && t.valid())) {
@@ -127,17 +127,11 @@ inline Result derivatives(const std::vector<I> &data, V theta, bool contact = fa
   s.g[1] = s.g[1] + size / r;
   s.H[1][1] = s.H[1][1] - size / sq(r);
   s.ll = s.ll + size * log_interval(r);
-  if (contact) {
-    // Minimum contributes std::log r - std::log 2 on the contact face.
-    s.ll = s.ll + log_interval(r) - logtwo;
-    s.g[1] = s.g[1] + inv(r);
-    s.H[1][1] = s.H[1][1] - inv(sq(r));
-    // Pad the two-dimensional problem with independent negative squares.
-    for (int i : {0, 2}) {
-      s.g[i] = 0;
-      for (int j = 0; j < 4; ++j)
-        s.H[i][j] = s.H[j][i] = i == j ? -1 : 0;
-    }
+  if (contacts > 0) {
+    // Each tied minimum contributes log r - log 2 on the contact face.
+    s.ll = s.ll + contacts * (log_interval(r) - logtwo);
+    s.g[1] = s.g[1] + contacts * inv(r);
+    s.H[1][1] = s.H[1][1] - contacts * inv(sq(r));
   }
   return s;
 }

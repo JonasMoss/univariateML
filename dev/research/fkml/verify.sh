@@ -17,6 +17,7 @@ python3 -B "$dir/mle_check.py"
 python3 "$dir/global_check.py"
 python3 -B "$dir/block_check.py"
 python3 -B "$dir/local_check.py"
+python3 -B "$dir/mask_check.py"
 c++ -std=c++17 -O3 -ffp-contract=off -Wall -Wextra -Werror \
     "$dir/boundary_test.cpp" -o "$tmp/boundary"
 "$tmp/boundary"

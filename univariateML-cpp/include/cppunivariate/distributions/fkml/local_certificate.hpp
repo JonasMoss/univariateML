@@ -51,6 +51,7 @@ struct Contraction {
   const V anchor;
   int& used;
   int limit;
+  int contacts = 0;
 
   // Pad the fixed rows with the Hessian of -||theta_fixed-anchor||^2 / 2.
   // This leaves the free score equations and their Jacobian unchanged.
@@ -59,7 +60,7 @@ struct Contraction {
     ++used;
     for (int i = 0; i < 4; ++i)
       if (fixed[i]) v[i] = anchor[i];
-    result = derivatives(data, v);
+    result = derivatives(data, v, contacts);
     if (!result.valid()) return false;
     for (int i = 0; i < 4; ++i) {
       if (!fixed[i]) continue;

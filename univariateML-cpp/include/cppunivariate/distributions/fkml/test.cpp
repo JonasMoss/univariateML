@@ -2,7 +2,7 @@
 #include "test_support.hpp"
 #include "cppunivariate/distributions/fkml/dpqr.hpp"
 #include "cppunivariate/distributions/fkml/global_uniform.hpp"
-#include "cppunivariate/distributions/fkml/restricted.hpp"
+#include "cppunivariate/distributions/fkml/checked_search.hpp"
 #include "cppunivariate/distributions/tlambda/dpqr.hpp"
 #include "cppunivariate/distributions/rng_std.hpp"
 #include <cmath>
@@ -154,4 +154,65 @@ TEST_CASE("fkml: restricted search keeps the budget and certificate separate") {
   CHECK(outcome(joint).certified == wide);
   const auto narrow = fk::fit_restricted(observations, logistic, 1e-20);
   CHECK_FALSE(outcome(narrow).certified);
+}
+
+TEST_CASE("fkml: held-coordinate local proof and failure at the work limit") {
+  namespace fk = cppunivariate::fkml;
+  const auto x = {-.5, .2, -.3, 1.5, .7, -1., .35, -.1, -.9, .6, .7, 1.9};
+  const cppunivariate::span data{x.begin(), x.size()};
+  const fk::Holds holds{{}, {}, -.125, {}};
+  const auto raw = fk::fit_restricted(data, holds, 1e-10, 50000);
+  REQUIRE(raw.status == fk::FitStatus::uncertified);
+  CHECK(outcome(raw).kind == cppunivariate::OutcomeKind::Failure);
+  const auto fit = fk::checked_search(data, holds);
+  REQUIRE(fit.status == fk::FitStatus::local);
+  CHECK_FALSE(outcome(fit).certified);
+  CHECK_FALSE(outcome(fit).uniqueness_known);
+  CHECK(fit.a == -.125);
+  CHECK(fit.evaluations > raw.evaluations);
+  const auto short_fit = fk::checked_search(data, holds, 1e-10, fit.evaluations - 1);
+  CHECK(short_fit.status == fk::FitStatus::budget);
+  CHECK(short_fit.evaluations == fit.evaluations - 1);
+  CHECK_FALSE(std::isfinite(short_fit.loglik));
+  const auto tight = fk::checked_search(data, holds, 1e-20);
+  CHECK(outcome(tight).kind != cppunivariate::OutcomeKind::Estimate);
+}
+
+TEST_CASE("fkml: tied contact, reflection and a shape on its lower bound") {
+  namespace fk = cppunivariate::fkml;
+  const auto x = {0., 0., .1, .2, .5, 2., 4., 5.};
+  const auto y = {0., 0., -.1, -.2, -.5, -2., -4., -5.};
+  const cppunivariate::span data{x.begin(), x.size()};
+  const auto left = fk::checked_search(data);
+  const auto right = fk::checked_search({y.begin(), y.size()});
+  REQUIRE(left.status == fk::FitStatus::local);
+  REQUIRE(right.status == fk::FitStatus::local);
+  CHECK(left.a == 1.);
+  CHECK(left.b == -1.);
+  CHECK(right.a == left.b);
+  CHECK(right.b == left.a);
+  CHECK(std::abs(left.mu + right.mu) < 1e-12);
+  CHECK(std::abs(left.loglik - right.loglik) < 1e-12);
+  for (const auto& holds : {fk::Holds{1., {}, {}, {}}, fk::Holds{{}, 1., {}, {}},
+                             fk::Holds{1., 1., {}, {}}}) {
+    const auto fit = fk::checked_search(data, holds);
+    REQUIRE(fit.status == fk::FitStatus::local);
+    CHECK(fit.mu == 1.);
+    CHECK(fit.sigma == 1.);
+    CHECK(fit.a == 1.);
+    CHECK(std::abs(fit.b + .3900227292189445) < 1e-10);
+  }
+}
+
+TEST_CASE("fkml: span uniform with a rounded midpoint stays feasible") {
+  namespace fk = cppunivariate::fkml;
+  const auto x = {.1, 1., 1., 1., 2.};
+  const cppunivariate::span data{x.begin(), x.size()};
+  fk::FitResult seed{fk::FitStatus::uncertified, 1.05, .95, 1., 1.};
+  fk::proof::LocalProof proof;
+  REQUIRE(fk::proof::span_uniform(data, {}, seed, 1e-10, 10, proof));
+  CHECK(seed.status == fk::FitStatus::local);
+  CHECK(fk::holds_detail::within(.1, seed.mu, seed.sigma, 1.));
+  CHECK(fk::holds_detail::within(-2., -seed.mu, seed.sigma, 1.));
+  CHECK(std::abs(seed.loglik + 5 * std::log(1.9)) < 1e-11);
 }
