@@ -51,11 +51,9 @@ inline FitResult fit_fkml(cppunivariate::span x, Held mu = {}, Held sigma = {},
   if (sigma.supplied) out.fixed.push_back("sigma");
   if (a.supplied) out.fixed.push_back("a");
   if (b.supplied) out.fixed.push_back("b");
+  // Both endpoints belong to the declared distribution domain even
+  // with a shape held. There is no narrower fit-only restriction.
   out.has_restricted = true;
-  if (!a.supplied && std::abs(r.a) == 1)
-    out.restricted.emplace_back("a", r.a < 0 ? "lower" : "upper");
-  if (!b.supplied && std::abs(r.b) == 1)
-    out.restricted.emplace_back("b", r.b < 0 ? "lower" : "upper");
   out.extra.emplace_back("certified", r.certified);
   attach_maximizer_set(out, r.maximizers, "fkml", [&](const auto& p) {
     double ll = 0;

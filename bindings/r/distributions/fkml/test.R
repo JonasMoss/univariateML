@@ -43,11 +43,11 @@ test_that("FKML distinguishes global comparison, local accuracy and interruption
 
 test_that("FKML reports collapse, held shapes and the uniform location interval", {
   x <- c(0, 1, 2)
-  expect_warning(fit <- mlfkml(x), class="univariateML_restricted")
-  expect_identical(attr(fit, "restricted"), c(a="upper", b="upper"))
+  expect_no_warning(fit <- mlfkml(x))
+  expect_length(attr(fit, "restricted"), 0L)
   expect_true(attr(fit, "unique"))
   expect_equal(as.numeric(fit), c(1,1,1,1))
-  expect_warning(flat <- mlfkml(x, sigma=2), class="univariateML_restricted")
+  expect_no_warning(flat <- mlfkml(x, sigma=2))
   expect_true(attr(flat, "certified"))
   expect_false(attr(flat, "unique"))
   axis <- attr(flat, "maximizer_set")$pieces[[1]]$axes[[1]]
