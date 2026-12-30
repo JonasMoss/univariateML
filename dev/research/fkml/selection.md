@@ -157,7 +157,9 @@ other shape face separated from truth.
   \qquad nD/\delta=O_P(1)
   $$
   with the quotient defined as zero on the face. `ClearanceLaw.scaled`
-  gives $n b_n D=O_P(1)$ whenever $b_n\delta=O_P(1)$.
+  gives $n b_n D=O_P(1)$ whenever $b_n\delta=O_P(1)$. The sharper
+  [leading constant](#leading-clearance-on-a-slack-branch) gives
+  $b_n(nD-\delta)\to_P0$ under the same hypothesis.
 
 For the moving endpoint with contact shape held, let $x\ge0$ be
 the step from $-1$, $J$ the scalar information and $Z$ the normalized
@@ -202,9 +204,9 @@ $r=1/2$ and $b_n=n^r$ for $r>1/2$.
 
 ### Exact selection with a moving endpoint
 
-**Written argument for #165.** The indicator probabilities in this
-section and the leading clearance constant below go beyond the Lean
-bounds above. They use the joint local experiment and localization in
+**Written argument for #165.** The indicator probabilities beyond
+the cases [verified in Lean](#what-lean-verifies) use the joint local
+experiment and localization in
 [the contact proof](contact.md#the-fixed-contact-experiment-and-optimization).
 Take at least one of location and scale free. Read probabilities only
 for the faces whose shapes are free.
@@ -370,33 +372,42 @@ the table, including the reversal between the two holds.
 
 #### Leading clearance on a slack branch
 
-The following refinement is also a written result. Vary $h$ at fixed
-$c$ and fixed remaining independent coordinates in the displayed chart.
-Apart from the pole of the minimum the derivative divided by $n$ tends
-to $-1/2$. Indeed the bounded and dominated terms at fixed unrestricted
-slice coordinates give the [surface term](contact.md#separating-the-moving-contacts).
-The nonminimum poles cost $O_P(c\log n)=o_P(1)$ after division by $n$.
-The chart corrections have bounded coefficients multiplying ordinary
-scores of order $O_P(\sqrt n)$ or an opposite score $O_P(R_n)$, both
-$o_P(n)$. The exceptional own-shape score never occurs since $c$ is
-fixed. This also handles the linked fast pairs.
+For one free contact shape and at least one free physical coefficient,
+[the two physical theorems](../../lean/Asymptotics/Families/FKMLContactLeadingClearance.lean)
+`left_leading_clearance` and `right_leading_clearance` give, for every
+$\varepsilon>0$,
+$$
+ \Pr\{\delta>0,\ |nD/\delta-1|\ge\varepsilon\}\to0.
+$$
+This joint event needs no lower bound on the probability of slackness.
+In terms of $c=\delta/\hat a$ the ratio has the same limit because
+$\hat a\to_P1$. On the face the clearance vanishes with high probability.
+Combining pinning with the ratio, `LeadingClearance.scaled` gives
+$b_n(nD-\delta)\to_P0$ for any tight $b_n\delta$. This includes the
+critical and fractional pairs and preserves any atom at zero.
 
-For $c=0$ positive clearance would permit an improving inward move.
-For $c>0$ the minimum must be interior and the derivative vanishes.
-In the [formula for $x l_x$](contact.md#bounds-near-a-contact) the
-term involving $pK'(p)$ contributes a bounded spatial derivative.
-The positive term is between fixed positive multiples of $c/D$.
-It must supply $n(1/2+o_P(1))$, so $D$ is comparable to $c/n$ on
-this event with high probability. Now $c|\log D|=o_P(1)$ because
-$c\log n=o_P(1)$ and $c|\log c|\to0$ at zero. The refined coefficient
-of $c/D$ is $1/2+o_P(1)$. With ratios taken only on $\{c>0\}$,
-$$
- {\bf1}_{\{c>0\}}\left(\frac{nD}{c}-1\right)\to_P0,\qquad
- b_n(nD-\delta)\to_P0.
-$$
-The second assertion uses $c-\delta=O(c^2)$ and exact pinning on
-the face. It preserves the atom at zero and the same leading random
-variable as the scaled deficit.
+The proof uses [stationarity in location or scale](../../lean/Asymptotics/Families/FKMLContactClearanceScore.lean)
+at fixed shapes. Split the score into a smooth term and a singular
+term at the contact. For the scale direction use the negative scale
+score, so both multipliers tend to one at the minimum. On $nm\le R$
+the [spacing bound](../../lean/Asymptotics/Families/FKMLContactClearanceSpacing.lean)
+makes the total absolute contribution of the nonminimum singular
+terms, divided by $n$, at most $24\delta(1+n^{2/5})=o_P(1)$.
+
+The smooth terms [average to one half](../../lean/Asymptotics/Families/FKMLContactClearanceAverage.lean).
+The [integrable bounds](../../lean/Asymptotics/Families/FKMLContactClearanceEnvelope.lean)
+use a constant for $r<0$, a logarithm at $r=0$ and a multiple of
+$1+(1-U)^{-r}$ for $r>0$. In the last case the fitted opposite gaps
+[retain a positive fraction](../../lean/Asymptotics/Families/FKMLContactClearanceRetained.lean)
+of the true gaps outside an event of arbitrarily small probability.
+At a fractional endpoint the empirical pole equation controls the
+smallest shifted gap, even when the fitted displacement is inward.
+
+Thus the [minimum alone](../../lean/Asymptotics/Families/FKMLContactClearanceMinimum.lean)
+supplies $1/2+o_P(1)$ after division by $n$. The
+[conversion to clearance](../../lean/Asymptotics/Families/FKMLContactClearanceConstant.lean)
+uses $\delta\log n=o_P(1)$ and works for arbitrarily small positive
+deficits. Tightness of $nm$ removes the minimum window.
 
 ## Uniform check and evidence
 
@@ -423,19 +434,20 @@ python3 dev/research/fkml/atlas_check.py
 ```
 
 * The [selection audit](audit_selection.sh) at
-  [9cb264ce6](https://github.com/JonasMoss/univariateML/commit/9cb264ce69e4c1d72ca2e4d3750af566c8afe32c)
+  [4119ee806](https://github.com/JonasMoss/univariateML/commit/4119ee806660cecb91d78793c7b4c4ea61070f66)
   builds `FKMLUniqueSample`, `FKMLShapeGain`,
   `FKMLContactLowerSelection`, `FKMLContactShiftSelection`,
-  `FKMLContactClearanceLaw` (including
+  `FKMLContactLeadingClearance` (including
   `FKMLContactSharpClearance`) and `FKMLUniformSelection`. Its
   [typed applications](selection_checks.py) check all 15 nonuniform
   and 15 uniform masks, including the four intervals, the four centered
   uniform probabilities, four physical lower-face probabilities,
   four shifted sign decisions with their limiting probabilities,
-  twelve moving-contact clearance laws, and the gain and lower-face
-  laws for each one-shape mask. All 58 passed. The
+  twelve moving-contact clearance laws, their twelve leading constants,
+  and the gain and lower-face
+  laws for each one-shape mask. All 70 passed. The
   [transitive audit](../../lean/AsymptoticsAudit.lean) of the imported
-  Asymptotics modules reported `modules 494, theorems 7402, bad 0`.
+  Asymptotics modules reported `modules 750, theorems 9658, bad 0`.
   Only `propext`, `Classical.choice` and `Quot.sound` were allowed.
 * The [physical audit](audit_physical.sh) at
   [c0edffc97](https://github.com/JonasMoss/univariateML/commit/c0edffc97d6e3a3cf99eb20ffa54f5d5d2ade680)

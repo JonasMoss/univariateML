@@ -1079,8 +1079,9 @@ The [prefix theorem](selection.md#uniqueness-for-every-mask) gives eventual
 uniqueness except for the uniform location interval at held scale. The
 finer clearance proof above uses uniform truth with both location and
 scale free. At a [single moving contact](selection.md#exact-selection-with-a-moving-endpoint)
-the exact indicator and leading clearance constant require a separate
-derivative comparison. Shapes outside the fitted
+the [leading clearance constant](selection.md#leading-clearance-on-a-slack-branch)
+follows from the spatial score. Exact shape selection requires a separate
+directional derivative comparison. Shapes outside the fitted
 square and holds in median–IQR coordinates are separate problems.
 The [uniform-truth results](#free-location-and-scale-in-lean) are formalized
 in Lean. The [one-contact estimator laws](#one-contact-side) are also formalized
