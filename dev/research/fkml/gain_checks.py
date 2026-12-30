@@ -79,10 +79,32 @@ def transition(bits, right):
   exact FKMLTransition.{result} s ht a b hm hf hn hg""")
 
 
+def contact(right):
+    """Fix both physical coefficients and allow either or both shapes."""
+    side, flag, pair = ("right", "true", "a, 1") if right else ("left", "false", "1, a")
+    p = "((m, σ), " + pair + ")"
+    hyp = f"""{{a : ℝ}} (hp : {p} ∈ domain)
+    (hm : ∀ n, AEMeasurable (z n) P)
+    (hf : FKMLMixed.MultiFit s hp {flag} ⟨false, false, true, true⟩ z)"""
+    emit(f"contact_gain_{side}", hyp + f"""
+    (ha : a ∈ Ico (-1 : ℝ) (1 / 2)) :
+    let J := FKMLMixed.SingleShape.variance 1 a
+    TendstoInDistribution (sampleGain s {p} z) atTop
+      (FKMLMixed.SingleShape.gain J a) (fun _ ↦ P) (gaussianReal 0 J.toNNReal) :=
+  FKMLContact.both_gain s {flag} hp rfl ha hm hf""")
+    emit(f"contact_zero_{side}", hyp + f"""
+    (ha : a ∈ Ico (-1 : ℝ) 1)
+    (hg : FKMLMixed.MultiFit s hp {flag} ⟨false, false, false, true⟩ y) :
+    ∀ᵐ w ∂P, ∀ᶠ n in atTop,
+      2 * (sampleGain s {p} z n w - sampleGain s {p} y n w) = 0 :=
+  FKMLContact.zero_contrast s {flag} hp rfl ha hm hf hg""")
+
+
 if __name__ == "__main__":
     print("""import Asymptotics.Families.FKMLRegularGain
 import Asymptotics.Families.FKMLLinkedPhysical
 import Asymptotics.Families.FKMLTransitionContrast
+import Asymptotics.Families.FKMLContactShapeGain
 import Mathlib.Tactic
 open Set Filter Topology MeasureTheory ProbabilityTheory Asymptotics
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLJoint
@@ -100,4 +122,6 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
         double(f"{i:04b}")
         for right in (False, True):
             transition(f"{i:04b}", right)
+    for right in (False, True):
+        contact(right)
     print("end GainChecks")
