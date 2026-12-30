@@ -203,7 +203,8 @@ struct Profile {
   double upper = numeric_limits<double>::infinity();
   bool power = false;
   I contact_gap;
-  I shift, rate; // centered coordinates z = shift + rate * (y - 1/2)
+  I shift, rate; // z = shift + rate * (y - pivot)
+  double pivot = .5;
 };
 
 // Q(u,a.h,b.l) bounds the start of the concave portion from above.
@@ -221,7 +222,7 @@ struct Cutoff {
 };
 
 // A joint quadratic upper bound for the whole inherited nuisance cover.
-// Write the affine displacement as u + (y-1/2)v around the trial fit.
+// Write the affine displacement as u + (y-pivot)v around the trial fit.
 struct Quadratic {
   I loss, shift_score, rate_score, m00, m01, m11;
   I shift_a, rate_a, shift_b, rate_b, aa, ab, bb, la, lb;
@@ -358,7 +359,8 @@ struct Curvature {
 };
 
 Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &boxes,
-              double threshold, bool face = false, bool integrated = false, bool wide = false) {
+              double threshold, bool face = false, bool integrated = false, bool wide = false,
+              double pivot = .5) {
   check(a.mag() <= 1 && b.mag() <= 1 && x.size() >= 2 && !boxes.empty());
   // The supporting planes use dyadic cell centers and half widths.
   for (I side : {a, b})
@@ -390,6 +392,18 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
   if (face && (a.l <= 0 || x.front().l > 0 || x.front().h < 0))
     return {};
   array<double, 2> center{};
+  // On a wide single-box cover a quartile match can keep the
+  // numerical anchors near the cluster while the extremes move.
+  if (integrated && wide && !face && k > 0) {
+    size_t j = x.size() / 4;
+    double width = x[x.size() - 1 - j].mid() - x[j].mid();
+    if (width > 0) {
+      double lo = primitive(.25, a.mid()) - primitive(.75, b.mid());
+      double hi = primitive(.75, a.mid()) - primitive(.25, b.mid());
+      r = (hi - lo) / width;
+      t = lo - r * x[j].mid();
+    }
+  }
   if ((r > (wide ? 1024 : 50) || !anchors(x, a.mid(), b.mid(), t, r, p, face, &center)) &&
       !anchors(x, a.mid(), b.mid(), -1., 2., p, face, &center)) {
     // Wide initial covers can leave Newton far from either endpoint.
@@ -463,7 +477,7 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
         power = true;
       }
       I z0 = center[0] + center[1] * x[i];
-      quad.add(x[i] - .5, curvature, plane, z0, slope);
+      quad.add(x[i] - pivot, curvature, plane, z0, slope);
     } else if (!central) {
       return {};
     }
@@ -512,8 +526,10 @@ Profile bound(const vector<I> &x, I a, I b, const vector<BoundarySearch::Box> &b
   if (power) {
     quad.la = quad.la + A;
     quad.lb = quad.lb + B;
-    return quad.solve(C, H, n, center[0] + .5 * I(center[1]), center[1], rate_max,
-                      threshold, a - a.mid(), b - b.mid());
+    auto result = quad.solve(C, H, n, center[0] + pivot * I(center[1]), center[1], rate_max,
+                             threshold, a - a.mid(), b - b.mid());
+    result.pivot = pivot;
+    return result;
   }
   C = C + penalty;
   Profile result;

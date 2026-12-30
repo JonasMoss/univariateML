@@ -156,6 +156,7 @@ struct Peaks {
   bool contact = false;
   bool uniform = false;
   bool lower_face = false;
+  bool wide = false;
   double pivot = .5;
   V region;
   Peaks(BoundarySearch &s) : search(s), x(s.x) {}
@@ -290,7 +291,7 @@ struct Peaks {
     }
     // Only propagate a face enclosure on cells approaching that face.
     bool face = contact && (1 - a.h) <= 2 * a.rad();
-    auto proof = profile_dual::bound(x, a, b, boxes, search.threshold, face, shape_only, lower_face);
+    auto proof = profile_dual::bound(x, a, b, boxes, search.threshold, face, shape_only, wide, pivot);
     if (face && !isfinite(proof.upper))
       proof = profile_dual::bound(x, a, b, boxes, search.threshold, false, shape_only);
     // At nonnegative shapes the boxes supply only a numerical seed.
@@ -386,7 +387,7 @@ struct Peaks {
     depth = max(depth, level);
     Cell child{a, b, level, parent.upper, {}};
     bool concave = a.l >= 0 && b.l >= 0;
-    if (lower_face && level == 1 && concave) {
+    if (wide && level == 1 && concave) {
       check(--search.remaining >= 0);
       if (exclude_nonnegative())
         return;
@@ -427,8 +428,8 @@ struct Peaks {
             // The dual gap covers every competitive nuisance pair. Replace
             // the old boxes by this enclosure and bisect only the shapes.
             I shift = proof.shift;
-            if (lower_face)
-              shift = shift + (I(pivot) - .5) * proof.rate;
+            if (pivot != proof.pivot)
+              shift = shift + (I(pivot) - proof.pivot) * proof.rate;
             if (contact && a.l > 0)
               shift = proof.contact_gap.h > 0 ? proof.contact_gap : shift - .5 * proof.rate + inv(a);
             if ((!contact || a.l > 0) && a.l >= region[2].l && a.h <= region[2].h && b.l >= region[3].l &&
@@ -439,7 +440,19 @@ struct Peaks {
               power_pruned += proof.power;
               return;
             }
-            child.boxes.push_back({.5 - proof.shift / proof.rate, inv(proof.rate)});
+            I m = proof.pivot - proof.shift / proof.rate;
+            I s = inv(proof.rate);
+            if (shape_only && wide) {
+              // Both enclosures cover every competitor. Never expand a
+              // tight polygon hull when passing on a looser dual bound.
+              check(parent.boxes.size() == 1);
+              const Box &old = parent.boxes.front();
+              if (m.h < old.m.l || m.l > old.m.h || s.h < old.s.l || s.l > old.s.h)
+                return;
+              m = I(max(old.m.l, m.l), min(old.m.h, m.h));
+              s = I(max(old.s.l, s.l), min(old.s.h, s.h));
+            }
+            child.boxes.push_back({m, s});
             ++contracted;
             power_contracted += proof.power;
             deep_contracted += deep;
@@ -455,7 +468,7 @@ struct Peaks {
       if (child.boxes.empty() && concave && level <= 8)
         child.boxes = parent.boxes;
       if (child.boxes.empty() && shape_only) {
-        if (!concave && level >= 4) {
+        if ((!concave && level >= 4) || (wide && level >= 9)) {
           check(parent.boxes.size() == 1);
           Box box = parent.boxes.front();
           Mesh mesh(a, b);
@@ -464,7 +477,9 @@ struct Peaks {
           check(--search.remaining >= 0);
           ++sweeps;
           double step = level <= 4 ? .75 : level == 5 ? .6 : level == 6 ? .5 : .375;
-          affine_profile::Polygon polygon(a, b, step);
+          if (wide && level >= 10)
+            step = level < 14 ? .25 : .125;
+          affine_profile::Polygon polygon(a, b, step, wide);
           if (polygon.exclude(x, search.threshold, max_rate, box)) {
             ++swept;
             return;
@@ -539,7 +554,8 @@ struct Peaks {
     I width = I(*extremes.second) - *extremes.first;
     I center = I(*extremes.first) + width * .5;
     lower_face = fit[2].l == -1 || fit[3].l == -1;
-    if (lower_face) {
+    wide = lower_face || (shape_only && min(fit[2].l, fit[3].l) < -.5);
+    if (lower_face || (wide && (width / fit[1]).l > 32)) {
       pivot = ((fit[0] - *extremes.first) / width).mid();
       center = *extremes.first + pivot * width;
     }

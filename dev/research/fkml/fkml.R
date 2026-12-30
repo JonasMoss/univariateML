@@ -87,9 +87,9 @@ mlfkml_certified <- function(x, tol=1e-10, iterlim=5000L, nodes=100000L,
     fit <- fkml_search(x, tol, iterlim, NaN, NaN, NaN, NaN)
     first <- NULL
     if (fit$status=="uncertified") {
-      # At a lower shape face the heavy-tail cover needs hybrid refinement.
+      # A simultaneous contact and lower shape still uses hybrid directly.
       lower <- which(fit$coefficients[3:4]==-1)
-      if (automatic && length(lower)) shape_only <- FALSE
+      if (automatic && length(lower) && any(fit$coefficients[3:4]==1)) shape_only <- FALSE
       proof <- .fkml_local(x, fit$coefficients, tol, nodes-used, sweep_limit, shape_only)
       # A shape-only proof can stall at a depth or arithmetic limit.
       # Retry from the original candidate, charging both searches. Only

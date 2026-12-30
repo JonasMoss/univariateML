@@ -19,8 +19,9 @@ struct Event {
 struct Polygon {
   vector<Knot> knots;
   double group_width;
+  bool wide;
   // Use a trial logit mesh, with anchors between adjacent knots.
-  Polygon(I a, I b, double step) {
+  Polygon(I a, I b, double step, bool wide = false) : wide(wide) {
     check(a.mag() <= 1 && b.mag() <= 1 && step >= .125 && step <= 1);
     group_width = min(max(a.rad(), b.rad()) * 1.25, .08);
     double inf = numeric_limits<double>::infinity();
@@ -84,7 +85,9 @@ struct Polygon {
           };
           knots.back().h = max(knots.back().h, cap(z));
           add(side * end);
-          knots.back().h = cap(end);
+          // Keep the exterior constant below its incident vertex,
+          // even when the tangent at a distant endpoint is very low.
+          knots.back().h = max(-512., cap(end));
         }
         add(side * (max(z, end) + 1));
         knots.back().h = -512;
@@ -141,7 +144,10 @@ struct Polygon {
     vector<I> x;
     vector<int> weight;
     I quadratic;
-    double width = min(max(group_width, n <= 30 ? 0. : .032), 5. / limit);
+    // Bound the within-group spread in standardized coordinates.
+    double floor_width = n <= 30 || (wide && group_width < .0002) ? 0. : .032;
+    double span = wide && group_width < .01 ? .5 : 5.;
+    double width = min(max(group_width, floor_width), span / limit);
     for (int i = 0; i < n;) {
       int j = i + 1;
       // Keep the sample extremes at their own support constraints.
