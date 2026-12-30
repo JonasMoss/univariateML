@@ -203,6 +203,11 @@ laws certifies the output of the numerical search.
   holds at every fixed truth on the closed square. All correctly held
   fits attain a maximum almost surely for every $n\ge3$. Every sequence
   within $o(n)$ of the true total log likelihood converges almost surely.
+* [Physical limits on the critical lines and contact edges](physical_limits.md)
+  cover RC, CC, CF, RE, CE and FE in both orders. All 15 masks allow
+  arbitrary true location, positive scale and measurable choices maximizing
+  almost surely eventually. The guide gives coefficient rates, reflection
+  signs and the [165-case Lean check](physical_limits.py).
 * With a critical side and a fractional side, Lean proves the
   [joint endpoint optimizer, gain and shape-score law](../../lean/Asymptotics/Families/FKMLTransitionOracle.lean)
   for the separated criterion. The [hold geometry](../../lean/Asymptotics/Families/FKMLTransitionDirections.lean)
@@ -251,7 +256,7 @@ laws certifies the output of the numerical search.
   slow shape constraint at $r=-1$. See the [proof guide](mixed/README.md).
 * [One contact side](contact.md#one-contact-side) covers all 15 nonempty
   free subsets in Lean for each regular, critical and fractional opposite
-  side at $\mu_0=\sigma_0=1$. Both orientations are covered. The
+  side. The [physical transfer](physical_limits.md) applies to both orientations. The
   [regular projection](../../lean/Asymptotics/Families/FKMLContactVectorLimit.lean)
   includes the lower shape bound at $r=-1$. With both shapes and at least
   one of location and scale free, the [critical and fractional laws](../../lean/Asymptotics/Families/FKMLContactBothLimit.lean)

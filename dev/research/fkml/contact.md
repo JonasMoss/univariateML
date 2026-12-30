@@ -614,8 +614,13 @@ one-half claim. With both shapes held the fit is always uniform.
 ## One contact side
 
 **Lean coverage for [#142](https://github.com/JonasMoss/univariateML/issues/142).**
-At $\mu_0=\sigma_0=1$, Lean proves the estimator limits for all 15 nonempty
-free subsets in each regime, with either side at contact. The opposite
+The [physical transfer](physical_limits.md) covers all 15 nonempty free
+subsets in each regime at arbitrary location and positive scale, with
+either side at contact. It permits a measurable global maximizer from
+a random sample size onward. The canonical statements below use
+$\mu_0=\sigma_0=1$ and maximize almost surely for every $n\ge3$.
+Finite-sample equalities refer to those canonical choices. For an eventual
+maximizer they apply once the choices agree. The opposite
 shape $r$ is regular on $[-1,1/2)$, critical at $1/2$ and fractional on
 $(1/2,1)$. In the formulas below the contact shape comes first.
 
