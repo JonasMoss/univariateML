@@ -50,7 +50,9 @@ private theorem inward (hj : Active q b j) {ε : ℝ} (he : 0 < ε) :
     have hx : AEMeasurable (fun w ↦ scaled q (Q n w) n) P :=
       (aemeasurable_const (b := √(n : ℝ))).smul ((offset_measurable q).comp_aemeasurable (hm n))
     have hs : AEMeasurable (fun w ↦ shape j (Q n w)) P := by
-      cases j; exact (hm n).snd.fst; exact (hm n).snd.snd
+      cases j
+      · exact (hm n).snd.fst
+      exact (hm n).snd.snd
     have hz : AEMeasurable (score s q n) P := (vector_clt ha hb s).forall_aemeasurable n
     simp only [imp_iff_not_or, ofPred_or, ne_eq, not_not]
     exact (nullMeasurableSet_le hx.norm aemeasurable_const).compl.union

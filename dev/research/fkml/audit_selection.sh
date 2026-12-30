@@ -25,7 +25,16 @@ for i in range(1, 16):
     expected.add(("interval_" if bits.startswith("10") else "uniform_") + bits)
     if bits.startswith("01"):
         expected.add(f"centered_{bits}")
+    if i >= 4 and i & 2:
+        expected.add(f"coordinate_contact_{bits}")
+    if i >= 4 and i & 1:
+        expected.add(f"coordinate_opposite_{bits}")
     for side in ("left", "right"):
+        if i & (2 if side == "left" else 1):
+            expected.add(f"regular_single_{side}_{bits}")
+        if i & 3 == 3:
+            expected.add(f"regular_pair_{side}_{bits}")
+            expected.add(f"regular_joint_{bits}")
         if i in (1, 3):
             expected.add(f"lower_{side}_{bits}")
         if i in (5, 9):
