@@ -6,10 +6,10 @@ choices in the [decision log](roadmap/decisions.md) and background notes in the
 [roadmap](roadmap/). `TASK-…` numbers refer to the former local board. Older
 versions of this page are in its git history.
 
-- **Existence and uniqueness.** [The board](BOARD.md) covers all 97 fitters.
+- **Existence and uniqueness.** [The board](BOARD.md) covers all 104 fitters.
   The [atlas](research/existence-atlas/overview.md) retains the 88 graded
   families. The [supplement](research/existence-atlas/README.md#supplement)
-  records the other nine across 95 free subsets. Regeneration checks both
+  records the other 16 across 160 free subsets. Regeneration checks both
   inventories and the historical PGW path assignments
   ([#151](https://github.com/JonasMoss/univariateML/issues/151)).
 - **d/p/q.** Every family is checked against its truth table. A hunt away from
@@ -53,7 +53,7 @@ versions of this page are in its git history.
   variance-gamma location cusp through index three quarters.
 - **Known wrong answers.** The list of the [strict layer](validation/README.md#strict-layer-checks-with-a-density-or-a-refinement)
   is empty.
-- **Families.** 98, one folder each. The public fitters cover 97 families,
+- **Families.** 105, one folder each. The public fitters cover 104 families,
   including [generalized inverse Gaussian](research/evaluations/2026-12-28-gig.md)
   and [power generalized Weibull](research/evaluations/2026-12-28-pgw-fit.md).
   The [generalized hyperbolic fitter](research/evaluations/2026-12-28-gh.md)
@@ -77,6 +77,9 @@ versions of this page are in its git history.
   Its [boundary analysis](research/evaluations/2026-12-29-hyperbolic-geometry.md)
   gives the sampling laws of exact optimizers near normal, asymmetric
   Laplace and one-sided GIG limits.
+  [Seven additions](research/evaluations/2026-12-30-seven-families.md) cover
+  power-bend, Poisson–lognormal, Sichel, finite Zipf–Mandelbrot, Pearson IV,
+  g-and-k and Tukey g-and-h. Both quantile families require holds for a finite fit.
   [FKML](research/fkml/README.md) has probability functions. Its
   [fitter](https://github.com/JonasMoss/univariateML/issues/114)
   remains a research prototype. Zero modification

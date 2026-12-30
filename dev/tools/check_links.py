@@ -36,7 +36,7 @@ def main():
     historical=set(retirement['paths'])
     historical_checked=set()
     baseline_paths=set(subprocess.check_output(['git','ls-tree','-r','--name-only',retirement['baseline']],cwd=ROOT,text=True).splitlines())
-    baseline_dirs={str(Path(path).parent) for path in baseline_paths}
+    baseline_dirs={Path(path).parent.as_posix() for path in baseline_paths}
     baseline_urls={}
     inherited=[]
     checked = 0
@@ -54,13 +54,13 @@ def main():
             checked += 1
             target = ROOT/path.lstrip('/') if path.startswith('/') else file.parent/path
             if not target.exists():
-                relative=str(target.resolve().relative_to(ROOT)) if target.resolve().is_relative_to(ROOT) else ''
-                if str(file.relative_to(ROOT)).startswith(('dev/research/','dev/roadmap/')) and relative in historical:
+                relative=target.resolve().relative_to(ROOT).as_posix() if target.resolve().is_relative_to(ROOT) else ''
+                if file.relative_to(ROOT).as_posix().startswith(('dev/research/','dev/roadmap/')) and relative in historical:
                     if relative not in historical_checked:
                         subprocess.run(['git','cat-file','-e',retirement['baseline']+':'+relative],cwd=ROOT,check=True)
                         historical_checked.add(relative)
                     continue
-                source_path=str(file.relative_to(ROOT))
+                source_path=file.relative_to(ROOT).as_posix()
                 if source_path not in baseline_urls:
                     old=subprocess.run(['git','show',retirement['baseline']+':'+source_path],cwd=ROOT,text=True,capture_output=True)
                     baseline_urls[source_path]={u for _,u in destinations(old.stdout)} if old.returncode==0 else set()

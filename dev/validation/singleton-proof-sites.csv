@@ -245,3 +245,9 @@ univariateML-cpp/include/cppunivariate/distributions/weibull/mle.hpp,FitOutcome:
 univariateML-cpp/include/cppunivariate/distributions/yulesimon/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/yulesimon/README.md
 univariateML-cpp/include/cppunivariate/distributions/zeta/mle.hpp,FitOutcome::singleton(true),univariateML-cpp/include/cppunivariate/distributions/zeta/README.md
 univariateML-cpp/include/cppunivariate/distributions/zeta/truncation.hpp,"FitOutcome::estimate(true, !r.unidentified)",univariateML-cpp/include/cppunivariate/distributions/zeta/README.md
+univariateML-cpp/include/cppunivariate/distributions/gk/conditional.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#gk
+univariateML-cpp/include/cppunivariate/distributions/pearson4/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#pearson4
+univariateML-cpp/include/cppunivariate/distributions/poilog/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#poilog
+univariateML-cpp/include/cppunivariate/distributions/powbend/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#powbend
+univariateML-cpp/include/cppunivariate/distributions/sichel/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#sichel
+univariateML-cpp/include/cppunivariate/distributions/zipfmand/mle.hpp,FitOutcome::singleton(true),dev/research/evaluations/2026-12-30-seven-families.md#zipfmand

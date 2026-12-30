@@ -53,6 +53,13 @@ field names remain internal.
 | ssqnorm | Signed squared normal | mu, sigma | dssqnorm | real |
 | sinexp | Sine-modulated exponential | freq | dsinexp | real |
 | ferguson | Ferguson | theta | dferguson | real |
+| gandh | Tukey g-and-h | mu, sigma, g, h | dgandh | real |
+| gk | g-and-k | mu, sigma, g, k | dgk | real |
+| pearson4 | Pearson type IV | location, scale, m, nu | dpearson4 | real |
+| poilog | Poisson-lognormal | meanlog, sdlog | dpoilog | [0, ∞) integer |
+| powbend | Power-bend | s, omega | dpowbend | [1, ∞) integer |
+| sichel | Sichel | lambda, chi, psi | dsichel | [0, ∞) integer |
+| zipfmand | Zipf–Mandelbrot | N, s, v | dzipfmand | [1, N] integer |
 | sas | Sinh-arcsinh normal | mu, sigma, epsilon, delta | dsas | real |
 | vg | Variance-gamma | lambda, alpha, beta, mu | dvg | real |
 | gh | Generalized hyperbolic | lambda, alpha, beta, delta, mu | dgh | real |

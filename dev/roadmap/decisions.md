@@ -8,6 +8,15 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
 
 ## 2026-12-30
 
+- **Report conditional fits for the seven additions.** Record the
+  [hold restrictions and evidence](../research/evaluations/2026-12-30-seven-families.md)
+  separately from the 88 graded families. Use the increasing g-and-k branch
+  with nonnegative tail parameter. Report unbounded unrestricted likelihoods
+  for both quantile families. For finite Zipf–Mandelbrot, require an explicit
+  support size or an explicit request to estimate it. Encode the two-rank
+  maximizing curve by its exact empirical odds, which determine the exponent
+  at every shift. See [#167](https://github.com/JonasMoss/univariateML/issues/167).
+
 - **Try shape-only first for smooth FKML lower faces.** Below 1,000
   observations with the default sweep settings, retain a direct hybrid
   search for a simultaneous lower shape and opposite contact. This narrows
