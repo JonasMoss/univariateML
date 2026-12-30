@@ -365,6 +365,14 @@ use interval exclusion to establish global results on separate samples.
 The [C++ tests](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/test.cpp)
 and [R tests](../../../bindings/r/distributions/fkml/test.R) exercise
 conditional fits, budget stops, exact ties and local versus global results.
+
+On Linux with the package compiled at `-O1`, all 163 C++ tests passed.
+The R development tier passed 44,133 checks. Four warnings came from
+GED fits at the lower shape bound. The tier skipped 156 full-tier cases
+and one Zipf check without reference values. The filtered FKML run
+passed 364 checks without a warning and skipped eight. These checks
+cover the native package. They do not exercise the WebAssembly runtime.
+
 To repeat the checks from the repository root, first run the two package
 suites. The family filter includes the shared R checks. Omit it to test
 all families. The last two commands leave the frozen sample unchanged.
