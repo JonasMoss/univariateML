@@ -73,7 +73,10 @@ for (test in list.files("modifier-tests",full.names=TRUE))
 dir.create(file.path(PKG_DIR,"tests","testthat","fixtures"), recursive=TRUE, showWarnings=FALSE)
 file.copy("../../dev/validation/capabilities.csv",file.path(PKG_DIR,"tests","testthat","fixtures","capabilities.csv"),overwrite=TRUE)
 
-# Test-only evidence: front matter and all frozen JSON, never installed.
+# Keep every truth row, parsed exactly as in the R tests. Compress the
+# tables together to stay below the source-archive size limit. The tables
+# and other fixtures are test data only and are never installed.
+truth <- list()
 fixtures <- file.path(PKG_DIR, "tests", "testthat", "fixtures")
 for (folder in list.dirs(dist_dir, full.names = TRUE, recursive = FALSE)) {
   id <- basename(folder)
@@ -86,14 +89,23 @@ for (folder in list.dirs(dist_dir, full.names = TRUE, recursive = FALSE)) {
   stopifnot(length(marks) >= 2L, marks[1L] == 1L)
   writeLines(lines[seq_len(marks[2L])], file.path(target, "README.md"))
   json <- list.files(folder, pattern = "\\.json$", full.names = TRUE)
-  if (length(json)) file.copy(json, target)
+  table <- file.path(folder, "truth.json")
+  if (file.exists(table))
+    truth[[id]] <- jsonlite::fromJSON(table, simplifyVector = FALSE)
+  file.copy(setdiff(json, table), target)
 }
 
-for (folder in list.dirs("../../univariateML-cpp/tests/modifiers/fixtures",full.names=TRUE,recursive=FALSE)) {
-  target<-file.path(fixtures,paste0(".modifier_",basename(folder)))
-  dir.create(target,recursive=TRUE,showWarnings=FALSE)
-  file.copy(list.files(folder,full.names=TRUE),target)
+modifier_dir <- "../../univariateML-cpp/tests/modifiers/fixtures"
+for (folder in list.dirs(modifier_dir, full.names = TRUE, recursive = FALSE)) {
+  id <- basename(folder)
+  target <- file.path(fixtures, "modifiers", id)
+  dir.create(target, recursive = TRUE, showWarnings = FALSE)
+  truth[[paste0("modifier/", id)]] <- jsonlite::fromJSON(
+    file.path(folder, "truth.json"), simplifyVector = FALSE)
+  file.copy(file.path(folder, c("README.md", "golden.json")), target)
 }
+saveRDS(truth, file.path(fixtures, "truth.rds"), version = 2, compress = "xz")
+
 source(file.path("scripts", "codegen_dpqr.R"))
 
 source(file.path("scripts", "unity_build.R"))

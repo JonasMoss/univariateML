@@ -57,15 +57,14 @@ test_that("generated d/p/q/r agree with independent truth tables", {
   for (folder in sort(list.dirs(directory, recursive = FALSE))) {
     if (!length(umvl_filter_families(basename(folder)))) next
     id <- basename(folder)
-    filename <- file.path(folder, "truth.json")
     # Check ownership so imported reference functions cannot satisfy coverage.
     # Staged families (dossier `stage: dpqr`) have generated d/p/q/r and no
     # fit metadata; their dispatch checks are skipped below (has_fit).
     model <- metadata[[paste0("ml", id)]]
     prefix <- if (!is.null(model) && startsWith(model$density, "core_")) "core_" else ""
-    if (!exists(paste0(prefix, "d", id), ns, inherits = FALSE) || !file.exists(filename)) next
+    if (!exists(paste0(prefix, "d", id), ns, inherits = FALSE)) next
     checked <- checked + 1L
-    truth <- jsonlite::fromJSON(filename, simplifyVector = FALSE)
+    truth <- umvl_truth(id, directory)
     matrix_of <- function(rows) do.call(rbind, lapply(rows, function(row)
       vapply(row, as.numeric, numeric(1))))
     parameters <- matrix_of(truth$parameters)
@@ -269,7 +268,7 @@ test_that("discrete qml pml round trips respect left continuity", {
     id <- sub("^ml", "", name)
     if (id %in% retired || !length(umvl_filter_families(id)) ||
         !identical(metadata[[name]]$support$type, "Z")) next
-    truth <- jsonlite::fromJSON(file.path(directory,id,"truth.json"),simplifyVector=FALSE)
+    truth <- umvl_truth(id, directory)
     matrix_of <- function(rows) do.call(rbind,lapply(rows,function(row) vapply(row,as.numeric,numeric(1))))
     truth$parameters <- matrix_of(truth$parameters)
     truth$parameter_names <- unlist(truth$parameter_names)
