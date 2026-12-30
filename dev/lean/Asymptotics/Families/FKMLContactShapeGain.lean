@@ -69,6 +69,7 @@ private theorem reduced (d : Bool) (hq : q ∈ domain)
   obtain ⟨hl', hs', _, _⟩ := multiHolds_iff.mp hy.2
   exact hn.2 ⟨hy.1, multiHolds_iff.mpr ⟨hl', hs', by simp [bothShapes], by simp [bothShapes]⟩⟩
 
+omit [IsProbabilityMeasure P] in
 private theorem held_opposite (d : Bool) (hq : q ∈ domain) (h : MultiFit s hq d oppositeOnly Q) :
     HeldFit s hq q.1.1 (some q.1.2) (if d then none else some q.2.1)
       (if d then some q.2.2 else none) Q := by
@@ -76,7 +77,7 @@ private theorem held_opposite (d : Bool) (hq : q ∈ domain) (h : MultiFit s hq 
       (if d then none else some q.2.1) (if d then some q.2.2 else none) := by
     ext p
     cases d <;> simp [multiRegion, multiHolds_iff, oppositeOnly, orient,
-      FKMLGlobal.holds, FKMLGlobal.allowed]
+      FKMLGlobal.holds, FKMLGlobal.allowed, Prod.ext_iff, and_assoc]
   unfold MultiFit at h
   rwa [he] at h
 
@@ -113,7 +114,8 @@ theorem both_gain (d : Bool) (hq : q ∈ domain)
     ⟨hr.1, hr.2.trans (by norm_num : (1 : ℝ) / 2 < 1)⟩ hm hf)
   have hl := SingleShape.gain_law s d hq hr
     (a := if d then none else some q.2.1) (b := if d then some q.2.2 else none)
-    (by cases d <;> simp [side, orient]) (by cases d <;> simp [side]) h hm
+    (by cases d <;> simp [FKMLMixed.side, orient]) (by cases d <;> simp [FKMLMixed.side]) h hm
+  dsimp only at hl
   rw [ht] at hl
   exact hl
 
