@@ -79,6 +79,8 @@ def contact(mask, bits, right):
         movable = "(.inl rfl)" if loc else "(.inr rfl)"
         emit(f"clearance_{side}_{bits}", hyp, f"ClearanceLaw {report}",
              f"exact {side}_clearance s ht hm h rfl {movable}")
+        emit(f"leading_{side}_{bits}", hyp, f"LeadingClearance {report}",
+             f"exact {side}_leading_clearance s ht hm h rfl {movable}")
 
 
 def single_shape(left):
@@ -108,7 +110,7 @@ def single_shape(left):
 
 
 if __name__ == "__main__":
-    for module in ("UniqueSample", "ContactLowerSelection", "ContactClearanceLaw",
+    for module in ("UniqueSample", "ContactLowerSelection", "ContactLeadingClearance",
                    "UniformSelection", "ShapeGain", "ContactShiftSelection"):
         print(f"import Asymptotics.Families.FKML{module}")
     print("""
