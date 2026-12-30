@@ -7,12 +7,18 @@ import rehypeStringify from 'rehype-stringify';
 import { existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { repoRoot } from './paths';
-function headingIds() {
+export function headingId(title: string, used: Set<string>) {
+  const base = title.toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu, '').replace(/ /g, '-') || 'section';
+  let id = base;
+  for (let i = 1; used.has(id); i++) id = base + '-' + i;
+  used.add(id);
+  return id;
+}
+function headingIds(used: Set<string>) {
  return (tree:any) => {
-  const seen=new Map<string,number>();
   function text(n:any):string {return n.value || n.children?.map(text).join('') || '';}
   function visit(n:any) {
-   if(n.type==='heading') {const base=text(n).toLowerCase().replace(/[^\p{L}\p{N}_ -]/gu,'').replace(/ /g,'-');const count=seen.get(base)||0;seen.set(base,count+1);n.data={...n.data,hProperties:{id:base+(count ? '-'+count : '')}};}
+   if(n.type==='heading') n.data={...n.data,hProperties:{id:headingId(text(n),used)}};
    n.children?.forEach(visit);
   }
   visit(tree);
@@ -56,7 +62,7 @@ function displayFences(text:string) {
  // closing display fence on its own line. Keep fenced and inline code untouched.
  return text.split(/(```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]*`)/g).map((part,i)=>i%2 ? part : part.replace(/(?<!\\)\$\$([\s\S]*?)(?<!\\)\$\$/g, (_all,math)=>'\n$$\n'+math.trim()+'\n$$\n')).join('');
 }
-export async function markdown(text: string, source: string) {
-  return String(await unified().use(remarkParse).use(remarkMath).use(headingIds).use(sourceLinks(source)).use(remarkRehype)
+export async function markdown(text: string, source: string, used = new Set<string>()) {
+  return String(await unified().use(remarkParse).use(remarkMath).use(headingIds, used).use(sourceLinks(source)).use(remarkRehype)
     .use(rehypeKatex, {output:'mathml', strict:false, throwOnError:true}).use(rehypeStringify).process(displayFences(text)));
 }
