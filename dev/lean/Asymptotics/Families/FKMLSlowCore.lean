@@ -9,7 +9,7 @@ set_option linter.style.header false
 # Approximating slow-shape information on compact probability intervals
 
 ## Deviations
-Issues #114 and #142. The left shape belongs to (½, 1]. The full Hessian is integrated
+Issues #114 and #142. The left shape belongs to [-1, 1]. The full Hessian is integrated
 only on compact subintervals. The limit uses the right-shape entry alone.
 -/
 
@@ -47,7 +47,7 @@ private theorem slow_center_projection (hs : 0 < q.1.2) {t : ℝ} (ht : 0 < t) :
   simp [hp]
 
 /-- The retained interval can include any specified compact core. -/
-theorem slow_choose_core_closed (hs : 0 < q.1.2) (ha : q.2.1 ∈ Ioc (1 / 2 : ℝ) 1)
+theorem slow_choose_core_closed (hs : 0 < q.1.2) (ha : q.2.1 ∈ Icc (-1 : ℝ) 1)
     (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) {d ε : ℝ} (hd : 0 < d) (he : 0 < ε) :
     ∃ t > (0 : ℝ), t ≤ d ∧ |⟪centerMean q (core t) slowAxis, slowAxis⟫ +
       (∫ p, rightScore q.2.1 q.2.2 p ^ 2 ∂unitLaw)| < ε := by
@@ -77,6 +77,6 @@ theorem slow_choose_core (hs : 0 < q.1.2) (ha : q.2.1 ∈ Ioo (1 / 2 : ℝ) 1)
     (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2)) {d ε : ℝ} (hd : 0 < d) (he : 0 < ε) :
     ∃ t > (0 : ℝ), t ≤ d ∧ |⟪centerMean q (core t) slowAxis, slowAxis⟫ +
       (∫ p, rightScore q.2.1 q.2.2 p ^ 2 ∂unitLaw)| < ε :=
-  slow_choose_core_closed hs ⟨ha.1,ha.2.le⟩ hb hd he
+  slow_choose_core_closed hs ⟨by linarith [ha.1], ha.2.le⟩ hb hd he
 
 end Asymptotics.FKMLRegular

@@ -14,7 +14,7 @@ set_option linter.style.header false
 # Relative quadratic bounds for slow FKML shape changes
 
 ## Deviations
-Issues #114 and #142. Location, scale and the left shape in (½, 1] are fixed.
+Issues #114 and #142. Location, scale and the left shape in [-1, 1] are fixed.
 The upper bound applies to any nearby competitor of positive density.
 The two-sided bound uses a probability-dependent radius.
 -/
@@ -25,7 +25,7 @@ open Real Set Filter Topology MeasureTheory RealInnerProductSpace
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal
 namespace Asymptotics.FKMLRegular
 
-variable {q : Chart} (hs : 0 < q.1.2) (ha : q.2.1 ∈ Ioc (1 / 2 : ℝ) 1)
+variable {q : Chart} (hs : 0 < q.1.2) (ha : q.2.1 ∈ Icc (-1 : ℝ) 1)
     (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
 include hs ha hb
 

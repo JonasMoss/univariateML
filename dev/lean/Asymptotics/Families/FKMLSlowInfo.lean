@@ -12,7 +12,7 @@ set_option linter.style.header false
 
 ## Deviations
 Issue #114. The varying coordinate is the right shape below one half.
-The left fractional or contact endpoint stays fixed. Integrability is directional
+The other shape is held anywhere in the fitted square. Integrability is directional
 and concerns the ambient derivative also at the lower shape constraint.
 -/
 
@@ -23,7 +23,7 @@ open Asymptotics.FKMLFractional
 namespace Asymptotics.FKMLRegular
 
 variable {q : Chart} {p : ℝ} (hs : 0 < q.1.2)
-  (ha : q.2.1 ∈ Ioc (1 / 2 : ℝ) 1) (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
+  (ha : q.2.1 ∈ Icc (-1 : ℝ) 1) (hb : q.2.2 ∈ Ico (-1 : ℝ) (1 / 2))
 
 private theorem axis_bound (hp : p ∈ Ioo (0 : ℝ) 1) (hs : 0 < q.1.2)
     {B : ℝ} (hr : ∀ᶠ t : ℝ in 𝓝 0, |residual q (t • slowAxis) p| ≤ t ^ 2 * B) :
