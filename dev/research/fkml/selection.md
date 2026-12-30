@@ -71,8 +71,8 @@ The [written curvature argument](asymptotics.md#preliminary-localization-and-con
 proves high-probability uniqueness locally after confinement. The prefix
 proof above independently covers arbitrary holds and also gives the
 almost sure statement. The [below-contact lower-face argument](asymptotics.md#selection-at-the-lower-bounds)
-uses an additional derivative comparison. The regular case now has a separate
-formal comparison.
+uses an additional derivative comparison. Lean verifies both the
+regular and mixed cases by comparing feasible inward steps.
 
 ### Regular lower faces
 
@@ -112,6 +112,51 @@ the expansion at truth. This [bounds the residual from below](../../lean/Asympto
 at a slack maximum. The [probability transfer](../../lean/Asymptotics/Face/ActiveSelection.lean)
 combines these two implications and controls simultaneous selection
 by the null frontier of the intersection.
+
+### A lower bound opposite a fast endpoint
+
+Orient the fast shape $t$ to the left, with $1/2\le t<1$ and the free
+opposite shape $r=-1$. Fix any subset of location, scale and $t$ at
+truth. For an a.e. measurable, almost surely eventually maximizing
+choice, [Lower.selection](../../lean/Asymptotics/Families/FKMLMixedLowerSelection.lean)
+proves
+$$
+  P\big\{(\hat r=-1)\ \Longleftrightarrow\ (Y_2=0)\big\}\to1,
+  \qquad P\{\hat r=-1\}\to\tfrac12 .
+$$
+Here $Y$ maximizes $\langle Z_n,v\rangle-\langle Iv,v\rangle/2$.
+The [score](../../lean/Asymptotics/Families/FKMLMixedScore.lean) for
+$Z_n$ is $(s_\sigma+s_\mu/t,s_t-s_\mu/t^2,s_r)$ in standardized
+coordinates, and $I$ is its covariance. Number components from zero.
+The [cone](../../lean/Asymptotics/Families/FKMLMixedLowerTest.lean)
+requires $v_2\ge0$ and adds $tv_0=v_1$, $v_0=0$, $v_1=0$ for held
+location, scale and fast shape respectively. There is only one
+inequality, so the efficient Gaussian score has equally likely signs.
+
+For a slack fit, [varying only the slow shape](../../lean/Asymptotics/Families/FKMLMixedLowerStationary.lean)
+leaves the fast endpoint fixed and the other tail unbounded. Its
+score vanishes. The singular log term [cancels](../../lean/Asymptotics/Families/FKMLMixedLowerEdge.lean)
+in the difference near the fast endpoint. On the
+[rest of the sample](../../lean/Asymptotics/Families/FKMLMixedLowerWindow.lean)
+use the weighted regular expansion centered at the fitted probabilities.
+Together these [bound the loss](../../lean/Asymptotics/Families/FKMLMixedLowerLoss.lean)
+at an inward step $\delta/\sqrt n$ by $B\delta^2$.
+
+The [two comparisons](../../lean/Asymptotics/Families/FKMLMixedLowerPath.lean)
+use the same feasible trial near $Y$. Its endpoint shift $b$ comes
+from a [location-only reference](../../lean/Asymptotics/Families/FKMLMixedLowerReference.lean)
+when the endpoint can move, and is zero otherwise. The penalty for
+the fitted shift $m$ dominates arbitrarily large multiples of
+$n(m-b)^2$. This absorbs the error from the
+[curved holds](../../lean/Asymptotics/Families/FKMLCriticalHeldCost.lean).
+At a binding fit $Y_2$ must be small. At a slack fit the step bound
+forces $(Z_n-IY)_2\ge-\varepsilon$ by choosing $\delta$ small before
+the comparison errors. The [reference bounds](../../lean/Asymptotics/Families/FKMLMixedLowerProbability.lean)
+hold with arbitrarily high probability by separation at rate
+$\sqrt{n\log n}$ for $t=1/2$, and by the empirical pole equation and
+tightness of the scaled minimum and pole score for $t>1/2$. Only the
+reference needs relative clearance. The same Gaussian sign argument
+as in the regular case now gives the exact decision in either orientation.
 
 ### One free shape
 
@@ -590,9 +635,9 @@ python3 dev/research/fkml/atlas_check.py
 ```
 
 * The [selection audit](audit_selection.sh) at
-  [e9806b6a1](https://github.com/JonasMoss/univariateML/commit/e9806b6a1ebd8e7ccd13e1ef6311ae343419cf85)
+  [088357308](https://github.com/JonasMoss/univariateML/commit/088357308627e14fda958e06323e4c51aed23a38)
   builds `FKMLUniqueSample`, `FKMLShapeGain`, `FKMLRegularLowerSelection`,
-  `FKMLContactRegularFaceSelection`,
+  `FKMLMixedLowerSelection`, `FKMLContactRegularFaceSelection`,
   `FKMLContactLowerSelection`, `FKMLContactShiftSelection`,
   `FKMLContactFastFaceSelection`, `FKMLContactLinkedFaceSelection`,
   `FKMLContactLeadingClearance` (including
@@ -608,9 +653,11 @@ python3 dev/research/fkml/atlas_check.py
   results with both shapes eligible, and twelve binding implications
   at one contact in left orientation. For regular opposite shapes it
   also checks 24 physical binding decisions and six intersection
-  probabilities. All 156 passed. The
+  probabilities. For a lower bound opposite a fast shape it checks
+  eight masks in each orientation at each of the two rates. All 188
+  passed. The
   [transitive audit](../../lean/AsymptoticsAudit.lean) of the imported
-  Asymptotics modules reported `modules 791, theorems 10022, bad 0`.
+  Asymptotics modules reported `modules 869, theorems 10676, bad 0`.
   Only `propext`, `Classical.choice` and `Quot.sound` were allowed.
 * The [physical audit](audit_physical.sh) at
   [c0edffc97](https://github.com/JonasMoss/univariateML/commit/c0edffc97d6e3a3cf99eb20ffa54f5d5d2ade680)
@@ -623,11 +670,9 @@ python3 dev/research/fkml/atlas_check.py
   quadrant and fractional sign formulas. These check the limit
   calculations only.
 
-For [#165](https://github.com/JonasMoss/univariateML/issues/165) the
-remaining indicator proofs concern a free lower bound below contact
-with a critical or fractional opposite shape and additional free
-coefficients. The
-[leading clearance](#leading-clearance-on-a-slack-branch) already
-covers every moving free contact. All results assume fixed truth and the original
-physical holds. [Moving truths](https://github.com/JonasMoss/univariateML/issues/166)
+The [fixed-truth results](https://github.com/JonasMoss/univariateML/issues/165)
+cover exact lower-bound decisions below contact and the
+[leading clearance](#leading-clearance-on-a-slack-branch) at every
+moving free contact, under the original physical holds.
+[Moving truths](https://github.com/JonasMoss/univariateML/issues/166)
 and median or IQR constraints require other arguments.
