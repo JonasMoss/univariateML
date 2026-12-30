@@ -2104,6 +2104,21 @@ difference of their gains.
   tends to $1/2$ using an integrable power bound. Thus the
   [gain on that sample](../../lean/Asymptotics/Families/FKMLContactTranslationGain.lean)
   is $nm/2+o_P(1)$, where $nm$ tends to an exponential of rate $1/2$.
+* **Scale alone and its contrast with location alone.** Fix the same
+  shapes and use the same observations. The
+  [scale-only gain](../../lean/Asymptotics/Families/FKMLContactScaleGain.lean)
+  is also $nm/2+o_P(1)$. With high probability the scale in true
+  scale units is $1-m$. For each observation the
+  [log increment](../../lean/Asymptotics/Families/FKMLContactScaleSlope.lean)
+  equals $\log(1-m)$ times a scale score at an intermediate scale.
+  Cauchy's mean value theorem uses log absolute distance from the
+  center. At the center the score is $-1$ and only the density
+  normalizer changes. The [mean score](../../lean/Asymptotics/Families/FKMLContactScaleWindow.lean)
+  tends to $-1/2$ even though the intermediate scales can differ.
+  The [joint limit](../../lean/Asymptotics/Families/FKMLContactSharedGain.lean)
+  in either orientation is $(E,E)$ for one mean-one exponential $E$.
+  Twice the difference tends to zero in probability. This compares
+  two nonnested fits and leaves their finer ordering open.
 * **Other edges.** The [mixed peak](../../lean/Asymptotics/Families/FKMLMixedPeak.lean)
   describes the compensated power criterion. Estimator limits on the mixed,
   critical–regular and [single-contact](contact.md) edges alone do not
@@ -2114,17 +2129,17 @@ difference of their gains.
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [8cd3a2da0](https://github.com/JonasMoss/univariateML/commit/8cd3a2da0355a8f24aeb4fcd82f76b61523c8f79)
+At [b5133d0ea](https://github.com/JonasMoss/univariateML/commit/b5133d0ea8e027dba3d8e6de58402bc29810a5b9)
 the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`,
-`FKMLContactLocationGain`, `FKMLContactShapeGain` and `FKMLTransitionContrast`
+`FKMLContactSharedGain`, `FKMLContactShapeGain` and `FKMLTransitionContrast`
 including `FKMLLinkedCoverage`,
-`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 75 [typed applications](gain_checks.py)
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 79 [typed applications](gain_checks.py)
 passed. They cover 15 proper regular restrictions, 12 linked inversions,
-six single-contact applications and the 14 proper nonempty restrictions
+ten single-contact applications and the 14 proper nonempty restrictions
 against the full fit for each
 of the three critical pairs described above. The mask labels always
 list location, scale, left shape and right shape. The transitive check
-found 499 modules, 7,680 theorems and no axioms outside `propext`,
+found 510 modules, 7,747 theorems and no axioms outside `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds

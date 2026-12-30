@@ -80,7 +80,7 @@ def transition(bits, right):
 
 
 def contact(right):
-    """Check the shape reductions and the location-only gain in both orientations."""
+    """Check the shape reductions and the joint location and scale gain law in both orientations."""
     side, flag, pair = ("right", "true", "a, 1") if right else ("left", "false", "1, a")
     p = "((m, σ), " + pair + ")"
     hyp = f"""{{a : ℝ}} (hp : {p} ∈ domain)
@@ -93,6 +93,24 @@ def contact(right):
     TendstoInDistribution (sampleGain s {p} z) atTop (fun x : ℝ ↦ x / 2)
       (fun _ ↦ P) (expMeasure (1/2)) :=
   FKMLContact.{side}_location_gain s ha hm hf""")
+    emit(f"contact_scale_{side}", f"""{{a : ℝ}} (hp : {p} ∈ domain)
+    (ha : a ∈ Ico (-1 : ℝ) 1) (hm : ∀ n, AEMeasurable (z n) P)
+    (hf : FKMLMixed.MultiFit s hp {flag} ⟨false, true, false, false⟩ z) :
+    let := isProbabilityMeasure_expMeasure (by norm_num : 0 < (1/2:ℝ))
+    TendstoInDistribution (sampleGain s {p} z) atTop (fun x : ℝ ↦ x / 2)
+      (fun _ ↦ P) (expMeasure (1/2)) :=
+  FKMLContact.{side}_scale_gain s ha hm hf""")
+    emit(f"contact_shared_{side}", f"""{{a : ℝ}} (hp : {p} ∈ domain)
+    (ha : a ∈ Ico (-1 : ℝ) 1) (hm : ∀ n, AEMeasurable (z n) P)
+    (hf : FKMLMixed.MultiFit s hp {flag} ⟨false, true, false, false⟩ z)
+    (hn : ∀ n, AEMeasurable (y n) P)
+    (hg : FKMLMixed.MultiFit s hp {flag} ⟨true, false, false, false⟩ y) :
+    let := isProbabilityMeasure_expMeasure (by norm_num : 0 < (1/2:ℝ))
+    TendstoInDistribution (fun n w ↦ (sampleGain s {p} y n w, sampleGain s {p} z n w))
+      atTop (fun x : ℝ ↦ (x / 2, x / 2)) (fun _ ↦ P) (expMeasure (1/2)) ∧
+    TendstoInMeasure P (fun n w ↦ 2 * (sampleGain s {p} y n w - sampleGain s {p} z n w))
+      atTop (fun _ ↦ 0) :=
+  FKMLContact.{side}_shared_gain s ha hm hf hn hg""")
     emit(f"contact_gain_{side}", hyp + f"""
     (ha : a ∈ Ico (-1 : ℝ) (1 / 2)) :
     let J := FKMLMixed.SingleShape.variance 1 a
@@ -112,7 +130,7 @@ if __name__ == "__main__":
 import Asymptotics.Families.FKMLLinkedPhysical
 import Asymptotics.Families.FKMLTransitionContrast
 import Asymptotics.Families.FKMLContactShapeGain
-import Asymptotics.Families.FKMLContactLocationGain
+import Asymptotics.Families.FKMLContactSharedGain
 import Mathlib.Tactic
 open Set Filter Topology MeasureTheory ProbabilityTheory Asymptotics
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLJoint
