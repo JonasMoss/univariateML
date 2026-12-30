@@ -1,6 +1,7 @@
 # Status
 
-What is true now and not said elsewhere. Open work and later
+Use the [completion rules](COMPLETION.md) to interpret this snapshot.
+Open work and later
 ideas are in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues),
 choices in the [decision log](roadmap/decisions.md) and background notes in the
 [roadmap](roadmap/). `TASK-…` numbers refer to the former local board. Older

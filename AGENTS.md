@@ -2,7 +2,7 @@
 
 ## Purpose
 
-univariateML studies **solid maximum likelihood** across 88 univariate
+univariateML studies **solid maximum likelihood** across univariate
 families. Every fit must verify an estimate, flag an unverified one, or explain
 precisely why there is no estimate. Study the model closure in this order.
 
@@ -15,6 +15,13 @@ precisely why there is no estimate. Study the model closure in this order.
    before working on intervals or tests near faces.
 
 See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
+
+## Completion
+
+Use [What counts as finished?](dev/COMPLETION.md) as the single authority
+for mathematical and package completion, including the
+[checks by change type](dev/COMPLETION.md#checks-for-a-change).
+State the scope and the evidence for each claim in the issue.
 
 ## Workflow
 
@@ -89,13 +96,9 @@ staged file and worktree that is not on GitHub. Only pushed work is saved.
 
 ## Principles
 
-1. **No silent failures.** A fit ends in one of a fixed set of outcomes, the
-   same for every family: an estimate (certified, or uncertified and flagged),
-   an escape to a named limit model ("use `mlX`", proved or flagged as decided
-   by a margin), a proved nonexistence, an exhausted budget, or a reported
-   failure. Proved non-unique maxima are returned in full with a flag. A wrong
-   answer with status `Ok` is the worst bug; an unflagged uncertified answer is
-   the next. See the [outcome design](dev/design/consolidation.md).
+1. **No silent failures.** Apply the same [outcome rules](dev/COMPLETION.md#what-a-call-can-claim)
+   to every family. A wrong answer with status `Ok` is the worst bug,
+   followed by an unflagged uncertified answer.
 2. **Fitters follow the likelihood's structure.** Use what is known about it:
    concavity, exponential-family form, monotone scores, escape analysis.
    Heuristic starts and ad hoc profiling are not a design.
@@ -166,7 +169,7 @@ dimension (such as finite mixtures and categorical models) are out of scope.
 | `just cpp-test` | C++ ctest targets |
 | `just test-changed [base]` | changed families and transitive header dependants (default base: main) |
 | `just test` | default R tier (uses four workers) |
-| `just test-full` | exhaustive pre-merge suite with slow oracles |
+| `just test-full` | full R tier, truth-generator tests and R runner self-test |
 | `just quality [id ...]` | fitter goldens against symbolic densities and a multistart oracle |
 | `just dpqr-truth <id>` | regenerate a truth table |
 | `just goldens` | create golden samples for new families (existing samples are frozen) |

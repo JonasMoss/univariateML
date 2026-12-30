@@ -5,6 +5,16 @@ research. The [published R package](https://cran.r-project.org/package=univariat
 has its own release schedule. The examples and proofs in the repository
 describe the development version.
 
+## What counts as finished?
+
+Use the [completion rules](COMPLETION.md) to judge a claim or close a change.
+
+| Question | Where to look |
+|---|---|
+| What is proved for these held parameters? | [Board](BOARD.md), [atlas and supplement](research/existence-atlas/README.md) |
+| Can I fit this sample? | [Family dossiers](../univariateML-cpp/include/cppunivariate/distributions/), [declared capabilities](validation/capabilities.csv), [public outcomes](../bindings/r/R/outcomes.R) |
+| Which checks apply and what ran? | [Required checks](COMPLETION.md#checks-for-a-change), [validation recipes](validation/README.md), evidence on the [issue](https://github.com/JonasMoss/univariateML/issues) |
+
 ## Build the R package
 
 From the repository root, use [just](https://just.systems/), Python 3
@@ -35,6 +45,6 @@ directory.
 
 - [Correctly rounded MLEs](correct-rounding/README.md) · [Coverage](correct-rounding/coverage.md) · [Work plan](correct-rounding/roadmap.md)
 - [Two binomial peaks](research/why-univariateML.md) · [The NIG shape triangle](research/nig-asymptotics.md) · [Project vision](research/2026-12-12-working-vision.md)
-- [The board: what is proved and what is left](BOARD.md) · [Existence and uniqueness](research/existence-atlas/overview.md) · [Asymptotics](research/asymptotics-coverage/README.md) · [Inference](research/geometry/README.md)
+- [Asymptotics](research/asymptotics-coverage/README.md) · [Inference](research/geometry/README.md)
 - [Lean setup](lean/README.md) · [Validation](validation/README.md) · [Engineering guide](../AGENTS.md)
 - [Project status](STATUS.md) · [Roadmap](roadmap/README.md) · [Research archive](research/)
