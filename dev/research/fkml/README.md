@@ -1,4 +1,4 @@
-# FKML research prototype
+# FKML fitting and theory
 
 The [interactive atlas](atlas.html) compares support, pointwise MLE limits and
 Lean coverage. Download the file and open it in a browser. Choose **Mixed**
@@ -14,12 +14,14 @@ and Node.js from the repository root.
 python3 dev/research/fkml/atlas_check.py
 ```
 
-[Issue #114](https://github.com/JonasMoss/univariateML/issues/114) tracks integration.
-The [core dossier](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/README.md)
-registers the distribution functions for internal R and JS generation.
-The C++17 and R maximum likelihood interface here is standalone. Its
-stopping rules control local search resolution. Public fitter registration
-requires the package's coefficient accuracy contract and regression checks.
+The [package fitter](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/mle.hpp)
+and [dossier](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/README.md)
+implement [#114](https://github.com/JonasMoss/univariateML/issues/114).
+Use `mlfkml(x)` for the ordinary fit. A coefficient passed by name is held.
+The [core comparison](peaks.md#library-implementation) uses a single work
+budget and returns an estimate only after verifying coefficient accuracy.
+The research programs here also expose raw candidates, proof enclosures,
+experimental bounds and inference procedures for separate study.
 
 The [lower shape proof](lower_face.md) certifies all five stress fits at −1,
 including a simultaneous maximum contact. All five now finish within
