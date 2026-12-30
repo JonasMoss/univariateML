@@ -110,6 +110,26 @@ def fast_regular(bits, right, critical):
   {law} s {d} hq ht hr hm hf hn hg""")
 
 
+def regular_contact(bits, right):
+    """Both masks free the contact shape and at least one physical coefficient."""
+    flags = bits[:2] + bits[2:][::-1] if right else bits
+    f, g = free("1111"), free(flags)
+    d = str(right).lower()
+    side = "re" if right else "er"
+    a = f"(FKMLMixed.orient {d} q)"
+    emit(f"{side}_{bits}", f"""(hq : q ∈ domain)
+    (ha : {a}.2.1 = 1) (ht : {a}.2.2 ∈ Ico (-1 : ℝ) (1/2))
+    (hm : ∀ n, AEMeasurable (z n) P) (hf : FKMLMixed.MultiFit s hq {d} {f} z)
+    (hn : ∀ n, AEMeasurable (y n) P) (hg : FKMLMixed.MultiFit s hq {d} {g} y) :
+    TendstoInDistribution (fun n w ↦ (sampleGain s q z n w, sampleGain s q y n w))
+      atTop (fun u ↦ (FKMLContact.Vector.gainValue {a}.2.2 {f} u,
+        FKMLContact.Vector.gainValue {a}.2.2 {g} u)) (fun _ ↦ P)
+      (FKMLContact.contactLaw.prod
+        (multivariateGaussian 0 (FKMLContact.Vector.info {a}.2.2))) :=
+  FKMLContact.Vector.joint_gains s {d} hq ha ht (by simp [FKMLContact.Vector.moving])
+    (by simp [FKMLContact.Vector.moving]) hm hf hn hg""")
+
+
 def contact(right):
     """Check the shape reductions and the joint location and scale gain law in both orientations."""
     side, flag, pair = ("right", "true", "a, 1") if right else ("left", "false", "1, a")
@@ -164,6 +184,7 @@ import Asymptotics.Families.FKMLContactShapeGain
 import Asymptotics.Families.FKMLContactSharedGain
 import Asymptotics.Families.FKMLCriticalRatio
 import Asymptotics.Families.FKMLMixedRatio
+import Asymptotics.Families.FKMLContactVectorRatio
 import Asymptotics.Edge.Poisson
 import Mathlib.Tactic
 open Set Filter Topology MeasureTheory ProbabilityTheory Asymptotics
@@ -187,4 +208,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
             transition(f"{i:04b}", right)
     for right in (False, True):
         contact(right)
+        for physical, slow in product(("01", "10", "11"), "01"):
+            shapes = slow + "1" if right else "1" + slow
+            regular_contact(physical + shapes, right)
     print("end GainChecks")
