@@ -187,6 +187,32 @@ def regular(mask, bits):
              start + f"exact {lower}.joint {args} {active} {active}")
 
 
+def mixed_lower(mask, bits, right):
+    """Use the actual slow coordinate for each orientation and each endpoint rate."""
+    if not mask[3]:
+        return
+    side = ("left", "right")[right]
+    index = 1 if right else 2
+    flag = str(right).lower()
+    flags = "⟨" + ", ".join(str(v).lower() for v in mask) + "⟩"
+    hr = "(by constructor <;> norm_num)"
+    for regime, t in (("critical", "(1/2)"), ("fractional", "t")):
+        p = f"((m, σ), -1, {t})" if right else f"((m, σ), {t}, -1)"
+        hyp = ("(ht : t ∈ Ioo (1/2 : ℝ) 1) " if t == "t" else "") + (
+            f"(hp : {p} ∈ domain) (s : IIDSample P unitLaw)\n    "
+            "(Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)\n    "
+            f"(h : FKMLMixed.MultiFit s hp {flag} {flags} Q)")
+        ht = "⟨ht.1.le, ht.2⟩" if t == "t" else hr
+        emit(f"mixed_{regime}_{side}_{bits}", hyp,
+             f"(∀ᶠ i in highProbability P, (Q i.1 i.2).2.{index} = -1 ↔\n    "
+             f"(FKMLCritical.projectClosed (t:={t}) (r:=-1) {ht} {hr} {flags}\n    "
+             f"(FKMLMixed.central s {flag} {p} i.1 i.2)) 2 = 0) ∧\n    "
+             f"Tendsto (fun n ↦ P {{w | (Q n w).2.{index} = -1}}) atTop (𝓝 (1/2))",
+             f"exact FKMLMixed.Lower.selection s {flag} hp "
+             f"(show {t} ∈ Ico (1/2 : ℝ) 1 from {ht}) "
+             f"(show (-1:ℝ) ∈ Ico (-1 : ℝ) (1/2) from {hr}) rfl rfl hm h")
+
+
 def regular_contact(mask, bits, right):
     """Test the exact events in physical units, including all joint probabilities."""
     loc, scale, fast, slow = mask
@@ -250,7 +276,7 @@ def binding_coordinate(mask, bits):
 
 if __name__ == "__main__":
     for module in ("UniqueSample", "ContactLowerSelection", "ContactLeadingClearance",
-                   "RegularLowerSelection", "ContactRegularFaceSelection",
+                   "RegularLowerSelection", "MixedLowerSelection", "ContactRegularFaceSelection",
                    "UniformSelection", "ShapeGain", "ContactFastFaceSelection", "ContactLinkedFaceSelection"):
         print(f"import Asymptotics.Families.FKML{module}")
     print("""
@@ -271,6 +297,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
             for flag in (False, True):
                 uniqueness(mask, bits, flag)
                 contact(mask, bits, flag)
+                mixed_lower(mask, bits, flag)
                 regular_contact(mask, bits, flag)
     for left in (False, True):
         single_shape(left)

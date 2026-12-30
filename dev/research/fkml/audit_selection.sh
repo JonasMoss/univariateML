@@ -30,6 +30,9 @@ for i in range(1, 16):
     if i >= 4 and i & 1:
         expected.add(f"coordinate_opposite_{bits}")
     for side in ("left", "right"):
+        if i & 1:
+            expected.add(f"mixed_critical_{side}_{bits}")
+            expected.add(f"mixed_fractional_{side}_{bits}")
         if i & (2 if side == "left" else 1):
             expected.add(f"regular_single_{side}_{bits}")
         if i & 3 == 3:
