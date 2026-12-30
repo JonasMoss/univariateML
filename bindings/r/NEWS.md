@@ -1,22 +1,67 @@
-# Migration to 2.0: zero and truncation modifiers
+# univariateML (development version)
 
-The `zero` and `truncate` options are explicit, exact-name arguments on
-eligible fitters. Modifier routes use `tol` (default `1e-10`) and
-`iterlim` where supported. `model_select()` forwards numerical controls
-only to fitters that accept them.
+## Preparing for 2.0
 
-Every fit now renders its shared outcome. Estimates carry `certified` and
-`unique` flags, shown by print and summary and included in model selection.
-Candidates the certificate cannot separate return the better one: an
-uncertified estimate when it is an accurate point of the family, otherwise an
-uncertified limit or an unresolved stop, with all candidates attached. Proved
-non-uniqueness returns an estimate only when its maximizers are accurate;
-inference refuses such estimates. Every fit stop is classed and carries its
-kind and reason; margin-decided limits explicitly say so. See
-`?univariateML_outcomes`.
+The package has 105 base fitters, including `mlfkml()`, `mlqgauss()`,
+`mlhyperbolic()` and `mlsas()`. With no data, a fitter constructs a
+distribution using its documented defaults and any named coefficients.
+For example, `rml(100, mlnorm())` draws 100 standard normal observations.
+With data and every coefficient held, the fit evaluates the likelihood
+with zero estimated parameters.
 
-The following fitters have been removed, with no aliases or redirects. Use the
-base fitter with named modifier arguments (all calls below take data `x`):
+## Numerical controls
+
+* Supply `tol` and `iterlim` by name where supported. Replace `reltol`,
+  `abstol` and `gradtol` with `tol`. The new tolerance measures accuracy
+  in each free coefficient. A previous gradient or objective tolerance
+  need not give the same accuracy.
+* The default target for coefficient `i` is an error at most
+  `tol * max(abs(theta[i]), s[i])`, with `tol = 1e-10` and `theta` the
+  maximizing vector. The scale floor `s[i]` is one unless the family
+  uses a natural scale, such as a fitted scale for a location. Meeting
+  the local accuracy target alone does not establish global optimality.
+* `iterlim` sets the work budget and keeps its family-specific default.
+  Some exact searches accept only `iterlim`. Closed-form fits may need
+  neither control. Remove starting-value arguments such as `shape0`,
+  `shape10`, `shape20`, `scale0`, `lambda0` and `a0`, and the obsolete
+  `epsilon` argument to `mlpower()`. Supplying the coefficient name
+  itself holds that coefficient fixed.
+* `model_select()` forwards numerical controls only to fitters that
+  accept them. A larger set of candidates can change the winning model.
+
+## Fit results and failures
+
+* Check `attr(fit, "certified")` for a global certificate and
+  `attr(fit, "unique")` for uniqueness. An accurate candidate may be
+  returned with `certified = FALSE` when a comparison is inconclusive.
+  The two flags appear in printed summaries and model selection tables.
+* `unique` is `TRUE` for a single maximizer, `FALSE` for proved
+  multiplicity and `NA` when the answer is unknown. Even a certified
+  likelihood value can have unknown multiplicity. Use
+  `isTRUE(attr(fit, "unique"))` before inference. Model selection accepts
+  all three values.
+* For `unique = FALSE`, `attr(fit, "maximizer_set")` describes the full
+  set, which can be infinite. The first row of `attr(fit, "maximizers")`
+  repeats the returned coefficients. Further rows show representatives.
+  `attr(fit, "candidates")` records comparison evidence.
+* Catch `univariateML_stop` and inspect `kind` and `reason`. The fit
+  kinds are `limit` (a limiting model), `nomle` (proved nonexistence),
+  `budget` (work cap), `unresolved` (inconclusive comparison without
+  a returnable estimate), `numerical`, `invalid` and `unsupported`.
+  A limit decided by a likelihood margin has `certified = FALSE`.
+  Numerical stops distinguish an unattainable tolerance from poor
+  conditioning via `univariateML_tolerance` and
+  `univariateML_conditioning`.
+* When no model can be selected, `univariateML_select_failed` carries
+  a named `failures` list. See `?univariateML_outcomes` for the
+  condition classes and reasons.
+
+## Migrating zero and truncation modifiers
+
+Use the exact argument names `zero` and `truncate` on eligible base
+fitters. The 16 former standalone names below have no aliases. Of
+these, CRAN 1.5.0 exported `mlzip` and `mlzipf`. The other names were
+used in development. In each replacement, `x` is the sample.
 
 - `mltbinom`: `mlbinom(x, truncate = c(max(0, floor(a) + 1), floor(b)), size = ...)`.
 - `mltnorm`: `mlnorm(x, truncate = c(a, b))`.
@@ -36,27 +81,23 @@ base fitter with named modifier arguments (all calls below take data `x`):
 - `mlztpois`: `mlpois(x, zero = "truncated")`.
 
 The retained window is closed. Old strict integer bounds `(a,b]` map to
-`[max(0,floor(a)+1),floor(b)]`; infinite endpoints remain unbounded. Free
+`[max(0,floor(a)+1),floor(b)]`. Infinite endpoints remain unbounded. Free
 old bounds map to `NA` endpoints, and free binomial size requires explicit
 `size = NULL`. Normal bounds keep their values. Old Zipf `N` becomes the upper
-window endpoint (`NA` when estimated); bounds are attributes, not coefficients.
-For zero-modified logarithmic fits, old `prob` is now `theta`; all other parent
+window endpoint (`NA` when estimated). Bounds are attributes, not coefficients.
+For zero-modified logarithmic fits, old `prob` is now `theta`. All other parent
 and zero-atom coefficient names are retained.
 
 Finite zeta windows allow every finite real exponent, including negative `s`.
-Uniformity is `s = 0`; endpoint-only samples can have an infinite-exponent
+Uniformity is `s = 0`. Endpoint-only samples can have an infinite-exponent
 point-mass supremum. The old nonnegative-shape Zipf boundary claim does not
 apply to this wider domain. To reproduce the old data-free Zipf default use
 `mlzeta(s = 1, truncate = c(1, 10))`.
 
-# Development version
-
-* Fitters now build fixed distributions when data are omitted, using README defaults. Fully held models with data evaluate the likelihood with zero estimated parameters. Use `rml(n, mlX())` for simulation.
-
 ## Bug fixes
 
 * `confint.univariateML()` now warns when standard regularity conditions fail at the fit, for instance for the endpoints of `mlunif()`, or are not established for it. The intervals are unchanged. See `?confint.univariateML`.
-* `confint.univariateML()` now honours `Nreps` for bootstrap draws; the named `reps` alias takes precedence if both are supplied.
+* `confint.univariateML()` now honours `Nreps` for bootstrap draws. The named `reps` alias takes precedence if both are supplied.
 
 # univariateML 1.5.0
 
