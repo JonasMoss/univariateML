@@ -775,6 +775,7 @@ public import Asymptotics.Families.FKMLUnique
 public import Asymptotics.Families.FKMLUniqueSample
 public import Asymptotics.Families.FKMLContactLowerSelection
 public import Asymptotics.Families.FKMLContactLowerTail
+public import Asymptotics.Families.FKMLContactShiftSelection
 public import Asymptotics.Families.FKMLContactShiftNegative
 public import Asymptotics.Families.FKMLContactLowerWindow
 public import Asymptotics.Families.FKMLContactSharpClearance
