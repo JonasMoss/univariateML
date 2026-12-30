@@ -252,3 +252,16 @@ TEST_CASE("fkml: public outcomes preserve the maximizing set and the accuracy ga
   CHECK(short_fit.iterations == 128);
   CHECK(short_fit.stop_detail.candidates.empty());
 }
+
+TEST_CASE("fkml: frozen sample against the independent score solution") {
+  const auto g = mltest::load_distribution_golden("fkml");
+  const auto r = cppunivariate::fkml_mle(mltest::as_span(g.data));
+  REQUIRE(r.status == cppunivariate::FkmlStatus::Ok);
+  CHECK(r.certified);
+  CHECK(outcome(r).unique);
+  CHECK(r.mu == doctest::Approx(g.estimates.at("mu")).epsilon(mltest::kGolden_fkml).scale(0));
+  CHECK(r.sigma == doctest::Approx(g.estimates.at("sigma")).epsilon(mltest::kGolden_fkml).scale(0));
+  CHECK(r.a == doctest::Approx(g.estimates.at("a")).epsilon(mltest::kGolden_fkml).scale(0));
+  CHECK(r.b == doctest::Approx(g.estimates.at("b")).epsilon(mltest::kGolden_fkml).scale(0));
+  CHECK(r.logLik == doctest::Approx(g.logLik).epsilon(mltest::kGolden_fkml).scale(0));
+}
