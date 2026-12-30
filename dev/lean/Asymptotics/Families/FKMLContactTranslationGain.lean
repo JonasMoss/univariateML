@@ -31,23 +31,22 @@ namespace Asymptotics.FKMLContact
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   (s : IIDSample P unitLaw) {t R ε : ℝ}
 
-def translationGain (t : ℝ) (n : ℕ) (w : Ω) : ℝ :=
-  let m := sampleMin (leftGaps s 1 t) n w
+def shiftGain (t m : ℝ) (n : ℕ) (w : Ω) : ℝ :=
   ∑ i ∈ Finset.range n,
     (log (density (gap 1 t (s.obs i w)) (shifted t m)) -
       log (density (gap 1 t (s.obs i w)) (trueParam 1 t)))
 
-theorem translation_window (ht : t ∈ Ico (-1 : ℝ) 1) (hR : 0 < R) (he : 0 < ε) :
+theorem shift_window (ht : t ∈ Ico (-1 : ℝ) 1) (hR : 0 < R) (he : 0 < ε) :
     ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop,
-      let m := sampleMin (leftGaps s 1 t) n w
-      (n : ℝ) * m ≤ R → |translationGain s t n w - n * m / 2| ≤ R * ε := by
+      ∀ m ∈ Icc 0 (sampleMin (leftGaps s 1 t) n w),
+      (n : ℝ) * m ≤ R → |shiftGain s t m n w - n * m / 2| ≤ R * ε := by
   filter_upwards [location_mean_window s ht.2 hR he,sample_interior s] with w hw hp
-  filter_upwards [hw,eventually_gt_atTop 0] with n hn hn' m hm
+  filter_upwards [hw,eventually_gt_atTop 0] with n hn hn' m hmem hm
   have hn₀ : 0 < (n : ℝ) := by positivity
-  have hm₀ : 0 ≤ m := loc_scale_min_nonneg s ht hn'
+  have hm₀ : 0 ≤ m := hmem.1
   have less (i : ℕ) (hi : i < n) : m ≤ gap 1 t (s.obs i w) := by
     have hh : m ≤ (leftGaps s 1 t).obs i w := by
-      unfold m
+      refine hmem.2.trans ?_
       rw [sampleMin,dite_eq_left (Finset.nonempty_range_iff.mpr hn'.ne')]
       exact Finset.inf'_le _ (Finset.mem_range.mpr hi)
     change m ≤ gap 1 t (inside (s.obs i w)) at hh
@@ -56,14 +55,25 @@ theorem translation_window (ht : t ∈ Ico (-1 : ℝ) 1) (hR : 0 < R) (he : 0 < 
     fun i hi ↦ location_increment ht (hp i) hm₀ (less i hi)
   have hw' := hn m ⟨hm₀,(le_div_iff₀ hn₀).mpr (by rwa [mul_comm])⟩ u
     (fun i hi ↦ ⟨hp i,hu i hi,hle i hi,hd i hi⟩)
-  have heq' : translationGain s t n w =
+  have heq' : shiftGain s t m n w =
       m * ∑ i ∈ Finset.range n, locationScore 1 t (u i) := by
-    rw [translationGain, Finset.mul_sum]
+    rw [shiftGain, Finset.mul_sum]
     exact Finset.sum_congr rfl fun i hi ↦ heq i (Finset.mem_range.mp hi)
   rw [heq',show (n:ℝ)*m/2 = m*(n/2) by ring,← mul_sub,abs_mul,abs_of_nonneg hm₀]
   exact (mul_le_mul_of_nonneg_left hw' hm₀).trans (by
     rw [← mul_assoc,mul_comm m]
     exact mul_le_mul_of_nonneg_right hm he.le)
+
+def translationGain (t : ℝ) (n : ℕ) (w : Ω) :=
+  shiftGain s t (sampleMin (leftGaps s 1 t) n w) n w
+
+theorem translation_window (ht : t ∈ Ico (-1 : ℝ) 1) (hR : 0 < R) (he : 0 < ε) :
+    ∀ᵐ w ∂P, ∀ᶠ n : ℕ in atTop,
+      let m := sampleMin (leftGaps s 1 t) n w
+      (n : ℝ) * m ≤ R → |translationGain s t n w - n * m / 2| ≤ R * ε := by
+  filter_upwards [shift_window s ht hR he] with w hw
+  filter_upwards [hw, eventually_gt_atTop 0] with n hn hn' m hm
+  exact hn m ⟨loc_scale_min_nonneg s ht hn', le_rfl⟩ hm
 
 variable [IsProbabilityMeasure P]
 
