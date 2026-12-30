@@ -266,7 +266,7 @@ ml_regularity <- function(object, parm = names(object)) {
   }
   sources <- lapply(c(list(meta), modifier), `[[`, "regularity")
 
-  env <- list2env(as.list(coef(object)), parent = baseenv())
+  env <- list2env(as.list(stats::coef(object)), parent = baseenv())
   env$free <- function(p) as.character(substitute(p)) %in% free
   records <- Filter(function(r) isTRUE(eval(parse(text = r$when), env)),
                     unlist(sources, recursive = FALSE))

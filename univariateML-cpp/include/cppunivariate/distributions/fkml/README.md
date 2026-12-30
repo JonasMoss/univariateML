@@ -75,8 +75,8 @@ r:
   control:
     mu: Location to hold fixed, or NULL to estimate.
     sigma: Positive multiplicative scale to hold fixed, or NULL to estimate.
-    a: Left shape in [-1, 1] to hold fixed, or NULL to estimate.
-    b: Right shape in [-1, 1] to hold fixed, or NULL to estimate.
+    a: Left shape in `[-1, 1]` to hold fixed, or NULL to estimate.
+    b: Right shape in `[-1, 1]` to hold fixed, or NULL to estimate.
     tol: Requested relative coefficient accuracy with a scale floor for location and a unit floor for shapes.
     iterlim: Shared budget of 128 times min(iterlim, 100000) likelihood evaluations, derivative passes and profile boxes.
 log_density: '-log(sigma) - log(u**(a-1) + (1-u)**(b-1))'

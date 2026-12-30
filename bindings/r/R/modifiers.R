@@ -14,7 +14,7 @@ ml_interval_data <- function(x, na.rm = FALSE) {
   }
   if (!is.numeric(x) || !is.matrix(x) || ncol(x) != 2L)
     stop("Censored data require a numeric two-column interval matrix")
-  if (na.rm) x <- x[complete.cases(x), , drop = FALSE]
+  if (na.rm) x <- x[stats::complete.cases(x), , drop = FALSE]
   if (!nrow(x) || anyNA(x) || any(x[,1] > x[,2]) ||
       any(x[,1] == x[,2] & !is.finite(x[,1]))) stop("Invalid interval observations")
   x
@@ -129,7 +129,7 @@ ml_modified_call <- function(name, x, frozen, na.rm, dots, zero, truncate, call)
       if(id=="lgser")names(estimates)[names(estimates)=="prob"]<-"theta"
       attr(estimates,"certified") <- attr(legacy,"certified")
       attr(estimates,"unique") <- attr(legacy,"unique")
-      out<-list(estimates=estimates,logLik=as.numeric(logLik(legacy)),fixed=c(meta$names,extra),restricted=attr(legacy,"restricted"))
+      out<-list(estimates=estimates,logLik=as.numeric(stats::logLik(legacy)),fixed=c(meta$names,extra),restricted=attr(legacy,"restricted"))
     } else out <- ml_modifier_(id,if(censored) x[,1] else x,if(censored) x[,2] else numeric(),
       holds,zero,window,if(window && !is.na(truncate_spec[1])) truncate[1] else NaN,if(window && !is.na(truncate_spec[2])) truncate[2] else NaN,censored,tol,maxit)
     if (inherits(out,"univariateML_stop")) stop(out)
@@ -167,7 +167,7 @@ ml_modifier_function <- function(obj,type) {
     return(switch(type,d=function(x,log=FALSE)evaluate(x,TRUE,log),
       p=function(q,lower.tail=TRUE,log.p=FALSE)evaluate(q,lower.tail,log.p),
       q=function(p,lower.tail=TRUE,log.p=FALSE)evaluate(p,lower.tail,log.p),
-      r=function(n)ml_zeta_window_("r",runif(n),window[2],s,TRUE,FALSE)))
+      r=function(n)ml_zeta_window_("r",stats::runif(n),window[2],s,TRUE,FALSE)))
   }
   variant <- attr(obj,"modifier_variant")
   if (!is.null(variant)) {

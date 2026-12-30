@@ -1,4 +1,4 @@
-# univariateML (development version)
+# univariateML 1.5.0.9000 (development version)
 
 ## Preparing for 2.0
 
@@ -84,7 +84,7 @@ The retained window is closed. Old strict integer bounds `(a,b]` map to
 `[max(0,floor(a)+1),floor(b)]`. Infinite endpoints remain unbounded. Free
 old bounds map to `NA` endpoints, and free binomial size requires explicit
 `size = NULL`. Normal bounds keep their values. Old Zipf `N` becomes the upper
-window endpoint (`NA` when estimated). Bounds are attributes, not coefficients.
+window endpoint (`NA` when estimated). The fit stores bounds as attributes.
 For zero-modified logarithmic fits, old `prob` is now `theta`. All other parent
 and zero-atom coefficient names are retained.
 
