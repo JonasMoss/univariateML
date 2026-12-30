@@ -2161,39 +2161,49 @@ difference of their gains.
   in either orientation is $(E,E)$ for one mean-one exponential $E$.
   Twice the difference tends to zero in probability. This compares
   two nonnested fits and leaves their finer ordering open.
-* **Free contact shape with regular opposite shape.** For $-1\le t<1/2$,
-  free the contact shape and at least one of location and scale. The six
-  masks in either orientation have [joint physical gains](../../lean/Asymptotics/Families/FKMLContactVectorRatio.lean)
-  driven by one mean-one exponential and one independent Gaussian
-  three-vector. Each gain adds the exponential to the improvement
-  from projecting the score on its own cone. The exponential cancels
-  when comparing two such fits. The [translation](../../lean/Asymptotics/Families/FKMLContactVectorGain.lean)
-  moves the edge to the minimum gap minus $n^{-9/8}$ in true scale
-  units. The [comparison](../../lean/Asymptotics/Families/FKMLContactVectorGainControl.lean)
-  bounds the resulting loss by a constant times
-  $n\,n^{-9/8}(2+|\log n^{-9/8}|)$, which vanishes.
+* **Single contact with regular opposite shape.** For $-1\le t<1/2$,
+  any two correctly specified masks, including the simple null, have
+  [joint physical gains and a ratio law](../../lean/Asymptotics/Families/FKMLContactVectorRatio.lean)
+  in either orientation. The inputs are one mean-one exponential
+  and one independent Gaussian three-vector. Every gain includes the
+  improvement from projecting the score on its
+  [cone](../../lean/Asymptotics/Families/FKMLContactGapVector.lean).
+  Holding the contact shape fixes its increment at zero. Only a fit
+  with free location or scale adds the exponential. It cancels from
+  the contrast exactly when the masks agree on whether the endpoint
+  can move.
+
+  When both physical coefficients are held, the contact shape stays
+  at one. Otherwise the [upper comparison](../../lean/Asymptotics/Families/FKMLContactGapVectorMax.lean)
+  retreats to the minimum gap minus $n^{-9/8}$ in true scale units,
+  with an allowance of order $n\,n^{-9/8}(2+|\log n^{-9/8}|)$.
+  That point can violate the contact-shape hold by at most $2n^{-9/8}$.
+  The [lower comparison](../../lean/Asymptotics/Families/FKMLContactVectorGainControl.lean)
+  uses a feasible perturbation of the projection that respects every
+  original hold. The [translated expansion](../../lean/Asymptotics/Families/FKMLContactVectorGain.lean)
+  gives both bounds the same limit.
 * **Other contact fits.** The remaining [single-contact](contact.md)
-  comparisons require the optimized physical log totals, in addition
-  to the estimator limits. Uniform-corner comparisons
-  have their own [spacing laws](contact.md). Track further global value
+  comparisons have a critical or fractional opposite shape. Uniform-corner
+  comparisons have their own [spacing laws](contact.md). Track further global value
   transfers and common-sample contrasts in
   [#164](https://github.com/JonasMoss/univariateML/issues/164).
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [ae64d3eda](https://github.com/JonasMoss/univariateML/commit/ae64d3edad2caea51fb7cac74c05c076b721c290)
+At [9cb264ce6](https://github.com/JonasMoss/univariateML/commit/9cb264ce69e4c1d72ca2e4d3750af566c8afe32c)
 the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`,
 `FKMLContactVectorRatio`, `FKMLContactSharedGain`, `FKMLContactShapeGain`, `FKMLCriticalRatio`, `FKMLMixedRatio` and
 `FKMLTransitionContrast` including `FKMLLinkedCoverage`,
-`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 151 [typed applications](gain_checks.py)
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 203 [typed applications](gain_checks.py)
 passed. They cover 15 proper regular restrictions, the same 15
 restrictions in each critical–regular and fractional–regular orientation,
 12 linked inversions,
-22 single-contact applications and the 14 proper nonempty restrictions
+74 single-contact applications (including 32 joint gains and 32 ratios
+for regular opposite shapes) and the 14 proper nonempty restrictions
 against the full fit for each
 of the double-critical and two critical–fractional orientations. The mask labels always
 list location, scale, left shape and right shape. The transitive check
-found 762 modules, 9,608 theorems and no axioms outside `propext`,
+found 762 modules, 9,623 theorems and no axioms outside `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds

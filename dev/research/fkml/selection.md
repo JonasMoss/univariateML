@@ -423,7 +423,7 @@ python3 dev/research/fkml/atlas_check.py
 ```
 
 * The [selection audit](audit_selection.sh) at
-  [f417af70a](https://github.com/JonasMoss/univariateML/commit/f417af70a5cbfa5b59deec6f6be9ccdc1b0af41a)
+  [9cb264ce6](https://github.com/JonasMoss/univariateML/commit/9cb264ce69e4c1d72ca2e4d3750af566c8afe32c)
   builds `FKMLUniqueSample`, `FKMLShapeGain`,
   `FKMLContactLowerSelection`, `FKMLContactShiftSelection`,
   `FKMLContactClearanceLaw` (including
@@ -435,13 +435,13 @@ python3 dev/research/fkml/atlas_check.py
   twelve moving-contact clearance laws, and the gain and lower-face
   laws for each one-shape mask. All 58 passed. The
   [transitive audit](../../lean/AsymptoticsAudit.lean) of the imported
-  Asymptotics modules reported `modules 494, theorems 7401, bad 0`.
+  Asymptotics modules reported `modules 494, theorems 7402, bad 0`.
   Only `propext`, `Classical.choice` and `Quot.sound` were allowed.
 * The [physical audit](audit_physical.sh) at
-  [ae64d3eda](https://github.com/JonasMoss/univariateML/commit/ae64d3edad2caea51fb7cac74c05c076b721c290)
+  [9cb264ce6](https://github.com/JonasMoss/univariateML/commit/9cb264ce69e4c1d72ca2e4d3750af566c8afe32c)
   passed all 165 applications
   and eight additional boundary checks, reporting
-  `modules 822, theorems 9731, bad 0`. The [atlas](atlas_check.py)
+  `modules 822, theorems 9746, bad 0`. The [atlas](atlas_check.py)
   checked 21 mixed shape pairs.
 * [Numerical cross-checks](selection_weights.py) differentiate the
   quantile velocities, integrate the scores and check the Gaussian
