@@ -2046,6 +2046,29 @@ difference of their gains.
   for both cones and `ratio_law` gives twice the contrast. At a lower
   shape bound the projection can bind. No general Wilks conclusion is
   implicit in this statement.
+* **Critical and regular.** With one shape $1/2$ and the other
+  $r\in[-1,1/2)$, [FKMLCriticalRatio](../../lean/Asymptotics/Families/FKMLCriticalRatio.lean)
+  proves `joint_gains` and `ratio_law` for any two masks in either
+  orientation. Location and positive scale are arbitrary. Each choice
+  must be a.e. measurable and maximize almost surely eventually.
+  The flags specify location, scale, critical shape and regular shape.
+  Write $G$ for a standard normal and $Z$ for an independent Gaussian
+  with covariance equal to the slow information $J$. Let $v_f$ minimize
+  $C_Z(v)=v^\top Jv/2-Z^\top v$ on the slow cone for mask $f$.
+  Each gain converges to
+  $\mathbf{1}_{\{f\ \mathrm{active}\}}G^2/2-C_Z(v_f)$, with the **same**
+  $G,Z$ in both fits. The endpoint is active when location, scale or
+  the critical shape can vary. Two active fits cancel the normal
+  half-square exactly in the limit. The slow cone includes the lower
+  bound at $r=-1$.
+
+  The [shift proof](../../lean/Asymptotics/Families/FKMLCriticalGain.lean)
+  keeps the exact log-gap remainder near the extreme observation.
+  Comparing two charts at the [same displaced endpoint](../../lean/Asymptotics/Families/FKMLMixedGainCompare.lean)
+  cancels the endpoint loss. The [fitted expansion](../../lean/Asymptotics/Families/FKMLCriticalGainFit.lean)
+  then uses the common scores and the actual fitted coordinates.
+  The proof couples these coordinates to both projections before
+  taking the difference of the optimized log likelihoods.
 * **Two fractional sides.** [FKMLJointLR](../../lean/Asymptotics/Families/FKMLJointLR.lean)
   gives `mle_gain` and `likelihood_ratio` against truth for the full fit
   with both shapes in $(1/2,1)$ in gap units. The
@@ -2120,8 +2143,8 @@ difference of their gains.
   Twice the difference tends to zero in probability. This compares
   two nonnested fits and leaves their finer ordering open.
 * **Other edges.** The [mixed peak](../../lean/Asymptotics/Families/FKMLMixedPeak.lean)
-  describes the compensated power criterion. Estimator limits on the mixed,
-  critical–regular and [single-contact](contact.md) edges alone do not
+  describes the compensated power criterion. Estimator limits on the mixed
+  and [single-contact](contact.md) edges alone do not
   identify the optimized physical log total. Uniform-corner comparisons
   have their own [spacing laws](contact.md). Track further global value
   transfers and common-sample contrasts in
@@ -2129,17 +2152,18 @@ difference of their gains.
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [b5133d0ea](https://github.com/JonasMoss/univariateML/commit/b5133d0ea8e027dba3d8e6de58402bc29810a5b9)
+At [2b7860049](https://github.com/JonasMoss/univariateML/commit/2b7860049e38cccbbe4402583cecf5dbebcd52f5)
 the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`,
-`FKMLContactSharedGain`, `FKMLContactShapeGain` and `FKMLTransitionContrast`
-including `FKMLLinkedCoverage`,
-`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 79 [typed applications](gain_checks.py)
-passed. They cover 15 proper regular restrictions, 12 linked inversions,
+`FKMLContactSharedGain`, `FKMLContactShapeGain`, `FKMLCriticalRatio` and
+`FKMLTransitionContrast` including `FKMLLinkedCoverage`,
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 109 [typed applications](gain_checks.py)
+passed. They cover 15 proper regular restrictions, the same 15
+restrictions in each critical–regular orientation, 12 linked inversions,
 ten single-contact applications and the 14 proper nonempty restrictions
 against the full fit for each
-of the three critical pairs described above. The mask labels always
+of the double-critical and two critical–fractional orientations. The mask labels always
 list location, scale, left shape and right shape. The transitive check
-found 510 modules, 7,747 theorems and no axioms outside `propext`,
+found 581 modules, 8,351 theorems and no axioms outside `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds

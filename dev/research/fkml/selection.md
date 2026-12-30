@@ -438,10 +438,10 @@ python3 dev/research/fkml/atlas_check.py
   Asymptotics modules reported `modules 494, theorems 7401, bad 0`.
   Only `propext`, `Classical.choice` and `Quot.sound` were allowed.
 * The [physical audit](audit_physical.sh) at
-  [d1ea1383b](https://github.com/JonasMoss/univariateML/commit/d1ea1383b5b52f04e962b18409aa6b42c5488800)
+  [9d0433cf4](https://github.com/JonasMoss/univariateML/commit/9d0433cf4849c85cb5b2b96f853c0a0014f1f448)
   passed all 165 applications
   and eight additional boundary checks, reporting
-  `modules 785, theorems 9393, bad 0`. The [atlas](atlas_check.py)
+  `modules 818, theorems 9703, bad 0`. The [atlas](atlas_check.py)
   checked 21 mixed shape pairs.
 * [Numerical cross-checks](selection_weights.py) differentiate the
   quantile velocities, integrate the scores and check the Gaussian
