@@ -79,7 +79,8 @@ theorem accurate_close (ht : t ∈ Ioo (1 / 2 : ℝ) 1) {Y : ℕ → Ω → ℝ}
   rw [abs_mul,abs_sub_comm,mul_comm]
   exact mul_lt_mul_of_pos_right hy (hδ.trans_le hd)
 
-private theorem fractional_clipped {a : Bool} (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hm : ∀ n, AEMeasurable (Q n) P)
+private theorem fractional_clipped {a : Bool} (ht : t ∈ Ioo (1 / 2 : ℝ) 1)
+    (hm : ∀ n, AEMeasurable (Q n) P)
     (h : GlobalFit s t (pairMask a) Q) (hl : L ≤ highProbability P) {u : ℝ}
     (hu : Tendsto (fun i ↦ empiricalRoot s t i.1 i.2) L (𝓝 u)) :
     Tendsto (fun i ↦ scaledEnd t Q i.1 i.2) L (𝓝 (gainEnd (pairMask a) u)) := by
