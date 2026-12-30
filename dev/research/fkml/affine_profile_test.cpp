@@ -1,6 +1,13 @@
 // Challenge the polygon, integrated Taylor bound and competitive hull
 // independently of the outer shape search.
+#ifdef FKML_CORE
+#include <cppunivariate/distributions/fkml/profile_polygon.hpp>
+#include <iostream>
+using namespace std;
+using namespace cppunivariate::fkml::profile;
+#else
 #include "affine_profile.hpp"
+#endif
 
 using namespace affine_profile;
 using Box = BoundarySearch::Box;
@@ -113,5 +120,8 @@ int main() {
   // Coincident bends and rate exactly two at uniform contact.
   Box uniform{.5, .5};
   check(!Polygon(1, 1, .5).exclude({0, .5, .5, 1}, 0, 2, uniform));
+#ifdef FKML_CORE
+  if (!cppunivariate::fkml::profile::valid) return 1;
+#endif
   cout << points << " polygon, " << curves << " curvature and " << hulls << " hull checks passed\n";
 }

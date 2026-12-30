@@ -27,6 +27,11 @@ c++ -std=c++17 -O3 -ffp-contract=off -Wall -Wextra -Werror \
 c++ -std=c++17 -O3 -ffp-contract=off -Wall -Wextra -Werror \
     "$dir/affine_profile_test.cpp" -o "$tmp/affine_profile"
 "$tmp/affine_profile"
+for name in boundary affine_profile; do
+    c++ -std=c++17 -IunivariateML-cpp/include -DFKML_CORE -O3 -ffp-contract=off \
+        -Wall -Wextra -Werror "$dir/${name}_test.cpp" -o "$tmp/$name"
+    "$tmp/$name"
+done
 c++ -std=c++17 -O3 -ffp-contract=off -Wall -Wextra -Werror \
     "$dir/peaks_test.cpp" -o "$tmp/peaks"
 "$tmp/peaks"
