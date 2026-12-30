@@ -1,5 +1,38 @@
 // Challenge the box bounds with independently generated quantile points.
+#ifdef FKML_CORE
+#include <cppunivariate/distributions/fkml/profile_search.hpp>
+#include <cppunivariate/distributions/fkml/derivatives.hpp>
+#include <iostream>
+using namespace std;
+using namespace cppunivariate::fkml::profile;
+
+// Compare the ported profile Hessian with independent interval
+// differentiation of the implicit quantile in the local solver.
+struct Reference { M H; };
+Reference derivatives(const vector<I>& data, V theta, bool face = false) {
+  namespace local = cppunivariate::fkml::proof;
+  vector<local::I> sample;
+  for (I v : data) sample.emplace_back(v.l, v.h);
+  local::V point;
+  for (int i = 0; i < 4; ++i) point[i] = local::I(theta[i].l, theta[i].h);
+  const auto result = local::derivatives(sample, point, int(face));
+  check(result.valid());
+  Reference ref;
+  for (int i = 0; i < 4; ++i)
+    for (int j = 0; j < 4; ++j)
+      ref.H[i][j] = I(result.H[i][j].l, result.H[i][j].h);
+  return ref;
+}
+
+bool anchors(const vector<I>& x, double a, double b, double t, double r,
+             vector<double>& p, bool face = false, array<double, 2>* center = nullptr) {
+  array<double, 2> trial{};
+  return profile_dual::anchors(x, a, b, t, r, p, face, center ? *center : trial);
+}
+#else
 #include "peaks.hpp"
+using profile_dual::anchors;
+#endif
 #include <random>
 
 long double term(long double p, long double a) {
@@ -20,7 +53,7 @@ void challenge_profile() {
       swap(A, B);
     vector<I> x{0, .12, .28, .31, .37, .41, .48, .57, .66, .69, .88, 1};
     vector<double> p(x.size(), .5);
-    if (!profile_dual::anchors(x, A.mid(), B.mid(), -1.5, 3., p))
+    if (!anchors(x, A.mid(), B.mid(), -1.5, 3., p))
       continue;
     auto quantile = [&](double u) {
       return term(u, A.mid()) - term(1.L - u, B.mid());
@@ -74,7 +107,7 @@ void challenge_face() {
     for (I A : {I(1 - w, 1), I(1 - 2 * w, 1 - w)}) {
       I B(.5, .5 + w);
       vector<double> p(x.size(), .5);
-      check(profile_dual::anchors(x, A.mid(), B.mid(), -1, 2, p, true));
+      check(anchors(x, A.mid(), B.mid(), -1, 2, p, true));
       long double r = term(p.back(), A.mid()) - term(1.L - p.back(), B.mid()) + 1.L / A.mid();
       for (long double a : {A.l, A.mid(), A.h})
         for (long double b : {B.l, B.mid(), B.h})
@@ -148,7 +181,7 @@ void challenge_power() {
         I A(left, left + width), B(right, right + width);
         array<double, 2> center;
         vector<double> p(x.size(), .5);
-        if (!profile_dual::anchors(x, A.mid(), B.mid(), -2, 4, p, false, &center))
+        if (!anchors(x, A.mid(), B.mid(), -2, 4, p, false, &center))
           continue;
         double s = 1 / center[1], m = -center[0] * s;
         vector<BoundarySearch::Box> boxes;
@@ -340,11 +373,21 @@ int main() {
     search.prepare(sample, double(witness) - .25, budget);
     Peaks tree(search);
     tree.region = {0, 0, 0, 0}; // No feasible reciprocal scale.
+#ifdef FKML_CORE
+    bool stopped;
+    {
+      Attempt scope(precise);
+      tree.cover();
+      stopped = !valid;
+    }
+    check(stopped && search.remaining == 0);
+#else
     try {
       tree.cover();
     } catch (const runtime_error &) {
       check(search.remaining == -1);
     }
+#endif
     check(tree.pending >= witness && tree.pending <= previous);
     check(isfinite(tree.pending) == (budget > 1));
     previous = tree.pending;
@@ -392,5 +435,8 @@ int main() {
             check(wide[i][j].l <= ref.H[i][j].h && wide[i][j].h >= ref.H[i][j].l);
       }
     }
+#ifdef FKML_CORE
+  if (!valid) return 1;
+#endif
   cout << "Interior likelihood and Hessian bounds passed\n";
 }
