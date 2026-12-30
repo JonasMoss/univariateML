@@ -89,7 +89,7 @@ theorem feasible (h : Enabled t f b) : (face h).feasible = Vector.cone t f := by
     simp [TestedFace.feasible, face, space, other, at_coord, Vector.cone, ht]
     tauto
 
-theorem optimal (ht : t ∈ Ico (-1:ℝ) (1/2)) (h : Enabled t f b) (z : V) :
+theorem optimal (ht : t ∈ Ico (-1 : ℝ) (1 / 2)) (h : Enabled t f b) (z : V) :
     (face h).Optimal (Matrix.toEuclideanCLM (𝕜 := ℝ) (info t)) z (optimum t f z) := by
   have hx := optimum_mem t f z
   have ho : IsMinOn (criterion (Matrix.toEuclideanCLM (𝕜 := ℝ) (info t)) z)
@@ -109,7 +109,7 @@ def mass (t : ℝ) (f : Free) (b : Bool) :=
 def joint (t : ℝ) (f : Free) :=
   law t {z | coord false (optimum t f z) = 0 ∧ coord true (optimum t f z) = 0}
 
-theorem half (ht : t ∈ Ico (-1:ℝ) (1/2)) (h : Enabled t f b)
+theorem half (ht : t ∈ Ico (-1 : ℝ) (1 / 2)) (h : Enabled t f b)
     (hs : ¬Enabled t f (!b)) : mass t f b = 1/2 := by
   apply (face h).half (moments ht).posDef _ (optimal ht h)
   intro x hx
