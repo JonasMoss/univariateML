@@ -762,6 +762,7 @@ public import Asymptotics.Families.FKMLProfileSelection
 public import Asymptotics.Families.FKMLProfileStationary
 public import Asymptotics.Families.FKMLProfileWilks
 public import Asymptotics.Families.FKMLUnique
+public import Asymptotics.Families.FKMLUniqueSample
 public import Asymptotics.Basic.BinaryDecision
 public import Asymptotics.Basic.SelectionPriority
 public import Asymptotics.Basic.BoundaryQuadratic
