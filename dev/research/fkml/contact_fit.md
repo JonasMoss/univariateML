@@ -183,3 +183,44 @@ The single-contact proof allows any opposite shape strictly between
 the Hessian test verifies the sign on each actual box. The replay also
 checks five negative opposite shapes from the [stress test](shape_stress.md).
 The double-contact proof handles the remaining uniform corner.
+
+## Local contacts with holds
+
+The [core contact check](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/endpoint_certificate.hpp)
+uses a local version of the one-sided dominance argument. Allow $k$
+minima, provided some observations are strictly larger. Reflect a right
+contact first. Write $s_0>0$ for a reference scale, $y=(x-x_{\min})/s_0$,
+$r=s_0/\sigma$ and $t=(x_{\min}-\mu)/\sigma$. At contact $t=-1$,
+$a=1$. The nonminimal observations must be strictly interior.
+The [held-coordinate contraction](local_fit.md#core-verification-with-held-coefficients)
+on the face includes $k(\log r-\log 2)$ for the minima before subtracting
+$n\log s_0$. If either location or scale is held, choose $s_0$ as the
+required contact scale and fix $r=1$. With both held, check the exact
+contact identity first.
+
+Let $S$ be the smooth terms, including all $n$ copies of $\log r$,
+and let $l=t+1/a$. The derivatives below are evaluated at the face
+solution. They include no derivatives of the singular minimum penalty.
+
+* With free location, $\partial_l S=S_t$. Require $S_t<0$.
+* With held location and free scale, $s_0=\mu-x_{\min}$ and $t=-r$.
+  Hence $r=1/a-l$. Require $S_r-S_t>0$.
+* With both held, $l=1/a-1$ and no separate gap adjustment is available.
+
+Strict signs persist on some neighborhood by continuity. Thus in the
+first two cases setting the gap to zero can only increase $S$. Changing
+$a$ to one costs at most $C(1-a)$ in smooth terms for some finite $C$.
+The same cost bound holds with both held along $l=1/a-1$. For
+$0<l\le h$, the minimum penalty relative to contact is at most
+$k(1-a)\log(h/2)/2$. For sufficiently small $h$ this dominates the
+smooth cost whenever $a<1$. At $l=0,a<1$ the likelihood is zero.
+This proves strict local maximality together with the contraction on
+the face. It supplies no explicit neighborhood for global exclusion.
+
+After rounding, the actual gap is bounded again with $a=1$. Each tied
+minimum has probability between zero and half the gap. Enclose its
+density with this interval, check all remaining observations by inversion
+and require agreement with the optimum and the reported likelihood.
+For two contacts use the span-uniform result above, checking any held
+center against the exact midpoint. A global claim needs a separate
+sufficient test.

@@ -155,6 +155,18 @@ $$
 \mu=m-\sigma q(1/2).
 $$
 
+## Coefficient checks in C++
+
+The [core search](checked_search.hpp) uses the
+[held-coordinate contraction](../../../../../dev/research/fkml/local_fit.md#core-verification-with-held-coefficients)
+and [endpoint checks](../../../../../dev/research/fkml/contact_fit.md#local-contacts-with-holds).
+The coefficient tolerance uses the fitted scale as the floor for location
+and scale and one for each shape. The default is $10^{-10}$. A local result
+leaves global optimality and uniqueness undecided. An unchecked proposal
+cannot be returned as an estimate. The
+[replay](../../../../../dev/research/fkml/mask_check.py) compares all
+15 masks with independent 55-digit solutions.
+
 ## See also
 
 The [identification proof](../../../../../dev/research/fkml/theory.md#identification-on-the-fitted-square)

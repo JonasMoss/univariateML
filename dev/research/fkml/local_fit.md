@@ -185,3 +185,52 @@ All fifteen fits certified globally within the default
 in any of the fifteen searches. The [directional bound](peaks.md) brought
 the size-30 normal sample below budget. These selected inputs
 share random streams across sizes and do not estimate success frequency.
+
+## Core verification with held coefficients
+
+The [C++ search](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/checked_search.hpp)
+distinguishes a mesh proposal from a verified local estimate. Its default
+budget of 50,000 covers search evaluations and subsequent likelihood or
+derivative passes. The interval proof attempts local refinement for
+samples of at most 10,000. Each applicable analytic or fixed-shape global
+test has its own hypotheses. If the search lacks a coefficient guarantee,
+the core reports failure or exhausted budget. The standalone research
+interface can still inspect proposals.
+
+The [interval operations](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/interval.hpp)
+use IEEE binary64 round-to-nearest with gradual underflow. Each basic
+operation is enclosed by stepping to the adjacent numbers. Invalid
+intervals propagate failure. The logarithm and exponential use the
+[series bounds](exclusion.md#arithmetic-and-reproduction) with outward
+rounding at every step. The [derivative code](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/derivatives.hpp)
+uses the implicit derivatives above, including the zero-shape series.
+
+In the [contraction](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/local_certificate.hpp)
+a held location sets $t=0$ and a held scale sets $r=1$. Pin held shapes
+and proposed active shape bounds at their exact values. Pad each pinned
+dimension with an independent negative quadratic whose maximum is at
+that value. Thus the matrix calculation has four rows for every mask,
+and its free block is exactly the restricted Hessian. At an active
+**free** shape $c=\pm1$ require $c\,\partial_c\ell>0$ throughout the
+root enclosure. This strict sign and continuity exclude any sufficiently
+small inward improvement, while the free block handles motion along
+the face. Held shapes need no sign test.
+
+Transform the resulting box to physical units. A location or scale
+uses the exact fitted scale as the accuracy floor, each shape uses one.
+The lower bound for a nonnegative denominator is the larger of the
+floor's lower bound and the smallest absolute coefficient in its enclosure.
+For a reported point $v$ in the verified face neighborhood and a local
+maximizer $v^*$ the likelihood lies between $\ell(v)$ and
+$\ell(v)+\nabla\ell(v)^T(v^*-v)$ by concavity there. Bound both
+outward and compare the resulting enclosure with the sum of the core
+log densities at the actual reported doubles. The allowed error is
+$10^{-10}\max(1,|\ell(v^*)|)$.
+
+For contacts see the [held-coordinate argument](contact_fit.md#local-contacts-with-holds).
+Run `python3 -B dev/research/fkml/mask_check.py` from the repository
+root. It solves the free score equations independently with mpmath at
+55 digits on a 40-point interior example and an eight-point example
+with a tied minimum. For all 15 masks it compares the coefficients and
+the optimal log likelihood with the corresponding enclosures. These
+checks concern a local solution. They cannot exclude a distant peak.
