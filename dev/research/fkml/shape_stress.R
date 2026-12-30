@@ -7,14 +7,7 @@ args <- as.integer(args[args!="oracle"])
 cores <- if (length(args)) args[1] else 1L
 reps <- if (length(args)>1) args[2] else 4L
 stopifnot(cores>=1, reps>=1)
-draw <- list(normal=rnorm, logistic=rlogis, half=function(n) rfkml(n,a=.5,b=.5),
-             skew=function(n) rfkml(n,a=.15,b=.8), edge=function(n) rfkml(n,a=1,b=.4),
-             negative=function(n) rfkml(n,a=-.15,b=-.15),
-             mixed=function(n) rfkml(n,a=.25,b=-.35),
-             deep=function(n) rfkml(n,a=-.7,b=.1),
-             uniform=runif, mixture=function(n) rnorm(n, sample(c(-2,2),n,TRUE)))
-grid <- expand.grid(family=names(draw), n=c(12L,30L,80L), rep=seq_len(reps),
-                    stringsAsFactors=FALSE)
+source("dev/research/fkml/shape_cases.R")
 # Warm the shared executable before forking. Use independent, reproducible samples.
 set.seed(114)
 invisible(suppressWarnings(mlfkml_certified(rnorm(30), nodes=1L, shape_only=TRUE)))
@@ -96,7 +89,7 @@ compare <- function(i) {
 indices <- seq_len(nrow(grid))
 if (oracle) {
   stopifnot(reps==4L)
-  indices <- c(18,28,38,48,53,54,58,71,87,88,90,104,113,118)
+  indices <- oracle_cases
 }
 rows <- parallel::mclapply(indices, compare, mc.cores=cores,
                            mc.preschedule=FALSE, mc.set.seed=FALSE)
