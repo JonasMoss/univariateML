@@ -43,7 +43,7 @@ theorem restore_units (p : Chart) (hk : 0 < k) (q : Chart) :
 
 theorem units_restore (p : Chart) (hk : 0 < k) (z : Chart) :
     units p k (restore p k z) = z := by
-  simp [restore,units,change,hk.ne']
+  simp [restore,units,change,mul_div_cancel₀ _ hk.ne']
 
 theorem units_domain (p : Chart) (hk : 0 < k) (q : Chart) :
     units p k q ∈ domain ↔ q ∈ domain := by
@@ -57,11 +57,11 @@ theorem units_physical (p : Chart) (k : ℝ) (q : Chart) (u : ℝ) :
 theorem units_contact (p : Chart) (hk : 0 < k) (q : Chart) (x : ℝ) :
     contact (units p k q) (change p k x) ↔ contact q x := by
   have hl : change p k x = change p k q.1.1 - k * q.1.2 ↔ x = q.1.1 - q.1.2 := by
-    rw [← mul_right_inj' hk.ne']
+    conv_rhs => rw [← mul_right_inj' hk.ne']
     unfold change
     constructor <;> intro h <;> linarith
   have hr : change p k x = change p k q.1.1 + k * q.1.2 ↔ x = q.1.1 + q.1.2 := by
-    rw [← mul_right_inj' hk.ne']
+    conv_rhs => rw [← mul_right_inj' hk.ne']
     unfold change
     constructor <;> intro h <;> linarith
   simp only [contact,units,hl,hr]
@@ -77,7 +77,7 @@ theorem units_density (p : Chart) (hk : 0 < k) (hq : q ∈ domain) (x : ℝ) :
   rw [density,dite_eq_right h',density,dite_eq_right h,units_contact p hk]
   split
   · simp only [units,← mul_assoc]
-    rw [mul_right_comm,mul_inv_rev]
+    rw [mul_right_comm,mul_inv_rev,mul_comm]
   rw [zero_mul]
 
 theorem units_logE (p : Chart) (hk : 0 < k) (hq : q ∈ domain) (x : ℝ) :
@@ -109,7 +109,8 @@ def lengths (k : ℝ) (z : Chart) : Chart := ((k*z.1.1,k*z.1.2),z.2)
 
 theorem errors_units (p : Chart) (hk : 0 < k) (r q : Chart) :
     lengths k⁻¹ (errors r (units p k p) (units p k q)) = errors r p q := by
-  simp only [lengths,errors,units,change,Prod.mk.injEq]
-  refine ⟨⟨?_,?_⟩,rfl,rfl⟩ <;> field_simp <;> ring
+  simp only [lengths,errors,units,change,Prod.mk.injEq,and_true]
+  constructor <;> field_simp
+  ring
 
 end Asymptotics.FKMLUnits

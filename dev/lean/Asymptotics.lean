@@ -480,6 +480,7 @@ public import Asymptotics.Families.FKMLUniformFull
 public import Asymptotics.Families.FKMLCollapse
 public import Asymptotics.Families.FKMLGlobalBase
 public import Asymptotics.Families.FKMLUnits
+public import Asymptotics.Families.FKMLEventual
 public import Asymptotics.Families.FKMLGlobalBridge
 public import Asymptotics.Families.FKMLGlobalCompact
 public import Asymptotics.Families.FKMLGlobalConsistency
