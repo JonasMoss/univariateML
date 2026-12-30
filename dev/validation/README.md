@@ -327,7 +327,9 @@ it requires Boost headers and has no family selector. The script uses a
 private directory under the shared cache. `bash dev/tools/r-assembly-reproducibility.sh`
 generates twice and diffs source content, excluding compiler
 products; it does not prove reproducible tarball metadata. `python3 dev/tools/check_links.py`
-checks local Markdown link targets, not remote links or mathematical claims.
+checks local Markdown destinations and reports retired targets separately.
+It skips section fragments and remote links. The [retirement list](retired-evaluations.txt)
+explains how to recover historical files.
 See the [C++ export](../research/evaluations/2026-10-30-cpp-standalone-report.md)
 and [R assembly](../research/evaluations/2026-10-30-r-standalone-report.md) records.
 
@@ -521,8 +523,8 @@ custom code is redundant. Before replacing it, establish its contract, protected
 cases, rationale and comparison evidence. Record unknown rationale as unknown.
 Keep layout moves separate from changes to numerical behavior.
 
-Use the [completion rules](../COMPLETION.md#checks-for-a-change) for the run
-record. Link the evidence from the issue and say which claims it supports.
+Use the [completion rules](../COMPLETION.md#keeping-evidence) for the run
+record and for checking that a result remains reproducible after cleanup.
 
 ## Changed-family checks
 

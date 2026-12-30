@@ -21,7 +21,7 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
 Use [What counts as finished?](dev/COMPLETION.md) as the single authority
 for mathematical and package completion, including the
 [checks by change type](dev/COMPLETION.md#checks-for-a-change).
-State the scope and the evidence for each claim in the issue.
+Link the issue to the [evidence for each claim](dev/COMPLETION.md#keeping-evidence).
 
 ## Workflow
 
@@ -93,8 +93,8 @@ staged file and worktree that is not on GitHub. Only pushed work is saved.
     script cannot regenerate. Leave out logs, raw output and intermediate runs
     unless a test, a tool or a cited proof reads them.
   - Move lasting results to the dossier, atlas or topic folder and cite them
-    there. Then delete the working report. An evaluation that nothing outside
-    `dev/research/evaluations/` cites can go.
+    there. Then delete the working report. Before removing an uncited
+    evaluation, check whether a retained script or proof needs it indirectly.
   - One topic, one folder, named by its content rather than by work session.
     Extend an existing note before starting a new one.
   - When deleting evaluations, add their names to

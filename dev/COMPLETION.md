@@ -1,7 +1,7 @@
 # What counts as finished?
 
 [Mathematics](#mathematical-results) · [Board grades](#lean-and-board-grades) ·
-[Package support](#package-support) · [Checks](#checks-for-a-change) ·
+[Package support](#package-support) · [Checks](#checks-for-a-change) · [Evidence](#keeping-evidence) ·
 [Acceptance and release](#acceptance-and-release)
 
 This is the authoritative definition of completion for univariateML. Change
@@ -177,17 +177,29 @@ gives the recipes and their limits.
 | Shared core, special functions, shared bindings, package code generation or test infrastructure | Run the full suites in the next row. The integrator runs full validation once per combined batch. |
 | Integrated batch | Run `UMVL_TEST_TIER=full just cpp-test`, `just cpp-test-no-long-double`, `just test-full` (full R tier and prerequisites), `just js-build`, `just js-test` and `just site-check`. Generate base and modifier snapshots in native and double-only modes at that revision, then run `just strict` on all four. |
 
-Record the revision and local changes, commands, environment, cases run,
-seeds and tolerances where applicable. Separate passes, failures, permitted
-failures, skips and gaps.
-Check the intended cases actually ran and snapshot inputs match. Missing,
-empty or stale evidence leaves that claim **unverified**. A targeted pass
-supports only the tested change. See [recording evidence](validation/README.md#recording-evidence-and-decisions).
+Check that the intended cases ran and snapshot inputs match. A targeted
+pass supports only the tested change. Missing, empty or stale evidence
+leaves the affected claim **unverified**.
+
+### Keeping evidence
+
+Put the conclusion where readers use it, in the dossier, atlas or topic
+note. Keep the check and any inputs it cannot regenerate under the
+[research retention rules](../AGENTS.md#working-rules). For numerical work,
+[record](validation/README.md#recording-evidence-and-decisions) the revision,
+local changes, commands, environment, cases, seeds and tolerances as applicable.
+Separate passes, failures, permitted failures, skips and gaps.
+
+When retiring evidence, follow the dependencies of any current proof or
+check through to its inputs. Rerun affected checks from the retained files.
+The [link checker](tools/check_links.py) accepts historical citations to
+retired files. A passing link check alone cannot establish reproducibility.
 
 ## Acceptance and release
 
-Match each acceptance criterion on the issue to its evidence. A short
-report can use these four lines, omitting inapplicable parts.
+Keep the issue focused on scope, current state and what remains. Link each
+acceptance criterion to its evidence and commit. A short summary can cover
+these points where applicable.
 
 - **Scope** — regime, binding, revision and exclusions.
 - **Mathematics** — exact conclusion, assumptions, proof link and Lean coverage.
