@@ -18,7 +18,7 @@ from pathlib import Path
 import re
 import sys
 
-expected = {f"ratio_{i:04b}" for i in range(15)}
+expected = {f"{pair}_{i:04b}" for pair in ("ratio", "cr", "rc") for i in range(15)}
 expected.update(f"{param}{suffix}_{order}"
                 for param in ("location", "scale") for suffix in ("", "_mirror")
                 for order in ("lt", "gt", "eq"))

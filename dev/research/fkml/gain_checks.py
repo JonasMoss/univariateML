@@ -79,6 +79,24 @@ def transition(bits, right):
   exact FKMLTransition.{result} s ht a b hm hf hn hg""")
 
 
+def critical_regular(bits, right):
+    """The third free flag is the critical side, even when it is on the right."""
+    flags = bits[:2] + bits[2:][::-1] if right else bits
+    f, g = free("1111"), free(flags)
+    side = "rc" if right else "cr"
+    d = str(right).lower()
+    a = f"(FKMLMixed.orient {d} q)"
+    emit(f"{side}_{bits}", f"""(hq : q ∈ domain)
+    (ht : {a}.2.1 = 1/2) (hr : {a}.2.2 ∈ Ico (-1 : ℝ) (1/2))
+    (hm : ∀ n, AEMeasurable (z n) P) (hf : FKMLMixed.MultiFit s hq {d} {f} z)
+    (hn : ∀ n, AEMeasurable (y n) P) (hg : FKMLMixed.MultiFit s hq {d} {g} y) :
+    TendstoInDistribution (fun n w ↦ 2 * (sampleGain s q z n w - sampleGain s q y n w))
+      atTop (fun u ↦ 2 * (FKMLCritical.gainValue hr {f} u - FKMLCritical.gainValue hr {g} u))
+      (fun _ ↦ P) ((gaussianReal 0 1).prod
+        (multivariateGaussian 0 (FKMLMixed.info (1/2) {a}.2.2))) :=
+  FKMLCritical.ratio_law s {d} hq ht hr hm hf hn hg""")
+
+
 def contact(right):
     """Check the shape reductions and the joint location and scale gain law in both orientations."""
     side, flag, pair = ("right", "true", "a, 1") if right else ("left", "false", "1, a")
@@ -131,6 +149,7 @@ import Asymptotics.Families.FKMLLinkedPhysical
 import Asymptotics.Families.FKMLTransitionContrast
 import Asymptotics.Families.FKMLContactShapeGain
 import Asymptotics.Families.FKMLContactSharedGain
+import Asymptotics.Families.FKMLCriticalRatio
 import Mathlib.Tactic
 open Set Filter Topology MeasureTheory ProbabilityTheory Asymptotics
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLJoint
@@ -141,6 +160,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 """)
     for i in range(15):  # All proper restrictions including the simple null.
         regular(f"{i:04b}")
+        for right in (False, True):
+            critical_regular(f"{i:04b}", right)
     for loc, reflected in product((False, True), repeat=2):
         for label, a, b in [("lt", "2/3", "3/4"), ("gt", "3/4", "2/3"), ("eq", "2/3", "2/3")]:
             inversion(label, a, b, loc, reflected)
