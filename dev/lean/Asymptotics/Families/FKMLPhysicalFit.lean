@@ -100,7 +100,7 @@ theorem complete_standard (hp : p ∈ domain) (hc : 0 < c)
     refine ⟨(units_region p hk d f _).mpr hz,?_⟩
     have hi' (j : ℕ) : inside (s.obs j w) = s.obs j w := ite_eq_left (hi j)
     simp only [hi',hx']
-    exact units_max p hk (fun j ↦ X.obs j w) n hz hmax
+    exact units_max p hk (fun j ↦ physical p (s.obs j w)) n hz hmax
   filter_upwards [he] with w hw
   exact hw.mono fun n hn ↦ congrArg (standard c p) hn
 

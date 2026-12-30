@@ -109,13 +109,15 @@ variable [IsProbabilityMeasure P] {Ω' E : Type*} [MeasurableSpace Ω']
   [NormedAddCommGroup E] [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
   {Y : Ω' → E} (T : ℕ → Ω → Chart → E)
 
-/-- Transfer any joint report, including statistics of the original observations. -/
-theorem Completion.limit {F : (ℕ → Ω → Chart) → Prop}
-    (hc : Completion P F Q)
-    (hm : ∀ n, AEMeasurable (fun w ↦ T n w (Q n w)) P)
+/-- A statistic may also use the observations, provided its dependence on
+the fit at `(n,w)` is through that single fitted value. -/
+theorem Completion.law {F : (ℕ → Ω → Chart) → Prop}
+    (hc : Completion P F Q) {A : (ℕ → Ω → Chart) → ℕ → Ω → E}
     (hl : ∀ M, (∀ n, AEMeasurable (M n) P) → F M →
-      TendstoInDistribution (fun n w ↦ T n w (M n w)) atTop Y (fun _ ↦ P) μ) :
-    TendstoInDistribution (fun n w ↦ T n w (Q n w)) atTop Y (fun _ ↦ P) μ := by
+      TendstoInDistribution (A M) atTop Y (fun _ ↦ P) μ)
+    (hm : ∀ n, AEMeasurable (A Q n) P)
+    (he : ∀ M n w, M n w = Q n w → A M n w = A Q n w) :
+    TendstoInDistribution (A Q) atTop Y (fun _ ↦ P) μ := by
   obtain ⟨M,hM,hf,heq⟩ := hc
   have h := hl M hM hf
   refine limit_of_sub_tendstoInMeasure h hm ?_
@@ -125,6 +127,15 @@ theorem Completion.limit {F : (ℕ → Ω → Chart) → Prop}
   filter_upwards [heq] with w hw
   apply tendsto_const_nhds.congr'
   filter_upwards [hw] with n hn
-  simp only [hn,sub_self]
+  simp only [he M n w hn,sub_self]
+
+/-- Transfer any joint report, including statistics of the original observations. -/
+theorem Completion.limit {F : (ℕ → Ω → Chart) → Prop}
+    (hc : Completion P F Q)
+    (hm : ∀ n, AEMeasurable (fun w ↦ T n w (Q n w)) P)
+    (hl : ∀ M, (∀ n, AEMeasurable (M n) P) → F M →
+      TendstoInDistribution (fun n w ↦ T n w (M n w)) atTop Y (fun _ ↦ P) μ) :
+    TendstoInDistribution (fun n w ↦ T n w (Q n w)) atTop Y (fun _ ↦ P) μ :=
+  hc.law (A := fun M n w ↦ T n w (M n w)) hl hm fun _ n w h ↦ congrArg (T n w) h
 
 end Asymptotics.FKMLUnits
