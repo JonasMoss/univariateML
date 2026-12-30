@@ -483,6 +483,8 @@ public import Asymptotics.Families.FKMLUnits
 public import Asymptotics.Families.FKMLEventual
 public import Asymptotics.Families.FKMLPhysicalFit
 public import Asymptotics.Families.FKMLCanonical
+public import Asymptotics.Families.FKMLPhysicalLaws
+public import Asymptotics.Families.FKMLCoefficientRecovery
 public import Asymptotics.Families.FKMLGlobalBridge
 public import Asymptotics.Families.FKMLGlobalCompact
 public import Asymptotics.Families.FKMLGlobalConsistency
