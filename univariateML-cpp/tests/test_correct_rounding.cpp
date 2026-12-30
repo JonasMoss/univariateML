@@ -1,8 +1,7 @@
 // Correctly rounded d/p/q for exp, weibull and logis. The proofs are in
 // dev/research/evaluations/2026-12-22-rounded-dpqr.md; the random campaign is
 // check.py beside it.
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include "doctest.h"
+#include "doctest_main.hpp"
 #include "cppunivariate/correct_rounding/dpqr.hpp"
 #include "cppunivariate/distributions/exp/dpqr.hpp"
 #include "cppunivariate/distributions/logis/dpqr.hpp"

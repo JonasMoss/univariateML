@@ -2,8 +2,7 @@
 // known closed-form problems (quadratic, Rosenbrock) so failures here
 // localise to the optimiser rather than to any estimator that calls it.
 
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include "doctest.h"
+#include "doctest_main.hpp"
 
 #include "cppunivariate/core/bfgs.hpp"
 #include "cppunivariate/core/finite_diff.hpp"

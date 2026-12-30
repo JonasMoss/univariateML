@@ -1,7 +1,6 @@
 // Tails and quantiles where a backend value used to be silently wrong. The
 // references come from dev/validation/silent-failures/special.py.
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include "doctest.h"
+#include "doctest_main.hpp"
 #include "cppunivariate/distributions/beta/dpqr.hpp"
 #include "cppunivariate/distributions/betapr/dpqr.hpp"
 #include "cppunivariate/distributions/fpareto/dpqr.hpp"
