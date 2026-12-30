@@ -74,6 +74,41 @@ almost sure statement. The [below-contact lower-face argument](asymptotics.md#se
 uses an additional derivative comparison. The estimator laws alone
 do not formalize those exact indicators.
 
+### One free shape
+
+Hold both physical coordinates and one shape $t\in[-1,1]$ at truth.
+The other shape $r$ is free in the fitted square, with $r_0<1/2$.
+Orient the sample so that this free shape is on the right. For a free
+left shape reflect the uniforms first. Write $J=E[S_r^2]$,
+$Z_n=n^{-1/2}\sum S_r(U_i)$ and $C(v)=Jv^2/2-Z_nv$. Then $J>0$.
+At $r_0=-1$, almost surely for all sufficiently large $n$,
+$$
+  \hat r_n=-1 \quad\Longleftrightarrow\quad Z_n\le0.
+$$
+In particular the probability of exact equality tends to $1/2$. This
+includes the fixed critical value $t=1/2$, both ends of the held range
+and the case $t=r_0=-1$. The result is pointwise in $t$.
+
+The essential estimate is [`slow_expansion_square`](../../lean/Asymptotics/Families/FKMLSlowExpansion.lean).
+Varying just one shape keeps the opposite quantile term fixed, so its
+cost does not enter the inverse perturbation. The remaining estimates
+there use $|t-1|\le2$ and $t\le1$. For the optimized gain $G$,
+$X=\sqrt n(\hat r_n-r_0)$ and any fixed $R,\varepsilon>0$,
+[`comparison`](../../lean/Asymptotics/Families/FKMLShapeComparison.lean)
+gives almost surely eventually
+$$
+  G+C(X)\le\varepsilon X^2,\qquad
+  -(G+C(v))\le\varepsilon v^2
+$$
+for every $|v|\le R$ in the tangent cone. The first bound uses consistency.
+The second compares the global fit with feasible trials at their actual
+likelihoods. Both hold for any almost surely eventually maximizing choice.
+At the lower bound, taking $\varepsilon=J/4$ and $v=0$ excludes positive
+$X$ for $Z_n\le0$. For $Z_n>0$, $v=\min(1,Z_n/J)$ defeats $X=0$.
+[`lower_iff` and `lower_probability`](../../lean/Asymptotics/Families/FKMLShapeDecision.lean)
+give this argument and the centered normal limit for the score. The
+probability result assumes an a.e. measurable choice at each sample size.
+
 ## A single contact
 
 Orient the contact to the left. Write $a_0=1$, $b_0=r<1$,
@@ -108,6 +143,10 @@ other shape face separated from truth.
   $D=0$ with probability tending to one. See [location pinning](../../lean/Asymptotics/Families/FKMLContactLocation.lean)
   when location is free, [scale pinning](../../lean/Asymptotics/Families/FKMLContactScale.lean)
   and [scale with opposite shape](../../lean/Asymptotics/Families/FKMLContactScaleOppositePin.lean).
+  When **exactly one** of location and scale is free and $r=-1$ is
+  estimated, the same score equivalence as above holds with probability
+  tending to one. The limiting probability of exact binding is $1/2$.
+  See [`left_shift_selection` and `right_shift_selection`](../../lean/Asymptotics/Families/FKMLContactShiftSelection.lean).
 * With **location or scale free and the contact shape free**, the
   [stationary score proof](../../lean/Asymptotics/Families/FKMLContactSharpClearance.lean)
   gives `pin_iff` and `sharp_clearance`. In both physical orientations
@@ -120,7 +159,29 @@ other shape face separated from truth.
   with the quotient defined as zero on the face. `ClearanceLaw.scaled`
   gives $n b_n D=O_P(1)$ whenever $b_n\delta=O_P(1)$.
 
-For the last bound localize the true minimum gap $m$ to $nm\le R$.
+For the moving endpoint with contact shape held, let $x\ge0$ be
+the step from $-1$, $J$ the scalar information and $Z$ the normalized
+score. Profile location or scale at the sample minimum $m$. On $nm\le R$
+the [shifted likelihood comparison](../../lean/Asymptotics/Families/FKMLContactLowerWindow.lean)
+at a sufficiently small fitted step gives
+$$
+  0\le \ell(x)-\ell(0)
+  \le \sqrt n Z x-\tfrac12 J n x^2+
+         \tfrac12 J(x+n x^2)+C_R x .
+$$
+The [endpoint bound](../../lean/Asymptotics/Families/FKMLContactLowerTail.lean)
+is crucial. Increasing the opposite shape from $-1$ shortens the
+quantile, so the inverse moves right. For shifted probabilities $u$
+near zero, including the fitted minimum $u=0$, the upper residual
+is at most $Cux$. This retains a factor $x$ throughout the
+[weighted expansion](../../lean/Asymptotics/Families/FKMLContactRegularShiftExpansion.lean).
+Consequently $Z\le-\eta$ [forces equality](../../lean/Asymptotics/Families/FKMLContactShiftNegative.lean)
+for fixed $\eta>0$ and large $n$. For $Z\ge\eta$ the projected
+estimator approximation excludes equality with high probability.
+Tightness removes the minimum window and the Gaussian limit removes
+the score strip around zero.
+
+For the free contact clearance bound localize the true minimum gap $m$ to $nm\le R$.
 Only observations with $U_i\le(R+1)/n$ can be within $1/n$ of $m$.
 Their count $N_R$ has expectation at most $R+1$. For all other terms
 bound the reciprocal fitted gap by twice the reciprocal gap to
@@ -361,20 +422,24 @@ python3 dev/research/fkml/selection_weights.py
 python3 dev/research/fkml/atlas_check.py
 ```
 
-At [d1ea1383b](https://github.com/JonasMoss/univariateML/commit/d1ea1383b5b52f04e962b18409aa6b42c5488800)
-the proof and check sources gave the following results.
-
-* The [selection audit](audit_selection.sh) builds `FKMLUniqueSample`,
-  `FKMLContactLowerSelection`, `FKMLContactClearanceLaw` (including
+* The [selection audit](audit_selection.sh) at
+  [f417af70a](https://github.com/JonasMoss/univariateML/commit/f417af70a5cbfa5b59deec6f6be9ccdc1b0af41a)
+  builds `FKMLUniqueSample`, `FKMLShapeGain`,
+  `FKMLContactLowerSelection`, `FKMLContactShiftSelection`,
+  `FKMLContactClearanceLaw` (including
   `FKMLContactSharpClearance`) and `FKMLUniformSelection`. Its
   [typed applications](selection_checks.py) check all 15 nonuniform
   and 15 uniform masks, including the four intervals, the four centered
-  uniform probabilities, four physical lower-face probabilities and
-  twelve moving-contact clearance laws. All 50 passed. The
+  uniform probabilities, four physical lower-face probabilities,
+  four shifted sign decisions with their limiting probabilities,
+  twelve moving-contact clearance laws, and the gain and lower-face
+  laws for each one-shape mask. All 58 passed. The
   [transitive audit](../../lean/AsymptoticsAudit.lean) of the imported
-  Asymptotics modules reported `modules 468, theorems 7201, bad 0`.
+  Asymptotics modules reported `modules 494, theorems 7401, bad 0`.
   Only `propext`, `Classical.choice` and `Quot.sound` were allowed.
-* The [physical audit](audit_physical.sh) passed all 165 applications
+* The [physical audit](audit_physical.sh) at
+  [d1ea1383b](https://github.com/JonasMoss/univariateML/commit/d1ea1383b5b52f04e962b18409aa6b42c5488800)
+  passed all 165 applications
   and eight additional boundary checks, reporting
   `modules 785, theorems 9393, bad 0`. The [atlas](atlas_check.py)
   checked 21 mixed shape pairs.
@@ -386,7 +451,7 @@ the proof and check sources gave the following results.
 For [#165](https://github.com/JonasMoss/univariateML/issues/165) the
 remaining formal gap is the uniform control of scores at the moving
 fit and the resulting indicator and leading-constant limits. The
-unrestricted below-contact lower-bound indicator argument is also
-written only. All these results assume fixed truth and the original
+below-contact lower-bound indicator argument with other coordinates
+free is also written only. All these results assume fixed truth and the original
 physical holds. [Moving truths](https://github.com/JonasMoss/univariateML/issues/166)
 and median or IQR constraints require other arguments.

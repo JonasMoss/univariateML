@@ -81,6 +81,7 @@ public import Asymptotics.Families.FKMLDoubleAbsorb
 public import Asymptotics.Families.FKMLDoubleClearance
 public import Asymptotics.Families.FKMLDoublePath
 public import Asymptotics.Families.FKMLDoubleGlobal
+public import Asymptotics.Families.FKMLDoubleRatio
 public import Asymptotics.Families.FKMLTransitionScore
 public import Asymptotics.Families.FKMLTransitionWindow
 public import Asymptotics.Families.FKMLTransitionPeak
@@ -131,6 +132,7 @@ public import Asymptotics.Families.FKMLTransitionScalar
 public import Asymptotics.Families.FKMLTransitionOneGain
 public import Asymptotics.Families.FKMLTransitionOneTrack
 public import Asymptotics.Families.FKMLTransitionOneRatio
+public import Asymptotics.Families.FKMLTransitionContrast
 public import Asymptotics.Families.FKMLContactFit
 public import Asymptotics.Families.FKMLContactReflect
 public import Asymptotics.Families.FKMLContactGap
@@ -139,6 +141,10 @@ public import Asymptotics.Families.FKMLContactShapeOrder
 public import Asymptotics.Families.FKMLContactShape
 public import Asymptotics.Families.FKMLContactPin
 public import Asymptotics.Families.FKMLContactLocation
+public import Asymptotics.Families.FKMLContactLocationGain
+public import Asymptotics.Families.FKMLContactTranslationGain
+public import Asymptotics.Families.FKMLContactLocationMean
+public import Asymptotics.Families.FKMLContactLocationSlope
 public import Asymptotics.Families.FKMLContactRegularScore
 public import Asymptotics.Families.FKMLContactRegularCompare
 public import Asymptotics.Families.FKMLContactRegular
@@ -618,6 +624,10 @@ public import Asymptotics.Families.FKMLSlowUpper
 public import Asymptotics.Families.FKMLSlowInfo
 public import Asymptotics.Families.FKMLSlowCore
 public import Asymptotics.Families.FKMLSlowExpansion
+public import Asymptotics.Families.FKMLShapeComparison
+public import Asymptotics.Families.FKMLShapeDecision
+public import Asymptotics.Families.FKMLShapeGain
+public import Asymptotics.Families.FKMLContactShapeGain
 public import Asymptotics.Families.FKMLSlowSlice
 public import Asymptotics.Families.FKMLSlowCriterion
 public import Asymptotics.Families.FKMLSlowOptimizer
@@ -768,6 +778,10 @@ public import Asymptotics.Families.FKMLProfileWilks
 public import Asymptotics.Families.FKMLUnique
 public import Asymptotics.Families.FKMLUniqueSample
 public import Asymptotics.Families.FKMLContactLowerSelection
+public import Asymptotics.Families.FKMLContactLowerTail
+public import Asymptotics.Families.FKMLContactShiftSelection
+public import Asymptotics.Families.FKMLContactShiftNegative
+public import Asymptotics.Families.FKMLContactLowerWindow
 public import Asymptotics.Families.FKMLContactSharpClearance
 public import Asymptotics.Families.FKMLContactClearanceLaw
 public import Asymptotics.Basic.BinaryDecision
