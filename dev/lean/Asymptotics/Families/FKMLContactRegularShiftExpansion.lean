@@ -82,7 +82,7 @@ theorem shifted_expansion_two_sided {K : ℝ} (ht : t ∈ Ico (-1:ℝ) (1/2)) (h
   obtain ⟨d₀,hd₀,_,htail⟩ := tail_mean s (B:=D) (hm.add measurable_const)
     (hi.add (integrable_const _)) hD he'
   obtain ⟨d,hd,hd',hj⟩ := slow_choose_core_closed hs
-    (show (1:ℝ) ∈ Ioc (1/2:ℝ) 1 from ⟨by norm_num,le_rfl⟩) ht
+    (show (1 : ℝ) ∈ Icc (-1 : ℝ) 1 by norm_num) ht
     (lt_min hd₀ (half_pos ha)) he'
   have hsub : core d ⊆ Ioo (0:ℝ) 1 :=
     fun _ h ↦ ⟨hd.trans_le h.1,h.2.trans_lt (sub_lt_self _ hd)⟩

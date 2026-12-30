@@ -620,6 +620,7 @@ public import Asymptotics.Families.FKMLSlowUpper
 public import Asymptotics.Families.FKMLSlowInfo
 public import Asymptotics.Families.FKMLSlowCore
 public import Asymptotics.Families.FKMLSlowExpansion
+public import Asymptotics.Families.FKMLShapeComparison
 public import Asymptotics.Families.FKMLSlowSlice
 public import Asymptotics.Families.FKMLSlowCriterion
 public import Asymptotics.Families.FKMLSlowOptimizer
