@@ -687,15 +687,23 @@ def modifier_overview(rows):
     return '\n'.join(lines) + '\n'
 
 
+ATLAS_GROUPS = {
+    'exact': 'Exact atlas claims for all three questions',
+    'cardinality': 'Attainment criterion without an exact cardinality claim',
+    'failure': 'Exact attainment and cardinality claims without an exact failure classification',
+    'criterion': 'No if-and-only-if attainment criterion in the atlas',
+}
+
+
 def group(row):
     if row['criterion_status'] not in PROVED or row['criterion_direction'] != 'iff':
-        return 'Criterion open'
+        return 'criterion'
     if all(row[f'{question}_status'] in PROVED and
            row[f'{question}_direction'] in {'exact', 'iff'} for question in QUESTIONS):
-        return 'All three questions proved'
+        return 'exact'
     if row['uniqueness_status'] not in PROVED or row['uniqueness_direction'] != 'exact':
-        return 'Criterion proved, uniqueness open'
-    return 'Criterion and cardinality proved, failure classification open'
+        return 'cardinality'
+    return 'failure'
 
 
 def overview(rows):
@@ -703,9 +711,8 @@ def overview(rows):
     for row in rows:
         groups[group(row)].append(row)
     lines = [f'{len({row["family"] for row in rows})} families, {len(rows)} regimes.']
-    for label in ('All three questions proved', 'Criterion proved, uniqueness open',
-                  'Criterion and cardinality proved, failure classification open', 'Criterion open'):
-        subset = groups[label]
+    for key, label in ATLAS_GROUPS.items():
+        subset = groups[key]
         if not subset:
             continue
         lines.extend(['', f'### {label} ({len(subset)})', '',

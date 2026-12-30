@@ -1,10 +1,13 @@
 # Existence atlas data
 
+Use the [completion rules](../../COMPLETION.md#mathematical-results) to
+assess a result. This page describes how to record the evidence.
+
 The [base overview](overview.md) describes the unmodified regimes and their
 proof inputs. The [modifier overview](modifier-overview.md) summarizes the
 [modifier atlas](modifier-atlas.csv). Regenerate both atlases and overviews
-with `python3 dev/tools/existence_atlas.py --overview`. Use `--check` to
-validate the saved outputs.
+with `python3 dev/tools/existence_atlas.py --overview`. Review the diff
+of the base overview. Use `--check` for the atlas data and modifier overview.
 
 A family at `stage: dpqr` has no fitter. It enters the
 [board](../../BOARD.md) once its dossier has an `existence` block.
