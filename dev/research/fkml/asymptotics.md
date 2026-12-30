@@ -2046,6 +2046,48 @@ difference of their gains.
   for both cones and `ratio_law` gives twice the contrast. At a lower
   shape bound the projection can bind. No general Wilks conclusion is
   implicit in this statement.
+* **Critical and regular.** With one shape $1/2$ and the other
+  $r\in[-1,1/2)$, [FKMLCriticalRatio](../../lean/Asymptotics/Families/FKMLCriticalRatio.lean)
+  proves `joint_gains` and `ratio_law` for any two masks in either
+  orientation. Location and positive scale are arbitrary. Each choice
+  must be a.e. measurable and maximize almost surely eventually.
+  The flags specify location, scale, critical shape and regular shape.
+  Write $G$ for a standard normal and $Z$ for an independent Gaussian
+  with covariance equal to the slow information $J$. Let $v_f$ minimize
+  $C_Z(v)=v^\top Jv/2-Z^\top v$ on the slow cone for mask $f$.
+  Each gain converges to
+  $\mathbf{1}_{\{f\ \mathrm{active}\}}G^2/2-C_Z(v_f)$, with the **same**
+  $G,Z$ in both fits. The endpoint is active when location, scale or
+  the critical shape can vary. Two active fits cancel the normal
+  half-square exactly in the limit. The slow cone includes the lower
+  bound at $r=-1$.
+
+  The [shift proof](../../lean/Asymptotics/Families/FKMLCriticalGain.lean)
+  keeps the exact log-gap remainder near the extreme observation.
+  Comparing two charts at the [same displaced endpoint](../../lean/Asymptotics/Families/FKMLMixedGainCompare.lean)
+  cancels the endpoint loss. The [fitted expansion](../../lean/Asymptotics/Families/FKMLCriticalGainFit.lean)
+  then uses the common scores and the actual fitted coordinates.
+  The proof couples these coordinates to both projections before
+  taking the difference of the optimized log likelihoods.
+* **Fractional and regular.** For either orientation with $1/2<t<1$
+  and $-1\le r<1/2$, [FKMLMixedRatio](../../lean/Asymptotics/Families/FKMLMixedRatio.lean)
+  gives physical `joint_gains` and `ratio_law` with the same choice
+  requirements and flag order as the critical–regular case, replacing
+  the critical shape by the fractional one. Replace $G^2/2$ in that
+  formula by the maximum of the compensated Poisson log likelihood at
+  exponent $1/t$. Use the slow information and cone at $(t,r)$. Both
+  gains use the same peak and the same independent Gaussian vector.
+
+  A single location-only maximum supplies the reference displacement.
+  The [power expansion](../../lean/Asymptotics/Families/FKMLMixedGainPower.lean)
+  keeps the logarithm of every gap. The
+  [comparison](../../lean/Asymptotics/Families/FKMLMixedGainReference.lean)
+  bounds the optimized physical gain from above by comparing it directly
+  with the reference and from below by evaluating a feasible trial.
+  At held location the trial adjusts scale, or the fractional shape if
+  scale is held. The [clearance argument](../../lean/Asymptotics/Families/FKMLMixedGainPath.lean)
+  uses the same sample minimum and inverse-gap score as the reference.
+  With the endpoint fixed both comparisons take place at displacement zero.
 * **Two fractional sides.** [FKMLJointLR](../../lean/Asymptotics/Families/FKMLJointLR.lean)
   gives `mle_gain` and `likelihood_ratio` against truth for the full fit
   with both shapes in $(1/2,1)$ in gap units. The
@@ -2119,27 +2161,49 @@ difference of their gains.
   in either orientation is $(E,E)$ for one mean-one exponential $E$.
   Twice the difference tends to zero in probability. This compares
   two nonnested fits and leaves their finer ordering open.
-* **Other edges.** The [mixed peak](../../lean/Asymptotics/Families/FKMLMixedPeak.lean)
-  describes the compensated power criterion. Estimator limits on the mixed,
-  critical–regular and [single-contact](contact.md) edges alone do not
-  identify the optimized physical log total. Uniform-corner comparisons
-  have their own [spacing laws](contact.md). Track further global value
+* **Single contact with regular opposite shape.** For $-1\le t<1/2$,
+  any two correctly specified masks, including the simple null, have
+  [joint physical gains and a ratio law](../../lean/Asymptotics/Families/FKMLContactVectorRatio.lean)
+  in either orientation. The inputs are one mean-one exponential
+  and one independent Gaussian three-vector. Every gain includes the
+  improvement from projecting the score on its
+  [cone](../../lean/Asymptotics/Families/FKMLContactGapVector.lean).
+  Holding the contact shape fixes its increment at zero. Only a fit
+  with free location or scale adds the exponential. It cancels from
+  the contrast exactly when the masks agree on whether the endpoint
+  can move.
+
+  When both physical coefficients are held, the contact shape stays
+  at one. Otherwise the [upper comparison](../../lean/Asymptotics/Families/FKMLContactGapVectorMax.lean)
+  retreats to the minimum gap minus $n^{-9/8}$ in true scale units,
+  with an allowance of order $n\,n^{-9/8}(2+|\log n^{-9/8}|)$.
+  That point can violate the contact-shape hold by at most $2n^{-9/8}$.
+  The [lower comparison](../../lean/Asymptotics/Families/FKMLContactVectorGainControl.lean)
+  uses a feasible perturbation of the projection that respects every
+  original hold. The [translated expansion](../../lean/Asymptotics/Families/FKMLContactVectorGain.lean)
+  gives both bounds the same limit.
+* **Other contact fits.** The remaining [single-contact](contact.md)
+  comparisons have a critical or fractional opposite shape. Uniform-corner
+  comparisons have their own [spacing laws](contact.md). Track further global value
   transfers and common-sample contrasts in
   [#164](https://github.com/JonasMoss/univariateML/issues/164).
 
 Run `bash dev/research/fkml/audit_gains.sh --packages=/workspace/lean-cloud/packages.json`
 from the repository root, dropping the package override for local Lake.
-At [b5133d0ea](https://github.com/JonasMoss/univariateML/commit/b5133d0ea8e027dba3d8e6de58402bc29810a5b9)
+At [9cb264ce6](https://github.com/JonasMoss/univariateML/commit/9cb264ce69e4c1d72ca2e4d3750af566c8afe32c)
 the [audit](audit_gains.sh) built `FKMLRegularGain`, `FKMLLinkedPhysical`,
-`FKMLContactSharedGain`, `FKMLContactShapeGain` and `FKMLTransitionContrast`
-including `FKMLLinkedCoverage`,
-`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 79 [typed applications](gain_checks.py)
-passed. They cover 15 proper regular restrictions, 12 linked inversions,
-ten single-contact applications and the 14 proper nonempty restrictions
+`FKMLContactVectorRatio`, `FKMLContactSharedGain`, `FKMLContactShapeGain`, `FKMLCriticalRatio`, `FKMLMixedRatio` and
+`FKMLTransitionContrast` including `FKMLLinkedCoverage`,
+`FKMLDoubleTransfer` and `FKMLDoubleRatio`. All 203 [typed applications](gain_checks.py)
+passed. They cover 15 proper regular restrictions, the same 15
+restrictions in each critical–regular and fractional–regular orientation,
+12 linked inversions,
+74 single-contact applications (including 32 joint gains and 32 ratios
+for regular opposite shapes) and the 14 proper nonempty restrictions
 against the full fit for each
-of the three critical pairs described above. The mask labels always
+of the double-critical and two critical–fractional orientations. The mask labels always
 list location, scale, left shape and right shape. The transitive check
-found 510 modules, 7,747 theorems and no axioms outside `propext`,
+found 762 modules, 9,623 theorems and no axioms outside `propext`,
 `Classical.choice` and `Quot.sound`.
 
 ## Selection at the lower bounds
