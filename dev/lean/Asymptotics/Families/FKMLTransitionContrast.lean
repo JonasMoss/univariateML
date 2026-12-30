@@ -91,9 +91,10 @@ theorem contrast (a b : Restriction)
     (hn : ∀ n, AEMeasurable (T n) P) (hg : GlobalFit s t b.mask T) :
     TendstoInDistribution (fun n w ↦ (totalRatio s t Q n w).2 - (totalRatio s t T n w).2)
       atTop (fun z ↦ twiceValue ht a (bothReport t z) - twiceValue ht b (bothReport t z))
-      (fun _ ↦ P) (experiment t) :=
-  (joint_totals s ht a b hm hf hn hg).continuous_comp
+      (fun _ ↦ P) (experiment t) := by
+  have h := (joint_totals s ht a b hm hf hn hg).continuous_comp
     (show Continuous (fun p : ℝ × ℝ ↦ p.1 - p.2) by fun_prop)
+  exact h
 
 theorem right_contrast (a b : Restriction)
     (hm : ∀ n, AEMeasurable (Q n) P) (hf : RightFit s t a.mask Q)

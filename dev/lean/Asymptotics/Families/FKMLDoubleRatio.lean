@@ -90,9 +90,10 @@ theorem joint_gains (hm : ∀ n, AEMeasurable (Q n) P) (hf : GlobalFit s f Q)
 theorem ratio_law (hm : ∀ n, AEMeasurable (Q n) P) (hf : GlobalFit s f Q)
     (hn : ∀ n, AEMeasurable (T n) P) (hg : GlobalFit s g T) :
     TendstoInDistribution (fun n w ↦ 2 * (fittedGain s Q n w - fittedGain s T n w)) atTop
-      (fun z ↦ 2 * ((report f z).2 - (report g z).2)) (fun _ ↦ P) law :=
-  (joint_gains s hm hf hn hg).continuous_comp
+      (fun z ↦ 2 * ((report f z).2 - (report g z).2)) (fun _ ↦ P) law := by
+  have h := (joint_gains s hm hf hn hg).continuous_comp
     (show Continuous (fun p : ℝ × ℝ ↦ 2 * (p.1 - p.2)) by fun_prop)
+  exact h
 
 end FKMLDouble
 end Asymptotics
