@@ -40,7 +40,7 @@ theorem shifted_cost_linear (D : (ℕ → ℝ) → (ℕ → ℝ) → ℝ → ℕ
       D (fun j ↦ s.obs j w) u m n → ∀ x : ℝ,
         |((∑ j ∈ Finset.range n, FKMLRegular.residual (trueParam 1 t) (x • slowAxis) (u j)) +
           (n:ℝ)*info t*x^2/2) - (shiftedSum t n u x - shiftedSum t n u 0 +
-          cost t (normalizedScore s (rightScore 1 t) n w) (√(n:ℝ)*x))| ≤ |x|*C := by
+          cost t (normalizedScore s (rightScore 1 t) n w) (√(n:ℝ)*x))| ≤ |x| * C := by
   let B := |∫ p, W p ∂unitLaw|+1
   have hB : 0 < B := by unfold B; positivity
   have h₀ : (∫ p, W p ∂unitLaw) < B := (le_abs_self _).trans_lt (lt_add_one _)
