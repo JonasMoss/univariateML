@@ -31,6 +31,23 @@ namespace Asymptotics.FKMLContact.Vector
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   (s : IIDSample P unitLaw) {t R ε : ℝ} {f : Free}
 
+theorem shifted_base (ht : t ∈ Ico (-1 : ℝ) (1/2)) {n : ℕ} {w : Ω}
+    {u : ℕ → ℝ} {m : ℝ}
+    (hp : ∀ j, s.obs j w ∈ Ioo (0:ℝ) 1)
+    (hu : Regular.ShiftSample (fun j ↦ s.obs j w) u t m n)
+    : shiftedSum t n u 0 - realTotal s t n w (trueParam 1 t) = shiftGain s t m n w := by
+  have hz : admissible t m ⟨true,true,true,true⟩ 0 := by
+    simp [admissible, ht.1, show t < 1 by linarith [ht.2]]
+  have h₀ := (shifted_identity s hu hz).2
+  rw [show translated m t 0 = FKMLContact.shifted t m by
+    simp [translated, FKMLContact.shifted, add_comm]] at h₀
+  have hshift : shiftGain s t m n w = realTotal s t n w (FKMLContact.shifted t m) -
+      realTotal s t n w (trueParam 1 t) := by
+    rw [shiftGain, realTotal, realTotal, ← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    simp [leftGaps, inside, (hp i).1, (hp i).2]
+  rw [hshift,h₀]
+
 theorem shifted_total (ht : t ∈ Ico (-1 : ℝ) (1/2)) {n : ℕ} {w : Ω}
     {u : ℕ → ℝ} {m : ℝ} {y : Chart}
     (hp : ∀ j, s.obs j w ∈ Ioo (0:ℝ) 1)
@@ -43,17 +60,7 @@ theorem shifted_total (ht : t ∈ Ico (-1 : ℝ) (1/2)) {n : ℕ} {w : Ω}
   obtain ⟨_, hrec⟩ := fit_admissible hy ha hb he
   have h₁ := (shifted_identity s hu hx).2
   rw [hrec] at h₁
-  have hz : admissible t m ⟨true,true,true,true⟩ 0 := by
-    simp [admissible, ht.1, show t < 1 by linarith [ht.2]]
-  have h₀ := (shifted_identity s hu hz).2
-  rw [show translated m t 0 = FKMLContact.shifted t m by
-    simp [translated, FKMLContact.shifted, add_comm]] at h₀
-  have hshift : shiftGain s t m n w = realTotal s t n w (FKMLContact.shifted t m) -
-      realTotal s t n w (trueParam 1 t) := by
-    rw [shiftGain, realTotal, realTotal, ← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    simp [leftGaps, inside, (hp i).1, (hp i).2]
-  rw [hshift, h₀, h₁]
+  rw [← shifted_base s ht hp hu,h₁]
   ring
 
 theorem shifted_expansion (ht : t ∈ Ico (-1 : ℝ) (1/2)) (hR : 0 < R) (hε : 0 < ε) :
