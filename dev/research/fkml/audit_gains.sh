@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Regular contrasts and linked inversion in physical units (#164).
+# Regular and critical contrasts and linked inversion in physical units (#164).
 set -euo pipefail
 cd "$(dirname "$0")/../../lean"
 export LEAN_NUM_THREADS=1
@@ -22,6 +22,7 @@ expected = {f"ratio_{i:04b}" for i in range(15)}
 expected.update(f"{param}{suffix}_{order}"
                 for param in ("location", "scale") for suffix in ("", "_mirror")
                 for order in ("lt", "gt", "eq"))
+expected.update(f"{pair}_{i:04b}" for pair in ("cc", "cf", "fc") for i in range(1, 15))
 log = Path(sys.argv[1]).read_text()
 reports = re.findall(r"'GainChecks\.(\w+)' depends on axioms:\s*\[([^]]*)\]", log)
 names = {name for name, _ in reports}

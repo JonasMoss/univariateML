@@ -36,9 +36,53 @@ def inversion(label, a, b, loc, reflected):
   exact {proof}""")
 
 
+def free(bits):
+    return "⟨" + ", ".join("true" if v == "1" else "false" for v in bits) + "⟩"
+
+
+def double(bits):
+    """Two critical shapes. The two shape slots are in physical order."""
+    f, g = free("1111"), free(bits)
+    emit(f"cc_{bits}", f"""(hm : ∀ n, AEMeasurable (z n) P)
+    (hf : FKMLDouble.GlobalFit s {f} z)
+    (hn : ∀ n, AEMeasurable (y n) P)
+    (hg : FKMLDouble.GlobalFit s {g} y) :
+    TendstoInDistribution (fun n w ↦ 2 * (FKMLDouble.fittedGain s z n w -
+      FKMLDouble.fittedGain s y n w)) atTop
+      (fun u ↦ 2 * ((FKMLDouble.report {f} u).2 - (FKMLDouble.report {g} u).2))
+      (fun _ ↦ P) FKMLDouble.law :=
+  FKMLDouble.ratio_law s hm hf hn hg""")
+
+
+def transition(bits, right):
+    """The labels are in physical order. The fit takes the faster slot first."""
+    slots = bits if right else bits[:2] + bits[2:][::-1]
+    kind, fit, observed, result = (("fc", "RightFit", "rightTotalRatio", "right_contrast")
+                                   if right else ("cf", "GlobalFit", "totalRatio", "contrast"))
+    f, g = free("1111"), free(slots)
+    singleton = ("location", "scale", "fractional", "critical")
+    b = (".one ." + singleton[slots.index("1")] if slots.count("1") == 1 else
+         f".many {g} (by simp [FKMLDouble.twoFree])")
+    emit(f"{kind}_{bits}", f"""{{t : ℝ}} (ht : t ∈ Frac)
+    (hm : ∀ n, AEMeasurable (z n) P)
+    (hf : FKMLTransition.{fit} s t {f} z)
+    (hn : ∀ n, AEMeasurable (y n) P)
+    (hg : FKMLTransition.{fit} s t {g} y) :
+    let a : FKMLTransition.Restriction := .many {f} (by simp [FKMLDouble.twoFree])
+    let b : FKMLTransition.Restriction := {b}
+    TendstoInDistribution (fun n w ↦
+        (FKMLTransition.{observed} s t z n w).2 - (FKMLTransition.{observed} s t y n w).2)
+      atTop (fun u ↦ FKMLTransition.twiceValue ht a (FKMLTransition.bothReport t u) -
+        FKMLTransition.twiceValue ht b (FKMLTransition.bothReport t u))
+      (fun _ ↦ P) (FKMLTransition.experiment t) := by
+  intro a b
+  exact FKMLTransition.{result} s ht a b hm hf hn hg""")
+
+
 if __name__ == "__main__":
     print("""import Asymptotics.Families.FKMLRegularGain
 import Asymptotics.Families.FKMLLinkedPhysical
+import Asymptotics.Families.FKMLTransitionContrast
 import Mathlib.Tactic
 open Set Filter Topology MeasureTheory ProbabilityTheory Asymptotics
 open Asymptotics.FKMLFractional Asymptotics.FKMLGlobal Asymptotics.FKMLJoint
@@ -52,4 +96,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
     for loc, reflected in product((False, True), repeat=2):
         for label, a, b in [("lt", "2/3", "3/4"), ("gt", "3/4", "2/3"), ("eq", "2/3", "2/3")]:
             inversion(label, a, b, loc, reflected)
+    for i in range(1, 15):
+        double(f"{i:04b}")
+        for right in (False, True):
+            transition(f"{i:04b}", right)
     print("end GainChecks")

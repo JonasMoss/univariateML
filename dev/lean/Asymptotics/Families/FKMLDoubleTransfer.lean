@@ -73,19 +73,15 @@ private theorem separate {δ : ℝ} (hd : 0 < δ) :
     linarith only [hx,hy,ht]
   · constructor <;> linarith only [hu,hl,hh,h₀,hm,hn]
 
-theorem moving_limit
+theorem moving_compare
     (ht : BoundedInProbability P (fun n w ↦ coords f n (Q n w)))
-    (hm : ∀ n, AEMeasurable (statistic s Q n) P)
     (hmax : ∀ᶠ i in highProbability P,
       let q := Q i.1 i.2
-      q ∈ heldSet f ∧ 0 < q.2.1 ∧ 0 < q.2.2 ∧ IsMaxOn (total s i.1 i.2) (heldSet f) q) :
-    TendstoInDistribution (statistic s Q) atTop (report f) (fun _ ↦ P) law := by
-  refine limit_of_sub_tendstoInMeasure (projected_limit s f) hm ?_
-  rw [tendstoInMeasure_iff_norm]
-  intro δ hd
-  suffices ∀ᶠ i in highProbability P,
-      ‖statistic s Q i.1 i.2 - report f (scores s i.1 i.2)‖ < δ by
-    simpa only [sub_zero,not_lt] using highProbability_iff.mp this
+      q ∈ heldSet f ∧ 0 < q.2.1 ∧ 0 < q.2.2 ∧ IsMaxOn (total s i.1 i.2) (heldSet f) q)
+    {δ : ℝ} (hd : 0 < δ) :
+    ∀ᶠ i in highProbability P,
+      ‖statistic s Q i.1 i.2 - report f (scores s i.1 i.2)‖ < δ ∧
+      total s i.1 i.2 (Q i.1 i.2) = ↑(baseline s i.1 i.2 + (statistic s Q i.1 i.2).2) := by
   obtain ⟨ε,he,hsep⟩ := separate f hd
   apply highProbability_of_bounded ht
   intro A hA
@@ -115,8 +111,23 @@ theorem moving_limit
     heq.symm ▸ (show total s i.1 i.2 (trial f i.1 g) ≤ total s i.1 i.2 q from hq.2.2.2 hg')
   rw [hu',hv',EReal.coe_le_coe_iff,add_le_add_iff_left] at hle
   have h := hsep z p _ _ _ ha (hx p ha hu).2.2.2 ha' hb' hle
-  unfold movingGain fitted at h
-  rw [heq] at h
-  exact h
+  unfold movingGain fitted at h hu'
+  rw [heq] at h hu'
+  exact ⟨h, hu'⟩
+
+theorem moving_limit
+    (ht : BoundedInProbability P (fun n w ↦ coords f n (Q n w)))
+    (hm : ∀ n, AEMeasurable (statistic s Q n) P)
+    (hmax : ∀ᶠ i in highProbability P,
+      let q := Q i.1 i.2
+      q ∈ heldSet f ∧ 0 < q.2.1 ∧ 0 < q.2.2 ∧ IsMaxOn (total s i.1 i.2) (heldSet f) q) :
+    TendstoInDistribution (statistic s Q) atTop (report f) (fun _ ↦ P) law := by
+  refine limit_of_sub_tendstoInMeasure (projected_limit s f) hm ?_
+  rw [tendstoInMeasure_iff_norm]
+  intro δ hd
+  suffices ∀ᶠ i in highProbability P,
+      ‖statistic s Q i.1 i.2 - report f (scores s i.1 i.2)‖ < δ by
+    simpa only [sub_zero,not_lt] using highProbability_iff.mp this
+  filter_upwards [moving_compare s f Q ht hmax hd] with i hi using hi.1
 
 end Asymptotics.FKMLDouble
