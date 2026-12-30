@@ -199,3 +199,25 @@ node limit does not impose a time limit.
   the preliminary likelihood bounds, the rank route from 1,000 observations
   and the stepped sweep when requested. The [interface](certified.md)
   describes how to inspect the search actually used.
+
+## C++ library replay
+
+The [in-process search](peaks.md#library-implementation) uses one budget
+for proposals, derivative passes and profile nodes. Repeating
+`Rscript dev/research/fkml/core_profile.R 2 all` on the same 120 draws
+certified 120 unique maxima within 128,000 units each. Total counts
+ranged from 2,522 to 93,939 (median 4,015). The median profile used
+1,758 nodes. Five fits retried with the hybrid cover. Seed 81067 used
+the most work, including 90,388 profile nodes. These numbers describe
+the fixed panel, not a population success rate.
+
+All 14 independent [interior](local_check.py) or [contact](contact_check.py)
+replays passed. The mixture sample at seed 81090 illustrates two
+distinct checks. A smaller box is needed to prove negative curvature
+near the opposite support endpoint. After contraction, evaluating the
+whole box directly gives a weak likelihood bound. Instead, evaluate
+the face midpoint and bound the optimum above by its tangent on the
+verified concave box. Intersect this interval with direct evaluation.
+The search then closes in 3,800 profile nodes and 6,097 total units.
+The separate likelihood interval at the rounded public representative
+still accounts for any inward movement of the contact.

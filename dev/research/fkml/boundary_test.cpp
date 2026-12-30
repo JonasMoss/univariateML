@@ -1,6 +1,13 @@
 // Independent long-double challenges to the envelope, including both ends
 // of every shape slab and exact contacts. Run via verify.sh.
+#ifdef FKML_CORE
+#include <cppunivariate/distributions/fkml/profile_boundary.hpp>
+#include <iostream>
+using namespace std;
+using namespace cppunivariate::fkml::profile;
+#else
 #include "boundary.hpp"
+#endif
 
 long double term(long double p, long double shape) {
   return shape == 0 ? log(p) : expm1(shape * log(p)) / shape;
@@ -33,5 +40,8 @@ int main() {
       }
     }
   }
+#ifdef FKML_CORE
+  if (!cppunivariate::fkml::profile::valid) return 1;
+#endif
   cout << tests << " boundary density challenges passed\n";
 }
