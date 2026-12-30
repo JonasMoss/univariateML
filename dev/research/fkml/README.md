@@ -1,4 +1,4 @@
-# FKML research prototype
+# FKML fitting and theory
 
 The [interactive atlas](atlas.html) compares support, pointwise MLE limits and
 Lean coverage. Download the file and open it in a browser. Choose **Mixed**
@@ -14,12 +14,14 @@ and Node.js from the repository root.
 python3 dev/research/fkml/atlas_check.py
 ```
 
-[Issue #114](https://github.com/JonasMoss/univariateML/issues/114) tracks integration.
-The [core dossier](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/README.md)
-registers the distribution functions for internal R and JS generation.
-The C++17 and R maximum likelihood interface here is standalone. Its
-stopping rules control local search resolution. Public fitter registration
-requires the package's coefficient accuracy contract and regression checks.
+The [package fitter](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/mle.hpp)
+and [dossier](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/README.md)
+implement [#114](https://github.com/JonasMoss/univariateML/issues/114).
+Use `mlfkml(x)` for the ordinary fit. A coefficient passed by name is held.
+The [core comparison](peaks.md#library-implementation) uses a single work
+budget and returns an estimate only after verifying coefficient accuracy.
+The research programs here also expose raw candidates, proof enclosures,
+experimental bounds and inference procedures for separate study.
 
 The [lower shape proof](lower_face.md) certifies all five stress fits at −1,
 including a simultaneous maximum contact. All five now finish within
@@ -345,6 +347,41 @@ python3 dev/tools/cloud-lean-check.py Asymptotics.Families.FKMLHalf Asymptotics.
   Asymptotics.Families.FKMLFractionalDensity Asymptotics.Families.FKMLUniformSingle \
   UnivariateML.Family.FKMLExtremes UnivariateML.Family.FKMLGaussian \
   UnivariateML.Family.FKMLContact
+```
+
+## Package validation
+
+The [500-observation reference](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/golden.json)
+keeps the sample frozen at [0276e047f](https://github.com/JonasMoss/univariateML/commit/0276e047f).
+The [independent density](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/spec.py)
+inverts the quantile at arbitrary precision and differentiates it implicitly.
+The 50-digit fit agreed with the original four estimates to within
+$6.1\times10^{-15}$ in relative error. Its observed Hessian was negative
+definite. An eight-start numerical search found a log likelihood within
+$4.6\times10^{-13}$ of the reference. These checks measure numerical
+agreement on one sample. The [profile checks](peaks.md#library-implementation)
+use interval exclusion to establish global results on separate samples.
+
+The [C++ tests](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/test.cpp)
+and [R tests](../../../bindings/r/distributions/fkml/test.R) exercise
+conditional fits, budget stops, exact ties and local versus global results.
+
+On Linux with the package compiled at `-O1`, all 163 C++ tests passed.
+The R development tier passed 44,133 checks. Four warnings came from
+GED fits at the lower shape bound. The tier skipped 156 full-tier cases
+and one Zipf check without reference values. The filtered FKML run
+passed 364 checks without a warning and skipped eight. These checks
+cover the native package. They do not exercise the WebAssembly runtime.
+
+To repeat the checks from the repository root, first run the two package
+suites. The family filter includes the shared R checks. Omit it to test
+all families. The last two commands leave the frozen sample unchanged.
+
+```sh
+just cpp-test
+UMVL_TEST_FAMILIES=fkml just test
+just quality fkml
+just golden-reference fkml
 ```
 
 ## Reproduce from the repository root

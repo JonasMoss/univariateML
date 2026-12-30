@@ -8,9 +8,10 @@ validate the saved outputs.
 
 A family at `stage: dpqr` has no fitter. It enters the
 [board](../../BOARD.md) once its dossier has an `existence` block.
-[FKML](../evaluations/2026-12-30-fkml-geometry.md) qualifies through
-its ideal likelihood results. The package fitter is tracked in
-[#114](https://github.com/JonasMoss/univariateML/issues/114).
+The 15 [FKML](../evaluations/2026-12-30-fkml-geometry.md) cases
+remain in the supplement after [package integration](../fkml/README.md).
+Their mathematical results apply to global maxima. A fit with only a
+local certificate does not establish that hypothesis.
 
 ## Supplement
 
