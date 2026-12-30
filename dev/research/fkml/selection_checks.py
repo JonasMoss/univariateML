@@ -187,6 +187,45 @@ def regular(mask, bits):
              start + f"exact {lower}.joint {args} {active} {active}")
 
 
+def regular_contact(mask, bits, right):
+    """Test the exact events in physical units, including all joint probabilities."""
+    loc, scale, fast, slow = mask
+    if not (loc or scale):
+        return
+    side = ("left", "right")[right]
+    sample = "(orientedRight s)" if right else "s"
+    flags = "⟨" + ", ".join(str(v).lower() for v in mask) + "⟩"
+    enabled = "(by simp [RegularFace.Enabled])"
+    for j, active in enumerate((fast, slow)):
+        if not active:
+            continue
+        flag = str(bool(j)).lower()
+        index = (1 + (j ^ right))
+        other = 3 - index
+        t = "(-1)" if j else "t"
+        p = f"((m, σ), {t}, 1)" if right else f"((m, σ), 1, {t})"
+        ht = "(by constructor <;> norm_num)" if j else "ht"
+        hyp = ("" if j else "(ht : t ∈ Ico (-1 : ℝ) (1/2)) ") + (
+            f"(hp : {p} ∈ domain) (s : IIDSample P unitLaw)\n    "
+            "(Q : ℕ → Ω → Chart) (hm : ∀ n, AEMeasurable (Q n) P)\n    "
+            f"(h : FKMLMixed.MultiFit s hp {str(right).lower()} {flags} Q)")
+        name = ("upper", "lower")[j]
+        prob = f"RegularFace.mass {t} {flags} {flag}" if fast and slow else "1 / 2"
+        proof = f"have hd := RegularFace.{side} s (b:={flag}) {ht} {enabled} (by simp) hm h\n  "
+        if not (fast and slow):
+            proof += f"rw [RegularFace.half {ht} {enabled} {enabled}] at hd\n  "
+        emit(f"moving_{name}_{side}_{bits}", hyp,
+             f"(∀ᶠ i in highProbability P, (Q i.1 i.2).2.{index} = {1-2*j} ↔\n    "
+             f"RegularFace.coord {flag} (RegularFace.predicted {sample} {t} {flags} i.1 i.2) = 0) ∧\n    "
+             f"Tendsto (fun n ↦ P {{w | (Q n w).2.{index} = {1-2*j}}}) atTop (𝓝 ({prob}))",
+             proof + "exact hd")
+        if j and fast:
+            emit(f"moving_joint_{side}_{bits}", hyp,
+                 f"Tendsto (fun n ↦ P {{w | (Q n w).2.{other} = 1 ∧ (Q n w).2.{index} = -1}})\n    "
+                 f"atTop (𝓝 (RegularFace.joint (-1) {flags}))",
+                 f"exact RegularFace.{side}_joint s {ht} {enabled} {enabled} hm h")
+
+
 def binding_coordinate(mask, bits):
     """The one-contact implication only runs from binding to a small predicted coordinate."""
     loc, scale, fast, slow = mask
@@ -211,7 +250,7 @@ def binding_coordinate(mask, bits):
 
 if __name__ == "__main__":
     for module in ("UniqueSample", "ContactLowerSelection", "ContactLeadingClearance",
-                   "RegularLowerSelection", "ContactRegularFaceBinding",
+                   "RegularLowerSelection", "ContactRegularFaceSelection",
                    "UniformSelection", "ShapeGain", "ContactFastFaceSelection", "ContactLinkedFaceSelection"):
         print(f"import Asymptotics.Families.FKML{module}")
     print("""
@@ -232,6 +271,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
             for flag in (False, True):
                 uniqueness(mask, bits, flag)
                 contact(mask, bits, flag)
+                regular_contact(mask, bits, flag)
     for left in (False, True):
         single_shape(left)
     print("end SelectionChecks")

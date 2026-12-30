@@ -35,6 +35,12 @@ for i in range(1, 16):
         if i & 3 == 3:
             expected.add(f"regular_pair_{side}_{bits}")
             expected.add(f"regular_joint_{bits}")
+        if i >= 4 and i & 2:
+            expected.add(f"moving_upper_{side}_{bits}")
+        if i >= 4 and i & 1:
+            expected.add(f"moving_lower_{side}_{bits}")
+        if i >= 4 and i & 3 == 3:
+            expected.add(f"moving_joint_{side}_{bits}")
         if i in (1, 3):
             expected.add(f"lower_{side}_{bits}")
         if i in (5, 9):
