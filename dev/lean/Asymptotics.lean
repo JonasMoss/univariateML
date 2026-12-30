@@ -149,6 +149,7 @@ public import Asymptotics.Families.FKMLCriticalGain
 public import Asymptotics.Families.FKMLCriticalGainFit
 public import Asymptotics.Families.FKMLCriticalRatio
 public import Asymptotics.Families.FKMLContactLocation
+public import Asymptotics.Families.FKMLMixedGainReference
 public import Asymptotics.Families.FKMLMixedGainCost
 public import Asymptotics.Families.FKMLMixedGainPower
 public import Asymptotics.Families.FKMLContactSharedGain
