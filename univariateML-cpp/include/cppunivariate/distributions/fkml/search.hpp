@@ -16,7 +16,7 @@ namespace cppunivariate {
 namespace fkml {
 
 enum class FitStatus { invalid, unbounded, unresolved, exact_uniform, uncertified, budget, failed,
-                       infeasible, uniform_interval, certified };
+                       infeasible, uniform_interval, certified, local };
 
 inline std::string status_name(FitStatus status) {
   switch (status) {
@@ -26,6 +26,7 @@ inline std::string status_name(FitStatus status) {
     case FitStatus::unbounded: return "unbounded";
     case FitStatus::unresolved: return "unresolved";
     case FitStatus::certified: return "certified";
+    case FitStatus::local: return "local";
     case FitStatus::exact_uniform: return "exact_uniform";
     case FitStatus::uncertified: return "uncertified";
     case FitStatus::budget: return "budget";
@@ -51,7 +52,9 @@ inline FitOutcome outcome(const FitResult &fit) {
     case FitStatus::unresolved: return FitOutcome::failure(OutcomeReason::Unresolved);
     case FitStatus::certified: return FitOutcome::singleton(true);
     case FitStatus::exact_uniform: return FitOutcome::singleton(true);
-    case FitStatus::uncertified: return FitOutcome::undetermined();
+    case FitStatus::local: return FitOutcome::undetermined();
+    case FitStatus::uncertified:
+      return {OutcomeKind::Failure, OutcomeReason::NoConvergence, false, false, false};
     case FitStatus::budget: return FitOutcome::budget();
     default: return FitOutcome::failure(OutcomeReason::Evaluation);
   }
