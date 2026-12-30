@@ -206,9 +206,13 @@ or an uncertified optimizer return alone does not establish it.
   With location free, compare both orientations at every threshold, plus
   the simultaneous collapse and infinite-skew limits at equality centers.
   The proof includes the [normalizing integral](../../lean/Asymptotics/Families/PearsonIVInversePartition.lean).
-* Five mixed fits with m free still need full finite-sample tests. These
-  are the four fits with m and scale free, and the fit with scale alone
-  held. The pointwise laws above cover these fits by eventual attainment.
+* [Scale alone held](../../lean/Asymptotics/Families/PearsonIVPowerScale.lean).
+  A finite fit exists exactly when one admissible trial matches or beats
+  every normal likelihood with arbitrary location and positive scale.
+  The [normal limits](../../lean/Asymptotics/Families/PearsonIVGaussianLimit.lean)
+  allow skew and power to grow together.
+* The four fits with m and scale free still need full finite-sample tests.
+  The pointwise laws above cover these fits by eventual attainment.
 
 ## Finite Zipf–Mandelbrot
 
@@ -321,7 +325,14 @@ argument.
   for h < 1. At h = 1 the [finite supremum](../../lean/Asymptotics/Families/GandhHalf.lean)
   is approached but never attained. For h > 1 a maximum exists if every
   allowed center satisfies the weak inequality m h ≤ n − m. These tests
-  apply with location free or held. Equality for nonzero skew remains open.
+  apply with location free or held.
+* [Asymmetric Tukey ties](../../lean/Asymptotics/Families/GandhSkewTies.lean).
+  For fixed g ≠ 0 and h > 0, each center t with multiplicity m at
+  equality must satisfy g(xᵢ − t) ≤ 0 for every observation. If any
+  observation violates this, the [likelihood diverges](../../lean/Asymptotics/Families/GandhDriftGain.lean)
+  along a path with median t. If there is no strict violation m h > n − m
+  and every tie at equality passes this sign test, a maximum exists.
+  For a scale-only fit apply both tests just at the held median.
 * **Statistical laws with both shapes held.** The
   [joint](../../lean/Asymptotics/Families/GQuantilePointwise.lean) and
   [single-coordinate](../../lean/Asymptotics/Families/GQuantileCoordinates.lean)
@@ -380,8 +391,22 @@ argument.
   that maximize eventually almost surely and converge almost surely.
   The [jump at infinite skew](../../lean/Asymptotics/Families/GKSkewIdentify.lean)
   distinguishes each limiting density from a finite true density.
-* Open questions include g-and-k limits with skew fitted, the remaining
-  free-skew Tukey cases and the behavior of selected local solutions.
+* [All seven viable g-and-k fits with free skew](../../lean/Asymptotics/Families/GKSkewPointwise.lean)
+  have efficient Gaussian limits if k is held or its true value is
+  positive. At a fitted k with true value zero the law is the Gaussian
+  projection onto nonnegative tail displacement in the information
+  metric. The limit includes the contact indicator, with asymptotic
+  probability one half of choosing exactly zero. The reported order is
+  median, scale, skew, tail, omitting held entries.
+* [Tukey skew with fixed median and scale](../../lean/UnivariateML/Family/GandhSkew.lean).
+  A maximum always exists when fitting skew alone or both shapes.
+  The proof allows any nonempty closed restriction of the tail within
+  h ≥ 0. An observation away from the median
+  [bounds both shapes](../../lean/UnivariateML/Family/GandhSkewBounds.lean)
+  on each likelihood level. With every observation at the median,
+  the likelihood is constant.
+* The free-skew Tukey cases still need statistical laws. The fits with
+  skew and either median or scale free also need finite-sample criteria.
 
 ## Verification
 
