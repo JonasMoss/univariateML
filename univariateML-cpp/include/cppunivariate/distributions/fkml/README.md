@@ -141,6 +141,14 @@ the density tends to zero for a shape below one and to $1/(2\sigma)$
 at one. Equal shapes recover the symmetric Tukey family. At $a=b=1$
 the law is uniform on $[\mu-\sigma,\mu+\sigma]$.
 
+For unequal shapes the median generally differs from $\mu$. To compare
+shapes at a common median $m$ and interquartile range $s>0$, use
+
+$$
+\sigma=\frac{s}{q(3/4)-q(1/4)},\qquad
+\mu=m-\sigma q(1/2).
+$$
+
 The fitter accepts at most 10,000 observations and supports all 15
 nonempty choices of free coefficients. With all coefficients free, a
 strict majority at a single value makes the likelihood unbounded.
@@ -155,6 +163,8 @@ a single shape generally gives this weaker result. The
 shares a budget with the preliminary search and local verification.
 If it runs out of work, the stop can include a candidate and bounds on
 the global log likelihood. Those bounds alone give no coefficient guarantee.
+
+## Sampling limits
 
 At uniform truth, [Lean](../../../../../dev/lean/Asymptotics/Families/FKMLUniform.lean)
 verifies the joint limit of the midpoint, half-range, known-center scale
@@ -206,14 +216,6 @@ one shape free. With both free it tends to the negative quadrant mass
 of a centered Gaussian with correlation $1-\pi^2/6$, about $0.138$.
 These are pointwise results for the ideal global likelihood.
 
-For unequal shapes the median generally differs from $\mu$. To compare
-shapes at a common median $m$ and interquartile range $s>0$, use
-
-$$
-\sigma=\frac{s}{q(3/4)-q(1/4)},\qquad
-\mu=m-\sigma q(1/2).
-$$
-
 ## Coefficient checks in C++
 
 The [core search](checked_search.hpp) uses the
@@ -233,6 +235,11 @@ after local verification. If exclusion stops early, even a small
 likelihood gap gives no global coefficient guarantee.
 
 ## See also
+
+[mltlambda()] fits the symmetric Tukey lambda family.
+[mllogis()] fits the logistic subfamily at two zero shapes.
+
+## Theory and verification
 
 The [identification proof](../../../../../dev/research/fkml/theory.md#identification-on-the-fitted-square)
 explains how the two tails determine the shapes.
@@ -306,7 +313,7 @@ All nine examples finished within the default 100,000 nodes, as did
 the six ordinary samples at sizes 250 and 500.
 The nonnegative quadrant needed only shape splits in all nine searches,
 including the contact cases. The worker reports any return to nuisance
-box subdivision there in `peaks$concave_fallbacks`. A search stopped early can tighten the likelihood
+box subdivision there in the `concave_fallbacks` field of `peaks`. A search stopped early can tighten the likelihood
 bound while leaving the coefficients uncertified.
 The [finite-sample Lean proofs](../../../../../dev/research/fkml/subsets.md#lean-coverage-of-existence)
 settle the all-free boundedness and attainment criteria, including the
