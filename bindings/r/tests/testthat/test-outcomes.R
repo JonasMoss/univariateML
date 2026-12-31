@@ -35,7 +35,8 @@ test_that("ties select existing witnesses and attach their complete set", {
   expect_output(summary(fit),"Maximum is not unique")
   # Proved non-uniqueness with exact witnesses (GED median interval): the
   # midpoint is returned and listed before the two ends.
-  fit <- mlged(c(-1,1),sd=.1,iterlim=1L)
+  expect_warning(fit <- mlged(c(-1, 1), sd = .1, iterlim = 1L),
+                 "nu.*lower bound", class = "univariateML_restricted")
   expect_identical(attr(fit,"unique"),FALSE)
   expect_identical(attr(fit,"certified"),TRUE)
   expect_equal(attr(fit,"maximizers")$mean,c(0,-1,1))

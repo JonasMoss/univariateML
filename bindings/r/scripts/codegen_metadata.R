@@ -127,4 +127,13 @@ for (m in models) {
 }
 
 dir.create(pkg_r_dir, recursive = TRUE, showWarnings = FALSE)
+# Preserve model names in string literals on non-UTF-8 systems.
+non_ascii <- grepl("[^ -~]", blocks)
+blocks[non_ascii] <- vapply(blocks[non_ascii], function(line) {
+  code <- utf8ToInt(enc2utf8(line))
+  chars <- intToUtf8(code, multiple = TRUE)
+  wide <- code > 127L
+  chars[wide] <- sprintf("\\U%08x", code[wide])
+  paste0(chars, collapse = "")
+}, character(1))
 writeLines(blocks, file.path(pkg_r_dir, "ml00_metadata.R"))

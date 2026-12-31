@@ -19,6 +19,7 @@ cp "$tarball" "$external/"
 printf '%s\n' "$external" > "$root/build/scratch/standalone-directory.txt"
 mkdir -p "$external/tmp" "$external/source"
 tar -xzf "$external/$tarball" -C "$external/source"
+(cd "$root" && Rscript dev/tools/r-check-truth-bundle.R "$external/source/univariateML")
 # No absolute paths may be baked into the package. Repository-relative paths
 # are allowed in comments and provenance; that the package does not need the
 # checkout is established by the Landlock check below, not by this scan.

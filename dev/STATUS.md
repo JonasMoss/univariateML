@@ -88,10 +88,14 @@ versions of this page are in its git history.
   cover finite nonattainment (`sinexp`), inconsistent estimation
   (`ferguson`) and an unbounded likelihood at a density pole
   (`ssqnorm`). Each requires explicit selection in `model_select()`.
-- **CI.** GitHub Actions run only on manual dispatch since 2026-11-06, because
-  the quota was spent. Later merges have no macOS or Windows result.
-- **Releases.** Nothing from this tree is on CRAN. The last CRAN release is tag
-  `v1.5.0`.
+- **CI.** GitHub Actions have required manual dispatch since 2026-11-06
+  after the quota was spent. [#127](https://github.com/JonasMoss/univariateML/issues/127)
+  tracks the hosted results, including remaining macOS arm64 failures.
+- **Releases.** The last CRAN version is `1.5.0`. The
+  [development check](../bindings/r/cran-comments.md) covers
+  `1.5.0.9000`. The [package name and reverse dependencies](roadmap/2026-11-23-revdep-and-package-name.md)
+  are tracked in [#128](https://github.com/JonasMoss/univariateML/issues/128)
+  ahead of [#82](https://github.com/JonasMoss/univariateML/issues/82).
 - **Upstream reports.** Drafts with verified reproducers for
   [extraDistr](research/upstream/extraDistr.md) and
   [actuar](research/upstream/actuar.md) have not been posted.

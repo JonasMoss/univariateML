@@ -108,7 +108,7 @@ test_that("zib: free-size held-mixture fits and Poisson escapes", {
 })
 
 test_that("zib: P3 unfinished optimizer stops", {
-  g <- jsonlite::fromJSON(testthat::test_path("fixtures", ".modifier_zib", "golden.json"))
+  g <- jsonlite::fromJSON(testthat::test_path("fixtures", "modifiers", "zib", "golden.json"))
   x <- g$data
   expect_error(.modifier_zib(x, iterlim=1, tol=1e-10, size=NULL),
                "[Ff]ail|converge|unresolved|exhausted|score check")

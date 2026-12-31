@@ -240,8 +240,14 @@ Under CRAN conditions [special.R](../../bindings/r/tests/testthat/test_special.R
 uses `skip_on_cran`; optional `sn` comparison skips if `{sn}` is absent. Some
 repository-source tests skip if dossiers or codegen are unavailable. The
 [step-5 record](../research/evaluations/2026-10-30-r-standalone-report.md)
-identifies the actual skips in that run. An absent fixture may silently omit a
-family in generated d/p/q/r tests; count coverage separately.
+identifies the actual skips in that run. The [assembly script](../../bindings/r/scripts/assemble_package.R)
+parses each family and modifier truth table with the same JSON settings
+as the tests and stores the complete lists together in an xz-compressed
+`truth.rds`. The standalone check [compares every table](../tools/r-check-truth-bundle.R)
+in the unpacked archive with the canonical JSON, including the set of keys.
+To check just this step after `just regen`, run
+`Rscript dev/tools/r-check-truth-bundle.R univariateML-r`. The checkout
+override still reads each family's JSON directly.
 
 ## Extended numerical audits
 
