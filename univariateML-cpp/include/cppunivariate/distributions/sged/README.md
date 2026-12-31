@@ -245,6 +245,12 @@ endpoint is the uniform. If the supremum lies on a half face, it is not attained
 family. A numerically winning half face is reported explicitly; the search
 does not prove that no larger finite maximum was missed.
 
+With the mean held, the half-face scale is bounded below by the value that
+puts the support endpoint on the extreme observation. The face is evaluated
+at that bound itself with the endpoint set to the observation. For $\nu<1$ a
+rounded endpoint can fall outside the support or lose about $\epsilon^\nu$,
+which used to leave constant samples without a reported face.
+
 
 Every coefficient may be held, singly or jointly; held values are returned
 exactly. Other conditional fits compare multistart interior searches with every
@@ -475,9 +481,14 @@ derivative comparisons use $64\epsilon(1+|\nu\log\xi|+1/\nu)$ times
 their absolute term sum. Algebraic knot residuals are set to zero. Recovery tries three algebraically equivalent scale expressions at a cusp and
 their adjacent representable values. It is accepted only
 if the density at the stored public coefficients, evaluated in the
-certificate's own standardization (which maps the knot to zero), agrees with
-its ideal value within $10^{-7}(n+|\ell|)$. The reported log likelihood is
-that certified supremum. No representable scale puts the mode exactly on its
+certificate's own standardization (which maps the knot to zero), is at most
+$10^{-7}(n+|\ell|)$ above its ideal value and at most that much below it,
+plus $k e^{|\nu\log\xi|}(64\epsilon)^\nu$ for each observation at the
+selected knot. This extra loss is what a standardized residual of
+$64\epsilon$ costs at the cusp; whether the residual rounds to zero depends
+on the platform (fused multiply-adds, the system `exp` and `pow`), and at
+$\nu\le0.3$ the loss can exceed the first allowance. It is one-sided because
+the cusp is a peak. The reported log likelihood is that certified supremum. No representable scale puts the mode exactly on its
 observation, so the exactly evaluated density at the returned coefficients is
 lower by about $\epsilon^{\nu}$ per cusp observation ($10^{-4}$ at $\nu=0.3$,
 $10^{-13}$ at $\nu=0.9$). Nonfinite arithmetic, lost distinct normalized

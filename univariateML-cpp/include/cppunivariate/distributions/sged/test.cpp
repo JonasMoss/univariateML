@@ -1538,3 +1538,31 @@ TEST_CASE("sged: a median tie at xi=1 loses once the skew is free (#122)") {
   CHECK(free.logLik==doctest::Approx(-6*std::log((86+2*std::sqrt(1840.))/6)-6).epsilon(1e-12));
   CHECK(std::abs(std::log(free.xi))==doctest::Approx(.25*std::log(46./40)).epsilon(1e-8));
 }
+
+// Both cases stopped without an answer when a cusp or support endpoint was
+// recovered only up to rounding: one ulp costs about eps^nu there (issue #127).
+TEST_CASE("sged: a cusp maximum survives rounding of its public scale") {
+  // The maximum puts the mode on an observation v: sd=(mean-v)*sigma_u/mu_u,
+  // with the unit-variance constants evaluated by mpmath at 40 digits.
+  const std::vector<double> x{2.9,3.8,-.8,-.3,1.5};
+  const auto r=cppunivariate::sged_mle(mltest::as_span(x),1e-8,200,.05,NAN,.2,1.7);
+  REQUIRE(r.status==cppunivariate::SgedStatus::Ok);CHECK(r.certified);
+  CHECK(r.sigma==doctest::Approx(4.4771494689319003).epsilon(1e-8).scale(0));
+  CHECK(r.logLik==doctest::Approx(-9.2318883916601142).epsilon(1e-10).scale(0));
+}
+
+TEST_CASE("sged: a constant sample keeps its half face at the exact support endpoint") {
+  for(double nu:{.3,.5,.8})for(int n:{2,5})for(double b:{.1,.4,1.,1.9}) {
+    const std::vector<double> x(n,b);
+    const auto r=cppunivariate::sged_mle(mltest::as_span(x),1e-6,500,0,NAN,nu);
+    CAPTURE(nu);CAPTURE(n);CAPTURE(b);
+    REQUIRE(r.status==cppunivariate::SgedStatus::LeftHalfGedBoundary);
+    REQUIRE(r.stop_detail.limit_coef.size()==3);
+    // Every observation sits at the mode, and a smaller scale than
+    // a=b*Gamma(1/nu)/Gamma(2/nu) would be infeasible at the held mean.
+    const double a=b*std::exp(std::lgamma(1/nu)-std::lgamma(2/nu));
+    CHECK(r.stop_detail.limit_coef[0]==b);
+    CHECK(r.stop_detail.limit_coef[1]==doctest::Approx(a).epsilon(1e-10).scale(0));
+    CHECK(r.stop_detail.limit_loglik==doctest::Approx(n*(std::log(nu)-std::lgamma(1/nu)-std::log(a))).epsilon(1e-9));
+  }
+}

@@ -438,9 +438,8 @@ inline Result fit(span x, bool student, double fm, double fs, double fn, double 
       const double forced=hs ? fs/unit/std::sqrt(v-m*m) : 0;
       const double endpoint=side==1 ? yl : yh;
       const double minscale=hm ? std::max(0.0,-side*endpoint/m) : 0;
-      auto at=[&](double lt) {
-        const double t=hs ? forced : std::exp(lt);
-        const double c=hm ? -side*m*t : endpoint;
+      auto evaluate=[&](double t,bool at_support) {
+        const double c=hm && !at_support ? -side*m*t : endpoint;
         if(!(t>0) || t<minscale || (side==1 ? c>yl+1e-13 : c<yh-1e-13)) return inf;
         double f=n*(std::log(t)-std::log(2.0)-logmode(student,nu));
         for(double a:y) {
@@ -453,12 +452,13 @@ inline Result fit(span x, bool student, double fm, double fs, double fn, double 
         }
         if(std::isfinite(f) && f<best_half) {
           best_half=f;
-          const double physical_endpoint=hm?origin+unit*c:(side==1?lo:hi);
+          const double physical_endpoint=hm && !at_support?origin+unit*c:(side==1?lo:hi);
           selected_half=limit_detail(student?std::vector<double>{physical_endpoint,nu,unit*t}:std::vector<double>{physical_endpoint,unit*t,nu},-f-n*std::log(unit),
             student?(side==1?StopModel::Ht:StopModel::ReflectedHt):(side==1?StopModel::HalfGed:StopModel::ReflectedHalfGed));
         }
         return std::isfinite(f) ? f : inf;
       };
+      auto at=[&](double lt) { return evaluate(hs ? forced : std::exp(lt),false); };
       if(hs) return at(0);
       if(!hm) {
         // Free endpoint is the appropriate sample extreme. Its scale has
@@ -487,8 +487,10 @@ inline Result fit(span x, bool student, double fm, double fs, double fn, double 
       double left=minscale>0 ? std::log(minscale) : -24;
       if(left>24) return inf;
       // The support constraint is closed; include its endpoint explicitly.
+      // Evaluate it at minscale itself: exp(log(minscale)) can round below the
+      // constraint, and for nu<1 a residual of one ulp costs far more than an ulp.
       const double t=scan(at,left,24,96,maxit);
-      return std::min(at(left),at(t));
+      return std::min(minscale>0 ? evaluate(minscale,true) : at(left),at(t));
     };
     if(hn) {if(accept(half(fn),side==1 ? 7 : 8,fn))out.face_detail=selected_half;}
     else {

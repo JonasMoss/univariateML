@@ -70,6 +70,13 @@ inline SgedResult subunit_scale_fit(span x,double tol,int maxit,double mean,doub
     if(std::isfinite(r.logLik))r.status=SgedStatus::Ok;
     return r;
   };
+  // At a knot the exact residual is zero, but in public coordinates it is a few
+  // ulps, which costs about eps^nu. The loss is one-sided: the cusp is a peak.
+  const auto cusp_loss=[&](double r) {
+    double loss=0;
+    for(const auto& a:terms)if(a.knot==r)loss+=k*std::exp(std::abs(wx))*std::pow(64*eps,nu);
+    return loss;
+  };
   const auto finish=[&](bool budget,bool tie) {
     SgedResult r=out;
     r.iterations=static_cast<int>(std::min<std::int64_t>(work,2147483647));
@@ -93,7 +100,9 @@ inline SgedResult subunit_scale_fit(span x,double tol,int maxit,double mean,doub
         if(v.status==SgedStatus::Ok && v.logLik>evaluated.logLik)evaluated=v;
       }
       const double ideal=constant-cost;
-      if(evaluated.status==SgedStatus::Ok && std::abs(evaluated.logLik-ideal)<=1e-7*(n+std::abs(ideal))) {
+      const double agreement=1e-7*(n+std::abs(ideal));
+      if(evaluated.status==SgedStatus::Ok && evaluated.logLik<=ideal+agreement &&
+          evaluated.logLik>=ideal-agreement-cusp_loss(rr)) {
         // The public coefficients incur a non-Lipschitz rounding loss at a
         // knot. Report the certified ideal maximum, not a residual left by
         // the certificate's rounded public-coordinate density evaluation.
@@ -230,7 +239,8 @@ inline SgedResult subunit_scale_fit(span x,double tol,int maxit,double mean,doub
       ++work;
       const auto evaluated=public_value(sd);
       const double ideal=constant-a.cost,allowance=1e-7*(n+std::abs(ideal))+pad(a.cost);
-      if(evaluated.status!=SgedStatus::Ok || std::abs(evaluated.logLik-ideal)>allowance) {
+      if(evaluated.status!=SgedStatus::Ok || evaluated.logLik>ideal+allowance ||
+          evaluated.logLik<ideal-allowance-cusp_loss(a.l==a.h?a.l:NAN)) {
         r.stop_detail.comparison_tie=false;return r;
       }
       r.stop_detail.candidates.push_back({{mean,sd,nu,xi},std::min(ideal,evaluated.logLik)-allowance,
