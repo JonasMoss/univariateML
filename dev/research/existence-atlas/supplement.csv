@@ -113,8 +113,8 @@ pearson4,location+m+nu,scale,criterion,collapse or excluded limits,unique if att
 pearson4,location+m+scale,nu,always,none,unique if attained,interior normal for exact MLE,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
 pearson4,location+nu+scale,m,criterion,shape concentration,unique if attained,interior normal for exact MLE,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
 pearson4,m+nu+scale,location,always,none,unique if attained a.e. for n >= 3 distinct levels,interior normal for exact MLE,partial,interior DQM,2026-12-30-seven-families.md;2026-11-08-pearson4-theory-report.md
-poilog,all free,meanlog+sdlog,criterion,zero sample limit,partial,normal; quarter-power scale law and half selection at zero scale,Poisson at zero scale,zero scale has zero first derivative,2026-12-30-seven-families.md
-poilog,meanlog,sdlog,criterion,zero sample limit,partial,normal; quarter-power scale law and half selection at zero scale,Poisson at zero scale,zero scale has zero first derivative,2026-12-30-seven-families.md
+poilog,all free,meanlog+sdlog,criterion,zero sample limit,open; finite procedure,normal; quarter-power scale law and half selection at zero scale,Poisson at zero scale,zero scale has zero first derivative,2026-12-30-seven-families.md
+poilog,meanlog,sdlog,criterion,zero sample limit,explicit tie; finite procedure,normal; quarter-power scale law and half selection at zero scale,Poisson at zero scale,zero scale has zero first derivative,2026-12-30-seven-families.md
 poilog,sdlog,meanlog,criterion,zero sample limit,unique if attained,interior normal for exact MLE,Poisson at zero scale,zero scale has zero first derivative,2026-12-30-seven-families.md
 powbend,all free,omega+s,criterion,point mass or adjacent counts,unique if attained,interior normal; one-sided cutoff laws at zero,exponential family with zeta boundary,interior Fisher information,2026-12-30-seven-families.md
 powbend,omega,s,criterion,all ones,unique if attained,interior normal for exact MLE,exponential family with zeta boundary,interior Fisher information,2026-12-30-seven-families.md

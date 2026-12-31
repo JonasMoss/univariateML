@@ -51,6 +51,11 @@ standard deviation. These facts justify the other certified paths.
 The heat equation gives a vanishing first derivative in standard
 deviation at zero.
 
+With log mean held, ten zeros and one 2 have [two global fits](../seven-families/poilog-uniqueness.md)
+at some held value between $-0.11$ and $-0.09$, and a finite procedure lists
+every maximizer. With both coefficients free the same note gives a finite
+procedure and partial uniqueness results. Whether two fits can tie is open.
+
 ## sichel
 
 The [Sichel analysis](../../../univariateML-cpp/include/cppunivariate/distributions/sichel/README.md)

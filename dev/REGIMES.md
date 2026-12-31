@@ -1396,8 +1396,8 @@ pgw/conditional.hpp uses strict conditional concavity. pgw/search.hpp compares s
 
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
-| all free | meanlog+sdlog | criterion | zero sample limit | partial | written | implemented |
-| meanlog | sdlog | criterion | zero sample limit | partial | written | implemented |
+| all free | meanlog+sdlog | criterion | zero sample limit | open; finite procedure | written | implemented |
+| meanlog | sdlog | criterion | zero sample limit | explicit tie; finite procedure | written | implemented |
 | sdlog | meanlog | criterion | zero sample limit | unique if attained | written | implemented |
 | meanlog+sdlog | — | — | — | — | ungraded | evaluation |
 

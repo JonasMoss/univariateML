@@ -20,7 +20,7 @@ The [supplement](research/existence-atlas/supplement.csv) covers 175 choices of 
 | [`gk`](research/evaluations/2026-12-30-seven-families.md) | 15 | unbounded | no finite MLE | no MLE |
 | [`hyperbolic`](research/evaluations/2026-12-29-hyperbolic-geometry.md) | 15 | criterion | at most one finite maximum a.e. for n > 8 | interior normal for exact MLE; Laplace smoothing; normal selection; GIG selection |
 | [`pearson4`](research/evaluations/2026-12-30-seven-families.md) | 15 | criterion | unique if attained a.e. for n >= 4 distinct levels | interior normal for exact MLE; projected normal at m = 1 |
-| [`poilog`](research/evaluations/2026-12-30-seven-families.md) | 3 | criterion | partial | normal; quarter-power scale law and half selection at zero scale |
+| [`poilog`](research/evaluations/2026-12-30-seven-families.md) | 3 | criterion | open; finite procedure | normal; quarter-power scale law and half selection at zero scale |
 | [`powbend`](research/evaluations/2026-12-30-seven-families.md) | 3 | criterion | unique if attained | interior normal; one-sided cutoff laws at zero |
 | [`qgauss`](research/evaluations/2026-12-29-qgauss-geometry.md) | 7 | criterion | unique if attained a.e. for n >= 4 | regular normal and endpoint laws; Cauchy projection |
 | [`sas`](research/evaluations/2026-12-29-sas-geometry.md) | 15 | unbounded | no finite MLE | no MLE |
