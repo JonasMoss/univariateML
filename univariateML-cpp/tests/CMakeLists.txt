@@ -101,6 +101,11 @@ set(distribution_sged_cost 27)
 set(modifier_ztpois_cost 36)
 
 function(cppuniv_distribution_shards name source labels included excluded)
+  # doctest matches the compiler's __FILE__ string. Its single-character
+  # wildcard accepts either path separator, including mixed MinGW paths.
+  string(REPLACE "/" "?" source_pattern "${source}")
+  # A filter that matches nothing otherwise exits with success.
+  set(empty_shard "test cases: +0 [|]")
   set(remainder "${excluded}")
   set(shards "${${name}_shards}")
   set(part 0)
@@ -110,17 +115,19 @@ function(cppuniv_distribution_shards name source labels included excluded)
     # doctest separates patterns at unescaped commas.
     string(REPLACE "," "\\," pattern "${case}")
     add_test(NAME ${name}_part${part} COMMAND distribution_tests
-      "--source-file=*${source}" "--test-case=${pattern}")
+      "--source-file=*${source_pattern}" "--test-case=${pattern}")
     set_tests_properties(${name}_part${part} PROPERTIES
+      FAIL_REGULAR_EXPRESSION "${empty_shard}"
       WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" LABELS "${labels}" COST "${cost}")
     if(remainder)
       string(APPEND remainder ",")
     endif()
     string(APPEND remainder "${pattern}")
   endwhile()
-  add_test(NAME ${name} COMMAND distribution_tests "--source-file=*${source}"
+  add_test(NAME ${name} COMMAND distribution_tests "--source-file=*${source_pattern}"
     "--test-case=${included}" "--test-case-exclude=${remainder}")
   set_tests_properties(${name} PROPERTIES
+    FAIL_REGULAR_EXPRESSION "${empty_shard}"
     WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" LABELS "${labels}")
   if(DEFINED ${name}_cost)
     set_tests_properties(${name} PROPERTIES COST "${${name}_cost}")
