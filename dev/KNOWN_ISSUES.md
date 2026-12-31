@@ -69,7 +69,17 @@ nakagami is maintained by the univariateML author.
 The [native macOS 15 arm64 run](https://github.com/JonasMoss/univariateML/actions/runs/52864050364/job/163652614909)
 at `117ecb380` passed all five Bhattacharjee groups and failed 13 of
 209 CTest groups overall. [#127](https://github.com/JonasMoss/univariateML/issues/127)
-tracks the affected platforms. A successful run of the double-width
+tracks the affected platforms.
+The [run at `995d59157`](https://github.com/JonasMoss/univariateML/actions/runs/52972066495)
+still failed 8 of 209 on macOS (`bbinom`, `binom`, `gev`, `invburr`, `kumar`,
+`norm`, `sged`, `zmlogarithmic`) and 15 of 209 on Windows (`bbinom`, `ged`,
+`gengamma`, `ht`, `invgamma`, `invtrgamma`, `invweibull`, `kumar`, `lgamma`,
+`lst`, `nsbeta`, `pgw`, `trgamma`, `weibull`, `zmlogarithmic`).
+Windows distribution groups that passed before `d3993a197` are not evidence:
+the source filter did not match Windows path separators, so they ran no test
+cases. The `sged` failures come from cusp and support-endpoint recovery that
+relied on a residual rounding to exactly zero. That is since corrected and
+checked under arm64 emulation, but not yet on a Mac. A successful run of the double-width
 proxy on x86-64 cannot establish native arm64 results.
 
 Clang 19 for arm64 miscompiles the second derivatives in
