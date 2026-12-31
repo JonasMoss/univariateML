@@ -8,7 +8,9 @@ import Mathlib.Tactic
 
 The upper endpoint of the written path strictly beats the entire reverse
 branch. An explicit losing strip treats strictly supported fits near
-shape minus one. The lower endpoint and the transition remain open.
+shape minus one. `CX1GEVHeld.held_scale_crossing` adds the lower endpoint and
+the transition, where the reverse fit and a fit of larger shape both maximize.
+The number of other winners is not determined.
 -/
 
 @[expose] public section

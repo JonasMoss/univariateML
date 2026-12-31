@@ -17,6 +17,12 @@ set_option linter.style.header false
 The compact crossing constructs the two separated winners. Descartes
 and Rolle exclude any additional winner. A fixed-rate sensitivity comparison
 proves uniqueness of the sample parameter.
+
+## Deviations
+
+The three-level sample has two fixed levels and one level given only as the unique
+crossing in an interval. The inverse Pareto and Pareto II statements assert that
+a tied sample exists and do not repeat its values.
 -/
 
 @[expose] public section

@@ -14,8 +14,9 @@ denominator width, so the positive inverse widths exhaust the scale domain.
 
 ## Deviations
 
-The singleton theorem covers outward residuals and unit skew. The generic
-cardinality claim on the full stratum remains open.
+The singleton theorem covers outward residuals and unit skew.
+`AE12SSTD.heldMeanShapeSkew` gives almost-everywhere uniqueness for fixed counts
+on at least three levels.
 -/
 
 @[expose] public section

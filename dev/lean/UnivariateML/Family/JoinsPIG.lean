@@ -12,6 +12,12 @@ The held-shape objective is written in the Bessel argument, with the
 constant polynomial contributions for counts zero and one omitted.
 The older `chartLogLik` definition does not expose its body. The
 statements use the explicit objective from the held-shape derivation.
+
+## Deviations
+
+The held-shape objective omits data-only factors and a fixed power of shape. At
+free shape the all-zero sample is treated on a domain that includes shape zero,
+and positive-count samples on the positive chart.
 -/
 
 @[expose] public section

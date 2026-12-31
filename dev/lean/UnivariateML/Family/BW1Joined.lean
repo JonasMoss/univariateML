@@ -9,6 +9,21 @@ import Mathlib.Tactic
 set_option linter.style.header false
 set_option linter.style.whitespace false
 
+/-!
+# Burr-type uniqueness and an exact replicated tie
+
+The fits are Burr XII, inverse Burr, Pareto IV at held minimum, GB2 with one beta
+shape held, and Feller–Pareto with the minimum and one beta shape held. Each has at
+most one maximizer for almost every sample with at least four distinct levels.
+A replicated sample has two separated global maximizers.
+
+## Deviations
+
+The tie is proved at minimum zero and unit held shape, at the least crossing of a
+deformation in `(0, 1)`. Finiteness of the stationary components of the
+Feller–Pareto fits is open.
+-/
+
 @[expose] public section
 
 open Real Set MeasureTheory Filter

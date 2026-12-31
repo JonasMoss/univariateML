@@ -12,8 +12,11 @@ set_option linter.style.header false
 ## Deviations
 
 The unrestricted comparison covers the saturated branches and the
-underdispersed finite size prefix. The optimized growing-size exterior
-bound and the exclusion of Poisson-height equality remain separate.
+underdispersed finite size prefix. The equidispersed and overdispersed
+criteria are in `AlgebraicBBinomHeights.all_free_criterion`, the finite size
+cutoffs in `AE17BBinomFree.finite_comparison`, and the exclusion of
+Poisson-height equality is `AlgebraicBBinomHeights.held_size_ne_poisson`. The
+cutoffs at and above equidispersion are existential.
 -/
 
 @[expose] public section
@@ -114,8 +117,8 @@ theorem held_size_failure {m n : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
 
 /-- Exact unrestricted-size criterion for constants, mixed binary data,
 mixed endpoints, and underdispersed samples with an interior count at
-their smallest compatible size. The remaining dispersion cases require
-the growing-size face comparison. -/
+their smallest compatible size. The remaining dispersion cases are in
+`AlgebraicBBinomHeights.all_free_criterion`. -/
 theorem all_free_criterion_branches {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
     let D : Set (ℕ × ℝ × ℝ) := {q | (∀ i, x i ≤ q.1) ∧ q.2 ∈ domain}
     let L := fun q : ℕ × ℝ × ℝ ↦ logLik q.1 x q.2.1 q.2.2

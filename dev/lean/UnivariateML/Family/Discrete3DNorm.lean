@@ -15,7 +15,14 @@ set_option linter.style.header false
 /-! Discretized-normal likelihood with cells `[k,k+1]`.
 The endpoint information identity gives strict concavity in the inverse-scale
 chart. Gaussian tails yield compact positive likelihood levels at range at
-least two. Constant and adjacent samples have exact zero-scale suprema. -/
+least two. Constant and adjacent samples have exact zero-scale suprema.
+
+## Deviations
+
+The statements use the coordinates $(\mu/\sigma, 1/\sigma)$, which
+`workingChart_bijOn` identifies with location and positive scale. Zero scale is
+outside the domain.
+-/
 
 @[expose] public section
 

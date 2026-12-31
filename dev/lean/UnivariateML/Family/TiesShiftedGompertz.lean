@@ -14,8 +14,9 @@ set_option linter.style.header false
 
 The crossing uses the larger outlier bracket (8.1, 128) and a uniform
 separation from the zero-shape optimum. The theorem proves two distinct
-global maximizers. It leaves the number of positive-shape winners, the
-narrower bracket, and the uniqueness of the crossing parameter open.
+global maximizers. `CX1ShiftedGompertz.narrow_crossing` gives exactly two
+winners at a crossing in the narrower bracket [43/5, 431/50], and uniqueness of
+the crossing within that bracket. Uniqueness over (8.1, 128) is not proved.
 -/
 
 @[expose] public section

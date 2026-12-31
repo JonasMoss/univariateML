@@ -5,6 +5,18 @@ import Mathlib.Tactic
 
 set_option linter.style.header false
 
+/-!
+# Conway–Maxwell–Poisson fit at held rate
+
+At a positive held rate a finite dispersion attains exactly when some count
+exceeds one, and it is then unique. Binary samples have the unattained Bernoulli
+supremum. At rate zero the likelihood does not depend on the dispersion.
+
+## Deviations
+
+None. The dispersion is nonnegative, and dispersion zero needs a rate below one.
+-/
+
 @[expose] public section
 
 open Set

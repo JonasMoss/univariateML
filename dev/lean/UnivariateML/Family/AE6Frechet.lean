@@ -14,8 +14,9 @@ set_option linter.style.header false
 ## Deviations
 
 The two-level shape-one and Gumbel comparison is exact at a strict
-minimum minority. The multi-level exact crossing samples and off-null
-separation from Gumbel remain open.
+minimum minority. The held-scale crossing sample is
+`CX1Frechet.held_sigma_crossing`. The all-free multi-level crossing and the
+off-null separation from Gumbel remain open.
 -/
 
 @[expose] public section

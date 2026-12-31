@@ -17,8 +17,9 @@ path is written directly as a difference of normalized Gaussian CDF values.
 ## Deviations
 
 Attainment and the contact value use the normalized CDF likelihood.
-Uniqueness uses the existing working log likelihood. An explicit Lean
-identity linking those two representations is still needed.
+Uniqueness uses the existing working log likelihood. The two representations
+are linked by `JoinsDNorm.working_cdf_integral` and
+`JoinsDNorm.working_log_normalization`.
 -/
 
 @[expose] public section

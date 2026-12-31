@@ -20,8 +20,9 @@ curvature bound, and both shape endpoints escape to minus infinity.
 ## Deviations
 
 The held-scale tie proof gives an unconditional crossing of the two compact
-band heights. Global maximality at the crossing still assumes the compact
-exclusion check from the source report.
+band heights. The global statement is proved later, without assumptions, in
+`TiesParalogistic.held_scale_global_tie`: one crossing in the stated interval
+and exactly two maximizing shapes there.
 -/
 
 @[expose] public section

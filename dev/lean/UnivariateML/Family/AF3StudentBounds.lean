@@ -7,7 +7,8 @@ public import UnivariateML.Family.AF3StudentGamma
 
 /-! Bounds on the two positive-width faces in the all-free Student envelope.
 The exact twenty-observation certificate also needs a certified half-profile
-cover and the rational interval comparisons. -/
+cover and the rational interval comparisons, which are supplied for
+`CT1StudentWitness.exact_sample_attains`. -/
 
 @[expose] public section
 

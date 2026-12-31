@@ -8,8 +8,10 @@ public import Mathlib.Data.EReal.Basic
 
 ## Deviations
 
-The held-endpoint result covers the constant branch. Nonconstant
-attainment and the classification of all constant-data escapes remain open here.
+The held-endpoint result covers the constant branch. With the first shape also
+held, `GBHeldScaleShape1.held_scale_shape1_criterion` gives nonconstant
+attainment and `GB3EndpointBound.held_scale_shape1_failure` the constant-data
+escapes.
 The fixed-shapes result includes the extended likelihood at endpoint contact.
 -/
 

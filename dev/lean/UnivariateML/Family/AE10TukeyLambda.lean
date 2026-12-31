@@ -17,7 +17,8 @@ set_option linter.style.header false
 
 The fixed-shape-and-scale uniqueness result covers all strict charts and
 the whole positive attaining graph below shape one. Comparisons with
-positive-density nonuniform contacts and the specified exact exceptions
+positive-density nonuniform contacts are covered by
+`AE17TukeyHeldShape.held_shape_scale_ae_unique`. The specified exact exceptions
 remain open. In the free-shape regimes, the results identify the uniform
 part of the fit and the regularity of the interior chart.
 -/

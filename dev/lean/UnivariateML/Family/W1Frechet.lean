@@ -9,7 +9,9 @@ import Mathlib.Tactic
 
 The large-shape exclusion below is one part of the crossing certificate
 for three zeros, four observations at one twentieth, and one outlier.
-The compact-window endpoint and separator comparisons remain open.
+The compact-window endpoint and separator comparisons are completed in
+`CX1Frechet.held_sigma_crossing`. The number of winners within each band is
+not determined there.
 -/
 
 @[expose] public section

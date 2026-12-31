@@ -5,6 +5,19 @@ import Mathlib.Tactic
 
 set_option linter.style.header false
 
+/-!
+# Exponentially modified Gaussian with all parameters free
+
+Constant samples have unbounded log likelihood. A nonconstant sample attains
+exactly when a stationary value of the compactified shape profile reaches both
+end values. Otherwise the larger end value is the unattained supremum.
+
+## Deviations
+
+The shape is `rate * sigma = (1 - t) / t` with `t` in `(0, 1)`. The stationary
+points are not shown to be finite in number, and uniqueness is not treated.
+-/
+
 @[expose] public section
 
 open Set

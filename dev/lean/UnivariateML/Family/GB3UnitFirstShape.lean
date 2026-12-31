@@ -11,7 +11,8 @@ import Mathlib.Tactic
 ## Deviations
 
 The uniqueness assertion here covers the unit first shape. The general
-positive first-shape case needs a stronger beta curvature estimate.
+positive first-shape case needs a stronger beta curvature estimate and is
+`MC2GeneralizedBeta.held_scale_first_shape_unique`.
 -/
 
 @[expose] public section

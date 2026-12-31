@@ -22,7 +22,9 @@ The cap is a natural parameter. The implemented cap is its specialization to
 The ordinary attained strata have a conditional maximizer graph. At rational
 dispersion the odds root and its height are algebraic, and the capped height
 comparison retains every co-winner. The exact tied real hold is specified by the first zero of the profile difference. The full-support
-saturation tests and an executable algebraic isolation procedure remain open.
+saturation tests are `D7CMB.full_support_saturation` and
+`D7CMB.saturated_maximizer`. An executable algebraic isolation procedure
+remains open.
 -/
 
 set_option linter.style.header false

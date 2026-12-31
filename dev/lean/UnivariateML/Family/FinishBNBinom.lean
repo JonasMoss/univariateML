@@ -16,6 +16,11 @@ locally because its log mass body and score lemmas are hidden across modules.
 The result is for the positive-count branch of each one-free-shape mask.
 The excluded all-zero suprema are already covered by
 `Discrete3BNBinom.all_zero_held_faces`.
+
+## Deviations
+
+The objective is the average log mass. Regimes with two or three free shapes are
+not treated here.
 -/
 
 @[expose] public section

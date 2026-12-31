@@ -15,7 +15,8 @@ set_option linter.style.header false
 # Hypergeometric comparison with Poisson
 
 The Poisson equality exclusion and the equidispersion coefficient bound
-leave the uniform growing-design remainder open.
+do not bound the uniform growing-design remainder. `HX1Hyper.poisson_cutoff`
+does, and `HX1Hyper.all_free_comparison` gives the resulting comparison.
 -/
 
 @[expose] public section

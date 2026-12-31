@@ -21,8 +21,10 @@ seam. The chart uses negative auxiliary widths for that seam and positive
 coordinates for positive widths. The uniform comparison varies the range
 or covering radius on its active sample coordinates.
 
-The signed analytic stationary-width inventory, exact crossing samples and
-fixed-scale second-moment normal rule are open here.
+The signed analytic stationary-width inventory remains open. The exact crossing
+samples are in `CX2BhattThreshold.held_mu` and `CX2BhattThreshold.held_sigma`,
+and the fixed-scale second-moment normal rule is
+`CX2BhattThreshold.held_sigma_normal_iff`.
 -/
 
 @[expose] public section

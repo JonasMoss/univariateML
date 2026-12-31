@@ -24,7 +24,7 @@ set_option linter.style.header false
 
 The ordinary-sample and fixed-count statements are joined with
 two-level nonattainment and the reflected witness. Finiteness of the
-signed stationary lists remains open here. -/
+signed stationary lists is `GG4GeneralizedGamma.finite_signed_candidates`. -/
 
 @[expose] public section
 

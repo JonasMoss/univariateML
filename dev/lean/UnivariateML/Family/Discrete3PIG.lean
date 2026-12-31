@@ -15,7 +15,13 @@ set_option linter.style.header false
 The Bessel-argument chart gives the exact mean profile. Strict shape curvature
 and the Poisson endpoint score determine whether the supremum is attained.
 The chart covers all positive means and shapes. Shape zero is incompatible
-with the positive-count samples in the main theorem. -/
+with the positive-count samples in the main theorem.
+
+## Deviations
+
+The log likelihoods omit the data factorials. Every sample theorem requires a
+positive count, so all-zero samples are not covered here.
+-/
 
 @[expose] public section
 

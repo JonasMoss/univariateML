@@ -9,8 +9,9 @@ set_option linter.style.header false
 
 ## Deviations
 The starting witness, the high-shape exclusion, and the half power-mean bound are formalized. The
-uniform comparison on the remaining finite-shape half faces, the
-coarsening comparison near the other end, and the crossing are open.
+crossing is proved by the second clause of `AF3GEDCriterion.allFree_criterion`,
+as a supremum of improving deformations at which a finite fit attains the
+uniform height.
 -/
 
 @[expose] public section

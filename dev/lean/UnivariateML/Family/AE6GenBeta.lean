@@ -13,7 +13,8 @@ set_option linter.style.header false
 The subunit spike, constant collapse, full unit ridge and strict-chart
 almost-everywhere singleton are joined here. The necessary and sufficient
 stationary height comparison against the optimized shifted gamma and
-moving power, and the corresponding off-null face comparisons, remain open.
+moving power is `GB3HeldScaleShape2.held_shape2_criterion`. The corresponding
+off-null face comparisons remain open.
 -/
 
 @[expose] public section

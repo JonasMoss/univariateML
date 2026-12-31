@@ -8,7 +8,8 @@ public import UnivariateML.Family.AllFreePGW
 ## Deviations
 
 The criterion compares finite stationary points with the optimized Gompertz
-face. The finiteness of the retained stationary profile list is open here.
+face. The finiteness of the retained stationary profile list is part of
+`PGWHeldShape.held_shape_criterion`.
 -/
 
 @[expose] public section

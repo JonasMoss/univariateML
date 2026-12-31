@@ -19,8 +19,9 @@ set_option linter.style.header false
 
 The held-alpha prefix theorem uses a strict witness. The unrestricted
 equidispersion criterion uses weak comparison. Exact Poisson-height
-separation, finite algebraic candidate lists, and the semialgebraic
-size-profile decomposition remain outside the results here.
+separation is `AlgebraicBBinomHeights.held_size_ne_poisson`, and
+`AE17BBinomAlpha.held_alpha_finite_sizes` gives a finite set of winning sizes
+at held alpha. The semialgebraic size-profile decomposition is not proved.
 -/
 
 @[expose] public section
@@ -978,8 +979,7 @@ theorem active_face_attainment {n M : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
     · exact ⟨q,hq,fun t ht ↦ (le_of_not_gt (fun h ↦ hA ⟨t,ht,h⟩)).trans hF⟩
 
 /-- Joined unrestricted criterion. At equidispersion the comparison is
-weak, pending separation of finite algebraic heights from the Poisson
-height. -/
+weak. `AlgebraicBBinomHeights.equidispersed_iff` makes it strict. -/
 theorem all_free_criterion {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
     let D : Set (ℕ × ℝ × ℝ) := {q | (∀ i, x i ≤ q.1) ∧ q.2 ∈ domain}
     let L := fun q : ℕ × ℝ × ℝ ↦ logLik q.1 x q.2.1 q.2.2

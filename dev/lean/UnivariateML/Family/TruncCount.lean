@@ -9,7 +9,15 @@ public import Mathlib.Analysis.PSeries
 
 The index starts at the first retained count. The objective omits positive
 carrier constants, and the input mean is measured from the first count.
-The finite-parameter domain in these coordinates excludes the lower atom. -/
+The finite-parameter domain in these coordinates excludes the lower atom.
+
+## Deviations
+
+The statements use the sample mean and the log tilt, with carrier constants
+omitted. The size-zero negative binomial positive component uses a declared
+logarithmic carrier. No convergence as size tends to zero is proved here.
+Adjoined lower and upper atoms enter only through the closed domains.
+-/
 
 @[expose] public section
 

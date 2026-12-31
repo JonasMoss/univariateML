@@ -12,9 +12,10 @@ set_option linter.style.header false
 
 ## Deviations
 
-The exact reflected witness samples and general stationary-list finiteness
-remain open. The held-scale theorem separates both moving half-normal
-heights off a null set. The all-free face separation remains open.
+The exact reflected witness samples are treated in `AE15SN.all_free` and
+`AE15SN.held_omega`. General stationary-list finiteness remains open. The
+held-scale theorem separates both moving half-normal heights off a null set.
+The all-free face separation remains open.
 -/
 
 @[expose] public section

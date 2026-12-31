@@ -4,7 +4,7 @@ public import UnivariateML.Family.AF3StudentBounds
 public import Mathlib.Data.Fin.VecNotation
 
 /-! Joined envelope criterion and strict-mass cell screen. The exact
-twenty-observation interval replay remains a separate obligation. -/
+twenty-observation interval replay is `CT1StudentWitness.exact_sample_attains`. -/
 
 @[expose] public section
 

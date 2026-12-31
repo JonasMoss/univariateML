@@ -14,6 +14,11 @@ set_option linter.style.header false
 The underlying likelihood is the written two-level construction in its
 two intercept charts. The written hard-profile bound restricts the
 possible maximizing shapes before checking intercept and curvature.
+
+## Deviations
+
+The tie uses one sample of 10000 observations on two levels. The crossing is
+unique within (7/5, 8/5), and its value is not given in closed form.
 -/
 
 @[expose] public section

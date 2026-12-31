@@ -13,6 +13,11 @@ set_option linter.style.header false
 
 The two free coefficients are shape and scale. At held scale the same
 transport acts as the identity on feasible shapes.
+
+## Deviations
+
+The tie uses two observations and held scale one. The crossing is unique within
+the stated interval, and its value is not given in closed form.
 -/
 
 @[expose] public section

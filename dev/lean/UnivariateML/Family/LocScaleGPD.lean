@@ -16,11 +16,12 @@ member retains positive density at both contacts.
 ## Deviations
 
 Held-scale attainment is proved over the full fitted shape range. The
-singleton comparison beyond the uniform support width remains open.
+singleton comparison beyond the uniform support width is in
+`Base7bGPD.held_scale_uniqueness`.
 At fixed shape the fitted finite criterion and positive-shape collapse
 comparison are exact. The reference branch below shape minus one uses
 real-valued likelihoods on interior support, so the exact extended-real
-maximizer set is outside this model.
+maximizer set is outside this model. `Base7GPD.held_shape_maximizers` treats it.
 -/
 
 @[expose] public section

@@ -9,7 +9,15 @@ public import Mathlib.Analysis.Normed.Algebra.Exponential
 
 The Poisson positive objective omits the product of inverse factorials,
 which is independent of the fitted rate. The CMB example uses rationally
-specified real masses on the dispersion-one binomial slice. -/
+specified real masses on the dispersion-one binomial slice.
+
+## Deviations
+
+The inflated binomial, Poisson and negative binomial theorems give attainment
+and do not give uniqueness. The last two need a positive observation. The CMB
+example holds probability and dispersion fixed. Its positive conditional fit has
+size two, while the inflated fit has size three.
+-/
 
 @[expose] public section
 

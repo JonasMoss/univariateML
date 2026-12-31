@@ -8,6 +8,19 @@ import Mathlib.Tactic
 
 set_option linter.style.header false
 
+/-!
+# Generalized extreme value attainment at held scale
+
+At a positive held scale every nonempty sample attains over location and the
+fitted shape range `[-1, 1]`. The likelihood extended by zero is upper
+semicontinuous, and its positive superlevel sets are compact.
+
+## Deviations
+
+The endpoint shape minus one is included with contact at the support endpoint.
+Uniqueness is not treated.
+-/
+
 @[expose] public section
 
 open Set Filter Topology Real

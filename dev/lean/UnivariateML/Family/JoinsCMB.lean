@@ -5,6 +5,19 @@ import Mathlib.Tactic
 
 set_option linter.style.header false
 
+/-!
+# Conway–Maxwell–binomial attainment at held size
+
+With probability in the closed unit interval and any real dispersion, sizes zero
+and one always attain. At larger sizes a sample attains exactly when it is
+constant at an endpoint or its empirical moment pair is interior to the moment hull.
+
+## Deviations
+
+The dispersion is not capped. The criterion does not give the unattained suprema
+or uniqueness.
+-/
+
 @[expose] public section
 
 open Set

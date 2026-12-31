@@ -23,8 +23,10 @@ log-logistic family is the interior slice at first shape one. Lomax is
 the interior slice at power one. The escape result concerns sample
 likelihood and does not classify weak limits of probability measures.
 The paralogistic tie construction gives two distinct maximizers at a
-crossing in the report's sample interval. It does not prove exactly
-two maximizers or uniqueness of the crossing.
+crossing in the report's sample interval. The count of exactly two and the
+uniqueness of the crossing within that interval are
+`TiesParalogisticJoint.joint_global_tie` and, for the inverse family,
+`TiesParalogisticJoint.inverse_joint_global_tie`.
 -/
 
 @[expose] public section

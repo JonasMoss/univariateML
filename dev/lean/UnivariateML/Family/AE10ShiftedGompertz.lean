@@ -17,6 +17,9 @@ set_option linter.style.header false
 The exact tie is the existing separated-winner theorem, whose outlier
 bracket is wider than the source bracket and which does not count all winners.
 The stationary comparison does not enumerate a finite stationary list.
+Both points are settled later: `CX1ShiftedGompertz.narrow_crossing` gives
+exactly two winners in the source bracket, and
+`CX1ShiftedGompertz.finite_stationary_comparison` gives a finite candidate list.
 -/
 
 @[expose] public section

@@ -6,6 +6,20 @@ import Mathlib.Tactic
 
 set_option linter.style.header false
 
+/-!
+# Attainment for inverse Burr, Pareto IV and the paralogistic families
+
+Constant samples have unbounded log likelihood. A nonconstant inverse Burr
+sample, or Pareto IV sample at a held threshold, attains exactly when a finite
+point reaches the larger of the Pareto and Weibull face heights. The paralogistic
+and inverse paralogistic fits attain exactly on nonconstant samples.
+
+## Deviations
+
+The Burr-type criteria compare with a finite point and do not list stationary
+points. Uniqueness is not treated.
+-/
+
 @[expose] public section
 
 open Set

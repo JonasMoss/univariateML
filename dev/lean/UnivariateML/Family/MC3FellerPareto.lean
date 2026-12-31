@@ -11,8 +11,11 @@ set_option linter.style.header false
 ## Deviations
 The finite-witness criterion includes equality at the greatest escaping
 height. The compactness statement applies at every strictly higher cutoff.
-Finiteness of the critical values, including possible accumulation at the
-escaping height, remains open in Lean.
+Finiteness of the critical values is not proved in this file. In this library
+`FellerParetoChart.finite_of_stirling` gives finitely many stationary components
+under two explicit digamma hypotheses. The separate build in `Vendor/stirling`
+removes them in `FellerParetoComponents.finite_component_criterion`, where each
+component has one height.
 -/
 
 @[expose] public section

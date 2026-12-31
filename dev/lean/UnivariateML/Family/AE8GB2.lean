@@ -14,8 +14,9 @@ set_option linter.style.header false
 
 ## Deviations
 
-The existence scope is actual finite attainment. Face separation,
-stationary-component finiteness, and the exceptional Burr crossing remain open. -/
+The existence scope is actual finite attainment. Face separation and
+stationary-component finiteness remain open. The exceptional Burr crossing is in
+`BW1Joined.gb2_held_shape1` and `BW1Joined.gb2_held_shape3`. -/
 
 @[expose] public section
 

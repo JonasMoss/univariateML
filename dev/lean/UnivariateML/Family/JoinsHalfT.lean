@@ -4,6 +4,20 @@ public import UnivariateML.Family.FinishHalfT
 
 set_option linter.style.header false
 
+/-!
+# Half-t failure with all parameters free
+
+The likelihood is unbounded exactly when more than half of the observations equal
+the minimum. Otherwise a sample fails to attain exactly when no candidate shape
+reaches the larger of the half-normal and collapse heights, and that height is
+then the supremum.
+
+## Deviations
+
+The shape is restricted to at least one, and shape one itself is a candidate.
+The candidates are not shown to be finite in number.
+-/
+
 @[expose] public section
 
 open Set

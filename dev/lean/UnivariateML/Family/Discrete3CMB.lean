@@ -11,7 +11,14 @@ set_option linter.style.header false
 Supporting lines to the log-binomial statistic expose the fixed-design
 faces. The scalar mean map covers the interior fitted-probability chart
 at held dispersion. The capped comparison between different sizes is
-separate. -/
+separate.
+
+## Deviations
+
+Size is held throughout. The dispersion may be any real number. The suprema cover
+endpoint, central, adjacent and constant samples and are not a full attainment
+criterion. The held-dispersion objective is an average with its data term dropped.
+-/
 
 @[expose] public section
 

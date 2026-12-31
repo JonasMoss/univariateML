@@ -18,8 +18,9 @@ explicit likelihood.
 
 The example uses two observations and a different off-diagonal witness
 from the dossier's golden sample. The theorem uses the explicit mass
-formula. The imported log-mass body is opaque in the public API, so its
-identification with this formula remains separate.
+formula. The imported log-mass body is opaque in the public API.
+`AE17BNBinomAlpha.logLikelihood_eq` identifies its average with the explicit
+average log mass.
 -/
 
 @[expose] public section

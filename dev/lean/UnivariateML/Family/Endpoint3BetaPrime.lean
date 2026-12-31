@@ -15,7 +15,8 @@ set_option linter.style.header false
 
 The held-shape results classify maximizing escape sequences and give
 an exact finite point comparison, including equality. Finite stationary
-lists and exhaustion with both shapes free remain separate.
+lists are in `BPHeld.held_first_criterion` and `BPHeld.held_second_criterion`,
+and exhaustion with both shapes free is in `BPJoint.all_free_failure`.
 -/
 
 @[expose] public section

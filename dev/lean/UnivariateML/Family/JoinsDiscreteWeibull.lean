@@ -5,6 +5,18 @@ import Mathlib.Tactic
 
 set_option linter.style.header false
 
+/-!
+# Discrete Weibull fit with both parameters free
+
+Two counts at least two apart give exactly one maximizer. Otherwise the sample is
+constant or lies on two adjacent counts, nothing attains, and the supremum is the
+log likelihood of the empirical law.
+
+## Deviations
+
+The statements use the intercept and shape coordinates of `DiscreteWeibull.domain`.
+-/
+
 @[expose] public section
 
 open Set Real

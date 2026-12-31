@@ -15,8 +15,8 @@ set_option linter.style.header false
 
 ## Deviations
 
-The finite stationary inventory and the constant positive residual singleton
-remain open here.
+The finite stationary inventory remains open. The constant positive residual
+singleton is proved in `AE14EMG.held_mu_sigma`.
 -/
 
 @[expose] public section

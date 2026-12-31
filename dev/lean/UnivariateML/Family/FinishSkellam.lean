@@ -11,6 +11,12 @@ set_option linter.style.header false
 The convolution changes by a common exponential factor under a change
 of log rate ratio at fixed product. This works at zero rates as well.
 No radial uniqueness claim is made for samples with several magnitudes.
+
+## Deviations
+
+Existence is proved only for mean-zero samples with observations of both signs.
+The other statements describe a maximizer if there is one. The domain includes
+zero rates.
 -/
 
 @[expose] public section

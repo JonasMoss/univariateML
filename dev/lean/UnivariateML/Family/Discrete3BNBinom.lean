@@ -13,7 +13,14 @@ set_option linter.style.header false
 /-! Beta-negative-binomial likelihood in the held regimes.
 A digamma difference integral turns each scalar score into a Laplace
 transform with one change of sign. When alpha alone is held, small- and
-large-shape bounds give compact likelihood levels. -/
+large-shape bounds give compact likelihood levels.
+
+## Deviations
+
+The likelihood is the average log mass, whose body is hidden from importing
+modules. With alpha alone held the result is attainment. The joint fit
+with all three shapes free is not treated here.
+-/
 
 @[expose] public section
 

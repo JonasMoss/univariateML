@@ -15,8 +15,9 @@ import Mathlib.NumberTheory.Harmonic.Bounds
 
 The unrestricted results give the saturated constant branch, the underdispersed
 criterion with an interior observation at the smallest compatible size, and fixed-size
-boundary traces. The growing-size joint closure and the equidispersed and overdispersed
-comparisons remain separate. The rational integer-hold identity and exact peak
+boundary traces. The equidispersed and overdispersed comparisons are in
+`AlgebraicBBinomHeights.all_free_criterion` and `AE17BBinomFree.finite_comparison`.
+The rational integer-hold identity and exact peak
 comparisons are inputs to the written cardinality procedures.
 -/
 

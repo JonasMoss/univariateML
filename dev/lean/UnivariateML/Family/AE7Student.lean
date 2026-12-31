@@ -1558,7 +1558,7 @@ theorem lst_sigma {s : ℝ} (hs : 0 < s)
 
 /-- Weighted finite uniqueness, the exact fitted-domain attainment test
 and nonattainment on all samples with at most two levels.
-Deviations: the replicated crossing witness is open. -/
+Deviations: the replicated crossing witness is in `CX2StudentPath.lst_all_free`. -/
 theorem lst_all_free (w : Fin n → ℕ) (hw : ∀ i, 0 < w i) (hn : 0 < n) :
     (∀ᵐ x : Fin n → ℝ ∂volume, 4 ≤ (Finset.univ.image x).card →
       let D : Set (ℝ × ℝ × ℝ) := {p | 0 < p.2.1 ∧ 1 ≤ p.2.2}
@@ -1819,7 +1819,7 @@ private theorem centered_escape {N : ℕ} (y : Fin N → ℝ) (hN : 0 < N) (b : 
 /-- Weighted finite uniqueness at two nonzero radii and pointwise escape
 on all remaining samples. Contacts cause unbounded likelihood. Without
 contacts, the matched normal is the exact supremum when no fit attains.
-Deviations: the replicated crossing is open. -/
+Deviations: the replicated crossing is in `CX2StudentPath.lst_mu`. -/
 theorem lst_mu (b : ℝ) (k : ℕ) (w : Fin n → ℕ) (hw : ∀ i, 0 < w i) (hn : 0 < n) :
     (∀ᵐ x : Fin n → ℝ ∂volume,
       (∃ i j, x i ≠ b ∧ x j ≠ b ∧ (x i-b)^2 ≠ (x j-b)^2) →
@@ -2012,7 +2012,7 @@ private theorem kernel_compact_finite {N : ℕ} (y : Fin N → ℝ) (hN : 0 < N)
 /-- Weighted uniqueness at a held endpoint, with exact contact and
 single-magnitude escape and the unique conditional scale.
 Deviations: width-stationarity is finite on positive compact intervals.
-The exclusion of accumulation at the two ends remains open. -/
+Global finiteness is in `CX2HalfT.held_mu`. -/
 theorem ht_mu (b : ℝ) (k : ℕ) (w : Fin n → ℕ) (hw : ∀ i, 0 < w i) (hn : 0 < n) :
     (∀ᵐ x : Fin n → ℝ ∂volume, (∀ i, b ≤ x i) →
       (∃ i j, b < x i ∧ b < x j ∧ x i ≠ x j) →
@@ -2191,7 +2191,7 @@ private theorem half_open_floor_moment {N : ℕ} (y : Fin N → ℝ) (hN : 0 < N
 fixed count at the endpoint, together with the exact one-magnitude
 comparison and the unrestricted positive-shape attainment criterion.
 Deviations: stationarity is finite on positive compact intervals.
-The exclusion of accumulation at the two ends remains open. -/
+Global finiteness is in `AE16Half.ht_mu_sigma`. -/
 theorem ht_mu_sigma (b : ℝ) (k : ℕ) {s : ℝ} (hs : 0 < s)
     (w : Fin n → ℕ) (hw : ∀ i, 0 < w i) (hn : 0 < n) :
     (∀ᵐ x : Fin n → ℝ ∂volume, (∀ i, b ≤ x i) →

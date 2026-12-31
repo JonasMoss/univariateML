@@ -5,6 +5,19 @@ import Mathlib.Tactic
 
 set_option linter.style.header false
 
+/-!
+# Skew-normal attainment with all parameters free
+
+Constant samples have unbounded log likelihood. A nonconstant sample attains
+exactly when a finite point reaches the larger of the two optimized half-normal
+heights at the sample extremes. Otherwise that height is the unattained supremum.
+
+## Deviations
+
+The statements use inverse scale and scaled location. The criterion compares
+finite points and does not list stationary points. Uniqueness is not treated.
+-/
+
 @[expose] public section
 
 open Set

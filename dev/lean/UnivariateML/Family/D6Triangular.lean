@@ -13,7 +13,7 @@ set_option linter.style.header false
 
 At a held endpoint the maximizing set is on the positive-likelihood
 domain. The two-level comparisons include both directions. The
-higher-stratum null-set claim is open.
+null-set claim for three or more levels is `MC2Triangular.ae_no_knot_ties`.
 -/
 
 @[expose] public section
@@ -221,7 +221,7 @@ private theorem reflect_width_value (x : Fin n → ℝ) (c : ℝ) (p : ℝ × �
     ring
 
 /-- Exact knot comparisons and the two-level count rule. The nullity of
-ties in three or more levels remains open here. -/
+ties in three or more levels is `MC2Triangular.ae_no_knot_ties`. -/
 theorem all_free_knots {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) :
     let D := jointDomain x
     let L := jointLikelihood x

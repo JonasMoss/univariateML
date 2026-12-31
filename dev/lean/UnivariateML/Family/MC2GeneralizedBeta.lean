@@ -16,6 +16,18 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Push
 
+/-!
+# Generalized beta uniqueness with scale and first shape held
+
+Every nonconstant sample strictly inside the held endpoint has exactly one
+maximizing pair of second shape and power, for any positive held first shape. The
+profile over the second shape is strictly concave in the power.
+
+## Deviations
+
+Observations at the endpoint and constant samples are excluded.
+-/
+
 @[expose] public section
 
 open Set Filter Real

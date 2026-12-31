@@ -12,9 +12,11 @@ set_option linter.style.header false
 ## Deviations
 
 The criterion here concerns exact comparison with the boundary envelope.
-The atlas also asks for the join-cell, dual shape-two and half-cell
-certificate, the prescribed twenty-point witness and the two-level
-classification. Those additional subclaims are open in this file.
+The atlas also asks for three further statements, proved in later files. The
+join-cell, dual shape-two and half-cell certificate is
+`AF3StudentCriterion.allFree_criterion`, the prescribed twenty-point witness is
+`CT1StudentWitness.exact_sample_attains`, and the two-level classification is
+part of `AF3StudentFailure.allFree_failure`.
 -/
 
 @[expose] public section

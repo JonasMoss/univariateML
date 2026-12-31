@@ -30,6 +30,14 @@ to report what a proof establishes and the [setup guide](README.md) for build co
   and report the exact targets verified. For arithmetic results, distinguish
   unconditional theorems from conditional implications in the
   [coverage table](../research/transcendence/README.md).
+- Check large interval certificates as separate `decide +kernel` cells and join
+  adjacent closed cells in a short theorem. One check over a whole table exceeded
+  6 GB. Fixed-point logarithm bounds with a common denominator and range reduction
+  of the exponential keep the rationals small.
+- A nonconstant analytic profile can have infinitely many stationary points
+  accumulating at an excluded end, even when the objective has a limit there. For
+  a finite list, prove a derivative sign near that end or confine all candidates
+  to a compact set inside the domain.
 
 ## Shared dependencies
 

@@ -10,7 +10,8 @@ set_option linter.style.header false
 In the threshold-distance chart, the likelihood score changes sign once.
 The argument allows ties, including a sample all at its minimum.
 The all-free comparison covers unrestricted shape and at least half contact
-on the fitted branch. The strict-sub-half Gumbel comparison remains open.
+on the fitted branch. The strict-sub-half Gumbel comparison is part of
+`EVFrechet.all_free_criterion`.
 -/
 
 @[expose] public section

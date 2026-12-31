@@ -4,6 +4,18 @@ public import UnivariateML.Family.HeldSweepDoublePareto
 
 set_option linter.style.header false
 
+/-!
+# Double Pareto fits with the kink and one rate held
+
+The free rate has a unique maximizer exactly when the mean deviation on its side
+is positive. At zero deviation the one-sided limit is the unattained supremum.
+
+## Deviations
+
+The objective is the average log likelihood of the log observations, written in
+the two mean deviations `L` and `R`.
+-/
+
 @[expose] public section
 
 open Set Filter Topology Real

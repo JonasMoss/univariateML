@@ -15,6 +15,20 @@ import Mathlib.Tactic.Ring
 
 import Mathlib.Tactic.FunProp
 
+/-!
+# Triangular knot ties are null
+
+On three or more ordered levels with fixed positive counts, two different knots
+almost never have equal optimized heights, so the maximizer is almost everywhere
+unique. `all_free_knot_comparison` joins this to the pointwise knot comparison and
+the count rule for two levels.
+
+## Deviations
+
+The almost-everywhere result needs three levels. On two levels the knots tie
+exactly when their counts are equal.
+-/
+
 @[expose] public section
 
 open Set Filter Real MeasureTheory

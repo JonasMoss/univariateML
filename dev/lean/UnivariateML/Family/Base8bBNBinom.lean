@@ -14,9 +14,12 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 The fixed-hold escaping-sequence statements identify the fitted face at
 every fixed count. The attainment comparison uses both coordinate score equations to
 specify stationary conditional profile ordinates. For binary data at held alpha
-the diagonal improvement excludes off-diagonal winners. The diagonal singleton,
-golden diagonal exclusion, joint three-shape escapes, and integer-hold
-set-elimination algorithms remain open.
+the diagonal improvement excludes off-diagonal winners. The binary diagonal
+singleton is `D8BNBinomAlpha.binary_maximizers`, and the joint three-shape
+escapes are `D8BNBinomEscape.all_free_failure`. Finite stationary lists at any
+positive held beta or size are `AE17BNBinom.held_beta_finite_list` and
+`AE17BNBinom.held_size_finite_list`. The golden diagonal exclusion and an
+executable set elimination at integer holds remain open.
 -/
 
 set_option linter.style.header false

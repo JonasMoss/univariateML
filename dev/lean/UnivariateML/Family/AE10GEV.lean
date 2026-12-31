@@ -20,8 +20,10 @@ set_option linter.style.header false
 ## Deviations
 
 The fixed-count results treat the whole fitted branch and use ordered
-coordinates for the distinct levels. The three source-specific finite
-crossing examples remain open.
+coordinates for the distinct levels. Two of the three source-specific finite
+crossing examples are proved later, in `CX1GEVHeld.held_scale_crossing` and
+`CX1GEVHeld.held_location_crossing`, without counting the other winners. The
+all-free example remains open.
 -/
 
 @[expose] public section

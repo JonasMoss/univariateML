@@ -8,8 +8,10 @@ set_option linter.style.header false
 /-! Held-composition failure and all-free slice comparison.
 
 ## Deviations
-The all-free comparison uses order-theoretic slice suprema. Effective slice
-computation and exhaustion of winning escapes remain open.
+The all-free comparison uses order-theoretic slice suprema.
+`Base7bNHyperResidue.all_free_rational_search` gives rational slice heights and
+finite population cutoffs. Both are existential, so no executable slice
+computation is proved.
 -/
 
 @[expose] public section

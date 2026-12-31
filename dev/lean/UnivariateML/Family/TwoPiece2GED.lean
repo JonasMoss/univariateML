@@ -12,8 +12,9 @@ set_option linter.style.header false
 
 ## Deviations
 
-The held-mean uniform trace concerns likelihood. The weak-law limit and
-the signed off-contact comparison at held standard deviation remain open.
+The held-mean uniform trace concerns likelihood. The weak-law limit remains
+open. The off-contact comparison at held standard deviation is part of
+`TP3GEDSd.criterion`.
 -/
 
 @[expose] public section

@@ -12,7 +12,8 @@ set_option linter.style.header false
 ## Deviations
 
 The endpoint comparison supplies a strict win but does not locate the
-exact transition. The uniform near-face exclusion remains open.
+exact transition. `CX1GEVHeld.held_scale_crossing` proves that it lies inside
+(4, 100) and that a fit of shape above minus one ties with the reverse fit.
 -/
 
 @[expose] public section

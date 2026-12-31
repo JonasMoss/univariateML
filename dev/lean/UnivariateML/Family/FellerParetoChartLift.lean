@@ -20,7 +20,8 @@ function on this real slice.
 ## Deviations
 
 The transfer of finite local covers takes a cover in the planar chart as
-input. This file does not prove existence of those covers.
+input. This file does not prove existence of those covers. They are built in
+`FellerParetoChart.finite_of_stirling` under two explicit digamma hypotheses.
 -/
 
 @[expose] public section

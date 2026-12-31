@@ -15,7 +15,7 @@ set_option linter.style.header false
 
 The peak, mode and tail-rate bounds apply jointly to all parameters. The
 trace theorems identify specified limits. Exhaustion of the full family of
-escaping sequences remains open.
+escaping sequences is `GB4Failure.superlevel_exhaustion`.
 -/
 
 @[expose] public section

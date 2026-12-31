@@ -13,7 +13,9 @@ set_option linter.style.header false
 ## Deviations
 
 The joins retain the exact weak face comparisons. Off-null separation from
-the face heights and the exact replicated finite/finite crossing are open.
+the face heights is open. The exact replicated finite/finite crossing is in
+`BW1Joined.burr_all_free`, `BW1Joined.invburr_all_free` and
+`BW1Joined.pareto4_held_min`.
 -/
 
 @[expose] public section

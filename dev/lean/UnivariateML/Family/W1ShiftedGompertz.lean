@@ -8,7 +8,8 @@ import Mathlib.Tactic
 # Shifted Gompertz crossing endpoint
 
 This is the lower endpoint comparison for the written narrow bracket.
-The upper endpoint and the candidate count remain open.
+`CX1ShiftedGompertz.narrow_crossing` adds the upper endpoint, the crossing
+and the count of exactly two winners.
 -/
 
 @[expose] public section

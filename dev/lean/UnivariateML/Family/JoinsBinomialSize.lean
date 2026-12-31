@@ -6,6 +6,19 @@ import Mathlib.Tactic
 
 set_option linter.style.header false
 
+/-!
+# Binomial fit with size and probability free
+
+An all-zero sample attains, with the axes `size = 0` and `prob = 0` as its
+maximizing set. A sample with positive mean attains exactly when its variance
+(divisor `n`) is below its mean.
+
+## Deviations
+
+None. Size ranges over all natural numbers and probability over the closed unit
+interval.
+-/
+
 @[expose] public section
 
 open Set

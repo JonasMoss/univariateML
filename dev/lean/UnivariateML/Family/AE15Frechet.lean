@@ -11,8 +11,8 @@ set_option linter.style.header false
 # Compact height comparison along the held-scale Fréchet witness path
 
 Deviations: the location and large-shape exclusions and the continuity
-of the compact branch heights are checked. The two endpoint orderings
-and the strict separator comparison remain open.
+of the compact branch heights are checked here. The two endpoint orderings
+and the strict separator comparison are in `CX1Frechet.held_sigma_crossing`.
 -/
 
 @[expose] public section

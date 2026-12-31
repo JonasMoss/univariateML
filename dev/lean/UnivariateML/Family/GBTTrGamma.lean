@@ -10,7 +10,8 @@ set_option linter.style.header false
 ## Deviations
 
 The attainment comparison uses a finite feasible witness. Finiteness of
-the stationary list and the joint nuisance escape classification remain open.
+the stationary list is `GG4TransformedGamma.finite_stationary`. The joint
+nuisance escape classification is not proved here.
 -/
 
 @[expose] public section

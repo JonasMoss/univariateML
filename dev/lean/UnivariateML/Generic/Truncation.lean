@@ -6,7 +6,14 @@ public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
 
 /-! Fixed-window exponential families and zero modifiers. The finite window is
-represented by its subtype. Likelihoods in natural coordinates omit carrier terms. -/
+represented by its subtype. Likelihoods in natural coordinates omit carrier terms.
+
+## Deviations
+
+The finite-window criteria concern finite natural parameters. Point masses at the
+ends of a window are not in that domain. The zero-modifier results hold for any
+nonnegative positive-part likelihood and are not tied to one parent family.
+-/
 
 @[expose] public section
 

@@ -14,8 +14,10 @@ set_option linter.style.header false
 
 ## Deviations
 
-Uniqueness is relative to finite attainment. The global height
-criteria, stationary-power finiteness and face separation remain open. -/
+Uniqueness is relative to finite attainment. The global height criteria are
+`GB3MovingPower.held_scale_criterion` and
+`GB3HeldScaleShape2.held_scale_shape2_criterion`. Stationary-power finiteness
+and face separation remain open. -/
 
 @[expose] public section
 
