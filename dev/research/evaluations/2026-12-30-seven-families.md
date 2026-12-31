@@ -3,8 +3,9 @@
 [Issue #167](https://github.com/JonasMoss/univariateML/issues/167) covers
 65 nonempty free subsets in the [supplement](../existence-atlas/supplement.csv).
 These written results receive no formal grades. Partial entries concern
-specific samples or parameter values. An open fixed-truth entry makes no
-assertion about a limiting sampling law.
+specific samples or parameter values. The attainment and fixed-truth entries
+summarize the [Lean guide](../asymptotics-coverage/seven-families.md), which
+gives the exact statements and hypotheses.
 
 A fully held evaluation has exactly one feasible parameter vector.
 All other singleton claims require separate arguments below. Statements
@@ -79,7 +80,10 @@ Its maximizing sets lift by adjoining the two held coefficients.
 The [fitter](../../../univariateML-cpp/include/cppunivariate/distributions/pearson4/mle.hpp)
 uses normal and inverse gamma witnesses to reject inferior proposals.
 A finite search over thresholds cannot exclude every inverse gamma
-competitor. Conditional nuisance searches retain unknown cardinality.
+competitor. With location or scale free, global ties are
+[null in the sample](../seven-families/pearson4-uniqueness.md) from four
+distinct levels, or three when the power is held. A numerical search still
+reports unknown cardinality for a given binary64 sample.
 
 ## zipfmand
 
