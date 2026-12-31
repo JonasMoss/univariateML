@@ -17,6 +17,14 @@ inline bool represented(double value,double scale,double tol){
  const double a=std::abs(value),gap=a==std::numeric_limits<double>::max()?a-std::nextafter(a,0.):std::nextafter(a,INFINITY)-a;
  return gap/scale<=tol;
 }
+// Clang 19 for arm64 (and AppleClang 17) miscompiles log1pmx below when its SLP
+// vectorizer meets fused multiply-adds: second derivatives were off by 1e-4.
+// Clang 18 and 20 are correct. Keeping the products unfused avoids the bug (#127).
+#if defined(__clang__)
+#define CPPUNIV_JET_UNFUSED _Pragma("clang fp contract(off)")
+#else
+#define CPPUNIV_JET_UNFUSED
+#endif
 struct Jet {
  double v=0,mass=0; std::array<double,4> g{}; std::array<double,16> h{};
  Jet(double value=0):v(value),mass(std::abs(value)){}
@@ -25,8 +33,8 @@ struct Jet {
 inline Jet operator+(const Jet& a,const Jet& b){Jet c(a.v+b.v);c.mass=a.mass+b.mass;for(int i=0;i<4;++i)c.g[i]=a.g[i]+b.g[i];for(int i=0;i<16;++i)c.h[i]=a.h[i]+b.h[i];return c;}
 inline Jet operator-(const Jet& a){Jet c(-a.v);for(int i=0;i<4;++i)c.g[i]=-a.g[i];for(int i=0;i<16;++i)c.h[i]=-a.h[i];return c;}
 inline Jet operator-(const Jet& a,const Jet& b){return a+-b;}
-inline Jet operator*(const Jet& a,const Jet& b){Jet c(a.v*b.v);for(int i=0;i<4;++i){c.g[i]=a.g[i]*b.v+a.v*b.g[i];for(int j=0;j<4;++j)c.h[4*i+j]=a.h[4*i+j]*b.v+a.v*b.h[4*i+j]+a.g[i]*b.g[j]+a.g[j]*b.g[i];}return c;}
-inline Jet chain(const Jet& a,double v,double d,double dd){Jet c(v);for(int i=0;i<4;++i){c.g[i]=d*a.g[i];for(int j=0;j<4;++j)c.h[4*i+j]=d*a.h[4*i+j]+dd*a.g[i]*a.g[j];}return c;}
+inline Jet operator*(const Jet& a,const Jet& b){CPPUNIV_JET_UNFUSED Jet c(a.v*b.v);for(int i=0;i<4;++i){c.g[i]=a.g[i]*b.v+a.v*b.g[i];for(int j=0;j<4;++j)c.h[4*i+j]=a.h[4*i+j]*b.v+a.v*b.h[4*i+j]+a.g[i]*b.g[j]+a.g[j]*b.g[i];}return c;}
+inline Jet chain(const Jet& a,double v,double d,double dd){CPPUNIV_JET_UNFUSED Jet c(v);for(int i=0;i<4;++i){c.g[i]=d*a.g[i];for(int j=0;j<4;++j)c.h[4*i+j]=d*a.h[4*i+j]+dd*a.g[i]*a.g[j];}return c;}
 inline Jet inverse(const Jet& a){return chain(a,1/a.v,-1/(a.v*a.v),2/(a.v*a.v*a.v));}
 inline Jet operator/(const Jet& a,const Jet& b){return a*inverse(b);}
 inline Jet exp(const Jet& a){double v=std::exp(a.v);return chain(a,v,v,v);}

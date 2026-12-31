@@ -72,6 +72,14 @@ at `117ecb380` passed all five Bhattacharjee groups and failed 13 of
 tracks the affected platforms. A successful run of the double-width
 proxy on x86-64 cannot establish native arm64 results.
 
+Clang 19 for arm64 miscompiles the second derivatives in
+[`sstd/local_accuracy.hpp`](../univariateML-cpp/include/cppunivariate/distributions/sstd/local_accuracy.hpp)
+when its SLP vectorizer meets fused multiply-adds. The `st` Hessian then has a relative error of
+1.5e-4, the same wrong digits as AppleClang 17 in that run. Clang 18, Clang 20 and GCC 13 are correct, and
+address and undefined-behaviour sanitizers find nothing. The products there are kept unfused under Clang.
+Cross-compiling with `clang++-19 --target=aarch64-linux-gnu` and running under `qemu-aarch64-static`
+reproduces the failure and the fix on Linux. It does not reproduce Apple's maths library.
+
 In the [earlier proxy study](research/evaluations/2026-10-30-long-double-report.md),
 the three Bhattacharjee coefficients differed from the native 80-bit
 golden by at most 1.61e-8 relatively. The score norm was 5.73e-6 against
