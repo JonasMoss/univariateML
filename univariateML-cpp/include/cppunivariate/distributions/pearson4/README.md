@@ -79,7 +79,8 @@ existence:
     concave. A constant sample can concentrate at infinite shape.
     With free scale the multiplicity of a sample value controls collapse.
     Proper unattained limits include normal and translated or reflected
-    inverse gamma laws. Global uniqueness is unknown in general.
+    inverse gamma laws. An attained fit is unique for almost every sample with
+    at least four distinct values. Ties remain possible for exceptional samples.
   reason: >-
     The shape statistics are the angle and the logarithm of the quadratic.
     They are linearly independent. A nonzero skew can produce several

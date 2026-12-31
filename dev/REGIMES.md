@@ -1548,12 +1548,12 @@ sged/certificate.hpp certifies free location with both shapes held (scale held o
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
 | all free | chi+lambda+psi | criterion | gamma, inverse gamma and Poisson limits | open | written | implemented |
-| chi | lambda+psi | criterion | inverse gamma and Poisson limits | open | written | implemented |
-| lambda | chi+psi | criterion | gamma, inverse gamma and Poisson limits | open | written | implemented |
-| psi | chi+lambda | criterion | gamma and Poisson limits | open | written | implemented |
-| chi+lambda | psi | criterion | inverse gamma mixture limit | open | written | implemented |
-| chi+psi | lambda | criterion | zero sample limit | open | written | implemented |
-| lambda+psi | chi | criterion | gamma mixture limit | open | written | implemented |
+| chi | lambda+psi | criterion | inverse gamma and Poisson limits | explicit tie; finite procedure open | written | implemented |
+| lambda | chi+psi | criterion | gamma, inverse gamma and Poisson limits | explicit tie; finite procedure | written | implemented |
+| psi | chi+lambda | criterion | gamma and Poisson limits | explicit tie; finite procedure open | written | implemented |
+| chi+lambda | psi | criterion | inverse gamma mixture limit | explicit tie; finite procedure | written | implemented |
+| chi+psi | lambda | criterion | zero sample limit | explicit tie; finite procedure | written | implemented |
+| lambda+psi | chi | criterion | gamma mixture limit | explicit tie; finite procedure | written | implemented |
 | chi+lambda+psi | — | — | — | — | ungraded | evaluation |
 
 <details>

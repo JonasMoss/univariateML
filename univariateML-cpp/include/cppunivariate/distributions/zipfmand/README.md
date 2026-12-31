@@ -69,8 +69,10 @@ existence:
   statement: >-
     A free support endpoint equals the largest observed rank whenever a maximum
     exists. With shift held and at least two ranks, a free exponent has a unique
-    solution except when all observations equal the same endpoint. Joint
-    existence and uniqueness depend on the sample.
+    solution except when all observations equal the same endpoint. With the
+    exponent held, some samples have two global shifts at a particular held
+    value. With both free, an attained law is unique for three ranks and
+    uniqueness is open for four or more.
   reason: >-
     Increasing the endpoint increases the normalizer at fixed coefficients.
     The exponent score decreases strictly. The free shift profile can
@@ -113,6 +115,10 @@ flag. An undecided comparison stops the fit.
 
 At $N=1$ all regular coefficients are unidentified. At $s=0$ every shift
 gives the same law. The returned maximizing box records such flat directions.
+A further flat case has $s=-1$ held, an odd $N\geq3$ held and every observation
+at the middle rank. Every shift is then a maximizer although the laws differ
+([proof](../../../../../dev/research/seven-families/zipfmand-uniqueness.md#finite-procedure)).
+The fit reports this case as unresolved.
 At $N=2$ with both coefficients free and unequal positive frequencies
 $n_1,n_2$, the maximizing curve satisfies
 $s\log((v+2)/(v+1))=\log(n_1/n_2)$. The fit returns this curve as a

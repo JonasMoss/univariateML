@@ -89,7 +89,9 @@ existence:
     All-zero samples have only a limiting fit when any coefficient is free.
     For a positive sample supported on one or two adjacent counts, the
     supremum with at least two free coefficients is the Poisson fit.
-    More general samples can have competing limiting laws.
+    More general samples can have competing limiting laws. For every proper
+    choice of free coefficients some samples have two global fits at a
+    particular held value. Uniqueness with everything free is open.
   reason: >-
     At the adjacent-count Poisson fit, all directions toward a nondegenerate
     mixing distribution have negative likelihood derivative. A diverging
@@ -155,7 +157,9 @@ the Poisson limit once the log-intensity curvature exceeds 1000 and
 the gap per observation falls below 0.001. An inseparable comparison
 with an interior fit, or a trial above all retained candidates by
 more than numerical slack, gives an unresolved outcome. No general
-global optimality guarantee follows from these checks.
+global optimality guarantee follows from these checks. The
+[uniqueness note](../../../../../dev/research/seven-families/sichel-uniqueness.md)
+gives samples with two global fits.
 
 ## Limits
 

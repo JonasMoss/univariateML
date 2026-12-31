@@ -65,8 +65,11 @@ are free. Adjacent counts with positive mean then select this limit by the
 same tangent comparison. Other limits include negative binomial and
 Poisson–inverse-gamma mixtures. With free index or free psi an all-zero
 sample has supremum one, unattained. Only the fully held evaluation
-asserts a singleton. Numerical solutions of the moment equations provide
-no general proof of uniqueness.
+asserts a singleton. Every proper free subset has an integer sample with
+[two global fits](../seven-families/sichel-uniqueness.md) at some held value.
+A finite procedure lists every maximizer with one coefficient free or with
+only the index held. It is missing when the index is free with one of the
+other coefficients. With everything free uniqueness is open.
 
 ## pearson4
 

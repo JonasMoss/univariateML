@@ -142,12 +142,12 @@ sas,delta+epsilon+sigma,mu,always,none,a.e. for n > 2 when attained; two-point t
 sas,delta+mu+sigma,epsilon,always,none,unique if attained,interior normal,closed,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
 sas,epsilon+mu+sigma,delta,criterion,constant cases,unique if attained,interior normal,atoms,full rank and compact widths,2026-12-29-sas-geometry.md;2026-12-29-sas.md
 sichel,all free,chi+lambda+psi,criterion,"gamma, inverse gamma and Poisson limits",open,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
-sichel,chi,lambda+psi,criterion,inverse gamma and Poisson limits,open,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
-sichel,lambda,chi+psi,criterion,"gamma, inverse gamma and Poisson limits",open,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
-sichel,psi,chi+lambda,criterion,gamma and Poisson limits,open,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
-sichel,chi+lambda,psi,criterion,inverse gamma mixture limit,open,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
-sichel,chi+psi,lambda,criterion,zero sample limit,open,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
-sichel,lambda+psi,chi,criterion,gamma mixture limit,open,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
+sichel,chi,lambda+psi,criterion,inverse gamma and Poisson limits,explicit tie; finite procedure open,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
+sichel,lambda,chi+psi,criterion,"gamma, inverse gamma and Poisson limits",explicit tie; finite procedure,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
+sichel,psi,chi+lambda,criterion,gamma and Poisson limits,explicit tie; finite procedure open,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
+sichel,chi+lambda,psi,criterion,inverse gamma mixture limit,explicit tie; finite procedure,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
+sichel,chi+psi,lambda,criterion,zero sample limit,explicit tie; finite procedure,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
+sichel,lambda+psi,chi,criterion,gamma mixture limit,explicit tie; finite procedure,interior normal for exact MLE,GIG mixture,open,2026-12-30-seven-families.md
 sinexp,all free,freq,binary64 criterion,unattained on distinct values,infinite if attained on binary64,unattained a.s. from n=2,weakly compact and Hellinger closed with separated escape,uniform local normality and finite band threshold,2026-12-29-singular-experiments.md;2026-12-29-teaching.md;2026-12-29-geometry-checks.md
 ssqnorm,all free,mu+sigma,unbounded,location pole,no finite MLE,"no MLE, location estimable at n^-2",weak location atoms and Hellinger closed,Poisson location experiment and rank-calibrated intervals with independent scale shift,2026-12-29-singular-experiments.md;2026-12-29-teaching.md;2026-12-29-geometry-checks.md
 ssqnorm,mu,sigma,criterion,infinite at hit,unique if attained,exact chi-square pivot,weak location atoms and Hellinger closed,exact scale affinity,2026-12-29-singular-experiments.md;2026-12-29-teaching.md;2026-12-29-geometry-checks.md
