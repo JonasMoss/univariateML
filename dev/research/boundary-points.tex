@@ -134,8 +134,8 @@ With only $o(t)$ pointwise remainders, the remainder is only $o(t)$.
 Apply $\log(1+z)=z+O(z^2)$ at the finitely many observations and sum.
 \end{proof}
 DQM is an integral assertion and does not supply these pointwise bounds.
-Even a smooth density path $p_t=g(1+t h+t^{3/2}a)$ with bounded mean-zero
-$h,a$ violates the proposed $O(t^2)$ remainder when $a(x_i)\ne0$.
+Even a one-sided $C^1$ density path $p_t=g(1+t h+t^{3/2}a)$ with bounded mean-zero
+$h,a$ violates the proposed $O(t^2)$ remainder when $\sum_i a(x_i)\ne0$.
 Changing densities on null sets is a further obstruction to any assertion
 about \emph{every} fixed sample based only on laws.
 For a stronger example fix $x_0\in(0,1)$, a bounded mean-zero $h$ on
@@ -296,7 +296,8 @@ For $b=-k\log(1/k)/\alpha$ one instead has
 \]
 Its logarithm is uniformly
 $O(k\log(1/k))$ on $S$, so $A=O(k^2\log^2(1/k))=o(\sigma)$.
-Nevertheless its endpoint correction is order $k$, not identically zero.
+Its log density ratio at the endpoint is $k\log k+O(k)$. The localized factor
+$(1+ke^{-\alpha y/k})^{-k-1}$ contributes the order $k$ part.
 The outside mass concentrates in a shrinking neighborhood of zero. Thus its
 normalized secants have no strong limit: any possible outside limit would
 be supported on the null singleton, while $A/H^2\to0$.
@@ -344,6 +345,15 @@ In particular its span has dimension two. The collinear coordinate scores
 at $(u,k)=(0,0)$ do not describe its full Hellinger geometry.
 \end{theorem}
 \begin{proof}
+First, every approach has $(u,k)\to(0,0)$. Hellinger convergence gives
+convergence of each atom. If $N$ had a bounded subsequence, the limit would
+have finite support, contradicting the positive Poisson atoms. Hence $k\to0$.
+Next,
+\[
+ \frac{p(1)}{p(0)}=\frac{\mu}{1+\mu\{u(1-k)-k\}}\to\mu
+\]
+forces $u\to0$.
+
 The exact ratio and zero probability are
 \[
  \frac{p(x+1)}{p(x)}=\frac{\mu}{x+1}
@@ -377,7 +387,9 @@ beyond this cutoff have mass $O(r^K)$ for arbitrarily large fixed $K$ by
 choosing a fixed exponential moment and $L$. This proves \eqref{eq:bbexp}
 and the noncancelling expansion in $L^2$.
 
-The leading quadratic and cubic polynomials are linearly independent. Their
+Since $\|C_2\sqrt g\|^2=2\mu^2$, $\|C_3\sqrt g\|^2=6\mu^3$ and the two are
+orthogonal, the Gram determinant of $C_2\sqrt g,A_2\sqrt g$ is $4\mu^5/3>0$.
+Their
 norm prevents an additional cancellation, so every nonzero contingent limit
 is in the asserted half-plane. Conversely $u=k+\beta k^2$ gives any finite
 ratio of the quadratic to cubic coefficients in \eqref{eq:bbexp}; the paths
@@ -432,23 +444,48 @@ $H^2\le\|p-g\|_1\le2H$. Their closures need not agree with weak or
 information-divergence closures. Exponential-family results cannot be
 transferred to Burr or BB without establishing their hypotheses.
 
-\paragraph{A candidate repair (unverified, 2026-11-03).}
+\paragraph{A candidate repair (fails without a specified face).}
 Two features of the counterexamples suggest where the draft went wrong.
 First, the likelihood is linear in the inside-support perturbation, while
-the Hellinger distance is quadratic in it. In Example~\ref{ex:leak} the
+the squared Hellinger distance is quadratic in it. In Example~\ref{ex:leak} the
 inside change is of order $\sqrt A=t^{3/2}$ and the leakage is
 $\sigma=t^2$, so $A=o(\sigma)$ yet $\sigma=o(\sqrt A)$. The comparison
 that matters for likelihood is the pointwise inside change against
 $\sigma$, as in condition~\eqref{eq:conditional} of
-Theorem~\ref{th:leak}, not $A$ against $\sigma$. Second, the Burr
-cluster set $[0,1]$ comes from paths that also move along the Pareto
-family. Measured against the nearest point of the limit family rather
-than a fixed $g_\alpha$, the leakage of those paths dominates. A repaired
-classification would therefore measure leakage relative to the limit
-family (the face), and compare it with the pointwise first-order inside
-change at that nearest point. Whether this yields a well-posed,
-parametrization-free definition with the intended likelihood
-consequences is open.
+Theorem~\ref{th:leak}, not $A$ against $\sigma$. Second, the Burr cluster set $[0,1]$ comes from paths that also move along
+the Pareto family. With the endpoint fixed and the rate matched, leakage
+dominates. This fails if the face endpoint is free as well.
+
+\begin{example}[Mixed leakage at the nearest face member]\label{ex:nearest}
+Fix $\alpha$ and take the Burr path with $b=-k\log(1/k)/\alpha$. Consider the
+face $g_{\alpha,s}(y)=\alpha e^{-\alpha(y-s)}\mathbf1_{y\ge s}$ with $s$ free.
+Write $s=b+kz/\alpha$ and $w(v)=1/(1+e^{-v})$. The outside mass is
+$\sigma=1-(1+e^z)^{-k}$. Scaling $v=\alpha(y-b)/k$ gives, uniformly for
+bounded $z$,
+\[
+ \frac{H^2(p_k,g_{\alpha,s})}{k}\longrightarrow
+ C(z)=\log(1+e^z)+\int_z^\infty\{\sqrt{w(v)}-1\}^2\,dv,
+ \qquad C'(z)=2\sqrt{w(z)}-1 .
+\]
+The unique minimum of $C$ is at $z_*=-\log3$. The nearest member exists, is
+unique and has $z\to z_*$. Indeed the affinity
+$J(s)=\int_s^\infty\sqrt{p_k(y)g_{\alpha,s}(y)}\,dy$ satisfies
+$J'(s)=\alpha J(s)/2-\sqrt{\alpha p_k(s)}$. Strict log-concavity of $p_k$ makes
+$J(s)/\sqrt{p_k(s)}$ strictly decreasing, so $J$ has at most one stationary
+point. It vanishes at both ends, and the limit $C$ locates the maximum.
+At the nearest member
+\[
+ \sigma/k\to\log\tfrac43,\qquad A/k\to\log\tfrac{81}{64},\qquad
+ H^2/k\to\log\tfrac{27}{16},\qquad
+ R\to\frac{\log(4/3)}{\log(27/16)}\approx0.5498 .
+\]
+Leakage there is mixed. The rate is held here; the nearest member when both
+rate and endpoint are free has not been computed.
+\end{example}
+
+A repair relative to the face must therefore specify the face, the metric,
+existence and selection of the nearest member, and a separate pointwise
+likelihood argument. Hellinger projection alone is not enough.
 
 \paragraph{What remains open.}
 No exhaustive classification of the 99 dossiers is claimed here. The
