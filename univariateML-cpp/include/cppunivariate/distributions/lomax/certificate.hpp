@@ -7,7 +7,14 @@ namespace cppunivariate {
 namespace lomax_cert_detail {
 constexpr double margin = 1e-8;
 struct Value { double y, logy, weight; };
-struct Point { double z, A, B, C, h, score, error; };
+// score_error bounds the arithmetic error of the score at this point.
+// When every p is at most 1/2, small is set and T=A-B, D=E[p^2] and
+// K=2T-D are positive sums without cancellation.
+struct Point {
+  double z, A, B, C, h, score, error, score_error=0;
+  bool small=false;
+  double T=0, D=0, K=0;
+};
 struct Segment {
   Point a,b; double upper;
   bool operator<(const Segment& v) const { return upper<v.upper; }
@@ -21,15 +28,34 @@ struct Sum {
 struct Data {
   std::vector<Value> values;
   double logmean=0, logubar=0, second=0, error=0;
+  double ratio_error=0;  // allowance for quantities that use only y = x/mean
 };
+// With p=r/(1+r), log1p(r)-p = p^2/2 + p^3*U and U = sum_j p^j/(j+3).
+// At p<=1/2 the omitted terms are below epsilon relative to U.
+inline int series_terms(double p) {
+  return 1+static_cast<int>(std::ceil(std::log(std::numeric_limits<double>::epsilon()/4)/std::log(p)));
+}
+inline double cubic_series(double p,int terms) {
+  double sum=0;
+  for(int j=terms;j>=0;--j)sum=sum*p+1./(j+3);
+  return sum;
+}
 inline Point evaluate(const Data& d,double z) {
-  Sum a,b,c,delta,first;
+  Sum a,b,c,delta,first,square,cubic;
   const double q=std::exp(z);
+  // Values are sorted, so this puts every p at or below 1/2.
+  const double top=z+d.values.back().logy;
+  const bool small=top<=0;
+  const int terms=small?series_terms(std::exp(top)/(1+std::exp(top))):0;
   for(const auto& v:d.values) {
     const double w=z+v.logy, e=std::exp(-std::abs(w));
     const double p=w>=0?1/(1+e):e/(1+e);
     a.add(v.weight*(std::max(w,0.)+std::log1p(e)));
     b.add(v.weight*p);c.add(v.weight*p*(1-p));
+    if(small) {
+      square.add(v.weight*p*p);
+      cubic.add(v.weight*2*p*p*p*cubic_series(p,terms));
+    }
     if(z < -12) {
       const double r=q*v.y;
       // Taylor remainder bounded by r^5/6 below 1e-4.
@@ -40,7 +66,14 @@ inline Point evaluate(const Data& d,double z) {
   double h=z-std::log(a.value)-a.value;
   if(z < -12) h=-std::log1p(delta.value+first.value-1)-a.value;
   const double error=d.error*(1+std::abs(z)+std::abs(std::log(a.value))+a.value);
-  return {z,a.value,b.value,c.value,h,1-b.value/a.value-b.value,error};
+  // 1-B/A cancels at small rates. There T=A-B is summed directly, so the
+  // error is relative to T/A and B instead of absolute.
+  if(small) {
+    const double T=(square.value+cubic.value)/2,lift=T/a.value;
+    return {z,a.value,b.value,c.value,h,lift-b.value,error,4*d.ratio_error*(lift+b.value),
+      true,T,square.value,cubic.value};
+  }
+  return {z,a.value,b.value,c.value,h,1-b.value/a.value-b.value,error,4*d.error};
 }
 inline double upper(const Data& d,const Point& a,const Point& b) {
   // h'' >= -5/4, so h lies below its chord plus 5*(b-a)^2/32.
@@ -61,15 +94,35 @@ inline double curvature_upper(const Data& d,const Point& a,const Point& b) {
   if(!(al>0))return INFINITY;
   return bh*bh/(al*al)-cl/ah-cl+d.error;
 }
+// True only if h' can change sign at most once on [a,b], from + to -.
+// Either h''<0 throughout, or h''-h' = (T/A)^2+D-K/A < 0 throughout, which
+// makes exp(-z)*h' strictly decreasing. A, T, D and K increase with z. At small
+// rates every term of the second form is of order q^2, like its sum.
+inline bool one_crossing(const Data& d,const Point& a,const Point& b) {
+  if(curvature_upper(d,a,b)< -4*d.error)return true;
+  if(!b.small || !(a.A>0))return false;
+  const double ratio=b.T/a.A,rise=ratio*ratio+b.D,fall=a.K/b.A;
+  return rise-fall< -8*d.ratio_error*(rise+fall);
+}
+// True only if h'=T/A-B has one strict sign throughout [a,b].
+inline bool signed_score(const Data& d,const Point& a,const Point& b) {
+  const double al=a.A*(1-d.error),ah=b.A*(1+d.error);
+  const double bl=a.B*(1-d.error),bh=b.B*(1+d.error);
+  if(al>0 && (1-bh/al-bh>4*d.error || 1-bl/ah-bl< -4*d.error))return true;
+  if(!b.small || !(a.A>0))return false;
+  const double low=a.T/b.A,high=b.T/a.A,pad=4*d.ratio_error;
+  return low-b.B>pad*(low+b.B) || high-a.B< -pad*(high+a.B);
+}
 struct Root {
   double lo=0,hi=0,rootlo=0,roothi=0,lambda=NAN,kappa=NAN,h=-INFINITY,error=0;
   double value_upper=INFINITY;
   bool valid=false;
 };
 inline double root_value_upper(const Point& center,double left,double right,double error) {
-  // Concavity on the signed bracket bounds the profile by its tangent.
+  // On the signed bracket h' or exp(-z)*h' decreases, so its size between the
+  // center and the maximum is at most exp(radius) times that at the center.
   const double radius=std::max(center.z-left,right-center.z);
-  const double upper=center.h+center.error+radius*(std::abs(center.score)+4*error);
+  const double upper=center.h+center.error+radius*std::exp(radius)*(std::abs(center.score)+center.score_error);
   return upper+error*(1+std::abs(upper));
 }
 inline bool can_displace(const Root& trial,const Root& incumbent) {
@@ -80,16 +133,15 @@ inline bool can_displace(const Root& trial,const Root& incumbent) {
 inline Root isolate(const Data& d,Point a,Point b,int maxit) {
   maxit = static_cast<int>(solver_budget(maxit));
   Root r;
-  if(!(a.score>4*d.error && b.score< -4*d.error && curvature_upper(d,a,b)< -4*d.error))return r;
+  if(!(a.score>a.score_error && b.score< -b.score_error && one_crossing(d,a,b)))return r;
   r.lo=a.z;r.hi=b.z;
   // Endpoint score errors grow as B/A, but B/A <= 1 identically.
   // Stop only with signed endpoints and a narrow root enclosure.
   Point left=a,right=b;
   for(int j=0;j<maxit;++j) {
     const Point mid=evaluate(d,(left.z+right.z)/2);
-    const double se=4*d.error;
-    if(mid.score>se) left=mid;
-    else if(mid.score< -se) right=mid;
+    if(mid.score>mid.score_error) left=mid;
+    else if(mid.score< -mid.score_error) right=mid;
     else {
       // Widen about the proposal until both signs can be certified.
       double center=mid.z;
@@ -102,12 +154,12 @@ inline Root isolate(const Data& d,Point a,Point b,int maxit) {
       }
       const Point proposal=evaluate(d,center);
       const double slope=proposal.B*proposal.B/(proposal.A*proposal.A)-proposal.C/proposal.A-proposal.C;
-      double radius=std::max(1e-10,5*d.error/std::abs(slope));
+      double radius=std::max(1e-10,1.25*proposal.score_error/std::abs(slope));
       bool signed_box=false;
       for(int k=0;k<maxit;++k,radius*=2) {
         if(center-radius<=a.z || center+radius>=b.z)break;
         const Point l=evaluate(d,center-radius),h=evaluate(d,center+radius);
-        if(l.score>se && h.score< -se){left=l;right=h;signed_box=true;break;}
+        if(l.score>l.score_error && h.score< -h.score_error){left=l;right=h;signed_box=true;break;}
       }
       if(!signed_box)return r;
     }
@@ -192,6 +244,8 @@ inline LomaxResult fit(span x,double tol,int maxit) {
     d.values.push_back({y,ly,weight});logs.add(weight*ly);seconds.add(weight*y*y);i=j;
   }
   d.error+=256*std::numeric_limits<double>::epsilon()*maxlog*(1+n*std::numeric_limits<double>::epsilon());
+  // The common factor in x cancels in y, so |log(largest)| is not needed.
+  d.ratio_error=256*std::numeric_limits<double>::epsilon()*(1+std::abs(std::log(mean.value))+maxlog)*(1+n*std::numeric_limits<double>::epsilon());
   d.logubar=-logs.value;d.second=seconds.value;
   // Left tail: A >= q-q^2 E[y^2]/2, hence h <= -log(1-q E[y^2]/2).
   // Right tail: A >= z + E[log y], hence h <= logubar-log(z-logubar).
@@ -229,18 +283,16 @@ inline LomaxResult fit(span x,double tol,int maxit) {
     if(s.upper<target)continue;
     // A differentiable global maximum in the compact interior must have
     // zero score, including at an artificial subdivision boundary.
-    const double al=s.a.A*(1-d.error),ah=s.b.A*(1+d.error);
-    const double bl=s.a.B*(1-d.error),bh=s.b.B*(1+d.error);
-    if(al>0 && (1-bh/al-bh>4*d.error || 1-bl/ah-bl< -4*d.error))continue;
-    if(s.b.z-s.a.z<.25 && curvature_upper(d,s.a,s.b)< -4*d.error &&
-       (s.a.score< -4*d.error || s.b.score>4*d.error))continue;
+    if(signed_score(d,s.a,s.b))continue;
+    if(s.b.z-s.a.z<.25 && one_crossing(d,s.a,s.b) &&
+       (s.a.score< -s.a.score_error || s.b.score>s.b.score_error))continue;
     if(work>=budget)return budget_stop(s.upper);
     if(s.b.z-s.a.z<.25) {
       Root trial=isolate(d,s.a,s.b,maxit);
       // A root may lie on a subdivision boundary whose score enclosure
       // contains zero. Descendants alone would then never have two signed
       // endpoints. An overlapping neighborhood closes that dependency.
-      if(!trial.valid && s.a.score>=-4*d.error && s.b.score<=4*d.error) {
+      if(!trial.valid && s.a.score>=-s.a.score_error && s.b.score<=s.b.score_error) {
         const double width=s.b.z-s.a.z;
         const Point left=evaluate(d,std::max(lo,s.a.z-width));
         const Point right=evaluate(d,std::min(hi,s.b.z+width));
@@ -250,7 +302,7 @@ inline LomaxResult fit(span x,double tol,int maxit) {
       }
       if(can_displace(trial,root)) {
         root=trial;
-        // This whole segment is strictly concave and has exactly one root.
+        // one_crossing holds on this whole segment, so it has exactly one root.
         continue;
       }
     }

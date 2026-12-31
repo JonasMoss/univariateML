@@ -227,8 +227,9 @@ errors are in logistic fits with scale near $10^{-9}$, where the location is cor
 the last bit of a double. All 115 samples without an MLE give an explicit message.
 
 The exception is `lomax-38`, the triple $(8,500,1910)$. The MLE has shape 121.7 and beats the exponential
-limit by $1.2\times10^{-6}$. The fitter reports that its comparisons are unresolved.
-That is a reported failure and not a wrong answer, but the estimate exists.
+limit by $1.2\times10^{-6}$. When the study was run, the fitter reported that its comparisons were unresolved.
+That was a reported failure and not a wrong answer. It has since been fixed and the fitter returns the MLE
+([issue 178](https://github.com/JonasMoss/univariateML/issues/178)).
 
 This is a consistency check and not a competition entry. The samples were chosen around the
 failures this library was designed to handle.

@@ -170,13 +170,34 @@ curvature upper bound is negative, a negative left score or positive
 right score also excludes stationary points on that whole interval.
 This derivative exclusion is needed near a shallow winner, where the
 likelihood difference at a neighborhood edge can be smaller than the
-floating-point allowance despite a well-resolved score. Candidate neighborhoods are removed only after a termwise bound
-proves $h''<0$ throughout and signed endpoint scores isolate their unique
+floating-point allowance despite a well-resolved score.
+
+Both derivative bounds cancel when $q$ is small. $B/A$ is close to one, and
+$h''$ is a difference of terms of order one. When every $p_i\le1/2$ the
+certificate therefore also uses the positive sums $D=\overline{p^2}$,
+$T=A-B$ and $J=2T-D=2\overline{\sum_{j\ge3}p^j/j}$, which satisfy
+
+$$h'=\frac TA-B,\qquad h''-h'=\Bigl(\frac TA\Bigr)^2+D-\frac JA.$$
+
+The second identity follows from $A'=B$, $B'=B-D$ and $T'=D$. Since
+$(e^{-z}h')'=e^{-z}(h''-h')$, a negative right side on an interval makes
+$e^{-z}h'$ strictly decreasing. Then $h'$ changes sign at most once, from
+positive to negative, exactly as when $h''<0$. All of $A$, $B$, $T$, $D$ and $J$
+increase with $z$, so endpoint values bound both expressions on an interval.
+The terms of $h'$ are of order $q$ and those of $h''-h'$ of order $q^2$, so their
+errors are relative to those sizes. Without this form a maximum just above the
+exponential limit needs intervals too narrow for the budget. The sample
+$(8,500,1910)$, whose gap is $3.8\times10^{-7}$ per observation, failed for that reason
+([issue 178](https://github.com/JonasMoss/univariateML/issues/178)).
+
+Candidate neighborhoods are removed only after one of the two bounds
+proves $h''<0$ or $h''-h'<0$ throughout and signed endpoint scores isolate their unique
 stationary maximum. Overlapping neighborhoods allow isolation when a
 root lies on a subdivision boundary with an uncertain score sign.
 A retained root may be displaced only when a new feasible likelihood lower
 bound exceeds the padded tangent upper bound over the old root's signed
-bracket. The old point value alone cannot exclude the old bracket.
+bracket. The slope in that bound is multiplied by $e^r$ for a bracket of radius $r$, which
+covers the case where only $e^{-z}h'$ is known to decrease. The old point value alone cannot exclude the old bracket.
 A narrow signed bracket of width below $7\times10^{-7}$
 in $z$ encloses both coefficients to that relative accuracy, since
 $d\log A/dz=B/A\le1$. Newton refines the returned center using the analytic profile score and curvature. The relative rate correction and the induced log-kappa correction must both be below one quarter of the requested tolerance, with contraction across the last corrections or corrections at rounding level. A signed local bracket can instead establish both coefficient bounds when arithmetic noise prevents observable contraction. The local refinement runs after selection of the globally certified basin and starts from the certified point, at any rate. The refined point is accepted only if it still agrees with that point. Otherwise the certified point is returned when a signed local bracket encloses it to the requested tolerance, and the fit fails when it does not.
@@ -223,7 +244,11 @@ $\eta=256\epsilon(1+|\log x_{\max}|+|\log\overline{x/x_{\max}}|+\max_i|\log y_i|
 compression are used throughout the certificate. A gap evaluation receives
 absolute allowance $\eta(1+|z|+|\log A|+A)$; positive moments receive relative
 allowance $\eta$, score signs require $4\eta$, curvature signs require
-$4\eta$, and the left-tail bound receives $4\eta$. These allowances assume
+$4\eta$, and the left-tail bound receives $4\eta$.
+The small-rate forms use $\eta_0=256\epsilon(1+|\log\overline{x/x_{\max}}|+\max_i|\log y_i|)
+(1+n\epsilon)$, because the common scale of the data cancels in $y$. Their allowances are
+$4\eta_0(T/A+B)$ for $h'$ and $8\eta_0\{(T/A)^2+D+J/A\}$ for $h''-h'$. The power series
+are cut where the omitted terms are below $\epsilon$ relative to the sum. These allowances assume
 ordinary binary64 arithmetic and elementary functions accurate within
 $8\epsilon\max(1,|f|)$, with relative accuracy for positive exp/log1p results before underflow,
 and underflow error below the displayed absolute

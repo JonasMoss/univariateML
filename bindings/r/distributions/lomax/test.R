@@ -290,3 +290,8 @@ test_that("only the exact constant sample certifies the exponential limit", {
   expect_identical(stop_for(rep(1, 5))$certified, TRUE)
   expect_identical(stop_for(c(1, 28))$certified, FALSE)
 })
+
+## A maximum just above the exponential limit (issue 178).
+expect_equal(as.numeric(mllomax(c(8, 500, 1910))),
+  c(1.0281809273528165e-05, 121.66486432079749), tolerance = 1e-9)
+expect_error(mllomax(c(9, 500, 1910)), class = "univariateML_limit")

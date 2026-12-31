@@ -426,3 +426,48 @@ TEST_CASE("lomax: a higher point alone cannot displace an isolated maximum") {
   trial.h=center.h+8e-12;
   CHECK(cert::can_displace(trial,retained));
 }
+
+// Profile maximum by mpmath (mp.dps=60): findroot on 1-B/A-B near log(rate)=-11.5.
+// It beats the exponential limit by 3.8e-7 per observation (issue #178).
+TEST_CASE("lomax: weak maximum near the exponential limit is certified") {
+  const double lambda=1.0281809273528165e-05,kappa=121.66486432079749;
+  for(double scale:{1.,1e200,1e-200}) {
+    const std::vector<double> x{8*scale,500*scale,1910*scale};
+    const auto r=cppunivariate::lomax_mle(mltest::as_span(x),1e-10,1000);
+    REQUIRE(r.status==cppunivariate::LomaxStatus::Ok);
+    CHECK(r.lambda*scale==doctest::Approx(lambda).epsilon(1e-10).scale(0));
+    CHECK(r.kappa==doctest::Approx(kappa).epsilon(1e-10).scale(0));
+    CHECK(r.logLik+3*std::log(scale)==doctest::Approx(-23.076250088673482).epsilon(1e-12).scale(0));
+    CHECK(r.iterations<5000);
+  }
+  const std::vector<double> below{7,500,1910},above{9,500,1910};
+  const auto a=cppunivariate::lomax_mle(mltest::as_span(below),1e-10,1000);
+  CHECK(a.status==cppunivariate::LomaxStatus::Ok);
+  CHECK(a.kappa==doctest::Approx(17.375847976).epsilon(1e-9).scale(0));
+  CHECK(cppunivariate::lomax_mle(mltest::as_span(above),1e-10,1000).status==
+        cppunivariate::LomaxStatus::ExponentialLimit);
+}
+
+TEST_CASE("lomax: small-rate sign tests agree with pointwise values") {
+  namespace cert=cppunivariate::lomax_cert_detail;
+  cert::Data d;
+  for(double v:{8.,500.,1910.}){const double y=v/806;d.values.push_back({y,std::log(y),1./3});d.second+=y*y/3;}
+  d.error=d.ratio_error=1e-12;
+  int crossing=0,signed_count=0;
+  for(double z=-14;z<4;z+=.05)for(double width:{1e-4,1e-3,.01,.1}) {
+    const auto a=cert::evaluate(d,z),b=cert::evaluate(d,z+width);
+    const bool one=cert::one_crossing(d,a,b),sign=cert::signed_score(d,a,b);
+    crossing+=one;signed_count+=sign;
+    double previous=INFINITY;int positive=0,negative=0;
+    for(int j=0;j<=20;++j) {
+      const auto p=cert::evaluate(d,z+width*j/20);
+      if(p.small)CHECK(std::abs(p.score-(1-p.B/p.A-p.B))<1e-9);
+      positive+=p.score>p.score_error;negative+=p.score< -p.score_error;
+      // Either h' or exp(-z)*h' decreases, so no negative sign precedes a positive one.
+      if(one && previous< -p.score_error)CHECK(p.score<=p.score_error);
+      previous=p.score;
+    }
+    if(sign)CHECK((positive==21 || negative==21));
+  }
+  CHECK(crossing>0);CHECK(signed_count>0);
+}
