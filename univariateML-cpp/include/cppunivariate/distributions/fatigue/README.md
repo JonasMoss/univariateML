@@ -27,8 +27,8 @@ params:
   domain: (-inf, inf)
   simulate: 0.0
   kind: threshold
-  advice: It must be finite and below every observation. The threshold cannot be estimated,
-    because the likelihood is then unbounded.
+  advice: Supply a finite threshold below every observation. With all three parameters
+    free the likelihood is unbounded. Estimation of mu with other holds is unsupported.
 r:
   density: dfatigue
   sampler: rfatigue
@@ -47,8 +47,8 @@ references:
 - 'Wolodzko, T. and Klinke, S. (2026). extraDistr: Additional Univariate and Multivariate Distributions. R package
   reference manual, version 1.10.0.5. https://cran.r-project.org/web/packages/extraDistr/extraDistr.pdf.'
 holds:
-- {held: [], status: no-mle, reason: 'The threshold mu cannot be estimated. With mu free, the likelihood is unbounded for every sample with a unique minimum, so no maximum likelihood estimate exists. Supply mu.'}
-- {held: [alpha], status: not-implemented, reason: 'The threshold mu is not estimated, even with alpha held. A maximum likelihood estimate exists in this case, but the package does not compute it. Supply mu.'}
+- {held: [], status: no-mle, reason: 'With alpha, beta and mu free the likelihood is unbounded at the sample minimum, including tied minima. Supply mu.'}
+- {held: [alpha], status: not-implemented, reason: 'Estimating mu with alpha held is not implemented. A maximum exists for nonconstant samples. Supply mu.'}
 - {held: [beta], status: not-implemented, reason: 'The threshold mu is not estimated, even with beta held. A maximum likelihood estimate exists for some held values of beta, but the package does not compute it. Supply mu.'}
 - {held: [alpha, beta], status: not-implemented, reason: 'The threshold mu is not estimated, even with alpha and beta held. Supply mu.'}
 fit_args:
@@ -80,8 +80,8 @@ key_references:
 existence:
   uniqueness: unknown
   statement: >-
-    With the threshold $\mu$ estimated, no MLE exists: the likelihood is
-    unbounded for every sample with a unique minimum. The threshold is
+    With all three parameters free, the likelihood is unbounded for
+    every nonempty finite sample, including tied minima. The threshold is
     therefore supplied. With $\mu$ known, the likelihood is unbounded only
     when all shifted observations $x - \mu$ are equal (or, with $\beta$ also
     held, all equal to $\beta$). If shape and scale are both free,
@@ -98,8 +98,8 @@ existence:
     Put $\beta = \varepsilon$, $\alpha^2 = s/\varepsilon$ and
     $\mu = \min_i x_i - c\varepsilon^2/s$ for fixed $s, c > 0$. As
     $\varepsilon \to 0$, half of the probability mass collapses onto the
-    smallest observation, whose log-density grows like $-2\log\varepsilon$,
-    while the other observations keep a finite log-density. The
+    minimum. Each observation there contributes $-2\log\varepsilon + O(1)$
+    and each larger observation keeps a finite log-density. The
     three-parameter lognormal has the same defect.
 ---
 
@@ -184,7 +184,8 @@ A completed cover with one decreasing score crossing identifies a singleton. Wit
 
 ## R notes
 
-`mu = NULL` stops with the reason above. Both held coefficients are used as given.
+With `mu = NULL`, leaving both other coefficients free gives `univariateML_nomle`
+with reason `unbounded`. Holding either or both gives `univariateML_unsupported`.
 
 ## Decision history
 

@@ -38,8 +38,9 @@ attributed with an independent mpmath value at the exact binary64 inputs
 (seam_reference.py, as in seam-check.py): reported off, density off, or both.
 --records writes one JSON line per evaluated item.
 """
-import argparse, collections, hashlib, json, math, os, re, shutil, subprocess, sys
+import argparse, collections, hashlib, json, math, os, shutil, subprocess, sys
 from pathlib import Path
+from density_adapters import density_adapters
 from strict_common import ROOT, HERE, add_arguments, load, mode_of, number, ratchet, relative, snapshot_module
 
 TOL = 1e-10
@@ -52,17 +53,7 @@ fs = snapshot_module()
 DISTS = fs.DISTS
 
 def adapters():
-    """Density call per family, from the d<id> lambda the family's test.cpp passes to check_dpqr_truth."""
-    out = {}
-    for folder in sorted(DISTS.iterdir()):
-        if not (folder/'golden.json').exists() or not (folder/'test.cpp').exists(): continue
-        part = (folder/'test.cpp').read_text().split('mltest::check_dpqr_truth("'+folder.name+'",')
-        if len(part) < 2: continue
-        sig, call = re.findall(r'\[\]\(([^\n]*?)\)\s*\{\s*return ([^;]+);\s*\}', part[1])[0]
-        names = [re.search(r'(\w+)\s*$', a)[1] for a in sig.split(',')]
-        mapping = dict(zip(names, ['x', 'p', 'log']))
-        out[folder.name] = re.sub(r'\b\w+\b', lambda m: mapping.get(m[0], m[0]), call)
-    return out
+    return density_adapters(DISTS)
 
 def laws():
     """Every C++ log density reachable here: id -> (header, call, parameter names, integer support)."""

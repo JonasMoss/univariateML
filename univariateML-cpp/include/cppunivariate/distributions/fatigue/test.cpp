@@ -11,6 +11,23 @@
 #define C_APPROX(x) doctest::Approx(x).epsilon(mltest::kTol)
 #define C_APPROX_FD(x) doctest::Approx(x).epsilon(mltest::kFdTol)
 
+TEST_CASE("fatigue: free threshold structural outcomes") {
+  const std::vector<double> x{-2, -2, 1};
+  const auto fit = [&](double alpha, double beta) {
+    return cppunivariate::outcome(cppunivariate::fatigue_mle_shifted(
+        mltest::as_span(x), NAN, 1e-10, 100, alpha, beta));
+  };
+  CHECK(fit(NAN, NAN).kind == cppunivariate::OutcomeKind::Nonexistence);
+  CHECK(fit(NAN, NAN).reason == cppunivariate::OutcomeReason::Unbounded);
+  CHECK(fit(1, NAN).reason == cppunivariate::OutcomeReason::Unsupported);
+  CHECK(fit(NAN, 1).reason == cppunivariate::OutcomeReason::Unsupported);
+  CHECK(fit(1, 1).reason == cppunivariate::OutcomeReason::Unsupported);
+  CHECK(fit(0, NAN).reason == cppunivariate::OutcomeReason::InvalidInput);
+  const std::vector<double> bad{1, INFINITY};
+  CHECK(cppunivariate::fatigue_mle_shifted(mltest::as_span(bad), NAN, 1e-10, 100).status
+        == cppunivariate::FatigueStatus::InvalidInput);
+}
+
 TEST_CASE("fatigue") {
   auto g = mltest::load_distribution_golden("fatigue");
   auto r = cppunivariate::fatigue_mle(mltest::as_span(g.data), mltest::kFitTol, mltest::kFitMaxit);

@@ -30,7 +30,7 @@ Usage:
 NATIVE and DOUBLE are snapshot directories or stored snapshot.jsonl.gz files;
 several can be given separated by commas (families and modifier routes).
 """
-import argparse, math, sys
+import argparse, json, math, sys
 from strict_common import add_arguments, archive_data, load, number, ratchet
 
 INVALID = ('empty', 'nan', 'inf', 'neginf')
@@ -84,11 +84,34 @@ def judge_one(mode, rows, data):
                     worst[1], worst[0], 'unflagged' if flag is None else 'certified' if flag else 'uncertified'))
     return failures
 
+def check_pair(native, double):
+    """An unmatched case must never pass the mode check or prune its known failure."""
+    problems = []
+    for mode, other, rows in [('native', double, native), ('double', native, double)]:
+        missing = other.keys() - rows.keys()
+        if missing:
+            problems.append(f'{len(missing)} missing from {mode}, e.g. {min(missing)}')
+    for key in sorted(native.keys() & double.keys()):
+        a, b = native[key], double[key]
+        if not all(isinstance(r.get('input_sha256'), str) and r['input_sha256'] for r in (a, b)):
+            problems.append(f'missing input_sha256 for {key}')
+            break
+        # Compare the stored input fields as well, including NaN observations.
+        if any(json.dumps(a.get(k), sort_keys=True) != json.dumps(b.get(k), sort_keys=True)
+               for k in ('input_sha256', 'held', 'mask', 'n', 'controls', 'data')):
+            problems.append(f'conflicting inputs for {key}')
+            break
+    if problems:
+        raise ValueError(f'native {len(native)}, double {len(double)}: ' + '; '.join(problems))
+
+
 def judge(native, double, data):
+    if double is not None:
+        check_pair(native, double)
     failures = judge_one('native', native, data)
     if double is not None:
         failures.update(judge_one('double', double, data))
-        for key in sorted(set(native) & set(double)):
+        for key in sorted(native):
             a, b = native[key]['result']['kind'], double[key]['result']['kind']
             if a != b and 'timeout' not in (a, b):
                 failures['|'.join(('mode', 'both')+key)] = 'native %s, double-only %s' % (a, b)
@@ -99,13 +122,18 @@ def main():
     ap.add_argument('native'); ap.add_argument('double', nargs='?')
     add_arguments(ap)
     args = ap.parse_args()
-    data = archive_data()
-    native = load(args.native); double = load(args.double) if args.double else None
-    failures = judge(native, double, data)
+    try:
+        seen_files = set()
+        native = load(args.native, 'native', seen_files)
+        double = load(args.double, 'double', seen_files) if args.double is not None else None
+        failures = judge(native, double, archive_data())
+    except (OSError, EOFError, ValueError, KeyError, TypeError) as error:
+        ap.error(f'invalid snapshot: {error}')
     # A listed failure counts as fixed only if its case was judged in this run.
     judged = {('native',)+k for k in native}
     if double is not None: judged |= {('double',)+k for k in double} | {('both',)+k for k in native}
-    print('%d cases judged%s' % (len(native), '' if double is None else ' in each of two modes'))
+    print(f'Cases judged: native {len(native)}' +
+          (f', double {len(double)}' if double is not None else ''))
     sys.exit(ratchet(failures, judged, lambda check: check in CHECKS, args, 'fit-judge'))
 
 if __name__ == '__main__': main()

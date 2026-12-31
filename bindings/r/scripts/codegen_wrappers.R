@@ -158,7 +158,9 @@ required_checks <- function(model) {
   fname <- paste0("ml", model$id)
   req <- Filter(function(p) isTRUE(p$required), model$params)
   if (!length(req)) return(character())
-  checks <- c(nl("  supplied <- match.call(", fname, "_, call = as.call(c(\n",
+  # Missing required arguments need advice. Explicit NULL requests a fit.
+  # Let the shared adapter validate the call and classify its outcome.
+  c(nl("  supplied <- match.call(", fname, "_, call = as.call(c(\n",
        "    list(quote(", fname, "_), x = quote(x)), list(...))))\n"),
     "  supplied_values <- list(...)\n",
     '  names(supplied_values) <- setdiff(names(supplied), c("", "x"))\n',
@@ -186,19 +188,6 @@ required_checks <- function(model) {
          encodeString(paste0(".", if (!is.null(p$advice)) paste0(" ",p$advice) else ""),quote='"'),
          "), call. = FALSE)\n  }\n")
     }, character(1)))
-  # Use the matched names so supported positional adapter calls keep working.
-  checks <- c(checks, "  dots <- as.list(supplied)[-1L]\n")
-  # An exact held-set structural exception can be diagnosed before conversion.
-  exceptions <- Filter(function(h) !length(setdiff(unlist(h$held), holdable_names(model))), model$holds)
-  for (h in exceptions) {
-    held <- unlist(h$held)
-    conditions <- vapply(holdable_names(model), function(p) {
-      if (p %in% held) nl("!is.null(dots[[\"",p,"\"]])") else nl("is.null(dots[[\"",p,"\"]])")
-    }, "")
-    checks <- c(checks, nl("  if (", paste(conditions,collapse=" && "), ") ml_fit_stop(",
-      encodeString(h$reason, quote='"'), ", call. = FALSE)\n"))
-  }
-  checks
 }
 
 # " with `mean = mu`, `sd = sigma`" for models with an r.args map.

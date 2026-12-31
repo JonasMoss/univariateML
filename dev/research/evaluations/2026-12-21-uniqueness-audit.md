@@ -1,9 +1,8 @@
 # Uniqueness audit against the stopping rule
 
-Every one of the 523 base regimes is compared with the
-[stopping rule of 2026-12-21](../../roadmap/decisions.md#2026-12-21): behaviour on an open set of samples needs an
-exact criterion, behaviour on a null set only a proof that it is null. Counts need a proof of uniqueness, or an explicit
-tie together with a finite procedure that finds every maximizer. Data are real numbers here. Nothing below concerns binary64.
+This audit applies the [mathematical completion rules](../../COMPLETION.md#mathematical-results)
+to 523 base regimes under the [decision of 2026-12-21](../../roadmap/decisions.md#2026-12-21).
+The audit concerns exact data and leaves binary64 behavior separate.
 
 **Result.** Under that rule the mathematics is finished for 518 of the 523 regimes. The other five are
 [count families with everything free](#open-count-regimes), where nobody has found a tie or ruled one out. A first

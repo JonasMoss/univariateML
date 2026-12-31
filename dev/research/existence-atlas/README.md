@@ -1,10 +1,22 @@
 # Existence atlas data
 
+Use the [completion rules](../../COMPLETION.md#mathematical-results) to
+assess a result. This page describes how to record the evidence.
+
 The [base overview](overview.md) describes the unmodified regimes and their
 proof inputs. The [modifier overview](modifier-overview.md) summarizes the
 [modifier atlas](modifier-atlas.csv). Regenerate both atlases and overviews
-with `python3 dev/tools/existence_atlas.py --overview`. Use `--check` to
-validate the saved outputs.
+with `python3 dev/tools/existence_atlas.py --overview`. Review the diff
+of the base overview. Use `--check` for the atlas data and modifier overview.
+
+The [Lean source check](../../tools/lean_sources.py) resolves each unmarked
+base and modifier citation by its qualified name in the specified file.
+Line numbers help locate a theorem and can drift. The uniqueness audit also
+checks its additional names under `UnivariateML`. The scanner follows the
+repository's explicit `theorem` and `lemma` declarations and namespace
+conventions. It cannot check compilation, axioms, or whether a statement
+proves the claim. See the [formal proof criteria](../../COMPLETION.md#lean-and-board-grades).
+Run `python3 dev/tools/test_lean_sources.py` for citation regressions.
 
 A family at `stage: dpqr` has no fitter. It enters the
 [board](../../BOARD.md) once its dossier has an `existence` block.
@@ -131,8 +143,8 @@ For a concrete regime, `coverage` is a JSON object keyed by question or
 Review the declaration against the written claim in the exact family,
 mask and modifier before assigning a grade. Use `full` when the statement
 proves the whole written claim, and `partial` for a narrower result.
-Leave helper coverage blank. The generator validates the theorem, source
-line and recorded Lean signature against the source, and checks that
+Leave helper coverage blank. The generator checks the qualified theorem
+name and recorded Lean signature against the source and checks that
 each graded key has a corresponding proof row. A full grade promotes
 the written claim to `lean` and supplies its theorem names as evidence.
 Partial evidence is recorded in the `*_lean_partial` fields or the

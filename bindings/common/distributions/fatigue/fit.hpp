@@ -30,11 +30,15 @@ inline FitResult fit_fatigue(cppunivariate::span x, Held alpha_arg = {}, Held be
       return overridden(std::move(out), static_cast<int>(res.status));
     return with_outcome(std::move(out), o, static_cast<int>(res.status),{{"alpha",alpha_arg.supplied},{"beta",beta_arg.supplied},{"mu",mu_arg.supplied}});
   };
-  if(res.status==cppunivariate::FatigueStatus::Unsupported)return done(failure("The threshold mu cannot be estimated. With mu free, the likelihood is unbounded for every sample with a unique minimum, so no maximum likelihood estimate exists. Supply mu."));
-
+  if(res.status==cppunivariate::FatigueStatus::Unsupported)
+    return done(fail("Estimating mu with alpha or beta held is not implemented. Supply mu."));
 
   const auto nomle = [&](const std::string& format, const auto&... arguments) { return stop_failure(failure(binding_message(format, arguments...), warnings), {}, outcome_payload(o), {}); };
 
+  if (res.status == cppunivariate::FatigueStatus::InvalidInput && !mu.supplied)
+    return done(fail("Fatigue requires a nonempty finite sample and positive controls."));
+  if (res.status == cppunivariate::FatigueStatus::Unbounded && !mu.supplied)
+    return done(nomle("With alpha, beta and mu free the fatigue likelihood is unbounded at the sample minimum. Supply mu."));
   if (res.status == cppunivariate::FatigueStatus::InvalidInput)
     return done(fail("Fatigue observations must be finite and strictly above `mu`."));
   if(res.transformation_failure)

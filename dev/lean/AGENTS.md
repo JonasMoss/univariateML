@@ -1,7 +1,8 @@
 # Lean project rules
 
 Follow the [repository rules](../../AGENTS.md) for coordination, publication
-and CPU limits. See the [setup guide](README.md) for cloud and workstation commands.
+and CPU limits. Use the [completion rules](../COMPLETION.md#lean-and-board-grades)
+to report what a proof establishes and the [setup guide](README.md) for build commands.
 
 ## Scope
 

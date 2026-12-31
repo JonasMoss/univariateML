@@ -34,13 +34,24 @@ for(const c of cases) {
   for(let mask=0;mask<1<<names.length;mask++) {
    const held=Object.fromEntries(names.filter((_,i)=>mask>>i&1).map(k=>[k,c.g.estimates[k]]));
    const r=fit(held);
+   const rule=c.holds.find(h=>h.held.length===Object.keys(held).length && h.held.every(k=>k in held));
+   if(rule) {
+    const label=`${c.id} held ${rule.held.join('+') || 'none'}`;
+    const [kind,reason]=rule.status==='no-mle' ? ['nomle','unbounded'] : ['unsupported','unsupported'];
+    assert.ok(r.error,label);
+    assert.equal(r.kind,kind,label);
+    assert.equal(r.reason,reason,label);
+    const invalid=m['fit'+c.id](new Float64Array(),held,c.control);
+    assert.equal(invalid.kind,'invalid',label);
+    assert.equal(invalid.reason,'invalid-input',label);
+    continue;
+   }
    if(r.error) {
     if(c.id==='cmb' && !('size' in held) && !('nu' in held) && /not implemented for this sample|not excluded|work budget/i.test(r.error)) continue;
     if(c.id==='bbinom' && mask===0 && c.g.data.some(x=>x!==0) && r.kind==='unsupported' && r.error.startsWith('Estimating size together with both shapes is not implemented.')) continue;
     if(c.id==='hyper' && (!Object.keys(held).length || (Object.keys(held).length===1 && ('m' in held || 'k' in held))) && /numerical failure|not excluded/i.test(r.error)) continue;
-    const exceptions=c.holds.filter(h=>h.held.every(k=>k in held)&&(h.held.length===Object.keys(held).length||h.held.length&&!h.reason.includes('Estimating')));
-    const reasons=[...exceptions.map(h=>h.reason),...c.limits.map(l=>l.message||l.model&&`ml${l.model}`||l.name&&l.name.replace(/^shifted /,'').split(';')[0]||'')].filter(Boolean);
-    assert.ok(exceptions.length || reasons.some(s=>r.error.toLowerCase().includes(s.toLowerCase())),`${JSON.stringify(held)}: ${r.error}`);
+    const reasons=c.limits.map(l=>l.message||l.model&&`ml${l.model}`||l.name&&l.name.replace(/^shifted /,'').split(';')[0]||'').filter(Boolean);
+    assert.ok(reasons.some(s=>r.error.toLowerCase().includes(s.toLowerCase())),`${JSON.stringify(held)}: ${r.error}`);
    } else {
     for(const [k,v] of Object.entries(held)) assert.equal(r.estimates[k],v);
     assert.ok(names.filter(k=>!(k in held)).every(k=>Number.isFinite(r.estimates[k])));

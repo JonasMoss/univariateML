@@ -8,6 +8,19 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
 
 ## 2026-12-30
 
+- **Structural holds.** The [outcome rule](../COMPLETION.md#no-mle-or-unsupported)
+  applies after input validation in both bindings. The R wrapper used to
+  reject 21 proved cases before consulting the fitter. Explicit free
+  coefficients now reach the shared decision
+  ([#173](https://github.com/JonasMoss/univariateML/issues/173)).
+
+- **One definition of completion.** [What counts as finished?](../COMPLETION.md)
+  brings together the [uniqueness rule](#2026-12-21), the
+  [outcome decisions](#2026-12-24) and the [test protocol](#2026-11-20).
+  Use that guide for current criteria. These entries preserve the reasons
+  and earlier wording. A board grade alone cannot establish package support.
+  See [#169](https://github.com/JonasMoss/univariateML/issues/169).
+
 - **Report conditional fits for the seven additions.** Record the
   [hold restrictions and evidence](../research/evaluations/2026-12-30-seven-families.md)
   separately from the 88 graded families. Use the increasing g-and-k branch

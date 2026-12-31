@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from fractions import Fraction
 from pathlib import Path
+from density_adapters import density_adapters
 from strict_common import ROOT, HERE, ARCHIVE, cached_map, file_fingerprint, fingerprint, pin_threads, positive_jobs
 
 pin_threads()
@@ -29,17 +30,7 @@ def error(a,b):
     return abs(a-b)/max(1,abs(b))
 
 def adapters():
-    out={}
-    for folder in sorted(DISTS.iterdir()):
-        if not (folder/'golden.json').exists(): continue
-        text=(folder/'test.cpp').read_text()
-        part=text.split('mltest::check_dpqr_truth("'+folder.name+'",')
-        if len(part)<2: raise ValueError(('missing density adapter',folder.name))
-        sig,call=re.findall(r'\[\]\(([^\n]*?)\)\s*\{\s*return ([^;]+);\s*\}',part[1])[0]
-        names=[re.search(r'(\w+)\s*$',a)[1] for a in sig.split(',')]
-        mapping=dict(zip(names,['x','p','log']))
-        out[folder.name]=re.sub(r'\b\w+\b',lambda m:mapping.get(m[0],m[0]),call)
-    return out
+    return density_adapters(DISTS)
 
 def support_violations(meta, parameters, data):
     """Closed-support comparisons using exact binary64 rational arithmetic."""
@@ -128,12 +119,16 @@ def build(families, double=False, source_id="", boost=None):
     return exe
 
 
-def cases(families, archive_bytes=None):
+def cases(families, archive_bytes=None, *, indices=None, goldens=None):
+    """With selectors, replay the union of named archive and golden inputs."""
+    select_all = indices is None and goldens is None
     if archive_bytes is None:
         archive_bytes = ARCHIVE.read_bytes()
     for c in json.loads(gzip.decompress(archive_bytes)):
-        if c['family'] in families: yield dict(c,source='archive')
+        if c['family'] in families and (select_all or c['index'] in (indices or ())):
+            yield dict(c, source='archive')
     for ident in families:
+        if not select_all and ident not in (goldens or ()): continue
         meta,g=read(DISTS/ident)
         held=g.get('fit_args',{})
         # fit_args holds required/explicit coefficients; omit control arguments.
@@ -183,7 +178,7 @@ def probe_cacheable(row):
 
 def reference_fingerprint():
     sources = sorted((HERE/'quality').rglob('*.py'))
-    sources += [HERE/name for name in ('seam-check.py', 'seam_reference.py', 'strict_common.py')]
+    sources += [HERE/name for name in ('seam-check.py', 'seam_reference.py', 'strict_common.py', 'density_adapters.py')]
     return file_fingerprint(sources)
 
 
@@ -203,6 +198,7 @@ def main():
     ap.add_argument('--timeout', type=float, default=30)
     ap.add_argument('--no-long-double', action='store_true')
     ap.add_argument('--case', type=int, action='append', help='restrict to archived case index; repeatable')
+    ap.add_argument('--golden', action='append', metavar='FAMILY', help='select a golden sample; repeatable with --case')
     ap.add_argument('--jobs', type=positive_jobs, default=1, help='parallel probe workers (default: 1)')
     ap.add_argument('--no-cache', action='store_true', help='refit the selected probes without reading or writing the cache')
     ap.add_argument('--cache', type=Path, default=CACHE, help='result cache path (default: build/strict/seam.sqlite3)')
@@ -211,9 +207,10 @@ def main():
     families = sorted(args.family.split(',') if args.family else ads)
     if unknown := set(families) - ads.keys():
         ap.error('unknown families: ' + ', '.join(sorted(unknown)))
+    if unknown := set(args.golden or ()) - set(families):
+        ap.error('golden samples outside selected families: ' + ', '.join(sorted(unknown)))
     archive_bytes = ARCHIVE.read_bytes()
-    selected = [c for c in cases(families, archive_bytes)
-                if args.case is None or (c['source'] == 'archive' and c['index'] in args.case)]
+    selected = list(cases(families, archive_bytes, indices=args.case, goldens=args.golden))
 
     boost = boost_include()
     compiler = subprocess.check_output(['c++', '-v'], stderr=subprocess.STDOUT, text=True)
@@ -287,7 +284,7 @@ def main():
         staged_output.replace(args.output)
     provenance = dict(source_sha256=source_id, probe_sha256=fingerprint([probe[1] for probe in probes]),
                       cache_sha256=fingerprint(keys), families=families,
-                      no_long_double=args.no_long_double, timeout=args.timeout, case=args.case)
+                      no_long_double=args.no_long_double, timeout=args.timeout, case=args.case, golden=args.golden)
     args.output.with_suffix('.provenance.json').write_text(json.dumps(provenance, indent=2)+'\n')
     summary = dict(records=record_count, by_family={i: dict(outcomes[i]) for i in families},
                    attributions=dict(attributions),

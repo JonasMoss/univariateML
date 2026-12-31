@@ -2,6 +2,25 @@
 #include "cppunivariate/distributions/genbeta/mle.hpp"
 #include "cppunivariate/distributions/genbeta/dpqr.hpp"
 
+TEST_CASE("genbeta: free endpoint structural outcomes") {
+  const std::vector<double> x{1, 2, 2};
+  for (double a : {double(NAN), 2.}) for (double power : {double(NAN), 1.}) {
+    const auto fit = [&](double b) {
+      return cppunivariate::outcome(cppunivariate::genbeta_mle(
+          mltest::as_span(x), NAN, 1e-10, 100, a, b, power));
+    };
+    CHECK(fit(NAN).kind == cppunivariate::OutcomeKind::Nonexistence);
+    CHECK(fit(NAN).reason == cppunivariate::OutcomeReason::Unbounded);
+    CHECK(fit(2).reason == cppunivariate::OutcomeReason::Unsupported);
+    CHECK(fit(0).reason == cppunivariate::OutcomeReason::InvalidArgument);
+  }
+  const std::vector<double> bad{0, 1};
+  CHECK(cppunivariate::genbeta_mle(mltest::as_span(bad), NAN).status
+        == cppunivariate::GenbetaStatus::InvalidData);
+  CHECK(cppunivariate::genbeta_mle(mltest::as_span(x), NAN, 0).status
+        == cppunivariate::GenbetaStatus::InvalidData);
+}
+
 TEST_CASE("genbeta: golden and held-scale likelihood") {
   const auto g=mltest::load_distribution_golden("genbeta");
   const auto r=cppunivariate::genbeta_mle(mltest::as_span(g.data),1);

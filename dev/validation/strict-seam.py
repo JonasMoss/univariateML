@@ -39,22 +39,28 @@ def run(mode, output=None, extra=()):
     print('seam-check %s: %s' % (mode, result.stdout.splitlines()[-1].removeprefix('seam-check: ')))
     return output
 
+def case_key(r):
+    # All golden samples share index -1.
+    return (r['family'], r['source'], 'golden' if r['source'] == 'golden' else '%06d' % r['index'])
+
 def records(mode, probe_options=()):
     """The mode's records; fits that hit seam-check's guard are replayed once with the longer guard."""
     rows = [json.loads(text) for text in run(mode, extra=probe_options).read_text().splitlines()]
-    guarded = sorted(r['index'] for r in rows if r['outcome'] == 'open fit' and r['source'] == 'archive')
+    guarded = [r for r in rows if r['outcome'] == 'open fit']
     if guarded:
-        extra = [*probe_options, '--timeout', str(RETRY)]+[a for i in guarded for a in ('--case', str(i))]
-        retry = {r['index']: r for r in map(json.loads, run(mode, WORK/(mode+'-retry.jsonl'), extra).read_text().splitlines())
-                 if r['source'] == 'archive'}
-        rows = [retry.get(r['index'], r) if r['source'] == 'archive' and r['outcome'] == 'open fit' else r for r in rows]
+        extra = [*probe_options, '--timeout', str(RETRY)]
+        for r in guarded:
+            extra.extend(('--golden', r['family']) if r['source'] == 'golden' else ('--case', str(r['index'])))
+        output = run(mode, WORK/(mode+'-retry.jsonl'), extra)
+        retry = {case_key(r): r for r in map(json.loads, output.read_text().splitlines())}
+        rows = [retry.get(case_key(r), r) if r['outcome'] == 'open fit' else r for r in rows]
         print('seam-check %s: %d guarded fits replayed with a %d s guard' % (mode, len(guarded), RETRY))
     return rows
 
 def judge(mode, rows):
     failures = {}; judged = set(); counts = {}
     for r in rows:
-        key = (r['family'], r['source'], 'golden' if r['source'] == 'golden' else '%06d' % r['index'])
+        key = case_key(r)
         judged.add((mode,)+key)
         counts[r['outcome']] = counts.get(r['outcome'], 0)+1
         if r['outcome'] == 'mismatch':

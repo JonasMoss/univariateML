@@ -15,9 +15,9 @@ working on them.
   when work resumes.
 - A new note names its issue, and the issue links to the note.
 - The directory is `.Rbuildignore`d so it does not ship to CRAN.
-- This is separate from `AGENTS.md`: that file documents rules for the
-  *current* codebase; this directory documents intentions for the
-  future one.
+- Use the [completion rules](../COMPLETION.md) for current acceptance
+  criteria and [AGENTS.md](../../AGENTS.md) for the working conventions.
+  Dated notes preserve the context for proposals and decisions.
 
 ## Index
 

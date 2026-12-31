@@ -14,6 +14,7 @@ maximum exists and classified the ways it can fail to exist. Our
 
 - Estimation: **[How hard can it be to fit a binomial?](dev/research/why-univariateML.md)**
 - Asymptotics for normal inverse Gaussian: **[When the data are normal, how often does the normal win?](dev/research/nig-asymptotics.md)**
+- [What counts as finished in the mathematics and the package?](dev/COMPLETION.md)
 
 ## Get started in R
 ```r

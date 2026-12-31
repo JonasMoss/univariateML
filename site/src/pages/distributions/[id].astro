@@ -7,7 +7,7 @@ import Page from '../../layouts/Page.astro';
 import MiniPlot from '../../components/lab/MiniPlot.svelte';
 import binding from '../../data/binding.json';
 import families from '../../data/families.json';
-import { markdown } from '../../lib/markdown';
+import { headingId, markdown } from '../../lib/markdown';
 import { symbols, domainTex, supportTex, phrase, heldTex, groupLimits, restrictions, existenceLabel, methodLabel, dated } from '../../lib/lab';
 export async function getStaticPaths() {
  const entries=await getCollection('families');
@@ -16,7 +16,10 @@ export async function getStaticPaths() {
 const {entry,f}=Astro.props as any;
 const dossier=`univariateML-cpp/include/cppunivariate/distributions/${f.id}`;
 const source=`${dossier}/README.md`;
-const render=(s:string)=>markdown(s,source);
+// Dossier sections render separately but share one page with the fixed navigation targets.
+const usedIds=new Set(['main','language','detail','toc-title','definition','dpqr','relations',
+                       'ml','ml-more','usage','details','decision-history','references']);
+const render=(s:string)=>markdown(s,source,usedIds);
 const sym=symbols(f);
 const closurePoints=await Promise.all((f.relations.closure_point || []).map(async (r:any)=>({...r,pathHtml:await render(r.path)})));
 const unwrap=(html:string)=>html.trim().replace(/^<p>/,'').replace(/<\/p>$/,'');
@@ -40,7 +43,8 @@ const kept=sections.filter((s:any)=>{const t=s.title.toLowerCase();if(t==='decis
 const defProse=kept.filter((s:any)=>s.title.toLowerCase()==='d/p/q/r');
 const seeAlso=kept.filter((s:any)=>s.title.toLowerCase()==='see also');
 const rNotes=kept.filter((s:any)=>s.title.toLowerCase()==='r notes');
-const mlProse=kept.filter((s:any)=>!['d/p/q/r','see also','r notes','details'].includes(s.title.toLowerCase()));
+const mlProse=kept.filter((s:any)=>!['d/p/q/r','see also','r notes','details'].includes(s.title.toLowerCase()))
+  .map((s:any)=>({...s,id:headingId(s.title,usedIds)}));
 const implementation=sections.find((s:any)=>s.title.toLowerCase()==='details');
 const history=sections.find((s:any)=>s.title.toLowerCase()==='decision history');
 const hasHistory=sections.some((s:any)=>s.title.toLowerCase()==='decision history');
@@ -91,7 +95,7 @@ const leadHtml=await render([f.summary,lead].filter(Boolean).join('\n\n'));
 const defProseHtml=await Promise.all(defProse.map(async (s:any)=>render(s.body)));
 const rNotesHtml=await Promise.all(rNotes.map(async (s:any)=>render(s.body)));
 const seeAlsoHtml=await Promise.all(seeAlso.map(async (s:any)=>render(s.body)));
-const mlProseHtml=await Promise.all(mlProse.map(async (s:any)=>({title:s.title,html:await render(s.body)})));
+const mlProseHtml=await Promise.all(mlProse.map(async (s:any)=>({id:s.id,title:s.title,html:await render(s.body)})));
 const refs:string[]=f.references || [];
 const key=new Set<number>((f.key_references||[]).map((i:number)=>i-1));
 const toc=[['definition','Definition'],relations.length||seeAlso.length||closurePoints.length?['relations','Relations']:null,showML?['ml','Maximum likelihood']:null,['usage','Usage'],refs.length?['references','References']:null].filter(Boolean) as string[][];
@@ -185,7 +189,7 @@ const toc=[['definition','Definition'],relations.length||seeAlso.length||closure
   {otherHolds.length>0 && <table><thead><tr><th>Held</th><th>Status</th><th>Reason</th></tr></thead><tbody>
    {otherHolds.map((h:any)=><tr><td set:html={h.heldHtml}/><td>{({'no-mle':'no MLE','not-implemented':'not implemented'} as Record<string,string>)[h.status] || h.status}</td><td set:html={h.reasonHtml}/></tr>)}
   </tbody></table>}
-  {mlProseHtml.map(s=><>{s.title.toLowerCase()!=='details' && <h3>{s.title}</h3>}<div set:html={s.html}/></>)}
+  {mlProseHtml.map(s=><><h3 id={s.id}>{s.title}</h3><div set:html={s.html}/></>)}
  </details>
 </section>}
 

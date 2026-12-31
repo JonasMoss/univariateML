@@ -20,6 +20,9 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[2] / 'tools'))
+from lean_sources import check_uniqueness
+
 ATLAS = HERE.parents[1] / 'existence-atlas/atlas.csv'
 DIST = HERE.parents[3] / 'univariateML-cpp/include/cppunivariate/distributions'
 COUNTS = {path.parent.name for path in DIST.glob('*/README.md')
@@ -93,12 +96,12 @@ assert len(keys) == len(atlas) and keys >= EARLIER.keys() | NEW.keys() | TIES.ke
 with (HERE / 'lean.csv').open(newline='', encoding='utf-8') as stream:
     sorted_by_hand = {(row['family'], row['held']): row for row in csv.DictReader(stream)}
 assert sorted_by_hand.keys() <= keys
-sources = '\n'.join(path.read_text(encoding='utf-8') for path in (HERE.parents[2] / 'lean/UnivariateML').rglob('*.lean'))
-declared = set(re.findall(r'^(?:theorem|lemma) ([\w.]+)', sources, re.M))
+issues = check_uniqueness(sorted_by_hand)
+if issues:
+    sys.exit('\n'.join(issues))
 for key, row in sorted_by_hand.items():
     assert row['rule_in_lean'] in ('yes', 'part', 'no') and bool(row['missing']) == (row['rule_in_lean'] != 'yes'), key
     assert row['theorem'] or row['rule_in_lean'] == 'no', key
-    assert not row['theorem'] or row['theorem'].rpartition('.')[2] in declared, row['theorem']
 
 out = io.StringIO()
 writer = csv.writer(out, lineterminator='\n')

@@ -118,6 +118,11 @@ covariances at identical JS estimates against the native C++ entry point.
 
 ## Structured fit stops
 
+For [structural hold exceptions](../../dev/COMPLETION.md#no-mle-or-unsupported),
+inspect the thrown error's `kind` and `reason`. For example,
+`api.fatigue.fit([1,2,3])` throws `nomle` with reason `unbounded`, while
+`api.fatigue.fit([1,2,3], {alpha: 1})` throws `unsupported`.
+
 `fit.unique` is `true` for a unique estimate, `false` when a versioned
 `maximizer_set` describes established multiplicity, and `null` when uniqueness
 remains undetermined. A `progression` piece specifies `first + k * spacing`

@@ -4,6 +4,8 @@ One outcome type for every family, agreed 2026-11-12 and in place since
 2026-11-15. It replaced per-family status handling in the bindings. The
 [decision log](../roadmap/decisions.md) has the choices under 2026-11-12, and
 the migration plan that used to fill this page is in its git history.
+Use the [completion rules](../COMPLETION.md#what-a-call-can-claim) to
+interpret the flags for a particular result.
 
 - A family's core decides its outcome in an overload `outcome(const <Family>Result&)`
   next to the fitter. Adapters report rejections that happen before the core
@@ -35,8 +37,10 @@ Rules agreed with Jonas:
   `unique = FALSE`. A finite set of maximizers is listed; a continuum is
   described (for example by its endpoints). Each family states its canonical
   representative for `coef()`. `vcov` and `confint` refuse; model selection
-  works. Two candidates the certificate cannot separate are a different case:
-  the better one with `certified = FALSE` and both attached.
+  works. If the global comparison stays unresolved, return an accurate
+  search result with `certified = FALSE` and `unique = NA` when available.
+  Keep comparison bounds as diagnostics. If the global value alone is
+  certified, use `certified = TRUE` and `unique = NA`.
 - **`tol` is a ceiling** on the coefficient error. A fitter may deliver more
   accuracy than asked. The default stays `1e-10` until the strict layer shows
   how often default fits stop on tolerance or conditioning.

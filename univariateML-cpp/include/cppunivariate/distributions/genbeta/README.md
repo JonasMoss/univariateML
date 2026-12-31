@@ -66,28 +66,28 @@ limits:
 holds:
 - held: []
   status: no-mle
-  reason: 'Estimating scale is not supported. The unrestricted likelihood is unbounded when shape2 is free or below one. With other held shapes, a finite MLE may exist but is not computed. Supply scale.'
+  reason: 'With scale and shape2 free the likelihood is unbounded at the sample maximum. Supply scale.'
 - held: [shape1]
   status: no-mle
-  reason: 'Estimating scale is not supported. The unrestricted likelihood is unbounded when shape2 is free or below one. With other held shapes, a finite MLE may exist but is not computed. Supply scale.'
+  reason: 'With scale and shape2 free the likelihood is unbounded at the sample maximum. Supply scale.'
 - held: [shape2]
   status: not-implemented
-  reason: 'Estimating scale is not supported. The unrestricted likelihood is unbounded when shape2 is free or below one. With other held shapes, a finite MLE may exist but is not computed. Supply scale.'
+  reason: 'Estimating scale with shape2 held is not implemented. Supply scale.'
 - held: [shape1, shape2]
   status: not-implemented
-  reason: 'Estimating scale is not supported. The unrestricted likelihood is unbounded when shape2 is free or below one. With other held shapes, a finite MLE may exist but is not computed. Supply scale.'
+  reason: 'Estimating scale with shape2 held is not implemented. Supply scale.'
 - held: [shape3]
   status: no-mle
-  reason: 'Estimating scale is not supported. The unrestricted likelihood is unbounded when shape2 is free or below one. With other held shapes, a finite MLE may exist but is not computed. Supply scale.'
+  reason: 'With scale and shape2 free the likelihood is unbounded at the sample maximum. Supply scale.'
 - held: [shape1, shape3]
   status: no-mle
-  reason: 'Estimating scale is not supported. The unrestricted likelihood is unbounded when shape2 is free or below one. With other held shapes, a finite MLE may exist but is not computed. Supply scale.'
+  reason: 'With scale and shape2 free the likelihood is unbounded at the sample maximum. Supply scale.'
 - held: [shape2, shape3]
   status: not-implemented
-  reason: 'Estimating scale is not supported. The unrestricted likelihood is unbounded when shape2 is free or below one. With other held shapes, a finite MLE may exist but is not computed. Supply scale.'
+  reason: 'Estimating scale with shape2 held is not implemented. Supply scale.'
 - held: [shape1, shape2, shape3]
   status: not-implemented
-  reason: 'Estimating scale is not supported. The unrestricted likelihood is unbounded when shape2 is free or below one. With other held shapes, a finite MLE may exist but is not computed. Supply scale.'
+  reason: 'Estimating scale with shape2 held is not implemented. Supply scale.'
 fit_args:
   scale: 1
 examples: |

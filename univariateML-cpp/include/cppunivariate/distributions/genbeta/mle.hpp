@@ -476,7 +476,17 @@ inline GenbetaResult genbeta_accuracy_search(span x,double scale,double tol=1e-7
 #include "near_constant.hpp"
 namespace cppunivariate {
 inline GenbetaResult genbeta_mle(span x,double scale,double tol=1e-10,int maxit=300,double a=NAN,double b=NAN,double t=NAN) {
-  if(std::isnan(scale))return {a,b,t,scale,NAN,0,GenbetaStatus::Unsupported};
+  if(std::isnan(scale)) {
+    for(double v:{a,b,t})if(!std::isnan(v) && !(v>0 && std::isfinite(v)))
+      return {a,b,t,scale,NAN,0,GenbetaStatus::InvalidFixed};
+    if(x.empty() || !(tol>0 && std::isfinite(tol)) || maxit<1)
+      return {a,b,t,scale,NAN,0,GenbetaStatus::InvalidData};
+    for(double v:x)if(!(v>0 && std::isfinite(v)))
+      return {a,b,t,scale,NAN,0,GenbetaStatus::InvalidData};
+    // A free second shape permits a subunit exponent as scale approaches max(x).
+    if(std::isnan(b))return {a,b,t,scale,INFINITY,0,GenbetaStatus::Unbounded};
+    return {a,b,t,scale,NAN,0,GenbetaStatus::Unsupported};
+  }
   const bool scalar_certificate=(!std::isnan(a)&&!std::isnan(b)&&std::isnan(t)) ||
     (a==1&&std::isnan(b)&&std::isnan(t)) || b==1;
   const double search_tol=!scalar_certificate&&tol>0&&std::isfinite(tol)?std::max(tol,1e-7):tol;
