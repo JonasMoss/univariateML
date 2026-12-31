@@ -14,7 +14,8 @@ DISTRIBUTIONS_DIR <- Sys.getenv("UMVL_DISTRIBUTIONS_DIR", "")
 
 # Measured accuracy against independent references, not drift from our output.
 # See dev/research/evaluations/2026-11-09-golden-ref-port-report.md and its captures.
-# Six values also cover one-ulp maths library differences; see kGolden_* in
+# bbinom, binom, gev, invburr, kumar and zmlogarithmic also hold on other
+# platforms' maths libraries; see kGolden_* in
 # univariateML-cpp/tests/test_support.hpp (issue #127).
 GOLDEN_TOLERANCE <- c(
   bbinom = 5e-15,
@@ -55,7 +56,7 @@ GOLDEN_TOLERANCE <- c(
   ht = 1e-14, # analytic Newton refinement
   huber = 1e-12,
   hyper = 2e-16,
-  invburr = 7e-15,
+  invburr = 1e-11,
   invexp = 1e-15,
   invgamma = 2e-15,
   invgauss = 2e-15,

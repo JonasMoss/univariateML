@@ -52,10 +52,13 @@ constexpr double kPareto4GoldenTol = 1e-8;
 // native GCC, double intermediates, R and WASM. See the TASK-149.1 report and
 // its retained captures. TASK-150.2.1 tightens eight families using the
 // 2026-11-10-acc-newton report. These empirical allowances are not error bounds.
-// bbinom, binom, gev, invburr, kumar and zmlogarithmic allow about twice the
-// largest error over 600 fits with one-ulp perturbations of the maths library,
-// with and without fused multiply-adds: 2.6e-15, 1.2e-15, 1.4e-13, 3.2e-15,
-// 2.3e-15 and 6.3e-16 (issue #127, macOS arm64).
+// bbinom, binom, gev, kumar and zmlogarithmic allow about twice the largest
+// error over 600 fits with one-ulp perturbations of the maths library, with
+// and without fused multiply-adds: 2.6e-15, 1.2e-15, 1.4e-13, 2.3e-15 and
+// 6.3e-16 (issue #127, macOS arm64).
+// invburr: accuracy_detail::polish returns once its next Newton step is below
+// tol/16 = 6.25e-12, without taking it. The remainder depends on the search's
+// end point; perturbed starts reach 6.24e-12, so a smaller pin is luck.
 constexpr double kGolden_bbinom = 5e-15;
 constexpr double kGolden_beta = 5e-15;
 constexpr double kGolden_betapr = 1e-11;
@@ -101,7 +104,7 @@ constexpr double kGolden_hnorm = 2e-16;
 constexpr double kGolden_ht = 1e-14;
 constexpr double kGolden_huber = 1e-12;
 constexpr double kGolden_hyper = 2e-16;
-constexpr double kGolden_invburr = 7e-15;
+constexpr double kGolden_invburr = 1e-11;
 constexpr double kGolden_invexp = 1e-15;
 constexpr double kGolden_invgamma = 2e-15;
 constexpr double kGolden_invgauss = 2e-15;
