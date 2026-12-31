@@ -24,6 +24,20 @@ successfully against the installed package.
 * The separate golden regression script passed 316 assertions across
   all 105 families in this environment.
 
+## Installed help
+
+The December 31 rebuild from
+[ff07098f7](https://github.com/JonasMoss/univariateML/commit/ff07098f741e67af59e96dfe05f98c17a8dea417)
+was 4,840,816 bytes. It replaced 331 checkout-relative links on 84 help
+pages with GitHub links. All 188 distinct URLs map to files in the
+checkout, and all 68 fragments were preserved. All 20 generator checks
+passed. The parsed R wrappers were unchanged.
+
+With the same Linux settings, `R CMD check --as-cran --no-tests` had
+0 errors, 0 warnings and the same clock note. The CRAN-tier tests ran
+separately against the rebuilt installation with 34,391 passing
+assertions, 241 skips and no failures or warnings.
+
 ## Release decisions
 
 * [#127](https://github.com/JonasMoss/univariateML/issues/127) tracks
