@@ -2,7 +2,7 @@
 
 ## What can fail
 
-A likelihood can be unbounded, have an unattained finite supremum, or have several maximizers. For an integer design, even a well-behaved likelihood at each fixed size can require an infinite search. The statements below concern mathematical likelihoods; a numerical optimizer's convergence is a separate question. [Section “Classification” of ML behaviour](../../dev/research/ml-behaviour.tex); [open existence inventory](../../dev/research/evaluations/2026-10-31-open-existence-report.md).
+A likelihood can be unbounded, have an unattained finite supremum, or have several maximizers. For an integer design, even a well-behaved likelihood at each fixed size can require an infinite search. The statements below concern mathematical likelihoods; a numerical optimizer's convergence is a separate question. [existence atlas](../../dev/research/existence-atlas/overview.md); [open existence inventory](../../dev/research/evaluations/2026-10-31-open-existence-report.md).
 
 ## Exponential families
 
@@ -54,7 +54,7 @@ For strictly positive observations, put $y_i=x_i/\bar x$, $\bar u=\bar x/(\prod_
 
 $$\psi(u)=\frac1n\sum_i\log(e^{-u}+uy_i).$$
 
-A finite Lomax MLE exists exactly when $\psi(u)\leq 0$ for some $u>0$; moreover $\psi(u)>0$ for $u\geq\bar u$. Thus the question reduces to a bounded interval. A sample coefficient of variation greater than one is sufficient; a value below one alone does not rule out an interior maximum. Equality matters, and the theorem does not assert uniqueness. See [Section “Lomax and inverse Pareto: when the MLE exists” of ML behaviour](../../dev/research/ml-behaviour.tex) and the [Lomax dossier](../include/cppunivariate/distributions/lomax/README.md).
+A finite Lomax MLE exists exactly when $\psi(u)\leq 0$ for some $u>0$; moreover $\psi(u)>0$ for $u\geq\bar u$. Thus the question reduces to a bounded interval. A sample coefficient of variation greater than one is sufficient; a value below one alone does not rule out an interior maximum. Equality matters, and the theorem does not assert uniqueness. See [Lomax dossier](../include/cppunivariate/distributions/lomax/README.md#details) and [Lomax near the exponential](../../dev/research/paper/material.md#lomax-near-the-exponential) and the [Lomax dossier](../include/cppunivariate/distributions/lomax/README.md).
 
 ### Proof sketch
 

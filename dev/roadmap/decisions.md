@@ -730,7 +730,7 @@ Finished roadmap notes were removed on 2026-12-31; entries that cite one as "in 
 - **D1–D7** (escape policy, per-distribution layout, R argument names,
   cross-machine goldens, Nakagami shape, GED/SGED shape bound, mlhnorm and
   mllst): board TASK-6 to TASK-10, TASK-17, TASK-25; analysis in
-  `dev/research/ml-behaviour.tex`. D4 (golden tolerance 1e-6) is superseded by
+  `dev/research/ml-behaviour.tex` (retired; in Git history). D4 (golden tolerance 1e-6) is superseded by
   the 2026-10-30 tolerance rule; D6 is now part of R5; D7's hnorm mapping
   (`extraDistr::dtnorm`) is superseded by C5 and the own d/p/q/r.
 - **R argument names follow CRAN** (`reltol`, `abstol`, `gradtol`,

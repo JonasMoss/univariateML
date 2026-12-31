@@ -52,7 +52,7 @@ expect_equal(class(est), "univariateML")
 ## Check support.
 expect_equal(class(attr(est, "support"))[[1]], "numeric")
 
-## Boundary faces (decision D1; dev/research/ml-behaviour.tex).
+## Boundary faces (decision D1; sstd dossier, Details).
 test_that("mlsstd stops on the skew-normal face for normal data", {
   set.seed(1)
   expect_error(mlsstd(rnorm(200)), "skew-normal distribution. Use `mlsnorm`")

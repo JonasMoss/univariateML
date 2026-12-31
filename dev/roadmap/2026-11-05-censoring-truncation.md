@@ -76,7 +76,7 @@ Findings to check properly (from chat on 2026-11-05, not proved):
    Closure view: censored factors are probabilities of closed sets, so
    they are weakly upper semicontinuous functions of the law; at
    $\delta_{x_0}$ they vanish, exact factors diverge, and the race needs
-   rates as in the collapse exponent of `dev/research/ml-behaviour.tex`.
+   rates as in the collapse exponent of `dev/research/paper/material.md`.
    For data censored into fixed bins the likelihood is a continuous
    function of the observed law on a compact simplex, so the envelope
    $L_x^*$ of the likelihood-closure lemma is the likelihood of the
@@ -230,7 +230,7 @@ Rubin 1991; reference not checked here).
 
 - Right censoring at varying times keeps the data as (value, flag):
   the censoring time is the recorded value.
-- The envelope and likelihood-closure lemma in `ml-behaviour.tex` are
+- The envelope and likelihood-closure lemma in `dev/research/paper/material.md` are
   per sample and do not need i.i.d., so they cover varying windows. The
   single observed law $T(P)$ and $\partial_T M$ need a common $T$.
 - actuar::coverage builds a modified distribution of the payment for
@@ -342,7 +342,7 @@ settled, or a user needs censored/truncated fits.
 ## Verification
 
 - Findings 1-3 above: numerical oracle sweeps (as in
-  `dev/research/ml-behaviour-sweep.R`) on censored/binned Burr samples,
+  `dev/validation/quality/`) on censored/binned Burr samples,
   then written proofs in `dev/research/`.
 - Censored fits reduce to the current goldens when nothing is censored
   or truncated.

@@ -42,7 +42,7 @@ Related, as illustrations of "removable" escapes (see the taxonomy below):
 
 One entry per phenomenon, across all families: failure type, minimal
 reproducer sample, exact condition where known, profile-likelihood figure.
-Material: `dev/research/ml-behaviour.tex`, `dev/research/evaluations/2026-10-2*`.
+Material: `dev/research/paper/material.md`, `dev/research/evaluations/2026-10-2*`.
 
 Taxonomy (working version):
 
