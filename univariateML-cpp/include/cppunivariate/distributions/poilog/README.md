@@ -81,7 +81,8 @@ existence:
   reason: >-
     Each positive count rules out diverging scale and either diverging meanlog
     at bounded scale. Convolution with the Gaussian gives a strictly concave
-    log probability in meanlog. Global uniqueness with free scale is open.
+    log probability in meanlog. With meanlog held, some samples have two global
+    fits at a particular held value. Uniqueness with both coefficients free is open.
 examples: |
   x <- c(0, 0, 0, 1, 1, 2, 3, 3, 5, 9, 14)
   mlpoilog(x)
@@ -154,7 +155,8 @@ Poisson dominates every mixed Poisson. This includes constant samples.
 
 For free scale the search takes doubling steps, starting from zero
 and $\min(1/8,1/\sqrt{\bar x})$, and refines detected downward score
-crossings. It stops at the positive-count likelihood bound above,
+crossings. The [uniqueness note](../../../../../dev/research/seven-families/poilog-uniqueness.md)
+proves a tie at a held log mean. The search stops at the positive-count likelihood bound above,
 tightened by the zero-count bound at fixed location. Mean solves and profile
 roots require sign checks near the fitted coefficients. Between
 sampled scales narrow peaks can remain undetected. No claim of global

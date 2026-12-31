@@ -8,7 +8,7 @@ These are written arguments for the free coefficients of each listed
 model, with finite binary inputs treated as exact rationals. Each nearest-even
 midpoint is rational. An equality between a fitted coefficient and a midpoint
 is different from a tie between likelihood heights at two maximizers.
-No new comparison in the [likelihood tie audit](https://github.com/JonasMoss/univariateML/issues/76)
+No new comparison in the [likelihood tie audit](README.md#evidence-by-comparison)
 follows from these results. No numerical margin follows either.
 
 | Model and domain | Coordinate | Decision | Evidence |

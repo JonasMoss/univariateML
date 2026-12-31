@@ -82,6 +82,13 @@ Finished roadmap notes were removed on 2026-12-31; entries that cite one as "in 
 
 ## 2026-12-25
 
+- **Written proofs of exact tie exclusions stand; no Lean work is planned on them (Jonas)**. This covers GPD, folded
+  normal, beta prime, Lomax, double Pareto, shifted Gompertz and Tukey lambda. Why: the
+  [uniqueness rule](#2026-12-21) is already met for these families and no fitter depends on the exclusions. Evidence:
+  the [comparison table](../research/transcendence/README.md#evidence-by-comparison).
+  Issues: [#68](https://github.com/JonasMoss/univariateML/issues/68) to
+  [#74](https://github.com/JonasMoss/univariateML/issues/74) and
+  [#76](https://github.com/JonasMoss/univariateML/issues/76), closed as not planned.
 - **`gev` and `gpd` keep the rounded upper endpoint at `xi = -1`**. The binary64 value of `mu + sigma` counts as the
   endpoint: the quantile at one returns it, the distribution function there is one, and the density is `1/sigma`.
   Alternative considered: compare with the exact sum. That would give the quantile at one zero density whenever the sum

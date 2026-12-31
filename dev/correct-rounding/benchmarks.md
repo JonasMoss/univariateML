@@ -88,7 +88,7 @@ The table gives median microseconds per fit on the recorded hosts. Compare withi
 | [Logistic](../validation/rounding/logistic.md#evidence-and-reproduction) | 1,000 | AVX proposal 230 | AVX full 313 |
 | [Log-logistic](../validation/rounding/llogistic.md#reproduction-and-observations) | 1,000 | AVX proposal 234 | AVX full 394 |
 
-The normal proposal is a benchmark experiment. It must pass exact midpoint checks or fall back to exact search. Both words matched exact search on all 640 standard and offset samples, with a separate Python check of all 1,280 words. The package baseline includes log likelihood and targets its own tolerance. A difference of one binary64 step alone says little about that contract. The [raw CSV](../validation/rounding/native/normal64.csv) records batch summaries. Its separately timed accumulation diagnostic cannot be subtracted reliably from total time. [Faster accumulation #98](https://github.com/JonasMoss/univariateML/issues/98) remains low priority.
+The normal proposal is a benchmark experiment. It must pass exact midpoint checks or fall back to exact search. Both words matched exact search on all 640 standard and offset samples, with a separate Python check of all 1,280 words. The package baseline includes log likelihood and targets its own tolerance. A difference of one binary64 step alone says little about that contract. The [raw CSV](../validation/rounding/native/normal64.csv) records batch summaries. Its separately timed accumulation diagnostic cannot be subtracted reliably from total time. [Faster accumulation #98](https://github.com/JonasMoss/univariateML/issues/98) is not planned.
 
 ## Reproduction and remaining work
 

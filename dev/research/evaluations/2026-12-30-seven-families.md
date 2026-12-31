@@ -3,8 +3,9 @@
 [Issue #167](https://github.com/JonasMoss/univariateML/issues/167) covers
 65 nonempty free subsets in the [supplement](../existence-atlas/supplement.csv).
 These written results receive no formal grades. Partial entries concern
-specific samples or parameter values. An open fixed-truth entry makes no
-assertion about a limiting sampling law.
+specific samples or parameter values. The attainment and fixed-truth entries
+summarize the [Lean guide](../asymptotics-coverage/seven-families.md), which
+gives the exact statements and hypotheses.
 
 A fully held evaluation has exactly one feasible parameter vector.
 All other singleton claims require separate arguments below. Statements
@@ -50,6 +51,11 @@ standard deviation. These facts justify the other certified paths.
 The heat equation gives a vanishing first derivative in standard
 deviation at zero.
 
+With log mean held, ten zeros and one 2 have [two global fits](../seven-families/poilog-uniqueness.md)
+at some held value between $-0.11$ and $-0.09$, and a finite procedure lists
+every maximizer. With both coefficients free the same note gives a finite
+procedure and partial uniqueness results. Whether two fits can tie is open.
+
 ## sichel
 
 The [Sichel analysis](../../../univariateML-cpp/include/cppunivariate/distributions/sichel/README.md)
@@ -59,8 +65,11 @@ are free. Adjacent counts with positive mean then select this limit by the
 same tangent comparison. Other limits include negative binomial and
 Poisson–inverse-gamma mixtures. With free index or free psi an all-zero
 sample has supremum one, unattained. Only the fully held evaluation
-asserts a singleton. Numerical solutions of the moment equations provide
-no general proof of uniqueness.
+asserts a singleton. Every proper free subset has an integer sample with
+[two global fits](../seven-families/sichel-uniqueness.md) at some held value.
+A finite procedure lists every maximizer with one coefficient free or with
+only the index held. It is missing when the index is free with one of the
+other coefficients. With everything free uniqueness is open.
 
 ## pearson4
 
@@ -79,7 +88,10 @@ Its maximizing sets lift by adjoining the two held coefficients.
 The [fitter](../../../univariateML-cpp/include/cppunivariate/distributions/pearson4/mle.hpp)
 uses normal and inverse gamma witnesses to reject inferior proposals.
 A finite search over thresholds cannot exclude every inverse gamma
-competitor. Conditional nuisance searches retain unknown cardinality.
+competitor. With location or scale free, global ties are
+[null in the sample](../seven-families/pearson4-uniqueness.md) from four
+distinct levels, or three when the power is held. A numerical search still
+reports unknown cardinality for a given binary64 sample.
 
 ## zipfmand
 
@@ -98,6 +110,14 @@ frequency ratio exactly. For each shift $v>-1$ the fitted exponent is
 $\log(n_1/n_2)/\log(1+1/(1+v))$, so the entire curve attains the
 empirical Bernoulli likelihood. The equal-frequency case gives $s=0$
 for every shift. General numerical shift profiles can miss peaks.
+
+With the exponent held, the counts $(1,5,0,0,4)$ have
+[two global shifts](../seven-families/zipfmand-uniqueness.md) at some held
+value between $-0.205$ and $-0.19$, and a finite procedure lists every
+maximizer. If the exponent is held at $-1$ and an odd $N$ is held with every
+observation at the middle rank, every shift is a maximizer and the laws
+differ. With both shapes free the fitted law is unique for three ranks.
+For four or more ranks real weights can tie, and integer samples are open.
 
 ## gk
 

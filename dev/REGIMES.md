@@ -510,16 +510,16 @@ frechet/README.md, Details; frechet/mle.hpp (public fitter and held overloads); 
 | h | g+mu+sigma | unbounded | spike | no finite MLE | written | no-mle |
 | mu | g+h+sigma | unbounded | spike | no finite MLE | written | no-mle |
 | sigma | g+h+mu | unbounded | spike | no finite MLE | written | no-mle |
-| g+h | mu+sigma | partial | partial | open | written | implemented |
-| g+mu | h+sigma | partial | partial | open | written | implemented |
-| g+sigma | h+mu | partial | partial | open | written | implemented |
-| h+mu | g+sigma | partial | partial | open | written | implemented |
-| h+sigma | g+mu | partial | partial | open | written | implemented |
-| mu+sigma | g+h | partial | partial | open | written | implemented |
-| g+h+mu | sigma | partial | partial | open | written | implemented |
-| g+h+sigma | mu | partial | partial | open | written | implemented |
-| g+mu+sigma | h | partial | partial | open | written | implemented |
-| h+mu+sigma | g | partial | partial | open | written | implemented |
+| g+h | mu+sigma | criterion | spike at ties | open | written | implemented |
+| g+mu | h+sigma | criterion | spike at ties | open | written | implemented |
+| g+sigma | h+mu | always | none | open | written | implemented |
+| h+mu | g+sigma | criterion | spike at ties | open | written | implemented |
+| h+sigma | g+mu | criterion | spike at ties | open | written | implemented |
+| mu+sigma | g+h | always | none | open | written | implemented |
+| g+h+mu | sigma | criterion | spike at ties | open | written | implemented |
+| g+h+sigma | mu | always | none | open | written | implemented |
+| g+mu+sigma | h | always | none | open | written | implemented |
+| h+mu+sigma | g | always | none | open | written | implemented |
 | g+h+mu+sigma | — | — | — | — | ungraded | evaluation |
 
 <details>
@@ -733,19 +733,19 @@ All-free fits have unbounded likelihood. Fixed-index reductions retain the subfa
 |---|---|---|---|---|---|---|
 | all free | g+k+mu+sigma | unbounded | spike | no finite MLE | written | no-mle |
 | g | k+mu+sigma | unbounded | spike | no finite MLE | written | no-mle |
-| k | g+mu+sigma | partial | partial | open | written | implemented |
-| mu | g+k+sigma | partial | partial | open | written | implemented |
-| sigma | g+k+mu | partial | partial | open | written | implemented |
-| g+k | mu+sigma | partial | partial | open | written | implemented |
-| g+mu | k+sigma | partial | partial | open | written | implemented |
-| g+sigma | k+mu | partial | partial | open | written | implemented |
-| k+mu | g+sigma | partial | partial | open | written | implemented |
-| k+sigma | g+mu | partial | partial | open | written | implemented |
-| mu+sigma | g+k | partial | partial | open | written | implemented |
-| g+k+mu | sigma | partial | partial | open | written | implemented |
-| g+k+sigma | mu | partial | partial | open | written | implemented |
-| g+mu+sigma | k | partial | partial | open | written | implemented |
-| k+mu+sigma | g | partial | partial | open | written | implemented |
+| k | g+mu+sigma | criterion | collapse or infinite skew limits | open | written | implemented |
+| mu | g+k+sigma | criterion | collapse or infinite skew limits | open | written | implemented |
+| sigma | g+k+mu | criterion | collapse or infinite skew limits | open | written | implemented |
+| g+k | mu+sigma | criterion | collapse | open | written | implemented |
+| g+mu | k+sigma | criterion | collapse | open | written | implemented |
+| g+sigma | k+mu | always | none | open | written | implemented |
+| k+mu | g+sigma | criterion | collapse or infinite skew limits | open | written | implemented |
+| k+sigma | g+mu | criterion | collapse or infinite skew limits | open | written | implemented |
+| mu+sigma | g+k | criterion | infinite skew limits | open | written | implemented |
+| g+k+mu | sigma | criterion | collapse | open | written | implemented |
+| g+k+sigma | mu | always | none | open | written | implemented |
+| g+mu+sigma | k | always | none | open | written | implemented |
+| k+mu+sigma | g | criterion | infinite skew limits | open | written | implemented |
 | g+k+mu+sigma | — | — | — | — | ungraded | evaluation |
 
 <details>
@@ -1333,21 +1333,21 @@ Joint and held-scale excess fits transport the Burr certificate or its uncertifi
 
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
-| all free | location+m+nu+scale | criterion | collapse or excluded limits | open | written | implemented |
-| location | m+nu+scale | criterion | collapse or excluded limits | open | written | implemented |
-| m | location+nu+scale | criterion | collapse or excluded limits | open | written | implemented |
-| nu | location+m+scale | criterion | collapse or excluded limits | open | written | implemented |
-| scale | location+m+nu | criterion | collapse or excluded limits | open | written | implemented |
-| location+m | nu+scale | criterion | collapse or excluded limits | open | written | implemented |
-| location+nu | m+scale | criterion | collapse or excluded limits | open | written | implemented |
+| all free | location+m+nu+scale | criterion | collapse or excluded limits | unique if attained a.e. for n >= 4 distinct levels | written | implemented |
+| location | m+nu+scale | criterion | collapse or excluded limits | unique if attained a.e. for n >= 4 distinct levels | written | implemented |
+| m | location+nu+scale | criterion | collapse or excluded limits | unique if attained a.e. for n >= 3 distinct levels | written | implemented |
+| nu | location+m+scale | criterion | collapse or excluded limits | unique if attained a.e. for n >= 4 distinct levels | written | implemented |
+| scale | location+m+nu | criterion | collapse or excluded limits | unique if attained a.e. for n >= 4 distinct levels | written | implemented |
+| location+m | nu+scale | criterion | collapse or excluded limits | unique if attained a.e. for n >= 3 distinct levels | written | implemented |
+| location+nu | m+scale | criterion | collapse or excluded limits | unique if attained a.e. for n >= 4 distinct levels | written | implemented |
 | location+scale | m+nu | criterion | shape concentration | unique if attained | written | implemented |
-| m+nu | location+scale | criterion | collapse or excluded limits | open | written | implemented |
-| m+scale | location+nu | always | none | open | written | implemented |
-| nu+scale | location+m | criterion | collapse or excluded limits | open | written | implemented |
-| location+m+nu | scale | criterion | collapse or excluded limits | open | written | implemented |
+| m+nu | location+scale | criterion | collapse or excluded limits | unique if attained a.e. for n >= 3 distinct levels | written | implemented |
+| m+scale | location+nu | always | none | unique if attained a.e. for n >= 3 distinct levels | written | implemented |
+| nu+scale | location+m | criterion | collapse or excluded limits | unique if attained a.e. for n >= 4 distinct levels | written | implemented |
+| location+m+nu | scale | criterion | collapse or excluded limits | unique if attained a.e. for n >= 3 distinct levels | written | implemented |
 | location+m+scale | nu | always | none | unique if attained | written | implemented |
 | location+nu+scale | m | criterion | shape concentration | unique if attained | written | implemented |
-| m+nu+scale | location | always | none | open | written | implemented |
+| m+nu+scale | location | always | none | unique if attained a.e. for n >= 3 distinct levels | written | implemented |
 | location+m+nu+scale | — | — | — | — | ungraded | evaluation |
 
 <details>
@@ -1396,8 +1396,8 @@ pgw/conditional.hpp uses strict conditional concavity. pgw/search.hpp compares s
 
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
-| all free | meanlog+sdlog | criterion | zero sample limit | partial | written | implemented |
-| meanlog | sdlog | criterion | zero sample limit | partial | written | implemented |
+| all free | meanlog+sdlog | criterion | zero sample limit | open; finite procedure | written | implemented |
+| meanlog | sdlog | criterion | zero sample limit | explicit tie; finite procedure | written | implemented |
 | sdlog | meanlog | criterion | zero sample limit | unique if attained | written | implemented |
 | meanlog+sdlog | — | — | — | — | ungraded | evaluation |
 
@@ -1547,13 +1547,13 @@ sged/certificate.hpp certifies free location with both shapes held (scale held o
 
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
-| all free | chi+lambda+psi | partial | partial | open | written | implemented |
-| chi | lambda+psi | partial | partial | open | written | implemented |
-| lambda | chi+psi | partial | partial | open | written | implemented |
-| psi | chi+lambda | partial | partial | open | written | implemented |
-| chi+lambda | psi | partial | partial | open | written | implemented |
-| chi+psi | lambda | partial | partial | open | written | implemented |
-| lambda+psi | chi | partial | partial | open | written | implemented |
+| all free | chi+lambda+psi | criterion | gamma, inverse gamma and Poisson limits | open | written | implemented |
+| chi | lambda+psi | criterion | inverse gamma and Poisson limits | explicit tie; finite procedure open | written | implemented |
+| lambda | chi+psi | criterion | gamma, inverse gamma and Poisson limits | explicit tie; finite procedure | written | implemented |
+| psi | chi+lambda | criterion | gamma and Poisson limits | explicit tie; finite procedure open | written | implemented |
+| chi+lambda | psi | criterion | inverse gamma mixture limit | explicit tie; finite procedure | written | implemented |
+| chi+psi | lambda | criterion | zero sample limit | explicit tie; finite procedure | written | implemented |
+| lambda+psi | chi | criterion | gamma mixture limit | explicit tie; finite procedure | written | implemented |
 | chi+lambda+psi | — | — | — | — | ungraded | evaluation |
 
 <details>
@@ -1852,11 +1852,11 @@ The unrestricted likelihood is unbounded. The tilt-only root and the fixed-rate 
 
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
-| all free | N+s+v | partial | partial | partial | written | implemented |
-| N | s+v | partial | partial | partial | written | implemented |
-| s | N+v | partial | partial | partial | written | implemented |
+| all free | N+s+v | criterion | geometric or first-rank limits and endpoint atoms | open for N >= 4; unique law at N = 3 | written | implemented |
+| N | s+v | criterion | geometric or first-rank limits and endpoint atoms | open for N >= 4; unique law at N = 3 | written | implemented |
+| s | N+v | criterion | uniform or first-rank limit | explicit tie; finite procedure | written | implemented |
 | v | N+s | criterion | endpoint atoms | unique for N > 1 | written | implemented |
-| N+s | v | partial | partial | partial | written | implemented |
+| N+s | v | criterion | uniform or first-rank limit | explicit tie; finite procedure | written | implemented |
 | N+v | s | criterion | endpoint atoms | unique for N > 1 | written | implemented |
 | s+v | N | always | none | unique | written | implemented |
 | N+s+v | — | — | — | — | ungraded | evaluation |

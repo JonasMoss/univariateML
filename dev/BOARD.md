@@ -19,16 +19,16 @@ The [supplement](research/existence-atlas/supplement.csv) covers 175 choices of 
 | [`gig`](research/evaluations/2026-12-29-gig-faces.md) | 7 | criterion | unique if attained | Gaussian interior and face selection |
 | [`gk`](research/evaluations/2026-12-30-seven-families.md) | 15 | unbounded | no finite MLE | no MLE |
 | [`hyperbolic`](research/evaluations/2026-12-29-hyperbolic-geometry.md) | 15 | criterion | at most one finite maximum a.e. for n > 8 | interior normal for exact MLE; Laplace smoothing; normal selection; GIG selection |
-| [`pearson4`](research/evaluations/2026-12-30-seven-families.md) | 15 | criterion | open | open |
-| [`poilog`](research/evaluations/2026-12-30-seven-families.md) | 3 | criterion | partial | open |
-| [`powbend`](research/evaluations/2026-12-30-seven-families.md) | 3 | criterion | unique if attained | open |
+| [`pearson4`](research/evaluations/2026-12-30-seven-families.md) | 15 | criterion | unique if attained a.e. for n >= 4 distinct levels | interior normal for exact MLE; projected normal at m = 1 |
+| [`poilog`](research/evaluations/2026-12-30-seven-families.md) | 3 | criterion | open; finite procedure | normal; quarter-power scale law and half selection at zero scale |
+| [`powbend`](research/evaluations/2026-12-30-seven-families.md) | 3 | criterion | unique if attained | interior normal; one-sided cutoff laws at zero |
 | [`qgauss`](research/evaluations/2026-12-29-qgauss-geometry.md) | 7 | criterion | unique if attained a.e. for n >= 4 | regular normal and endpoint laws; Cauchy projection |
 | [`sas`](research/evaluations/2026-12-29-sas-geometry.md) | 15 | unbounded | no finite MLE | no MLE |
-| [`sichel`](research/evaluations/2026-12-30-seven-families.md) | 7 | partial | open | open |
+| [`sichel`](research/evaluations/2026-12-30-seven-families.md) | 7 | criterion | open | interior normal for exact MLE |
 | [`sinexp`](research/evaluations/2026-12-29-singular-experiments.md) | 1 | binary64 criterion | infinite if attained on binary64 | unattained a.s. from n=2 |
 | [`ssqnorm`](research/evaluations/2026-12-29-singular-experiments.md) | 3 | unbounded | no finite MLE | no MLE, location estimable at n^-2 |
 | [`vg`](research/evaluations/2026-12-28-vg.md) | 15 | unbounded | no finite MLE | no MLE |
-| [`zipfmand`](research/evaluations/2026-12-30-seven-families.md) | 7 | partial | partial | open |
+| [`zipfmand`](research/evaluations/2026-12-30-seven-families.md) | 7 | criterion | open for N >= 4; unique law at N = 3 | normal at nonzero power for N > 2; persistent nonattainment at uniform truth |
 
 [Review and remaining work](research/existence-atlas/README.md#supplement) ([#151](https://github.com/JonasMoss/univariateML/issues/151))
 
