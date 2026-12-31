@@ -783,3 +783,16 @@ TEST_CASE("gb2: quantiles with a tiny shape") {
   CHECK(d::qgb2(6.945840323612556e-11,5936964554995602.0,333414.9938323513,5.7589102212455785e-15,116.46974630622185,false,false)
         ==doctest::Approx(112.31940591392920774).epsilon(1e-12).scale(0));
 }
+
+TEST_CASE("gb2: a huge held power keeps the certified coefficients accurate") {
+  // 60-digit score root. Powers of absolute logs missed the shape by 6e-5.
+  const std::vector<double> x{999.9999999962313,999.9999999985534,1000};
+  const auto fit=cppunivariate::gb2_mle(mltest::as_span(x),1e-10,300,NAN,1e12,2);
+  REQUIRE(fit.status==cppunivariate::Gb2Status::Ok);
+  CHECK(fit.shape1==doctest::Approx(0.79246902565648958).epsilon(1e-10).scale(0));
+  CHECK(fit.scale==doctest::Approx(999.99999999686591748).epsilon(1e-14).scale(0));
+  CHECK(cppunivariate::outcome(fit).certified);
+  // The unit shape routes through Burr, whose Weibull face loses here.
+  const auto unit=cppunivariate::outcome(cppunivariate::gb2_mle(mltest::as_span(x),1e-10,300,NAN,1e12,1));
+  CHECK(unit.kind!=cppunivariate::OutcomeKind::Limit);
+}

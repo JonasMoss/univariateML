@@ -358,3 +358,13 @@ TEST_CASE("transformed gamma: large gamma shape resolves a rounded square") {
   CHECK(d::dtrgamma(root, shape, 2, 1, true) == expected);
   CHECK(d::dinvtrgamma(1, shape, 2, root, true) == expected);
 }
+
+TEST_CASE("invtrgamma: an extreme held scale does not turn merged logs into a constant sample") {
+  const std::vector<double> x{1,1+std::numeric_limits<double>::epsilon()};
+  const auto merged=cppunivariate::outcome(cppunivariate::invtrgamma_mle_fixed_scale(mltest::as_span(x),1e300));
+  CHECK(merged.kind==cppunivariate::OutcomeKind::Failure);
+  CHECK_FALSE(merged.certified);
+  const std::vector<double> constant{1,1};
+  CHECK(cppunivariate::outcome(cppunivariate::invtrgamma_mle_fixed_scale(mltest::as_span(constant),1e300)).reason==
+        cppunivariate::OutcomeReason::Unbounded);
+}

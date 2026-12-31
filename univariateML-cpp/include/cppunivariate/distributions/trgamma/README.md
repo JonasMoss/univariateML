@@ -262,7 +262,9 @@ reconstruction loss beyond $10^{-10}(1+|\ell|)$ gives a numerical stop.
 
 Logarithmic collisions between distinct raw observations, or between an
 observation and a held endpoint, stop numerically rather than inventing
-multiplicities or endpoint factors. Free power witnesses keep the raw
+multiplicities or endpoint factors. The same applies when an extreme held
+scale merges the logs relative to it: distinct observations are never
+reported as a constant sample (#177). Free power witnesses keep the raw
 sample maximum; reciprocal Pareto witnesses keep the raw minimum, including
 when the corresponding reciprocal endpoint overflows.
 

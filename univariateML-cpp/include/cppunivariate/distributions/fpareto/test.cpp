@@ -539,3 +539,17 @@ TEST_CASE("fpareto: free threshold routes distinguish fixed lower power from a f
   const auto spike=cppunivariate::fpareto_mle(mltest::as_span(x),NAN,1e-10,100,2,2,NAN,1);
   CHECK(cppunivariate::outcome(spike).reason==cppunivariate::OutcomeReason::Unbounded);
 }
+
+TEST_CASE("fpareto: excesses merged by a remote threshold are not a constant sample") {
+  const double free=NAN;
+  const std::vector<double> x{.1,.2,.3},constant{.1,.1,.1};
+  // Free shapes and scale, then each single hold that leaves two shapes free.
+  for(const auto& held:std::vector<std::vector<double>>{{free,free,free,free},{2,free,free,free},
+      {free,free,2,free},{free,free,free,1},{free,free,1,free},{1,free,free,free}}) {
+    const auto merged=cppunivariate::outcome(cppunivariate::fpareto_mle(mltest::as_span(x),-1e16,1e-10,300,held[0],held[1],held[2],held[3]));
+    CHECK(merged.reason!=cppunivariate::OutcomeReason::Unbounded);
+    CHECK_FALSE((merged.kind==cppunivariate::OutcomeKind::Nonexistence && merged.certified));
+  }
+  CHECK(cppunivariate::outcome(cppunivariate::fpareto_mle(mltest::as_span(constant),-1e16,1e-10,300)).reason==
+        cppunivariate::OutcomeReason::Unbounded);
+}

@@ -694,3 +694,23 @@ TEST_CASE("burr: public Weibull candidate at class near-constant") {
   CHECK(ll >= c->loglik_lower - margin);
   CHECK(ll <= c->loglik_upper + margin);
 }
+
+TEST_CASE("burr: a huge held power keeps the accuracy of the face comparison") {
+  // At 60 digits the powered sample has n sum y^2/(sum y)^2 = 2+2.2e-4, so the
+  // Weibull face loses by 3.8e-7. Powers of absolute logs reversed the sign.
+  const std::vector<double> x{999.9999999962313,999.9999999985534,1000};
+  const auto fit=cppunivariate::burr_mle_holds(mltest::as_span(x),NAN,1e12,NAN);
+  const auto result=cppunivariate::outcome(fit);
+  CHECK(result.kind!=cppunivariate::OutcomeKind::Limit);
+  // A smaller power moves the ratio well below two and the face is proved.
+  const auto face=cppunivariate::burr_mle_holds(mltest::as_span(x),NAN,1e11,NAN);
+  CHECK(face.status==cppunivariate::BurrStatus::WeibullBoundary);
+  CHECK(cppunivariate::outcome(face).certified);
+}
+
+TEST_CASE("burr: the face certificate refuses a comparison inside its input error") {
+  const std::vector<double> y{1,2,3,4};
+  CHECK(cppunivariate::fallback_lomax_face_proved(mltest::as_span(y),1000,1e-6));
+  CHECK_FALSE(cppunivariate::fallback_lomax_face_proved(mltest::as_span(y),1000,1e-2));
+  CHECK_FALSE(cppunivariate::fallback_lomax_face_proved(mltest::as_span(y),1000,NAN));
+}

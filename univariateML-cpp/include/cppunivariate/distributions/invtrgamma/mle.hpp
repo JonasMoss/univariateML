@@ -218,6 +218,7 @@ inline InvTrGammaResult invtrgamma_mle_fixed_scale(span x,double scale,double a=
     out.transformation_failure=true;out.stop_detail.loglik_upper=INFINITY;return out;
   }
   auto r=trgamma_fixed_scale_log({y.data(),y.size()},-std::log(scale),a,b,tol,maxit);
+  trgamma_detail::refute_merged_concentration(x,r);
   InvTrGammaResult out={r.shape1,r.shape2,scale,std::log(scale),r.logLik+jac,r.iterations,invtrgamma_status(r.status)};
   // The reciprocal delegate proves concentration by its +Inf sentinel.
   if(r.status==TrGammaStatus::InvalidData && r.logLik==INFINITY)out.status=InvTrGammaStatus::Unbounded;

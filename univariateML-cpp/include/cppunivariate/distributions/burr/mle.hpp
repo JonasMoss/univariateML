@@ -398,10 +398,19 @@ inline BurrMLE burr_mle_holds(span x,double a,double b,double s,double tol=1e-10
  // Fixed power is precisely a Lomax likelihood; its exponential face
  // can be tested without ever forming x^b by scaling at max(log x).
  if(fa&&fs){
-   std::vector<double> y;for(double v:l)y.push_back(std::exp(b*(v-mx)));
+   // Ratios to the largest observation keep the error of b*log(v/max)
+   // relative to its own size; b*(log v-log max) would carry b*|log v| ulps.
+   const double top=*std::max_element(x.begin(),x.end());
+   const bool constant=std::all_of(x.begin(),x.end(),[&](double v){return v==x[0];});
+   std::vector<double> y;double exponents=0,input_error=0;
+   for(double v:x){
+     double e=0;const double u=b*burr_cert_detail::ratio_log(v,top,e);
+     exponents+=u;y.push_back(std::exp(u));
+     if(!constant)input_error=std::max(input_error,b*e+4*std::numeric_limits<double>::epsilon()*(1+std::abs(u)));
+   }
    for(double v:y)if(!(v>0) || !std::isfinite(v)){bad.status=BurrStatus::NumericalFailure;return bad;}
    auto r=lomax_mle(span{y.data(),y.size()},tol,maxit);
-   const double jac=n*std::log(b)+(b-1)*n*mean-b*n*mx;
+   const double jac=n*std::log(b)-n*mean+exponents;
    bad.stop_detail=r.stop_detail;
    for(auto& c:bad.stop_detail.candidates){
      if(c.model==StopModel::None && c.coef.size()==2)c.coef={c.coef[1],b,std::exp(mx-std::log(c.coef[0])/b)};
@@ -410,7 +419,7 @@ inline BurrMLE burr_mle_holds(span x,double a,double b,double s,double tol=1e-10
    }
    bad.stop_detail.loglik_lower+=jac;bad.stop_detail.loglik_upper+=jac;
    bad.stop_detail.segment_loglik_upper+=jac;bad.stop_detail.limit_loglik+=jac;
-   if(r.status==LomaxStatus::ExponentialLimit && fallback_lomax_face_proved(span{y.data(),y.size()},maxit)){
+   if(r.status==LomaxStatus::ExponentialLimit && fallback_lomax_face_proved(span{y.data(),y.size()},maxit,input_error)){
      bad.status=BurrStatus::WeibullBoundary;
      const double rate=r.stop_detail.limit_coef.empty()?NAN:r.stop_detail.limit_coef[0];
      bad.stop_detail.limit_coef={b,std::exp(mx-std::log(rate)/b)};

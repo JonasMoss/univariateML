@@ -1226,6 +1226,19 @@ inline TrGammaResult trgamma_fixed_scale_log(span y,double logscale,double a,dou
   return out;
 }
 
+namespace trgamma_detail {
+// The fixed-scale search reports concentration by InvalidData with an
+// infinite likelihood. Subtracting an extreme log scale can merge distinct
+// logs, and concentration on a merged value proves nothing about the sample.
+inline void refute_merged_concentration(span x,TrGammaResult& r) {
+  if(r.status!=TrGammaStatus::InvalidData || r.logLik!=INFINITY)return;
+  for(double v:x)if(v!=x[0]) {
+    r.status=TrGammaStatus::IterationFailure;r.logLik=std::numeric_limits<double>::quiet_NaN();
+    r.transformation_failure=true;r.stop_detail.loglik_upper=INFINITY;return;
+  }
+}
+}
+
 inline TrGammaResult trgamma_mle_fixed_scale(span x,double scale,double a=std::numeric_limits<double>::quiet_NaN(),double b=std::numeric_limits<double>::quiet_NaN(),double tol=1e-10,int maxit=100) {
   std::vector<double> y;
   for(double v:x)y.push_back(v>0 && std::isfinite(v)?std::log(v):NAN);
@@ -1239,6 +1252,7 @@ inline TrGammaResult trgamma_mle_fixed_scale(span x,double scale,double a=std::n
     out.transformation_failure=true;out.stop_detail.loglik_upper=INFINITY;return out;
   }
   auto out=trgamma_fixed_scale_log({y.data(),y.size()},std::log(scale),a,b,tol,maxit);
+  trgamma_detail::refute_merged_concentration(x,out);
   out.scale=scale;
   out.singleton_proved=!std::isnan(a) || !std::isnan(b);
   if(!std::isnan(b))out.shape2=b;

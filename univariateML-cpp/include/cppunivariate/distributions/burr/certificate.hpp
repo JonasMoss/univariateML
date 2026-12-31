@@ -66,6 +66,18 @@ inline double rel_log(double v,double a,double& err){
   const double lv=std::log(v),la=std::log(a),l=lv-la;
   err=8*std::numeric_limits<double>::epsilon()*(std::abs(lv)+std::abs(la)+std::abs(l));return l;
 }
+// log(v/a) for v,a>0 with error proportional to 1+|log(v/a)|, so that a
+// large power of the ratio keeps its accuracy at any magnitude of v and a.
+// The difference v-a is exact on the log1p branch. Extreme quotients that
+// leave the normal range fall back to rel_log.
+inline double ratio_log(double v,double a,double& err){
+  const double eps=std::numeric_limits<double>::epsilon();
+  const double r=(v-a)/a;
+  if(std::abs(r)<=.5){const double l=std::log1p(r);err=4*eps*std::abs(l);return l;}
+  const double q=v/a;
+  if(!std::isnormal(q))return rel_log(v,a,err);
+  const double l=std::log(q);err=4*eps*std::abs(l);return l;
+}
 // The data are y = x (reflect=false) or y = 1/x (reflect=true), with x0 an
 // anchor in the x domain. Logs of y relative to its anchor are exact
 // reflections of the logs of x, without forming the reciprocals.

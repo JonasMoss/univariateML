@@ -255,6 +255,11 @@ Then $y$ has beta-prime parameters $(p,q,s)$ and
  +\sum_i[\log a+(a-1)\log x_i-am].
 \]
 
+The code takes $e^m$ to be a representable anchor and forms $y_i$ from
+$a\log(x_i/e^m)$. The parent reads $y$ as exact. Its allowance covers a
+relative input error of 128 units of roundoff. A larger error leaves the
+result uncertified (#177).
+
 The Jacobian does not depend on the free shape or scale, and $b\mapsto s$
 is a bijection. Thus the [beta-prime conditional certificate](../betapr/README.md)
 settles free subsets $\{p,b\}$ and $\{q,b\}$ for every held power,

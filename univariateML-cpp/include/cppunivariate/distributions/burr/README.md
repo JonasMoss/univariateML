@@ -342,7 +342,10 @@ and return no coefficient vector. The returned iteration count on the
 all-free path is the number of attempted cached conditional profiles.
 Held-$c$ inherits the separate Lomax certificate, with the Jacobian
 $n\log c+(c-1)\sum\log x_i-cn\max\log x_i$ for normalized powers.
-Every likelihood bound and candidate receives this shift. Underflow of a
+Every likelihood bound and candidate receives this shift. Powers are formed
+from $\log(x_i/\max x)$, so their relative error is a few units of roundoff
+times $1+c|\log(x_i/\max x)|$, not $c|\log x_i|$. The Weibull face
+certificate carries that error (#177). Underflow of a
 positive power stops as a numerical failure. The held-scale two-shape profile has its own strict-concavity certificate below.
 
 ## Correct rounding research

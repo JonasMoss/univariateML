@@ -337,6 +337,9 @@ inline InvBurrResult invburr_mle_holds(span x,double a,double b,double s,double 
  // A solve on rounded reciprocals is only a proposal when the signed
  // bracket on the original data did not meet the requested accuracy.
  if(scale_only) {out.certified=false;out.singleton_proved=false;}
+ // Reciprocal rounding is amplified by a held power. Check the fit on the
+ // original data once that error is not small against the tolerance.
+ if(!std::isnan(b)&&b*std::numeric_limits<double>::epsilon()>tol/64)out.certified=false;
  if(out.status==InvBurrStatus::Ok&&!out.certified&&!burr_local_accuracy(x,out.shape1,out.shape2,out.scale,{{std::isnan(a),std::isnan(b),std::isnan(s)}},tol,maxit,true,0,out.stop_detail)){out.status=InvBurrStatus::NumericalFailure;record_accuracy(out,tol,{out.shape1,out.shape2,out.scale},{std::isnan(a)?out.shape1:0,std::isnan(b)?out.shape2:0,std::isnan(s)?out.scale:0});}
  if(out.status==InvBurrStatus::Ok&&!out.certified){out.logLik=burr_local_loglik(x,out.shape1,out.shape2,out.scale,true);if(!std::isfinite(out.logLik))out.status=InvBurrStatus::NumericalFailure;}
  if(!std::isnan(s))for(auto& candidate:out.stop_detail.candidates)

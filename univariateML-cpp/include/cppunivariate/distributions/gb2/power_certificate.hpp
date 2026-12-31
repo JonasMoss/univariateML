@@ -10,15 +10,19 @@ inline Gb2Result fit(span x,double q,double a,double p,double tol,int maxit) {
     if(!(v>0)||!std::isfinite(v)){out.status=Gb2Status::InvalidData;return out;}
     lo=std::min(lo,std::log(v));hi=std::max(hi,std::log(v));
   }
-  const double center=lo/2+hi/2;
-  if(!std::isfinite(a*center))return out;
+  // Powers are formed from ratios to a representable anchor. Then the error
+  // of a*log(v/anchor) is relative to its own size, not to a*|log v|.
+  const double anchor=std::exp(lo/2+hi/2),center=std::log(anchor);
+  if(!(anchor>0)||!std::isfinite(anchor)||!std::isfinite(a*center))return out;
   std::vector<double> y;
   betapr_cert_detail::Sum jac_sum,jac_magnitude;
+  double input_error=0;
   for(double v:x) {
-    const double lx=std::log(v),ly=a*(lx-center),value=std::exp(ly);
+    double e=0;
+    const double lx=std::log(v),ly=a*burr_cert_detail::ratio_log(v,anchor,e),value=std::exp(ly);
+    input_error=std::max(input_error,a*e+std::numeric_limits<double>::epsilon()*(1+std::abs(ly)));
     // Do not turn a representational collapse into a constant-sample theorem.
-    if(!(value>0)||!std::isfinite(value)||
-       (v!=x[0] && value==std::exp(a*(std::log(x[0])-center))))return out;
+    if(!(value>0)||!std::isfinite(value)||(!y.empty() && v!=x[0] && value==y[0]))return out;
     y.push_back(value);
     const double term=std::log(a)-lx+ly;
     if(!std::isfinite(term))return out;
@@ -33,6 +37,10 @@ inline Gb2Result fit(span x,double q,double a,double p,double tol,int maxit) {
   auto r=betapr_mle_holds(span{y.data(),y.size()},p,q,NAN,tol,maxit);
   out.iterations=r.iterations;out.logLik=r.logLik+jac_sum.value;
   out.stop_detail=r.stop_detail;out.certified=r.certified && !r.margin_decided;
+  // The parent reads y as exact. A relative input error e moves each mean log
+  // density by at most (2 alpha+beta+1)e, inside the parent's allowance of
+  // 512 eps (1+|ll|+alpha+beta) when e<=128 eps. Beyond that nothing is proved.
+  if(input_error>128*std::numeric_limits<double>::epsilon())out.certified=false;
   if(r.status==BetaPrimeStatus::Ok)out.status=Gb2Status::Ok;
   else if(r.status==BetaPrimeStatus::GammaBoundary)out.status=Gb2Status::TrGammaBoundary;
   else if(r.status==BetaPrimeStatus::InvGammaBoundary)out.status=Gb2Status::InvTrGammaBoundary;

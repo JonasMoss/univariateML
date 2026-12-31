@@ -11,11 +11,16 @@ inline bool fallback_lomax_search_accepted(span x,const LomaxResult& r) {
   const double rate_score=static_cast<double>(n*p.score());
   return std::hypot(shape_score,rate_score)<1e-3;
 }
-inline bool fallback_lomax_face_proved(span x,int maxit) {
-  if(x.empty())return false;
+// input_error bounds the relative error of each entry of x, so that a face
+// proved for rounded transforms holds for the exact ones. Relative errors of
+// size e change the mean by a factor in [1-e,1+e] and A=mean log(1+q y/mean)
+// by at most 2 e min(1, A/log 2) to first order. The profile gap
+// log q-log A-A then changes by less than 5e, and M2 by less than 4e.
+inline bool fallback_lomax_face_proved(span x,int maxit,double input_error=0) {
+  if(x.empty() || !(input_error>=0) || !(input_error<1e-3))return false;
   double largest=0;bool constant=true;
   for(double v:x){if(!(v>0)||!std::isfinite(v))return false;largest=std::max(largest,v);constant=constant&&v==x[0];}
-  if(constant)return true;
+  if(constant && input_error==0)return true;
   lomax_cert_detail::Sum mean;
   const double n=static_cast<double>(x.size());
   for(double v:x)mean.add((v/largest)/n);
@@ -28,6 +33,7 @@ inline bool fallback_lomax_face_proved(span x,int maxit) {
     const double ly=std::log(y);d.error+=256*std::numeric_limits<double>::epsilon()*std::abs(ly)/n;
     d.values.push_back({y,ly,1/n});logs.add(ly/n);seconds.add(y*y/n);
   }
+  d.error+=8*input_error;
   d.logubar=-logs.value;d.second=seconds.value;
   const double m=d.second*(1+8*d.error);
   if(!(m<2-16*d.error))return false;

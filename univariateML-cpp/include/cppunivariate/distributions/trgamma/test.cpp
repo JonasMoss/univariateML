@@ -647,3 +647,13 @@ TEST_CASE("trgamma near-constant and tied samples end at the power face") {
     CHECK(cppunivariate::outcome(r).kind==cppunivariate::OutcomeKind::Limit);
   }
 }
+
+TEST_CASE("trgamma: an extreme held scale does not turn merged logs into a constant sample") {
+  const std::vector<double> x{1,1+std::numeric_limits<double>::epsilon()};
+  const auto merged=cppunivariate::outcome(cppunivariate::trgamma_mle_fixed_scale(mltest::as_span(x),1e-300));
+  CHECK(merged.kind==cppunivariate::OutcomeKind::Failure);
+  CHECK_FALSE(merged.certified);
+  const std::vector<double> constant{1,1};
+  CHECK(cppunivariate::outcome(cppunivariate::trgamma_mle_fixed_scale(mltest::as_span(constant),1e-300)).reason==
+        cppunivariate::OutcomeReason::Unbounded);
+}

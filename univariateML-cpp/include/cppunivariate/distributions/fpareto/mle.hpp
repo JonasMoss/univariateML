@@ -91,6 +91,11 @@ inline FparetoResult fpareto_mle(span x, double min, double tol, int maxit, doub
   // tol is the GB2 delegate's own tol (its default is also 1e-10): its local polish and transport accuracy check bound the
   // relative error of every free coefficient by tol or the fit is stopped, so no rule of its own is added here.
   auto r=gb2_detail::search(span{y.data(),y.size()},tol,maxit,shape1,shape2,shape3,scale);
+  // Constant excesses of distinct observations are a rounding collapse, not
+  // the concentration that makes a constant sample unbounded.
+  if(r.status==Gb2Status::Unbounded && !std::all_of(x.begin(),x.end(),[&](double v){return v==x[0];})) {
+    r.status=Gb2Status::NumericalFailure;r.logLik=NAN;
+  }
   // A delegate may prove a comparison on the rounded excess sample.
   // Carry the boundary proof only if subtraction preserved that sample.
   const bool selected_face=r.status==Gb2Status::TrGammaBoundary ||
