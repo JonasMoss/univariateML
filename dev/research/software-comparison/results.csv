@@ -1,0 +1,988 @@
+case,family,stratum,n,mle_exists,limit,sup_loglik,mle,tool,estimate,loglik,deficiency,category,cause,std_errors,signal
+gamma-01,gamma,control,50,yes,,-94.60971536,1.8313 1.46021,fitdistrplus,1.83088 1.46048,-94.60971618,8.22e-7,correct,,finite,
+gamma-01,gamma,control,50,yes,,-94.60971536,1.8313 1.46021,MASS,1.83129 1.46021,-94.60971536,8.48e-11,correct,,finite,
+gamma-01,gamma,control,50,yes,,-94.60971536,1.8313 1.46021,scipy,1.8313 1.46021,-94.60971536,9.93e-31,correct,,,
+weibull-01,weibull,control,50,yes,,-79.92176095,1.30507 2.10005,fitdistrplus,1.30498 2.09983,-79.92176141,4.53e-7,correct,,finite,
+weibull-01,weibull,control,50,yes,,-79.92176095,1.30507 2.10005,MASS,1.30512 2.10014,-79.92176108,1.3e-7,correct,warning on a right estimate,finite,NaNs produced
+weibull-01,weibull,control,50,yes,,-79.92176095,1.30507 2.10005,scipy,1.30509 2.10007,-79.92176097,1.26e-8,correct,,,
+lnorm-01,lnorm,control,50,yes,,-91.55325197,0.68724 0.759486,fitdistrplus,0.68724 0.759486,-91.55325197,2.63e-30,correct,,finite,
+lnorm-01,lnorm,control,50,yes,,-91.55325197,0.68724 0.759486,MASS,0.68724 0.759486,-91.55325197,2.63e-30,correct,,finite,
+lnorm-01,lnorm,control,50,yes,,-91.55325197,0.68724 0.759486,scipy,0.68724 0.759486,-91.55325197,5.78e-31,correct,,,
+logis-01,logis,control,50,yes,,-130.655192,0.545111 1.8541,fitdistrplus,0.544792 1.85436,-130.6551929,9.28e-7,correct,,finite,
+logis-01,logis,control,50,yes,,-130.655192,0.545111 1.8541,MASS,0.54511 1.8541,-130.655192,7.58e-13,correct,,finite,
+logis-01,logis,control,50,yes,,-130.655192,0.545111 1.8541,scipy,0.545111 1.8541,-130.655192,1.66e-24,correct,,,
+beta-01,beta,control,50,yes,,13.02789185,1.99584 3.20111,fitdistrplus,1.99578 3.20113,13.02789179,5.68e-8,correct,,finite,
+beta-01,beta,control,50,yes,,13.02789185,1.99584 3.20111,MASS,1.99584 3.20111,13.02789185,1.05e-12,correct,,finite,
+beta-01,beta,control,50,yes,,13.02789185,1.99584 3.20111,scipy,1.99584 3.20111,13.02789185,1.08e-18,correct,,,
+cauchy-01,cauchy,control,50,yes,,-160.4229658,1.06669 1.67814,fitdistrplus,1.06662 1.67772,-160.4229667,8.66e-7,correct,,finite,
+cauchy-01,cauchy,control,50,yes,,-160.4229658,1.06669 1.67814,MASS,1.06677 1.67846,-160.4229663,5.36e-7,correct,,finite,
+cauchy-01,cauchy,control,50,yes,,-160.4229658,1.06669 1.67814,scipy,1.06671 1.67809,-160.4229658,1.27e-8,correct,,,
+t-01,t,control,100,yes,,-222.7961278,18.2468 1.38589 2.12441,fitdistrplus,18.3377 1.38535 2.12487,-222.7961369,9.1e-6,correct,,finite,
+t-01,t,control,100,yes,,-222.7961278,18.2468 1.38589 2.12441,MASS,17.167 1.38431 2.11746,-222.7968505,0.000723,correct,,finite,
+t-01,t,control,100,yes,,-222.7961278,18.2468 1.38589 2.12441,scipy,18.2468 1.38589 2.12441,-222.7961278,2.89e-12,correct,,,
+nbinom-01,nbinom,control,50,yes,,-125.9185328,2.53645 4.5,fitdistrplus,2.53606 4.49968,-125.9185331,3.18e-7,correct,,finite,
+nbinom-01,nbinom,control,50,yes,,-125.9185328,2.53645 4.5,MASS,2.53645 4.49999,-125.9185328,8.69e-11,correct,,finite,
+lomax-01,lomax,control,100,yes,,-77.98312002,1.703 0.759593,fitdistrplus,1.70318 0.759589,-77.98312056,5.42e-7,correct,,finite,
+lomax-01,lomax,control,100,yes,,-77.98312002,1.703 0.759593,MASS,1.70301 0.759595,-77.98312002,3.61e-11,correct,warning on a right estimate,finite,NaNs produced
+lomax-01,lomax,control,100,yes,,-77.98312002,1.703 0.759593,scipy,1.70305 0.759623,-77.98312002,4.31e-9,correct,,,
+gamma-02,gamma,control,50,yes,,-86.37307068,2.3647 1.03521,fitdistrplus,2.3651 1.03501,-86.3730711,4.21e-7,correct,,finite,
+gamma-02,gamma,control,50,yes,,-86.37307068,2.3647 1.03521,MASS,2.3647 1.0352,-86.37307068,9.83e-11,correct,warning on a right estimate,finite,NaNs produced
+gamma-02,gamma,control,50,yes,,-86.37307068,2.3647 1.03521,scipy,2.3647 1.03521,-86.37307068,3.71e-30,correct,,,
+weibull-02,weibull,control,50,yes,,-64.29844104,1.72787 1.81603,fitdistrplus,1.7278 1.81588,-64.29844153,4.86e-7,correct,,finite,
+weibull-02,weibull,control,50,yes,,-64.29844104,1.72787 1.81603,MASS,1.72787 1.81603,-64.29844104,1.7e-11,correct,,finite,
+weibull-02,weibull,control,50,yes,,-64.29844104,1.72787 1.81603,scipy,1.7279 1.81608,-64.29844109,5.06e-8,correct,,,
+lnorm-02,lnorm,control,50,yes,,-93.50097036,0.561616 0.895355,fitdistrplus,0.561616 0.895355,-93.50097036,4.52e-31,correct,,finite,
+lnorm-02,lnorm,control,50,yes,,-93.50097036,0.561616 0.895355,MASS,0.561616 0.895355,-93.50097036,4.52e-31,correct,,finite,
+lnorm-02,lnorm,control,50,yes,,-93.50097036,0.561616 0.895355,scipy,0.561616 0.895355,-93.50097036,4.52e-31,correct,,,
+logis-02,logis,control,50,yes,,-136.9182143,1.07758 2.08207,fitdistrplus,1.07823 2.08194,-136.9182152,9.54e-7,correct,,finite,
+logis-02,logis,control,50,yes,,-136.9182143,1.07758 2.08207,MASS,1.07758 2.08207,-136.9182143,1.42e-12,correct,,finite,
+logis-02,logis,control,50,yes,,-136.9182143,1.07758 2.08207,scipy,1.07758 2.08207,-136.9182143,1.92e-22,correct,,,
+beta-02,beta,control,50,yes,,14.32674,1.99494 3.40333,fitdistrplus,1.9949 3.40312,14.32673993,7.57e-8,correct,,finite,
+beta-02,beta,control,50,yes,,14.32674,1.99494 3.40333,MASS,1.99494 3.40333,14.32674,1.08e-12,correct,,finite,
+beta-02,beta,control,50,yes,,14.32674,1.99494 3.40333,scipy,1.99494 3.40333,14.32674,1.66e-27,correct,,,
+cauchy-02,cauchy,control,50,yes,,-156.3629162,0.632568 1.84047,fitdistrplus,0.633109 1.84064,-156.3629174,1.19e-6,correct,,finite,
+cauchy-02,cauchy,control,50,yes,,-156.3629162,0.632568 1.84047,MASS,0.632562 1.84045,-156.3629162,1.16e-9,correct,,finite,
+cauchy-02,cauchy,control,50,yes,,-156.3629162,0.632568 1.84047,scipy,0.632531 1.84049,-156.3629162,7.02e-9,correct,,,
+t-02,t,control,100,yes,,-220.0431789,4.62863 0.993888 1.74297,fitdistrplus,4.62778 0.993902 1.74314,-220.04318,1.17e-6,correct,,finite,
+t-02,t,control,100,yes,,-220.0431789,4.62863 0.993888 1.74297,MASS,4.62865 0.993888 1.74297,-220.0431789,2.76e-11,correct,warning on a right estimate,finite,NaNs produced
+t-02,t,control,100,yes,,-220.0431789,4.62863 0.993888 1.74297,scipy,4.62863 0.993883 1.74297,-220.0431789,2.94e-10,correct,,,
+nbinom-02,nbinom,control,50,yes,,-126.3938497,1.52325 4.22,fitdistrplus,1.52268 4.21933,-126.3938512,1.55e-6,correct,,finite,
+nbinom-02,nbinom,control,50,yes,,-126.3938497,1.52325 4.22,MASS,1.52325 4.22,-126.3938497,1.62e-12,correct,,finite,
+lomax-02,lomax,control,100,yes,,-79.84339839,2.45126 1.33253,fitdistrplus,2.45114 1.33265,-79.84339899,6.03e-7,correct,,finite,
+lomax-02,lomax,control,100,yes,,-79.84339839,2.45126 1.33253,MASS,2.45125 1.33253,-79.84339839,1.22e-11,correct,warning on a right estimate,finite,NaNs produced
+lomax-02,lomax,control,100,yes,,-79.84339839,2.45126 1.33253,scipy,2.4512 1.33248,-79.84339839,3.38e-9,correct,,,
+gamma-03,gamma,control,50,yes,,-96.78091738,2.24624 1.31992,fitdistrplus,2.24589 1.3201,-96.78091773,3.49e-7,correct,,finite,
+gamma-03,gamma,control,50,yes,,-96.78091738,2.24624 1.31992,MASS,2.24624 1.31992,-96.78091738,5.42e-11,correct,warning on a right estimate,finite,NaNs produced
+gamma-03,gamma,control,50,yes,,-96.78091738,2.24624 1.31992,scipy,2.24624 1.31992,-96.78091738,1.36e-30,correct,,,
+weibull-03,weibull,control,50,yes,,-70.7619321,1.33448 1.74783,fitdistrplus,1.33435 1.74781,-70.76193246,3.58e-7,correct,,finite,
+weibull-03,weibull,control,50,yes,,-70.7619321,1.33448 1.74783,MASS,1.33454 1.74781,-70.7619322,9.98e-8,correct,warning on a right estimate,finite,NaNs produced
+weibull-03,weibull,control,50,yes,,-70.7619321,1.33448 1.74783,scipy,1.33446 1.7478,-70.76193212,1.13e-8,correct,,,
+lnorm-03,lnorm,control,50,yes,,-98.92305532,0.574288 0.985343,fitdistrplus,0.574288 0.985343,-98.92305532,1.58e-31,correct,,finite,
+lnorm-03,lnorm,control,50,yes,,-98.92305532,0.574288 0.985343,MASS,0.574288 0.985343,-98.92305532,1.58e-31,correct,,finite,
+lnorm-03,lnorm,control,50,yes,,-98.92305532,0.574288 0.985343,scipy,0.574288 0.985343,-98.92305532,1.58e-31,correct,,,
+logis-03,logis,control,50,yes,,-132.4792993,1.40229 1.94562,fitdistrplus,1.40197 1.94554,-132.4792995,2.65e-7,correct,,finite,
+logis-03,logis,control,50,yes,,-132.4792993,1.40229 1.94562,MASS,1.40229 1.94562,-132.4792993,6.71e-13,correct,warning on a right estimate,finite,NaNs produced
+logis-03,logis,control,50,yes,,-132.4792993,1.40229 1.94562,scipy,1.40229 1.94562,-132.4792993,3.14e-19,correct,,,
+beta-03,beta,control,50,yes,,10.8254243,1.77664 2.80849,fitdistrplus,1.77672 2.80875,10.82542416,1.38e-7,correct,,finite,
+beta-03,beta,control,50,yes,,10.8254243,1.77664 2.80849,MASS,1.77664 2.80849,10.8254243,8.6e-12,correct,,finite,
+beta-03,beta,control,50,yes,,10.8254243,1.77664 2.80849,scipy,1.77664 2.80849,10.8254243,3.58e-22,correct,,,
+cauchy-03,cauchy,control,50,yes,,-159.9673997,0.412845 1.64703,fitdistrplus,0.412928 1.64657,-159.9674006,9.21e-7,correct,,finite,
+cauchy-03,cauchy,control,50,yes,,-159.9673997,0.412845 1.64703,MASS,0.412839 1.64703,-159.9673997,2.75e-10,correct,,finite,
+cauchy-03,cauchy,control,50,yes,,-159.9673997,0.412845 1.64703,scipy,0.412836 1.647,-159.9673997,5.04e-9,correct,,,
+t-03,t,control,100,yes,,-233.9719888,8.43527 0.928387 2.22335,fitdistrplus,8.43516 0.928804 2.22337,-233.9719903,1.46e-6,correct,,finite,
+t-03,t,control,100,yes,,-233.9719888,8.43527 0.928387 2.22335,MASS,8.44936 0.928496 2.22381,-233.9719909,2.07e-6,correct,,finite,
+t-03,t,control,100,yes,,-233.9719888,8.43527 0.928387 2.22335,scipy,8.43537 0.928392 2.22335,-233.9719888,2.56e-10,correct,,,
+nbinom-03,nbinom,control,50,yes,,-137.2551386,1.33032 5.3,fitdistrplus,1.33014 5.2992,-137.2551393,7.25e-7,correct,,finite,
+nbinom-03,nbinom,control,50,yes,,-137.2551386,1.33032 5.3,MASS,1.33032 5.3,-137.2551386,8.47e-12,correct,,finite,
+lomax-03,lomax,control,100,yes,,-89.15786888,1.39056 0.607839,fitdistrplus,1.39054 0.607787,-89.15786897,8.82e-8,correct,,finite,
+lomax-03,lomax,control,100,yes,,-89.15786888,1.39056 0.607839,MASS,1.39026 0.607627,-89.15786931,4.24e-7,correct,warning on a right estimate,finite,NaNs produced
+lomax-03,lomax,control,100,yes,,-89.15786888,1.39056 0.607839,scipy,1.39059 0.60785,-89.15786889,7.24e-9,correct,,,
+gamma-04,gamma,control,50,yes,,-91.70895574,2.32074 1.16645,fitdistrplus,2.32116 1.16608,-91.70895728,1.54e-6,correct,,finite,
+gamma-04,gamma,control,50,yes,,-91.70895574,2.32074 1.16645,MASS,2.32072 1.16646,-91.70895574,1.67e-9,correct,,finite,
+gamma-04,gamma,control,50,yes,,-91.70895574,2.32074 1.16645,scipy,2.32074 1.16645,-91.70895574,2.71e-29,correct,,,
+weibull-04,weibull,control,50,yes,,-74.22075507,1.43874 1.97276,fitdistrplus,1.43872 1.97268,-74.22075515,8.29e-8,correct,,finite,
+weibull-04,weibull,control,50,yes,,-74.22075507,1.43874 1.97276,MASS,1.43874 1.97276,-74.22075507,1.76e-11,correct,,finite,
+weibull-04,weibull,control,50,yes,,-74.22075507,1.43874 1.97276,scipy,1.43872 1.97273,-74.22075509,1.73e-8,correct,,,
+lnorm-04,lnorm,control,50,yes,,-75.59418478,0.351531 0.772143,fitdistrplus,0.351531 0.772143,-75.59418478,1.13e-32,correct,,finite,
+lnorm-04,lnorm,control,50,yes,,-75.59418478,0.351531 0.772143,MASS,0.351531 0.772143,-75.59418478,1.13e-32,correct,,finite,
+lnorm-04,lnorm,control,50,yes,,-75.59418478,0.351531 0.772143,scipy,0.351531 0.772143,-75.59418478,7.33e-32,correct,,,
+logis-04,logis,control,50,yes,,-125.8990496,1.09523 1.68391,fitdistrplus,1.09519 1.68372,-125.8990501,4.73e-7,correct,,finite,
+logis-04,logis,control,50,yes,,-125.8990496,1.09523 1.68391,MASS,1.09522 1.68392,-125.8990496,3.99e-10,correct,,finite,
+logis-04,logis,control,50,yes,,-125.8990496,1.09523 1.68391,scipy,1.09523 1.68391,-125.8990496,1.52e-19,correct,,,
+beta-04,beta,control,50,yes,,16.32452586,2.59229 3.86053,fitdistrplus,2.59209 3.86033,16.32452576,9.16e-8,correct,,finite,
+beta-04,beta,control,50,yes,,16.32452586,2.59229 3.86053,MASS,2.59229 3.86053,16.32452586,5.55e-13,correct,,finite,
+beta-04,beta,control,50,yes,,16.32452586,2.59229 3.86053,scipy,2.59229 3.86053,16.32452586,7.01e-22,correct,,,
+cauchy-04,cauchy,control,50,yes,,-158.9966035,0.80254 2.31162,fitdistrplus,0.80282 2.31141,-158.9966037,2.7e-7,correct,,finite,
+cauchy-04,cauchy,control,50,yes,,-158.9966035,0.80254 2.31162,MASS,0.802538 2.31158,-158.9966035,3.54e-9,correct,,finite,
+cauchy-04,cauchy,control,50,yes,,-158.9966035,0.80254 2.31162,scipy,0.802516 2.31165,-158.9966035,4.77e-9,correct,,,
+t-04,t,control,100,yes,,-236.5162489,3.68681 1.15032 1.93512,fitdistrplus,3.68842 1.15026 1.9355,-236.5162501,1.2e-6,correct,,finite,
+t-04,t,control,100,yes,,-236.5162489,3.68681 1.15032 1.93512,MASS,3.68682 1.15032 1.93512,-236.5162489,2.6e-12,correct,warning on a right estimate,finite,NaNs produced
+t-04,t,control,100,yes,,-236.5162489,3.68681 1.15032 1.93512,scipy,3.68684 1.15032 1.93512,-236.5162489,2.93e-10,correct,,,
+nbinom-04,nbinom,control,50,yes,,-124.9160151,2.38898 4.4,fitdistrplus,2.38972 4.4006,-124.9160164,1.22e-6,correct,,finite,
+nbinom-04,nbinom,control,50,yes,,-124.9160151,2.38898 4.4,MASS,2.38898 4.40001,-124.9160151,6.09e-11,correct,,finite,
+lomax-04,lomax,control,100,yes,,-89.28495202,1.70887 0.855133,fitdistrplus,1.70837 0.854816,-89.28495258,5.62e-7,correct,,finite,
+lomax-04,lomax,control,100,yes,,-89.28495202,1.70887 0.855133,MASS,1.70889 0.855135,-89.28495202,2.88e-9,correct,warning on a right estimate,finite,NaNs produced
+lomax-04,lomax,control,100,yes,,-89.28495202,1.70887 0.855133,scipy,1.70889 0.855151,-89.28495202,1.17e-9,correct,,,
+gamma-05,gamma,control,50,yes,,-99.45468006,2.54341 1.28119,fitdistrplus,2.5432 1.28125,-99.45468023,1.79e-7,correct,,finite,
+gamma-05,gamma,control,50,yes,,-99.45468006,2.54341 1.28119,MASS,2.54341 1.28119,-99.45468006,5.44e-11,correct,,finite,
+gamma-05,gamma,control,50,yes,,-99.45468006,2.54341 1.28119,scipy,2.54341 1.28119,-99.45468006,4.41e-31,correct,,,
+weibull-05,weibull,control,50,yes,,-77.87297068,1.68538 2.31473,fitdistrplus,1.68545 2.31487,-77.87297093,2.53e-7,correct,,finite,
+weibull-05,weibull,control,50,yes,,-77.87297068,1.68538 2.31473,MASS,1.68541 2.31476,-77.8729707,1.84e-8,correct,warning on a right estimate,finite,NaNs produced
+weibull-05,weibull,control,50,yes,,-77.87297068,1.68538 2.31473,scipy,1.68537 2.3147,-77.87297069,1.39e-8,correct,,,
+lnorm-05,lnorm,control,50,yes,,-75.13515752,0.438503 0.701357,fitdistrplus,0.438503 0.701357,-75.13515752,5.3e-31,correct,,finite,
+lnorm-05,lnorm,control,50,yes,,-75.13515752,0.438503 0.701357,MASS,0.438503 0.701357,-75.13515752,5.3e-31,correct,,finite,
+lnorm-05,lnorm,control,50,yes,,-75.13515752,0.438503 0.701357,scipy,0.438503 0.701357,-75.13515752,1.61e-31,correct,,,
+logis-05,logis,control,50,yes,,-120.2260109,0.616249 1.54858,fitdistrplus,0.616494 1.54871,-120.2260113,4.63e-7,correct,,finite,
+logis-05,logis,control,50,yes,,-120.2260109,0.616249 1.54858,MASS,0.616249 1.54858,-120.2260109,1.2e-11,correct,warning on a right estimate,finite,NaNs produced
+logis-05,logis,control,50,yes,,-120.2260109,0.616249 1.54858,scipy,0.616249 1.54858,-120.2260109,3.33e-18,correct,,,
+beta-05,beta,control,50,yes,,17.30206747,3.01004 4.01764,fitdistrplus,3.01027 4.01798,17.30206738,9.68e-8,correct,,finite,
+beta-05,beta,control,50,yes,,17.30206747,3.01004 4.01764,MASS,3.01003 4.01763,17.30206747,1.17e-10,correct,,finite,
+beta-05,beta,control,50,yes,,17.30206747,3.01004 4.01764,scipy,3.01004 4.01764,17.30206747,4.73e-19,correct,,,
+cauchy-05,cauchy,control,50,yes,,-155.8765773,1.5426 1.67017,fitdistrplus,1.54256 1.67045,-155.8765776,3.54e-7,correct,,finite,
+cauchy-05,cauchy,control,50,yes,,-155.8765773,1.5426 1.67017,MASS,1.54262 1.67019,-155.8765773,3.91e-9,correct,,finite,
+cauchy-05,cauchy,control,50,yes,,-155.8765773,1.5426 1.67017,scipy,1.54257 1.67019,-155.8765773,5.45e-9,correct,,,
+t-05,t,control,100,yes,,-240.1648818,2.8954 0.806749 1.8493,fitdistrplus,2.89566 0.806899 1.84934,-240.1648821,2.39e-7,correct,,finite,
+t-05,t,control,100,yes,,-240.1648818,2.8954 0.806749 1.8493,MASS,2.8954 0.806749 1.8493,-240.1648818,3.91e-11,correct,warning on a right estimate,finite,NaNs produced
+t-05,t,control,100,yes,,-240.1648818,2.8954 0.806749 1.8493,scipy,2.89538 0.806766 1.84929,-240.1648818,3.34e-9,correct,,,
+nbinom-05,nbinom,control,50,yes,,-128.7744943,1.71905 4.52,fitdistrplus,1.71958 4.51985,-128.7744949,5.88e-7,correct,,finite,
+nbinom-05,nbinom,control,50,yes,,-128.7744943,1.71905 4.52,MASS,1.71905 4.52,-128.7744943,9.89e-13,correct,,finite,
+lomax-05,lomax,control,100,yes,,-85.69654157,1.45477 0.634082,fitdistrplus,1.45463 0.634058,-85.69654189,3.16e-7,correct,,finite,
+lomax-05,lomax,control,100,yes,,-85.69654157,1.45477 0.634082,MASS,1.45478 0.634088,-85.69654157,4.36e-10,correct,warning on a right estimate,finite,NaNs produced
+lomax-05,lomax,control,100,yes,,-85.69654157,1.45477 0.634082,scipy,1.45475 0.634065,-85.69654157,2.81e-9,correct,,,
+gamma-06,gamma,control,50,yes,,-101.7079144,1.49838 1.96217,fitdistrplus,1.49825 1.9621,-101.7079151,6.78e-7,correct,,finite,
+gamma-06,gamma,control,50,yes,,-101.7079144,1.49838 1.96217,MASS,1.49798 1.96273,-101.7079155,1.08e-6,correct,warning on a right estimate,finite,NaNs produced
+gamma-06,gamma,control,50,yes,,-101.7079144,1.49838 1.96217,scipy,1.49838 1.96217,-101.7079144,2.19e-31,correct,,,
+weibull-06,weibull,control,50,yes,,-75.52002221,1.41724 1.99182,fitdistrplus,1.41712 1.99167,-75.52002263,4.19e-7,correct,,finite,
+weibull-06,weibull,control,50,yes,,-75.52002221,1.41724 1.99182,MASS,1.41719 1.99182,-75.52002225,4.11e-8,correct,warning on a right estimate,finite,NaNs produced
+weibull-06,weibull,control,50,yes,,-75.52002221,1.41724 1.99182,scipy,1.41724 1.99185,-75.52002222,1.14e-8,correct,,,
+lnorm-06,lnorm,control,50,yes,,-80.98867426,0.363288 0.850056,fitdistrplus,0.363288 0.850056,-80.98867426,4.61e-32,correct,,finite,
+lnorm-06,lnorm,control,50,yes,,-80.98867426,0.363288 0.850056,MASS,0.363288 0.850056,-80.98867426,4.61e-32,correct,,finite,
+lnorm-06,lnorm,control,50,yes,,-80.98867426,0.363288 0.850056,scipy,0.363288 0.850056,-80.98867426,5.63e-31,correct,,,
+logis-06,logis,control,50,yes,,-127.4624566,0.885073 1.71586,fitdistrplus,0.884575 1.71572,-127.4624575,8.78e-7,correct,,finite,
+logis-06,logis,control,50,yes,,-127.4624566,0.885073 1.71586,MASS,0.885067 1.71586,-127.4624566,1.03e-10,correct,,finite,
+logis-06,logis,control,50,yes,,-127.4624566,0.885073 1.71586,scipy,0.885073 1.71586,-127.4624566,4.93e-26,correct,,,
+beta-06,beta,control,50,yes,,14.15422136,1.95769 3.36243,fitdistrplus,1.95769 3.3625,14.15422134,1.41e-8,correct,,finite,
+beta-06,beta,control,50,yes,,14.15422136,1.95769 3.36243,MASS,1.95769 3.36243,14.15422136,2.78e-12,correct,,finite,
+beta-06,beta,control,50,yes,,14.15422136,1.95769 3.36243,scipy,1.95769 3.36243,14.15422136,2.47e-20,correct,,,
+cauchy-06,cauchy,control,50,yes,,-189.7957807,0.706801 3.48981,fitdistrplus,0.706546 3.49124,-189.7957826,1.93e-6,correct,,finite,
+cauchy-06,cauchy,control,50,yes,,-189.7957807,0.706801 3.48981,MASS,0.706808 3.48981,-189.7957807,6.18e-11,correct,,finite,
+cauchy-06,cauchy,control,50,yes,,-189.7957807,0.706801 3.48981,scipy,0.706837 3.4898,-189.7957807,1.59e-9,correct,,,
+t-06,t,control,100,yes,,-232.9128234,5.81322 0.892401 2.07857,fitdistrplus,5.80826 0.892037 2.07819,-232.9128257,2.35e-6,correct,,finite,
+t-06,t,control,100,yes,,-232.9128234,5.81322 0.892401 2.07857,MASS,5.81258 0.892413 2.07855,-232.9128234,1.76e-8,correct,,finite,
+t-06,t,control,100,yes,,-232.9128234,5.81322 0.892401 2.07857,scipy,5.81314 0.892404 2.07856,-232.9128234,8.44e-10,correct,,,
+nbinom-06,nbinom,control,50,yes,,-129.0373171,2.83063 4.88,fitdistrplus,2.83106 4.88025,-129.0373173,2.11e-7,correct,,finite,
+nbinom-06,nbinom,control,50,yes,,-129.0373171,2.83063 4.88,MASS,2.83062 4.88002,-129.0373171,8.52e-10,correct,,finite,
+lomax-06,lomax,control,100,yes,,-89.80773565,2.10051 1.17843,fitdistrplus,2.10006 1.17807,-89.8077359,2.53e-7,correct,,finite,
+lomax-06,lomax,control,100,yes,,-89.80773565,2.10051 1.17843,MASS,2.10051 1.17843,-89.80773565,1.78e-10,correct,warning on a right estimate,finite,NaNs produced
+lomax-06,lomax,control,100,yes,,-89.80773565,2.10051 1.17843,scipy,2.10048 1.17842,-89.80773566,5.35e-9,correct,,,
+gamma-07,gamma,control,50,yes,,-100.0009703,2.09761 1.47587,fitdistrplus,2.09779 1.47563,-100.0009707,3.82e-7,correct,,finite,
+gamma-07,gamma,control,50,yes,,-100.0009703,2.09761 1.47587,MASS,2.09761 1.47587,-100.0009703,1.97e-11,correct,,finite,
+gamma-07,gamma,control,50,yes,,-100.0009703,2.09761 1.47587,scipy,2.09761 1.47587,-100.0009703,8.25e-30,correct,,,
+weibull-07,weibull,control,50,yes,,-72.72252606,1.35352 1.84018,fitdistrplus,1.35373 1.84038,-72.72252726,1.2e-6,correct,,finite,
+weibull-07,weibull,control,50,yes,,-72.72252606,1.35352 1.84018,MASS,1.35358 1.84013,-72.7225262,1.47e-7,correct,warning on a right estimate,finite,NaNs produced
+weibull-07,weibull,control,50,yes,,-72.72252606,1.35352 1.84018,scipy,1.35355 1.8402,-72.72252608,2.67e-8,correct,,,
+lnorm-07,lnorm,control,50,yes,,-82.6770062,0.499749 0.767093,fitdistrplus,0.499749 0.767093,-82.6770062,5.33e-31,correct,,finite,
+lnorm-07,lnorm,control,50,yes,,-82.6770062,0.499749 0.767093,MASS,0.499749 0.767093,-82.6770062,5.33e-31,correct,,finite,
+lnorm-07,lnorm,control,50,yes,,-82.6770062,0.499749 0.767093,scipy,0.499749 0.767093,-82.6770062,3.97e-31,correct,,,
+logis-07,logis,control,50,yes,,-130.9571184,0.605423 1.88467,fitdistrplus,0.604942 1.88425,-130.9571207,2.36e-6,correct,,finite,
+logis-07,logis,control,50,yes,,-130.9571184,0.605423 1.88467,MASS,0.605424 1.88467,-130.9571184,4.88e-12,correct,warning on a right estimate,finite,NaNs produced
+logis-07,logis,control,50,yes,,-130.9571184,0.605423 1.88467,scipy,0.605423 1.88467,-130.9571184,7.1e-19,correct,,,
+beta-07,beta,control,50,yes,,21.72495563,3.02989 5.05358,fitdistrplus,3.0301 5.05375,21.72495551,1.15e-7,correct,,finite,
+beta-07,beta,control,50,yes,,21.72495563,3.02989 5.05358,MASS,3.02989 5.05359,21.72495563,3.81e-13,correct,,finite,
+beta-07,beta,control,50,yes,,21.72495563,3.02989 5.05358,scipy,3.02989 5.05358,21.72495563,2.08e-18,correct,,,
+cauchy-07,cauchy,control,50,yes,,-162.1309236,0.790575 1.63101,fitdistrplus,0.790754 1.6305,-162.1309249,1.26e-6,correct,,finite,
+cauchy-07,cauchy,control,50,yes,,-162.1309236,0.790575 1.63101,MASS,0.790576 1.63101,-162.1309236,5.83e-13,correct,,finite,
+cauchy-07,cauchy,control,50,yes,,-162.1309236,0.790575 1.63101,scipy,0.790575 1.63106,-162.1309236,8.68e-9,correct,,,
+t-07,t,control,100,yes,,-213.1507742,36.0073 1.26255 1.98299,fitdistrplus,35.9826 1.26267 1.98313,-213.1507751,8.77e-7,correct,,finite,
+t-07,t,control,100,yes,,-213.1507742,36.0073 1.26255 1.98299,MASS,21.3733 1.27076 1.94741,-213.1752047,0.0244,silent,inaccurate,finite,
+t-07,t,control,100,yes,,-213.1507742,36.0073 1.26255 1.98299,scipy,36.0072 1.26255 1.98299,-213.1507742,5.58e-13,correct,,,
+nbinom-07,nbinom,control,50,yes,,-134.3923041,2.12049 5.34,fitdistrplus,2.1209 5.34056,-134.3923048,6.51e-7,correct,,finite,
+nbinom-07,nbinom,control,50,yes,,-134.3923041,2.12049 5.34,MASS,2.12048 5.34,-134.3923041,6.82e-12,correct,,finite,
+lomax-07,lomax,control,100,yes,,-74.96340151,1.67671 0.718968,fitdistrplus,1.67645 0.71887,-74.96340181,3.05e-7,correct,,finite,
+lomax-07,lomax,control,100,yes,,-74.96340151,1.67671 0.718968,MASS,1.67673 0.718977,-74.96340151,1.16e-9,correct,warning on a right estimate,finite,NaNs produced
+lomax-07,lomax,control,100,yes,,-74.96340151,1.67671 0.718968,scipy,1.67673 0.718984,-74.96340151,1.9e-9,correct,,,
+gamma-08,gamma,control,50,yes,,-91.57815367,2.71439 1.049,fitdistrplus,2.7143 1.049,-91.57815374,7.45e-8,correct,,finite,
+gamma-08,gamma,control,50,yes,,-91.57815367,2.71439 1.049,MASS,2.71439 1.049,-91.57815367,1.84e-11,correct,,finite,
+gamma-08,gamma,control,50,yes,,-91.57815367,2.71439 1.049,scipy,2.71439 1.049,-91.57815367,6.58e-30,correct,,,
+weibull-08,weibull,control,50,yes,,-73.33231529,1.26389 1.78134,fitdistrplus,1.26392 1.78123,-73.33231548,1.96e-7,correct,,finite,
+weibull-08,weibull,control,50,yes,,-73.33231529,1.26389 1.78134,MASS,1.26397 1.78152,-73.33231573,4.47e-7,correct,warning on a right estimate,finite,NaNs produced
+weibull-08,weibull,control,50,yes,,-73.33231529,1.26389 1.78134,scipy,1.26387 1.78128,-73.33231532,3.2e-8,correct,,,
+lnorm-08,lnorm,control,50,yes,,-79.73112751,0.5726 0.67239,fitdistrplus,0.5726 0.67239,-79.73112751,1.57e-31,correct,,finite,
+lnorm-08,lnorm,control,50,yes,,-79.73112751,0.5726 0.67239,MASS,0.5726 0.67239,-79.73112751,1.57e-31,correct,,finite,
+lnorm-08,lnorm,control,50,yes,,-79.73112751,0.5726 0.67239,scipy,0.5726 0.67239,-79.73112751,1.57e-31,correct,,,
+logis-08,logis,control,50,yes,,-133.3050244,0.46291 1.98209,fitdistrplus,0.463145 1.98203,-133.3050245,1.5e-7,correct,,finite,
+logis-08,logis,control,50,yes,,-133.3050244,0.46291 1.98209,MASS,0.46291 1.98209,-133.3050244,7.71e-15,correct,warning on a right estimate,finite,NaNs produced
+logis-08,logis,control,50,yes,,-133.3050244,0.46291 1.98209,scipy,0.46291 1.98209,-133.3050244,5.39e-20,correct,,,
+beta-08,beta,control,50,yes,,9.976602917,2.08812 2.70583,fitdistrplus,2.08807 2.70584,9.976602882,3.55e-8,correct,,finite,
+beta-08,beta,control,50,yes,,9.976602917,2.08812 2.70583,MASS,2.08812 2.70583,9.976602917,1.17e-12,correct,,finite,
+beta-08,beta,control,50,yes,,9.976602917,2.08812 2.70583,scipy,2.08812 2.70583,9.976602917,7.38e-20,correct,,,
+cauchy-08,cauchy,control,50,yes,,-183.3013172,0.189787 2.87494,fitdistrplus,0.189276 2.8745,-183.3013178,5.96e-7,correct,,finite,
+cauchy-08,cauchy,control,50,yes,,-183.3013172,0.189787 2.87494,MASS,0.189651 2.87502,-183.3013173,4.5e-8,correct,,finite,
+cauchy-08,cauchy,control,50,yes,,-183.3013172,0.189787 2.87494,scipy,0.189756 2.87488,-183.3013172,5.71e-9,correct,,,
+t-08,t,control,100,yes,,-233.9206694,4.62441 1.20511 2.00201,fitdistrplus,4.62673 1.20487 2.00231,-233.9206712,1.79e-6,correct,,finite,
+t-08,t,control,100,yes,,-233.9206694,4.62441 1.20511 2.00201,MASS,4.62441 1.20511 2.00201,-233.9206694,7.55e-10,correct,warning on a right estimate,finite,NaNs produced
+t-08,t,control,100,yes,,-233.9206694,4.62441 1.20511 2.00201,scipy,4.62441 1.20511 2.00201,-233.9206694,4.07e-10,correct,,,
+nbinom-08,nbinom,control,50,yes,,-130.3497382,1.87443 4.74,fitdistrplus,1.87383 4.73961,-130.349739,7.93e-7,correct,,finite,
+nbinom-08,nbinom,control,50,yes,,-130.3497382,1.87443 4.74,MASS,1.87443 4.74,-130.3497382,1.01e-12,correct,,finite,
+lomax-08,lomax,control,100,yes,,-73.87861377,2.29535 1.1434,fitdistrplus,2.29545 1.14339,-73.87861388,1.14e-7,correct,,finite,
+lomax-08,lomax,control,100,yes,,-73.87861377,2.29535 1.1434,MASS,2.29536 1.14341,-73.87861377,2.08e-10,correct,warning on a right estimate,finite,NaNs produced
+lomax-08,lomax,control,100,yes,,-73.87861377,2.29535 1.1434,scipy,2.29538 1.14342,-73.87861377,1.09e-9,correct,,,
+gamma-09,gamma,control,50,yes,,-103.5586876,1.95234 1.66722,fitdistrplus,1.95279 1.66681,-103.5586884,7.75e-7,correct,,finite,
+gamma-09,gamma,control,50,yes,,-103.5586876,1.95234 1.66722,MASS,1.95235 1.66722,-103.5586876,1.12e-10,correct,,finite,
+gamma-09,gamma,control,50,yes,,-103.5586876,1.95234 1.66722,scipy,1.95234 1.66722,-103.5586876,1.57e-29,correct,,,
+weibull-09,weibull,control,50,yes,,-76.32190495,1.5239 2.11232,fitdistrplus,1.52394 2.11217,-76.32190534,3.94e-7,correct,,finite,
+weibull-09,weibull,control,50,yes,,-76.32190495,1.5239 2.11232,MASS,1.5239 2.11233,-76.32190495,2.34e-12,correct,warning on a right estimate,finite,NaNs produced
+weibull-09,weibull,control,50,yes,,-76.32190495,1.5239 2.11232,scipy,1.52395 2.11233,-76.32190498,3.46e-8,correct,,,
+lnorm-09,lnorm,control,50,yes,,-84.66594892,0.469881 0.822423,fitdistrplus,0.469881 0.822423,-84.66594892,1.84e-31,correct,,finite,
+lnorm-09,lnorm,control,50,yes,,-84.66594892,0.469881 0.822423,MASS,0.469881 0.822423,-84.66594892,1.84e-31,correct,,finite,
+lnorm-09,lnorm,control,50,yes,,-84.66594892,0.469881 0.822423,scipy,0.469881 0.822423,-84.66594892,5.45e-31,correct,,,
+logis-09,logis,control,50,yes,,-144.6676458,1.07912 2.42209,fitdistrplus,1.07994 2.42241,-144.6676473,1.57e-6,correct,,finite,
+logis-09,logis,control,50,yes,,-144.6676458,1.07912 2.42209,MASS,1.07914 2.42208,-144.6676458,1.02e-9,correct,,finite,
+logis-09,logis,control,50,yes,,-144.6676458,1.07912 2.42209,scipy,1.07912 2.42209,-144.6676458,1.18e-21,correct,,,
+beta-09,beta,control,50,yes,,13.5102899,1.96626 3.26692,fitdistrplus,1.96637 3.26693,13.51028977,1.33e-7,correct,,finite,
+beta-09,beta,control,50,yes,,13.5102899,1.96626 3.26692,MASS,1.96626 3.26693,13.5102899,7.84e-12,correct,,finite,
+beta-09,beta,control,50,yes,,13.5102899,1.96626 3.26692,scipy,1.96626 3.26692,13.5102899,5.47e-21,correct,,,
+cauchy-09,cauchy,control,50,yes,,-149.7119773,0.608181 1.89167,fitdistrplus,0.608307 1.89185,-149.7119775,1.57e-7,correct,,finite,
+cauchy-09,cauchy,control,50,yes,,-149.7119773,0.608181 1.89167,MASS,0.608184 1.89167,-149.7119773,2.03e-10,correct,,finite,
+cauchy-09,cauchy,control,50,yes,,-149.7119773,0.608181 1.89167,scipy,0.608149 1.89167,-149.7119773,3.57e-9,correct,,,
+t-09,t,control,100,yes,,-232.5964184,8.63418 1.18497 2.19928,fitdistrplus,8.6441 1.185 2.19983,-232.5964202,1.82e-6,correct,,finite,
+t-09,t,control,100,yes,,-232.5964184,8.63418 1.18497 2.19928,MASS,8.64999 1.18507 2.19979,-232.5964203,1.88e-6,correct,warning on a right estimate,finite,NaNs produced
+t-09,t,control,100,yes,,-232.5964184,8.63418 1.18497 2.19928,scipy,8.63418 1.18497 2.19928,-232.5964184,3.57e-11,correct,,,
+nbinom-09,nbinom,control,50,yes,,-123.637539,2.80172 4.34,fitdistrplus,2.80187 4.34041,-123.6375394,3.89e-7,correct,,finite,
+nbinom-09,nbinom,control,50,yes,,-123.637539,2.80172 4.34,MASS,2.80173 4.33998,-123.637539,8.76e-10,correct,,finite,
+lomax-09,lomax,control,100,yes,,-64.58980388,2.20623 0.984052,fitdistrplus,2.2062 0.983901,-64.58980438,4.91e-7,correct,,finite,
+lomax-09,lomax,control,100,yes,,-64.58980388,2.20623 0.984052,MASS,2.20625 0.984058,-64.58980389,2.63e-10,correct,warning on a right estimate,finite,NaNs produced
+lomax-09,lomax,control,100,yes,,-64.58980388,2.20623 0.984052,scipy,2.20621 0.984032,-64.58980389,1.6e-9,correct,,,
+gamma-10,gamma,control,50,yes,,-94.24105901,2.23107 1.26037,fitdistrplus,2.23157 1.26015,-94.24105985,8.44e-7,correct,,finite,
+gamma-10,gamma,control,50,yes,,-94.24105901,2.23107 1.26037,MASS,2.23108 1.26037,-94.24105901,4.79e-11,correct,warning on a right estimate,finite,NaNs produced
+gamma-10,gamma,control,50,yes,,-94.24105901,2.23107 1.26037,scipy,2.23107 1.26037,-94.24105901,6.97e-30,correct,,,
+weibull-10,weibull,control,50,yes,,-78.84921447,1.32404 2.03379,fitdistrplus,1.3241 2.03357,-78.84921524,7.71e-7,correct,,finite,
+weibull-10,weibull,control,50,yes,,-78.84921447,1.32404 2.03379,MASS,1.32381 2.03368,-78.8492156,1.14e-6,correct,warning on a right estimate,finite,NaNs produced
+weibull-10,weibull,control,50,yes,,-78.84921447,1.32404 2.03379,scipy,1.32404 2.03383,-78.84921448,1.22e-8,correct,,,
+lnorm-10,lnorm,control,50,yes,,-88.11507241,0.483592 0.869159,fitdistrplus,0.483592 0.869159,-88.11507241,1.35e-31,correct,,finite,
+lnorm-10,lnorm,control,50,yes,,-88.11507241,0.483592 0.869159,MASS,0.483592 0.869159,-88.11507241,1.35e-31,correct,,finite,
+lnorm-10,lnorm,control,50,yes,,-88.11507241,0.483592 0.869159,scipy,0.483592 0.869159,-88.11507241,1.35e-31,correct,,,
+logis-10,logis,control,50,yes,,-137.4243674,1.11937 2.14802,fitdistrplus,1.11966 2.14818,-137.4243677,3.64e-7,correct,,finite,
+logis-10,logis,control,50,yes,,-137.4243674,1.11937 2.14802,MASS,1.11937 2.14802,-137.4243674,9.8e-13,correct,warning on a right estimate,finite,NaNs produced
+logis-10,logis,control,50,yes,,-137.4243674,1.11937 2.14802,scipy,1.11937 2.14802,-137.4243674,5.26e-20,correct,,,
+beta-10,beta,control,50,yes,,17.38305317,2.65279 4.07702,fitdistrplus,2.65305 4.07733,17.38305303,1.39e-7,correct,,finite,
+beta-10,beta,control,50,yes,,17.38305317,2.65279 4.07702,MASS,2.65279 4.07702,17.38305317,5.27e-13,correct,,finite,
+beta-10,beta,control,50,yes,,17.38305317,2.65279 4.07702,scipy,2.65279 4.07702,17.38305317,2.9e-20,correct,,,
+cauchy-10,cauchy,control,50,yes,,-137.9791627,1.36058 1.54905,fitdistrplus,1.36051 1.54893,-137.9791628,1.02e-7,correct,,finite,
+cauchy-10,cauchy,control,50,yes,,-137.9791627,1.36058 1.54905,MASS,1.36071 1.54897,-137.9791628,1.14e-7,correct,,finite,
+cauchy-10,cauchy,control,50,yes,,-137.9791627,1.36058 1.54905,scipy,1.36054 1.54907,-137.9791627,1.16e-8,correct,,,
+t-10,t,control,100,yes,,-237.2449515,3.38658 0.723777 1.89843,fitdistrplus,3.38683 0.724814 1.89832,-237.2449618,1.03e-5,correct,,finite,
+t-10,t,control,100,yes,,-237.2449515,3.38658 0.723777 1.89843,MASS,3.38646 0.723766 1.89842,-237.2449515,8.36e-9,correct,warning on a right estimate,finite,NaNs produced
+t-10,t,control,100,yes,,-237.2449515,3.38658 0.723777 1.89843,scipy,3.3866 0.723773 1.89842,-237.2449515,1.87e-9,correct,,,
+nbinom-10,nbinom,control,50,yes,,-129.5743909,2.69932 5.06,fitdistrplus,2.6983 5.0609,-129.5743931,2.17e-6,correct,,finite,
+nbinom-10,nbinom,control,50,yes,,-129.5743909,2.69932 5.06,MASS,2.69934 5.06,-129.5743909,3.2e-10,correct,,finite,
+lomax-10,lomax,control,100,yes,,-98.55430022,1.45863 0.724309,fitdistrplus,1.45886 0.7244,-98.55430063,4.04e-7,correct,,finite,
+lomax-10,lomax,control,100,yes,,-98.55430022,1.45863 0.724309,MASS,1.45912 0.724676,-98.55430116,9.4e-7,correct,warning on a right estimate,finite,NaNs produced
+lomax-10,lomax,control,100,yes,,-98.55430022,1.45863 0.724309,scipy,1.45862 0.724295,-98.55430023,4.24e-9,correct,,,
+gamma-11,gamma,near-constant 1e-2,20,yes,,64.90975588,11280.1 8.87405e-5,fitdistrplus,11281.1 8.87326e-5,64.90975573,1.5e-7,correct,,finite,
+gamma-11,gamma,near-constant 1e-2,20,yes,,64.90975588,11280.1 8.87405e-5,MASS,10707.5 9.34858e-5,64.89641929,0.0133,silent,inaccurate,finite,
+gamma-11,gamma,near-constant 1e-2,20,yes,,64.90975588,11280.1 8.87405e-5,scipy,11280.1 8.87405e-5,64.90975588,5.5e-22,correct,,,
+gamma-12,gamma,near-constant 1e-2,20,yes,,58.79494638,6132.46 0.0001634,fitdistrplus,6131.07 0.000163437,58.79494606,3.18e-7,correct,warning on a right estimate,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+gamma-12,gamma,near-constant 1e-2,20,yes,,58.79494638,6132.46 0.0001634,MASS,5840.88 0.000171558,58.78327015,0.0117,silent,inaccurate,finite,
+gamma-12,gamma,near-constant 1e-2,20,yes,,58.79494638,6132.46 0.0001634,scipy,6132.46 0.0001634,58.79494638,9.45e-23,correct,,,
+gamma-13,gamma,near-constant 1e-2,20,yes,,55.02550591,4171.57 0.000239213,fitdistrplus,4170.97 0.000239247,55.02550554,3.64e-7,correct,,finite,
+gamma-13,gamma,near-constant 1e-2,20,yes,,55.02550591,4171.57 0.000239213,MASS,3947.41 0.000252797,55.01052834,0.015,silent,inaccurate,finite,
+gamma-13,gamma,near-constant 1e-2,20,yes,,55.02550591,4171.57 0.000239213,scipy,4171.57 0.000239213,55.02550591,8.61e-23,correct,,,
+gamma-14,gamma,near-constant 1e-2,20,yes,,65.70817785,12262.1 8.17821e-5,fitdistrplus,12266.7 8.17514e-5,65.70817715,7.05e-7,correct,,finite,
+gamma-14,gamma,near-constant 1e-2,20,yes,,65.70817785,12262.1 8.17821e-5,MASS,11658.5 8.60157e-5,65.6956518,0.0125,silent,inaccurate,finite,
+gamma-14,gamma,near-constant 1e-2,20,yes,,65.70817785,12262.1 8.17821e-5,scipy,12262.1 8.17821e-5,65.70817785,4.87e-21,correct,,,
+gamma-15,gamma,near-constant 1e-2,20,yes,,62.12711788,8549.52 0.000117148,fitdistrplus,8549.33 0.000117151,62.12711788,2.46e-9,correct,,finite,
+gamma-15,gamma,near-constant 1e-2,20,yes,,62.12711788,8549.52 0.000117148,MASS,8121.87 0.000123317,62.11417334,0.0129,silent,inaccurate,finite,
+gamma-15,gamma,near-constant 1e-2,20,yes,,62.12711788,8549.52 0.000117148,scipy,8549.52 0.000117148,62.12711788,1.39e-21,correct,,,
+gamma-16,gamma,near-constant 1e-4,20,yes,,156.9078525,1.11413e+8 8.97603e-9,fitdistrplus,1.11413e+8 8.97604e-9,156.9078525,1.36e-12,correct,warning on a right estimate,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+gamma-16,gamma,near-constant 1e-4,20,yes,,156.9078525,1.11413e+8 8.97603e-9,MASS,1.05842e+8 9.44846e-9,156.8949193,0.0129,flagged,inaccurate,missing,NaNs produced
+gamma-16,gamma,near-constant 1e-4,20,yes,,156.9078525,1.11413e+8 8.97603e-9,scipy,1.11413e+8 8.97603e-9,156.9078525,4.04e-13,correct,,,
+gamma-17,gamma,near-constant 1e-4,20,yes,,153.8363904,8.19443e+7 1.22036e-8,fitdistrplus,8.19469e+7 1.22032e-8,153.8363904,4.85e-9,correct,,finite,
+gamma-17,gamma,near-constant 1e-4,20,yes,,153.8363904,8.19443e+7 1.22036e-8,MASS,7.78495e+7 1.28455e-8,153.823473,0.0129,flagged,inaccurate,missing,NaNs produced
+gamma-17,gamma,near-constant 1e-4,20,yes,,153.8363904,8.19443e+7 1.22036e-8,scipy,8.19443e+7 1.22036e-8,153.8363904,1.5e-14,correct,,,
+gamma-18,gamma,near-constant 1e-4,20,yes,,156.497112,1.06923e+8 9.35266e-9,fitdistrplus,1.06923e+8 9.35265e-9,156.497112,3.09e-12,correct,,finite,
+gamma-18,gamma,near-constant 1e-4,20,yes,,156.497112,1.06923e+8 9.35266e-9,MASS,1.01577e+8 9.84489e-9,156.4841795,0.0129,silent,inaccurate,finite,
+gamma-18,gamma,near-constant 1e-4,20,yes,,156.497112,1.06923e+8 9.35266e-9,scipy,1.06923e+8 9.35265e-9,156.497112,2.29e-13,correct,,,
+gamma-19,gamma,near-constant 1e-4,20,yes,,159.5298913,1.44799e+8 6.90609e-9,fitdistrplus,1.44801e+8 6.90601e-9,159.5298913,5.84e-10,correct,warning on a right estimate,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+gamma-19,gamma,near-constant 1e-4,20,yes,,159.5298913,1.44799e+8 6.90609e-9,MASS,1.37561e+8 7.26949e-9,159.5169638,0.0129,silent,inaccurate,finite,
+gamma-19,gamma,near-constant 1e-4,20,yes,,159.5298913,1.44799e+8 6.90609e-9,scipy,1.44799e+8 6.90608e-9,159.5298913,8.95e-13,correct,,,
+gamma-20,gamma,near-constant 1e-4,20,yes,,156.2642115,1.04461e+8 9.57306e-9,fitdistrplus,1.04459e+8 9.57332e-9,156.2642114,3.8e-9,correct,warning on a right estimate,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+gamma-20,gamma,near-constant 1e-4,20,yes,,156.2642115,1.04461e+8 9.57306e-9,MASS,9.92356e+7 1.00772e-8,156.2512647,0.0129,flagged,inaccurate,missing,NaNs produced
+gamma-20,gamma,near-constant 1e-4,20,yes,,156.2642115,1.04461e+8 9.57306e-9,scipy,1.04461e+8 9.57305e-9,156.2642115,5.2e-13,correct,,,
+gamma-21,gamma,near-constant 1e-6,20,yes,,246.3213167,8.51282e+11 1.1747e-12,fitdistrplus,8.51282e+11 1.1747e-12,246.3213167,1.49e-12,correct,,missing,
+gamma-21,gamma,near-constant 1e-6,20,yes,,246.3213167,8.51282e+11 1.1747e-12,MASS,8.08718e+11 1.23652e-12,246.308384,0.0129,flagged,inaccurate,missing,NaNs produced
+gamma-21,gamma,near-constant 1e-6,20,yes,,246.3213167,8.51282e+11 1.1747e-12,scipy,8.50378e+11 1.17595e-12,246.3213111,5.64e-6,correct,,,
+gamma-22,gamma,near-constant 1e-6,20,yes,,245.1578337,7.57781e+11 1.31964e-12,fitdistrplus,7.57781e+11 1.31964e-12,245.1578337,2.5e-13,correct,warning on a right estimate,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+gamma-22,gamma,near-constant 1e-6,20,yes,,245.1578337,7.57781e+11 1.31964e-12,MASS,7.19892e+11 1.3891e-12,245.1449006,0.0129,silent,inaccurate,finite,
+gamma-22,gamma,near-constant 1e-6,20,yes,,245.1578337,7.57781e+11 1.31964e-12,scipy,7.58693e+11 1.31806e-12,245.1578265,7.23e-6,correct,,,
+gamma-23,gamma,near-constant 1e-6,20,yes,,245.1310848,7.55757e+11 1.32318e-12,fitdistrplus,7.55757e+11 1.32318e-12,245.1310848,9.97e-15,correct,warning on a right estimate,finite,diag(V) had non-positive or NA entries; the non-finite result may be dubious
+gamma-23,gamma,near-constant 1e-6,20,yes,,245.1310848,7.55757e+11 1.32318e-12,MASS,7.17969e+11 1.39282e-12,245.1181518,0.0129,flagged,inaccurate,missing,NaNs produced
+gamma-23,gamma,near-constant 1e-6,20,yes,,245.1310848,7.55757e+11 1.32318e-12,scipy,7.54625e+11 1.32516e-12,245.1310735,1.12e-5,correct,,,
+gamma-24,gamma,near-constant 1e-6,20,yes,,249.0721938,1.12084e+12 8.92191e-13,fitdistrplus,1.12084e+12 8.92191e-13,249.0721938,1.13e-12,correct,warning on a right estimate,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+gamma-24,gamma,near-constant 1e-6,20,yes,,249.0721938,1.12084e+12 8.92191e-13,MASS,1.06479e+12 9.39148e-13,249.0592611,0.0129,silent,inaccurate,finite,
+gamma-24,gamma,near-constant 1e-6,20,yes,,249.0721938,1.12084e+12 8.92191e-13,scipy,1.12141e+12 8.91731e-13,249.0721924,1.33e-6,correct,,,
+gamma-25,gamma,near-constant 1e-6,20,yes,,250.8352792,1.33694e+12 7.47976e-13,fitdistrplus,1.33694e+12 7.47976e-13,250.8352792,3.6e-13,correct,,finite,
+gamma-25,gamma,near-constant 1e-6,20,yes,,250.8352792,1.33694e+12 7.47976e-13,MASS,1.27009e+12 7.87343e-13,250.8223464,0.0129,flagged,inaccurate,missing,NaNs produced
+gamma-25,gamma,near-constant 1e-6,20,yes,,250.8352792,1.33694e+12 7.47976e-13,scipy,1.334e+12 7.49623e-13,250.8352551,2.42e-5,correct,,,
+gamma-26,gamma,near-constant 1e-8,20,yes,,339.5513834,9.52804e+15 1.04953e-16,fitdistrplus,9.52804e+15 1.04953e-16,339.5513834,7.02e-16,correct,,missing,
+gamma-26,gamma,near-constant 1e-8,20,yes,,339.5513834,9.52804e+15 1.04953e-16,MASS,,,,error,no estimate,,"Lapack routine dgesv: system is exactly singular: U[1,1] = 0"
+gamma-26,gamma,near-constant 1e-8,20,yes,,339.5513834,9.52804e+15 1.04953e-16,scipy,,,,error,no estimate,,ValueError: The function value at x=-3.4942326534293124e+16 is NaN; solver cannot conti...
+gamma-27,gamma,near-constant 1e-8,20,yes,,344.3395303,1.53798e+16 6.50204e-17,fitdistrplus,1.53798e+16 6.50204e-17,344.3395303,1.62e-17,correct,,missing,
+gamma-27,gamma,near-constant 1e-8,20,yes,,344.3395303,1.53798e+16 6.50204e-17,MASS,,,,error,no estimate,,"Lapack routine dgesv: system is exactly singular: U[1,1] = 0"
+gamma-27,gamma,near-constant 1e-8,20,yes,,344.3395303,1.53798e+16 6.50204e-17,scipy,,,,error,no estimate,,ValueError: The function value at x=-1630583015795109.0 is NaN; solver cannot continue.
+gamma-28,gamma,near-constant 1e-8,20,yes,,340.9839345,1.09956e+16 9.09456e-17,fitdistrplus,1.09956e+16 9.09456e-17,340.9839345,1.78e-16,correct,,missing,
+gamma-28,gamma,near-constant 1e-8,20,yes,,340.9839345,1.09956e+16 9.09456e-17,MASS,,,,error,no estimate,,"Lapack routine dgesv: system is exactly singular: U[1,1] = 0"
+gamma-28,gamma,near-constant 1e-8,20,yes,,340.9839345,1.09956e+16 9.09456e-17,scipy,,,,error,no estimate,,ValueError: f(a) and f(b) must have different signs
+gamma-29,gamma,near-constant 1e-8,20,yes,,337.3699219,7.66062e+15 1.30538e-16,fitdistrplus,7.66062e+15 1.30538e-16,337.3699219,1.33e-15,correct,,missing,
+gamma-29,gamma,near-constant 1e-8,20,yes,,337.3699219,7.66062e+15 1.30538e-16,MASS,,,,error,no estimate,,"Lapack routine dgesv: system is exactly singular: U[1,1] = 0"
+gamma-29,gamma,near-constant 1e-8,20,yes,,337.3699219,7.66062e+15 1.30538e-16,scipy,,,,error,no estimate,,ValueError: f(a) and f(b) must have different signs
+gamma-30,gamma,near-constant 1e-8,20,yes,,345.6679708,1.75648e+16 5.6932e-17,fitdistrplus,1.75648e+16 5.6932e-17,345.6679708,5.02e-15,correct,,missing,
+gamma-30,gamma,near-constant 1e-8,20,yes,,345.6679708,1.75648e+16 5.6932e-17,MASS,,,,error,no estimate,,"Lapack routine dgesv: system is exactly singular: U[1,1] = 0"
+gamma-30,gamma,near-constant 1e-8,20,yes,,345.6679708,1.75648e+16 5.6932e-17,scipy,,,,error,no estimate,,ValueError: f(a) and f(b) must have different signs
+weibull-11,weibull,near-constant 1e-2,20,yes,,59.64423448,83.7375 1.00651,fitdistrplus,83.7299 1.00652,59.64423415,3.31e-7,correct,,finite,
+weibull-11,weibull,near-constant 1e-2,20,yes,,59.64423448,83.7375 1.00651,MASS,84.0907 1.00654,59.64383112,0.000403,correct,warning on a right estimate,finite,NaNs produced
+weibull-11,weibull,near-constant 1e-2,20,yes,,59.64423448,83.7375 1.00651,scipy,83.7375 1.00651,59.64423448,1.1e-11,correct,,,
+weibull-12,weibull,near-constant 1e-2,20,yes,,67.77541318,141.891 1.0062,fitdistrplus,141.935 1.0062,67.77541165,1.53e-6,correct,,finite,
+weibull-12,weibull,near-constant 1e-2,20,yes,,67.77541318,141.891 1.0062,MASS,144.579 1.00626,67.76972386,0.00569,silent,inaccurate,finite,
+weibull-12,weibull,near-constant 1e-2,20,yes,,67.77541318,141.891 1.0062,scipy,141.891 1.0062,67.77541318,1.5e-12,correct,,,
+weibull-13,weibull,near-constant 1e-2,20,yes,,60.21626715,89.0704 1.00472,fitdistrplus,89.0754 1.00471,60.21626698,1.73e-7,correct,,finite,
+weibull-13,weibull,near-constant 1e-2,20,yes,,60.21626715,89.0704 1.00472,MASS,89.1014 1.00472,60.2162647,2.46e-6,correct,warning on a right estimate,finite,NaNs produced
+weibull-13,weibull,near-constant 1e-2,20,yes,,60.21626715,89.0704 1.00472,scipy,89.0705 1.00472,60.21626715,3.15e-12,correct,,,
+weibull-14,weibull,near-constant 1e-2,20,yes,,61.11593936,93.6224 0.999347,fitdistrplus,93.606 0.999343,61.11593805,1.31e-6,correct,,finite,
+weibull-14,weibull,near-constant 1e-2,20,yes,,61.11593936,93.6224 0.999347,MASS,93.8165 0.999363,61.11585317,8.62e-5,correct,warning on a right estimate,finite,NaNs produced
+weibull-14,weibull,near-constant 1e-2,20,yes,,61.11593936,93.6224 0.999347,scipy,93.6224 0.999347,61.11593936,3.96e-12,correct,,,
+weibull-15,weibull,near-constant 1e-2,20,yes,,63.00271969,107.513 1.00078,fitdistrplus,107.509 1.00078,63.00271957,1.22e-7,correct,,finite,
+weibull-15,weibull,near-constant 1e-2,20,yes,,63.00271969,107.513 1.00078,MASS,109.07 1.00086,62.99901528,0.0037,correct,warning on a right estimate,finite,NaNs produced
+weibull-15,weibull,near-constant 1e-2,20,yes,,63.00271969,107.513 1.00078,scipy,107.513 1.00078,63.00271969,4.31e-12,correct,,,
+weibull-16,weibull,near-constant 1e-4,20,yes,,151.4918867,8854.69 1.00008,fitdistrplus,8855.78 1.00008,151.4918862,4.25e-7,correct,,missing,
+weibull-16,weibull,near-constant 1e-4,20,yes,,151.4918867,8854.69 1.00008,MASS,,,,error,no estimate,,system is computationally singular: reciprocal condition number = 6.78758e-21
+weibull-16,weibull,near-constant 1e-4,20,yes,,151.4918867,8854.69 1.00008,scipy,8854.69 1.00008,151.4918867,2.76e-13,correct,,,
+weibull-17,weibull,near-constant 1e-4,20,yes,,153.58823,10283.6 1.00002,fitdistrplus,10334.4 1.00002,153.5878195,0.000411,correct,,missing,
+weibull-17,weibull,near-constant 1e-4,20,yes,,153.58823,10283.6 1.00002,MASS,,,,error,no estimate,,system is computationally singular: reciprocal condition number = 6.59724e-21
+weibull-17,weibull,near-constant 1e-4,20,yes,,153.58823,10283.6 1.00002,scipy,10283.6 1.00002,153.58823,3.07e-12,correct,,,
+weibull-18,weibull,near-constant 1e-4,20,yes,,166.1889263,18154.9 1.00007,fitdistrplus,18156.5 1.00007,166.1889255,7.52e-7,correct,,missing,
+weibull-18,weibull,near-constant 1e-4,20,yes,,166.1889263,18154.9 1.00007,MASS,,,,error,no estimate,,system is computationally singular: reciprocal condition number = 4.20096e-31
+weibull-18,weibull,near-constant 1e-4,20,yes,,166.1889263,18154.9 1.00007,scipy,18154.9 1.00007,166.1889263,1.07e-12,correct,,,
+weibull-19,weibull,near-constant 1e-4,20,yes,,149.6611445,7684.18 1.00007,fitdistrplus,7684.37 1.00007,149.6611437,7.2e-7,correct,,missing,
+weibull-19,weibull,near-constant 1e-4,20,yes,,149.6611445,7684.18 1.00007,MASS,,,,error,no estimate,,system is computationally singular: reciprocal condition number = 3.78933e-21
+weibull-19,weibull,near-constant 1e-4,20,yes,,149.6611445,7684.18 1.00007,scipy,7684.18 1.00007,149.6611445,1.95e-14,correct,,,
+weibull-20,weibull,near-constant 1e-4,20,yes,,153.2826351,9827.07 1.00006,fitdistrplus,9828.6 1.00006,153.2826346,5.37e-7,correct,,missing,
+weibull-20,weibull,near-constant 1e-4,20,yes,,153.2826351,9827.07 1.00006,MASS,,,,error,no estimate,,system is computationally singular: reciprocal condition number = 5.08464e-21
+weibull-20,weibull,near-constant 1e-4,20,yes,,153.2826351,9827.07 1.00006,scipy,9827.07 1.00006,153.2826351,3.35e-13,correct,,,
+weibull-21,weibull,near-constant 1e-6,20,yes,,248.3581035,1.1725e+6 1.0,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-21,weibull,near-constant 1e-6,20,yes,,248.3581035,1.1725e+6 1.0,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+weibull-21,weibull,near-constant 1e-6,20,yes,,248.3581035,1.1725e+6 1.0,scipy,13833.5 1.0001,158.4044374,90.0,silent,inaccurate,,
+weibull-22,weibull,near-constant 1e-6,20,yes,,245.3335372,915334.0 1.0,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-22,weibull,near-constant 1e-6,20,yes,,245.3335372,915334.0 1.0,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+weibull-22,weibull,near-constant 1e-6,20,yes,,245.3335372,915334.0 1.0,scipy,554927.0 1.0,241.3569824,3.98,silent,inaccurate,,
+weibull-23,weibull,near-constant 1e-6,20,yes,,245.9406442,991730.0 1.0,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-23,weibull,near-constant 1e-6,20,yes,,245.9406442,991730.0 1.0,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+weibull-23,weibull,near-constant 1e-6,20,yes,,245.9406442,991730.0 1.0,scipy,991730.0 1.0,245.9406442,1.31e-11,correct,,,
+weibull-24,weibull,near-constant 1e-6,20,yes,,247.9577721,1.11812e+6 1.0,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-24,weibull,near-constant 1e-6,20,yes,,247.9577721,1.11812e+6 1.0,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+weibull-24,weibull,near-constant 1e-6,20,yes,,247.9577721,1.11812e+6 1.0,scipy,114818.0 0.999995,208.2873226,39.7,silent,inaccurate,,
+weibull-25,weibull,near-constant 1e-6,20,yes,,246.5347087,1.03559e+6 1.0,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-25,weibull,near-constant 1e-6,20,yes,,246.5347087,1.03559e+6 1.0,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+weibull-25,weibull,near-constant 1e-6,20,yes,,246.5347087,1.03559e+6 1.0,scipy,1.03343e+6 1.0,246.5346301,7.85e-5,correct,,,
+weibull-26,weibull,near-constant 1e-8,20,yes,,340.5902493,1.09506e+8 1.0,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-26,weibull,near-constant 1e-8,20,yes,,340.5902493,1.09506e+8 1.0,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+weibull-26,weibull,near-constant 1e-8,20,yes,,340.5902493,1.09506e+8 1.0,scipy,556030.0 1.0,243.294502,97.3,silent,inaccurate,,
+weibull-27,weibull,near-constant 1e-8,20,yes,,336.4568411,9.70289e+7 1.0,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-27,weibull,near-constant 1e-8,20,yes,,336.4568411,9.70289e+7 1.0,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+weibull-27,weibull,near-constant 1e-8,20,yes,,336.4568411,9.70289e+7 1.0,scipy,1.25837e+6 1.0,260.9037131,75.6,silent,inaccurate,,
+weibull-28,weibull,near-constant 1e-8,20,yes,,338.2008357,9.88762e+7 1.0,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-28,weibull,near-constant 1e-8,20,yes,,338.2008357,9.88762e+7 1.0,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+weibull-28,weibull,near-constant 1e-8,20,yes,,338.2008357,9.88762e+7 1.0,scipy,93706.9 1.0,208.5683656,130.0,silent,inaccurate,,
+weibull-29,weibull,near-constant 1e-8,20,yes,,338.4058226,1.00538e+8 1.0,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-29,weibull,near-constant 1e-8,20,yes,,338.4058226,1.00538e+8 1.0,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+weibull-29,weibull,near-constant 1e-8,20,yes,,338.4058226,1.00538e+8 1.0,scipy,2.14117e+6 1.0,269.1341801,69.3,silent,inaccurate,,
+weibull-30,weibull,near-constant 1e-8,20,yes,,345.9538279,1.56854e+8 1.0,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-30,weibull,near-constant 1e-8,20,yes,,345.9538279,1.56854e+8 1.0,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+weibull-30,weibull,near-constant 1e-8,20,yes,,345.9538279,1.56854e+8 1.0,scipy,1.31869e+6 1.0,261.0624675,84.9,silent,inaccurate,,
+lnorm-11,lnorm,near-constant 1e-2,20,yes,,60.68076442,-0.000442778 0.011649,fitdistrplus,-0.000442778 0.011649,60.68076442,4.06e-32,correct,,finite,
+lnorm-11,lnorm,near-constant 1e-2,20,yes,,60.68076442,-0.000442778 0.011649,MASS,-0.000442778 0.011649,60.68076442,4.06e-32,correct,,finite,
+lnorm-11,lnorm,near-constant 1e-2,20,yes,,60.68076442,-0.000442778 0.011649,scipy,-0.000442778 0.011649,60.68076442,6.38e-30,correct,,,
+lnorm-12,lnorm,near-constant 1e-2,20,yes,,59.31681222,-0.00102845 0.0124785,fitdistrplus,-0.00102845 0.0124785,59.31681222,9.94e-35,correct,,finite,
+lnorm-12,lnorm,near-constant 1e-2,20,yes,,59.31681222,-0.00102845 0.0124785,MASS,-0.00102845 0.0124785,59.31681222,9.94e-35,correct,,finite,
+lnorm-12,lnorm,near-constant 1e-2,20,yes,,59.31681222,-0.00102845 0.0124785,scipy,-0.00102845 0.0124785,59.31681222,1.98e-29,correct,,,
+lnorm-13,lnorm,near-constant 1e-2,20,yes,,57.45586507,0.00121204 0.0136646,fitdistrplus,0.00121204 0.0136646,57.45586507,6.29e-31,correct,,finite,
+lnorm-13,lnorm,near-constant 1e-2,20,yes,,57.45586507,0.00121204 0.0136646,MASS,0.00121204 0.0136646,57.45586507,6.29e-31,correct,,finite,
+lnorm-13,lnorm,near-constant 1e-2,20,yes,,57.45586507,0.00121204 0.0136646,scipy,0.00121204 0.0136646,57.45586507,1.27e-29,correct,,,
+lnorm-14,lnorm,near-constant 1e-2,20,yes,,62.33854528,0.00395213 0.0106754,fitdistrplus,0.00395213 0.0106754,62.33854528,1.72e-31,correct,,finite,
+lnorm-14,lnorm,near-constant 1e-2,20,yes,,62.33854528,0.00395213 0.0106754,MASS,0.00395213 0.0106754,62.33854528,1.72e-31,correct,,finite,
+lnorm-14,lnorm,near-constant 1e-2,20,yes,,62.33854528,0.00395213 0.0106754,scipy,0.00395213 0.0106754,62.33854528,8.55e-28,correct,,,
+lnorm-15,lnorm,near-constant 1e-2,20,yes,,56.29411797,-0.000651733 0.0145089,fitdistrplus,-0.000651733 0.0145089,56.29411797,4.01e-33,correct,,finite,
+lnorm-15,lnorm,near-constant 1e-2,20,yes,,56.29411797,-0.000651733 0.0145089,MASS,-0.000651733 0.0145089,56.29411797,4.01e-33,correct,,finite,
+lnorm-15,lnorm,near-constant 1e-2,20,yes,,56.29411797,-0.000651733 0.0145089,scipy,-0.000651733 0.0145089,56.29411797,3.05e-30,correct,,,
+lnorm-16,lnorm,near-constant 1e-4,20,yes,,156.3870755,4.99178e-5 9.72387e-5,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-16,lnorm,near-constant 1e-4,20,yes,,156.3870755,4.99178e-5 9.72387e-5,MASS,4.99178e-5 9.72387e-5,156.3870755,2.99e-31,correct,,finite,
+lnorm-16,lnorm,near-constant 1e-4,20,yes,,156.3870755,4.99178e-5 9.72387e-5,scipy,4.99178e-5 9.72387e-5,156.3870755,7.14e-24,correct,,,
+lnorm-17,lnorm,near-constant 1e-4,20,yes,,152.6932436,1.06973e-5 0.000116968,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-17,lnorm,near-constant 1e-4,20,yes,,152.6932436,1.06973e-5 0.000116968,MASS,1.06973e-5 0.000116968,152.6932436,7.97e-34,correct,,finite,
+lnorm-17,lnorm,near-constant 1e-4,20,yes,,152.6932436,1.06973e-5 0.000116968,scipy,1.06973e-5 0.000116968,152.6932436,2.29e-25,correct,,,
+lnorm-18,lnorm,near-constant 1e-4,20,yes,,152.6321928,-2.1994e-5 0.000117329,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-18,lnorm,near-constant 1e-4,20,yes,,152.6321928,-2.1994e-5 0.000117329,MASS,-2.1994e-5 0.000117329,152.6321928,2.03e-33,correct,,finite,
+lnorm-18,lnorm,near-constant 1e-4,20,yes,,152.6321928,-2.1994e-5 0.000117329,scipy,-2.1994e-5 0.000117329,152.6321928,3.12e-24,correct,,,
+lnorm-19,lnorm,near-constant 1e-4,20,yes,,156.2921055,-6.33529e-5 9.77126e-5,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-19,lnorm,near-constant 1e-4,20,yes,,156.2921055,-6.33529e-5 9.77126e-5,MASS,-6.33529e-5 9.77126e-5,156.2921055,1.12e-31,correct,,finite,
+lnorm-19,lnorm,near-constant 1e-4,20,yes,,156.2921055,-6.33529e-5 9.77126e-5,scipy,-6.33529e-5 9.77126e-5,156.2921055,5.11e-25,correct,,,
+lnorm-20,lnorm,near-constant 1e-4,20,yes,,163.5659323,-6.08473e-6 6.79167e-5,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-20,lnorm,near-constant 1e-4,20,yes,,163.5659323,-6.08473e-6 6.79167e-5,MASS,-6.08473e-6 6.79167e-5,163.5659323,5.53e-34,correct,,finite,
+lnorm-20,lnorm,near-constant 1e-4,20,yes,,163.5659323,-6.08473e-6 6.79167e-5,scipy,-6.08473e-6 6.79167e-5,163.5659323,3.19e-24,correct,,,
+lnorm-21,lnorm,near-constant 1e-6,20,yes,,244.9024796,2.36596e-7 1.16352e-6,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-21,lnorm,near-constant 1e-6,20,yes,,244.9024796,2.36596e-7 1.16352e-6,MASS,2.36596e-7 1.16352e-6,244.9024796,3.84e-31,correct,,finite,
+lnorm-21,lnorm,near-constant 1e-6,20,yes,,244.9024796,2.36596e-7 1.16352e-6,scipy,2.36596e-7 1.16352e-6,244.9024796,1.44e-20,correct,,,
+lnorm-22,lnorm,near-constant 1e-6,20,yes,,253.3648661,1.44896e-7 7.62105e-7,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-22,lnorm,near-constant 1e-6,20,yes,,253.3648661,1.44896e-7 7.62105e-7,MASS,1.44896e-7 7.62105e-7,253.3648661,5.46e-33,correct,,finite,
+lnorm-22,lnorm,near-constant 1e-6,20,yes,,253.3648661,1.44896e-7 7.62105e-7,scipy,1.44896e-7 7.62105e-7,253.3648661,6.57e-20,correct,,,
+lnorm-23,lnorm,near-constant 1e-6,20,yes,,249.2182037,7.42123e-8 9.37688e-7,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-23,lnorm,near-constant 1e-6,20,yes,,249.2182037,7.42123e-8 9.37688e-7,MASS,7.42123e-8 9.37688e-7,249.2182037,1.77e-32,correct,,finite,
+lnorm-23,lnorm,near-constant 1e-6,20,yes,,249.2182037,7.42123e-8 9.37688e-7,scipy,7.42123e-8 9.37688e-7,249.2182037,1.21e-19,correct,,,
+lnorm-24,lnorm,near-constant 1e-6,20,yes,,248.9186713,1.00883e-7 9.51837e-7,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-24,lnorm,near-constant 1e-6,20,yes,,248.9186713,1.00883e-7 9.51837e-7,MASS,1.00883e-7 9.51837e-7,248.9186713,4.24e-31,correct,,finite,
+lnorm-24,lnorm,near-constant 1e-6,20,yes,,248.9186713,1.00883e-7 9.51837e-7,scipy,1.00883e-7 9.51837e-7,248.9186713,2.39e-21,correct,,,
+lnorm-25,lnorm,near-constant 1e-6,20,yes,,245.8494994,1.28691e-7 1.10971e-6,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-25,lnorm,near-constant 1e-6,20,yes,,245.8494994,1.28691e-7 1.10971e-6,MASS,1.28691e-7 1.10971e-6,245.8494994,7.19e-32,correct,,finite,
+lnorm-25,lnorm,near-constant 1e-6,20,yes,,245.8494994,1.28691e-7 1.10971e-6,scipy,1.28691e-7 1.10971e-6,245.8494994,2.8e-21,correct,,,
+lnorm-26,lnorm,near-constant 1e-8,20,yes,,342.9345226,1.08481e-9 8.65036e-9,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-26,lnorm,near-constant 1e-8,20,yes,,342.9345226,1.08481e-9 8.65036e-9,MASS,1.08481e-9 8.65036e-9,342.9345226,1.32e-31,correct,,finite,
+lnorm-26,lnorm,near-constant 1e-8,20,yes,,342.9345226,1.08481e-9 8.65036e-9,scipy,1.08481e-9 8.65036e-9,342.9345226,2.78e-19,correct,,,
+lnorm-27,lnorm,near-constant 1e-8,20,yes,,339.0370983,4.65372e-9 1.05115e-8,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-27,lnorm,near-constant 1e-8,20,yes,,339.0370983,4.65372e-9 1.05115e-8,MASS,4.65372e-9 1.05115e-8,339.0370983,1.9e-32,correct,,finite,
+lnorm-27,lnorm,near-constant 1e-8,20,yes,,339.0370983,4.65372e-9 1.05115e-8,scipy,4.65372e-9 1.05115e-8,339.0370983,2.43e-17,correct,,,
+lnorm-28,lnorm,near-constant 1e-8,20,yes,,332.1777534,2.52553e-9 1.4812e-8,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-28,lnorm,near-constant 1e-8,20,yes,,332.1777534,2.52553e-9 1.4812e-8,MASS,2.52553e-9 1.4812e-8,332.1777534,3.27e-31,correct,,finite,
+lnorm-28,lnorm,near-constant 1e-8,20,yes,,332.1777534,2.52553e-9 1.4812e-8,scipy,2.52553e-9 1.4812e-8,332.1777534,6.42e-17,correct,,,
+lnorm-29,lnorm,near-constant 1e-8,20,yes,,345.906292,7.84328e-10 7.45595e-9,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-29,lnorm,near-constant 1e-8,20,yes,,345.906292,7.84328e-10 7.45595e-9,MASS,7.84328e-10 7.45595e-9,345.906292,4.56e-31,correct,,finite,
+lnorm-29,lnorm,near-constant 1e-8,20,yes,,345.906292,7.84328e-10 7.45595e-9,scipy,7.84328e-10 7.45595e-9,345.906292,5.62e-18,correct,,,
+lnorm-30,lnorm,near-constant 1e-8,20,yes,,342.6310646,1.21035e-9 8.78261e-9,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-30,lnorm,near-constant 1e-8,20,yes,,342.6310646,1.21035e-9 8.78261e-9,MASS,1.21035e-9 8.78261e-9,342.6310646,2.18e-31,correct,,finite,
+lnorm-30,lnorm,near-constant 1e-8,20,yes,,342.6310646,1.21035e-9 8.78261e-9,scipy,1.21035e-9 8.78261e-9,342.6310646,2.52e-16,correct,,,
+logis-11,logis,near-constant 1e-2,20,yes,,60.26362432,0.997179 0.00694557,fitdistrplus,0.99718 0.00694462,60.26362396,3.6e-7,correct,,finite,
+logis-11,logis,near-constant 1e-2,20,yes,,60.26362432,0.997179 0.00694557,MASS,0.997182 0.00694611,60.26362346,8.62e-7,correct,warning on a right estimate,finite,NaNs produced
+logis-11,logis,near-constant 1e-2,20,yes,,60.26362432,0.997179 0.00694557,scipy,0.997179 0.00694557,60.26362432,2.91e-18,correct,,,
+logis-12,logis,near-constant 1e-2,20,yes,,69.16441159,1.00387 0.00430788,fitdistrplus,1.00387 0.00430741,69.16441124,3.43e-7,correct,,finite,
+logis-12,logis,near-constant 1e-2,20,yes,,69.16441159,1.00387 0.00430788,MASS,1.00383 0.00431069,69.16409049,0.000321,correct,warning on a right estimate,finite,NaNs produced
+logis-12,logis,near-constant 1e-2,20,yes,,69.16441159,1.00387 0.00430788,scipy,1.00387 0.00430788,69.16441159,7.14e-19,correct,,,
+logis-13,logis,near-constant 1e-2,20,yes,,66.63689795,1.00017 0.00461544,fitdistrplus,1.00017 0.00461575,66.63689777,1.84e-7,correct,,finite,
+logis-13,logis,near-constant 1e-2,20,yes,,66.63689795,1.00017 0.00461544,MASS,1.00021 0.00475718,66.6247239,0.0122,flagged,inaccurate,finite,NaNs produced
+logis-13,logis,near-constant 1e-2,20,yes,,66.63689795,1.00017 0.00461544,scipy,1.00017 0.00461544,66.63689795,7.17e-17,correct,,,
+logis-14,logis,near-constant 1e-2,20,yes,,63.70186244,0.998488 0.00555572,fitdistrplus,0.998488 0.00555627,63.7018623,1.43e-7,correct,,finite,
+logis-14,logis,near-constant 1e-2,20,yes,,63.70186244,0.998488 0.00555572,MASS,0.998598 0.00560262,63.69975239,0.00211,correct,warning on a right estimate,finite,NaNs produced
+logis-14,logis,near-constant 1e-2,20,yes,,63.70186244,0.998488 0.00555572,scipy,0.998488 0.00555572,63.70186244,4.04e-25,correct,,,
+logis-15,logis,near-constant 1e-2,20,yes,,61.22369592,0.997626 0.00649067,fitdistrplus,0.997625 0.00649143,61.2236955,4.11e-7,correct,,finite,
+logis-15,logis,near-constant 1e-2,20,yes,,61.22369592,0.997626 0.00649067,MASS,0.997627 0.00658832,61.22039491,0.0033,correct,warning on a right estimate,finite,NaNs produced
+logis-15,logis,near-constant 1e-2,20,yes,,61.22369592,0.997626 0.00649067,scipy,0.997626 0.00649067,61.22369592,2.27e-20,correct,,,
+logis-16,logis,near-constant 1e-4,20,yes,,162.5144442,1.0 4.05657e-5,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-16,logis,near-constant 1e-4,20,yes,,162.5144442,1.0 4.05657e-5,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-16,logis,near-constant 1e-4,20,yes,,162.5144442,1.0 4.05657e-5,scipy,1.0 4.05657e-5,162.5144442,1.92e-17,correct,,,
+logis-17,logis,near-constant 1e-4,20,yes,,154.2159368,0.999994 6.16411e-5,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-17,logis,near-constant 1e-4,20,yes,,154.2159368,0.999994 6.16411e-5,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-17,logis,near-constant 1e-4,20,yes,,154.2159368,0.999994 6.16411e-5,scipy,0.999994 6.1641e-5,154.2159368,1.16e-11,correct,,,
+logis-18,logis,near-constant 1e-4,20,yes,,153.7269058,1.00002 6.32833e-5,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-18,logis,near-constant 1e-4,20,yes,,153.7269058,1.00002 6.32833e-5,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-18,logis,near-constant 1e-4,20,yes,,153.7269058,1.00002 6.32833e-5,scipy,1.00002 6.32833e-5,153.7269058,5.56e-17,correct,,,
+logis-19,logis,near-constant 1e-4,20,yes,,158.6537783,0.999989 4.90888e-5,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-19,logis,near-constant 1e-4,20,yes,,158.6537783,0.999989 4.90888e-5,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-19,logis,near-constant 1e-4,20,yes,,158.6537783,0.999989 4.90888e-5,scipy,0.999989 4.90888e-5,158.6537783,1.63e-18,correct,,,
+logis-20,logis,near-constant 1e-4,20,yes,,152.7494093,0.999987 6.70019e-5,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-20,logis,near-constant 1e-4,20,yes,,152.7494093,0.999987 6.70019e-5,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-20,logis,near-constant 1e-4,20,yes,,152.7494093,0.999987 6.70019e-5,scipy,0.999987 6.70019e-5,152.7494093,4.99e-15,correct,,,
+logis-21,logis,near-constant 1e-6,20,yes,,253.4024015,1.0 4.27987e-7,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-21,logis,near-constant 1e-6,20,yes,,253.4024015,1.0 4.27987e-7,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-21,logis,near-constant 1e-6,20,yes,,253.4024015,1.0 4.27987e-7,scipy,1.0 4.27983e-7,253.4024015,1.82e-9,correct,,,
+logis-22,logis,near-constant 1e-6,20,yes,,246.8771986,1.0 5.78217e-7,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-22,logis,near-constant 1e-6,20,yes,,246.8771986,1.0 5.78217e-7,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-22,logis,near-constant 1e-6,20,yes,,246.8771986,1.0 5.78217e-7,scipy,1.0 5.78215e-7,246.8771986,1.33e-10,correct,,,
+logis-23,logis,near-constant 1e-6,20,yes,,247.4882382,1.0 5.74798e-7,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-23,logis,near-constant 1e-6,20,yes,,247.4882382,1.0 5.74798e-7,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-23,logis,near-constant 1e-6,20,yes,,247.4882382,1.0 5.74798e-7,scipy,1.0 5.74794e-7,247.4882382,5.94e-10,correct,,,
+logis-24,logis,near-constant 1e-6,20,yes,,247.6381882,1.0 5.84885e-7,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-24,logis,near-constant 1e-6,20,yes,,247.6381882,1.0 5.84885e-7,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-24,logis,near-constant 1e-6,20,yes,,247.6381882,1.0 5.84885e-7,scipy,1.0 5.84883e-7,247.6381882,1.69e-10,correct,,,
+logis-25,logis,near-constant 1e-6,20,yes,,251.2626928,0.999999 4.70581e-7,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-25,logis,near-constant 1e-6,20,yes,,251.2626928,0.999999 4.70581e-7,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-25,logis,near-constant 1e-6,20,yes,,251.2626928,0.999999 4.70581e-7,scipy,0.999999 4.70575e-7,251.2626928,2.14e-9,correct,,,
+logis-26,logis,near-constant 1e-8,20,yes,,341.3631536,1.0 5.25684e-9,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-26,logis,near-constant 1e-8,20,yes,,341.3631536,1.0 5.25684e-9,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-26,logis,near-constant 1e-8,20,yes,,341.3631536,1.0 5.25684e-9,scipy,1.0 5.20132e-9,341.3254451,0.0377,silent,inaccurate,,
+logis-27,logis,near-constant 1e-8,20,yes,,343.7991733,1.0 4.50159e-9,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-27,logis,near-constant 1e-8,20,yes,,343.7991733,1.0 4.50159e-9,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-27,logis,near-constant 1e-8,20,yes,,343.7991733,1.0 4.50159e-9,scipy,1.0 4.74866e-9,343.7432571,0.0559,silent,inaccurate,,
+logis-28,logis,near-constant 1e-8,20,yes,,339.6799657,1.0 5.83414e-9,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-28,logis,near-constant 1e-8,20,yes,,339.6799657,1.0 5.83414e-9,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-28,logis,near-constant 1e-8,20,yes,,339.6799657,1.0 5.83414e-9,scipy,1.0 5.53202e-9,339.6333324,0.0466,silent,inaccurate,,
+logis-29,logis,near-constant 1e-8,20,yes,,341.9438746,1.0 5.30171e-9,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-29,logis,near-constant 1e-8,20,yes,,341.9438746,1.0 5.30171e-9,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-29,logis,near-constant 1e-8,20,yes,,341.9438746,1.0 5.30171e-9,scipy,1.0 5.0963e-9,341.918479,0.0254,silent,inaccurate,,
+logis-30,logis,near-constant 1e-8,20,yes,,335.9706749,1.0 6.86178e-9,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+logis-30,logis,near-constant 1e-8,20,yes,,335.9706749,1.0 6.86178e-9,MASS,,,,error,no estimate,,non-finite finite-difference value [2]
+logis-30,logis,near-constant 1e-8,20,yes,,335.9706749,1.0 6.86178e-9,scipy,1.0 6.78138e-9,335.9639369,0.00674,silent,inaccurate,,
+beta-11,beta,near-constant 1e-2,20,yes,,84.78835638,5140.62 12072.0,fitdistrplus,5141.86 12075.0,84.78835609,2.92e-7,correct,,finite,
+beta-11,beta,near-constant 1e-2,20,yes,,84.78835638,5140.62 12072.0,MASS,5141.86 12075.0,84.78835609,2.92e-7,correct,,finite,
+beta-11,beta,near-constant 1e-2,20,yes,,84.78835638,5140.62 12072.0,scipy,5140.62 12072.0,84.78835638,7.31e-23,correct,,,
+beta-12,beta,near-constant 1e-2,20,yes,,88.53247812,7511.95 17562.9,fitdistrplus,7512.87 17565.0,88.53247801,1.1e-7,correct,,finite,
+beta-12,beta,near-constant 1e-2,20,yes,,88.53247812,7511.95 17562.9,MASS,7509.3 17556.7,88.5324775,6.24e-7,correct,warning on a right estimate,missing,NaNs produced
+beta-12,beta,near-constant 1e-2,20,yes,,88.53247812,7511.95 17562.9,scipy,7511.95 17562.9,88.53247812,5.16e-20,correct,,,
+beta-13,beta,near-constant 1e-2,20,yes,,90.78207322,9458.11 22004.5,fitdistrplus,9459.66 22008.1,90.78207296,2.64e-7,correct,,finite,
+beta-13,beta,near-constant 1e-2,20,yes,,90.78207322,9458.11 22004.5,MASS,9482.55 22061.4,90.78203989,3.33e-5,correct,,finite,
+beta-13,beta,near-constant 1e-2,20,yes,,90.78207322,9458.11 22004.5,scipy,9458.11 22004.5,90.78207322,1.52e-23,correct,,,
+beta-14,beta,near-constant 1e-2,20,yes,,89.04918642,7947.39 18502.1,fitdistrplus,7947.75 18503.0,89.04918622,2.04e-7,correct,,finite,
+beta-14,beta,near-constant 1e-2,20,yes,,89.04918642,7947.39 18502.1,MASS,7931.61 18465.4,89.04916668,1.97e-5,correct,,finite,
+beta-14,beta,near-constant 1e-2,20,yes,,89.04918642,7947.39 18502.1,scipy,7947.39 18502.1,89.04918642,1.33e-20,correct,,,
+beta-15,beta,near-constant 1e-2,20,yes,,94.46635491,13569.5 31785.4,fitdistrplus,13569.4 31785.3,94.46635449,4.24e-7,correct,,finite,
+beta-15,beta,near-constant 1e-2,20,yes,,94.46635491,13569.5 31785.4,MASS,13587.9 31828.7,94.46634567,9.24e-6,correct,warning on a right estimate,missing,NaNs produced
+beta-15,beta,near-constant 1e-2,20,yes,,94.46635491,13569.5 31785.4,scipy,13569.5 31785.4,94.46635491,2.35e-20,correct,,,
+beta-16,beta,near-constant 1e-4,20,yes,,180.8487155,7.69091e+7 1.79453e+8,fitdistrplus,7.69085e+7 1.79452e+8,180.8487155,3.49e-10,correct,,finite,
+beta-16,beta,near-constant 1e-4,20,yes,,180.8487155,7.69091e+7 1.79453e+8,MASS,7.69085e+7 1.79452e+8,180.8487155,3.49e-10,correct,warning on a right estimate,missing,NaNs produced
+beta-16,beta,near-constant 1e-4,20,yes,,180.8487155,7.69091e+7 1.79453e+8,scipy,7.69085e+7 1.79452e+8,180.8487155,3.49e-10,correct,,,
+beta-17,beta,near-constant 1e-4,20,yes,,181.4755285,8.18812e+7 1.91061e+8,fitdistrplus,8.18811e+7 1.91061e+8,181.4755285,8.47e-12,correct,warning on a right estimate,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+beta-17,beta,near-constant 1e-4,20,yes,,181.4755285,8.18812e+7 1.91061e+8,MASS,8.18811e+7 1.91061e+8,181.4755285,8.47e-12,correct,warning on a right estimate,missing,NaNs produced
+beta-17,beta,near-constant 1e-4,20,yes,,181.4755285,8.18812e+7 1.91061e+8,scipy,8.18811e+7 1.91061e+8,181.4755285,8.47e-12,correct,,,
+beta-18,beta,near-constant 1e-4,20,yes,,177.2956137,5.39133e+7 1.2579e+8,fitdistrplus,5.39136e+7 1.2579e+8,177.2956137,1.63e-10,correct,,finite,
+beta-18,beta,near-constant 1e-4,20,yes,,177.2956137,5.39133e+7 1.2579e+8,MASS,5.39136e+7 1.2579e+8,177.2956137,1.63e-10,correct,,finite,
+beta-18,beta,near-constant 1e-4,20,yes,,177.2956137,5.39133e+7 1.2579e+8,scipy,5.39136e+7 1.2579e+8,177.2956137,1.59e-10,correct,,,
+beta-19,beta,near-constant 1e-4,20,yes,,178.9329668,6.34999e+7 1.48167e+8,fitdistrplus,6.34987e+7 1.48164e+8,178.9329668,1.91e-9,correct,,finite,
+beta-19,beta,near-constant 1e-4,20,yes,,178.9329668,6.34999e+7 1.48167e+8,MASS,6.34987e+7 1.48164e+8,178.9329668,1.91e-9,correct,warning on a right estimate,missing,NaNs produced
+beta-19,beta,near-constant 1e-4,20,yes,,178.9329668,6.34999e+7 1.48167e+8,scipy,6.34987e+7 1.48164e+8,178.9329668,1.91e-9,correct,,,
+beta-20,beta,near-constant 1e-4,20,yes,,177.4220408,5.45939e+7 1.27389e+8,fitdistrplus,5.45945e+7 1.2739e+8,177.4220408,5.94e-10,correct,,finite,
+beta-20,beta,near-constant 1e-4,20,yes,,177.4220408,5.45939e+7 1.27389e+8,MASS,5.45945e+7 1.2739e+8,177.4220408,5.94e-10,correct,,finite,
+beta-20,beta,near-constant 1e-4,20,yes,,177.4220408,5.45939e+7 1.27389e+8,scipy,5.45945e+7 1.2739e+8,177.4220408,5.96e-10,correct,,,
+beta-21,beta,near-constant 1e-6,20,yes,,268.4362406,4.89613e+11 1.14243e+12,fitdistrplus,4.89613e+11 1.14243e+12,268.4362406,3.25e-15,correct,warning on a right estimate,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+beta-21,beta,near-constant 1e-6,20,yes,,268.4362406,4.89613e+11 1.14243e+12,MASS,4.89613e+11 1.14243e+12,268.4362406,3.25e-15,correct,warning on a right estimate,missing,NaNs produced
+beta-21,beta,near-constant 1e-6,20,yes,,268.4362406,4.89613e+11 1.14243e+12,scipy,4.89613e+11 1.14243e+12,268.4362406,4.23e-15,correct,,,
+beta-22,beta,near-constant 1e-6,20,yes,,273.780844,8.35537e+11 1.94959e+12,fitdistrplus,8.35537e+11 1.94959e+12,273.780844,1.66e-13,correct,,finite,
+beta-22,beta,near-constant 1e-6,20,yes,,273.780844,8.35537e+11 1.94959e+12,MASS,8.35537e+11 1.94959e+12,273.780844,1.66e-13,correct,,finite,
+beta-22,beta,near-constant 1e-6,20,yes,,273.780844,8.35537e+11 1.94959e+12,scipy,8.35537e+11 1.94959e+12,273.780844,1.66e-13,correct,,,
+beta-23,beta,near-constant 1e-6,20,yes,,271.0027198,6.32868e+11 1.47669e+12,fitdistrplus,6.32868e+11 1.47669e+12,271.0027198,8.5e-14,correct,,missing,
+beta-23,beta,near-constant 1e-6,20,yes,,271.0027198,6.32868e+11 1.47669e+12,MASS,,,,error,no estimate,,system is computationally singular: reciprocal condition number = 3.15452e-17
+beta-23,beta,near-constant 1e-6,20,yes,,271.0027198,6.32868e+11 1.47669e+12,scipy,6.32868e+11 1.47669e+12,271.0027198,8.5e-14,correct,,,
+beta-24,beta,near-constant 1e-6,20,yes,,271.4939827,6.64735e+11 1.55105e+12,fitdistrplus,6.64735e+11 1.55105e+12,271.4939827,2.38e-15,correct,warning on a right estimate,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+beta-24,beta,near-constant 1e-6,20,yes,,271.4939827,6.64735e+11 1.55105e+12,MASS,6.64735e+11 1.55105e+12,271.4939827,2.38e-15,correct,warning on a right estimate,missing,NaNs produced
+beta-24,beta,near-constant 1e-6,20,yes,,271.4939827,6.64735e+11 1.55105e+12,scipy,,,,error,no estimate,,FitSolverError: Solver for the MLE equations failed to converge: The iteration is not m...
+beta-25,beta,near-constant 1e-6,20,yes,,278.1202735,1.28951e+12 3.00886e+12,fitdistrplus,1.28951e+12 3.00886e+12,278.1202735,1.71e-13,correct,,finite,
+beta-25,beta,near-constant 1e-6,20,yes,,278.1202735,1.28951e+12 3.00886e+12,MASS,1.28951e+12 3.00886e+12,278.1202735,1.71e-13,correct,,finite,
+beta-25,beta,near-constant 1e-6,20,yes,,278.1202735,1.28951e+12 3.00886e+12,scipy,,,,error,no estimate,,FitSolverError: Solver for the MLE equations failed to converge: The iteration is not m...
+beta-26,beta,near-constant 1e-8,20,yes,,359.3474412,4.34586e+15 1.01403e+16,fitdistrplus,4.34586e+15 1.01403e+16,359.3474412,2.42e-16,correct,,missing,
+beta-26,beta,near-constant 1e-8,20,yes,,359.3474412,4.34586e+15 1.01403e+16,MASS,,,,error,no estimate,,"Lapack routine dgesv: system is exactly singular: U[1,1] = 0"
+beta-26,beta,near-constant 1e-8,20,yes,,359.3474412,4.34586e+15 1.01403e+16,scipy,4.34586e+15 1.01403e+16,359.3474412,5.32e-13,correct,,,
+beta-27,beta,near-constant 1e-8,20,yes,,366.7434295,9.10499e+15 2.1245e+16,fitdistrplus,9.10499e+15 2.1245e+16,366.7434295,2.08e-18,correct,,missing,
+beta-27,beta,near-constant 1e-8,20,yes,,366.7434295,9.10499e+15 2.1245e+16,MASS,,,,error,no estimate,,"Lapack routine dgesv: system is exactly singular: U[1,1] = 0"
+beta-27,beta,near-constant 1e-8,20,yes,,366.7434295,9.10499e+15 2.1245e+16,scipy,,,,error,no estimate,,FitSolverError: Solver for the MLE equations failed to converge: The iteration is not m...
+beta-28,beta,near-constant 1e-8,20,yes,,367.6123911,9.93158e+15 2.31737e+16,fitdistrplus,9.93158e+15 2.31737e+16,367.6123911,8.03e-16,correct,,missing,
+beta-28,beta,near-constant 1e-8,20,yes,,367.6123911,9.93158e+15 2.31737e+16,MASS,,,,error,no estimate,,"Lapack routine dgesv: system is exactly singular: U[1,1] = 0"
+beta-28,beta,near-constant 1e-8,20,yes,,367.6123911,9.93158e+15 2.31737e+16,scipy,9.93158e+15 2.31737e+16,367.6123911,2.91e-14,correct,,,
+beta-29,beta,near-constant 1e-8,20,yes,,363.2145765,6.39769e+15 1.4928e+16,fitdistrplus,6.39769e+15 1.4928e+16,363.2145765,6.37e-17,correct,,missing,
+beta-29,beta,near-constant 1e-8,20,yes,,363.2145765,6.39769e+15 1.4928e+16,MASS,,,,error,no estimate,,"Lapack routine dgesv: system is exactly singular: U[1,1] = 0"
+beta-29,beta,near-constant 1e-8,20,yes,,363.2145765,6.39769e+15 1.4928e+16,scipy,6.39769e+15 1.4928e+16,363.2145765,6.37e-17,correct,,,
+beta-30,beta,near-constant 1e-8,20,yes,,367.152207,9.4849e+15 2.21314e+16,fitdistrplus,9.4849e+15 2.21314e+16,367.152207,2.56e-16,correct,,missing,
+beta-30,beta,near-constant 1e-8,20,yes,,367.152207,9.4849e+15 2.21314e+16,MASS,,,,error,no estimate,,"Lapack routine dgesv: system is exactly singular: U[1,1] = 0"
+beta-30,beta,near-constant 1e-8,20,yes,,367.152207,9.4849e+15 2.21314e+16,scipy,,,,error,no estimate,,FitSolverError: Solver for the MLE equations failed to converge: The iteration is not m...
+gamma-31,gamma,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+gamma-31,gamma,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite value supplied by optim
+gamma-31,gamma,constant,10,no,unbounded,+inf,,scipy,,,,error,"error, no MLE",,ValueError: The function value at x=inf is NaN; solver cannot continue.
+gamma-32,gamma,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+gamma-32,gamma,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite value supplied by optim
+gamma-32,gamma,constant,10,no,unbounded,+inf,,scipy,,,,error,"error, no MLE",,ValueError: The function value at x=-2702159776422297.5 is NaN; solver cannot continue.
+gamma-33,gamma,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+gamma-33,gamma,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite value supplied by optim
+gamma-33,gamma,constant,10,no,unbounded,+inf,,scipy,,,,error,"error, no MLE",,ValueError: The function value at x=inf is NaN; solver cannot continue.
+weibull-31,weibull,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-31,weibull,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite value supplied by optim
+weibull-31,weibull,constant,10,no,unbounded,+inf,,scipy,2.88652e+9 1.0,207.8084283,+inf,flagged,no MLE exists,,RuntimeWarning: Precision loss occurred in moment calculation due to catastrophic cance...
+weibull-32,weibull,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-32,weibull,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite value supplied by optim
+weibull-32,weibull,constant,10,no,unbounded,+inf,,scipy,5.61851e+8 2.7,181.0041977,+inf,flagged,no MLE exists,,RuntimeWarning: Precision loss occurred in moment calculation due to catastrophic cance...
+weibull-33,weibull,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+weibull-33,weibull,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite value supplied by optim
+weibull-33,weibull,constant,10,no,unbounded,+inf,,scipy,4.61006e+7 1000.0,97.30734359,+inf,flagged,no MLE exists,,RuntimeWarning: Precision loss occurred in moment calculation due to catastrophic cance...
+lnorm-31,lnorm,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-31,lnorm,constant,10,no,unbounded,+inf,,MASS,0.0 0.0,,,silent,no MLE exists,finite,
+lnorm-31,lnorm,constant,10,no,unbounded,+inf,,scipy,0.0 7.37441e-18,385.2957687,+inf,silent,no MLE exists,,
+lnorm-32,lnorm,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-32,lnorm,constant,10,no,unbounded,+inf,,MASS,0.993252 0.0,,,silent,no MLE exists,finite,
+lnorm-32,lnorm,constant,10,no,unbounded,+inf,,scipy,0.993252 2.22045e-16,336.7860926,+inf,silent,no MLE exists,,
+lnorm-33,lnorm,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lnorm-33,lnorm,constant,10,no,unbounded,+inf,,MASS,6.90776 0.0,,,silent,no MLE exists,finite,
+lnorm-33,lnorm,constant,10,no,unbounded,+inf,,scipy,6.90776 4.47418e-14,226.6611291,+inf,silent,no MLE exists,,
+logis-31,logis,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+logis-31,logis,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,initial value in 'vmmin' is not finite
+logis-31,logis,constant,10,no,unbounded,+inf,,scipy,1.0 9.78192e-21,446.8745675,+inf,silent,no MLE exists,,
+logis-32,logis,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+logis-32,logis,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,initial value in 'vmmin' is not finite
+logis-32,logis,constant,10,no,unbounded,+inf,,scipy,2.7 9.79918e-20,423.8310911,+inf,silent,no MLE exists,,
+logis-33,logis,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+logis-33,logis,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,initial value in 'vmmin' is not finite
+logis-33,logis,constant,10,no,unbounded,+inf,,scipy,1000.0 3.36029e-20,434.5338006,+inf,silent,no MLE exists,,
+cauchy-11,cauchy,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-11,cauchy,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,initial value in 'vmmin' is not finite
+cauchy-11,cauchy,constant,10,no,unbounded,+inf,,scipy,1.0 5.42101e-20,432.1668967,+inf,silent,no MLE exists,,
+cauchy-12,cauchy,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-12,cauchy,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,initial value in 'vmmin' is not finite
+cauchy-12,cauchy,constant,10,no,unbounded,+inf,,scipy,2.7 3.01288e-22,484.0924721,+inf,silent,no MLE exists,,
+cauchy-13,cauchy,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-13,cauchy,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,initial value in 'vmmin' is not finite
+cauchy-13,cauchy,constant,10,no,unbounded,+inf,,scipy,1000.0 4.4457e-25,549.2796022,+inf,silent,no MLE exists,,
+t-11,t,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+t-11,t,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,initial value in 'vmmin' is not finite
+t-11,t,constant,10,no,unbounded,+inf,,scipy,39.0962 1.0 2.31699e-18,396.8093025,+inf,silent,no MLE exists,,
+t-12,t,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+t-12,t,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,initial value in 'vmmin' is not finite
+t-12,t,constant,10,no,unbounded,+inf,,scipy,1152.74 2.7 4.82158e-16,343.4910345,+inf,silent,no MLE exists,,
+t-13,t,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+t-13,t,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,initial value in 'vmmin' is not finite
+t-13,t,constant,10,no,unbounded,+inf,,scipy,5525.69 1000.0 2.82678e-8,164.501183,+inf,silent,no MLE exists,,
+lomax-11,lomax,constant,10,no,exponential,-10.0,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-11,lomax,constant,10,no,exponential,-10.0,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-11,lomax,constant,10,no,exponential,-10.0,,scipy,4.31871e+13 4.31871e+13,-10.0,1.22e-13,silent,no MLE exists,,
+lomax-12,lomax,constant,10,no,exponential,-19.93251773,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-12,lomax,constant,10,no,exponential,-19.93251773,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-12,lomax,constant,10,no,exponential,-19.93251773,,scipy,4.59437e+13 1.24048e+14,-19.93251773,6.18e-13,silent,no MLE exists,,
+lomax-13,lomax,constant,10,no,exponential,-79.07755279,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-13,lomax,constant,10,no,exponential,-79.07755279,,MASS,9.4911 9000.0,-79.59973038,0.522,silent,no MLE exists,finite,
+lomax-13,lomax,constant,10,no,exponential,-79.07755279,,scipy,2.46241e+13 2.46241e+16,-79.07755279,2.1e-13,silent,no MLE exists,,
+beta-31,beta,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+beta-31,beta,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite value supplied by optim
+beta-31,beta,constant,10,no,unbounded,+inf,,scipy,,,,error,"error, no MLE",,FitSolverError: Solver for the MLE equations failed to converge: The iteration is not m...
+beta-32,beta,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+beta-32,beta,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite value supplied by optim
+beta-32,beta,constant,10,no,unbounded,+inf,,scipy,,,,error,"error, no MLE",,FitSolverError: Solver for the MLE equations failed to converge: The iteration is not m...
+beta-33,beta,constant,10,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+beta-33,beta,constant,10,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite value supplied by optim
+beta-33,beta,constant,10,no,unbounded,+inf,,scipy,,,,error,"error, no MLE",,FitSolverError: Solver for the MLE equations failed to converge: The iteration is not m...
+nbinom-11,nbinom,constant,10,no,Poisson,-10.0,,fitdistrplus,6.63604e+6 1.00009,-10.00000079,7.95e-7,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-11,nbinom,constant,10,no,Poisson,-10.0,,MASS,269.157 1.00124,-10.01856129,0.0186,silent,no MLE exists,finite,
+nbinom-12,nbinom,constant,10,no,Poisson,-14.95922603,,fitdistrplus,1.88457e+7 3.00022,-14.95922691,8.76e-7,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-12,nbinom,constant,10,no,Poisson,-14.95922603,,MASS,306.568 3.00008,-15.00794332,0.0487,silent,no MLE exists,finite,
+nbinom-13,nbinom,constant,10,no,Poisson,-27.6546155,,fitdistrplus,3.06153e+8 40.0,-27.65461616,6.53e-7,silent,no MLE exists,missing,
+nbinom-13,nbinom,constant,10,no,Poisson,-27.6546155,,MASS,1207.42 40.0001,-27.8175948,0.163,silent,no MLE exists,finite,
+cauchy-14,cauchy,atom below half,11,yes,,-2.303353372,0.00884903 0.0919436,fitdistrplus,0.00884549 0.0919485,-2.303353385,1.31e-8,correct,,finite,
+cauchy-14,cauchy,atom below half,11,yes,,-2.303353372,0.00884903 0.0919436,MASS,0.00885111 0.0919485,-2.303353375,3.27e-9,correct,warning on a right estimate,finite,NaNs produced
+cauchy-14,cauchy,atom below half,11,yes,,-2.303353372,0.00884903 0.0919436,scipy,0.00883565 0.0919287,-2.303353454,8.22e-8,correct,,,
+cauchy-15,cauchy,atom below half,11,yes,,-8.798627176,0.00134669 0.0128885,fitdistrplus,0.00134648 0.0128897,-8.798627185,8.4e-9,correct,,finite,
+cauchy-15,cauchy,atom below half,11,yes,,-8.798627176,0.00134669 0.0128885,MASS,0.00135433 0.0129329,-8.798634107,6.93e-6,correct,warning on a right estimate,finite,NaNs produced
+cauchy-15,cauchy,atom below half,11,yes,,-8.798627176,0.00134669 0.0128885,scipy,0.00132913 0.0128613,-8.798636255,9.08e-6,correct,,,
+cauchy-16,cauchy,atom below half,11,yes,,-3.192767572,-0.0023564 0.0221103,fitdistrplus,-0.00235653 0.0221141,-3.192767589,1.74e-8,correct,,finite,
+cauchy-16,cauchy,atom below half,11,yes,,-3.192767572,-0.0023564 0.0221103,MASS,-0.00235731 0.0221128,-3.192767583,1.12e-8,correct,warning on a right estimate,finite,NaNs produced
+cauchy-16,cauchy,atom below half,11,yes,,-3.192767572,-0.0023564 0.0221103,scipy,-0.00234843 0.0221202,-3.19276849,9.18e-7,correct,,,
+cauchy-17,cauchy,atom below half,11,yes,,-5.720343904,-0.00320913 0.0270464,fitdistrplus,-0.0032087 0.0270537,-5.72034396,5.54e-8,correct,,finite,
+cauchy-17,cauchy,atom below half,11,yes,,-5.720343904,-0.00320913 0.0270464,MASS,-0.00321313 0.0270514,-5.720344,9.55e-8,correct,warning on a right estimate,finite,NaNs produced
+cauchy-17,cauchy,atom below half,11,yes,,-5.720343904,-0.00320913 0.0270464,scipy,-0.00319554 0.0270475,-5.720345148,1.24e-6,correct,,,
+cauchy-18,cauchy,atom below half,11,yes,,-14.08732129,0.00113366 0.221775,fitdistrplus,0.00115902 0.221817,-14.08732138,8.86e-8,correct,,finite,
+cauchy-18,cauchy,atom below half,11,yes,,-14.08732129,0.00113366 0.221775,MASS,0.00113557 0.221774,-14.08732129,3.63e-10,correct,warning on a right estimate,finite,NaNs produced
+cauchy-18,cauchy,atom below half,11,yes,,-14.08732129,0.00113366 0.221775,scipy,0.00112265 0.221752,-14.08732131,1.96e-8,correct,,,
+cauchy-19,cauchy,atom below half,11,yes,,-8.268388899,-0.00487304 0.0387756,fitdistrplus,-0.00487505 0.0387814,-8.268388919,2.0e-8,correct,,finite,
+cauchy-19,cauchy,atom below half,11,yes,,-8.268388899,-0.00487304 0.0387756,MASS,-0.00487615 0.0387787,-8.268388925,2.62e-8,correct,warning on a right estimate,finite,NaNs produced
+cauchy-19,cauchy,atom below half,11,yes,,-8.268388899,-0.00487304 0.0387756,scipy,-0.00487586 0.0387496,-8.268389364,4.65e-7,correct,,,
+cauchy-20,cauchy,atom below half,11,yes,,-8.23633643,0.00593764 0.0617496,fitdistrplus,0.00594155 0.0617436,-8.236336462,3.12e-8,correct,,finite,
+cauchy-20,cauchy,atom below half,11,yes,,-8.23633643,0.00593764 0.0617496,MASS,0.00593888 0.0617589,-8.236336445,1.45e-8,correct,warning on a right estimate,finite,NaNs produced
+cauchy-20,cauchy,atom below half,11,yes,,-8.23633643,0.00593764 0.0617496,scipy,0.00596791 0.0617479,-8.236337603,1.17e-6,correct,,,
+cauchy-21,cauchy,atom below half,11,yes,,-10.99195003,0.00415628 0.0609639,fitdistrplus,0.00415704 0.0609582,-10.99195003,6.36e-9,correct,,finite,
+cauchy-21,cauchy,atom below half,11,yes,,-10.99195003,0.00415628 0.0609639,MASS,0.00415733 0.0609722,-10.99195004,1.16e-8,correct,warning on a right estimate,finite,NaNs produced
+cauchy-21,cauchy,atom below half,11,yes,,-10.99195003,0.00415628 0.0609639,scipy,0.00414039 0.0609718,-10.99195038,3.55e-7,correct,,,
+cauchy-22,cauchy,atom below half,11,yes,,-15.50169908,0.00724427 0.303684,fitdistrplus,0.00722523 0.303754,-15.50169915,7.1e-8,correct,,finite,
+cauchy-22,cauchy,atom below half,11,yes,,-15.50169908,0.00724427 0.303684,MASS,0.00723977 0.303678,-15.50169908,1.34e-9,correct,warning on a right estimate,finite,NaNs produced
+cauchy-22,cauchy,atom below half,11,yes,,-15.50169908,0.00724427 0.303684,scipy,0.00724229 0.303661,-15.50169908,5.32e-9,correct,,,
+cauchy-23,cauchy,atom below half,11,yes,,-0.5625155283,0.00240889 0.0465102,fitdistrplus,0.00240708 0.0465119,-0.5625155367,8.43e-9,correct,,finite,
+cauchy-23,cauchy,atom below half,11,yes,,-0.5625155283,0.00240889 0.0465102,MASS,0.00241001 0.0465186,-0.5625155537,2.53e-8,correct,warning on a right estimate,finite,NaNs produced
+cauchy-23,cauchy,atom below half,11,yes,,-0.5625155283,0.00240889 0.0465102,scipy,0.00241753 0.0464668,-0.56251636,8.32e-7,correct,,,
+cauchy-24,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",3.17117434,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-24,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",3.17117434,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-24,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",3.17117434,,scipy,-3.56854e-8 3.47167e-5,3.17110195,7.24e-5,silent,no MLE exists,,
+cauchy-25,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-2.160510505,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-25,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-2.160510505,,MASS,1.14854e-5 0.00217858,-2.160634885,0.000124,flagged,no MLE exists,finite,NaNs produced
+cauchy-25,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-2.160510505,,scipy,8.41132e-8 0.000190003,-2.160511452,9.47e-7,silent,no MLE exists,,
+cauchy-26,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-2.542806367,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-26,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-2.542806367,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-26,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-2.542806367,,scipy,-1.67005e-6 0.000512272,-2.542929621,0.000123,silent,no MLE exists,,
+cauchy-27,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-1.726413684,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-27,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-1.726413684,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-27,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-1.726413684,,scipy,-9.14931e-8 8.03931e-5,-1.726469546,5.59e-5,silent,no MLE exists,,
+cauchy-28,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",2.470039447,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-28,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",2.470039447,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-28,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",2.470039447,,scipy,-4.74641e-7 0.000152851,2.469934541,0.000105,silent,no MLE exists,,
+cauchy-29,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-5.243145296,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-29,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-5.243145296,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-29,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-5.243145296,,scipy,-3.19137e-8 0.000138642,-5.243145977,6.81e-7,silent,no MLE exists,,
+cauchy-30,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-10.60592265,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-30,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-10.60592265,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-30,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-10.60592265,,scipy,2.58985e-9 0.000129103,-10.60592285,2.07e-7,silent,no MLE exists,,
+cauchy-31,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-2.085146031,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-31,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-2.085146031,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-31,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-2.085146031,,scipy,1.11477e-7 0.000264849,-2.085150669,4.64e-6,silent,no MLE exists,,
+cauchy-32,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-3.38948538,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-32,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-3.38948538,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-32,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",-3.38948538,,scipy,4.0038e-7 0.000273623,-3.389505496,2.01e-5,silent,no MLE exists,,
+cauchy-33,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",5.385347266,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-33,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",5.385347266,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-33,cauchy,atom at half,10,no,"collapse at the atom, finite supremum",5.385347266,,scipy,1.58893e-8 5.90548e-5,5.385341584,5.68e-6,silent,no MLE exists,,
+cauchy-34,cauchy,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-34,cauchy,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-34,cauchy,atom above half,11,no,unbounded,+inf,,scipy,-2.26739e-21 1.97539e-20,40.71584408,+inf,silent,no MLE exists,,
+cauchy-35,cauchy,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-35,cauchy,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-35,cauchy,atom above half,11,no,unbounded,+inf,,scipy,-5.10173e-21 1.88855e-20,36.69861262,+inf,silent,no MLE exists,,
+cauchy-36,cauchy,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-36,cauchy,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-36,cauchy,atom above half,11,no,unbounded,+inf,,scipy,-2.63672e-20 1.85462e-19,39.1989804,+inf,silent,no MLE exists,,
+cauchy-37,cauchy,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-37,cauchy,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-37,cauchy,atom above half,11,no,unbounded,+inf,,scipy,1.77275e-19 7.35295e-19,30.36277012,+inf,silent,no MLE exists,,
+cauchy-38,cauchy,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-38,cauchy,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-38,cauchy,atom above half,11,no,unbounded,+inf,,scipy,-1.30383e-20 2.88095e-19,38.54221962,+inf,silent,no MLE exists,,
+cauchy-39,cauchy,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-39,cauchy,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-39,cauchy,atom above half,11,no,unbounded,+inf,,scipy,-4.64771e-22 4.90696e-21,42.28146417,+inf,silent,no MLE exists,,
+cauchy-40,cauchy,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-40,cauchy,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-40,cauchy,atom above half,11,no,unbounded,+inf,,scipy,-4.21959e-21 2.42727e-20,47.30551589,+inf,silent,no MLE exists,,
+cauchy-41,cauchy,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-41,cauchy,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-41,cauchy,atom above half,11,no,unbounded,+inf,,scipy,3.57193e-23 4.75308e-21,37.22322479,+inf,silent,no MLE exists,,
+cauchy-42,cauchy,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-42,cauchy,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-42,cauchy,atom above half,11,no,unbounded,+inf,,scipy,-2.14007e-19 8.40259e-19,31.89200628,+inf,silent,no MLE exists,,
+cauchy-43,cauchy,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+cauchy-43,cauchy,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+cauchy-43,cauchy,atom above half,11,no,unbounded,+inf,,scipy,9.58499e-21 4.6049e-20,28.38898882,+inf,silent,no MLE exists,,
+cauchy-44,cauchy,two balanced values,10,yes,,-11.44729886,0.5 0.5,fitdistrplus,0.5 0.5,-11.44729886,0.0,correct,,finite,
+cauchy-44,cauchy,two balanced values,10,yes,,-11.44729886,0.5 0.5,MASS,0.5 0.5,-11.44729886,1.31e-16,correct,,finite,
+cauchy-44,cauchy,two balanced values,10,yes,,-11.44729886,0.5 0.5,scipy,0.5 0.5,-11.44729886,0.0,correct,,,
+t-14,t,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+t-14,t,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+t-14,t,atom above half,11,no,unbounded,+inf,,scipy,0.41731 -6.51666e-20 1.24452e-18,146.6392008,+inf,silent,no MLE exists,,
+t-15,t,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+t-15,t,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+t-15,t,atom above half,11,no,unbounded,+inf,,scipy,0.181394 1.75986e-20 5.36899e-21,204.3399204,+inf,silent,no MLE exists,,
+t-16,t,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+t-16,t,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,optimization failed
+t-16,t,atom above half,11,no,unbounded,+inf,,scipy,0.284725 -6.68071e-20 3.76825e-20,177.6669266,+inf,silent,no MLE exists,,
+t-17,t,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+t-17,t,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+t-17,t,atom above half,11,no,unbounded,+inf,,scipy,0.175345 -2.47404e-20 1.60463e-20,204.9291701,+inf,silent,no MLE exists,,
+t-18,t,atom above half,11,no,unbounded,+inf,,fitdistrplus,367347.0 -0.0088019 0.637701,-10.65928151,+inf,silent,no MLE exists,finite,
+t-18,t,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,optimization failed
+t-18,t,atom above half,11,no,unbounded,+inf,,scipy,0.350642 0.00441589 0.00713571,-0.1436756403,+inf,silent,no MLE exists,,
+t-19,t,atom above half,11,no,unbounded,+inf,,fitdistrplus,21011.6 -0.276848 0.650106,-10.87113916,+inf,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+t-19,t,atom above half,11,no,unbounded,+inf,,MASS,9.99539 -0.245575 0.587799,-10.8779031,+inf,flagged,no MLE exists,finite,NaNs produced
+t-19,t,atom above half,11,no,unbounded,+inf,,scipy,0.361155 5.32378e-20 1.18209e-19,162.8427223,+inf,silent,no MLE exists,,
+t-20,t,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+t-20,t,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+t-20,t,atom above half,11,no,unbounded,+inf,,scipy,0.658505 1.95656e-19 7.53203e-19,106.0107886,+inf,silent,no MLE exists,,
+t-21,t,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+t-21,t,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,optimization failed
+t-21,t,atom above half,11,no,unbounded,+inf,,scipy,0.168128 -1.19138e-20 1.2155e-19,207.9561307,+inf,silent,no MLE exists,,
+t-22,t,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+t-22,t,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+t-22,t,atom above half,11,no,unbounded,+inf,,scipy,0.223292 2.99967e-17 2.77488e-17,156.2707307,+inf,silent,no MLE exists,,
+t-23,t,atom above half,11,no,unbounded,+inf,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+t-23,t,atom above half,11,no,unbounded,+inf,,MASS,,,,error,"error, no MLE",,non-finite finite-difference value [2]
+t-23,t,atom above half,11,no,unbounded,+inf,,scipy,0.231027 -3.01051e-19 6.22953e-19,186.7570726,+inf,silent,no MLE exists,,
+t-24,t,normal data,100,no,normal,-136.6910446,,fitdistrplus,2.16976e+6 0.116171 0.949241,-136.69105,5.41e-6,silent,no MLE exists,missing,
+t-24,t,normal data,100,no,normal,-136.6910446,,MASS,,,,error,"error, no MLE",,optimization failed
+t-24,t,normal data,100,no,normal,-136.6910446,,scipy,8.90959e+11 0.116172 0.949302,-136.6910446,1.25e-11,silent,no MLE exists,,
+t-25,t,uniform data,50,no,normal,-42.36572951,,fitdistrplus,1.26733e+7 -0.087277 0.564606,-42.3657308,1.28e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+t-25,t,uniform data,50,no,normal,-42.36572951,,MASS,,,,error,"error, no MLE",,optimization failed
+t-25,t,uniform data,50,no,normal,-42.36572951,,scipy,4.49522e+11 -0.0873325 0.564608,-42.36572951,2.95e-11,silent,no MLE exists,,
+nbinom-14,nbinom,Poisson data,50,yes,,-111.2272448,168.462 5.18,fitdistrplus,169.229 5.17985,-111.2272451,3.48e-7,correct,,finite,
+nbinom-14,nbinom,Poisson data,50,yes,,-111.2272448,168.462 5.18,MASS,96.961 5.18,-111.233367,0.00612,silent,inaccurate,finite,
+nbinom-15,nbinom,binomial data,50,no,Poisson,-96.45715768,,fitdistrplus,3.0354e+6 4.55972,-96.45717553,1.78e-5,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-15,nbinom,binomial data,50,no,Poisson,-96.45715768,,MASS,287.231 4.56007,-96.64145424,0.184,silent,no MLE exists,finite,
+lomax-14,lomax,exponential data,50,no,exponential,-49.49132351,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-14,lomax,exponential data,50,no,exponential,-49.49132351,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-14,lomax,exponential data,50,no,exponential,-49.49132351,,scipy,2.16503e+12 2.14312e+12,-49.49132351,1.95e-12,silent,no MLE exists,,
+lomax-15,lomax,gamma data,50,no,exponential,-110.4411095,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-15,lomax,gamma data,50,no,exponential,-110.4411095,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-15,lomax,gamma data,50,no,exponential,-110.4411095,,scipy,4.86792e+13 1.63053e+14,-110.4411095,6.71e-13,silent,no MLE exists,,
+t-26,t,normal data,100,yes,,-130.9732807,13.3797 0.0669638 0.83088,fitdistrplus,13.3613 0.0669589 0.830824,-130.9732816,8.94e-7,correct,,finite,
+t-26,t,normal data,100,yes,,-130.9732807,13.3797 0.0669638 0.83088,MASS,13.1871 0.0666054 0.830048,-130.9733687,8.8e-5,correct,warning on a right estimate,finite,NaNs produced
+t-26,t,normal data,100,yes,,-130.9732807,13.3797 0.0669638 0.83088,scipy,13.3797 0.0669642 0.83088,-130.9732807,1.01e-11,correct,,,
+t-27,t,uniform data,50,no,normal,-40.95354022,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 1"
+t-27,t,uniform data,50,no,normal,-40.95354022,,MASS,,,,error,"error, no MLE",,optimization failed
+t-27,t,uniform data,50,no,normal,-40.95354022,,scipy,3.97219e+10 0.018393 0.548885,-40.95354022,4.13e-10,silent,no MLE exists,,
+nbinom-16,nbinom,Poisson data,50,yes,,-110.8031967,604.157 5.02,fitdistrplus,596.601 5.01976,-110.8031971,4.2e-7,correct,,finite,
+nbinom-16,nbinom,Poisson data,50,yes,,-110.8031967,604.157 5.02,MASS,176.403 5.02,-110.8078023,0.00461,correct,,finite,
+nbinom-17,nbinom,binomial data,50,no,Poisson,-97.63852445,,fitdistrplus,1.34775e+7 5.29985,-97.63853043,5.98e-6,silent,no MLE exists,finite,
+nbinom-17,nbinom,binomial data,50,no,Poisson,-97.63852445,,MASS,287.373 5.29992,-97.91348859,0.275,silent,no MLE exists,finite,
+lomax-16,lomax,exponential data,50,no,exponential,-66.86217818,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-16,lomax,exponential data,50,no,exponential,-66.86217818,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-16,lomax,exponential data,50,no,exponential,-66.86217818,,scipy,1.79207e+13 2.51083e+13,-66.86217818,4.14e-13,silent,no MLE exists,,
+lomax-17,lomax,gamma data,50,no,exponential,-107.1416554,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-17,lomax,gamma data,50,no,exponential,-107.1416554,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-17,lomax,gamma data,50,no,exponential,-107.1416554,,scipy,7.07911e+13 2.21975e+14,-107.1416554,1.29e-12,silent,no MLE exists,,
+t-28,t,normal data,100,yes,,-138.5730238,8.5852 -0.104511 0.858301,fitdistrplus,8.56369 -0.104703 0.858272,-138.5730319,8.16e-6,correct,,finite,
+t-28,t,normal data,100,yes,,-138.5730238,8.5852 -0.104511 0.858301,MASS,8.65979 -0.104279 0.859198,-138.5730541,3.03e-5,correct,,finite,
+t-28,t,normal data,100,yes,,-138.5730238,8.5852 -0.104511 0.858301,scipy,8.58515 -0.104511 0.858301,-138.5730238,2.19e-11,correct,,,
+t-29,t,uniform data,50,no,normal,-40.87485315,,fitdistrplus,4.88486e+6 -0.121012 0.547966,-40.87485649,3.35e-6,silent,no MLE exists,missing,
+t-29,t,uniform data,50,no,normal,-40.87485315,,MASS,,,,error,"error, no MLE",,optimization failed
+t-29,t,uniform data,50,no,normal,-40.87485315,,scipy,4.09892e+10 -0.121082 0.548021,-40.87485315,3.35e-10,silent,no MLE exists,,
+nbinom-18,nbinom,Poisson data,50,no,Poisson,-114.1409376,,fitdistrplus,816840.0 5.46027,-114.1409432,5.59e-6,silent,no MLE exists,missing,
+nbinom-18,nbinom,Poisson data,50,no,Poisson,-114.1409376,,MASS,100.001 5.46,-114.210618,0.0697,silent,no MLE exists,finite,
+nbinom-19,nbinom,binomial data,50,no,Poisson,-96.94134171,,fitdistrplus,846190.0 4.86045,-96.94142367,8.2e-5,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-19,nbinom,binomial data,50,no,Poisson,-96.94134171,,MASS,275.914 4.86028,-97.18887558,0.248,silent,no MLE exists,finite,
+lomax-18,lomax,exponential data,50,no,exponential,-50.01500001,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-18,lomax,exponential data,50,no,exponential,-50.01500001,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-18,lomax,exponential data,50,no,exponential,-50.01500001,,scipy,6.46802e+12 6.46996e+12,-50.01500001,1.1e-12,silent,no MLE exists,,
+lomax-19,lomax,gamma data,50,no,exponential,-97.17636296,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-19,lomax,gamma data,50,no,exponential,-97.17636296,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-19,lomax,gamma data,50,no,exponential,-97.17636296,,scipy,5.97768e+13 1.53568e+14,-97.17636296,1.2e-12,silent,no MLE exists,,
+t-30,t,normal data,100,no,normal,-144.1775738,,fitdistrplus,1.33591e+6 0.111307 1.02315,-144.1775824,8.6e-6,silent,no MLE exists,finite,
+t-30,t,normal data,100,no,normal,-144.1775738,,MASS,,,,error,"error, no MLE",,optimization failed
+t-30,t,normal data,100,no,normal,-144.1775738,,scipy,1.74201e+11 0.111392 1.0231,-144.1775738,7.05e-11,silent,no MLE exists,,
+t-31,t,uniform data,50,no,normal,-50.15336519,,fitdistrplus,1.93147e+6 -0.0260395 0.659741,-50.15337453,9.34e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+t-31,t,uniform data,50,no,normal,-50.15336519,,MASS,,,,error,"error, no MLE",,optimization failed
+t-31,t,uniform data,50,no,normal,-50.15336519,,scipy,7.45851e+10 -0.0260833 0.659765,-50.15336519,2.77e-10,silent,no MLE exists,,
+nbinom-20,nbinom,Poisson data,50,no,Poisson,-103.868761,,fitdistrplus,4.78631e+6 5.15958,-103.8687697,8.72e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-20,nbinom,Poisson data,50,no,Poisson,-103.868761,,MASS,291.106 5.1599,-103.9996499,0.131,silent,no MLE exists,finite,
+nbinom-21,nbinom,binomial data,50,no,Poisson,-102.7760694,,fitdistrplus,2.91183e+7 5.24004,-102.7760713,1.91e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-21,nbinom,binomial data,50,no,Poisson,-102.7760694,,MASS,279.147 5.23981,-102.9747896,0.199,silent,no MLE exists,finite,
+lomax-20,lomax,exponential data,50,no,exponential,-42.16226584,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-20,lomax,exponential data,50,no,exponential,-42.16226584,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-20,lomax,exponential data,50,no,exponential,-42.16226584,,scipy,5.56706e+12 4.75936e+12,-42.16226584,7.55e-13,silent,no MLE exists,,
+lomax-21,lomax,gamma data,50,no,exponential,-100.7140027,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-21,lomax,gamma data,50,no,exponential,-100.7140027,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-21,lomax,gamma data,50,no,exponential,-100.7140027,,scipy,1.3094e+13 3.6105e+13,-100.7140027,1.27e-12,silent,no MLE exists,,
+t-32,t,normal data,100,no,normal,-139.1092678,,fitdistrplus,1.16649e+6 0.0865895 0.97254,-139.1092797,1.19e-5,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+t-32,t,normal data,100,no,normal,-139.1092678,,MASS,,,,error,"error, no MLE",,optimization failed
+t-32,t,normal data,100,no,normal,-139.1092678,,scipy,3.27206e+11 0.0863512 0.972538,-139.1092678,3.34e-11,silent,no MLE exists,,
+t-33,t,uniform data,50,no,normal,-39.35492252,,fitdistrplus,2.34277e+7 -0.094241 0.531602,-39.3549231,5.78e-7,silent,no MLE exists,missing,
+t-33,t,uniform data,50,no,normal,-39.35492252,,MASS,,,,error,"error, no MLE",,optimization failed
+t-33,t,uniform data,50,no,normal,-39.35492252,,scipy,6.00589e+10 -0.0942398 0.531613,-39.35492252,2.77e-10,silent,no MLE exists,,
+nbinom-22,nbinom,Poisson data,50,no,Poisson,-106.0543842,,fitdistrplus,2.78354e+7 5.24013,-106.0543852,1.06e-6,silent,no MLE exists,finite,
+nbinom-22,nbinom,Poisson data,50,no,Poisson,-106.0543842,,MASS,304.517 5.24,-106.146577,0.0922,silent,no MLE exists,finite,
+nbinom-23,nbinom,binomial data,50,no,Poisson,-95.1003643,,fitdistrplus,9.52341e+6 4.90001,-95.10037252,8.22e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-23,nbinom,binomial data,50,no,Poisson,-95.1003643,,MASS,279.519 4.90017,-95.37915521,0.279,silent,no MLE exists,finite,
+lomax-22,lomax,exponential data,50,no,exponential,-37.6529726,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-22,lomax,exponential data,50,no,exponential,-37.6529726,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-22,lomax,exponential data,50,no,exponential,-37.6529726,,scipy,2.14365e+12 1.67459e+12,-37.6529726,4.59e-13,silent,no MLE exists,,
+lomax-23,lomax,gamma data,50,no,exponential,-105.9979368,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-23,lomax,gamma data,50,no,exponential,-105.9979368,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-23,lomax,gamma data,50,no,exponential,-105.9979368,,scipy,1.82595e+13 5.59605e+13,-105.9979368,9.97e-13,silent,no MLE exists,,
+t-34,t,normal data,100,no,normal,-137.162095,,fitdistrplus,770232.0 0.0753203 0.953822,-137.1621122,1.72e-5,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+t-34,t,normal data,100,no,normal,-137.162095,,MASS,,,,error,"error, no MLE",,optimization failed
+t-34,t,normal data,100,no,normal,-137.162095,,scipy,4.82683e+10 0.0755092 0.953785,-137.162095,2.66e-10,silent,no MLE exists,,
+t-35,t,uniform data,50,no,normal,-42.66777057,,fitdistrplus,824712.0 -0.0286933 0.568034,-42.66778777,1.72e-5,silent,no MLE exists,finite,
+t-35,t,uniform data,50,no,normal,-42.66777057,,MASS,107.042 -0.0298865 0.565432,-42.78617888,0.118,flagged,no MLE exists,finite,NaNs produced
+t-35,t,uniform data,50,no,normal,-42.66777057,,scipy,3.14075e+12 -0.0288476 0.568029,-42.66777057,4.39e-12,silent,no MLE exists,,
+nbinom-24,nbinom,Poisson data,50,yes,,-119.5044534,16.0747 5.3,fitdistrplus,16.0933 5.30026,-119.5044545,1.05e-6,correct,,finite,
+nbinom-24,nbinom,Poisson data,50,yes,,-119.5044534,16.0747 5.3,MASS,16.3011 5.30018,-119.5045722,0.000119,correct,,finite,
+nbinom-25,nbinom,binomial data,50,no,Poisson,-99.40406972,,fitdistrplus,1.5786e+7 4.67976,-99.40407305,3.32e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-25,nbinom,binomial data,50,no,Poisson,-99.40406972,,MASS,295.692 4.68018,-99.56533528,0.161,silent,no MLE exists,finite,
+lomax-24,lomax,exponential data,50,no,exponential,-47.03357654,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-24,lomax,exponential data,50,no,exponential,-47.03357654,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-24,lomax,exponential data,50,no,exponential,-47.03357654,,scipy,8.05126e+12 7.58748e+12,-47.03357654,1.26e-12,silent,no MLE exists,,
+lomax-25,lomax,gamma data,50,no,exponential,-100.7862447,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-25,lomax,gamma data,50,no,exponential,-100.7862447,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-25,lomax,gamma data,50,no,exponential,-100.7862447,,scipy,3.05629e+13 8.43953e+13,-100.7862447,5.65e-13,silent,no MLE exists,,
+t-36,t,normal data,100,no,normal,-138.2066381,,fitdistrplus,2.41496e+6 0.0946975 0.963808,-138.2066456,7.55e-6,silent,no MLE exists,finite,
+t-36,t,normal data,100,no,normal,-138.2066381,,MASS,,,,error,"error, no MLE",,optimization failed
+t-36,t,normal data,100,no,normal,-138.2066381,,scipy,3.57949e+10 0.0948578 0.9638,-138.2066381,5.06e-10,silent,no MLE exists,,
+t-37,t,uniform data,50,no,normal,-44.53218752,,fitdistrplus,2.95468e+6 0.00939129 0.589545,-44.53219353,6.0e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+t-37,t,uniform data,50,no,normal,-44.53218752,,MASS,,,,error,"error, no MLE",,optimization failed
+t-37,t,uniform data,50,no,normal,-44.53218752,,scipy,4.59251e+10 0.00941675 0.589609,-44.53218752,3.64e-10,silent,no MLE exists,,
+nbinom-26,nbinom,Poisson data,50,no,Poisson,-101.9103345,,fitdistrplus,846190.0 5.54045,-101.9104078,7.33e-5,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-26,nbinom,Poisson data,50,no,Poisson,-101.9103345,,MASS,282.476 5.53994,-102.1280128,0.218,silent,no MLE exists,finite,
+nbinom-27,nbinom,binomial data,50,no,Poisson,-98.65432104,,fitdistrplus,4.01873e+7 5.0197,-98.65432301,1.97e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-27,nbinom,binomial data,50,no,Poisson,-98.65432104,,MASS,276.496 5.01966,-98.87517209,0.221,silent,no MLE exists,finite,
+lomax-26,lomax,exponential data,50,no,exponential,-41.69666084,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-26,lomax,exponential data,50,no,exponential,-41.69666084,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-26,lomax,exponential data,50,no,exponential,-41.69666084,,scipy,1.43382e+13 1.21444e+13,-41.69666084,5.28e-12,silent,no MLE exists,,
+lomax-27,lomax,gamma data,50,no,exponential,-101.9276151,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-27,lomax,gamma data,50,no,exponential,-101.9276151,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-27,lomax,gamma data,50,no,exponential,-101.9276151,,scipy,2.97461e+13 8.40363e+13,-101.9276151,6.77e-13,silent,no MLE exists,,
+t-38,t,normal data,100,no,normal,-133.1630211,,fitdistrplus,3.54913e+6 -0.0844189 0.916391,-133.1630291,8.01e-6,silent,no MLE exists,missing,
+t-38,t,normal data,100,no,normal,-133.1630211,,MASS,,,,error,"error, no MLE",,optimization failed
+t-38,t,normal data,100,no,normal,-133.1630211,,scipy,7.71039e+9 -0.0845647 0.916394,-133.1630211,3.4e-9,silent,no MLE exists,,
+t-39,t,uniform data,50,no,normal,-43.78383133,,fitdistrplus,6.92164e+6 0.079082 0.580819,-43.78383373,2.4e-6,silent,no MLE exists,missing,
+t-39,t,uniform data,50,no,normal,-43.78383133,,MASS,,,,error,"error, no MLE",,optimization failed
+t-39,t,uniform data,50,no,normal,-43.78383133,,scipy,6.01105e+10 0.0791163 0.580851,-43.78383133,2.59e-10,silent,no MLE exists,,
+nbinom-28,nbinom,Poisson data,50,yes,,-115.2403268,9.76553 4.6,fitdistrplus,9.76618 4.59979,-115.240327,1.64e-7,correct,,finite,
+nbinom-28,nbinom,Poisson data,50,yes,,-115.2403268,9.76553 4.6,MASS,9.72958 4.59971,-115.2403448,1.8e-5,correct,,finite,
+nbinom-29,nbinom,binomial data,50,no,Poisson,-97.14334663,,fitdistrplus,2.57811e+7 4.78033,-97.14334959,2.95e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-29,nbinom,binomial data,50,no,Poisson,-97.14334663,,MASS,274.459 4.78035,-97.36620342,0.223,silent,no MLE exists,finite,
+lomax-28,lomax,exponential data,50,no,exponential,-62.45618858,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-28,lomax,exponential data,50,no,exponential,-62.45618858,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-28,lomax,exponential data,50,no,exponential,-62.45618858,,scipy,5.24305e+12 6.72632e+12,-62.45618858,2.75e-12,silent,no MLE exists,,
+lomax-29,lomax,gamma data,50,no,exponential,-109.9054871,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-29,lomax,gamma data,50,no,exponential,-109.9054871,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-29,lomax,gamma data,50,no,exponential,-109.9054871,,scipy,3.74352e+13 1.24055e+14,-109.9054871,4.49e-12,silent,no MLE exists,,
+t-40,t,normal data,100,no,normal,-146.212217,,fitdistrplus,569059.0 0.090723 1.04415,-146.2122247,7.73e-6,silent,no MLE exists,missing,
+t-40,t,normal data,100,no,normal,-146.212217,,MASS,54.8378 0.0908306 1.02733,-146.3046862,0.0925,flagged,no MLE exists,finite,NaNs produced
+t-40,t,normal data,100,no,normal,-146.212217,,scipy,2.56724e+10 0.0905994 1.04413,-146.212217,1.56e-10,silent,no MLE exists,,
+t-41,t,uniform data,50,no,normal,-38.92714335,,fitdistrplus,6.81573e+6 0.100087 0.527081,-38.92714522,1.88e-6,silent,no MLE exists,missing,
+t-41,t,uniform data,50,no,normal,-38.92714335,,MASS,,,,error,"error, no MLE",,optimization failed
+t-41,t,uniform data,50,no,normal,-38.92714335,,scipy,6.71302e+11 0.100151 0.527084,-38.92714335,1.64e-11,silent,no MLE exists,,
+nbinom-30,nbinom,Poisson data,50,no,Poisson,-100.1550616,,fitdistrplus,2.91183e+7 5.10004,-100.1550636,1.94e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-30,nbinom,Poisson data,50,no,Poisson,-100.1550616,,MASS,276.939 5.09971,-100.3586826,0.204,silent,no MLE exists,finite,
+nbinom-31,nbinom,binomial data,50,no,Poisson,-97.29758888,,fitdistrplus,846190.0 4.90045,-97.29766936,8.05e-5,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-31,nbinom,binomial data,50,no,Poisson,-97.29758888,,MASS,276.248 4.90026,-97.54050936,0.243,silent,no MLE exists,finite,
+lomax-30,lomax,exponential data,50,yes,,-48.14240907,12.8535 11.4577,fitdistrplus,12.8585 11.4621,-48.14240912,5.0e-8,correct,,finite,
+lomax-30,lomax,exponential data,50,yes,,-48.14240907,12.8535 11.4577,MASS,12.3777 11.0016,-48.14264287,0.000234,correct,,finite,
+lomax-30,lomax,exponential data,50,yes,,-48.14240907,12.8535 11.4577,scipy,12.8534 11.4576,-48.14240907,2.38e-12,correct,,,
+lomax-31,lomax,gamma data,50,no,exponential,-96.08938178,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-31,lomax,gamma data,50,no,exponential,-96.08938178,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-31,lomax,gamma data,50,no,exponential,-96.08938178,,scipy,3.25891e+11 8.19218e+11,-96.08938178,5.69e-11,silent,no MLE exists,,
+t-42,t,normal data,100,no,normal,-135.092509,,fitdistrplus,4.72649e+6 0.0610782 0.934288,-135.0925128,3.8e-6,silent,no MLE exists,missing,
+t-42,t,normal data,100,no,normal,-135.092509,,MASS,,,,error,"error, no MLE",,optimization failed
+t-42,t,normal data,100,no,normal,-135.092509,,scipy,5.08089e+10 0.0609721 0.934248,-135.092509,3.05e-10,silent,no MLE exists,,
+t-43,t,uniform data,50,no,normal,-44.21484977,,fitdistrplus,6.04099e+6 0.0406128 0.585861,-44.21485295,3.17e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+t-43,t,uniform data,50,no,normal,-44.21484977,,MASS,95.6963 0.0404754 0.584042,-44.40063114,0.186,silent,no MLE exists,finite,
+t-43,t,uniform data,50,no,normal,-44.21484977,,scipy,4.58514e+11 0.0405626 0.585879,-44.21484977,4.54e-11,silent,no MLE exists,,
+nbinom-32,nbinom,Poisson data,50,no,Poisson,-107.4329139,,fitdistrplus,2.42318e+6 5.10017,-107.4329174,3.55e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-32,nbinom,Poisson data,50,no,Poisson,-107.4329139,,MASS,248.225 5.09998,-107.4715419,0.0386,silent,no MLE exists,finite,
+nbinom-33,nbinom,binomial data,50,no,Poisson,-99.97473574,,fitdistrplus,2.91183e+7 4.96004,-99.97473764,1.9e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-33,nbinom,binomial data,50,no,Poisson,-99.97473574,,MASS,276.908 4.95991,-100.173765,0.199,silent,no MLE exists,finite,
+lomax-32,lomax,exponential data,50,yes,,-62.33361634,4.54428 4.66685,fitdistrplus,4.5441 4.66654,-62.33361635,7.9e-9,correct,,finite,
+lomax-32,lomax,exponential data,50,yes,,-62.33361634,4.54428 4.66685,MASS,4.56895 4.69773,-62.33363238,1.6e-5,correct,,finite,
+lomax-32,lomax,exponential data,50,yes,,-62.33361634,4.54428 4.66685,scipy,4.54426 4.66682,-62.33361634,1.31e-11,correct,,,
+lomax-33,lomax,gamma data,50,no,exponential,-106.8195188,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-33,lomax,gamma data,50,no,exponential,-106.8195188,,MASS,,,,error,"error, no MLE",,optimization failed
+lomax-33,lomax,gamma data,50,no,exponential,-106.8195188,,scipy,4.65624e+13 1.45065e+14,-106.8195188,2.96e-12,silent,no MLE exists,,
+nbinom-34,nbinom,variance equals mean,10,no,Poisson,-13.4657359,,fitdistrplus,2009.08 0.999947,-13.46573612,2.2e-7,silent,no MLE exists,finite,
+nbinom-34,nbinom,variance equals mean,10,no,Poisson,-13.4657359,,MASS,18.902 0.999978,-13.46795053,0.00221,silent,no MLE exists,finite,
+nbinom-35,nbinom,variance equals mean,12,no,Poisson,-22.42603587,,fitdistrplus,15913.2 3.00014,-22.42603604,1.69e-7,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-35,nbinom,variance equals mean,12,no,Poisson,-22.42603587,,MASS,77.3608 3.00001,-22.43124811,0.00521,silent,no MLE exists,finite,
+nbinom-36,nbinom,variance equals mean,10,no,Poisson,-25.08211658,,fitdistrplus,11074.1 8.99997,-25.08211811,1.53e-6,flagged,no MLE exists,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+nbinom-36,nbinom,variance equals mean,10,no,Poisson,-25.08211658,,MASS,81.0006 9.0,-25.10706536,0.0249,silent,no MLE exists,finite,
+t-44,t,two clusters,12,yes,,-45.59002174,1.33595 -1.30591e-67 4.73985,fitdistrplus,123454.0 -0.000513851 10.9709,-45.7688624,0.179,silent,non-global mode,missing,
+t-44,t,two clusters,12,yes,,-45.59002174,1.33595 -1.30591e-67 4.73985,MASS,48.2255 0.0 10.7684,-45.78296403,0.193,silent,inaccurate,finite,
+t-44,t,two clusters,12,yes,,-45.59002174,1.33595 -1.30591e-67 4.73985,scipy,1.33595 -3.54836e-5 4.73986,-45.59002174,2.05e-10,correct,,,
+t-45,t,two clusters,12,yes,,-45.47775074,1.35519 -1.83182e-67 4.75311,fitdistrplus,129015.0 0.00183003 10.8455,-45.63320986,0.155,silent,non-global mode,missing,
+t-45,t,two clusters,12,yes,,-45.47775074,1.35519 -1.83182e-67 4.75311,MASS,27.8141 0.0 10.4997,-45.65704641,0.179,silent,inaccurate,finite,
+t-45,t,two clusters,12,yes,,-45.47775074,1.35519 -1.83182e-67 4.75311,scipy,1.35517 -2.61024e-6 4.75309,-45.47775074,1.88e-10,correct,,,
+t-46,t,two clusters,12,yes,,-45.86343063,1.27579 4.50125e-68 4.65725,fitdistrplus,55466.2 0.00137338 11.2949,-46.11513919,0.252,silent,non-global mode,missing,
+t-46,t,two clusters,12,yes,,-45.86343063,1.27579 4.50125e-68 4.65725,MASS,60.2837 0.0 11.1247,-46.12607953,0.263,silent,inaccurate,finite,
+t-46,t,two clusters,12,yes,,-45.86343063,1.27579 4.50125e-68 4.65725,scipy,1.27581 -1.05914e-5 4.65726,-45.86343063,4.21e-10,correct,,,
+t-47,t,two clusters,12,yes,,-45.64041656,1.3001 1.25539e-67 4.64878,fitdistrplus,71548.1 -0.00427833 11.0537,-45.86303017,0.223,flagged,non-global mode,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+t-47,t,two clusters,12,yes,,-45.64041656,1.3001 1.25539e-67 4.64878,MASS,62.5011 0.0 10.8991,-45.87373209,0.233,silent,inaccurate,finite,
+t-47,t,two clusters,12,yes,,-45.64041656,1.3001 1.25539e-67 4.64878,scipy,1.3001 -1.17726e-5 4.64875,-45.64041656,2.12e-10,correct,,,
+t-48,t,two clusters,12,yes,,-45.66855458,1.38104 8.71184e-68 4.90613,fitdistrplus,331953.0 -0.000747993 10.9937,-45.79722778,0.129,silent,non-global mode,finite,
+t-48,t,two clusters,12,yes,,-45.66855458,1.38104 8.71184e-68 4.90613,MASS,58.826 0.0 10.831,-45.80927537,0.141,silent,inaccurate,finite,
+t-48,t,two clusters,12,yes,,-45.66855458,1.38104 8.71184e-68 4.90613,scipy,1.381 -3.8105e-6 4.9061,-45.66855458,8.99e-10,correct,,,
+t-49,t,two clusters,12,yes,,-45.74125112,1.31072 -8.10025e-68 4.72152,fitdistrplus,363039.0 0.00251167 11.1446,-45.95690919,0.216,silent,non-global mode,finite,
+t-49,t,two clusters,12,yes,,-45.74125112,1.31072 -8.10025e-68 4.72152,MASS,50.655 0.0 10.9475,-45.96999652,0.229,silent,inaccurate,finite,
+t-49,t,two clusters,12,yes,,-45.74125112,1.31072 -8.10025e-68 4.72152,scipy,1.31073 -0.00667202 4.72154,-45.74125825,7.12e-6,correct,,,
+t-50,t,two clusters,12,yes,,-45.6479136,1.32039 3.39338e-67 4.71499,fitdistrplus,333947.0 -0.000770333 11.0497,-45.8544252,0.207,silent,non-global mode,finite,
+t-50,t,two clusters,12,yes,,-45.6479136,1.32039 3.39338e-67 4.71499,MASS,29.7695 0.0 10.7171,-45.87593748,0.228,silent,inaccurate,finite,
+t-50,t,two clusters,12,yes,,-45.6479136,1.32039 3.39338e-67 4.71499,scipy,1.32038 -2.53034e-5 4.7149,-45.6479136,8.34e-10,correct,,,
+t-51,t,two clusters,12,yes,,-45.72007805,1.27824 -4.59939e-68 4.60986,fitdistrplus,72960.3 -0.00371151 11.166,-45.98406384,0.264,silent,non-global mode,finite,
+t-51,t,two clusters,12,yes,,-45.72007805,1.27824 -4.59939e-68 4.60986,MASS,46.023 0.0 10.9517,-45.99793685,0.278,silent,inaccurate,finite,
+t-51,t,two clusters,12,yes,,-45.72007805,1.27824 -4.59939e-68 4.60986,scipy,1.27823 2.54271e-5 4.60987,-45.72007805,5.27e-10,correct,,,
+t-52,t,two clusters,12,yes,,-45.50635086,1.43194 1.87832e-67 4.98469,fitdistrplus,290366.0 0.00151377 10.8002,-45.58156535,0.0752,flagged,non-global mode,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+t-52,t,two clusters,12,yes,,-45.50635086,1.43194 1.87832e-67 4.98469,MASS,40.4347 0.0 10.5655,-45.59956529,0.0932,silent,inaccurate,finite,
+t-52,t,two clusters,12,yes,,-45.50635086,1.43194 1.87832e-67 4.98469,scipy,1.43196 2.33968e-5 4.98469,-45.50635086,2.86e-10,correct,,,
+t-53,t,two clusters,12,yes,,-45.51014423,1.37488 3.64724e-67 4.82388,fitdistrplus,609235.0 -0.000880776 10.8626,-45.65066876,0.141,silent,non-global mode,finite,
+t-53,t,two clusters,12,yes,,-45.51014423,1.37488 3.64724e-67 4.82388,MASS,59.1424 0.0 10.7001,-45.66248658,0.152,silent,inaccurate,finite,
+t-53,t,two clusters,12,yes,,-45.51014423,1.37488 3.64724e-67 4.82388,scipy,1.37487 1.41438e-5 4.82384,-45.51014423,1.48e-10,correct,,,
+lomax-34,lomax,two peaks,3,yes,,-22.7682842,0.273531 5.14077,fitdistrplus,5.27784 3510.3,-23.06857368,0.3,flagged,non-global mode,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+lomax-34,lomax,two peaks,3,yes,,-22.7682842,0.273531 5.14077,MASS,238.743 191224.0,-23.06998836,0.302,silent,non-global mode,finite,
+lomax-34,lomax,two peaks,3,yes,,-22.7682842,0.273531 5.14077,scipy,0.273531 5.14079,-22.7682842,1.5e-11,correct,,,
+lomax-35,lomax,two peaks,3,yes,,-22.89707635,0.301156 8.26223,fitdistrplus,6.32411 4341.82,-23.0703064,0.173,silent,non-global mode,finite,
+lomax-35,lomax,two peaks,3,yes,,-22.89707635,0.301156 8.26223,MASS,296.64 237892.0,-23.0712501,0.174,flagged,non-global mode,missing,NaNs produced
+lomax-35,lomax,two peaks,3,yes,,-22.89707635,0.301156 8.26223,scipy,0.301156 8.26218,-22.89707635,3.48e-12,correct,,,
+lomax-36,lomax,two peaks,3,yes,,-22.98714909,0.329765 12.4353,fitdistrplus,391.789 314586.0,-23.07250725,0.0854,silent,non-global mode,finite,
+lomax-36,lomax,two peaks,3,yes,,-22.98714909,0.329765 12.4353,MASS,391.789 314586.0,-23.07250725,0.0854,silent,non-global mode,finite,
+lomax-36,lomax,two peaks,3,yes,,-22.98714909,0.329765 12.4353,scipy,0.329765 12.4353,-22.98714909,7.09e-13,correct,,,
+lomax-37,lomax,two peaks,3,yes,,-23.07491983,17.3758 13215.8,fitdistrplus,1097.11 883103.0,-23.07500779,8.8e-5,correct,warning on a right estimate,missing,NaNs produced | diag(V) had non-positive or NA entries; the non-finite result may be du...
+lomax-37,lomax,two peaks,3,yes,,-23.07491983,17.3758 13215.8,MASS,1097.11 883103.0,-23.07500779,8.8e-5,correct,,finite,
+lomax-37,lomax,two peaks,3,yes,,-23.07491983,17.3758 13215.8,scipy,0.401119 26.9479,-23.10129048,0.0264,silent,non-global mode,,
+lomax-38,lomax,two peaks,3,yes,,-23.07625009,121.665 97259.1,fitdistrplus,11202.6 9.02851e+6,-23.0762512,1.12e-6,correct,,finite,
+lomax-38,lomax,two peaks,3,yes,,-23.07625009,121.665 97259.1,MASS,11202.6 9.02851e+6,-23.0762512,1.12e-6,correct,,finite,
+lomax-38,lomax,two peaks,3,yes,,-23.07625009,121.665 97259.1,scipy,0.465375 44.6237,-23.1359523,0.0597,silent,non-global mode,,
+lomax-39,lomax,two peaks,3,no,exponential,-23.07749167,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-39,lomax,two peaks,3,no,exponential,-23.07749167,,MASS,9.94985 7257.0,-23.07800539,0.000514,silent,no MLE exists,finite,
+lomax-39,lomax,two peaks,3,no,exponential,-23.07749167,,scipy,5.39434e+10 4.34964e+13,-23.07749167,4.82e-14,silent,no MLE exists,,
+lomax-40,lomax,two observations,2,no,exponential,-6.702750514,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-40,lomax,two observations,2,no,exponential,-6.702750514,,MASS,9.8773 94.5194,-6.719386959,0.0166,silent,no MLE exists,finite,
+lomax-40,lomax,two observations,2,no,exponential,-6.702750514,,scipy,4.67424e+12 4.90795e+13,-6.702750514,4.37e-14,silent,no MLE exists,,
+lomax-41,lomax,two observations,2,no,exponential,-7.348297299,,fitdistrplus,,,,error,"error, no MLE",,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-41,lomax,two observations,2,no,exponential,-7.348297299,,MASS,9.90068 130.51,-7.359639673,0.0113,silent,no MLE exists,finite,
+lomax-41,lomax,two observations,2,no,exponential,-7.348297299,,scipy,0.930888 4.62886,-7.356333652,0.00804,silent,no MLE exists,,
+lomax-42,lomax,two observations,2,yes,,-7.469525792,0.837119 3.90556,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-42,lomax,two observations,2,yes,,-7.469525792,0.837119 3.90556,MASS,9.90473 139.509,-7.492109224,0.0226,silent,inaccurate,finite,
+lomax-42,lomax,two observations,2,yes,,-7.469525792,0.837119 3.90556,scipy,0.837119 3.90557,-7.469525792,5.25e-12,correct,,,
+lomax-43,lomax,two observations,2,yes,,-9.253862717,0.405536 1.295,fitdistrplus,,,,error,no estimate,,"the function mle failed to estimate the parameters, with the error code 100"
+lomax-43,lomax,two observations,2,yes,,-9.253862717,0.405536 1.295,MASS,9.94698 454.501,-9.844930958,0.591,flagged,non-global mode,missing,NaNs produced
+lomax-43,lomax,two observations,2,yes,,-9.253862717,0.405536 1.295,scipy,0.405542 1.29503,-9.253862717,1.22e-10,correct,,,
