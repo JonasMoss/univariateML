@@ -83,7 +83,7 @@ existence:
     evidence: On the log scale this is an affine change of the kink and both exponential rates.
   two_point:
     outcome: limit
-    evidence: The two endpoint profiles tie, and the single interval has a strictly convex profile.
+    evidence: The single interval has a strictly convex log-likelihood profile, so its supremum lies at an excluded endpoint. The endpoint profiles tie exactly when both values have equal multiplicities.
 examples: |
   set.seed(1)
   x <- rml(500, mldblpareto())
@@ -100,7 +100,7 @@ The inverse is $s(p/m_L)^{1/\alpha}$ on the left and $s(m_R/q)^{1/\beta}$ on the
 
 The name `scale` matches the GB2 and Feller–Pareto scale and gives the kink in observation units. The names `left_rate` and `right_rate` identify the two exponential rates on the log scale and preserve the direction labels used in Feller–Pareto's limit payload. They become the shape of `mlpower` and `mlpareto`, respectively, on the one-sided limits.
 
-Let $L$ and $R$ be the mean positive distances below and above the log kink. With both rates free the profiled negative log likelihood, up to an additive constant, is $2\log(\sqrt L+\sqrt R)$. The two means are affine between consecutive distinct observations and the profile is strictly convex there. With one rate held, maximization over the other rate also gives a strictly convex profile on each such interval. Consequently a free kink need only be compared at observations, including the one-sided suprema at the extremes. Outside the data range the profile strictly worsens as the kink moves away from the nearest extreme. At fixed rates the kink is a weighted quantile. When the weighted counts balance in a gap, every kink across that gap maximizes the likelihood.
+Let $L$ and $R$ be the mean positive distances below and above the log kink. With both rates free the profiled mean log likelihood, up to an additive constant, is $-2\log(\sqrt L+\sqrt R)$. The two means are affine between consecutive distinct observations and this profile is strictly convex there. With one rate held, maximization over the other rate also gives a strictly convex profile of the log likelihood on each such interval. Consequently a free kink need only be compared at observations, including the one-sided suprema at the extremes. Outside the data range the profile strictly worsens as the kink moves away from the nearest extreme. At fixed rates the kink is a weighted quantile. When the weighted counts balance in a gap, every kink across that gap maximizes the likelihood.
 
 With both rates held in the ratio that flattens the profile between two order statistics, every kink in that closed interval maximizes. Inversion $x\mapsto1/x$ is the reflection of this family, so the fit returns the geometric midpoint. A sample symmetric under inversion can have two maximizing kinks exchanged by it. The fit then returns the smaller scale and says that the choice is arbitrary.
 

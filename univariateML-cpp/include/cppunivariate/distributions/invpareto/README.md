@@ -94,7 +94,7 @@ existence:
   statement: >-
     With both coefficients free, a finite MLE exists exactly when the
     Lomax MLE for the reciprocals $1/x_i$ exists. Otherwise the supremum
-    is the inverse exponential limit. Joint uniqueness is not established.
+    is the inverse exponential limit. Joint uniqueness fails for some three-value samples.
     Holding either shape or scale gives a unique finite MLE for every
     nonempty positive sample, including constant data.
   reason: >-

@@ -77,7 +77,7 @@ existence:
   statement: >-
     With both coefficients free, all-zero samples attain their maximum at
     $\lambda=0$, with $\nu$ unidentified. Positive constants and samples
-    supported on two adjacent integers have an unattained supremum.
+    in which exactly two adjacent integers both occur have an unattained supremum.
     Other samples have a unique finite maximum, possibly at the geometric
     boundary $\nu=0$. With finite $\nu$ held, the free rate has a unique
     maximum, including zero for all-zero data. With positive $\lambda$
