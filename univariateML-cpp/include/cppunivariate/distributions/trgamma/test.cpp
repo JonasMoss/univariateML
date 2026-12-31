@@ -89,6 +89,21 @@ double dense_reference(const std::vector<double> &x, double lo, double hi) {
 
 }  // namespace
 
+TEST_CASE("trgamma: the gamma shape score retains the log-digamma difference") {
+  // Binary64 inputs, mpmath at 80 digits: float(mp.log(a) - mp.digamma(a)).
+  // Include the invtrgamma golden shape and both sides of the series switch.
+  const double cases[][2] = {
+      {1.0, 0.5772156649015329}, {1.5, 0.3689751341295879},
+      {6.816533889616445, 0.07514070033754693}, {8.0, 0.06380006372422593},
+      {15.75, 0.03208183342450274}, {16.0, 0.03157539391232087},
+      {32.0, 0.015706372264739307}, {98.0, 0.005110717666147682}};
+  for (const auto &row : cases) {
+    CAPTURE(row[0]);
+    const double h = cppunivariate::trgamma_detail::log_minus_digamma(row[0]);
+    CHECK(std::abs(h - row[1]) <= 8 * std::numeric_limits<double>::epsilon() * row[1]);
+  }
+}
+
 TEST_CASE("trgamma: golden and score gate") {
   auto g = mltest::load_distribution_golden("trgamma");
   auto r = cppunivariate::trgamma_mle(mltest::as_span(g.data));

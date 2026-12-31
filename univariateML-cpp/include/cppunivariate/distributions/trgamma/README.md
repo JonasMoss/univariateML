@@ -166,6 +166,13 @@ coordinate; a log/exp round trip otherwise perturbs large-shape extreme tails.
 
 ## Details
 
+The profile score uses the difference $h(k)=\log k-\psi(k)$.
+Subtracting the two rounded terms can move the fitted scale, especially
+in the reciprocal model. For $1\le k<16$ the solver uses
+$h(k)=h(k+1)+1/k-\log(1+1/k)$ repeatedly. At $k\ge16$ the
+asymptotic expansion through $k^{-12}$ has truncation error bounded by
+the first omitted term $1/(12 k^{14})$.
+
 The lognormal limit is an interior member of the Prentice generalized gamma
 family, at $Q=0$; this transformed-gamma family contains only its $Q>0$ side.
 

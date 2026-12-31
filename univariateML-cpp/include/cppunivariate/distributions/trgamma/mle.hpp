@@ -143,17 +143,22 @@ inline double expm1_minus(double z) {
   return std::expm1(z) - z;
 }
 
-// log(a) - digamma(a) > 0, with the asymptotic series where the direct
-// difference cancels.
+// h(a) = log(a) - digamma(a). Direct subtraction loses the small
+// residual in the shape score. Shift by h(a) - h(a+1) = 1/a - log1p(1/a)
+// until the first omitted Bernoulli term 1/(12 a^14) is below 1.2e-18.
 inline double log_minus_digamma(double a) {
-  if (a >= 100.0) {
-    const double r = 1.0 / a, r2 = r * r;
-    return 0.5 * r +
-           r2 * (1.0 / 12.0 +
-                 r2 * (-1.0 / 120.0 +
-                       r2 * (1.0 / 252.0 + r2 * (-1.0 / 240.0 + r2 / 132.0))));
+  if (!(a >= 1.0)) return std::log(a) - special::digamma(a);
+  double correction = 0.0;
+  while (a < 16.0) {
+    const double step = 1.0 / a;
+    correction += step - std::log1p(step);
+    a += 1.0;
   }
-  return std::log(a) - special::digamma(a);
+  const double r = 1.0 / a, r2 = r * r;
+  const double tail = 1.0 / 132.0 - r2 * (691.0 / 32760.0);
+  const double series = 1.0 / 12.0 + r2 * (-1.0 / 120.0 +
+      r2 * (1.0 / 252.0 + r2 * (-1.0 / 240.0 + r2 * tail)));
+  return correction + (0.5 * r + r2 * series);
 }
 
 // d/da (log(a) - digamma(a)) = 1/a - trigamma(a) < 0.
