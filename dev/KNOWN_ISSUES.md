@@ -78,8 +78,9 @@ still failed 8 of 209 on macOS (`bbinom`, `binom`, `gev`, `invburr`, `kumar`,
 Windows distribution groups that passed before `d3993a197` are not evidence:
 the source filter did not match Windows path separators, so they ran no test
 cases. The `sged` failures come from cusp and support-endpoint recovery that
-relied on a residual rounding to exactly zero. That is since corrected and
-checked under arm64 emulation, but not yet on a Mac. A successful run of the double-width
+relied on a residual rounding to exactly zero. That is since corrected: all
+`sged` groups pass in the [macOS run at `be86d339e`](https://github.com/JonasMoss/univariateML/actions/runs/52984436165),
+where the other seven still fail. A successful run of the double-width
 proxy on x86-64 cannot establish native arm64 results.
 
 Clang 19 for arm64 miscompiles the second derivatives in
