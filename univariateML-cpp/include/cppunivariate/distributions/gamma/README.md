@@ -174,3 +174,7 @@ For highly concentrated samples, rounding the returned scale can move the gamma 
 
 The [binary64 verification experiment](../../../../../dev/validation/rounding/transformed.md)
 checks both free coefficients and each one-held fit.
+
+The [binary64 research pilot](../../../../../dev/validation/rounding/native/gamma64.md)
+checks joint and single-hold fits in Lean, including rounding of the
+public coefficients and overflow.

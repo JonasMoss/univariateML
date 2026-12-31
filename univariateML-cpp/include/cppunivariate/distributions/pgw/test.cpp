@@ -1,4 +1,5 @@
 #include "test_support.hpp"
+#include "cppunivariate/distributions/pgw/mle.hpp"
 #include "cppunivariate/distributions/pgw/dpqr.hpp"
 #include "cppunivariate/distributions/weibull/dpqr.hpp"
 #include "cppunivariate/distributions/rng_std.hpp"
@@ -140,4 +141,162 @@ TEST_CASE("pgw: Weibull inverses retain the cancellation guard") {
   // The binary64 value exp(-1) is not the exact e^-1. At this small
   // shape the inverse cannot silently replace that displacement by zero.
   CHECK(std::isnan(cppunivariate::distributions::qpgw(std::exp(-1.),1,1e-12,1,false,false)));
+}
+
+TEST_CASE("pgw: all eight holds on the frozen sample") {
+  const auto g = mltest::load_distribution_golden("pgw");
+  const auto x = mltest::as_span(g.data);
+  for (int mask=0; mask<8; ++mask) {
+    CAPTURE(mask);
+    const auto fit = cppunivariate::pgw_mle(x,1e-10,200,
+        mask & 1 ? 2. : NAN,mask & 2 ? 1.5 : NAN,mask & 4 ? 2.5 : NAN);
+    REQUIRE(fit.status == cppunivariate::PgwStatus::Ok);
+    CHECK(fit.certified);
+    CHECK(cppunivariate::outcome(fit).unique);
+    if (mask & 1) CHECK(fit.scale == 2);
+    if (mask & 2) CHECK(fit.shape == 1.5);
+    if (mask & 4) CHECK(fit.exponent == 2.5);
+    const auto evaluated = cppunivariate::pgw_mle(x,1e-10,200,fit.scale,fit.shape,fit.exponent);
+    CHECK(fit.logLik == evaluated.logLik);
+    CHECK(evaluated.iterations == 0);
+    if (!mask) {
+      CHECK(fit.scale == doctest::Approx(g.estimates.at("scale")).epsilon(mltest::kGolden_pgw).scale(0));
+      CHECK(fit.shape == doctest::Approx(g.estimates.at("shape")).epsilon(mltest::kGolden_pgw).scale(0));
+      CHECK(fit.exponent == doctest::Approx(g.estimates.at("exponent")).epsilon(mltest::kGolden_pgw).scale(0));
+      CHECK(fit.logLik == doctest::Approx(g.logLik).epsilon(mltest::kGolden_pgw).scale(0));
+    }
+  }
+}
+
+TEST_CASE("pgw: stationary fit, power-scale transport and work limits") {
+  const std::vector<double> v{1,2,4,4,4,8};
+  const auto x = mltest::as_span(v);
+  const auto f = cppunivariate::pgw_mle(x);
+  REQUIRE(f.certified);
+  CHECK(f.scale == doctest::Approx(3.73245537946567).epsilon(1e-11));
+  CHECK(f.shape == doctest::Approx(1.94452451532915).epsilon(1e-11));
+  CHECK(f.exponent == doctest::Approx(.829314314683401).epsilon(1e-11));
+  CHECK(f.logLik == doctest::Approx(-12.69123170746374).epsilon(1e-12));
+  const auto tiny = cppunivariate::pgw_mle(x,1e-10,200,NAN,NAN,1e-12);
+  REQUIRE(tiny.certified);
+  CHECK(tiny.scale == doctest::Approx(.9999999999555992).scale(0).epsilon(1e-10));
+  CHECK(tiny.shape == doctest::Approx(580016338949.567).scale(0).epsilon(1e-10));
+  std::vector<double> u;
+  double jacobian = 0;
+  for (double y : v) { u.push_back(3*y*y); jacobian += std::log(6*y); }
+  std::reverse(u.begin(),u.end());
+  const auto t = cppunivariate::pgw_mle(mltest::as_span(u));
+  CHECK(t.certified);
+  CHECK(t.scale == doctest::Approx(3*f.scale*f.scale).epsilon(1e-10));
+  CHECK(t.shape == doctest::Approx(f.shape/2).epsilon(1e-10));
+  CHECK(t.exponent == doctest::Approx(f.exponent).epsilon(1e-10));
+  CHECK(t.logLik == doctest::Approx(f.logLik-jacobian).epsilon(1e-12));
+  CHECK(cppunivariate::pgw_mle(x,0).status == cppunivariate::PgwStatus::InvalidArgument);
+  CHECK(cppunivariate::pgw_mle(x,1e-10,0).status == cppunivariate::PgwStatus::InvalidArgument);
+  CHECK(cppunivariate::pgw_mle(x,1e-10,1).status == cppunivariate::PgwStatus::IterationFailure);
+  CHECK(cppunivariate::pgw_mle(x,1e-30,200,2,1.5).status != cppunivariate::PgwStatus::Ok);
+}
+
+TEST_CASE("pgw: optimized limits, tied endpoints and held shape") {
+  const std::vector<double> v{1,1,2,4}, w{1,2,3,4,5}, pair{1,2};
+  const auto t = cppunivariate::pgw_mle(mltest::as_span(v));
+  const auto h = cppunivariate::pgw_mle(mltest::as_span(v),1e-10,200,1);
+  for (const auto& r : {t,h}) {
+    REQUIRE(r.status == cppunivariate::PgwStatus::ThresholdBoundary);
+    CHECK(cppunivariate::outcome(r).certified);
+    CHECK(r.stop_detail.limit_model == cppunivariate::StopModel::ThresholdWeibull);
+    REQUIRE(r.stop_detail.limit_coef.size() == 3);
+    CHECK(r.stop_detail.limit_coef[0] == 1);
+    CHECK(r.stop_detail.limit_coef[1] == doctest::Approx(.932199045391163).epsilon(1e-12));
+    CHECK(r.stop_detail.loglik_lower <= r.logLik);
+    CHECK(r.stop_detail.loglik_upper >= r.logLik);
+  }
+  CHECK(t.stop_detail.limit_coef[2] == 0);
+  CHECK(h.stop_detail.limit_coef[2] == -std::log(2.));
+  CHECK(h.logLik == doctest::Approx(t.logLik-2*std::log(2.)).epsilon(1e-13));
+  const auto g = cppunivariate::pgw_mle(mltest::as_span(w));
+  REQUIRE(g.status == cppunivariate::PgwStatus::PowerGompertzBoundary);
+  CHECK(g.certified);
+  CHECK(g.stop_detail.limit_model == cppunivariate::StopModel::PowerGompertz);
+  REQUIRE(g.stop_detail.limit_coef.size() == 2);
+  CHECK(g.stop_detail.limit_coef[0] == doctest::Approx(4.34252469874256).epsilon(1e-12));
+  CHECK(g.stop_detail.limit_coef[1] == doctest::Approx(1.81623400630141).epsilon(1e-12));
+  CHECK(g.logLik == doctest::Approx(-8.48721647083337).epsilon(1e-12));
+  CHECK(cppunivariate::pgw_mle(mltest::as_span(pair)).status == cppunivariate::PgwStatus::ThresholdBoundary);
+  CHECK(cppunivariate::pgw_mle(mltest::as_span(pair),1e-10,200,NAN,1).status ==
+        cppunivariate::PgwStatus::PowerGompertzBoundary);
+}
+
+TEST_CASE("pgw: held scale far from data, cancellation and Weibull reduction") {
+  const std::vector<double> v{1,2,4}, u{1,1,std::nextafter(1.,2.)};
+  const auto f = cppunivariate::pgw_mle(mltest::as_span(v),1e-10,200,1000);
+  REQUIRE(f.certified);
+  CHECK(f.shape == doctest::Approx(1.56886616934299).epsilon(1e-10));
+  CHECK(f.exponent == doctest::Approx(6933.55681941973).epsilon(1e-10));
+  const auto a = cppunivariate::pgw_mle(mltest::as_span(v),1e-10,200,2,NAN,100);
+  REQUIRE(a.certified);
+  CHECK(a.shape == doctest::Approx(3.12312735348226e-17).scale(0).epsilon(1e-10));
+  const auto w = cppunivariate::weibull_mle(mltest::as_span(u),1e-10,200);
+  const auto p = cppunivariate::pgw_mle(mltest::as_span(u),1e-10,200,NAN,NAN,1);
+  REQUIRE(p.certified);
+  CHECK(p.scale == w.scale);
+  CHECK(p.shape == w.shape);
+  CHECK(p.scale == u.back());
+  CHECK(p.shape == doctest::Approx(0x1.0ee4fbb9adcbep+53).epsilon(1e-10));
+  CHECK(p.logLik == doctest::Approx(104.9063933533192).epsilon(1e-12));
+  const std::vector<double> y{1,2,4,8}, z{1,2,3,8};
+  const auto first = cppunivariate::pgw_mle(mltest::as_span(y),1e-10,200,NAN,NAN,1);
+  const auto second = cppunivariate::pgw_mle(mltest::as_span(z),1e-10,200,NAN,NAN,2);
+  CHECK(first.scale == doctest::Approx(4.15801345804653).epsilon(1e-10));
+  CHECK(first.shape == doctest::Approx(1.44927725328281).epsilon(1e-10));
+  CHECK(second.scale == doctest::Approx(8.49747019792260).epsilon(1e-10));
+  CHECK(second.shape == doctest::Approx(1.19037413265170).epsilon(1e-10));
+}
+
+TEST_CASE("pgw: constants and invalid data") {
+  const std::vector<double> v{2,2,2};
+  const auto x = mltest::as_span(v);
+  for (const auto& r : {cppunivariate::pgw_mle(x), cppunivariate::pgw_mle(x,1e-10,200,3),
+                        cppunivariate::pgw_mle(x,1e-10,200,2,NAN,2)}) {
+    CHECK(r.status == cppunivariate::PgwStatus::Unbounded);
+    CHECK(cppunivariate::outcome(r).reason == cppunivariate::OutcomeReason::Unbounded);
+  }
+  CHECK(cppunivariate::pgw_mle(x,1e-10,200,1).status == cppunivariate::PgwStatus::ThresholdBoundary);
+  CHECK(cppunivariate::pgw_mle(x,1e-10,200,NAN,2).status == cppunivariate::PgwStatus::PowerGompertzBoundary);
+  CHECK(cppunivariate::pgw_mle(x,1e-10,200,3,NAN,2).status == cppunivariate::PgwStatus::Ok);
+  CHECK(cppunivariate::pgw_mle(x,1e-10,200,2,2).status == cppunivariate::PgwStatus::Ok);
+  CHECK(cppunivariate::pgw_mle(x,1e-10,200,0).status == cppunivariate::PgwStatus::InvalidArgument);
+  for (const auto& values : std::vector<std::vector<double>>{{},{0,1},{-1,1},{1,INFINITY},{NAN}}) {
+    CHECK(cppunivariate::pgw_mle(mltest::as_span(values)).status == cppunivariate::PgwStatus::InvalidInput);
+  }
+}
+
+TEST_CASE("pgw: held-shape shallow Gompertz boundary resolves in reciprocal exponent") {
+  const std::vector<double> x{
+    2.019554555880619,1.024599642380084,.4931857998120416,.9380126946590805,
+    .5816824844342474,2.213492714822961,.2877578945220581,4.2053512613249415,
+    4.629579156633731,.6292056626167443,.5432298625215024,3.683614577513994,
+    1.9799457605975694,2.4615028379443182};
+  const auto g = cppunivariate::pgw_mle(mltest::as_span(x),1e-10,200,NAN,.95);
+  REQUIRE(g.status == cppunivariate::PgwStatus::PowerGompertzBoundary);
+  CHECK(g.certified);
+  CHECK(g.logLik == doctest::Approx(-21.878033182477012).epsilon(1e-12));
+  const auto short_run = cppunivariate::pgw_mle(mltest::as_span(x),1e-10,10,NAN,.95);
+  CHECK(short_run.status == cppunivariate::PgwStatus::Budget);
+  CHECK(short_run.stop_detail.budget_exhausted);
+  CHECK_FALSE(cppunivariate::outcome(short_run).certified);
+}
+
+TEST_CASE("pgw: only the threshold limit carries an endpoint penalty") {
+  for (const auto model : {cppunivariate::StopModel::Gamma,cppunivariate::StopModel::InvGamma,
+                           cppunivariate::StopModel::PowerGompertz}) {
+    CHECK(cppunivariate::valid_stop_coefficients(model,{2,1}));
+    CHECK_FALSE(cppunivariate::valid_stop_coefficients(model,{2,1,0}));
+    CHECK_FALSE(cppunivariate::valid_stop_coefficients(model,{0,1}));
+  }
+  const auto threshold = cppunivariate::StopModel::ThresholdWeibull;
+  CHECK(cppunivariate::valid_stop_coefficients(threshold,{2,1,0}));
+  CHECK(cppunivariate::valid_stop_coefficients(threshold,{2,1,-std::log(2.)}));
+  CHECK_FALSE(cppunivariate::valid_stop_coefficients(threshold,{2,1}));
+  CHECK_FALSE(cppunivariate::valid_stop_coefficients(threshold,{2,1,1}));
 }

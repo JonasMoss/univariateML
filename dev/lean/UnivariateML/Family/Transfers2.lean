@@ -322,7 +322,7 @@ theorem constant_unbounded (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i
 def heldGap (x : Fin n → ℝ) (Ω : ℝ) : ℝ :=
   Gamma.avg (fun i ↦ squared x i / Ω - 1 - log (squared x i / Ω))
 
-private theorem heldGap_formula (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
+theorem heldGap_formula (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
     {Ω : ℝ} (hΩ : 0 < Ω) :
     heldGap x Ω = Gamma.avg (squared x) / Ω - 1 - Gamma.avgLog (squared x) + log Ω := by
   have hn' : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
@@ -346,7 +346,7 @@ private theorem heldGap_pos (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x 
     · exact div_pos (sq_pos_of_pos (hx j)) hΩ
     · simpa [div_eq_iff hΩ.ne'] using hj
 
-private theorem held_deriv (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
+theorem held_deriv (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
     {Ω : ℝ} (hΩ : 0 < Ω) {m : ℝ} (hm : 0 < m) :
     HasDerivAt (fun k ↦ Gamma.logLik (squared x) k (k / Ω))
       (Gamma.scoreGap m - heldGap x Ω) m := by

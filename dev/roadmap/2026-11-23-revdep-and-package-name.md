@@ -1,12 +1,162 @@
 # Reverse dependencies and the 2.0 package name
 
 Tracked in [#128](https://github.com/JonasMoss/univariateML/issues/128).
+The author will decide whether the breaking changes ship under
+`univariateML` or as a separate package. The checks below compare the
+same downstream source code with two installed builds.
 
-Not now: before the 2.0 release (TASK-150.3), decide whether the breaking tree ships as univariateML 2.0 or as a new
-package next to the CRAN 1.5.0 one. The deciding evidence is a reverse-dependency check, which has never been run on
-this tree (`bindings/r/cran-comments.md` still describes the 1.x release).
+## Comparison on December 30, 2026
 
-## Inventory (CRAN, 2026-11-23, by source grep, not by running checks)
+The [R Observatory feed](https://github.com/r-observatory/cran-feed/releases/tag/v20261230-180753)
+lists eight imports and two suggestions. All ten package names and
+versions match the sources checked below. Direct access to the CRAN
+index returned HTTP 403. Sources came from the corresponding
+`cran/<package>` GitHub mirrors and matched their MD5 manifests.
+
+Both runs used R 4.5.0 on Debian 13 x86-64. The development build was
+`1.5.0.9000` at
+[cec776300](https://github.com/JonasMoss/univariateML/commit/cec77630072e062465dd0297fd333e920bd56fef).
+The unpacked archive at
+[ef12d68b2](https://github.com/JonasMoss/univariateML/commit/ef12d68b2a4a568f4b79e45cba49164c1e4b9493)
+has identical package code. Only the build timestamp, NEWS and two
+test files that check GED warnings changed.
+
+| Package | CRAN 1.5.0 | Development | Finding |
+| --- | --- | --- | --- |
+| ale 0.6.0 | 1 error | 1 error | The vignette needs ranger. Eight extra warnings in development concern skipped iterations |
+| autogam 0.1.0 | OK | OK | No change detected |
+| bifrost 0.2.3 | 1 error | 1 error | Both fail a bootstrap assertion. Only development rejects the expected Cauchy fit on constant data |
+| EBcoBART 1.1.3 | OK | OK | No change detected |
+| kdensity 2.0.0 | OK | Install error | During lazy loading, `get_density_and_support()` evaluates the internal name `core_dbeta` in kdensity |
+| peppwR 0.1.0 | OK | OK | No change detected |
+| piecenorms 1.1.0 | 1 note | 2 errors, 1 note | The example and 17 test assertions fail. The unchanged note concerns the declared minimum R version |
+| RealSurvSim 1.0.0 | OK | OK | Uses the existing kdensity installation |
+| rvinecopulib 1.0.0.1.0 | OK | 1 error | Two Rayleigh message checks and one binomial call without `size` fail |
+| svines 0.3.0 | OK | 1 error | The bootstrap example passes a missing GEV shape to the support function. Both test suites pass |
+
+The paired checks share installed dependencies, including kdensity for
+RealSurvSim and rvinecopulib for svines. A successful direct check
+does not establish that all indirect dependencies install from source
+in a clean library. Suggested packages can be absent.
+
+* Both initial svines checks stopped at a plot because ggraph was
+  missing. The table uses the runs with ggraph 2.2.2 and ggforce 0.5.0,
+  reusing each successful installation and its log with
+  `R CMD check --library` and `--install=check:`.
+* The initial bifrost runs skipped the constant-sample case because
+  evd was missing. The table uses the reruns with evd 2.3.7.1 and
+  phylolm 2.6.5. The Gumbel test at `test-shift-distributions.R:1672` gets
+  four usable replicates instead of five on both versions. The extra
+  failure is at line 1125 with `rep(2, 8)`. Both runs skip 139 tests.
+* The initial ale runs lacked `dplyr::recode_values()` and Quarto.
+  With dplyr 1.2.1, quarto 1.5.1 and Quarto CLI 1.11.10 both builds
+  passed 630 assertions with 15 skips. The warning count rose from
+  three to eleven. A serial replay with the testthat summary reporter
+  identified eight skipped iterations in the binary outcome test
+  (`test-ALEpDist.R:107`) due to missing 1D ALE values. Treat those
+  warnings as a change even though no assertion failed. The other three
+  warnings about test syntax occur on both builds.
+  The only check error in both runs was rebuilding the vignette
+  without ranger. A separate `tools::buildVignettes()` run succeeded
+  on each build with ranger 0.18.0 and the four
+  [cached objects referenced by the vignette](https://github.com/tripartio/ale/tree/9fc879ac1756d6e375beaf0a6ef03304bea2eff9/download)
+  in the source package's `download/` directory.
+
+### Local compatibility tests
+
+Replacing the body of `.classify_sample` in `R/utilities.R` in a copy
+of piecenorms with the following line cleared all 17 failing assertions
+and the example error. Both builds then produced only the R version note.
+
+```r
+model_select(sample, potential_distrs, return = "all")$ml[[1L]]
+```
+
+The original code tries to recover an ID by removing a package prefix
+and `::d` from the density label. Labels such as `core_dunif` and
+`dpower` then reach `model_select()` as unknown IDs. The `ml` column
+provides the ID on both versions.
+
+For kdensity, a local change in `R/starts.R` kept the old code for
+1.5.0. For the new metadata it resolved the exported fitter with
+`getExportedValue("univariateML", paste0("ml", fun))` and evaluated
+`dml(x, do.call(fitter, list(...)), log = log)` with named coefficients.
+That allowed installation. Nine tests still failed. Returning gamma
+`shape` and `rate = 1 / scale` from the start estimator and using
+`stats::dgamma` for this start brought the failures down to five.
+Two compare compiled leave-one-out estimates for Weibull and beta
+against R fits. Three compare beta cross-validation scores.
+
+In a final trial, `make_compiled_loo_parameters()` in `R/compiled.R`
+used the start estimator on each leave-one-out sample for Weibull and
+beta (IDs 5 and 6) on the development interface. It returned rows in
+the compiled parameter order, with missing values on a fitting error.
+The original kernel evaluation and tests were unchanged. Both package
+checks passed, with 717 assertions on 1.5.0 and 764 on development.
+This is a compatibility experiment. The effect on speed and the
+coverage of additional starts still need review under #128.
+
+The existing [bifrost](../research/evaluations/2026-11-25-revdep-pr-bifrost-report.md),
+[rvinecopulib](../research/evaluations/2026-11-25-revdep-pr-rvinecopulib-report.md)
+and [svines](../research/evaluations/2026-11-25-revdep-pr-svines-report.md)
+investigations explain the statistical changes and give targeted
+reproducers. Their patches still pass `git apply --check` on these
+sources. Restoring the support type attribute fixed the Poisson
+classification. The binomial adapter still needs a choice of known
+trial count or explicit estimation with `size = NULL`. On constant
+data neither a normal nor a Cauchy distribution with free scale has
+an MLE. No changes were sent upstream.
+
+### Package name
+
+The recommendation for [#128](https://github.com/JonasMoss/univariateML/issues/128)
+is to keep the existing name for a major version if the affected packages
+can migrate together. Recheck kdensity first because it fails during
+installation and RealSurvSim imports it. If coordination proves
+impractical, a separate package would allow the interfaces to coexist.
+The author decides the name and release timing.
+
+## Reproducing the comparison
+
+The snapshot's `feed.db` matched the SHA-256 published with the
+[release](https://github.com/r-observatory/cran-feed/releases/tag/v20261230-180753).
+To check the inventory against that database, run the following query.
+
+```sql
+SELECT rev_package, version, type
+FROM reverse_dependencies JOIN packages ON name = rev_package
+WHERE package = 'univariateML' AND is_archived = 0
+ORDER BY rev_package;
+```
+
+Prepare separate R libraries with CRAN 1.5.0 and a development build
+from this checkout. Set `R_LIBS` to a common library of downstream
+dependencies. Include the CRAN builds of kdensity and rvinecopulib
+needed by RealSurvSim and svines. Keep both univariateML libraries out
+of that common directory. Use the same R installation for both runs.
+
+```sh
+just regen
+mkdir -p "$work/candidate"
+(cd "$work" && R CMD build "$repo/univariateML-r")
+R CMD INSTALL -l "$work/candidate" "$work"/univariateML_1.5.0.9000.tar.gz
+R_LIBS="$work/dependencies" bash dev/tools/r-revdeps.sh \
+  "$work/baseline" "$work/candidate" "$work/results" "$work"/packages/*.tar.gz
+```
+
+Here `repo` is the checkout root and `work` is an absolute scratch path.
+Put only the downstream source archives in `packages` and choose a fresh
+results directory. The [driver](../tools/r-revdeps.sh) verifies the selected
+installation, runs `R CMD check --no-manual` in separate directories with
+`_R_CHECK_FORCE_SUGGESTS_=false`, and keeps both sets of logs next to
+`results.tsv`. A nonzero exit after the table means at least one check
+failed or was incomplete. Compare the errors and skips in both logs
+before attributing a change to univariateML.
+
+## Interfaces used by downstream packages
+
+Source inventory from November 23. The December 30 feed confirms all ten
+names and dependency types.
 
 | Package | Field | What it calls |
 |---|---|---|
@@ -21,58 +171,10 @@ this tree (`bindings/r/cran-comments.md` still describes the 1.x release).
 | bifrost | Suggests | `bootstrapml`, `model_select`, attributes `support`, `n`, `model`, `logLik`, `density` |
 | rvinecopulib | Suggests | `univariateML_metadata[[paste0("ml", family)]]$support` and its `type` attribute, `dml`/`pml`/`qml`, `attr(, "model")` |
 
-All exports they name still exist, and every family they name explicitly still exists. Likely breakage points:
-kdensity **fails to install**: `meta$density` is now an internal unprefixed name (`core_dnorm`, `dkumar`, ...), which
-passes its namespace filter and then fails to evaluate in kdensity's namespace (fix on either side: a callable
-`density` in the metadata, or kdensity building the start density from `dml`; kdensity is Jonas's own package), the shape of `univariateML_metadata` (the `support` `type` attribute), attribute values such as
-`attr(, "density")` that used to name extraDistr/actuar functions, warnings and errors that callers suppress or match
-(ale suppresses `model_select` warnings), removed controls (`reltol`, `<param>0`) and the retired modifier fitters if a
-caller lists all models.
+## Earlier checks
 
-## To run before deciding
-
-Build the package from this tree and run `R CMD check` on the 10 packages against it and against CRAN 1.5.0
-(`revdepcheck` or `tools::check_packages_in_dir(reverse = ...)`), on simbox (rvinecopulib and ale have heavy
-dependency trees). Outcome: per package, unchanged / fixed by a compatibility shim / needs an upstream change.
-If most break on deliberate contract changes, a new package name avoids forcing 10 maintainers to move at once.
-
-## Results (2026-11-24, workstation, master 3fe10413 vs CRAN 1.5.0)
-
-`R CMD check --no-manual` of the CRAN sources of all 10 packages, R 4.6.1, `_R_CHECK_FORCE_SUGGESTS_=false`
-(ComplexHeatmap, a Bioconductor suggest, not installed), separate libraries for this tree and for 1.5.0.
-Script `build/scratch/revdep.sh` (logs under `build/revdep/` of the validate worktree; rvinecopulib rerun after
-installing wdm 0.3.0, which its LinkingTo requires).
-
-| Package | 1.5.0 | This tree | Cause | Fix |
-|---|---|---|---|---|
-| ale, autogam, EBcoBART, peppwR, RealSurvSim | OK (ale 1 NOTE) | same | | none |
-| kdensity | OK | install fails | `eval(parse(text = meta$density))` on `core_dbeta` | kdensity side (build from `dml`), or an evaluable `density` in the metadata |
-| piecenorms | OK | 2 ERRORs | `sub(".*::d", "", attr(fit, "density"))` recovers the family; `"core_dunif"` is passed back to `model_select` | shim: a parseable `pkg::dX` label in `attr(, "density")`, or upstream use of `attr(, "model")`-independent ids |
-| svines | OK | 3 ERRORs | `attr(meta$support, "type")` is NULL: support was an `intervals` object with a `type` slot, now a list with `$type` | shim: also set `attr(support, "type")` |
-| rvinecopulib | OK | 1 ERROR (4 tests) | 2 tests: same support `type` attribute (Poisson reported as "c"); 2 tests: match the old non-finite-loglik message where Rayleigh with a zero observation now errors with its own reason | shim for the attribute; upstream test change for the message |
-| bifrost | OK | 1 ERROR | test expects Cauchy to fit constant data; neither norm nor cauchy has an MLE there now | upstream test change (deliberate contract) |
-
-Tally: 5 unchanged, 3 fixed or mostly fixed by two metadata shims (support `type` attribute, density label),
-kdensity (Jonas's) needs a choice, 2 upstream test changes caused by deliberate contract changes (bifrost,
-rvinecopulib's message match). The breakage is mild for the size of the change; it does not by itself argue for a
-new package name.
-
-### Rerun with the support `type` shim (2026-11-25, master 19b2fb7b)
-
-Same setup, this tree only (`build/scratch/revdep-new.sh`, logs in `build/revdep/check-new2/`). Unchanged:
-ale, autogam, EBcoBART, peppwR, RealSurvSim OK; kdensity install error; piecenorms 2 ERRORs (`core_dunif`); bifrost
-1 ERROR (PR proposal TASK-247).
-
-- **svines: tests now pass; one example fails.** With `family_set = "parametric"` svines offers every continuous
-  family to `model_select`. On `returns[1:100, 1]` the new `mlgev` wins by AIC (logLik 293.42 against logistic
-  292.39; 1.5.0 had no GEV), with $\xi=-0.403$, so the upper support end $0.0316$ lies just above the sample
-  maximum $0.0282$. `svine_bootstrap_models()` then takes finite differences of `dml(log = TRUE)` with absolute
-  steps of $10^{-3}$ in every coefficient (7% of $\sigma$), twice nested for the Hessian. Perturbed fits put the
-  sample maximum outside the support, the Hessian gets $-\infty$ entries, the one-step update is NaN, and the
-  bootstrap margins carry NaN coefficients (with the original `certified`/`unique` attributes, copied by
-  `with_parameters_mrg`). The NaN then fails in our support expression. Not a univariateML defect: the same
-  happens for any selected family whose support depends on its coefficients. Upstream options: relative steps,
-  dropping families with coefficient-dependent support from the bootstrap, or a non-finite check. A PR proposal
-  would be svines-side; nothing is drafted.
-- **rvinecopulib: 3 failures left**, all known: the two Rayleigh message tests (PR proposal TASK-248) and the
-  `binom` adapter calling `mlbinom(x)` without `size` (question for Jonas in TASK-248).
+The [November 24 and 25 comparisons](https://github.com/JonasMoss/univariateML/blob/057702aa5e974ad418fd25218891d25fb18934dc/dev/roadmap/2026-11-23-revdep-and-package-name.md)
+used R 4.6.1 at `3fe10413` and `19b2fb7b`. Restoring the support type
+attribute cleared the svines test failures and two rvinecopulib test
+failures. The svines bootstrap example remained sensitive to finite
+differences across the fitted GEV support boundary.

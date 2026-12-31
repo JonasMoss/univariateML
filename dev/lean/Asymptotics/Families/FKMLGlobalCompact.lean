@@ -64,8 +64,9 @@ private theorem scaled_usc :
 
 private theorem ratio_bound {p : Chart} (hp : p ∈ domain) {G : ℝ → ℝ}
     (hm : Measurable G) (hi : Integrable G)
-    (he : gapLaw t r = volume.withDensity (fun x ↦ ENNReal.ofReal (density x p))) :
-    Integrable (fun x ↦ 1 + G x / density x p) (gapLaw t r) := by
+    {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    (he : ν = volume.withDensity (fun x ↦ ENNReal.ofReal (density x p))) :
+    Integrable (fun x ↦ 1 + G x / density x p) (ν) := by
   apply (integrable_const 1).add
   have hf := density_measurable hp
   rw [he,integrable_withDensity_iff_integrable_smul' hf.ennreal_ofReal

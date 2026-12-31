@@ -6,6 +6,8 @@ quiet_restricted <- function(expr) withCallingHandlers(expr,
 # Coefficients are pulled back to the original units before comparison.
 # The exclusions describe models, not outcomes of particular random draws.
 scale_exclusions <- c(
+  mlferguson = "The model has no free scale.",
+  mlsinexp = "The model has no free scale.",
   mlbeta = "Fixed support (0, 1) is not closed under scaling.",
   mlkumar = "Fixed support (0, 1) is not closed under scaling.",
   mllogitnorm = "Fixed support (0, 1) is not closed under scaling.",
@@ -24,7 +26,7 @@ affine_models <- c("mlbhatt", "mlcauchy", "mlemg", "mlfrechet", "mlged",
                    "mlgev", "mlgumbel", "mlhnorm", "mlhuber", "mllaplace",
                    "mllogis", "mllst", "mlnorm", "mlsged", "mlslash",
                    "mlsn", "mlst", "mlsnorm", "mlsstd", "mlstd", "mltlambda",
-                   "mltriang", "mlunif", "mlnig")
+                   "mltriang", "mlunif", "mlnig", "mlhyperbolic", "mlgh", "mlvg", "mlsas", "mlssqnorm")
 
 pull_back_scale_fit <- function(fit, model, a, b) {
   p <- setNames(as.numeric(fit), names(fit))
@@ -44,7 +46,9 @@ pull_back_scale_fit <- function(fit, model, a, b) {
   if (model == "mlgompertz") rate <- c("a", "b")
   if (model == "mlsgomp") rate <- "b"
   if (model == "mlinvgauss") { scl <- "shape"; rate <- character() }
-  if (model == "mlnig") { scl <- "delta"; rate <- c("alpha", "beta") }
+  if (model == "mlgig") { scl <- "chi"; rate <- "psi" }
+  if (model %in% c("mlnig", "mlhyperbolic", "mlgh")) { scl <- "delta"; rate <- c("alpha", "beta") }
+  if (model == "mlvg") { scl <- character(); rate <- c("alpha", "beta") }
   if (model == "mlbhatt") scl <- c(scl, "a")
   if (model == "mlnaka") p["scale"] <- p["scale"] / b^2
   else p[scl] <- p[scl] / b

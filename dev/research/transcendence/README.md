@@ -24,21 +24,32 @@ proves the sign reduction. On the fitted square, `subhalf`, `critical_half`
 and `two_candidates` justify pruning by multiplicity. These arithmetic
 results require no SC. Given exact inputs on a common positive grid and
 the stated size bounds, `scale_comparison` and `capacity` justify the signs
-and 67-word capacity in [holds.hpp](../fkml/holds.hpp). Decoder correctness,
+and 67-word capacity in [holds.hpp](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/holds.hpp). Decoder correctness,
 machine arithmetic and the [likelihood implications](../fkml/subsets.md)
-remain outside this proof.
+remain outside this arithmetic proof. The separate [analytic Lean results](../fkml/subsets.md#lean-coverage-of-existence)
+establish boundedness exactly for samples without a strict majority in the
+all-free model. The [half-tie proof](../fkml/subsets.md#exact-half-ties)
+settles the all-free attainment criterion including equality at the ceiling.
+The [held-coordinate modules](../fkml/subsets.md#held-coordinates-in-lean)
+prove the real support and collapse criteria across all 15 subsets.
+They do not certify floating-point comparisons at the critical height.
 
 ## Coefficient rounding
 
 [Midpoint evidence by coordinate](rounding.md) records the written arguments for
-logistic, Gumbel, Weibull and negative binomial. The [held-shape classification](asymmetric-rounding.md)
+logistic, Gumbel, Weibull, negative binomial and held Lomax.
+For held Lomax shape, the unconditional
+[Lean proof](../../lean/UnivariateML/Family/LomaxMidpoint.lean) excludes
+rate ties above normal words for sample sizes up to $2^{53}$. The [held-shape classification](asymmetric-rounding.md)
 covers the five asymmetric families and ordinary log-logistic. Both
 the Weibull scale exclusion and the general necessity of multiplicative
 symmetry for algebraic scale use SC.
 [AsymmetricRank](../../lean/UnivariateML/Family/AsymmetricRank.lean)
 uses `RealSchanuel` explicitly to derive equal shapes and a location identity
-for every power from the two scores and algebraic scale. The final step
-from that identity to equal multiplicities is a written proof. The inequalities for a particular rounding certificate are
+for every power from the two scores and algebraic scale. [AsymmetricCounts](../../lean/UnivariateML/Family/AsymmetricCounts.lean)
+proves matching counts from the identity unconditionally and combines
+the two directions in `algebraic_scale_iff` under SC.
+The inequalities for a particular rounding certificate are
 separate from these termination questions.
 
 The [portable replay](../../validation/rounding/certificates/README.md)

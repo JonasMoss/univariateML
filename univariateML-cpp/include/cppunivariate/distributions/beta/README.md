@@ -205,6 +205,12 @@ therefore does not by itself establish log-likelihood accuracy. The returned
 shape ratio must retain the mean closely enough for the likelihood target;
 this is a smooth-density requirement, with no cusp allowance.
 
+## Correct rounding research
+
+The [binary64 pilot](../../../../../dev/validation/rounding/native/beta64.md)
+checks the joint fit and either single hold with two opposite corner scores.
+It runs separately from the installed optimizer.
+
 ## Decision history
 
 ### Diagnostic status contract (2026-10-31)

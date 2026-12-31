@@ -5,8 +5,9 @@ x <- rnorm(10, 2, 3)
 obj <- mlnorm(x)
 
 decorated <- decorator("mlunif")
-names <- c("model", "density", "support", "simulate", "params")
-expect_equal(names(attributes(decorated))[1:5], names)
+fields <- c("model", "density", "support", "select_default", "simulate", "params")
+expect_identical(names(attributes(decorated))[seq_along(fields)], fields)
+expect_identical(attr(decorated, "select_default"), TRUE)
 
 
 expect_equal(univariateML_to_string(obj, "d"), "core_dnorm")

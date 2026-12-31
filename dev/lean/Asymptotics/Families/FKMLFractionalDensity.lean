@@ -38,13 +38,17 @@ def logDensity (t r p : ℝ) : ℝ := -log (p ^ (t-1) + (1-p) ^ (r-1))
 
 variable {t r p : ℝ}
 
-theorem gap_lower (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
+theorem gap_lower_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
     (hp : p ∈ Ioo (0 : ℝ) 1) : p ^ t ≤ gap t r p := by
   have ho := (opposite_bounds hr.1 hr.2 hp.1.le hp.2).1
   exact le_add_of_nonneg_right (mul_nonneg (by linarith [ht.1]) (hp.1.le.trans ho))
 
+theorem gap_lower (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
+    (hp : p ∈ Ioo (0 : ℝ) 1) : p ^ t ≤ gap t r p :=
+  gap_lower_closed ⟨ht.1.le, ht.2⟩ hr hp
+
 /-- Relative errors of the leading terms of the quantile gap and derivative. -/
-theorem factor_bounds (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
+theorem factor_bounds_positive (ht : t ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
     (hp : p ∈ Ioc (0 : ℝ) (1 / 2)) :
     t * opposite r p / p ^ t ∈ Icc 0 (2 * p ^ (1-t)) ∧
     (1-p) ^ (r-1) / p ^ (t-1) ∈ Icc 0 (4 * p ^ (1-t)) := by
@@ -69,6 +73,18 @@ theorem factor_bounds (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ
   · refine ⟨by positivity, ?_⟩
     rw [show t-1 = -(1-t) by ring, rpow_neg hp0.le, div_inv_eq_mul]
     exact mul_le_mul_of_nonneg_right hv4 (by positivity)
+
+theorem factor_bounds_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
+    (hp : p ∈ Ioc (0 : ℝ) (1 / 2)) :
+    t * opposite r p / p ^ t ∈ Icc 0 (2 * p ^ (1-t)) ∧
+    (1-p) ^ (r-1) / p ^ (t-1) ∈ Icc 0 (4 * p ^ (1-t)) :=
+  factor_bounds_positive ⟨by linarith [ht.1], ht.2⟩ hr hp
+
+theorem factor_bounds (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)
+    (hp : p ∈ Ioc (0 : ℝ) (1 / 2)) :
+    t * opposite r p / p ^ t ∈ Icc 0 (2 * p ^ (1-t)) ∧
+    (1-p) ^ (r-1) / p ^ (t-1) ∈ Icc 0 (4 * p ^ (1-t)) :=
+  factor_bounds_closed ⟨ht.1.le, ht.2⟩ hr hp
 
 /-- A uniform finite error bound for the fractional log-density pole. -/
 theorem log_error (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1)

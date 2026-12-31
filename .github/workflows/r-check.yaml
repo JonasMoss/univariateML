@@ -69,5 +69,8 @@ jobs:
           name: r-check-${{ runner.os }}-${{ runner.arch }}
           retention-days: 14
           path: |
-            build/ci-r/
-            univariateML_*.tar.gz
+            build/ci-r/*.txt
+            build/ci-r/golden-drift.csv
+            build/ci-r/**/*.log
+            build/ci-r/**/*.Rout
+            build/ci-r/**/*.Rout.fail

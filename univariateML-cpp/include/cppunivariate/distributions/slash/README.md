@@ -113,6 +113,11 @@ existence:
 The slash distribution is a normal variate divided by an independent uniform variate, with location $\mu$ and positive scale $\sigma$. The random denominator
 produces heavy tails; $\sigma$ describes scale rather than a standard deviation.
 
+## Correct rounding research
+
+The [native pilot for conditional fits and balanced pairs](../../../../../dev/validation/rounding/native/slash64.md)
+records the global arguments and numerical checks for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 With location free, [varying frequencies](../../../../../dev/research/evaluations/2026-12-16-slash.md)
@@ -123,19 +128,23 @@ At fixed scale any positive number of global maxima can occur.
 ## Uniqueness of a returned fit
 
 With location held the scale score is strictly monotone and the fit is
-unique. With location free the fitter settles the count for each sample.
+unique. With location free the fitter tries to count the maximizers.
 It looks for a location interval around the fit on which the likelihood
 (or its profile over scale) is strictly concave, then repeats the cover on
 the rest of the sample range with the fitted height, less an allowance for
 evaluation error, as a strict bound. If both succeed the fit is the only
 maximizer.
 
-Concavity uses the Hessian in location and log scale. Each observation's
-second derivatives are evaluated at the middle of its standardized range
-and widened by a slope bound. With $h$ the standardized log density, the
-derivatives in $z$ of $h''$, $h'+zh''$ and $zh'+z^2h''$ stay below 0.334,
-1.001 and 1.346 on a fine grid of $|z|\le15$. The code uses 0.75, 2.9 and 9.2,
-and closed-form tail bounds from $|z|=6$.
+Concavity uses the Hessian in location and log scale. For standardized
+log density $h$ write $A=h''$, $B=h'+zh''$ and $C=-zB$. The
+[coefficient proof](../../../../../dev/research/evaluations/2026-12-29-slash-curvature.md)
+and its [exact integer check](../../../../../dev/research/evaluations/2026-12-29-slash-curvature.py)
+give $|A'|\le 1/2$, $|B'|\le 1$ and $|C'|\le\sqrt{10}$ for every real $z$.
+For each observation, `concave_box` widens the midpoint values by the
+radius of the standardized interval times 0.75, 2.9 and 9.2 respectively.
+If the whole interval has $|z|\ge6$, it uses the tail inequalities proved
+in the same note. Floating-point evaluation and the comparison outside
+the peak still use numerical margins.
 
 An exactly symmetric sample repeats an off-center maximum at its mirror
 image. When the cover excludes everything outside the two mirrored

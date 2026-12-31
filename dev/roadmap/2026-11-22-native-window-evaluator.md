@@ -1,6 +1,6 @@
 # Native conditional window evaluator (later)
 
-Not planned ([#132](https://github.com/JonasMoss/univariateML/issues/132), closed 2026-12-25). Reopen it when one of the triggers below occurs.
+Tracked in [#132](https://github.com/JonasMoss/univariateML/issues/132).
 
 **Idea.** The finite truncation-window d/p/q for geom and nbinom is computed twice, in `bindings/r/R/modifiers.R`
 and `bindings/js/modifiers.mjs` (short-window, TASK-228, merge 8e34d86c), while Poisson, binomial and finite zeta

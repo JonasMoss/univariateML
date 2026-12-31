@@ -115,6 +115,10 @@ existence:
   uniqueness: unknown
   statement: >-
     With all coefficients free, fitting is restricted to $\nu\ge1$; a finite MLE is not guaranteed because scale collapse or the normal limit can intervene. Global uniqueness is unknown. Holding positive $\nu$ removes the normal escape; collapse has exponent $\nu(n-k)-k$ at a location with $k$ ties. With $\mu$ and $\nu$ held, a unique positive scale maximum exists exactly when $\nu(n-k)>k$; equality gives a finite unattained scale-zero supremum. Holding $\mu$ exempts estimated $\nu$ from the lower fitting bound, and any observation at that location then makes the free-scale, free-$\nu$ likelihood unbounded. Holding $\sigma$ removes scale collapse. A joint held profile can certify a finite winner when its boundary and stationary-point comparisons close. Global uniqueness across generic free-shape samples remains open. Holding all coefficients leaves likelihood evaluation.
+    With all parameters free and each atom strictly below half the sample,
+    empirical kurtosis above three guarantees finite attainment. A sufficient
+    test for normal escape uses a bound from pairwise spacings, valid also
+    for asymmetric samples.
   reason: >-
     The scale score at fixed location and shape is $\sum_i(\nu+1)d_i^2/(\nu\sigma^2+d_i^2)-n$. It decreases strictly from $\nu(n-k)-k$ to $-n$ when any residual is nonzero. Its equality case is strictly negative at every positive scale. Free location or shape lacks this monotonicity argument.
   equivariance:
@@ -152,7 +156,22 @@ The [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-locs
 
 $\sigma$ is a scale, not a standard deviation. With location free, estimating shape restricts $\nu$ to be at least 1 and includes the attained Cauchy member at $\nu=1$. Unrestricted positive degrees of freedom allow unbounded likelihood through scale collapse. Strictly more than half the observations at one value makes the all-free likelihood unbounded. At exact half mass the finite Cauchy collapse supremum enters the global comparison; it is not an automatic all-free failure. Balanced two-point data select the normal supremum by an exact monotonicity theorem.
 
-The all-free fitter uses the certificate described below. Certification requires root inclusion, a uniform profile neighborhood and exclusion of every other shape interval and the normal tail.
+The main all-free certificate requires root inclusion, a uniform profile neighborhood and exclusion of every other shape interval and the normal tail.
+
+If that calculation fails numerically, a
+[paired-gap bound](../../../../../dev/research/evaluations/2026-12-29-wide-student.md)
+can certify the Cauchy endpoint directly. This helps when outliers make
+the fitted scale tiny in units of the empirical standard deviation.
+Each atom must have strictly less than half the mass. A Cauchy disk
+encloses the unique conditional maximum within the requested tolerance.
+For its mean log likelihood lower bound $L$, pair the smallest observation
+with the largest, the next smallest with the next largest, and so on.
+If the positive pair differences $g_j$ satisfy
+$\sum_j\max(0,\log g_j + L + \log 4)>n\log 2$, every larger shape and
+the normal limit lose strictly. The result is certified with `df = 1`
+and `unique = TRUE`. If only the disk closes and the ordinary fallback
+also fails, the fit reports the unresolved shape comparison and retains
+the Cauchy point as a witness.
 
 With $\nu\ge1$ held fixed, monotone EM nominates location and scale when the norm of the scale-standardized location and log-scale scores is below the requested score tolerance. For held shape at least one, this nominates a point for the root inclusion below. Failure to reach the score tolerance is an error; a small residual alone is not the certificate.
 The normal escape does not apply to this subset.
@@ -189,6 +208,17 @@ attained within the fitting domain; it remains eligible as a finite maximum.
 The linked study proves this criterion using uniform nuisance containment
 and convergence of the profile to the normal likelihood.
 
+Under this same strict mass condition, the
+[sample-only tests](../../../../../dev/research/evaluations/2026-12-29-student-existence.md)
+can sometimes settle existence before fitting. A fourth standardized
+moment above three gives a finite fit. For the opposite direction, the
+pairwise distance bound compares every finite Student likelihood with
+the fitted normal. Checking the bound at both ends of each interval in
+$1/\nu$ suffices by convexity when the same pair weights serve both ends.
+If all comparisons are strict in favor of the normal, the supremum is
+unattained. The study measures how often these tests leave the answer
+open. The package continues to use the full search.
+
 ## R notes
 
 Estimated coefficients on an applicable `fit_domain` bound carry `restricted`
@@ -210,6 +240,14 @@ Every exterior finite shape interval receives a chord upper bound, and the
 entire normal tail receives a signed or unsigned bound. At the lower face,
 the relative endpoint chord compares the same exact endpoint on both sides.
 A positive-scale endpoint additionally needs nuisance root inclusion.
+
+For an interior fit near the Cauchy restriction the certificate measures
+location displacements in units of the proposed ordinary scale. Mixed
+derivatives bound the change in nuisance scores across the shape interval.
+The larger curvature box may cover $\nu=1$ under strict atom mass, while
+the interior root enclosure must stay strictly above one. A stalled
+subdivision leaves the comparison unresolved.
+[Derivation and boundary regressions](../../../../../dev/research/evaluations/2026-12-29-student-cert.md).
 
 At the normal limit the inward profile score is
 $\tfrac14\sum_i(z_i^4-3)$, with $z_i$ standardized by the fitted normal.
@@ -273,6 +311,17 @@ trials](../../../../../dev/research/evaluations/2026-10-31-fit-speed-report.md).
 The shared profile search caches each grid-point value within a search. This
 avoids repeating nested location profiles while preserving the grid, refinement,
 comparisons and convergence checks; it does not strengthen global guarantees.
+
+When scale is held and location and shape are free, the numerical search
+can skip blocks of location candidates at each proposed shape. Projecting
+each observation onto the block gives its greatest possible density there.
+The block includes both neighboring grid points to cover the full refinement
+brackets. A block is skipped only if the summed log bound, with a rounding
+allowance, falls strictly below an evaluated grid value. The full search
+remains available when squared standardized distances could overflow.
+The [paired checks](../../../../../dev/research/evaluations/2026-12-29-student-held.md)
+cover both scale conventions. Global certification uses the separate
+location and shape cover.
 
 The held-location scale route retains residual log magnitudes to avoid squared-residual overflow; the strengthened bracket acceptance is described below.
 

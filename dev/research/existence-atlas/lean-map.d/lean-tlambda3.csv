@@ -112,7 +112,7 @@ tlambda,all free,UnivariateML.TL3AllFree.all_free_failure,dev/lean/UnivariateML/
         (∃ p : ℝ → Fin n → ℝ, (∀ s > 0, (-1,(t,p s)) ∈ fittedGraph x s) ∧
           Tendsto (fun s ↦ fittedLikelihood s (-1,(t,p s))) (𝓝[>] 0) (𝓝 B)))) ∧
     (∀ B : ℝ, ∃ l > 1, ∃ s > 0, ∃ p : Fin n → ℝ,
-      (x i,p) ∈ graph x l s ∧ B < graphLikelihood l s (x i,p))",failure,,,"{""failure"": ""full""}"
+      (x i,p) ∈ graph x l s ∧ B < graphLikelihood l s (x i,p))",failure,,,"{""failure"":""full"",""uniqueness"":""full""}"
 tlambda,all free,UnivariateML.TL3HeldMu.fitted_subhalf_collapse_zero,dev/lean/UnivariateML/Family/TL3HeldMu.lean,1126,"At a strict sub-half atom, the zero-scale envelope vanishes uniformly in fitted shape and nearby location, including at zero counts.","{n : ℕ} (x : Fin n → ℝ) (t : ℝ)
     (he : 2*TLCollapse.multiplicity x t < n) :
     ∀ c > 0, ∃ δ > 0, ∀ s ∈ Ioo (0 : ℝ) δ, ∀ m, |m-t| < δ →

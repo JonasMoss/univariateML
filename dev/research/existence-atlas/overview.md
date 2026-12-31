@@ -1,5 +1,11 @@
 # Existence atlas
 
+These tables group the claims in the atlas by their logical direction.
+Use the [completion rules](../../COMPLETION.md#mathematical-results) and
+[board](../../BOARD.md) to judge whether uniqueness is settled. An
+almost-everywhere proof can settle a one-sided row. Even an exact search
+procedure for counts can leave the tie question open.
+
 A fit regime fixes the held coefficients and the fitting domain, including endpoint conventions and restrictions. Fix the sample and take the limsup of its **joint** log likelihood along feasible parameter vectors approaching a point in a compactification. This gives the sample likelihood envelope. Taking a separate limsup at each observation may combine incompatible paths.
 
 On a compact metrizable space with a dense feasible set, the upper semicontinuous envelope attains its maximum. Its maximum equals the original supremum. Upper semicontinuity of the original likelihood on the feasible set makes the two agree there. When only boundary points maximize the envelope, every maximizing sequence has a subsequence approaching one of them. A proof may instead confine the relevant sequences to a compact region. Identification with a named model also requires a compatible path and equality of its joint likelihood limit with the face value. [Likelihood closure lemma](../ml-behaviour.tex#lem:closure)
@@ -37,8 +43,9 @@ explicit. Legacy labels in fragments are resolved by
 `proofs.csv` supplies claim wording, direction, and written or cited
 references. A blank status and evidence preserve the wording of a claim whose
 proof is supplied by the Lean map. Run
-`python3 dev/tools/existence_atlas.py --check` to check map scopes and
-theorem references in the saved atlas. It compares the saved and regenerated
+`python3 dev/tools/existence_atlas.py --check` to compare scopes against
+the maps and [check declarations](README.md) in the cited source files.
+It compares the saved and regenerated
 statuses with the [pre-derivation baseline](proof-status-baseline.csv).
 An intentional downgrade requires the exact claim, replacement status and
 reason in [the exceptions list](proof-status-exceptions.csv).
@@ -47,7 +54,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 88 families, 523 regimes.
 
-### All three questions proved (417)
+### Exact atlas claims for all three questions (417)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -469,7 +476,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | zeta | all free | lean (iff) | lean (exact) | lean (exact) |
 | zeta | s | lean (iff) | lean (exact) | lean (exact) |
 
-### Criterion proved, uniqueness open (106)
+### Attainment criterion without an exact cardinality claim (106)
 
 | Family | Held coefficients | Criterion | Failure modes | Cardinality |
 | --- | --- | --- | --- | --- |
@@ -572,7 +579,7 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 | std | mean | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | std | mean+sd | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | std | sd | lean (iff) | lean (exact) | lean (one-sided) |
-| tlambda | all free | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
+| tlambda | all free | lean (iff) | lean (exact) | lean (one-sided) |
 | tlambda | lambda | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | tlambda | lambda+sigma | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
 | tlambda | mu | lean (iff) | lean (exact) | written (one-sided) · partial Lean |
@@ -582,14 +589,10 @@ reason in [the exceptions list](proof-status-exceptions.csv).
 
 <!-- END GENERATED ATLAS -->
 
-## Open problems
+## Scope of the original review
 
-- Prove joint escape exhaustion under holds that let multiple shape and scale boundaries interact. At critical ties, the likelihood limit can depend on how the location and scale approach the tied observations.
-- Convert compact-cover certificates that close on individual samples into domain-wide characterization theorems where possible. Track existence and cardinality separately when the likelihood values tie.
-- Extend scalar and two-observation results to larger samples, especially where additional stationary branches can occur.
-
-## Questions for Jonas
-
-- Should the paper's primary tables combine required-held fits and all-free reference fits, or give each a separate display?
-- Should attainable boundary members receive a separate column alongside the three proof questions?
-- Which conditional theorems should move from evaluation reports into the main mathematical reference first?
+The original review raised questions about joint escapes under holds,
+moving from individual certificates to general theorems, larger samples
+and how to present the results in the paper. See the [board](../../BOARD.md)
+for current grades and [GitHub Issues](https://github.com/JonasMoss/univariateML/issues)
+for active work.

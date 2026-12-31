@@ -5,6 +5,36 @@
 [Statistical outcomes](../../../univariateML-cpp/include/cppunivariate/core/outcome.hpp) ·
 [Existing accuracy contract](../../design/accuracy-contract.md)
 
+The [joint count pilot](count_fit.md) compares exact PIG and bounded-log
+negative binomial cut checks on identical integer samples. The
+[native pilot](native/count64.md) adds C++ search and Lean replay for both families.
+
+[Urn fits](native/urn64.md) retain tied integer winners and replay fixed and unknown
+populations in Lean. [Beta count fits](native/betacount64.md) use exact
+trial comparisons with Lean replay and Arb enclosures for the real shapes.
+
+[Fixed-shape GED](native/ged64.md), [folded normal](native/foldnorm64.md),
+[triangular](native/triang64.md) and [GPD and GEV](native/extremevalue64.md)
+add conditional searches and a two-point all-free GEV fit.
+Lean checks all three triangular fits, including complete mode ties, endpoint overflow and width collapse.
+Lean replays finite words for GEV at shape −1, the all-free two-level
+GEV fit and GPD at arbitrary held shapes. [Skew-t](native/st64.md)
+reuses the Student scale comparison and checks exact residual pairing.
+
+[Generalized gamma](native/gengamma64.md) and [two Weibull extensions](native/weibullextra64.md)
+include joint fits at fixed shape or exponent. [Skellam](native/skellam64.md)
+and [shifted Gompertz](native/sgomp64.md) include restricted joint samples.
+
+[Skew GED and skew normal](native/skewged64.md) and [skew Student](native/sstd64.md)
+report standardized moments. Lean checks held-SD and joint fits for skew GED
+at shape one and above, including standardized skew normal. The Azzalini [skew-normal](native/sn64.md)
+and [skew-t](native/st64.md) pilots use location, scale and slant.
+
+[Bhattacharjee](native/bhatt64.md), [EMG](native/emg64.md),
+[NIG](native/nig64.md) and [slash](native/slash64.md) share scalar
+rounding checks. [Tukey lambda](native/tlambda64.md) uses exact integers
+and replays uniform and half-shape fits in Lean.
+
 The [portable certificate replay](certificates/README.md)
 covers **45 configurations** in a separate Lean process. These include
 all 37 configurations in the header-only fitter. The standalone C++
@@ -148,11 +178,39 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
   UnivariateML.Family.HeldReflection UnivariateML.Family.WeibullHeldUnique UnivariateML.Family.LogisticHeldUnique \
   UnivariateML.Family.GumbelHeldUnique UnivariateML.Family.HeldCheck \
   UnivariateML.Family.PortableRational UnivariateML.Family.CauchyDisk UnivariateML.Family.CauchyDiskCheck UnivariateML.Family.AsymmetricTailProfile UnivariateML.Family.AsymmetricHuge UnivariateML.Family.AsymmetricPairOverflow \
-  UnivariateML.Family.AsymmetricScaledPair UnivariateML.Family.AsymmetricSymmetry UnivariateML.Family.AsymmetricRank \
+  UnivariateML.Family.AsymmetricScaledPair UnivariateML.Family.AsymmetricSymmetry UnivariateML.Family.AsymmetricCounts UnivariateML.Family.AsymmetricRank \
+  UnivariateML.Family.GammaProfiles UnivariateML.Family.GammaCheck UnivariateML.Family.GammaCollapse \
+  UnivariateML.Family.BetaRectangle UnivariateML.Family.BetaCheck \
+  UnivariateML.Family.BetaTransferLogs UnivariateML.Family.BetaTransferCheck UnivariateML.Family.TrGammaCheck \
+  UnivariateML.Family.PowerGammaProfile UnivariateML.Family.PowerGammaCheck UnivariateML.Family.PowerGammaExact UnivariateML.Family.BurrRateCheck \
+  UnivariateML.Family.GompertzGrowthCheck UnivariateML.Family.GompertzHazardCheck UnivariateML.Family.DoubleParetoRateCheck UnivariateML.Family.DoubleParetoScaleCheck \
+  UnivariateML.Family.LogTransformCheck UnivariateML.Family.LogSeriesCheck UnivariateML.Family.DigammaBounds \
+  UnivariateML.Family.InverseCheck UnivariateML.Family.UniformCheck \
+  UnivariateML.Family.ParetoPowerCheck \
+  UnivariateML.Family.CMPCheck UnivariateML.Family.CMBCheck UnivariateML.Family.UrnCheck \
+  UnivariateML.Family.UrnPopulationCheck \
+  UnivariateML.Generic.ArbReplay UnivariateML.Family.ShiftedGompertzCheck \
+  UnivariateML.Family.GammaPrimitive UnivariateML.Family.GammaRatioShift \
+  UnivariateML.Family.SGEDLaplaceCheck UnivariateML.Family.SGEDPowerCheck \
+  UnivariateML.Family.GammaRatioCheck UnivariateML.Family.SkewGammaCheck UnivariateML.Family.GEDLossBox \
+  UnivariateML.Family.GEDScaleCheck UnivariateML.Family.GEDJointCheck \
+  UnivariateML.Family.GEDLocationCheck UnivariateML.Family.GEDMedianCheck UnivariateML.Family.GEDNormal \
+  UnivariateML.Family.GenGammaLocationCheck UnivariateML.Family.PowerLocationZero \
+  UnivariateML.Family.GEDKnotCheck UnivariateML.Family.GEDHalfCheck \
+  UnivariateML.Family.GenGammaScaleCheck UnivariateML.Family.GenGammaProfile UnivariateML.Family.GenGammaJointCheck \
+  UnivariateML.Family.BBinomTrials UnivariateML.Family.ExtremeValueCheck \
+  UnivariateML.Family.GPDCheck \
+  UnivariateML.Family.TriangularCheck UnivariateML.Family.TukeyCheck \
+  UnivariateML.Family.ParetoIICheck \
+  UnivariateML.Family.InvParetoCheck UnivariateML.Family.YuleSimonCheck UnivariateML.Family.ZetaCheck \
+  UnivariateML.Family.LomaxHeldCheck UnivariateML.Family.LomaxMidpoint \
+  UnivariateML.Family.KumaraswamyCheck UnivariateML.Family.KumaraswamyOverflow \
+  UnivariateML.Family.PigProfile UnivariateML.Family.PigJoint \
+  UnivariateML.Family.PigCut UnivariateML.Family.NegBinomialCut \
   UnivariateML.Family.HuberCheck UnivariateML.Family.GompertzScaledCheck \
   UnivariateML.Family.CauchyChord UnivariateML.Family.HuberActive \
   UnivariateML.Family.AsymmetricLogisticCheck UnivariateML.Family.GompertzCheck \
-  UnivariateML.Family.StudentScaleCheck UnivariateML.Family.FatigueCuts UnivariateML.Family.FatigueSearch \
+  UnivariateML.Family.StudentSkewCheck UnivariateML.Family.StudentScaleCheck UnivariateML.Family.FatigueCuts UnivariateML.Family.FatigueSearch \
   UnivariateML.Family.Huber UnivariateML.Generic.ScoreBracket UnivariateML.Family.AsymmetricLogisticBracket \
   UnivariateML.Generic.NativeWord UnivariateML.Family.ExactCapacity UnivariateML.Family.Certificate UnivariateML.Family.PortableExact
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/Audit.lean)
@@ -162,11 +220,33 @@ python3 dev/tools/cloud-lean-check.py UnivariateML.Generic.Rounding UnivariateML
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/ProfilePilotChecks.lean)
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/AsymmetricPublicChecks.lean)
 (cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/CauchyDiskChecks.lean)
+(cd dev/lean && LEAN_NUM_THREADS=1 lake --packages=/workspace/lean-cloud/packages.json env lean ../validation/rounding/NegBinomialCutChecks.lean)
 ```
 
-The reproduction commands list 68 targets for Lean 4.36.0. The
+The [inverse exponential and inverse Gaussian](native/inverse64.md),
+[uniform and discrete uniform](native/uniform64.md) and
+[Pareto and power](native/power64.md) pilots include separate C++ drivers
+and Lean replays. Together they cover 16 configurations.
+
+The [log-normal and logit-normal](native/logtransform64.md) and
+[logarithmic-series](native/lgser64.md) pilots add seven configurations.
+The [digamma checker](native/digamma.md) verifies positive-argument
+enclosures independently of any specific fit. The
+[gamma-family pilot](native/gamma64.md) uses these bounds in twelve
+joint and single-hold configurations.
+The [beta pilot](native/beta64.md) checks the joint fit and either single hold.
+[Fixed beta transforms](native/betatransfer64.md) reuse that checker for
+five more families. [Transformed gamma](native/trgamma64.md) uses a
+digamma bracket when scale and power are fixed.
+With [scale free](native/powergamma64.md) it uses the powered mean.
+[Burr and inverse Burr](native/burrrate64.md) have a separate reciprocal mean check.
+[Conditional Gompertz](native/gompertzheld64.md) checks both holds.
+[Double Pareto](native/doublepareto64.md) checks rates at fixed scale and
+returns the complete maximizing scale interval with both rates held.
+
+The reproduction commands list 136 targets for Lean 4.36.0. The
 [declaration audit](Audit.lean) reported only `propext`,
-`Classical.choice` and `Quot.sound` for the 278 audited theorems.
+`Classical.choice` and `Quot.sound` for the 501 audited theorems.
 The check did not rebuild the full root library.
 [Executable checks](WordChecks.lean) exercise midpoint ties, signed underflow,
 overflow, carries, borrows and full-width products independently of the audit.
@@ -178,6 +258,37 @@ The [held replay](held.md#lean-held-replay) checks all ten conditional
 configurations and exact logistic reflection with spread held.
 
 ## Research pilots
+
+The first six pilots below provide C++ fits with selected Lean replays.
+
+- [Yule–Simon shape](native/yule64.md)
+- [Untruncated Zeta exponent](native/zeta64.md)
+- [Conditional inverse Pareto](native/invpareto64.md)
+- [Conditional Pareto II](native/pareto264.md)
+- [CMP with dispersion held](native/cmp64.md#lean-replay)
+- [CMB with size and dispersion held](native/cmb64.md#lean-replay)
+
+The [shared interval certificate](native/arb64.md#exponential-certificates)
+checks exponentials, logarithms and powers. [GED](native/ged64.md)
+and [generalized gamma](native/gengamma64.md) use powers for signed
+location cuts. GED also uses shifted log gamma ratios for scale and joint
+replay. Both have separate checks for special shapes. [Shifted Gompertz](native/sgomp64.md)
+uses the exponential checker for both holds and exact comparisons for the joint subset.
+
+The following C++ pilots use [FLINT Arb](native/arb64.md) without Lean numerical replay.
+
+- [Joint discretized normal](native/dnorm64.md)
+- [Joint discretized gamma](native/dgamma64.md)
+- [Joint discrete Weibull](native/dweibull64.md)
+- [Pareto III with threshold held](native/pareto364.md)
+- [Paralogistic and inverse, joint and held shape](native/paralogis64.md)
+- [Paralogistic and inverse with scale held](native/paralogis_shape64.md)
+
+The Python implementations provide comparison cases for the discrete joint fits.
+
+- [Joint discretized normal](dnorm_joint.md)
+- [Joint discretized gamma](dgamma_joint.md)
+- [Joint discrete Weibull](dweibull_joint.md)
 
 The [six pilot results](../../research/evaluations/2026-12-21-rounding-frontier/README.md#what-the-six-pilots-establish)
 extend the research checks beyond the native inventory. The Lean commands
@@ -229,11 +340,15 @@ held and either or both beta shapes free.
 
 [Conditional fits](conditional.md) cover fixed-location Laplace models,
 fixed-power transformed gamma models, Burr and inverse Burr, and either
-coefficient held in Gompertz, Lomax and Kumaraswamy.
+coefficient held in Gompertz, Lomax and Kumaraswamy. The
+[native Lomax pilot](native/lomax64.md) includes Lean checks for both holds and overflow.
 
 [Joint profiles](../../research/joint-profiles.md) cover Gompertz and Kumaraswamy with
 both coefficients free and transformed gamma in either direction with
-only `shape1` held.
+only `shape1` held. [Kumaraswamy Lean replay](../../research/joint-profiles.md#lean-replay-for-both-shapes-and-each-hold)
+checks the joint fit and each single hold. The [native Kumaraswamy pilot](native/kumar64.md)
+also checks overflow and rounded domain failures. The [Lean overflow replay](../../research/joint-profiles.md#lean-overflow-replay)
+checks every recorded second-shape overflow and nine nearby finite pairs.
 
 [Joint Lomax](../../research/lomax-rounding.md) enumerates stationary
 rates and compares all peaks with the optimized exponential limit.

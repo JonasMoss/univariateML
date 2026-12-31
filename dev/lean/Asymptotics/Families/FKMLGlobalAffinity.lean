@@ -77,55 +77,83 @@ private theorem product_identity {z : Chart} (hz : z ∈ domain) (hq : q ∈ dom
   rw [Real.sq_sqrt hp.le]
   ring
 
+namespace Strong
+
+variable {p : Chart}
+
+/-- FKML sampling law in physical coordinates. -/
+@[expose] noncomputable def law (p : Chart) :=
+  volume.withDensity (fun x ↦ ENNReal.ofReal (density x p))
+
+theorem sqrtRatio_integrable (hp₀ : p ∈ domain)
+    (hq : q ∈ domain) :
+    Integrable (fun x ↦ √(density x q / density x p)) (law p) := by
+  rw [law, integrable_withDensity_iff_integrable_smul₀'
+    (density_integrable hp₀).aemeasurable.ennreal_ofReal
+      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+  exact ((sqrt_mem hp₀).integrable_mul (sqrt_mem hq)).congr
+    (ae_of_all _ fun x ↦ (product_identity hp₀ hq x).symm)
+
+theorem hellinger_identity (hp₀ : p ∈ domain)
+    (hq : q ∈ domain) :
+    (∫ x, (√(density x p) - √(density x q))^2) =
+      2 * (1 - ∫ x, √(density x q / density x p) ∂law p) := by
+  let z := p
+  have he : (fun x ↦ (√(density x z) - √(density x q))^2) =
+      fun x ↦ density x z + density x q - 2 * (√(density x z) * √(density x q)) := by
+    funext x
+    rw [sub_sq, Real.sq_sqrt (density_nonneg hp₀ x), Real.sq_sqrt (density_nonneg hq x)]
+    ring
+  have hp : Integrable (fun x ↦ √(density x z) * √(density x q)) :=
+    (sqrt_mem hp₀).integrable_mul (sqrt_mem hq)
+  have hg : Integrable (fun x ↦ density x z + density x q) :=
+    (density_integrable hp₀).add (density_integrable hq)
+  rw [law, integral_withDensity_eq_integral_toReal_smul₀
+    (density_integrable hp₀).aemeasurable.ennreal_ofReal
+      (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top),
+    show (fun x ↦ (ENNReal.ofReal (density x z)).toReal • √(density x q / density x z)) =
+      (fun x ↦ √(density x z) * √(density x q)) from funext (product_identity hp₀ hq),
+    he, integral_sub hg (hp.const_mul _),
+    integral_add (density_integrable hp₀) (density_integrable hq), integral_const_mul,
+    density_integral hp₀, density_integral hq]
+  ring
+
+theorem strict_affinity (hp₀ : p ∈ domain)
+    (hq : q ∈ domain) (hne : q ≠ p) :
+    (∫ x, √(density x q / density x p) ∂law p) < 1 := by
+  have hp : 0 < ∫ x, (√(density x p) - √(density x q))^2 := by
+    apply lt_of_le_of_ne' (integral_nonneg fun _ ↦ sq_nonneg _)
+    intro hp₀ero
+    have hi := ((sqrt_mem hp₀).sub (sqrt_mem hq)).integrable_sq
+    have he := (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ fun _ ↦ sq_nonneg _) hi).mp hp₀ero
+    apply hne
+    apply density_identifiable hq hp₀
+    filter_upwards [he] with x hx
+    change (√(density x p) - √(density x q))^2 = 0 at hx
+    have h : √(density x q) = √(density x p) := by nlinarith only [hx]
+    rw [← Real.sq_sqrt (density_nonneg hp₀ x), ← Real.sq_sqrt (density_nonneg hq x), h]
+  rw [hellinger_identity hp₀ hq] at hp
+  linarith
+
+end Strong
+
 theorem sqrtRatio_integrable (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
     (hq : q ∈ domain) :
     Integrable (fun x ↦ √(density x q / density x (trueParam t r))) (gapLaw t r) := by
-  have hz := true_mem ht hr
-  rw [gapLaw_eq ht hr, integrable_withDensity_iff_integrable_smul₀'
-    (density_integrable hz).aemeasurable.ennreal_ofReal (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
-  exact ((sqrt_mem hz).integrable_mul (sqrt_mem hq)).congr
-    (ae_of_all _ fun x ↦ (product_identity hz hq x).symm)
+  rw [gapLaw_eq ht hr]
+  exact Strong.sqrtRatio_integrable (true_mem ht hr) hq
 
 theorem hellinger_identity (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
     (hq : q ∈ domain) :
     (∫ x, (√(density x (trueParam t r)) - √(density x q))^2) =
       2 * (1 - ∫ x, √(density x q / density x (trueParam t r)) ∂gapLaw t r) := by
-  let z := trueParam t r
-  have hz := true_mem ht hr
-  have he : (fun x ↦ (√(density x z) - √(density x q))^2) =
-      fun x ↦ density x z + density x q - 2 * (√(density x z) * √(density x q)) := by
-    funext x
-    rw [sub_sq, Real.sq_sqrt (density_nonneg hz x), Real.sq_sqrt (density_nonneg hq x)]
-    ring
-  have hp : Integrable (fun x ↦ √(density x z) * √(density x q)) :=
-    (sqrt_mem hz).integrable_mul (sqrt_mem hq)
-  have hg : Integrable (fun x ↦ density x z + density x q) :=
-    (density_integrable hz).add (density_integrable hq)
-  rw [gapLaw_eq ht hr, integral_withDensity_eq_integral_toReal_smul₀
-    (density_integrable hz).aemeasurable.ennreal_ofReal (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top),
-    show (fun x ↦ (ENNReal.ofReal (density x z)).toReal • √(density x q / density x z)) =
-      (fun x ↦ √(density x z) * √(density x q)) from funext (product_identity hz hq),
-    he, integral_sub hg (hp.const_mul _),
-    integral_add (density_integrable hz) (density_integrable hq), integral_const_mul,
-    density_integral hz, density_integral hq]
-  ring
+  rw [gapLaw_eq ht hr]
+  exact Strong.hellinger_identity (true_mem ht hr) hq
 
 theorem strict_affinity (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
     (hq : q ∈ domain) (hne : q ≠ trueParam t r) :
     (∫ x, √(density x q / density x (trueParam t r)) ∂gapLaw t r) < 1 := by
-  have hz := true_mem ht hr
-  have hp : 0 < ∫ x, (√(density x (trueParam t r)) - √(density x q))^2 := by
-    apply lt_of_le_of_ne' (integral_nonneg fun _ ↦ sq_nonneg _)
-    intro hzero
-    have hi := ((sqrt_mem hz).sub (sqrt_mem hq)).integrable_sq
-    have he := (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ fun _ ↦ sq_nonneg _) hi).mp hzero
-    apply hne
-    apply density_ae_identifiable ht hr hq
-    filter_upwards [he] with x hx
-    change (√(density x (trueParam t r)) - √(density x q))^2 = 0 at hx
-    have h : √(density x q) = √(density x (trueParam t r)) := by nlinarith only [hx]
-    rw [← Real.sq_sqrt (density_nonneg hz x), ← Real.sq_sqrt (density_nonneg hq x), h]
-  rw [hellinger_identity ht hr hq] at hp
-  linarith
+  rw [gapLaw_eq ht hr]
+  exact Strong.strict_affinity (true_mem ht hr) hq hne
 
 end Asymptotics.FKMLGlobal

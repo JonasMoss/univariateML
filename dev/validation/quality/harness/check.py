@@ -1,6 +1,7 @@
 import re
 """Check real fitter goldens against symbolic README densities."""
 import argparse
+from functools import lru_cache
 import json
 import warnings
 import time
@@ -9,9 +10,9 @@ import mpmath as mp
 import numpy as np
 import sympy as sp
 import yaml
-from quality.density import density_expression
+from quality.density import bessel_derivatives, density_expression
 from scipy.optimize import minimize
-from scipy.special import expit, kv, polygamma
+from scipy.special import expit, kv, polygamma, loggamma
 ROOT = Path(__file__).resolve().parents[4]
 DISTS = ROOT / 'univariateML-cpp/include/cppunivariate/distributions'
 
@@ -109,15 +110,25 @@ def check(id, golden=None):
             active[i] = 'upper'
     smooth = [i for i in regular if i not in active]
 
+    differentiable, order_k = bessel_derivatives(expr)
+
     def total(e):
         """Scalar branches avoid invalid powers in inactive Piecewise arms."""
-        f = sp.lambdify([*syms, x], e, [{'besselk': kv, 'polygamma': polygamma}, 'math'], cse=False)
+        if e.has(sp.I):
+            # SciPy's polygamma accepts real arguments only. The complex
+            # normalizer is constant over the observations in Pearson IV.
+            with mp.workdps(30):
+                funcs = {'polygamma': lru_cache(maxsize=16)(mp.polygamma)}
+                f = sp.lambdify([*syms, x], e, [funcs, 'mpmath'], cse=True)
+                coeff = tuple(map(mp.mpf, theta))
+                return float(mp.fsum(f(*coeff, mp.mpf(v)) for v in data))
+        f = sp.lambdify([*syms, x], e, [{'OrderK': lambda *args: float(order_k(*args)), 'besselk': kv, 'polygamma': polygamma}, 'math'], cse=False)
         return float(sum((f(*theta, float(v)) for v in data)))
     try:
         if any((meta['log_density'].find('Abs') >= 0 and np.any(np.isclose(data, theta[i], rtol=0, atol=1e-13)) for i in regular if params[i]['role'] == 'location')):
             raise ValueError('nonsmooth location at an observation; observed Hessian undefined')
-        g = {i: total(sp.diff(expr, syms[i])) for i in regular}
-        H = np.array([[-total(sp.diff(expr, syms[i], syms[j]).replace(sp.DiracDelta, lambda *a: sp.S.Zero)) for j in smooth] for i in smooth])
+        g = {i: total(sp.diff(differentiable, syms[i])) for i in regular}
+        H = np.array([[-total(sp.diff(differentiable, syms[i], syms[j]).replace(sp.DiracDelta, lambda *a: sp.S.Zero)) for j in smooth] for i in smooth])
         if not all((np.isfinite(v) for v in g.values())) or not np.all(np.isfinite(H)):
             raise ValueError('nonfinite score or observed information')
         if smooth:
@@ -136,7 +147,10 @@ def check(id, golden=None):
         result['score_hessian'] = {'status': 'skipped', 'reason': 'no regular parameters'}
         result['oracle'] = {'status': 'skipped', 'gap': 0.0, 'reason': 'no regular parameters'}
         return result
-    f = sp.lambdify([*syms, x], expr, 'scipy', cse=True)
+    # SymPy maps loggamma to the real-only scipy.special.gammaln.
+    # Use the analytic continuation for complex arguments (Pearson IV).
+    modules = [{'loggamma': loggamma}, 'scipy'] if expr.has(sp.I) else 'scipy'
+    f = sp.lambdify([*syms, x], expr, modules, cse=True)
 
     def encode(t):
         z = []

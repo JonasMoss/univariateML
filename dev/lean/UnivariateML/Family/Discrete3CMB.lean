@@ -850,6 +850,12 @@ private def designMoment (N d : ℕ) (ν η : ℝ) : ℝ :=
 @[no_expose] def modelMean (N : ℕ) (ν η : ℝ) : ℝ :=
   designMoment N 1 ν η / designMoment N 0 ν η
 
+/-- Expose the finite ratio for direct arithmetic checks of the mean. -/
+theorem modelMean_eq (N : ℕ) (ν η : ℝ) :
+    modelMean N ν η = (∑ k : Fin (N + 1), (k.val : ℝ) * weight N η ν k) /
+      ∑ k : Fin (N + 1), weight N η ν k := by
+  simp only [modelMean, designMoment, pow_zero, pow_one, one_mul]
+
 private theorem designMoment_zero_pos (N : ℕ) (ν η : ℝ) :
     0 < designMoment N 0 ν η := by
   unfold designMoment

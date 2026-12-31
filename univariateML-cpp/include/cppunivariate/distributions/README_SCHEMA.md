@@ -1,5 +1,8 @@
 # Per-distribution `README.md`
 
+Use the [completion rules](../../../../dev/COMPLETION.md) for the mathematical
+and package requirements. This schema describes how to record them.
+
 Each core folder `univariateML-cpp/include/cppunivariate/distributions/<id>/`
 holds the canonical dossier (`README.md`), fitter (`mle.hpp`), d/p/q/r
 (`dpqr.hpp`), C++ tests (`test.cpp`), golden data (`golden.json`) and truth
@@ -72,8 +75,10 @@ binding emits `extra {"certified", 0/1}` on every such success. `FALSE` means
 the search passed its convergence or score gate, but global comparison or
 coefficient inclusion did not close. It withdraws only the global-optimality claim;
 the accuracy contract still holds. A refuted candidate,
-failed search, invalid input, proved nonexistence, strictly winning limit or
-proved distinct tied maxima still stops. Shared R `common_result` converts the
+failed search, invalid input, proved nonexistence or strictly winning limit
+still stops. A proved tie returns the full set and its representative under
+the [outcome rules](../../../../dev/COMPLETION.md#what-a-call-can-claim).
+Shared R `common_result` converts the
 flag to a logical list element and `attr(estimates,"certified")`; JS retains
 0/1. Routes that always certify may omit the flag. Family adapters must not
 duplicate this conversion.
@@ -191,7 +196,9 @@ are a list of these records (GEV and Tukey lambda). Mechanisms are `collapse`,
 results; exceptional ties still require diagnostics. The metadata records the
 fitting bounds; adapters implement restrictions and endpoint closure.
 
-Top-level `holds` lists structural exceptions only (A7):
+Top-level `holds` lists structural exceptions only (A7). Follow the
+[shared outcome rule](../../../../dev/COMPLETION.md#no-mle-or-unsupported)
+for the meaning of each status.
 
 ```yaml
 holds:
@@ -392,9 +399,10 @@ all five fields plus classification/reason and undergoes full validation.
 Classification and its reason are populated for every family. Application and
 prevalence assignments are editorial first-version judgements, not a usage survey.
 
-- `group`: one value from `Pareto and Lomax`, `Poisson, binomial and negative binomial`, `beta and generalised beta`, `bounded continuous`, `discrete heavy-tailed`, `extreme value`, `finite sampling`, `gamma and Weibull`, `modified counts`, `normal and Student`, `normal convolutions`, `other positive`, `skewed and robust location-scale`.
+- `group`: one value from `Pareto and Lomax`, `Poisson, binomial and negative binomial`, `beta and generalised beta`, `bounded continuous`, `discrete heavy-tailed`, `extreme value`, `finite sampling`, `gamma and Weibull`, `modified counts`, `normal and Student`, `normal convolutions`, `other positive`, `skewed and robust location-scale`, `counterexamples`.
 - `construction`: a nonempty unique list from `base`, `compounding`, `discretisation`, `folding`, `generalisation`, `location-scale`, `modification`, `skewing`, `transformation`, `truncation`.
-- `areas`: a nonempty unique list of at most three from `actuarial`, `counts and ecology`, `economics and income`, `extremes and environment`, `finance`, `measurement and errors`, `proportions`, `rank-frequency`, `reliability and survival`, `robust modelling`, `sampling and quality control`, `waiting times and queues`.
+- `areas`: a nonempty unique list of at most three from `actuarial`, `counts and ecology`, `economics and income`, `extremes and environment`, `finance`, `measurement and errors`, `proportions`, `rank-frequency`, `reliability and survival`, `robust modelling`, `sampling and quality control`, `waiting times and queues`, `teaching`.
+- `select: {default: false, reason: ...}` excludes a teaching example from the default R model selection list. It remains available by name.
 - `fit`: `{method, certified, note}`; method is `closed-form`, `scalar-solve`,
   `profile-search`, `multistart`, `integer-search`, `delegation`, or `convex-solve`.
   The last is a plan extension for the grouped-normal joint concave solve. This names
@@ -402,6 +410,12 @@ prevalence assignments are editorial first-version judgements, not a usage surve
   `yes`, `partial`, `no`, or `unknown`; YAML booleans are invalid. Use `unknown`
   only when the fitting evidence is genuinely absent. `note` states scope and evidence;
   certification is about fitting, not inference regularity or coverage.
+  For sample-dependent restrictions within an implemented base fit, include
+  `fit.sample_restrictions` with one `{held, condition}` per affected hold set.
+  Use exact coefficient names (`[]` for all free) and state the supported
+  or excluded samples in words. See [beta-binomial](bbinom/README.md).
+  The [regime table](../../../../dev/REGIMES.md) displays these conditions.
+  Use `holds` for a whole unsupported regime.
 - `relations`: a map (empty `{}` allowed) with lists `special_case_of`, `transform_of`, `truncation_of` and/or
   `modification_of`, `convolution_of`, `mixture_of`, and/or `discretisation_of` (defined below). Ordinary one-parent edges have `family` (an existing different id) and `at`,
   mapping **every parent coefficient** to a numeric constant or pure arithmetic
@@ -571,8 +585,10 @@ a successful estimate.
 
 ## Adding a distribution
 
-Moved from the agent instructions on 2026-11-07. Nothing shared lists
-distributions by hand except the `cppunivariate.hpp` aggregator.
+The table describes a fitted family. For `stage: dpqr`, use the
+[probability-only fields](#front-matter), `dpqr.hpp`, tests and truth
+fixtures. The truth generator takes the simulation defaults until the
+family has a golden sample. Skip the fitter and golden steps at this stage.
 
 | file | what |
 |---|---|
@@ -582,23 +598,28 @@ distributions by hand except the `cppunivariate.hpp` aggregator.
 | `test.cpp` | doctest cases, globbed into `distribution_tests`; `#include "test_support.hpp"` for `load_distribution_golden(id)` and tolerances |
 | `golden.json` | golden data and estimates, written by `just goldens` |
 | `truth.py`, `truth.json` | high-precision d/p/q route and its table, written by `just dpqr-truth <id>`; checked by the truth `TEST_CASE` in `test.cpp` |
+| `bindings/common/distributions/<id>/fit.hpp` | shared validation, core calls and outcome mapping for R and JavaScript |
 | `bindings/r/distributions/<id>/adapter.cpp` | the Rcpp adapter `ml<id>_`, copied to `src/dist_<id>.cpp`; declare held coefficients and the controls in `r.control` (codegen checks) |
 | `bindings/r/distributions/<id>/test.R` | testthat file, copied to `tests/testthat/test-dist-<id>.R` |
 
-Steps:
-
-1. Create the folder (`lomax/` is the worked example) and add
-   `#include "distributions/<id>/mle.hpp"` to `cppunivariate.hpp`.
-2. Run `just quality <id>` and `just dpqr-truth <id>`.
-3. Run `just goldens` (creates the sample) and `just golden-reference --write <id>`
-   (independent reference); then `just cpp-test` and `just test` must pass.
-4. Run `just readme-table`.
+1. Create the folder (see [Lomax](lomax/README.md)). Include a new fitter's
+   `distributions/<id>/mle.hpp` in `cppunivariate.hpp`.
+2. For a new fitter, run `just goldens` to create the frozen sample, then
+   `just golden-reference --write <id>` for the independent reference.
+   Review the estimates and document any gaps in the reference.
+3. Run `just dpqr-truth <id>` after the reference, since its estimates enter
+   the truth fingerprint. Run `just quality <id>` for fitted families.
+4. Update the [atlas or supplement](../../../../dev/research/existence-atlas/README.md)
+   for eligible dossiers. Check the [diagnostic sweep](../../../../dev/validation/diagnostics.md)
+   for the new fitter. Regenerate the package and capability records with
+   `just regen` and refresh the R catalogue with `just readme-table`.
+5. Run the [applicable checks](../../../../dev/COMPLETION.md#checks-for-a-change)
+   and inspect the generated interfaces and test selections.
 
 R metadata, wrappers and roxygen docs are generated from `README.md` (`just gen`).
-Families that are not Hellinger-closed declare their `limits`; see
-`dev/research/ml-behaviour.tex`. `test_conformance.R` checks adapter arguments,
-required diagnostics and every holdable subset on golden data; it is not a
-proof for arbitrary samples.
+Families that are not Hellinger-closed declare their `limits`. The full tier
+of `test_conformance.R` checks adapter arguments, required diagnostics and
+holdable subsets on golden data. Its evidence is limited to the tested samples.
 
 ## Modifiers
 

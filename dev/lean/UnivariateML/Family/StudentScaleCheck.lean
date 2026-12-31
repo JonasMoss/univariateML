@@ -58,7 +58,7 @@ def Correct (o : Outcome) (s : ℝ) : Prop :=
 
 variable {x : Fin n → ℚ} {μ ν B : ℚ}
 
-private theorem exact {S : ℝ → ℝ} {s : ℝ} (hs : 0 < s) (hz : S s = 0)
+theorem score_exact {S : ℝ → ℝ} {s : ℝ} (hs : 0 < s) (hz : S s = 0)
     (ha : StrictAntiOn S (Ioi 0))
     (hc : ∀ t : ℚ, (score x μ ν B t : ℝ) = S t) : ExactCmp (cmp x μ ν B) s := by
   intro w _
@@ -118,7 +118,7 @@ theorem ordinary (hv : 0 < ν) (he : 0 < boundary x μ ν) :
   rw [boundary_cast] at hE
   obtain ⟨⟨s, ⟨hs, hz⟩, hu⟩, hm⟩ := (heldLocation_maximum _ _ hν hx).2 hE
   refine ⟨s, hs, (hm s hs).mpr hz, fun t ht m ↦ hu t ⟨ht, (hm t ht).mp m⟩,
-    correct hs he (exact hs hz (scaleScore_strictAntiOn _ _ hν hx) ?_)⟩
+    correct hs he (score_exact hs hz (scaleScore_strictAntiOn _ _ hν hx) ?_)⟩
   intro t
   simp [score, scaleScore, data]
 
@@ -137,7 +137,7 @@ theorem standardized (hv : 2 < ν) (he : 0 < boundary x μ ν) :
   have ha : 0 < ordinaryScale ν s := mul_pos hs (Real.sqrt_pos.mpr hc)
   have hz := ((heldLocation_maximum _ _ hp hx).2 hE).2 _ ha |>.mp hr
   refine ⟨s, hs, hm, fun t ht m ↦ hu t ⟨ht, m⟩,
-    correct hs he (exact hs (S := scaleScore (data x) μ ν ∘ ordinaryScale ν) hz
+    correct hs he (score_exact hs (S := scaleScore (data x) μ ν ∘ ordinaryScale ν) hz
       (std_scaleScore _ _ hν hx).2.1 ?_)⟩
   intro t
   have eq : (ν : ℝ) * ordinaryScale ν t ^ 2 = ((ν : ℝ) - 2) * (t : ℝ)^2 := by

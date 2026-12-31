@@ -345,6 +345,12 @@ $n\log c+(c-1)\sum\log x_i-cn\max\log x_i$ for normalized powers.
 Every likelihood bound and candidate receives this shift. Underflow of a
 positive power stops as a numerical failure. The held-scale two-shape profile has its own strict-concavity certificate below.
 
+## Correct rounding research
+
+The [binary64 pilot](../../../../../dev/validation/rounding/native/burrrate64.md)
+checks the first shape with scale and second shape fixed using Lean.
+It runs separately from the installed fitter.
+
 ## Decision history
 
 univariateML 1.x estimated only the shapes, with scale fixed at 1.

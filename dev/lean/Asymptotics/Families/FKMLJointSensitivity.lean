@@ -15,7 +15,7 @@ derivatives, including at probabilities arbitrarily close to either edge.
 
 ## Deviations
 
-Both shape parameters lie in the open fractional interval. These are
+Both shape parameters lie in the open interval (1/3, 1). These are
 bounds on the partial derivatives at fixed probability or fixed shapes.
 -/
 
@@ -76,17 +76,26 @@ private theorem D.div (hf : D z w f A) (hg : D z w g B) (hw : 0 ≤ w)
 private theorem oneD (z w : ℝ) : D z w (fun _ ↦ 1) 0 :=
   ⟨differentiableAt_const _,by simp⟩
 
-private theorem log_power {a x : ℝ} (ha : 1 / 2 < a) (hx : x ∈ Ioo (0 : ℝ) 1) :
-    x ^ a * |log x| ≤ 2 * (1 - x) := by
+private theorem log_power_of_lower {a b x : ℝ} (hb0 : 0 ≤ b) (hb : b ≤ 1) (ha : b ≤ a) (hx : x ∈ Ioo (0 : ℝ) 1) :
+    b * (x ^ a * |log x|) ≤ 1 - x := by
   have hp := hx.1
-  have h := log_le_sub_one_of_pos (rpow_pos_of_pos hp (-(1 / 2 : ℝ)))
+  have h := log_le_sub_one_of_pos (rpow_pos_of_pos hp (-b))
   rw [log_rpow hp,rpow_neg hp.le] at h
-  have h' := mul_le_mul_of_nonneg_left h (rpow_pos_of_pos hp (1 / 2)).le
+  have h' := mul_le_mul_of_nonneg_left h (rpow_pos_of_pos hp b).le
   rw [mul_sub,mul_inv_cancel₀ (rpow_pos_of_pos hp _).ne'] at h'
-  refine (mul_le_mul_of_nonneg_right (rpow_le_rpow_of_exponent_ge hp hx.2.le ha.le)
-    (abs_nonneg _)).trans ?_
-  rw [abs_of_nonpos (log_nonpos hp.le hx.2.le)]
-  linarith [self_le_rpow_of_le_one hp.le hx.2.le (by norm_num : (1 / 2 : ℝ) ≤ 1)]
+  have hle := mul_le_mul_of_nonneg_right (rpow_le_rpow_of_exponent_ge hp hx.2.le ha)
+    (abs_nonneg (log x))
+  have hi := mul_le_mul_of_nonneg_left hle hb0
+  rw [abs_of_nonpos (log_nonpos hp.le hx.2.le)] at hi ⊢
+  linarith [self_le_rpow_of_le_one hp.le hx.2.le hb]
+
+private theorem log_power {a x : ℝ} (ha : 1 / 2 ≤ a) (hx : x ∈ Ioo (0 : ℝ) 1) :
+    x ^ a * |log x| ≤ 2 * (1 - x) := by
+  linarith only [log_power_of_lower (by norm_num) (by norm_num) ha hx]
+
+private theorem log_power_wide {a x : ℝ} (ha : 1 / 3 ≤ a) (hx : x ∈ Ioo (0 : ℝ) 1) :
+    x ^ a * |log x| ≤ 3 * (1 - x) := by
+  linarith only [log_power_of_lower (by norm_num) (by norm_num) ha hx]
 
 private theorem power_deriv (hw : 0 ≤ w) (hx : 0 < x z) (ht : |t z| ≤ 1)
     (dx : D z w x (x z * a)) (dt : D z w t 1)
@@ -111,14 +120,14 @@ private theorem power_deriv (hw : 0 ≤ w) (hx : 0 < x z) (ht : |t z| ≤ 1)
 
 private structure Axis (z w H L K : ℝ) (x t : ℝ → ℝ) : Prop where
   hx : x z ∈ Ioo (0 : ℝ) 1
-  ht : t z ∈ Ioo (1 / 2 : ℝ) 1
+  ht : t z ∈ ShapeRange
   dx : D z w x (x z * (1 - x z))
   dt : D z w t 1
   logdir : |deriv t z| * w * |log (x z)| ≤ H
   logval : |log (x z)| ≤ L
   lower : K ≤ x z ^ t z
   cross : x z ^ t z * (1 - x z) ≤ K
-  lcross : x z ^ t z * |log (x z)| ≤ 2 * H * K ∨ deriv t z = 0
+  lcross : x z ^ t z * |log (x z)| ≤ 3 * H * K ∨ deriv t z = 0
 
 private theorem Axis.jacobian (h : Axis z w H L K x t) (hw : 0 ≤ w) (hH : 1 ≤ H) :
     D z w (fun s ↦ x s ^ (t s - 1)) (2 * H * x z ^ (t z - 1)) := by
@@ -136,8 +145,8 @@ private theorem Axis.jacobian (h : Axis z w H L K x t) (hw : 0 ≤ w) (hH : 1 �
 
 private theorem Axis.power (h : Axis z w H L K x t) (hw : 0 ≤ w)
     (hH : 1 ≤ H) (hK : 0 < K) :
-    D z w (fun s ↦ x s ^ t s) (3 * H * K) := by
-  have h₂ : x z ^ t z * (|deriv t z| * w * |log (x z)|) ≤ 2 * H * K := by
+    D z w (fun s ↦ x s ^ t s) (4 * H * K) := by
+  have h₂ : x z ^ t z * (|deriv t z| * w * |log (x z)|) ≤ 3 * H * K := by
     rcases h.lcross with hh | hh
     · rw [mul_left_comm]
       exact (mul_le_of_le_one_left (mul_nonneg (rpow_pos_of_pos h.hx.1 _).le
@@ -149,7 +158,7 @@ private theorem Axis.power (h : Axis z w H L K x t) (hw : 0 ≤ w)
     constructor <;> linarith [h.ht.1,h.ht.2]
   nlinarith
 
-private theorem axis (hx : x z ∈ Ioo (0 : ℝ) 1) (ht : t z ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem axis (hx : x z ∈ Ioo (0 : ℝ) 1) (ht : t z ∈ ShapeRange)
     (dx : D z w x (x z * (1 - x z))) (dt : D z w t 1)
     (hH : 1 ≤ H) (hd : |log (x z)| ≤ H ∨ deriv t z = 0) (hl : |log (x z)| ≤ L)
     (hy : 1 - x z ≤ b) (hk : K = min (x z ^ t z) b) : Axis z w H L K x t := by
@@ -166,10 +175,10 @@ private theorem axis (hx : x z ∈ Ioo (0 : ℝ) 1) (ht : t z ∈ Ioo (1 / 2 : �
   rcases hd with h | h
   · left
     rcases le_total (x z ^ t z) b with e|e
-    · rw [min_eq_left e,mul_comm (2*H)]
+    · rw [min_eq_left e,mul_comm (3*H)]
       exact mul_le_mul_of_nonneg_left (by linarith) (by positivity)
     rw [min_eq_right e]
-    exact (log_power ht.1 hx).trans (by nlinarith [hx.2])
+    exact (log_power_wide ht.1.le hx).trans (by nlinarith [hx.2])
   exact Or.inr h
 
 private theorem Axis.logD (h : Axis z w H L K x t) :
@@ -183,24 +192,24 @@ private theorem numD (h : Axis z w H L K x t) (j : Axis z w H L K y r)
     (hw : 0 ≤ w) (hH : 1 ≤ H) (hL : 1 ≤ L) (hk : 0 < K)
     (hc : x z ^ t z + y z ^ r z - 1 ≤ K) (he : x z + y z = 1) :
     D z w (fun s ↦ (x s ^ t s + y s ^ r s - 1)/(t s+r s) - x s ^ t s * log (x s))
-      (12*H*L*K) := by
-  have hs : 1 ≤ t z + r z := by linarith [h.ht.1,j.ht.1]
+      (30*H*L*K) := by
+  have hs : 2/3 ≤ t z + r z := by linarith [h.ht.1,j.ht.1]
   have hp := h.power hw hH hk
   have hq := j.power hw hH hk
-  have hn : |(x z ^ t z + y z ^ r z - 1)/(t z+r z)| ≤ K := by
+  have hn : |(x z ^ t z + y z ^ r z - 1)/(t z+r z)| ≤ 2*K := by
     have ht : 0 < t z+r z := by linarith
     rw [abs_div,abs_of_pos ht,abs_of_nonneg (by
       linarith [self_le_rpow_of_le_one h.hx.1.le h.hx.2.le h.ht.2.le,
         self_le_rpow_of_le_one j.hx.1.le j.hx.2.le j.ht.2.le] :
         0 ≤ x z ^ t z + y z ^ r z - 1),div_le_iff₀ ht]
-    exact hc.trans (le_mul_of_one_le_right hk.le hs)
+    nlinarith
   have hd := ((hp.add hq hw).sub (oneD z w) hw).div (h.dt.add j.dt hw) hw
-    (by linarith) hn (b := 8*H*K) (by
-      refine le_trans ?_ (le_mul_of_one_le_right (by positivity) hs)
-      nlinarith)
+    (by linarith) hn (b := 20*H*K) (by
+      have hh := mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ 20*H*K)
+      nlinarith [le_mul_of_one_le_left hk.le hH])
   refine (hd.sub (hp.mul h.logD hw (abs_of_pos (rpow_pos_of_pos h.hx.1 (t z))).le
     h.logval) hw).mono ?_
-  linarith only [h.cross,le_mul_of_one_le_left hk.le hH,
+  linarith only [hk,h.cross,le_mul_of_one_le_left hk.le hH,
     le_mul_of_one_le_right (by positivity : 0 ≤ H*K) hL]
 
 
@@ -224,22 +233,22 @@ private theorem share (h : Axis z w H L K x t) (hw : 0 ≤ w) (hH : 1 ≤ H)
 private theorem term (h : Axis z w H L K x t)
     (hw : 0 ≤ w) (hH : 1 ≤ H) (hL : 1 ≤ L) (hk : 0 < K)
     (ds : D z w (S x t g) (4 * H) ∧ |S x t g z| ≤ 1)
-    (df : D z w f (12 * H * L * K)) (hf : |f z| ≤ 3 * L * K) :
-    D z w (T x t f g) (48*H*L) ∧ |T x t f g z| ≤ 3*L := by
-  have hv : |f z / x z ^ t z| ≤ 3*L := by
+    (df : D z w f (30 * H * L * K)) (hf : |f z| ≤ 4 * L * K) :
+    D z w (T x t f g) (90*H*L) ∧ |T x t f g z| ≤ 4*L := by
+  have hv : |f z / x z ^ t z| ≤ 4*L := by
     rw [abs_div,abs_of_pos (hk.trans_le h.lower),div_le_iff₀ (hk.trans_le h.lower)]
     exact hf.trans (mul_le_mul_of_nonneg_left h.lower (by positivity))
-  have dd := df.div (h.power hw hH hk) hw (hk.trans_le h.lower) hv (b := 21*H*L)
-    (by linarith only [mul_le_mul_of_nonneg_left h.lower (by positivity : 0 ≤ 21*H*L)])
+  have dd := df.div (h.power hw hH hk) hw (hk.trans_le h.lower) hv (b := 46*H*L)
+    (by linarith only [mul_le_mul_of_nonneg_left h.lower (by positivity : 0 ≤ 46*H*L)])
   have ht : |1-t z| ≤ 1 := by rw [abs_le]; constructor <;> linarith [h.ht.1,h.ht.2]
-  have small {a b : ℝ} (ha : |a| ≤ 3*L) (hb : |b| ≤ 1) : |a*b| ≤ 3*L := by
+  have small {a b : ℝ} (ha : |a| ≤ 4*L) (hb : |b| ≤ 1) : |a*b| ≤ 4*L := by
     rw [abs_mul]
     exact (mul_le_of_le_one_right (abs_nonneg _) hb).trans ha
   have h1 := small hv ht
   have h2 := small h1 ds.2
   refine ⟨(((dd.mul ((oneD z w).sub h.dt hw) hw hv ht).mul ds.1 hw h1 ds.2).mul
     ds.1 hw h2 ds.2).mono ?_,small h2 ds.2⟩
-  nlinarith only [le_mul_of_one_le_left (by positivity : 0 ≤ L) hH]
+  nlinarith only [hL,le_mul_of_one_le_left (by positivity : 0 ≤ L) hH]
 
 
 private theorem term_eq (hx : 0 < x z) :
@@ -250,20 +259,20 @@ private theorem term_eq (hx : 0 < x z) :
   · simp [hg]
   field_simp
 
-private theorem baseD (ht : t z ∈ Ioo (1 / 2 : ℝ) 1) (hr : r z ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem baseD (ht : t z ∈ ShapeRange) (hr : r z ∈ ShapeRange)
     (dt : D z w t 1) (dr : D z w r 1) (hw : 0 ≤ w) :
-    D z w (fun s ↦ -(r s / t s / (t s + r s))) 10 := by
+    D z w (fun s ↦ -(r s / t s / (t s + r s))) 36 := by
   have ht' : 0 < t z := by linarith [ht.1]
   have hr' : 0 < r z := by linarith [hr.1]
-  have hs : 1 ≤ t z + r z := by linarith [ht.1,hr.1]
-  have ha : |r z / t z| ≤ 2 := by
+  have hs : 2/3 ≤ t z + r z := by linarith [ht.1,hr.1]
+  have ha : |r z / t z| ≤ 3 := by
     rw [abs_of_pos (by positivity),div_le_iff₀ ht']
     linarith [hr.2,ht.1]
-  have hb : |r z / t z / (t z + r z)| ≤ 2 := by
+  have hb : |r z / t z / (t z + r z)| ≤ 5 := by
     rw [abs_div,abs_of_pos (add_pos ht' hr'),div_le_iff₀ (by positivity)]
     linarith
-  have dd := (dr.div dt hw ht' ha (b := 6) (by linarith [ht.1])).div (dt.add dr hw) hw
-    (by positivity) hb (b := 10) (by linarith)
+  have dd := (dr.div dt hw ht' ha (b := 12) (by linarith [ht.1])).div (dt.add dr hw) hw
+    (by positivity) hb (b := 36) (by linarith)
   exact ⟨dd.diff.neg,by rw [dd.diff.hasDerivAt.fun_neg.deriv, abs_neg]; exact dd.le⟩
 
 private theorem D.replace (df : D z w f A) (he : f =ᶠ[𝓝 z] g) : D z w g A :=
@@ -280,14 +289,14 @@ private theorem combine (h : Axis z w H L K x t)
   have hq : 0 < y z := j.hx.1
   have hL' : 1 ≤ L := by linarith [abs_nonneg (log (x z))]
   have hK : 0 < K := hk ▸ lt_min (rpow_pos_of_pos hp _) (rpow_pos_of_pos hq _)
-  have df : D z w f (12*H*L*K) := by
+  have df : D z w f (30*H*L*K) := by
     refine numD h j hw hH hL' hK ?_ (by ring)
     rw [hk]
     exact le_min (by linarith [rpow_le_one j.hx.1.le j.hx.2.le (show 0 ≤ r z by
       linarith [j.ht.1])]) (by linarith [rpow_le_one hp.le h.hx.2.le (show 0 ≤ t z by
       linarith [h.ht.1])])
-  have hf : |f z| ≤ 3*L*K := by
-    obtain ⟨hn,hu,hv⟩ := numerator_bounds h.ht j.ht h.hx
+  have hf : |f z| ≤ 4*L*K := by
+    obtain ⟨hn,hu,hv⟩ := numerator_wide h.ht j.ht h.hx
     rw [abs_of_nonneg hn,hk]
     rcases le_total (x z ^ t z) (y z ^ r z) with e|e
     · rw [min_eq_left e]
@@ -303,11 +312,11 @@ private theorem combine (h : Axis z w H L K x t)
   have tx := term h hw hH hL' hK sx df hf
   have ty := term j hw hH hL' hK sy df hf
   have ht : 0 < t z := by linarith [h.ht.1]
-  have hu : |(T x t f g z - T y r f g z)/t z| ≤ 12*L := by
+  have hu : |(T x t f g z - T y r f g z)/t z| ≤ 24*L := by
     rw [abs_div,abs_of_pos ht,div_le_iff₀ ht]
     refine (abs_sub _ _).trans ?_
     linarith only [tx.2,ty.2,mul_le_mul_of_nonneg_right h.ht.1.le (by positivity : 0 ≤ L)]
-  have dv := (tx.1.sub ty.1 hw).div h.dt hw ht hu (b := 220*H*L) (by
+  have dv := (tx.1.sub ty.1 hw).div h.dt hw ht hu (b := 620*H*L) (by
     linarith only [hL',mul_le_mul_of_nonneg_right h.ht.1.le (by positivity : 0 ≤ H*L),
       le_mul_of_one_le_left (by positivity : 0 ≤ L) hH])
   have dl := sx.1.mul (h.logD.mono (show 1-x z ≤ 1 by linarith)) hw sx.2 h.logval
@@ -321,8 +330,8 @@ private theorem combine (h : Axis z w H L K x t)
   ring
 
 
-private theorem direction (hx : x z ∈ Ioo (0 : ℝ) 1) (ht : t z ∈ Ioo (1 / 2 : ℝ) 1)
-    (hr : r z ∈ Ioo (1 / 2 : ℝ) 1) (dx : D z w x (x z * (1 - x z)))
+private theorem direction (hx : x z ∈ Ioo (0 : ℝ) 1) (ht : t z ∈ ShapeRange)
+    (hr : r z ∈ ShapeRange) (dx : D z w x (x z * (1 - x z)))
     (dt : D z w t 1) (dr : D z w r 1) (hw : 0 ≤ w) (hH : 1 ≤ H)
     (hd : |log (x z)| ≤ H ∨ deriv t z = 0) (he : |log (1 - x z)| ≤ H ∨ deriv r z = 0) :
     D z w (fun s ↦ component (t s) (r s) (x s))
@@ -341,7 +350,7 @@ end Sensitivity
 open Sensitivity
 variable {t r p : ℝ}
 
-private theorem quantileD (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem quantileD (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange)
     (hp : p ∈ Ioo (0 : ℝ) 1) :
     D p (p*(1-p)) (component t r) (1000 * (1 + |log p| + |log (1-p)|)) := by
   simpa only [mul_one] using direction (x := fun s ↦ s) (t := fun _ ↦ t) (r := fun _ ↦ r)
@@ -349,11 +358,11 @@ private theorem quantileD (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 
     ⟨differentiableAt_const _,by simp⟩ ⟨differentiableAt_const _,by simp⟩
     (mul_nonneg hp.1.le (sub_nonneg.mpr hp.2.le)) le_rfl (.inr (by simp)) (.inr (by simp))
 
-theorem component_quantile_diff (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem component_quantile_diff (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange)
     (hp : p ∈ Ioo (0 : ℝ) 1) : DifferentiableAt ℝ (component t r) p :=
   (quantileD ht hr hp).diff
 
-theorem component_quantile_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem component_quantile_bound (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange)
     (hp : p ∈ Ioo (0 : ℝ) 1) :
     |deriv (component t r) p| * p * (1-p) ≤ 1000 * (1 + |log p| + |log (1-p)|) := by
   rw [mul_assoc]
@@ -361,7 +370,7 @@ theorem component_quantile_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Io
 
 
 theorem component_shape_bound {a b : ℝ → ℝ} {z : ℝ}
-    (ht : a z ∈ Ioo (1 / 2 : ℝ) 1) (hr : b z ∈ Ioo (1 / 2 : ℝ) 1)
+    (ht : a z ∈ ShapeRange) (hr : b z ∈ ShapeRange)
     (hp : p ∈ Ioo (0 : ℝ) 1) (ha : DifferentiableAt ℝ a z)
     (hb : DifferentiableAt ℝ b z) (da : |deriv a z| ≤ 1) (db : |deriv b z| ≤ 1) :
     DifferentiableAt ℝ (fun s ↦ component (a s) (b s) p) z ∧
@@ -374,25 +383,25 @@ theorem component_shape_bound {a b : ℝ → ℝ} {z : ℝ}
     (H := 1 + |log p| + |log (1-p)|) (by linarith) (.inl (by linarith)) (.inl (by linarith))
   exact ⟨h.diff,by simpa only [mul_one,mul_assoc,sq] using h.le⟩
 
-theorem component_left_diff (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem component_left_diff (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange)
     (hp : p ∈ Ioo (0 : ℝ) 1) :
     DifferentiableAt ℝ (fun s ↦ component s r p) t :=
   (component_shape_bound (a := fun s ↦ s) (b := fun _ ↦ r) (z := t) ht hr hp
     (by fun_prop) (by fun_prop) (by simp) (by simp)).1
 
-theorem component_left_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem component_left_bound (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange)
     (hp : p ∈ Ioo (0 : ℝ) 1) :
     |deriv (fun s ↦ component s r p) t| ≤ 1000 * (1 + |log p| + |log (1-p)|)^2 :=
   (component_shape_bound (a := fun s ↦ s) (b := fun _ ↦ r) (z := t) ht hr hp
     (by fun_prop) (by fun_prop) (by simp) (by simp)).2
 
-theorem component_right_diff (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem component_right_diff (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange)
     (hp : p ∈ Ioo (0 : ℝ) 1) :
     DifferentiableAt ℝ (fun s ↦ component t s p) r :=
   (component_shape_bound (a := fun _ ↦ t) (b := fun s ↦ s) (z := r) ht hr hp
     (by fun_prop) (by fun_prop) (by simp) (by simp)).1
 
-theorem component_right_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem component_right_bound (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange)
     (hp : p ∈ Ioo (0 : ℝ) 1) :
     |deriv (fun s ↦ component t s p) r| ≤ 1000 * (1 + |log p| + |log (1-p)|)^2 :=
   (component_shape_bound (a := fun _ ↦ t) (b := fun s ↦ s) (z := r) ht hr hp

@@ -34,9 +34,18 @@ This change of coordinates and its inverse are continuous since $D>0$.
 
 ## Strong consistency of global fits
 
-For two fractional true shapes, [Lean](fractional_lean.md#local-and-global-scope)
-proves consistency in probability and the global MLE endpoint limit.
-The almost sure result below has wider scope.
+[Lean](../../lean/Asymptotics/Families/FKMLStrong.lean) proves the result
+at every fixed truth on $[-1,1]^2$, including the edges and corners.
+The sampling law is the Lebesgue density in physical coordinates.
+`Strong.held_mle` covers all 15 nonempty free subsets on one event.
+Every held value must match the truth. More generally, `Strong.attained`
+gives simultaneous attainment for every closed restriction containing
+the truth and every $n\ge3$.
+
+`Strong.consistent` compares the extended log likelihood directly with
+truth. It needs neither uniqueness nor a measurable choice among ties.
+This pointwise result gives no uniform rate for moving truths and assumes
+the ideal likelihood. A numerical fit needs a corresponding error bound.
 
 Let $\ell_n$ denote **average** log likelihood and $\theta_0$ the truth.
 Almost surely every sequence with
@@ -81,6 +90,15 @@ For each integer $j\ge1$, finitely many such ball interiors cover the part of
 $K$ at distance at least $1/j$ from the truth. Apply the strong law to their
 bounded envelopes, then intersect the probability-one events over $j$.
 This excludes every such part eventually and proves the claim.
+
+**Lean proof.** On compact parameter sets the radial bound gives
+$f_q(x)\le C/(1+x^2)$. Its three-quarter power integrates, enough to
+control $f_0|\log f_0|$ even at shape $-1$. The formal proof uses
+$\log(f_q/f_0)\le 2(\sqrt{f_q/f_0}-1)$ wherever $f_0>0$.
+Identification makes the expected square root strictly less than one
+for every incorrect candidate. The [almost-sure exclusion lemmas](../../lean/Asymptotics/Confine/Strong.lean)
+carry this gap through a finite cover. A countable sequence of radii
+then gives one event for every competitive sequence.
 
 ## Joint sample extremes, including unequal rates
 

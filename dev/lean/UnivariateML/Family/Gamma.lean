@@ -122,7 +122,7 @@ theorem profile_eq (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 < x i)
   simp only [profile, logLik, rate, log_div hk.ne' hm.ne', div_mul_cancel₀ _ hm.ne', jensenGap]
   ring
 
-private theorem hasDerivAt_logGamma {k : ℝ} (hk : 0 < k) :
+theorem hasDerivAt_logGamma {k : ℝ} (hk : 0 < k) :
     HasDerivAt (log ∘ Real.Gamma) (digamma k) k :=
   ((((hasDerivAt_Gamma_of_pos hk).log (Gamma_pos_of_pos hk).ne').differentiableAt)).hasDerivAt
 
@@ -147,7 +147,7 @@ private theorem logGamma_add_one {k : ℝ} (hk : 0 < k) :
     log (Real.Gamma (k + 1)) = log k + log (Real.Gamma k) := by
   rw [Real.Gamma_add_one hk.ne', log_mul hk.ne' (Gamma_pos_of_pos hk).ne']
 
-private theorem digamma_add_one {k : ℝ} (hk : 0 < k) :
+theorem digamma_add_one {k : ℝ} (hk : 0 < k) :
     digamma (k + 1) = k⁻¹ + digamma k := by
   have h := (hasDerivAt_logGamma (show 0 < k + 1 by positivity)).comp k
     ((hasDerivAt_id k).add_const 1)
@@ -286,7 +286,7 @@ private theorem strictConcave_of_score {f g : ℝ → ℝ}
   rw [(hd a ha).deriv, (hd b hb).deriv]
   exact hg ha hb hab
 
-private theorem maximum_of_score {f g : ℝ → ℝ}
+theorem maximum_of_score {f g : ℝ → ℝ}
     (hd : ∀ k > 0, HasDerivAt f (g k) k) (hg : StrictAntiOn g (Ioi 0))
     (hpos : ∃ a > 0, 0 < g a) (hneg : ∃ b > 0, g b < 0) :
     ∃! k, k ∈ Ioi (0 : ℝ) ∧ IsMaxOn f (Ioi 0) k := by
@@ -425,7 +425,7 @@ theorem constant_noMLE (hn : 0 < n) {c : ℝ} (hc : 0 < c) :
       (eventually_gt_atTop (logLik (fun _ : Fin n ↦ c) p.1 p.2)))).exists
   exact (not_lt_of_ge (hp (show (t, t / c) ∈ domain from ⟨ht, div_pos ht hc⟩))) hlt
 
-private theorem hasDerivAt_heldRate (x : Fin n → ℝ) (β : ℝ) {k : ℝ} (hk : 0 < k) :
+theorem hasDerivAt_heldRate (x : Fin n → ℝ) (β : ℝ) {k : ℝ} (hk : 0 < k) :
     HasDerivAt (fun t ↦ logLik x t β) (log β + avgLog x - digamma k) k := by
   unfold logLik
   convert (((((hasDerivAt_id k).mul_const (log β)).sub (hasDerivAt_logGamma hk)).add
@@ -433,7 +433,7 @@ private theorem hasDerivAt_heldRate (x : Fin n → ℝ) (β : ℝ) {k : ℝ} (hk
   · simp
   · ring
 
-private theorem digamma_strictMono : StrictMonoOn digamma (Ioi 0) := by
+theorem digamma_strictMono : StrictMonoOn digamma (Ioi 0) := by
   intro a ha b hb hab
   have h := scoreGap_strictAnti ha hb hab
   unfold scoreGap at h

@@ -88,7 +88,7 @@ theorem basePole_power (ht : t ∈ Ioo (0 : ℝ) 1) (hr : r ∈ Icc (-1 : ℝ) 1
   rwa [Real.mul_rpow (show 0 ≤ C by unfold C; positivity) (by positivity),
     ← Real.rpow_mul hp.1.le, neg_mul] at h
 
-theorem basePole_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem basePole_moment_closed (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
     (hδ : 0 < δ) : Moment (t+δ) (basePole t r) := by
   have ht' : t ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [ht.1],ht.2⟩
   have hr' : r ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hr.1],hr.2.le⟩
@@ -105,10 +105,14 @@ theorem basePole_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 
   · rw [← mul_div_assoc, mul_one]
     exact (div_lt_one hs0).mpr hs
 
-theorem smoothTerm_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
-    (hq : ∃ q ∈ Icc (1 : ℝ) 2, 1 < t * q ∧
+theorem basePole_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    (hδ : 0 < δ) : Moment (t+δ) (basePole t r) :=
+  basePole_moment_closed ⟨ht.1.le,ht.2⟩ hr hδ
+
+theorem smoothTerm_moment_at {b : ℝ} (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
+    (hq : ∃ q ∈ Icc (1 : ℝ) 2, 1 < b * q ∧
       Integrable (fun p ↦ |smoothTerm t r p| ^ q) unitLaw) :
-    Moment t (smoothTerm t r) := by
+    Moment b (smoothTerm t r) := by
   have ht' : t ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [ht.1],ht.2⟩
   have hr' : r ∈ Ioo (0 : ℝ) 1 := ⟨by linarith [hr.1],hr.2⟩
   have hr'' : r ∈ Icc (-1 : ℝ) 1 := ⟨by linarith [hr.1],hr.2.le⟩
@@ -122,5 +126,17 @@ theorem smoothTerm_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 
   · unfold smoothTerm
     rw [integral_sub he hb, integral_div, endpointScore_mean_zero ht' hr',
       basePole_mean_zero ht' hr'', zero_div, sub_zero]
+
+theorem smoothTerm_moment_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
+    (hq : ∃ q ∈ Icc (1 : ℝ) 2, 1 < t * q ∧
+      Integrable (fun p ↦ |smoothTerm t r p| ^ q) unitLaw) :
+    Moment t (smoothTerm t r) :=
+  smoothTerm_moment_at ⟨ht.1.le,ht.2⟩ hr hq
+
+theorem smoothTerm_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    (hq : ∃ q ∈ Icc (1 : ℝ) 2, 1 < t * q ∧
+      Integrable (fun p ↦ |smoothTerm t r p| ^ q) unitLaw) :
+    Moment t (smoothTerm t r) :=
+  smoothTerm_moment_wide ht ⟨hr.1.le, hr.2⟩ hq
 
 end Asymptotics.FKMLFractional

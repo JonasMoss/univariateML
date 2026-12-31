@@ -37,6 +37,12 @@ rd_link <- function(ref) paste0("[", ref, "()]")
 # roxygen treats a backtick span beginning with "r " as inline R. Emit
 # an Rd code macro for those literal spans, wherever dossier prose uses them.
 roxy <- function(lines) {
+  # Dossier links to the repository root or sibling distributions must
+  # still work after installation, when neither directory is on disk.
+  root <- "https://github.com/JonasMoss/univariateML/blob/main/"
+  siblings <- paste0(root, "univariateML-cpp/include/cppunivariate/distributions/")
+  lines <- gsub("](../../../../../", paste0("](", root), lines, fixed = TRUE)
+  lines <- gsub("\\]\\(\\.\\./(?=[a-z0-9]+/)", paste0("](", siblings), lines, perl = TRUE)
   lines <- gsub("`(r[[:space:]][^`]*)`", "\\\\code{\\1}", lines)
   paste0("#' ", lines)
 }
@@ -81,7 +87,10 @@ limit_sentence <- function(lim, model) {
     if(!is.null(configured_call))nl("; use `",configured_call,"` to fit the limit model; see [ml",lim$model,"()].") else
     if (has_target) nl("; use [ml", lim$model, "()] to fit the limit model.") else ".")
   lead <- if (identical(lim$kind, "nonexistence") && identical(lim$detect_firmness, "proved")) {
-    "The likelihood is unbounded and no finite maximum likelihood estimator exists. "
+    if (identical(lim$status, "Unattained"))
+      "The likelihood has a finite supremum that no parameter value attains. "
+    else
+      "The likelihood is unbounded and no finite maximum likelihood estimator exists. "
   } else if (identical(lim$detect_firmness, "numerical")) {
     nl("The numerical search does not establish a finite maximum above its tolerance",
        if (!is.null(target_name)) nl(" relative to the limit (", target_name, ")") else "", ". ")
@@ -149,7 +158,9 @@ required_checks <- function(model) {
   fname <- paste0("ml", model$id)
   req <- Filter(function(p) isTRUE(p$required), model$params)
   if (!length(req)) return(character())
-  checks <- c(nl("  supplied <- match.call(", fname, "_, call = as.call(c(\n",
+  # Missing required arguments need advice. Explicit NULL requests a fit.
+  # Let the shared adapter validate the call and classify its outcome.
+  c(nl("  supplied <- match.call(", fname, "_, call = as.call(c(\n",
        "    list(quote(", fname, "_), x = quote(x)), list(...))))\n"),
     "  supplied_values <- list(...)\n",
     '  names(supplied_values) <- setdiff(names(supplied), c("", "x"))\n',
@@ -177,19 +188,6 @@ required_checks <- function(model) {
          encodeString(paste0(".", if (!is.null(p$advice)) paste0(" ",p$advice) else ""),quote='"'),
          "), call. = FALSE)\n  }\n")
     }, character(1)))
-  # Use the matched names so supported positional adapter calls keep working.
-  checks <- c(checks, "  dots <- as.list(supplied)[-1L]\n")
-  # An exact held-set structural exception can be diagnosed before conversion.
-  exceptions <- Filter(function(h) !length(setdiff(unlist(h$held), holdable_names(model))), model$holds)
-  for (h in exceptions) {
-    held <- unlist(h$held)
-    conditions <- vapply(holdable_names(model), function(p) {
-      if (p %in% held) nl("!is.null(dots[[\"",p,"\"]])") else nl("is.null(dots[[\"",p,"\"]])")
-    }, "")
-    checks <- c(checks, nl("  if (", paste(conditions,collapse=" && "), ") ml_fit_stop(",
-      encodeString(h$reason, quote='"'), ", call. = FALSE)\n"))
-  }
-  checks
 }
 
 # " with `mean = mu`, `sd = sigma`" for models with an r.args map.

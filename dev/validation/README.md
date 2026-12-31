@@ -1,5 +1,8 @@
 # Validation guide
 
+Use [Checks for a change](../COMPLETION.md#checks-for-a-change) to decide
+which checks are required. This guide explains how to run and interpret them.
+
 The checks below test specific inputs, not entire parameter spaces. A pass can
 contain skips; inspect them and any permitted failures. Source and tolerances in
 the linked code govern when they differ from a report. Mathematical proofs,
@@ -8,13 +11,15 @@ are different kinds of evidence.
 
 | Check | Command | Kind of evidence | Runs in |
 |---|---|---|---|
-| [Core diagnostic sweep](diagnostics.md) (the 98 families of 2026-10-31; st, gengamma and expweibull are not in the checked-in sweep; supported holds, invalid/degenerate data) | `just cpp-test` | status/domain regression, not an existence proof | monorepo dev/full |
+| [Ten recent families](recent-families/README.md) | `just recent-families`, add `--r` or `--wasm build/js/univariateML.mjs` | evidence inventory, hold patterns and targeted outcome checks | explicit |
+| [Core diagnostic sweep](diagnostics.md) for the [included families](diagnostics-audit.cpp), holds and invalid or degenerate samples | `just cpp-test` | status and domain regression | monorepo dev/full |
 | C++ fit goldens | `just cpp-test` | agreement with independent references where present, else regression | ordinary |
 | C++ family cases: holds, limits, closed forms, score residuals | `just cpp-test` | internal identities; closed forms where derived | ordinary |
 | C++ truth tables | `just cpp-test` | independent numerical, given the README density | ordinary |
 | [d/p/q ulp distance to the truth tables](dpqr-ulp/README.md) (2026-12-22, before and after the accuracy pass) | see its README | independent numerical, tabulated points only | manual |
 | [Beta tails and quantiles with two large shapes](beta-large/references.py) | references: see the script; test: `just cpp-test` | independent numerical, 24 points | ordinary |
 | [Silent failures found and fixed in December 2026](silent-failures/README.md) | references: the scripts there; tests: `just cpp-test` | independent numerical, regression points and sweeps | ordinary |
+| [Slash uniqueness derivative bounds](../research/evaluations/2026-12-29-slash-curvature.md) | `python3 dev/research/evaluations/2026-12-29-slash-curvature.py` | exact integer comparisons for the finite part of the proof | explicit |
 | [Random d/p/q sweep](dpqr-sweep/README.md) of every base family; a clean run is not proof of accuracy | `just dpqr-sweep [--seed S --budget SECONDS] [family ...]` | random contradictions judged by a high-precision referee | ordinary, five minutes on one core |
 | [Correctly rounded d/p/q of exp, weibull and logis](../research/evaluations/2026-12-22-rounded-dpqr.md), usable as an oracle | `just cpp-test` | written proofs; independent numerical | ordinary |
 | C++ shared targets: BFGS, sampling, no-throw, CMP, tails | `just cpp-test` | internal identities, finite examples | ordinary |
@@ -24,11 +29,11 @@ are different kinds of evidence.
 | R scale equivariance, restrictions, parameter infrastructure | `just test` | internal identities; contracts | ordinary (generator test: checkout only) |
 | Codegen signature, control and example checks | `just gen` | contracts, not numerics | every regeneration |
 | Self-contained R package | `just check-standalone` | self-containment under CRAN-like conditions | extended |
-| Quality harness: likelihood, score, observed information, eight starts | `just quality` | independent numerical; multistart is not a proof | extended, needs Python tools |
+| Quality harness on stored golden estimates, including likelihood, score, observed information and eight starts | `just quality` | independent numerical comparisons without rerunning the fitter | extended, needs Python tools |
 | Truth-table regeneration | `just dpqr-truth` | produces the oracle; rewrites tracked files | extended, needs Python tools |
 | Slow-oracle sweep | `dev/research/ml-behaviour-sweep.R` | independent optimizer on finite samples | historical, needs extraDistr |
 | C++ export without R; assembly reproducibility | `dev/tools/` scripts | portability; reproducibility | extended |
-| Existence, uniqueness and limit results | dossier `## Details`, `ml-behaviour.tex`, reports | proof, where a proof is given | not a check |
+| Existence, uniqueness and limit results | dossier `## Details`, [atlas and supplement](../research/existence-atlas/README.md), [board](../BOARD.md) | follow each claim to its proof | separate mathematical review |
 
 From the repository root, keep temporary files in the worktree:
 
@@ -61,7 +66,8 @@ testthat workers, which inherit a single make job each.
 `UMVL_TEST_TIER=cran|dev|full` selects coverage. The common testthat helper
 uses `cran` when `NOT_CRAN` is absent or false and `dev` otherwise;
 `just test` explicitly defaults to `dev`, and `just test-full` selects `full`.
-Invalid tier names are errors. R CMD check uses serial tests unless the caller
+R rejects invalid tiers. CTest uses the value as a label filter, so check
+the selected test count. R CMD check uses serial tests unless the caller
 sets `TESTTHAT_PARALLEL=true`; local recipes use four testthat workers.
 The package's `Config/testthat/start-first` field brings the costly test files
 forward in the existing queue.
@@ -238,8 +244,35 @@ Under CRAN conditions [special.R](../../bindings/r/tests/testthat/test_special.R
 uses `skip_on_cran`; optional `sn` comparison skips if `{sn}` is absent. Some
 repository-source tests skip if dossiers or codegen are unavailable. The
 [step-5 record](../research/evaluations/2026-10-30-r-standalone-report.md)
-identifies the actual skips in that run. An absent fixture may silently omit a
-family in generated d/p/q/r tests; count coverage separately.
+identifies the actual skips in that run. The [assembly script](../../bindings/r/scripts/assemble_package.R)
+parses each family and modifier truth table with the same JSON settings
+as the tests and stores the complete lists together in an xz-compressed
+`truth.rds`. The standalone check [compares every table](../tools/r-check-truth-bundle.R)
+in the unpacked archive with the canonical JSON, including the set of keys.
+To check just this step after `just regen`, run
+`Rscript dev/tools/r-check-truth-bundle.R univariateML-r`. The checkout
+override still reads each family's JSON directly.
+
+### Structural hold checks
+
+The [completion rule](../COMPLETION.md#no-mle-or-unsupported) determines
+the public outcome. After `just regen` and `just js-build`, run the
+regression from the repository root.
+
+```sh
+just hold-check
+```
+
+The [R](../../bindings/r/tests/testthat/test_structural_holds.R) and
+[JavaScript](../../bindings/js/stop-test.mjs) tests replay every base hold exception on the
+family's frozen sample, tied extrema and constant data, holding the
+corresponding frozen coefficients. They check the typed stop and reason,
+then reject empty and nonfinite data on the same hold set. JavaScript
+checks both omitted and explicit `null` arguments.
+The [Python test](../tools/test_regimes.py) independently checks the original endpoint
+regimes from [#173](https://github.com/JonasMoss/univariateML/issues/173)
+so a deleted declaration cannot silently narrow both sweeps. These examples
+test dispatch. The mathematical claim still needs its proof.
 
 ## Extended numerical audits
 
@@ -321,7 +354,9 @@ it requires Boost headers and has no family selector. The script uses a
 private directory under the shared cache. `bash dev/tools/r-assembly-reproducibility.sh`
 generates twice and diffs source content, excluding compiler
 products; it does not prove reproducible tarball metadata. `python3 dev/tools/check_links.py`
-checks local Markdown link targets, not remote links or mathematical claims.
+checks local Markdown destinations and reports retired targets separately.
+It skips section fragments and remote links. The [retirement list](retired-evaluations.txt)
+explains how to recover historical files.
 See the [C++ export](../research/evaluations/2026-10-30-cpp-standalone-report.md)
 and [R assembly](../research/evaluations/2026-10-30-r-standalone-report.md) records.
 
@@ -372,10 +407,9 @@ Alternatives considered:
 
 ## Interpreting fitting evidence
 
-Existence is a property of a sample and parameter space. Proofs and unresolved
-conditions belong in each dossier's `## Details`, [ml-behaviour.tex](../research/ml-behaviour.tex),
-and the [hold](../research/evaluations/2026-10-30-holds-bbinom-report.md)
-and [limit](../research/evaluations/2026-10-29-p0b.md) reports. A finite
+Existence is a property of a sample and parameter space. State the result
+and unresolved conditions in the dossier's `## Details` and link the
+[mathematical evidence](../COMPLETION.md#mathematical-results). A finite
 candidate, optimizer convergence or a small score does not prove existence.
 A proof of globality needs appropriate inequalities, bounds or exhaustive
 finite enumeration. An eight-start oracle can expose a better candidate but
@@ -468,8 +502,9 @@ percentages or replace the independent numerical and inference audits above.
   `just regen`, source build including vignettes/manual, and
   `R CMD check --as-cran` via rcmdcheck. Errors and warnings fail; notes remain
   visible in logs. The check uses the CRAN test tier, not the full oracle suite.
-  Tarballs, check logs and environment records are retained for 14 days, including
-  on failure. It does not test old R releases, R-devel or CRAN's infrastructure.
+  The workflow retains check logs, golden drift and environment records for
+  14 days, including on failure. Source tarballs stay on the runner.
+  It does not test old R releases, R-devel or CRAN's infrastructure.
 - [site](../../.github/workflows/site.yaml): Ubuntu, Emscripten 6.0.13 (matching
   the workstation), locked npm dependencies and Node 22.23.4; `just js-build`,
   `just js-test`, `just site-check`. Caches cover SDK downloads, npm downloads and
@@ -506,8 +541,9 @@ computational tradeoffs and unresolved guarantees.
 Preserve the reasons for material choices and changes. Retain significant
 rejected or reverted approaches when they explain the current design, with
 dated decisions and links to commits, derivations, reproducers or benchmarks.
-Recover lasting conclusions from existing reports into current documentation;
-keep the original evidence accessible. Important findings must not exist only
+Recover lasting conclusions from existing reports into current documentation.
+Git history keeps the original evidence; the [working rules](../../AGENTS.md#working-rules)
+say what stays in the tree. Important findings must not exist only
 in chat, task summaries, ignored build output or temporary files.
 
 An apparent overlap with Boost or another implementation is not evidence that
@@ -515,22 +551,18 @@ custom code is redundant. Before replacing it, establish its contract, protected
 cases, rationale and comparison evidence. Record unknown rationale as unknown.
 Keep layout moves separate from changes to numerical behavior.
 
-Validation records state the tested source revision, commands, environment,
-workloads or seeds, tolerances and results. Distinguish passes, failures,
-permitted failures, skips and missing coverage. Golden regression, internal
-identities, independent numerical comparisons and mathematical proofs support
-different claims. Inference additionally needs checks of coverage or test
-calibration under its stated assumptions; likelihood agreement alone is
-insufficient.
+Use the [completion rules](../COMPLETION.md#keeping-evidence) for the run
+record and for checking that a result remains reproducible after cleanup.
 
 ## Changed-family checks
 
 `just test-changed [base]` defaults to `main` and includes
 committed changes since the merge base, working-tree changes and untracked files.
-`just test-changed main --dry-run` explains selection without building. Family
-folders in the core and common/R bindings select their family; reverse literal
-header includes add dependent families transitively. Dossier edits count because
-their front matter generates bindings and fixtures. Shared implementation,
+`just test-changed origin/main --dry-run` explains selection without building.
+Family folders in the core and common/R bindings select families with an
+`mle.hpp`. Reverse literal header includes add dependent families transitively.
+Check the selection for a probability-only dossier, whose front matter can
+change generated bindings without selecting a fitter. Shared implementation,
 generator, harness and build changes select all families and use the ordinary
 recipes. Documentation outside dossiers selects nothing.
 
@@ -549,8 +581,9 @@ This is an iteration shortcut, not merge validation. It never runs relations,
 the site, independent quality oracles, or cross-family R files outside the
 listed loops; a family-only selection also omits C++ shared targets. Include
 relationships follow implementation headers; cross-family comparison tests that
-include the umbrella header remain full-suite coverage. Run
-the ordinary suites and any task-specific checks before finishing a change.
+include the umbrella header remain full-suite coverage. Follow the
+[test protocol](../COMPLETION.md#checks-for-a-change) for family work,
+shared changes and integration.
 
 ## Fitter log-likelihood seam
 
@@ -571,8 +604,10 @@ python3 dev/validation/seam-check.py --family beta,binom \
   --output build/scratch/seam-check/selected.jsonl
 ```
 
-`--case INDEX` restricts the archived replay (repeatable), `--timeout SECONDS`
-sets the audit guard, and `--no-long-double` builds the double-width variant.
+`--case INDEX` selects an archive record and `--golden FAMILY` selects a
+golden sample. Repeat or combine the options to replay just those inputs.
+`--timeout SECONDS` sets the audit guard and `--no-long-double` builds the
+double-width variant.
 JSONL records retain data, holds, returned coefficients, density sums and
 independent attributions. Adjacent summary and provenance JSON record counts
 and source identity. Each invocation regenerates the requested output from
@@ -629,6 +664,18 @@ flags. The baselines of master `8a702cc2` (native and double-only, 13,754 cases 
 two native runs identical) are stored with the
 [baseline report](../research/evaluations/2026-11-12-fit-snapshot-report.md).
 
+For the four inputs expected by `just strict`, run the following from the
+same checkout. Check provenance, nonempty case counts and matching keys
+between the two precision modes for each pair before judging them.
+
+```sh
+python3 dev/validation/fit-snapshot.py --output build/snapshots/native
+python3 dev/validation/fit-snapshot.py --output build/snapshots/double --no-long-double
+python3 dev/validation/fit-snapshot.py --output build/snapshots/routes-native --modifier-routes
+python3 dev/validation/fit-snapshot.py --output build/snapshots/routes-double --modifier-routes --no-long-double
+just strict
+```
+
 Where an adapter reports the shared outcome
 ([consolidation plan](../design/consolidation.md), step 4), a record also
 holds it, the family's raw status and whether the adapter overrode a core
@@ -661,6 +708,16 @@ Each argument is one precision mode: snapshot directories or stored
 family's coordinates, so a held window bound is not looked for among its
 estimates.
 
+Each supplied part must exist and contain cases. Case keys (family, source
+and case) must be unique across the parts of one mode. For a paired run,
+the two modes must use distinct files with identical keys, input fingerprints
+and recorded inputs.
+The judge checks precision labels when present, reports each mode's count
+and refuses incomplete comparisons before updating the known list. For
+targeted runs, supply matching subsets or just the native snapshot. Check
+the requested scope separately, since both modes could omit the same cases.
+Run `python3 dev/validation/test_fit_judge.py` for the input checks.
+
 Failures are compared with `strict-known.json`: one not listed makes the run
 fail; a listed one that passes is reported and removed with `--prune`. Adding
 entries (`--add <card>`, `--match REGEX` to restrict, `--finding SLUG` to group
@@ -676,10 +733,15 @@ sample (TASK-214.3).
 
 ### Strict layer: checks with a density or a refinement
 
-Four more checks judge the same snapshots, with the same arguments, list and
-ratchet; `just strict` runs them all. The first three read only the snapshot
+Four more checks judge the same snapshots with the same arguments, list and
+ratchet. `just strict` runs them all. The first three read only the snapshot
 and rebuild every input with `fit-snapshot.py`'s own `cases()`, verifying the
 recorded input hash.
+
+The density and seam probes reuse the first lambda passed to
+`check_dpqr_truth` in each family's `test.cpp`. Run
+`python3 dev/validation/test_density_adapters.py` to check coverage and
+the expansion of local namespace aliases before compiling the probes.
 
 - `fit-density.py` (`density`): every estimate's `logLik`, every limit stop's
   `limit_loglik` at its `limit_estimates` where the limit model has a C++
@@ -780,8 +842,10 @@ recorded input hash.
   In `--records` output, `seconds` measures each record's original computation.
 - `strict-seam.py` (`seam`, `seam-open`) runs `seam-check.py` in each mode into
   `build/strict/seam/` and judges its records. A disagreement or a support
-  violation fails. An archived fit without a terminal result is retried with
-  the snapshot's 300 s guard and fails if it remains unresolved.
+  violation fails. A fit from the archive or a golden sample without a
+  terminal result after 30 s is retried once with the snapshot's 300 s guard
+  and fails if it remains unresolved. Run
+  `python3 dev/validation/test_strict_seam.py` to check selection and retries.
   `build/strict/seam.sqlite3` stores completed probes keyed by the individual
   input, the family's reference sources, the shared reference tools and the
   guard. The C++ probe key covers the compiler, flags and preprocessed source

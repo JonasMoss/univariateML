@@ -1,5 +1,9 @@
 # Global FKML certificates with both shapes free
 
+The [double-contact interval proof](contact_fit.md#both-endpoints-in-contact)
+also covers asymmetric samples outside these analytic tests. It verifies
+local strictness and uses the global search to exclude competitors.
+
 For a nonconstant sample with span $W$, the uniform on that span has
 likelihood $W^{-n}$. Each test below is sufficient for this to be the
 **unique** maximum over all locations, positive scales and $[-1,1]^2$.
@@ -105,8 +109,8 @@ than $1+10^{-12}$. These bounds control likelihood alone.
 
 ## Computation
 
-[The C++ tests](global_uniform.hpp) use the integer representation of
-binary64 in units of $2^{-1074}$ from [holds.hpp](holds.hpp).
+[The C++ tests](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/global_uniform.hpp) use the integer representation of
+binary64 in units of $2^{-1074}$ from [holds.hpp](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/holds.hpp).
 For raw distance $T$ from the minimum the put comparison is
 $2W\sum_i(T-T_i)_+\ge nT^2$, with equality required at the maximum.
 The sum advances by prefix count times gap. Distances are below

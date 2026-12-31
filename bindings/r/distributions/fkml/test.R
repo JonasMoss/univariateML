@@ -16,3 +16,61 @@ test_that("FKML respects contact density and uses the R uniform stream", {
   set.seed(114)
   expect_identical(x, qfkml(runif(10), 0, 1, -.5, .5))
 })
+
+test_that("FKML distinguishes global comparison, local accuracy and interruption", {
+  set.seed(114)
+  x <- rnorm(30)
+  fit <- mlfkml(x)
+  expect_true(attr(fit, "certified"))
+  expect_true(attr(fit, "unique"))
+  expect_equal(as.numeric(logLik(fit)), -44.5238002258195, tolerance=1e-10)
+  expect_equal(sum(dml(x, fit, log=TRUE)), as.numeric(logLik(fit)), tolerance=1e-10)
+  expect_error(mlfkml(x, iterlim=1), class="univariateML_budget")
+  stop <- tryCatch(mlfkml(x, iterlim=25), univariateML_budget=identity)
+  expect_s3_class(stop, "univariateML_budget")
+  expect_equal(nrow(stop$candidates), 1L)
+  expect_lte(stop$loglik_lower, as.numeric(logLik(fit)) + 1e-9)
+  expect_gte(stop$loglik_upper, as.numeric(logLik(fit)) - 1e-9)
+  expect_match(stop$message, "iterlim")
+
+  y <- c(-.5, .2, -.3, 1.5, .7, -1, .35, -.1, -.9, .6, .7, 1.9)
+  local <- suppressWarnings(mlfkml(y, a=-.125))
+  expect_identical(attr(local, "fixed"), "a")
+  expect_false(attr(local, "certified"))
+  expect_identical(attr(local, "unique"), NA)
+  expect_equal(as.numeric(logLik(local)), sum(dml(y, local, log=TRUE)), tolerance=1e-10)
+})
+
+test_that("FKML reports collapse, held shapes and the uniform location interval", {
+  x <- c(0, 1, 2)
+  expect_no_warning(fit <- mlfkml(x))
+  expect_length(attr(fit, "restricted"), 0L)
+  expect_true(attr(fit, "unique"))
+  expect_equal(as.numeric(fit), c(1,1,1,1))
+  expect_no_warning(flat <- mlfkml(x, sigma=2))
+  expect_true(attr(flat, "certified"))
+  expect_false(attr(flat, "unique"))
+  axis <- attr(flat, "maximizer_set")$pieces[[1]]$axes[[1]]
+  expect_equal(c(axis$lower, axis$upper), c(0, 2))
+  held <- mlfkml(x, a=1, b=1)
+  expect_length(attr(held, "restricted"), 0L)
+  expect_equal(attr(logLik(held), "df"), 2)
+  expect_equal(as.numeric(held), as.numeric(fit))
+  expect_error(mlfkml(c(0,1,1)), "scale collapse")
+  expect_error(mlfkml(x, a=1.1))
+  expect_error(mlfkml(x, sigma=0))
+  expect_error(mlfkml(x, sigma=.1, a=1, b=1))
+})
+
+test_that("FKML applies all 15 choices of free coordinates at a tied contact", {
+  x <- c(0,0,.1,.2,.5,2,4,5)
+  h <- list(mu=1, sigma=1, a=1, b=-.25)
+  for (mask in 0:14) {
+    args <- h[as.logical(intToBits(mask)[1:4])]
+    fit <- suppressWarnings(do.call(mlfkml, c(list(x=x), args)))
+    expect_setequal(attr(fit, "fixed"), names(args))
+    for (key in names(args)) expect_identical(fit[[key]], args[[key]])
+    expect_equal(fit[["a"]], 1)
+    expect_equal(as.numeric(logLik(fit)), sum(dml(x, fit, log=TRUE)), tolerance=1e-10)
+  }
+})

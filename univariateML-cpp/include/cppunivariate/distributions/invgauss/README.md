@@ -146,3 +146,5 @@ shape instead maximizes the likelihood at that exact supplied value.
 
 The [exact binary64 experiment](../../../../../dev/validation/rounding/exact.md)
 checks rounding of the free coefficients for each nonempty free subset.
+The [native reciprocal pilot](../../../../../dev/validation/rounding/native/inverse64.md)
+checks the resulting words in Lean using the original observation words.

@@ -132,6 +132,11 @@ replacement from a population of $N$ items containing $K$ successes.
 Observations are independent repetitions with the population restored
 between repetitions.
 
+## Correct rounding research
+
+[Exact urn winners and Lean checks for all nine fits](../../../../../dev/validation/rounding/native/urn64.md)
+describes a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 Holding the population and draw count estimates its integer composition.

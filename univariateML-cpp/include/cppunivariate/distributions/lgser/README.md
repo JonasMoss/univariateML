@@ -190,3 +190,6 @@ The logarithmic mean map has relative condition number asymptotic to `1/(1-theta
 
 The [binary64 verification experiment](../../../../../dev/validation/rounding/scores.md)
 checks the free coefficient using exact integer counts and interval score signs.
+The [native rounding pilot](../../../../../dev/validation/rounding/native/lgser64.md)
+replays integer counts and logarithm enclosures in Lean, including cases
+where an interior optimum rounds to one.

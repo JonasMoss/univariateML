@@ -97,3 +97,8 @@ The discrete uniform distribution assigns equal probability to each integer betw
 ## Details
 
 A free endpoint is estimated by its sample extreme. A held endpoint specifies a known integer limit and must contain the entire sample. Equal endpoints are allowed: a constant sample with both endpoints free gives a point mass at that integer. With both endpoints held, fitting evaluates the specified law after checking compatibility.
+
+## Exact endpoint replay
+
+The [endpoint validation pilot](../../../../../dev/validation/rounding/native/uniform64.md)
+checks the joint and single-hold fits against Lean likelihood theorems.

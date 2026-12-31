@@ -396,7 +396,7 @@ private theorem powerPenalty_convex {p w : ℝ} (hp : 1 ≤ p) (hw : w ∈ Ioo (
   linarith [hingePower_Jensen hp hw.1 ha hb hab (u := -u) (v := -v),
     hingePower_Jensen hp (sub_pos.mpr hw.2) ha hb hab (u := u) (v := v)]
 
-private theorem powerPenalty_strictConvex {p w : ℝ} (hp : 1 < p)
+theorem powerPenalty_strictConvex {p w : ℝ} (hp : 1 < p)
     (hw : w ∈ Ioo (0 : ℝ) 1) : StrictConvexOn ℝ univ (powerPenalty p w) := by
   refine ⟨convex_univ,fun u _ v _ huv a b ha hb hab ↦ ?_⟩
   simp only [smul_eq_mul, powerPenalty_hinges (zero_lt_one.trans hp)]
@@ -550,10 +550,10 @@ theorem heldWidth (hn : 0 < n) (x : Fin n → ℝ) {p w s : ℝ}
   intro d hd
   exact hsc.eq_of_isMaxOn hd hmax (mem_univ d) (mem_univ c)
 
-private def weightedLoss (x : Fin n → ℝ) (p w c : ℝ) : ℝ :=
+def weightedLoss (x : Fin n → ℝ) (p w c : ℝ) : ℝ :=
   ∑ i, powerPenalty p w (x i-c)
 
-private theorem fixedSkew_profile {x : Fin n → ℝ} {p w s : ℝ}
+theorem fixedSkew_profile {x : Fin n → ℝ} {p w s : ℝ}
     (hw : w ∈ Ioo (0 : ℝ) 1) (hs : 0 < s) (c : ℝ) :
     fixedSkewLogLik x p w (c,s) = -(n : ℝ)*log s - weightedLoss x p w c / s^p := by
   have hterm (i : Fin n) : powerPenalty p w ((x i-c)/s) = powerPenalty p w (x i-c) / s^p := by
@@ -583,7 +583,7 @@ private theorem weightedLoss_pos {x : Fin n → ℝ} {p w c : ℝ} (hp : 0 < p)
     (Finset.single_le_sum (f := fun j ↦ powerPenalty p w (x j-c))
       (fun _ _ ↦ penalty_nonneg hw) (Finset.mem_univ i))
 
-private theorem scaleForLoss_max (hn : (0 : ℝ) < n) {p T : ℝ} (hp : 0 < p)
+theorem scaleForLoss_max (hn : (0 : ℝ) < n) {p T : ℝ} (hp : 0 < p)
     (hT : 0 < T) :
     let s := (p*T/n)^p⁻¹
     0 < s ∧ ∀ u > 0, -(n : ℝ)*log u-T/u^p ≤ -(n : ℝ)*log s-T/s^p := by

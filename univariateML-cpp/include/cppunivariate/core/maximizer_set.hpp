@@ -47,7 +47,7 @@ struct Box {
   std::array<CountOrder, 4> order{};
   std::uint8_t order_size = 0;
 };
-enum class RelationForm { Product, PartOverSum, CountRatio, Semicircle, AdjacentBinomial };
+enum class RelationForm { Product, PartOverSum, CountRatio, Semicircle, AdjacentBinomial, TwoRankOdds };
 struct Level {
   double value = 0;
   std::uint64_t numerator = 0, denominator = 0;
@@ -61,7 +61,20 @@ struct Relation {
   std::uint8_t driver = 0, dependent = 1;
   bool complement_driver = false, complement_dependent = false;
 };
-struct Piece { std::variant<Points, Box, Relation> value; };
+// A half-infinite lattice in one public coordinate. Values on the wire
+// are rounded representatives of first + k * spacing, k = 0, 1, ...
+struct Progression {
+  double first, spacing;
+  bool valid() const {
+    return std::isfinite(first) && spacing>0 && std::isfinite(spacing);
+  }
+  bool contains(double x) const {
+    if (!valid() || !std::isfinite(x) || x<first) return false;
+    const double k=std::round((x-first)/spacing);
+    return std::fma(k,spacing,first)==x;
+  }
+};
+struct Piece { std::variant<Points, Box, Relation, Progression> value; };
 enum class MaxsetStatus { Ok, Empty, Invalid, Capacity };
 
 inline double maxset_zero(double value) { return value == 0 ? 0 : value; }
@@ -177,6 +190,14 @@ inline double relation_level(const Relation& r) {
       static_cast<double>(r.level.denominator) : r.level.value;
 }
 
+// log(n1/n2) for two positive rank frequencies. Subtract in the
+// integer domain so nearly equal counts retain their difference.
+inline double rank_log_odds(const Level& level) {
+  const auto n = level.numerator, d = level.denominator;
+  return n >= d ? std::log1p(static_cast<double>(n - d) / d)
+                : -std::log1p(static_cast<double>(d - n) / n);
+}
+
 inline double relation_solve(const Relation& r, double x) {
   if (r.form == RelationForm::Semicircle) {
     const double a = r.anchors[0], b = r.anchors[1];
@@ -210,6 +231,11 @@ inline double relation_solve(const Relation& r, double x) {
       return x * (static_cast<double>(r.level.denominator - r.level.numerator) /
                   static_cast<double>(r.level.numerator));
     return x * ((1 - level) / level);
+  }
+  if (r.form == RelationForm::TwoRankOdds) {
+    if (x == -1) return 0;
+    if (x == maxset_inf) return std::copysign(maxset_inf, rank_log_odds(r.level));
+    return rank_log_odds(r.level) / std::log1p(1 / (1 + x));
   }
   if (r.form == RelationForm::AdjacentBinomial)
     return level / ((x - r.anchors[0]) + level);
@@ -312,6 +338,12 @@ inline MaxsetStatus normalize(Relation& r, std::size_t dimension) {
         r.axes[r.driver] = interval(static_cast<double>(lo * n), static_cast<double>(hi * n), true, true, true);
         r.axes[r.dependent] = interval(static_cast<double>(lo * d), static_cast<double>(hi * d), true, true, true);
       }
+      break;
+    case RelationForm::TwoRankOdds:
+      if (x.integer || y.integer || x.range.lower < -1 ||
+          (x.range.lower == -1 && x.range.lower_closed) ||
+          !r.level.numerator || !r.level.denominator ||
+          r.level.numerator == r.level.denominator) return MaxsetStatus::Invalid;
       break;
     case RelationForm::AdjacentBinomial:
       if (!x.integer || y.integer || !std::isfinite(r.anchors[0]) ||
@@ -454,6 +486,13 @@ struct MaximizerSet {
     return MaxsetStatus::Ok;
   }
 
+  MaxsetStatus add_progression(Progression p) {
+    if (dimension!=1 || !p.valid()) return MaxsetStatus::Invalid;
+    if (size>=pieces.size()) return MaxsetStatus::Capacity;
+    pieces[size++].value=p;
+    return MaxsetStatus::Ok;
+  }
+
   MaxsetStatus add_box(Box box) {
     if (!valid_dimension()) return MaxsetStatus::Invalid;
     const auto status = normalize(box, dimension);
@@ -480,6 +519,7 @@ struct MaximizerSet {
     for (std::size_t k = 0; k < size; ++k) {
       const auto& piece = pieces[k].value;
       Coordinates point;
+      if (std::holds_alternative<Progression>(piece)) return false;
       if (const auto* points = std::get_if<Points>(&piece)) {
         if (points->size != 1) return false;
         point = points->values[0].estimate;
@@ -521,6 +561,8 @@ struct MaximizerSet {
         }
       } else if (const auto* box = std::get_if<Box>(&piece)) {
         if (cppunivariate::contains(*box, coordinates, dimension)) return true;
+      } else if (const auto* p = std::get_if<Progression>(&piece)) {
+        if (dimension==1 && p->contains(coordinates.values[0])) return true;
       } else if (const auto* relation = std::get_if<Relation>(&piece)) {
         if (relation->driver >= dimension || relation->dependent >= dimension) return false;
         bool match = true;
@@ -569,6 +611,14 @@ struct MaximizerSet {
           if (keep) selected.values[selected.size++] = point;
         }
         status = result.add_points({selected.values.data(), selected.size});
+      } else if (const auto* p = std::get_if<Progression>(&pieces[k].value)) {
+        if (dimension!=1 || !p->valid()) return MaxsetStatus::Invalid;
+        if (!holds[0]) status=result.add_progression(*p);
+        else if (p->contains(*holds[0])) {
+          Point point;
+          point.estimate.values[0]=*holds[0];
+          status=result.add_points({&point,1});
+        } else status=MaxsetStatus::Empty;
       } else if (const auto* box = std::get_if<Box>(&pieces[k].value)) {
         Box selected = *box;
         bool keep = true;
@@ -622,6 +672,12 @@ struct MaximizerSet {
             auto inverse = selected;
             std::swap(inverse.level.numerator, inverse.level.denominator);
             x = other = relation_solve(inverse, y);
+          } else if (selected.form == RelationForm::TwoRankOdds) {
+            if (y == 0) continue;
+            const double a = rank_log_odds(selected.level) / y;
+            if (!(a > 0)) continue;
+            x = other = 1 / std::expm1(a) - 1;
+            if (x <= -1 || !std::isfinite(x)) return MaxsetStatus::Invalid;
           } else if (selected.form == RelationForm::AdjacentBinomial) {
             const double size = std::round(selected.anchors[0] +
                 relation_level(selected) * ((1 - y) / y));
@@ -697,6 +753,10 @@ struct MaximizerSet {
             [](const Point& first, const Point& second) {
               return first.estimate.values < second.estimate.values;
             });
+      }
+      if (const auto* p = std::get_if<Progression>(&a.value)) {
+        const auto& q = std::get<Progression>(b.value);
+        return std::tie(p->first,p->spacing)<std::tie(q.first,q.spacing);
       }
       const auto* box = std::get_if<Box>(&a.value);
       const auto* other_box = std::get_if<Box>(&b.value);

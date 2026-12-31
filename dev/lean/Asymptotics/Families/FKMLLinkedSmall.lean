@@ -1,6 +1,7 @@
 module
 
-public import Asymptotics.Families.FKMLHeldWindow
+public import Asymptotics.Families.FKMLJointJacobian
+public import Asymptotics.Basic.RelativeArgmax
 import Mathlib.Tactic
 
 set_option linter.style.header false
@@ -13,7 +14,7 @@ power of the rescaled inverse gaps tends to zero. This ensures strict
 support and controls the change of the centered inverse score.
 
 ## Deviations
-The two shapes are strictly fractional and have distinct exponents.
+The slower shape may be critical. The faster shape is strictly fractional.
 Tightness of the displacement on the faster scale is assumed.
 -/
 
@@ -26,7 +27,11 @@ namespace Asymptotics.FKMLLinked
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {t r p : ℝ}
 
-private theorem small_power (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
+private theorem gap_pos_closed (ht : t ∈ Ico (1/2:ℝ) 1) (hr : r ∈ Frac)
+    {x : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) : 0 < gap t r x :=
+  (gap_inside (by linarith [ht.1] : 0 < t) (by linarith [hr.1] : 0 < r) hx).1
+
+private theorem small_power (s : IIDSample P unitLaw) (ht : t ∈ Ico (1/2:ℝ) 1) (hr : r ∈ Frac)
     (hp : ∀ j w, s.obs j w ∈ Ioo (0 : ℝ) 1) (hp0 : 0 < p)
     (hpt : t * p < 1) (hpr : 1 < r * p) :
     Tendsto (fun i : ℕ × Ω ↦ ∑ j ∈ Finset.range i.1,
@@ -45,9 +50,9 @@ private theorem small_power (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r 
       (show r ∈ Icc (-1 : ℝ) 1 from ⟨by linarith [hr.1], hr.2.le⟩) ⟨hx.1.le, hx.2⟩
     have h₂ := inv_anti₀ (rpow_pos_of_pos hx.1 t) h₁
     unfold f
-    rw [Real.norm_eq_abs, abs_of_pos (rpow_pos_of_pos (inv_pos.mpr (Path.gap_pos' ht hr hx)) p),
+    rw [Real.norm_eq_abs, abs_of_pos (rpow_pos_of_pos (inv_pos.mpr (gap_pos_closed ht hr hx)) p),
       rpow_neg hx.1.le, rpow_mul hx.1.le, ← inv_rpow (rpow_pos_of_pos hx.1 t).le]
-    exact rpow_le_rpow (inv_pos.mpr (Path.gap_pos' ht hr hx)).le h₂ hp0.le
+    exact rpow_le_rpow (inv_pos.mpr (gap_pos_closed ht hr hx)).le h₂ hp0.le
   have hmean : Tendsto (fun i : ℕ × Ω ↦ empiricalMean s f i.1 i.2) (highProbability P)
       (𝓝 (∫ x, f x ∂unitLaw)) := by
     rw [Metric.tendsto_nhds]
@@ -67,7 +72,7 @@ private theorem small_power (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r 
     ← div_eq_mul_one_div, Finset.sum_div]
   apply Finset.sum_congr rfl
   intro j _
-  exact (Real.div_rpow (inv_pos.mpr (Path.gap_pos' ht hr (hp j i.2))).le
+  exact (Real.div_rpow (inv_pos.mpr (gap_pos_closed ht hr (hp j i.2))).le
     (rpow_pos_of_pos hn' r).le p).symm
 
 private theorem reciprocal_step {d R y u : ℝ} (hd : 0 < d) (hR : 0 < R) (hy : 0 < y)
@@ -93,7 +98,7 @@ private theorem reciprocal_step {d R y u : ℝ} (hd : 0 < d) (hR : 0 < R) (hy : 
   nlinarith [mul_le_mul_of_nonneg_right hu (mul_pos hd hy).le,
     mul_lt_mul_of_pos_left h2 hR, mul_le_mul_of_nonneg_left (abs_le.mp hu).1 hR.le]
 
-theorem small_shift (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
+theorem small_shift_closed (s : IIDSample P unitLaw) (ht : t ∈ Ico (1/2:ℝ) 1) (hr : r ∈ Frac)
     (hlt : t < r) (hp : ∀ j w, s.obs j w ∈ Ioo (0 : ℝ) 1)
     {Y : ℕ → Ω → ℝ} (hb : BoundedInProbability P Y) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ i in highProbability P,
@@ -108,10 +113,10 @@ theorem small_shift (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac
   have ht' : t*p < 1 := by unfold p; rw [← mul_div_assoc,mul_one]; exact (div_lt_one hu).mpr htu
   have hr' : 1 < r*p := by unfold p; rw [← mul_div_assoc,mul_one]; exact (one_lt_div hu).mpr hur
   have small := small_power s ht hr hp hp0 ht' hr'
-  have hbase := (basePole_moment ht hr (sub_pos.mpr hlt)).small s
+  have hbase := (basePole_moment_closed ht hr (sub_pos.mpr hlt)).small s
   rw [add_sub_cancel] at hbase
   let β := 1/t-1
-  have hβ : 0 < β := sub_pos.mpr (exponent ht).1
+  have hβ : 0 < β := sub_pos.mpr ((one_lt_div (by linarith [ht.1] : 0 < t)).mpr ht.2)
   apply highProbability_of_bounded hb
   intro R hR
   have hz := (small.const_mul (β * (2*R))).add hbase.abs
@@ -124,7 +129,7 @@ theorem small_shift (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac
   let x j := gap t r (s.obs j i.2)
   let f j := (x j)⁻¹ / d
   have hd := rpow_pos_of_pos (Nat.cast_pos.mpr hn : 0 < (i.1:ℝ)) r
-  have hx (j) : 0 < x j := Path.gap_pos' ht hr (hp j _)
+  have hx (j) : 0 < x j := gap_pos_closed ht hr (hp j _)
   have hf (j) : 0 < f j := div_pos (inv_pos.mpr (hx j)) hd
   have hs (j) (hj : j ∈ Finset.range i.1) : f j < 1 / (2*R+1) := by
     have h : (f j)^p < (1/(2*R+1))^p := (Finset.single_le_sum
@@ -149,5 +154,14 @@ theorem small_shift (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac
   simpa only [sub_add_cancel] using abs_add_le
     ((∑ j ∈ Finset.range i.1, F j) / d - (∑ j ∈ Finset.range i.1, G j) / d)
     ((∑ j ∈ Finset.range i.1, G j) / d)
+
+theorem small_shift (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
+    (hlt : t < r) (hp : ∀ j w, s.obs j w ∈ Ioo (0 : ℝ) 1)
+    {Y : ℕ → Ω → ℝ} (hb : BoundedInProbability P Y) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ i in highProbability P,
+      Interior t r (fun j ↦ s.obs j i.2) i.1 (Y i.1 i.2 / (i.1 : ℝ)^r) ∧
+      |∑ j ∈ Finset.range i.1, poleTerm t r (s.obs j i.2) (Y i.1 i.2 / (i.1 : ℝ)^r)| ≤
+        ε * (i.1 : ℝ)^r :=
+  small_shift_closed s ⟨ht.1.le,ht.2⟩ hr hlt hp hb hε
 
 end Asymptotics.FKMLLinked

@@ -269,6 +269,22 @@ TEST_CASE("bbinom: fully held and both-shape-held integer profiles") {
  }
 }
 
+TEST_CASE("bbinom: held shapes cross the old cap without a size scan") {
+  const auto mixed=fit({0,2,3},kNaN,2,1e9);
+  REQUIRE(mixed.status==cppunivariate::BbinomStatus::Ok);
+  CHECK(mixed.size==833333334);
+  CHECK(cppunivariate::outcome(mixed).certified);
+  CHECK(cppunivariate::outcome(mixed).unique);
+  const auto tied=fit({1,1},kNaN,1,100000001);
+  CHECK(tied.maximizers.size==1);
+  REQUIRE(tied.stop_detail.candidates.size()==2);
+  CHECK(tied.stop_detail.candidates[0].coef[0]==100000000);
+  CHECK(tied.stop_detail.candidates[1].coef[0]==100000001);
+  const auto unresolved=fit({0,2,3},kNaN,2,4);
+  CHECK_FALSE(cppunivariate::outcome(unresolved).certified);
+  CHECK_FALSE(cppunivariate::outcome(unresolved).uniqueness_known);
+}
+
 TEST_CASE("bbinom: P3 unfinished optimizer is a failure") {
   auto g=mltest::load_distribution_golden("bbinom");
   const std::vector<int> values(g.data.begin(),g.data.end());
@@ -299,7 +315,9 @@ TEST_CASE("bbinom: held beta free size certificates") {
   CHECK(fit(std::vector<int>{3,3}, kNaN, kNaN, 2).status == cppunivariate::BbinomStatus::PointMass);
   CHECK(fit(std::vector<int>{0,0}, kNaN, kNaN, 2).status == cppunivariate::BbinomStatus::Unidentified);
   CHECK(fit(x, kNaN, kNaN, 1e9).status == cppunivariate::BbinomStatus::Ok);
-  CHECK_FALSE(fit(x, kNaN, kNaN, 1e9).certified);
+  const auto distant=fit(x,kNaN,kNaN,1e9);
+  CHECK(distant.certified);
+  CHECK(distant.size==336318677);
 }
 
 TEST_CASE("bbinom: seeded held-beta searches agree with a dense size grid") {
@@ -310,7 +328,7 @@ TEST_CASE("bbinom: seeded held-beta searches agree with a dense size grid") {
       seed = seed * 1664525u + 1013904223u;
       x.push_back(static_cast<int>((seed >> 16) % 5));
     }
-    const double b = rep % 2 ? 1.2 : 0.5;
+    const double b = rep % 3 == 0 ? .5 : (rep % 3 == 1 ? 1.2 : 2.75);
     const auto result = fit(x, kNaN, kNaN, b);
     REQUIRE(result.status == cppunivariate::BbinomStatus::Ok);
     for (int n = 4; n <= 40; ++n) {
@@ -321,7 +339,7 @@ TEST_CASE("bbinom: seeded held-beta searches agree with a dense size grid") {
   }
 }
 
-TEST_CASE("bbinom: held alpha free-size certified and unresolved outcomes") {
+TEST_CASE("bbinom: held alpha free-size certificates and negative binomial limit") {
   const std::vector<int> x{0, 0, 1, 1};
   const auto result = fit(x, kNaN, 1, kNaN);
   REQUIRE(result.status == cppunivariate::BbinomStatus::Ok);
@@ -334,10 +352,10 @@ TEST_CASE("bbinom: held alpha free-size certified and unresolved outcomes") {
   CHECK(fit(std::vector<int>{0, 0}, kNaN, 1, kNaN).status == cppunivariate::BbinomStatus::Unidentified);
   CHECK(fit(std::vector<int>{3, 3}, kNaN, 1, kNaN).status == cppunivariate::BbinomStatus::PointMass);
   CHECK(fit(std::vector<int>{0, 1001}, kNaN, 1, kNaN).status == cppunivariate::BbinomStatus::Ok);
-  CHECK_FALSE(fit(std::vector<int>{0, 1001}, kNaN, 1, kNaN).certified);
-  // Every size visited loses to the negative binomial limit.
+  CHECK(fit(std::vector<int>{0, 1001}, kNaN, 1, kNaN).certified);
   const auto losing = fit(std::vector<int>{0, 0, 0, 10}, kNaN, 1, kNaN);
-  CHECK(cppunivariate::outcome(losing).kind == cppunivariate::OutcomeKind::Budget);
+  CHECK(cppunivariate::outcome(losing).kind == cppunivariate::OutcomeKind::Limit);
+  CHECK(cppunivariate::outcome(losing).certified);
   CHECK(losing.stop_detail.limit_model == cppunivariate::StopModel::Nbinom);
 }
 
@@ -359,6 +377,20 @@ TEST_CASE("bbinom: seeded held-alpha searches agree with finite size profiles") 
   }
 }
 
+TEST_CASE("bbinom: zero first correction at unit alpha still gives a signed tail") {
+  const std::vector<int> x{0,0,0,2};
+  const auto flat=fit(x,kNaN,1,kNaN);
+  REQUIRE(flat.status==cppunivariate::BbinomStatus::NbinomLimit);
+  CHECK(flat.stop_detail.limit_loglik==doctest::Approx(std::log(16./729)));
+  CHECK_FALSE(flat.stop_detail.budget_exhausted);
+  const auto finite=fit(x,kNaN,.99,kNaN);
+  REQUIRE(finite.status==cppunivariate::BbinomStatus::Ok);
+  CHECK(finite.certified);
+  CHECK(finite.size==32);
+  CHECK(finite.logLik>finite.stop_detail.limit_loglik);
+  CHECK(fit(x,kNaN,70,kNaN).status==cppunivariate::BbinomStatus::NbinomLimit);
+}
+
 TEST_CASE("bbinom: structured stop payloads") {
   const std::vector<int> x{0,1,1,2};
   const auto r=cppunivariate::bbinom_mle({x.data(),x.size()},2,1e-10,100);
@@ -374,13 +406,17 @@ TEST_CASE("bbinom: structured stop payloads") {
   CHECK(f.stop_detail.limit_coef[2]==doctest::Approx(1./3));
   const std::vector<int> spread{0,0,0,10};
   const auto b=cppunivariate::bbinom_mle({spread.data(),spread.size()},NAN,1e-10,100,1,NAN);
-  CHECK(b.status==cppunivariate::BbinomStatus::FaceUnresolved);
-  CHECK(b.stop_detail.budget_exhausted);
+  CHECK(b.status==cppunivariate::BbinomStatus::NbinomLimit);
+  CHECK_FALSE(b.stop_detail.budget_exhausted);
   REQUIRE(b.stop_detail.candidates.size()>=2);
   for(const auto& c:b.stop_detail.candidates)
     if(c.model==cppunivariate::StopModel::None)CHECK(c.loglik_lower<b.stop_detail.limit_loglik);
   CHECK(b.stop_detail.limit_model==cppunivariate::StopModel::Nbinom);
-  CHECK(b.stop_detail.loglik_upper==INFINITY);
+  CHECK(b.stop_detail.loglik_upper==b.stop_detail.limit_loglik);
+  CHECK(b.stop_detail.loglik_lower==b.stop_detail.limit_loglik);
+  REQUIRE(b.stop_detail.limit_coef.size()==2);
+  CHECK(b.stop_detail.limit_coef[0]==1);
+  CHECK(b.stop_detail.limit_coef[1]==doctest::Approx(1./3.5));
   const auto budget=cppunivariate::bbinom_mle({spread.data(),spread.size()},NAN,1e-10,100,.1,NAN);
   if(budget.status==cppunivariate::BbinomStatus::SizeBudget)CHECK(budget.stop_detail.loglik_upper==INFINITY);
 }
@@ -536,20 +572,21 @@ TEST_CASE("bbinom: non-finite held-shape search bounds stop before grid allocati
   }
 }
 
-TEST_CASE("bbinom: a held-alpha fallback is the best profile of its size") {
+TEST_CASE("bbinom: the held-alpha size winner agrees with its conditional fit") {
   const std::vector<int> x{107,93,134,116,57,77,236,117};
   const auto f=cppunivariate::bbinom_mle({x.data(),x.size()},NAN,1e-10,100,5,NAN);
   REQUIRE(f.status==cppunivariate::BbinomStatus::Ok);
-  CHECK_FALSE(f.certified);CHECK(f.alpha==5);CHECK(std::isfinite(f.beta));
+  CHECK(f.certified);CHECK(f.alpha==5);CHECK(std::isfinite(f.beta));
   const auto held=cppunivariate::bbinom_mle({x.data(),x.size()},f.size,1e-10,100,5,NAN);
   CHECK(f.logLik==doctest::Approx(held.logLik).epsilon(1e-10));
 }
 
-TEST_CASE("bbinom: an unfinished size search is no worse than any prefix size or its limit") {
+TEST_CASE("bbinom: a size certificate dominates every prefix size and its limit") {
   for(double a:{.4,1.,1.6})for(const auto& x:std::vector<std::vector<int>>{{0,0,0,10},{0,3,10,48},{1,2,9}}) {
     const auto f=cppunivariate::bbinom_mle({x.data(),x.size()},NAN,1e-10,100,a,NAN);
     const bool finite=f.status==cppunivariate::BbinomStatus::Ok;
-    REQUIRE((finite || f.status==cppunivariate::BbinomStatus::FaceUnresolved));
+    REQUIRE((finite || f.status==cppunivariate::BbinomStatus::NbinomLimit));
+    CHECK(cppunivariate::outcome(f).certified);
     const double height=finite?f.logLik:f.stop_detail.limit_loglik;
     if(std::isfinite(f.stop_detail.limit_loglik))CHECK(height>=f.stop_detail.limit_loglik-1e-9);
     const int top=*std::max_element(x.begin(),x.end());
@@ -562,23 +599,27 @@ TEST_CASE("bbinom: an unfinished size search is no worse than any prefix size or
 }
 
 
-TEST_CASE("bbinom: uncertified coefficients meet the local accuracy contract") {
+TEST_CASE("bbinom: distant size winners enclose their conditional coefficients") {
   {
     const std::vector<int> x{2,4,0,1,4,0,1,2,1,4,3,3,0,1,0,0};
     const auto f=cppunivariate::bbinom_mle({x.data(),x.size()},NAN,1e-10,500,NAN,1000000000.0);
     REQUIRE(f.status==cppunivariate::BbinomStatus::Ok);
-    CHECK_FALSE(f.certified);
-    // The profile still rises at the largest supported size.
-    CHECK(f.size==1e7);
-    CHECK(f.stop_detail.budget_exhausted);
-    CHECK(std::abs(f.alpha-162.31774723343676)<=1e-10*162.31774723343676);
+    CHECK(f.certified);
+    CHECK(f.size==564234131);
+    CHECK(cppunivariate::outcome(f).unique);
+    CHECK_FALSE(f.stop_detail.budget_exhausted);
+    CHECK(std::abs(f.alpha-2.880010114647486)<=1e-10*2.880010114647486);
     CHECK(f.beta==1000000000.0);
+    const auto short_run=cppunivariate::bbinom_mle({x.data(),x.size()},NAN,1e-10,1,NAN,1e9);
+    CHECK(cppunivariate::outcome(short_run).kind==cppunivariate::OutcomeKind::Budget);
+    CHECK(short_run.stop_detail.loglik_upper==INFINITY);
+    CHECK(short_run.stop_detail.limit_model==cppunivariate::StopModel::None);
   }
   {
     const std::vector<int> x{107,93,134,116,57,77,236,117};
     const auto f=cppunivariate::bbinom_mle({x.data(),x.size()},NAN,1e-10,500,5,NAN);
     REQUIRE(f.status==cppunivariate::BbinomStatus::Ok);
-    CHECK_FALSE(f.certified);
+    CHECK(f.certified);
     CHECK(f.size==1556.0);
     CHECK(f.alpha==5);
     CHECK(std::abs(f.beta-(61.431040401128783))<=1e-10*61.431040401128783);

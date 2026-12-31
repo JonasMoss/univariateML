@@ -134,6 +134,12 @@ Write the centered exponential displacement in Gaussian units as delta, with t =
 
 With z = (x-mu)/sigma and a = lambda sigma, the lower tail is phi(z)(M(-z)-M(a-z)) and the upper tail is phi(z)(M(z)+M(a-z)), M being the Mills ratio. Cancelling differences are integrated with a positive integrand. The inverse runs Newton's method in z on the smaller tail, which is monotone after at most one step because the density is log concave. The older bracketed solve on x remains for scales outside the natural range.
 
+## Correct rounding research
+
+The [EMG pilot](../../../../../dev/validation/rounding/native/emg64.md) for
+[#90](https://github.com/JonasMoss/univariateML/issues/90) certifies location
+and restricted scale or rate fits with two public coefficients held.
+
 ## Details
 
 With normal scale fixed, the [rate classification](../../../../../dev/research/evaluations/2026-12-16-emg-rate.md)

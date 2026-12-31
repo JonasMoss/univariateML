@@ -54,6 +54,13 @@ test_that("documented regimes depend on the values and the holds", {
                      info = paste(id, deparse(coefficients), "held", paste(held, collapse = ",")))
   }
   none <- character()
+  check("ferguson", list(theta = 1), none, "theta")
+  check("ferguson", list(theta = .8), "theta", none)
+  for (shape in c(.625, .75, .75 + .Machine$double.eps)) {
+    v <- list(lambda = shape, alpha = 2, beta = 0, mu = 0)
+    check("vg", v, c("lambda", "alpha", "beta"), if (shape <= .75) "mu" else none)
+    check("vg", v, c("lambda", "mu"), none)
+  }
   # Free positive-density endpoints. Holding the endpoint restores regularity.
   for (case in list(list("pareto", list(a = 2, b = 1), "b"), list("power", list(alpha = 1, beta = 2), "alpha"),
                     list("hnorm", list(mu = 0, sigma = 1), "mu"), list("hcauchy", list(mu = 0, sigma = 1), "mu"),

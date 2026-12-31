@@ -71,6 +71,24 @@ def stable_power(**kwargs):
     return power
 
 
+def unequal_control(a, b, e, digits):
+    # Solve the log odds equation independently of the producer's tanh
+    # residual. Recover the center from the low observation's response.
+    with mp.workdps(digits):
+        a, b = mp.mpf(a), mp.mpf(b)
+        lo = max(1/a, 1/b)
+        hi = 2*max(lo, mp.sqrt(1/a+1/b))
+        for _ in range(3*digits):
+            h = (lo+hi)/2
+            if mp.atanh(1/(a*h)) + mp.atanh(1/(b*h)) > h:
+                lo = h
+            else:
+                hi = h
+        k = 2*h/mp.log1p(mp.ldexp(1, -e))
+        c = -mp.log((b-1/h)/(a+1/h))/k
+        return word(float(k)), word(float(mp.exp(c)))
+
+
 def fixtures():
     power = stable_power()
     if power != 0x4001d03447ea04d2:
@@ -85,6 +103,16 @@ def fixtures():
         for q in (request("pareto4", data, 1., -1.),
                   request("fpareto", data[::-1], 1., 1., -1.)):
             yield q, "asymscaled", power, word(1.), word(1.)+1
+
+    for e in (200, 500, 1022):
+        for a, b in ((1.5, 1.), (.75, 1.), (3., 1.5), (1.5, 3.)):
+            power, scale = unequal_control(a, b, e, 100)
+            if (power, scale) != unequal_control(a, b, e, 360):
+                raise ArithmeticError("unstable unequal-shape control")
+            family, holds = ("pareto4", (a, -1.)) if b == 1 else ("fpareto", (a, b, -1.))
+            data = (0., 2.**-e)
+            for xs in (data, data[::-1]):
+                yield request(family, xs, *holds), "asymscaled", power, scale, scale+1
 
     rng = Random(90)
     for m, j in ((2, 1), (3, 3)):
@@ -145,6 +173,18 @@ def check(exe, producer_only):
         for bad in alterations(c, wrong_scale):
             records.append(pair(bad))
             labels.append(False)
+    # Beyond the finite examples the exact power overflow certificate
+    # takes priority. Widening the same gap must invalidate it.
+    for family, holds in (("pareto4", (.75, -1.)), ("fpareto", (3., 1.5, -1.))):
+        q = request(family, (0., math.ulp(0.)), *holds)
+        line = subprocess.check_output([exe], input=encode_request(q))
+        c = decode_certificate(line, q)
+        if c.status != "poweroverflow" or encode_certificate(c) != line:
+            raise AssertionError((q, c.status))
+        wider = request(family, (0., 2.**-500), *holds)
+        records.extend((pair(c), pair(replace(c, request=wider))))
+        labels.extend((True, False))
+        modes[c.status] += 1
     print("Producer modes", modes, flush=True)
     if not producer_only:
         answers, _ = replay(records)

@@ -305,7 +305,8 @@ test_that("ged small held sd returns the proved Laplace maximum or a median tie"
                         classes="univariateML_restricted")
   expect_equal(unname(f["mean"]), 0, tolerance = 0)
   expect_equal(unname(f["nu"]), 1, tolerance = 1e-10)
-  e <- tryCatch(mlged(c(-1,1),sd=.1,iterlim=1L),error=identity)
+  expect_warning(e <- mlged(c(-1, 1), sd = .1, iterlim = 1L),
+                 "nu.*lower bound", class = "univariateML_restricted")
   expect_s3_class(e,"univariateML")
   expect_match(fit_diagnostic(e),"mean in [-1, 1]",fixed=TRUE)
   w <- attr(e,"maximizers")
@@ -368,7 +369,8 @@ test_that("ged score certificate accepts every free-shape golden subset", {
 
 test_that("ged globally selected Laplace faces expose their whole median interval", {
   x <- c(seq(-.02,.02,length.out=18),-10,10)
-  e <- tryCatch(mlged(x),error=identity)
+  expect_warning(e <- mlged(x),
+                 "nu.*lower bound", class = "univariateML_restricted")
   expect_s3_class(e,"univariateML")
   w <- attr(e,"maximizers")
   expect_equal(w$nu,c(1,1,1))
@@ -418,7 +420,8 @@ test_that("ged uniform witnesses contain the original observations", {
 
 
 test_that("ged Laplace median intervals retain original observations", {
-  e <- tryCatch(mlged(c(1:19,1e308)),error=identity)
+  expect_warning(e <- mlged(c(1:19, 1e308)),
+                 "nu.*lower bound", class = "univariateML_restricted")
   expect_s3_class(e,"univariateML")
   interval <- attr(e,"maximizer_set")$pieces[[1]]$axes[[1]]
   expect_equal(c(interval$lower,interval$upper),c(10,11))

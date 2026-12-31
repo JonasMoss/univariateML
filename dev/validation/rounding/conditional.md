@@ -33,6 +33,10 @@ Let D be the exact sum of absolute deviations from the held location.
 
 ## Fixed powers
 
+The [native pilot](native/trgamma64.md) verifies the free first shape with
+power and scale fixed in either family.
+The [free-scale pilot](native/powergamma64.md) covers the remaining four fixed-power cases.
+
 For `trgamma` set p to the held `shape2`. For `invtrgamma` negate it.
 The positive observations raised to p have a gamma model with shape
 k = `shape1` and gamma scale c^p for public scale c = `scale`.
@@ -71,12 +75,18 @@ positive sum(y). Observations are positive except as specified below.
 | invburr | shape2, scale | shape1 | log(1 + (scale/x)^shape2) |
 | gompertz | b | a | expm1(bx)/b, x ≥ 0 |
 
+The [conditional Gompertz pilot](native/gompertzheld64.md) checks both holds
+and distinguishes their all-zero outcomes.
+
 For Gompertz all zeros give an unbounded likelihood with b held.
 Multiply both sides of the rate comparison by exp(−b max(x)) to
 avoid explosive exponentials. In the first four rows the positive sum
 is a logarithm of an algebraic number since binary64 powers are rational.
 By Hermite–Lindemann it is transcendental, so an exact dyadic halfway
 case is impossible in those rows.
+
+The [held Lomax pilot](native/lomax64.md) checks either hold in C++ and Lean.
+The [Burr pilot](native/burrrate64.md) checks both Burr rows above.
 
 ## Holding the other coefficient
 

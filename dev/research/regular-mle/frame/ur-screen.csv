@@ -497,7 +497,7 @@ settings_record,group,family,held,point,branch,ur_application
 497,X2,bnbinom,beta+size,pois [atlas limit 3],outside,unassessed
 498,X2,bnbinom,size,pois [atlas limit 3],outside,unassessed
 499,X2,burr,all free,pareto [atlas limit 4],outside,excluded - inward endpoint
-500,X2,burr,scale,pareto [atlas limit 5],outside,excluded - requires rho >= 1
+500,X2,burr,scale,pareto [atlas limit 5],outside,critical only - rho = 1
 501,X2,cmb,all free,adjacent two-point law [atlas limit 3],outside,pair
 502,X2,cmb,all free,endpoint two-point law [atlas limit 4],outside,pair
 503,X2,cmb,all free,prob=0 (atom),outside,unassessed
@@ -545,7 +545,7 @@ settings_record,group,family,held,point,branch,ur_application
 545,X2,dweibull,shape2,degenerate [atlas limit 2],outside,unassessed
 546,X2,emg,all free,translated exponential [atlas limit 2],outside,excluded - inward endpoint
 547,X2,expweibull,all free,power [atlas limit 5],outside,excluded - inward endpoint
-548,X2,expweibull,scale,power [atlas limit 2],outside,excluded - requires rho >= 1
+548,X2,expweibull,scale,power [atlas limit 2],outside,critical only - rho = 1
 549,X2,fpareto,all free,edge exponent =2,outside,unassessed
 550,X2,fpareto,all free,0<edge exponent <1,outside,unassessed
 551,X2,fpareto,all free,edge exponent =1,outside,unassessed
@@ -700,7 +700,7 @@ settings_record,group,family,held,point,branch,ur_application
 700,X2,ht,sigma,interior,outside,excluded - inward endpoint
 701,X2,hyper,k+m,degenerate [atlas limit 1],outside,unassessed
 702,X2,invburr,all free,power [atlas limit 4],outside,excluded - inward endpoint
-703,X2,invburr,scale,power [atlas limit 5],outside,excluded - requires rho >= 1
+703,X2,invburr,scale,power [atlas limit 5],outside,critical only - rho = 1
 704,X2,invtrgamma,all free,pareto [atlas limit 4],outside,excluded - inward endpoint
 705,X2,invtrgamma,scale,fixed-endpoint Pareto face [atlas limit 1],outside,excluded - requires rho > 1
 706,X2,lgser,all free,theta down to 0 (atom at one),outside,unassessed

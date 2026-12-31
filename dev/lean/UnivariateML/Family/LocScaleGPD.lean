@@ -648,7 +648,7 @@ private theorem logDensity_of_ne_zero {σ ξ y : ℝ} (h : ξ ≠ 0) :
   field_simp
   ring
 
-private noncomputable def scaleScore (y : Fin n → ℝ) (ξ σ : ℝ) : ℝ :=
+noncomputable def scaleScore (y : Fin n → ℝ) (ξ σ : ℝ) : ℝ :=
   (∑ i, (1 + ξ) * y i / (σ + ξ * y i)) - n
 
 private theorem scale_deriv {y : Fin n → ℝ} {ξ σ : ℝ}
@@ -684,10 +684,12 @@ private theorem scale_deriv {y : Fin n → ℝ} {ξ σ : ℝ}
     simp [sub_div, Finset.sum_sub_distrib, Finset.sum_div]
     exact div_eq_mul_inv _ _
 
-private theorem held_scale_unique_of_pos_score {y : Fin n → ℝ}
+private theorem root_of_pos_score {y : Fin n → ℝ}
     (hy : ∀ i, 0 ≤ y i) (hnz : ∃ i, 0 < y i) {ξ : ℝ} (hξ : -1 < ξ)
     (hstart : ∃ a ∈ scaleDomain y ξ, 0 < scaleScore y ξ a) :
-    ∃! s, s ∈ scaleDomain y ξ ∧ IsMaxOn (fun t ↦ logLik y t ξ) (scaleDomain y ξ) s := by
+    ∃ s ∈ scaleDomain y ξ, scaleScore y ξ s = 0 ∧
+      StrictAntiOn (scaleScore y ξ) (scaleDomain y ξ) ∧
+      ∀ t ∈ scaleDomain y ξ, t ≠ s → logLik y t ξ < logLik y s ξ := by
   obtain ⟨i,hi⟩ := hnz
   obtain ⟨j,_,hj'⟩ := Finset.exists_max_image Finset.univ y ⟨i,Finset.mem_univ i⟩
   have hj k := hj' k (Finset.mem_univ k)
@@ -770,16 +772,9 @@ private theorem held_scale_unique_of_pos_score {y : Fin n → ℝ}
           rw [(scale_deriv (lt_of_le_of_lt hzero hp) (hpos hp)).deriv]
           exact div_neg_of_neg_of_pos (hz ▸ hanti hsc hp hu.1) (lt_of_le_of_lt hzero hp)
       exact hmon ⟨le_rfl, h.le⟩ ⟨h.le, le_rfl⟩ h
-  refine ⟨s, ⟨(hdom s).mpr hsc, ?_⟩, ?_⟩
-  · intro r hr
-    change logLik y r ξ ≤ logLik y s ξ
-    by_cases he : r = s
-    · simp [he]
-    · exact (hex r ((hdom r).mp hr) he).le
-  · intro r ⟨hr, hmax⟩
-    by_contra he
-    exact (not_le_of_gt (hex r ((hdom r).mp hr) he)) (hmax ((hdom s).mpr hsc))
-
+  exact ⟨s, (hdom s).mpr hsc, hz,
+    fun a ha b hb ↦ hanti ((hdom a).mp ha) ((hdom b).mp hb),
+    fun r hr ↦ hex r ((hdom r).mp hr)⟩
 
 /-- The zero-scale exponent for a positive held shape. Each threshold tie
 contributes `-1`; each positive excess contributes `1 / ξ`. -/
@@ -898,6 +893,16 @@ private theorem held_scale_requires_exponent (y : Fin n → ℝ) (hy : ∀ i, 0 
   unfold scaleScore at hz'
   linarith only [hsum,hz']
 
+/-- On the attainment branch, the strictly decreasing log-scale score
+vanishes exactly at the unique global maximizer. -/
+theorem held_scale_root (hn : 0 < n) (y : Fin n → ℝ) (hy : ∀ i, 0 ≤ y i)
+    (hnz : ∃ i, 0 < y i) {ξ : ℝ} (hξ : -1 < ξ)
+    (h : ξ ≤ 0 ∨ 0 < collapseExponent y ξ) :
+    ∃ s ∈ scaleDomain y ξ, scaleScore y ξ s = 0 ∧
+      StrictAntiOn (scaleScore y ξ) (scaleDomain y ξ) ∧
+      ∀ t ∈ scaleDomain y ξ, t ≠ s → logLik y t ξ < logLik y s ξ :=
+  root_of_pos_score hy hnz hξ (positive_score_witness hn y hy hnz hξ h)
+
 /-- At a fixed nonuniform fitted shape, nonzero nonnegative excess data
 have a unique scale optimum precisely on the positive-exponent branch
 for positive shape, and always at nonpositive shape. -/
@@ -905,10 +910,17 @@ theorem held_nonuniform_scale_criterion (hn : 0 < n) (y : Fin n → ℝ) (hy : �
     (hnz : ∃ i, 0 < y i) {ξ : ℝ} (hξ : -1 < ξ) :
     (∃! s, s ∈ scaleDomain y ξ ∧ IsMaxOn (fun a ↦ logLik y a ξ) (scaleDomain y ξ) s) ↔
       ξ ≤ 0 ∨ 0 < collapseExponent y ξ := by
-  refine ⟨?_,fun h ↦ held_scale_unique_of_pos_score hy hnz hξ
-    (positive_score_witness hn y hy hnz hξ h)⟩
-  rintro ⟨s,⟨hs,hm⟩,_⟩
-  exact held_scale_requires_exponent y hy hnz hξ hs hm
+  constructor
+  · rintro ⟨s,⟨hs,hm⟩,_⟩
+    exact held_scale_requires_exponent y hy hnz hξ hs hm
+  intro h
+  obtain ⟨s,hs,_,_,best⟩ := held_scale_root hn y hy hnz hξ h
+  refine ⟨s,⟨hs,fun t ht ↦ ?_⟩,?_⟩
+  · by_cases he : t = s
+    · subst t; exact le_rfl
+    exact (best t ht he).le
+  rintro t ⟨ht,hm⟩
+  exact by_contra fun he ↦ (best t ht he).not_ge (hm hs)
 
 /-- With fitted shape strictly above the uniform, the full joint
 threshold and scale fit exists exactly on the scale-attainment branch

@@ -19,17 +19,16 @@ public section
 open MeasureTheory Set Asymptotics.FKMLFractional
 namespace Asymptotics.FKMLGlobal
 
-theorem distinct_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {t r : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
-    (sample : IIDSample P (gapLaw t r)) :
+theorem distinct_of_atomless {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {ν : Measure ℝ} [IsProbabilityMeasure ν] [NullSingletonClass ν]
+    (sample : IIDSample P ν) :
     ∀ᵐ w ∂P, Function.Injective (fun i ↦ sample.obs i w) := by
-  let : NullSingletonClass (gapLaw t r) := by rw [gapLaw_eq ht hr]; infer_instance
   let D := {x : ℝ × ℝ | x.1 = x.2}
   have hm : MeasurableSet D := measurableSet_eq_fun measurable_fst measurable_snd
-  have hd : ((gapLaw t r).prod (gapLaw t r)) D = 0 := by
+  have hd : (ν.prod ν) D = 0 := by
     apply Measure.measure_prod_null_of_ae_null hm
     filter_upwards with x
-    change gapLaw t r (Prod.mk x ⁻¹' D) = 0
+    change ν (Prod.mk x ⁻¹' D) = 0
     rw [show Prod.mk x ⁻¹' D = {x} by ext y; simp [D,eq_comm], measure_singleton]
   have hp : ∀ᵐ w ∂P, ∀ i j, sample.obs i w = sample.obs j w → i = j := by
     refine ae_all_iff.mpr fun i ↦ ae_all_iff.mpr fun j ↦ ?_
@@ -44,5 +43,12 @@ theorem distinct_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbab
     rw [← Measure.map_apply_of_aemeasurable
       ((sample.law i).aemeasurable.prodMk (sample.law j).aemeasurable) hm, he, hd]
   filter_upwards [hp] with w hw using fun _ _ h ↦ hw _ _ h
+
+theorem distinct_ae {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {t r : ℝ} (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    (sample : IIDSample P (gapLaw t r)) :
+    ∀ᵐ w ∂P, Function.Injective (fun i ↦ sample.obs i w) := by
+  let : NullSingletonClass (gapLaw t r) := by rw [gapLaw_eq ht hr]; infer_instance
+  exact distinct_of_atomless sample
 
 end Asymptotics.FKMLGlobal

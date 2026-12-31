@@ -1,5 +1,13 @@
 # From pointwise root regularity to a Gaussian law
 
+[Moving beta endpoints](beta-power.md) gives the normalized bounds for genbeta and NSBeta, the [20 masks](beta-power-masks.csv) and the separate costs of the one-edge and two-edge arguments.
+
+[One two-point inequality](square.md) gives the fitted-law, parameter and efficiency theorems without VC. See the [guarded application screen](square-screen.csv), [GED pilot](efficiency.md) and [observation-dependent extension](square.md#a-version-with-an-observation-dependent-radius).
+
+[Quantile scores](quantiles.md) give a first-derivative route for regular FKML, Tukey lambda, GEV and fixed-threshold GPD. See the [Lean source audit](quantile-sources.csv) and [FKML masks](quantile-masks.csv).
+
+[The critical leakage case](critical.md) handles Burr and distinguishes bounded from unbounded positive measurement errors at zero mean.
+
 [Continuous support edges](ur-continuous.md) give every sharp (UR) coefficient between zero and one in fixed-scale GB2.
 
 [Applications of (UR)](ur-applications.md) cover Skellam, finite support faces and an exponential recording model with a sharp one-seventh allowance.

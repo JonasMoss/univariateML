@@ -143,7 +143,11 @@ inline void attach_maximizer_set(FitResult& out, const cppunivariate::MaximizerS
   add(selected, out.logLik);
   for (std::size_t k = 0; k < set.size; ++k) {
     const auto& piece = set.pieces[k].value;
-    if (const auto* points = std::get_if<cppunivariate::Points>(&piece)) {
+    if (const auto* p = std::get_if<cppunivariate::Progression>(&piece)) {
+      cppunivariate::Coordinates next;
+      next.values[0] = p->first + p->spacing;
+      if (std::isfinite(next.values[0])) add(next, likelihood(next.values));
+    } else if (const auto* points = std::get_if<cppunivariate::Points>(&piece)) {
       for (std::size_t i = 0; i < points->size; ++i) {
         const auto& point = points->values[i].estimate;
         add(point, likelihood(point.values));
@@ -171,6 +175,8 @@ inline void attach_maximizer_set(FitResult& out, const cppunivariate::MaximizerS
       std::array<double, 2> drivers{};
       if (relation->form == cppunivariate::RelationForm::CountRatio)
         drivers = {range.lower, range.upper};
+      else if (relation->form == cppunivariate::RelationForm::TwoRankOdds)
+        drivers = {0, 1};
       else if (relation->form == cppunivariate::RelationForm::AdjacentBinomial)
         drivers = {range.lower, range.lower + 1};
       else if (std::isfinite(range.lower) && std::isfinite(range.upper)) {
@@ -285,6 +291,8 @@ inline std::string stop_model(cppunivariate::StopModel model) {
     case cppunivariate::StopModel::ShiftedNbinom:return "unavailable:translated-negative-binomial";
     case cppunivariate::StopModel::Norm:return "norm";
     case cppunivariate::StopModel::Lst:return "lst";
+    case cppunivariate::StopModel::PowerGompertz:return "unavailable:power-gompertz";
+    case cppunivariate::StopModel::ThresholdWeibull:return "unavailable:threshold-weibull";
     case cppunivariate::StopModel::TCollapsePath:return "unavailable:t-scale-collapse";
     case cppunivariate::StopModel::Unif:return "unif";
     case cppunivariate::StopModel::Hnorm:return "hnorm";
@@ -293,12 +301,20 @@ inline std::string stop_model(cppunivariate::StopModel model) {
     case cppunivariate::StopModel::Sn:return "sn";
     case cppunivariate::StopModel::Ht:return "ht";
     case cppunivariate::StopModel::TranslatedExp:return "unavailable:translated-exponential";
+    case cppunivariate::StopModel::TranslatedGamma:return "unavailable:translated-gamma";
+    case cppunivariate::StopModel::AsinhNormal:return "unavailable:asinh-normal";
+    case cppunivariate::StopModel::TranslatedExpAsinh:return "unavailable:translated-exp-asinh-normal";
+    case cppunivariate::StopModel::ReflectedExpAsinh:return "unavailable:reflected-exp-asinh-normal";
+    case cppunivariate::StopModel::ReflectedGamma:return "unavailable:reflected-gamma";
     case cppunivariate::StopModel::ReflectedExp:return "unavailable:reflected-exponential";
     case cppunivariate::StopModel::NbinomWindowBoundary:return "unavailable:negative-binomial-window-boundary";
     case cppunivariate::StopModel::TruncatedExp:return "unavailable:truncated-exponential";
     case cppunivariate::StopModel::ReflectedHnorm:return "unavailable:reflected-half-normal";
     case cppunivariate::StopModel::TranslatedInvGauss:return "unavailable:translated-inverse-gaussian";
     case cppunivariate::StopModel::ReflectedInvGauss:return "unavailable:reflected-inverse-gaussian";
+    case cppunivariate::StopModel::AsymmetricLaplace:return "unavailable:asymmetric-laplace";
+    case cppunivariate::StopModel::TranslatedGigOne:return "unavailable:translated-gig-one";
+    case cppunivariate::StopModel::ReflectedGigOne:return "unavailable:reflected-gig-one";
     case cppunivariate::StopModel::ReflectedHt:return "unavailable:reflected-half-t";
     case cppunivariate::StopModel::Trgamma:return "trgamma";
     case cppunivariate::StopModel::InvTrgamma:return "invtrgamma";
@@ -316,11 +332,16 @@ inline std::string stop_model(cppunivariate::StopModel model) {
     case cppunivariate::StopModel::HalfGed:return "unavailable:half-ged";
     case cppunivariate::StopModel::ReflectedHalfGed:return "unavailable:reflected-half-ged";
     case cppunivariate::StopModel::Gamma:return "gamma";
+    case cppunivariate::StopModel::GhSkewT:return "unavailable:gh-skew-t";
+    case cppunivariate::StopModel::PoissonInvGamma:return "unavailable:poisson-inverse-gamma";
+    case cppunivariate::StopModel::VarianceGamma:return "vg";
     case cppunivariate::StopModel::InvGamma:return "invgamma";
     default:return "";
   }
 }
 inline std::vector<std::string> stop_names(const std::string& model,const std::vector<std::string>& names) {
+  if(model=="unavailable:power-gompertz")return {"scale","shape"};
+  if(model=="unavailable:threshold-weibull")return {"threshold","shape","endpoint_log_factor"};
   if(model=="weibull"||model=="invweibull")return {"shape","scale"};
   if(model=="pareto")return {"a","b","endpoint_log_factor"};
   if(model=="power")return {"alpha","beta","endpoint_log_factor"};
@@ -355,10 +376,18 @@ inline std::vector<std::string> stop_names(const std::string& model,const std::v
   if(model=="unif")return {"min","max"};
   if(model=="hnorm")return {"mu","sigma"};
   if(model=="laplace")return {"mu","sigma"};
+  if(model=="unavailable:asymmetric-laplace")return {"mu","left_rate","right_rate"};
+  if(model=="unavailable:translated-gig-one"||model=="unavailable:reflected-gig-one")
+    return {"mu","v","z"};
   if(model=="lnorm")return {"meanlog","sdlog"};
   if(model=="sn")return {"xi","omega","alpha"};
   if(model=="ht")return {"mu","nu","sigma"};
   if(model=="unavailable:translated-exponential")return {"mu","rate"};
+  if(model=="unavailable:asinh-normal")return {"location","scale"};
+  if(model=="unavailable:translated-exp-asinh-normal"||model=="unavailable:reflected-exp-asinh-normal")
+    return {"mu","log_median","log_scale"};
+  if(model=="unavailable:translated-gamma"||model=="unavailable:reflected-gamma")
+    return {"mu","shape","rate"};
   if(model=="unavailable:reflected-exponential")return {"mu","rate"};
   if(model=="unavailable:truncated-exponential")return {"a","b","rate"};
   if(model=="unavailable:reflected-half-normal")return {"mu","sigma"};
@@ -369,6 +398,9 @@ inline std::vector<std::string> stop_names(const std::string& model,const std::v
   if(model=="unavailable:half-ged")return {"mu","scale","nu"};
   if(model=="unavailable:reflected-half-ged")return {"mu","scale","nu"};
   if(model=="gamma")return {"shape","scale"};
+  if(model=="unavailable:gh-skew-t")return {"lambda","beta","delta","mu"};
+  if(model=="unavailable:poisson-inverse-gamma")return {"shape","scale"};
+  if(model=="vg")return {"lambda","alpha","beta","mu"};
   if(model=="invgamma")return {"alpha","beta"};
   return names;
 }

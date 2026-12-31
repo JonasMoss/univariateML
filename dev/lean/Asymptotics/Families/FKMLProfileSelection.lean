@@ -4,7 +4,6 @@ public import Asymptotics.Families.FKMLGlobalAttainment
 public import Asymptotics.Families.FKMLGlobalConsistency
 public import Asymptotics.Families.FKMLGlobalDistinct
 public import Asymptotics.Families.FKMLFractionalPair
-import all Asymptotics.Families.FKMLGlobalAttainment
 import Mathlib.Tactic
 
 set_option linter.style.header false
@@ -37,14 +36,9 @@ private theorem attainment {S : Set Chart} (hS : IsClosed S) (hne : (domain ∩ 
   let F := fun z ↦ ∏ i, density (x i) z
   by_cases hp : ∃ z ∈ domain ∩ S, 0 < F z
   · obtain ⟨z,hz,hpos⟩ := hp
-    obtain ⟨K,hk,hs,hcover⟩ := level_box hn x hx hpos
-    have hz' : z ∈ K ∩ S := ⟨hcover z hz.1 le_rfl,hz.2⟩
-    obtain ⟨a,_,hm⟩ := exists_compact_rule (hk.inter_right hS) ⟨z,hz'⟩
-      (fun _ h ↦ hs h.1) n
-    refine ⟨a x,⟨hs (hm x).1.1,(hm x).1.2⟩,isMaxOn_iff.mpr fun q hq ↦ ?_⟩
-    rcases le_total (F z) (F q) with he | he
-    · exact (hm x).2 ⟨hcover q hq.1 he,hq.2⟩
-    exact he.trans ((hm x).2 hz')
+    obtain ⟨q,hq,_,hm⟩ := subhalf_restricted (by omega) x
+      (subhalf_of_injective hn hx) hS hz hpos
+    exact ⟨q,hq,hm⟩
   obtain ⟨q,hq⟩ := hne
   refine ⟨q,hq,isMaxOn_iff.mpr fun z hz ↦ ?_⟩
   have hz' : F z ≤ 0 := le_of_not_gt fun h ↦ hp ⟨z,hz,h⟩

@@ -281,9 +281,36 @@ must use the same paths. The [equal-shape theorem](../../lean/Asymptotics/Famili
 uses the [unique linked maximum](../../lean/Asymptotics/Families/FKMLLinkedLimit.lean),
 whose gain lies strictly between zero and $G_L+G_R$ almost surely.
 
-These are pointwise results. They do not justify switching between the
-two formulas uniformly as $t-r$ tends to zero. Test inversion for location
-alone and scale alone remains separate.
+## Linked inversion
+
+The null specifies **three** physical coordinates. With location free,
+it specifies scale and both shapes (mask 1000). With scale free, it
+specifies location and both shapes (0100). For each candidate with shapes
+$t,r$ in $(1/2,1)$, form a reference variable by adding twice the lost
+gain above to an independent chi-square variable with two degrees of
+freedom. The Poisson terms in the loss use the same paths. In particular
+the linked gain at equality cannot be simulated independently of the
+two unlinked maxima.
+
+[FKMLLinkedCoverage](../../lean/Asymptotics/Families/FKMLLinkedCoverage.lean)
+proves that the reference distribution is atomless and that its quantile
+has probability $p$ below or at it for every $0<p<1$ (`calibrated`).
+The candidate belongs to `confidenceSet` if there exists a permitted
+fit within half this quantile of every unrestricted log total. This
+definition needs no simultaneous choice over candidate values. Theorems
+`coverage` and `coverage_event` give pointwise limiting coverage $p$ and
+null measurability of the inclusion event for $n\ge3$.
+
+[FKMLLinkedPhysical](../../lean/Asymptotics/Families/FKMLLinkedPhysical.lean)
+proves `coverage_iff` by cancelling the common finite log Jacobian, including
+comparisons with zero likelihood. For iid quantile samples at any real
+location and positive scale, `physical_coverage` and `physical_event`
+give the corresponding assertions in original units. Theorem `mirror`
+identifies the reflected observations almost surely and proves coverage
+with shapes swapped and location negated. These are pointwise laws. They
+give no uniform rule for switching reference laws as $t-r$ tends to zero,
+or guarantee of a connected confidence set. See the
+[typed checks and audit](asymptotics.md#optimized-likelihoods-in-lean).
 
 ## What is optimized
 
@@ -481,8 +508,9 @@ A shape-one contact has density $1/(2\sigma)$.
    places **every** fit within one unit of the true total log likelihood
    or better inside that neighborhood with probability tending to one.
 4. [Finite-sample attainment](../../lean/Asymptotics/Families/FKMLGlobalAttainment.lean)
-   holds for any $n\ge3$ pairwise distinct observations. A uniform trial
-   has positive likelihood. As $\sigma\downarrow0$, all but at most one
+   covers [ties below half](subsets.md#lean-coverage-of-existence), including
+   any $n\ge3$ pairwise distinct observations. A uniform trial
+   has positive likelihood. For distinct observations as $\sigma\downarrow0$, all but at most one
    factor are $O(\sigma)$, so the product is $O(\sigma^{n-2})$.
    Positive likelihood levels therefore stay away from zero scale.
    Large scale and escaping location also force the product to zero.
@@ -493,6 +521,7 @@ A shape-one contact has density $1/(2\sigma)$.
    preserves the likelihood near truth, including zero likelihoods. This
    lets the global result use the local endpoint proof without uniqueness.
 
-The Lean consistency result is in probability. The [strong consistency
-argument](theory.md#strong-consistency-of-global-fits) also covers vanishing
-average likelihood tolerances. Contact and moving-shape truths remain outside these profile theorems.
+The fractional limit theorem uses consistency in probability. The separate
+[strong consistency theorem](theory.md#strong-consistency-of-global-fits)
+covers the entire closed square, all correct holds and vanishing average
+log-likelihood tolerances. Contact and moving-shape truths remain outside these profile theorems.

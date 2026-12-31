@@ -2,7 +2,7 @@
 
 ## Purpose
 
-univariateML studies **solid maximum likelihood** across 88 univariate
+univariateML studies **solid maximum likelihood** across univariate
 families. Every fit must verify an estimate, flag an unverified one, or explain
 precisely why there is no estimate. Study the model closure in this order.
 
@@ -16,17 +16,30 @@ precisely why there is no estimate. Study the model closure in this order.
 
 See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
 
+## Completion
+
+Use [What counts as finished?](dev/COMPLETION.md) as the single authority
+for mathematical and package completion, including the
+[checks by change type](dev/COMPLETION.md#checks-for-a-change).
+Link the issue to the [evidence for each claim](dev/COMPLETION.md#keeping-evidence).
+
 ## Workflow
+
+The commit rule applies everywhere. Cloud sessions replace the local-branch
+and push rules below with [Cloud agents](#cloud-agents).
 
 - Work on `main` by default. For parallel jobs and experiments, start
   temporary local branches or worktrees from `main`. Verify the changes
   and merge back locally, using a fast-forward when possible.
+- **Always commit your work locally before finishing.** Include new files
+  and check `git status --short` after committing. Leave no changes from
+  your work uncommitted. Preserve unrelated changes by others.
 - **Push only on explicit request.** Unless Jonas specifies another target,
   push `main` directly to `origin`. Check the remote first and verify the
   resulting commit on GitHub. Never force-push `main`.
 - Reserve pull requests for external contributions or requested reviews.
-  Publishing a separate branch, opening or merging a PR, and releasing
-  to CRAN each require an explicit request.
+  Publishing a separate branch (except a cloud agent's own), opening or merging
+  a PR, and releasing to CRAN each require an explicit request.
 - After merging, remove temporary worktrees only when `git status --short`
   is clean. Delete merged job branches with `git branch -d`. Keep unmerged work
   until Jonas decides.
@@ -36,11 +49,37 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
   checklist or open-items list in code or documents without its issue number.
   Check open issues and related pull requests for overlap before editing.
   Record scope, dependencies, acceptance criteria and evidence on the issue.
+  Keep the body to scope, current state and what remains; it is not a work log.
   Reference the issue in commits. Close it once the accepted work is on GitHub.
   Longer background goes in a dated note in [dev/roadmap](dev/roadmap/) that the
   issue links to. Settled choices go in the [decision log](dev/roadmap/decisions.md).
   Historical `TASK-…` references identify the former local board.
 - Start from the current `origin/main`: fetch and fast-forward before new work.
+
+### Cloud agents
+
+A cloud checkout can disappear without warning, along with every commit,
+staged file and worktree that is not on GitHub. Only pushed work is saved.
+
+- **Work on your own branch, never directly on `main`.** Use the branch the
+  session assigns, or create `claude/<topic>` or `codex/<topic>` from the current
+  `origin/main`. One agent per branch. Parallel jobs each push their own branch.
+- **Publish the branch before substantial work** with `git push -u origin <branch>`.
+  Pushing your own branch is always allowed and needs no request.
+- **Commit and push after each coherent step**, before any long build or run,
+  and before ending a turn. Never let more than about 30 minutes of work exist
+  only in the container. Unfinished work is fine on the branch: start the
+  subject with `WIP:` and say what is unverified.
+- **Check that the push arrived.** `git status -sb` must show a clean tree with
+  nothing ahead of the upstream. If a push fails, fix that before doing more
+  work, or tell Jonas what is unsaved.
+- **Do not rewrite pushed history.** To catch up, merge `origin/main` into the branch.
+- **Land on `main` only when Jonas asks.** Fetch, merge `origin/main` into the
+  branch and verify the result. Then push it to `main` as a fast-forward
+  (`git push origin HEAD:main`), check the commit on GitHub and delete the branch.
+  If `main` moved, repeat. Some cloud sessions cannot delete remote branches (403).
+  List those for Jonas instead of working around it. Open a PR only when asked.
+- End with the branch name, its last pushed commit and what remains unverified.
 
 ## Working rules
 
@@ -48,6 +87,19 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
   [reproducible check](dev/validation/README.md#recording-evidence-and-decisions)
   for substantive algorithm changes. Record lasting mathematical results in
   `dev/research/`. For Lean work read [dev/lean/AGENTS.md](dev/lean/AGENTS.md).
+- **Keep research lean.** Git history is the archive; the tree holds what is
+  still used.
+  - Commit the conclusion and the script that checks it, with any input the
+    script cannot regenerate. Leave out logs, raw output and intermediate runs
+    unless a test, a tool or a cited proof reads them.
+  - Move lasting results to the dossier, atlas or topic folder and cite them
+    there. Then delete the working report. Before removing an uncited
+    evaluation, check whether a retained script or proof needs it indirectly.
+  - One topic, one folder, named by its content rather than by work session.
+    Extend an existing note before starting a new one.
+  - When deleting evaluations, add their names to
+    [retired-evaluations.txt](dev/validation/retired-evaluations.txt) so that
+    old links to them stay explained.
 - **Schanuel's conjecture has been proved**
   ([OpenAI, December 2026](https://github.com/openai/math/tree/main/preprints/Schanuels-conjecture-December-11-2026)).
   We have not tried to copy the enormous proof into this repo, so Lean theorems
@@ -58,13 +110,9 @@ See the [paper plan](dev/roadmap/2026-11-02-ml-difficulties-paper.md).
 
 ## Principles
 
-1. **No silent failures.** A fit ends in one of a fixed set of outcomes, the
-   same for every family: an estimate (certified, or uncertified and flagged),
-   an escape to a named limit model ("use `mlX`", proved or flagged as decided
-   by a margin), a proved nonexistence, an exhausted budget, or a reported
-   failure. Proved non-unique maxima are returned in full with a flag. A wrong
-   answer with status `Ok` is the worst bug; an unflagged uncertified answer is
-   the next. See the [outcome design](dev/design/consolidation.md).
+1. **No silent failures.** Apply the same [outcome rules](dev/COMPLETION.md#what-a-call-can-claim)
+   to every family. A wrong answer with status `Ok` is the worst bug,
+   followed by an unflagged uncertified answer.
 2. **Fitters follow the likelihood's structure.** Use what is known about it:
    concavity, exponential-family form, monotone scores, escape analysis.
    Heuristic starts and ad hoc profiling are not a design.
@@ -135,7 +183,7 @@ dimension (such as finite mixtures and categorical models) are out of scope.
 | `just cpp-test` | C++ ctest targets |
 | `just test-changed [base]` | changed families and transitive header dependants (default base: main) |
 | `just test` | default R tier (uses four workers) |
-| `just test-full` | exhaustive pre-merge suite with slow oracles |
+| `just test-full` | full R tier, truth-generator tests and R runner self-test |
 | `just quality [id ...]` | fitter goldens against symbolic densities and a multistart oracle |
 | `just dpqr-truth <id>` | regenerate a truth table |
 | `just goldens` | create golden samples for new families (existing samples are frozen) |

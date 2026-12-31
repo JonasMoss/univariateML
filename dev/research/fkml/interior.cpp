@@ -1,5 +1,5 @@
 // Verified stationary point for shape_cover.example(). See interior.md.
-#include "scalar_certificate.hpp"
+#include <cppunivariate/distributions/fkml/scalar_certificate.hpp>
 #include <iostream>
 #include <iomanip>
 #include <stdexcept>

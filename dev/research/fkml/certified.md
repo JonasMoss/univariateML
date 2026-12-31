@@ -3,6 +3,8 @@
 Run from the repository root with Rcpp, Python 3.9+ and a C++17 compiler
 on the path. This is a research interface for the fitted square
 $[-1,1]^2$. It accepts unsorted binary64 observations.
+For a separate upper bound over a shape rectangle covering all conditional
+modes, see [fkml_profile_bound](mode_profile.md).
 
 ```r
 source("dev/research/fkml/fkml.R")
@@ -13,6 +15,43 @@ fit$exclusion
 print(fit$bounds, digits=14)
 fit$logLik_supremum
 ```
+
+The default `shape_only=NULL` chooses a search before spending any
+nodes. Both routes compute the global likelihood enclosure, including
+when no local maximum can be verified.
+
+* If one shape is −1 and the other is 1, automatic mode uses hybrid
+  directly. With a single [shape of −1](lower_face.md) the local proof reports
+  `lower_shape` as `"a"` or `"b"`. The winning face stays in the search,
+  so `boundary$excluded` is false even on global success. Check
+  `certified` for the result. Both shapes at −1 are unsupported.
+* Otherwise below 1,000 observations the default [tries shape-only first](affine_profile.md).
+  This includes smooth maxima on a lower shape face. The search keeps
+  the sample extremes separate when grouping observations.
+  The [paired stress test](shape_stress.md) compares this rule with hybrid.
+* From 1,000 observations the rank proof becomes available, so the
+  default retains the hybrid route. Requesting a positive `sweep_limit`
+  also selects hybrid. Set `shape_only=FALSE` to force it at any size.
+* Set `shape_only=TRUE` to go directly to the local worker. This skips
+  Python, including the preliminary global likelihood enclosure. It
+  requires `sweep_limit=0L`. The ordinary worker's size and spacing
+  conditions apply. An incomplete proof can leave `logLik_supremum` empty.
+
+If the first proof stops early with nodes left, automatic mode can
+retry from the original candidate using hybrid. Both attempts share
+the same `nodes` budget. The fitter keeps the tighter verified upper
+bound. The retry appears in `exclusion$shape_attempt`, which records
+the first search's nodes and depth. The total is `exclusion$nodes`.
+The `boundary` and `peaks` diagnostics describe the final search.
+Explicit `shape_only=TRUE` never retries with nuisance splits.
+
+When the final search is shape-only, `peaks$shape_only` is true and `peaks$sweep` counts the
+continuous polygon checks and their exclusions. The global search
+includes the boundary, so `boundary$nodes` is zero. For an interior
+maximum `boundary$excluded` becomes true only upon global certification.
+A contact maximum leaves it false. The descriptions of the separate
+rank and edge checks and the optional stepped sweep below apply to
+hybrid mode.
 
 Read `status` and `certified` as for [mlfkml](README.md#interpreting-results).
 The following fields distinguish what has been proved.
@@ -28,10 +67,39 @@ The following fields distinguish what has been proved.
   edges in `boundary$excluded`. The [interior search](peaks.md) then
   tries to exclude every competing maximizer. Only a complete search
   sets `peaks$excluded` to true and promotes this local fit to global.
-  The default budget often stops after the boundary proof. Try
-  `nodes=2000000L` for the normal and logistic examples.
+  For the seeded normal and logistic examples at sizes 30, 50 and 100
+  use `nodes=150000L`.
+* `peaks$profile` counts attempts at the [conditional bound](conditional.md).
+  `pruned` counts shape cells settled without nuisance splitting.
+  `contracted` counts cells passed to the next shape split with one
+  enclosure for all competitive location and scale pairs. Other attempts
+  can keep the inherited cover or resume box subdivision.
+  `peaks$concave_fallbacks` counts nonnegative shape cells that needed
+  the box search after an inconclusive profile check. Zero says nothing
+  about the separate boundary check or cells with a negative shape.
+* Set `sweep_limit=12L` to try up to twelve [finite sweeps](mode_profile.md)
+  over competing conditional modes. Each consumes one node. The default
+  is zero because each sweep can cost more than the subdivisions it saves.
+  `peaks$sweep` counts attempts and strict exclusions separately from
+  `peaks$profile`. Inconclusive attempts leave the inherited cover intact.
+* `peaks$power` reports the subset of profile checks with a verified
+  [joint quadratic](conditional.md#a-joint-bound-for-negative-shapes)
+  using the tail inequality. `bounds` counts successful bounds, `pruned`
+  counts cells settled directly and `contracted` counts cells passed to
+  a shape split with one enclosure. These counts overlap the profile totals.
+* `peaks$tails` counts successful joint bounds and contractions on
+  cells with a shape lower bound below −0.5 (`deep_bounds` and
+  `deep_contracted`). The `splits` field counts inherited location-scale
+  boxes sent to subdivision after a whole-box check on any cell with
+  a negative lower shape. It excludes initialization and edge checks.
 * For an ordinary [contact fit](contact_fit.md), `contact` identifies
   the sample minimum or maximum and `boundary$excluded` is false.
+  A single contact permits an opposite shape in $(-1,1)$.
+  At [double contact](contact_fit.md#both-endpoints-in-contact),
+  `contact="both"` identifies the uniform spanning the sample. The
+  numerical radius rounds outward to cover both extremes. The
+  likelihood enclosure includes the exact optimum and the rounded
+  representative on success.
   The local certificate includes approaches from the open square.
   The search checks all edges and the interior together. Only
   `peaks$excluded == TRUE` promotes this fit to global.
@@ -39,7 +107,13 @@ The following fields distinguish what has been proved.
   search fails or attainment is unresolved. It compares the span uniform
   with logistic and affine benchmark witnesses. It tightens the [chord bounds](global_uniform.md) using
   [adaptive blocks](block_bound.md) on distinct data. The interval can be wide.
-  It gives no accuracy guarantee for an uncertified coefficient vector.
+  When the [shape search](peaks.md#profile-bounds-and-interruption)
+  has a finite upper bound, the fitter intersects it with the earlier
+  enclosure even on budget exhaustion. In hybrid mode on the seeded size-30 logistic
+  example, 46,196 nodes leave a log likelihood interval less than
+  $10^{-5}$ wide. The coefficients remain uncertified until
+  all rivals are excluded at 46,197 nodes. A likelihood bound alone
+  gives no accuracy guarantee for a coefficient vector.
 * `nodes` limits the combined rank, boundary and interior trees. On failure, `exclusion` records the
   stage and nodes consumed. The existing fitter runs with its own
   `iterlim`, retaining its uniform and corner proofs, numerical warnings,

@@ -1,4 +1,5 @@
 """Blocking static acceptance checks; no R runtime or numerical suite needed."""
+from collections import Counter
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
@@ -9,7 +10,8 @@ DIST=ROOT/'site/dist'
 DATA=json.loads((ROOT/'site/src/data/families.json').read_text())
 class Document(HTMLParser):
     def __init__(self, text):
-        super().__init__(); self.links=[]; self.assets=[]; self.ids=set(); self.math=0; self.display_math=0; self.scripts=[]; self.in_script=False; self.inline_js=0
+        super().__init__(); self.links=[]; self.assets=[]; self.ids=Counter(); self.math=0; self.display_math=0; self.scripts=[]; self.in_script=False; self.inline_js=0
+        self.headings={}; self.heading=None
         self.records={}; self.feed(text)
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
@@ -18,7 +20,8 @@ class Document(HTMLParser):
                 key=(k,a[k])
                 if key in self.records: raise AssertionError(f'duplicate catalogue row {key}')
                 self.records[key]=json.loads(a['data-record'])
-        if 'id' in a: self.ids.add(a['id'])
+        if 'id' in a: self.ids[a['id']]+=1
+        if tag=='h3': self.heading=a.get('id')
         if tag=='math':
             self.math+=1
             if a.get('display')=='block': self.display_math+=1
@@ -32,8 +35,10 @@ class Document(HTMLParser):
 
     def handle_data(self,data):
         if self.in_script: self.inline_js+=len(data.encode())
+        if self.heading: self.headings[self.heading]=self.headings.get(self.heading,'')+data
     def handle_endtag(self,tag):
         if tag=='script': self.in_script=False
+        if tag=='h3': self.heading=None
 
 def target(file,url):
     url=unquote(urlsplit(url).path)
@@ -42,6 +47,18 @@ def target(file,url):
     return p
 pages={p:Document(p.read_text()) for p in DIST.rglob('*.html')}
 errors=[]
+# A plain fragment scan would also pass if the renderer silently dropped the
+# fragments or put the IDs on the wrong elements (#174).
+for p in (DIST/'distributions').glob('*/index.html'):
+    duplicates=[key for key,count in pages[p].ids.items() if count>1]
+    assert not duplicates, f'duplicate IDs in {p.relative_to(DIST)}: {duplicates}'
+sichel=pages[DIST/'distributions/sichel/index.html']
+poilog=pages[DIST/'distributions/poilog/index.html']
+for fragment,title in [('probability-calculations','Probability calculations'),('likelihood','Likelihood')]:
+    url='/distributions/poilog/#'+fragment
+    assert ('a','href',url) in sichel.links, f'missing Sichel link to {url}'
+    assert poilog.headings.get(fragment,'').strip()==title, f'{url} must target the heading "{title}"'
+print('PASS: unique family page IDs and both Sichel links to Poisson-lognormal headings.')
 # Compare rendered catalogue records directly with each canonical YAML dossier.
 import yaml
 canonical=[]

@@ -70,8 +70,62 @@ theorem edge_secant (ha : 0 < a) (ha' : a ≤ 1) (hx : x ≠ 0) (y : ℝ) :
   apply mul_le_mul_of_nonneg_left _ (by positivity)
   simpa only [max_eq_left hp.le] using abs_max_sub_max_le_abs y x 0
 
+/-- A one-point power bound upgrades to a two-point bound, with the
+singularity still at the original feature. Both new centers may move. -/
+theorem power_pair {g : ℝ → ℝ} (ha : 1 / 2 ≤ a) (ha' : a ≤ 1)
+    (hs : ∀ z : ℝ, z ≠ 0 → ∀ y : ℝ, |g y - g z| ≤ |z| ^ (a-1) * |y-z|)
+    (hx : x ≠ 0) (h k : ℝ) :
+    (g (x-h) - g (x-k)) ^ 2 ≤
+      3 * (|x| ^ (a-1)) ^ 2 * (|h| + |k|) * |h-k| := by
+  suffices ho : ∀ u v : ℝ, |x-u| ≤ |x-v| →
+      (g (x-u) - g (x-v)) ^ 2 ≤
+        3 * (|x| ^ (a-1)) ^ 2 * (|u| + |v|) * |u-v| by
+    rcases le_total |x-h| |x-k| with hh|hh
+    · exact ho h k hh
+    rw [sub_sq_comm,add_comm |h|,abs_sub_comm]
+    exact ho k h hh
+  intro u v huv
+  by_cases hz : x-v = 0
+  · have he : x-u = 0 := by simpa [hz] using huv
+    rw [hz,he,sub_self,zero_pow (by decide : (2:ℕ) ≠ 0)]
+    positivity
+  have he := hs (x-v) hz (x-u)
+  rw [show x-u-(x-v) = -(u-v) by ring, abs_neg] at he
+  have he' := pow_le_pow_left₀ (abs_nonneg _) he 2
+  rw [sq_abs,mul_pow,sq |u-v|,← mul_assoc] at he'
+  refine he'.trans (mul_le_mul_of_nonneg_right ?_ (abs_nonneg _))
+  let b := (a-1)+(a-1)
+  have hp := abs_pos.mpr hx
+  have hq := abs_pos.mpr hz
+  rw [sq (|x-v| ^ _),sq (|x| ^ _),← rpow_add hq,← rpow_add hp]
+  have hd : |u-v| ≤ |u| + |v| := abs_sub _ _
+  rcases le_total |x| |x-v| with hi|hi
+  · have hm := rpow_le_rpow_of_nonpos hp hi (show b ≤ 0 by unfold b; linarith)
+    exact mul_le_mul (by change |x-v| ^ b ≤ 3 * |x| ^ b; linarith [rpow_pos_of_pos hp b])
+      hd (abs_nonneg _) (by positivity)
+  have hm : |x-v| ^ b * |x-v| ≤ |x| ^ b * |x| := by
+    rw [← rpow_add_one hq.ne',← rpow_add_one hp.ne']
+    exact rpow_le_rpow hq.le hi (by unfold b; linarith)
+  have hd' : |u-v| ≤ 2 * |x-v| := by
+    rw [show u-v = (x-v)-(x-u) by ring]
+    linarith [abs_sub (x-v) (x-u)]
+  have ht : |u-v| * |x| ≤ 3 * (|u| + |v|) * |x-v| := by
+    have hx' : |x| ≤ |x-v| + |v| := by simpa using abs_add_le (x-v) v
+    nlinarith only [mul_le_mul_of_nonneg_left hx' (abs_nonneg (u-v)),
+      mul_le_mul_of_nonneg_right hd (abs_nonneg (x-v)),
+      mul_le_mul_of_nonneg_right hd' (abs_nonneg v), mul_nonneg (abs_nonneg u) hq.le]
+  apply le_of_mul_le_mul_right _ hp
+  calc
+    _ = |x-v| ^ b * (|u-v| * |x|) := by rw [mul_assoc]
+    _ ≤ |x-v| ^ b * (3 * (|u| + |v|) * |x-v|) :=
+      mul_le_mul_of_nonneg_left ht (by positivity)
+    _ = 3 * (|u| + |v|) * (|x-v| ^ b * |x-v|) := by ring
+    _ ≤ 3 * (|u| + |v|) * (|x| ^ b * |x|) :=
+      mul_le_mul_of_nonneg_left hm (by positivity)
+    _ = _ := by unfold b; ring
+
 /-- The squared anchor is locally integrable on both sides of the feature. -/
-theorem anchor_integrable {r : ℝ} (hr : 0 < r) (ha : 1/2 < a) :
+theorem anchor_integrable {r : ℝ} (hr : 0 < r) (ha : 1 / 2 < a) :
     IntegrableOn (fun x : ℝ ↦ (|x| ^ (a-1))^2) (Ioo (-r) r) := by
   have hi : IntegrableOn (fun x : ℝ ↦ (|x| ^ (a-1))^2) (Ioo 0 r) := by
     apply ((intervalIntegral.integrableOn_Ioo_rpow_iff (s:=(a-1)+(a-1)) hr).mpr
@@ -91,7 +145,7 @@ def PowerEnvelope (g : ℝ → ℝ) (r : ℝ) : Prop :=
     ∀ h : ℝ, |h| ≤ r → ∀ᵐ x ∂volume.restrict (Ioo (-r) r),
       (g (x-h) - g x)^2 ≤ W x * h^2
 
-private theorem of_secant {g : ℝ → ℝ} {r : ℝ} (hr : 0 < r) (ha : 1/2 < a)
+private theorem of_secant {g : ℝ → ℝ} {r : ℝ} (hr : 0 < r) (ha : 1 / 2 < a)
     (h : ∀ x : ℝ, x ≠ 0 → ∀ y : ℝ, |g y - g x| ≤ |x| ^ (a-1) * |y-x|) :
     PowerEnvelope g r := by
   refine ⟨_,anchor_integrable hr ha,fun t _ ↦ ?_⟩
@@ -156,10 +210,12 @@ private theorem exp_diff_le {u v C : ℝ} (hu : exp u ≤ C) (hv : exp v ≤ C) 
 noncomputable def gedRoot (K b a x : ℝ) := K * exp (-b * |x| ^ a)
 
 /-- Global in the observation, uniform over a fixed translation interval. -/
-theorem gedRoot_envelope {r b : ℝ} (hr : 0 < r) (hb : 0 < b) (K : ℝ)
-    (ha : 1/2 < a) (ha' : a ≤ 1) :
-    ∃ W : ℝ → ℝ, Integrable W volume ∧ ∀ h : ℝ, |h| ≤ r → ∀ x : ℝ, x ≠ 0 →
-      (2 * (gedRoot K b a (x-h) - gedRoot K b a x))^2 ≤ W x * h^2 := by
+theorem gedRoot_pair {r b : ℝ} (hr : 0 < r) (hb : 0 < b) (K : ℝ)
+    (ha : 1 / 2 < a) (ha' : a ≤ 1) :
+    ∃ W : ℝ → ℝ, Integrable (fun x ↦ W x ^ 2) volume ∧
+      ∀ x : ℝ, x ≠ 0 → ∀ h k : ℝ, |h| ≤ r → |k| ≤ r →
+        (2 * (gedRoot K b a (x-h) - gedRoot K b a (x-k))) ^ 2 ≤
+          W x ^ 2 * (|h| + |k|) * |h-k| := by
   have ha0 : 0 < a := by linarith
   let s := (a-1)+(a-1)
   let F (x : ℝ) := |x| ^ s * exp (-(2*b) * |x| ^ a)
@@ -176,35 +232,32 @@ theorem gedRoot_envelope {r b : ℝ} (hr : 0 < r) (hb : 0 < b) (K : ℝ)
       (Homeomorph.neg ℝ).measurableEmbedding]
     simpa only [Function.comp_def,neg_preimage,neg_Iio,neg_zero,F,abs_neg] using hpos
   let C := exp (b * r^a)
-  refine ⟨_,hi.const_mul ((2*|K| *C*b)^2),fun h hh ↦ ?_⟩
-  intro x hx
-  have hsub : |x| ^ a ≤ |x-h| ^ a + r^a := by
-    have he : |x| ≤ |x-h| + r := by
-      simpa using (abs_add_le (x-h) h).trans (add_le_add_right hh |x-h|)
-    exact (rpow_le_rpow (abs_nonneg _) he ha0.le).trans
-      (rpow_add_le_add_rpow (abs_nonneg _) hr.le ha0.le ha')
+  let W (x : ℝ) := √(3 * (2 * |K| * C * b)^2 * F x)
+  have hw (x : ℝ) : W x ^ 2 = 3 * (2 * |K| * C * b)^2 * F x :=
+    sq_sqrt (by unfold F; positivity)
+  refine ⟨W,by simp_rw [hw]; exact hi.const_mul _,?_⟩
+  intro x hx h k hh hk
   let T := exp (-b * |x| ^ a)
-  have hT : exp (-b * |x-h| ^ a) ≤ C*T := by
+  have hT (h : ℝ) (hh : |h| ≤ r) : exp (-b * |x-h| ^ a) ≤ C*T := by
+    have hsub : |x| ^ a ≤ |x-h| ^ a + r^a := by
+      have he : |x| ≤ |x-h| + r := by
+        simpa using (abs_add_le (x-h) h).trans (add_le_add_right hh |x-h|)
+      exact (rpow_le_rpow (abs_nonneg _) he ha0.le).trans
+        (rpow_add_le_add_rpow (abs_nonneg _) hr.le ha0.le ha')
     unfold C T
     rw [← exp_add,exp_le_exp]
     nlinarith only [mul_le_mul_of_nonneg_left hsub hb.le]
-  have hC : T ≤ C*T := le_mul_of_one_le_left (exp_pos _).le
-    (one_le_exp (by positivity))
-  have hpow := cusp_secant ha0 ha' hx (x-h)
-  rw [show x-h-x = -h by ring,abs_neg] at hpow
-  have hd := exp_diff_le hT hC
+  have hd := exp_diff_le (hT h hh) (hT k hk)
   unfold T at hd
   rw [← mul_sub,abs_mul,abs_neg,abs_of_pos hb] at hd
-  have he : |2*(gedRoot K b a (x-h)-gedRoot K b a x)| ≤
-      (2*|K| *C*b) * (|x|^(a-1)*T) * |h| := by
+  have he : |2*(gedRoot K b a (x-h)-gedRoot K b a (x-k))| ≤
+      (2 * |K| * C * b) * T * abs (|x-h|^a - |x-k|^a) := by
     unfold gedRoot
     rw [← mul_sub,abs_mul,abs_mul,abs_of_pos (by norm_num : (0:ℝ)<2)]
-    apply (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd (abs_nonneg K))
-      (by norm_num : (0:ℝ) ≤ 2)).trans
+    refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hd (abs_nonneg K))
+      (by norm_num : (0:ℝ) ≤ 2)).trans_eq ?_
     unfold T
-    have hc : 0 < C := exp_pos _
-    convert mul_le_mul_of_nonneg_left hpow
-      (show 0 ≤ 2*|K| *C*b*exp (-b*|x|^a) by positivity) using 1 <;> ring
+    ring
   have ht : T^2 = exp (-(2*b)*|x|^a) := by
     unfold T
     rw [sq,← exp_add]
@@ -213,6 +266,20 @@ theorem gedRoot_envelope {r b : ℝ} (hr : 0 < r) (hb : 0 < b) (K : ℝ)
   have hf : F x = (|x|^(a-1))^2*T^2 := by
     unfold F s
     rw [ht,rpow_add (abs_pos.mpr hx),sq]
-  simpa only [mul_pow,sq_abs,hf] using pow_le_pow_left₀ (abs_nonneg _) he 2
+  have hp := power_pair (g:=fun z ↦ |z| ^ a) ha.le ha'
+    (fun _ hz ↦ cusp_secant ha0 ha' hz) hx h k
+  have he' := pow_le_pow_left₀ (abs_nonneg _) he 2
+  rw [mul_pow,sq_abs,sq_abs] at he'
+  rw [hw,hf]
+  exact he'.trans ((mul_le_mul_of_nonneg_left hp (sq_nonneg _)).trans_eq (by ring))
+
+theorem gedRoot_envelope {r b : ℝ} (hr : 0 < r) (hb : 0 < b) (K : ℝ)
+    (ha : 1 / 2 < a) (ha' : a ≤ 1) :
+    ∃ W : ℝ → ℝ, Integrable W volume ∧ ∀ h : ℝ, |h| ≤ r → ∀ x : ℝ, x ≠ 0 →
+      (2 * (gedRoot K b a (x-h) - gedRoot K b a x))^2 ≤ W x * h^2 := by
+  obtain ⟨W,hi,hw⟩ := gedRoot_pair hr hb K ha ha'
+  refine ⟨_,hi,fun h hh x hx ↦ ?_⟩
+  simpa [mul_assoc,← sq] using hw x hx h 0 hh (by simpa using hr.le)
 
 end Asymptotics.Intrinsic
+end

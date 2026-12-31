@@ -33,7 +33,7 @@ private theorem coord_le (a b : ℕ) : coord a ≤ coord b ↔ decode a ≤ deco
 
 def canonical (w : ℕ) := if mag w = 0 then 0 else w
 
-private theorem canonical_spec {w : ℕ} (hw : finite w) :
+theorem canonical_spec {w : ℕ} (hw : finite w) :
     decode (canonical w) = decode w ∧ rounds (decode w) (canonical w) := by
   have hp := unit_pos
   have hpoint : |decode w| = point unit (mag w) := by

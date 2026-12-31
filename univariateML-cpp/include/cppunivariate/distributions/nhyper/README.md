@@ -123,6 +123,11 @@ position exceeds $N-3$ with probability $60/[N(N-1)(N-2)]$. This tail is
 sensitive to subtracting large gamma normalizers. A finite product over the
 marked positions retains it without enumerating the position support.
 
+## Correct rounding research
+
+[Exact urn winners and Lean checks for all nine fits](../../../../../dev/validation/rounding/native/urn64.md)
+describes a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 With a positive stopping count held and both urn counts free, the population-tail bound reduces the comparison with the negative-binomial face to finitely many eligible populations. A finite tie with the face gives attainment. Strict exclusion on the finite list and in the tail proves escape. [Proof](../../../../../dev/research/evaluations/2026-11-25-nhyper-math-report.md#an-exact-finite-test-including-equality-and-escape).
@@ -228,6 +233,14 @@ population below it is searched, subject to the 10^7 evaluation budget.
 The upper bound must fall below the candidate by that margin. If exploration
 finds no strict improvement, or a face matches within the margin, the
 bounded search below decides what is reported.
+
+For each $(N,r)$, the composition step at $m$ uses the same sum
+$\sum_i\log(s-x_i+1)$ whenever $s=N-m+r$ repeats. The fitter caches this
+sum and $\sum_i\log((s-x_i)!)$ together. Close steps use the compensated
+scalar ratio. A separated log likelihood screens only clear losers away
+from the face, and all contenders are scored with stable log masses.
+The initial populations count against both passes of the work budget even
+when their results are reused. See the [derivation and paired checks](../../../../../dev/research/evaluations/2026-12-29-nhyper-speed.md).
 
 For large counts the joint exploration starts at $N=\max_i x_i$, where
 feasibility forces $K=r$. The likelihood on that boundary has decreasing

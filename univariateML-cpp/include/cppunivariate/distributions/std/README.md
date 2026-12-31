@@ -226,6 +226,12 @@ entire normal tail receives a signed or unsigned bound. At the lower face,
 the relative endpoint chord compares the same exact endpoint on both sides.
 A positive-scale endpoint additionally needs nuisance root inclusion.
 
+The [shared Student certificate](../../../../../dev/research/evaluations/2026-12-29-student-cert.md)
+measures local location displacements in units of the proposed ordinary
+t scale. Its curvature box may reach the $t_2$ face under strict atom
+mass. An interior root box must stay strictly above two before conversion
+to standard deviation.
+
 With both nuisance coefficients free, the normal-seam search and root
 inclusion use ordinary t scale and $\tau=1/\nu$. A resolved positive
 normal-face profile score excludes the normal recommendation. Positive
@@ -286,6 +292,14 @@ trials](../../../../../dev/research/evaluations/2026-10-31-fit-speed-report.md).
 The shared profile search caches grid-point values, avoiding repeated nested
 location profiles without changing the grid, refinement or convergence checks.
 This reuse does not certify that the grid finds every mode.
+
+When standard deviation is held and shape is free, each proposed
+$\nu>2$ gives the ordinary scale $s=\mathrm{sd}\sqrt{(\nu-2)/\nu}$.
+At that scale the shared location search bounds blocks of candidates by
+allowing each observation its own nearest location in the expanded block.
+The [bound and replay](../../../../../dev/research/evaluations/2026-12-29-student-held.md)
+describe the comparison margin and the separate certificate in the
+original standard-deviation coordinates.
 
 At a critical atom b with multiplicity $k=2(n-k)$, the fixed-shape
 ordinary t2 supremum is

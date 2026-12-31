@@ -5,6 +5,35 @@ import assert from 'node:assert/strict';
 import create from './index.mjs';
 const api = await create();
 
+test('structural hold decisions survive the public fit facade', () => {
+  const cases=JSON.parse(readFileSync(new URL('../../build/js/generated/fit-cases.json',import.meta.url)));
+  for(const {id,g,holds,control} of cases) {
+    for(const rule of holds) {
+      const held=Object.fromEntries(Object.entries(g.estimates).map(([k,v])=>[k,rule.held.includes(k)?v:null]));
+      const label=`${id} held ${rule.held.join('+') || 'none'}`;
+      const expected=rule.status==='no-mle'
+        ? {kind:'nomle',reason:'unbounded'} : {kind:'unsupported',reason:'unsupported'};
+      const [lo,hi]=[Math.min(...g.data),Math.max(...g.data)];
+      const samples={golden:g.data,ties:[lo,hi,lo,hi],constant:Array(3).fill(g.data[0])};
+      const invalid={empty:[],nonfinite:[g.data[0],Infinity]};
+      const omitted=Object.fromEntries(rule.held.map(k=>[k,g.estimates[k]]));
+      for(const args of [held,omitted]) {
+        for(const [name,x] of Object.entries(samples))
+          assert.throws(()=>api[id].fit(x,args,control),expected,`${label} ${name}`);
+        for(const [name,x] of Object.entries(invalid))
+          assert.throws(()=>api[id].fit(x,args,control),{kind:'invalid',reason:'invalid-input'},`${label} ${name}`);
+      }
+    }
+  }
+  assert.throws(()=>api.fatigue.fit([-2,-2,1]), {kind:'nomle',reason:'unbounded'});
+  assert.throws(()=>api.genbeta.fit([1,2,2],{shape1:1}), {kind:'nomle',reason:'unbounded'});
+  assert.throws(()=>api.genbeta.fit([0,1]), {kind:'invalid',reason:'invalid-input'});
+  assert.throws(()=>api.fpareto.fit([1,2],{shape1:-1}), {kind:'invalid',reason:'invalid-argument'});
+  assert.throws(()=>api.pareto3.fit([1,2],{scale:-1}), {kind:'invalid',reason:'invalid-argument'});
+  assert.equal(api.fatigue.fit([1,2,3],{mu:0}).status,'Ok');
+  assert.equal(api.genbeta.fit([.2,.4,.7],{scale:1,shape1:1,shape3:1}).status,'Ok');
+});
+
 function comparisonFit(run, check) {
   const fit=run();
   assert.equal(fit.status,'Ok');
@@ -465,6 +494,23 @@ test('Fully held CMP evaluation uses its fixed cap and fails numerically', () =>
   });
 });
 
+test('bbinom certifies a remote size and identifies the negative binomial limit', () => {
+  const x=[2,4,0,1,4,0,1,2,1,4,3,3,0,1,0,0];
+  const fit=api.bbinom.fit(x,{beta:1e9});
+  assert.equal(fit.certified,true);
+  assert.equal(fit.estimates.size,564234131);
+  assert.ok(Math.abs(fit.estimates.alpha-2.880010114647486)<3e-10);
+  assert.throws(()=>api.bbinom.fit(x,{beta:1e9},{iterlim:1}),e=>e.kind==='budget');
+  assert.throws(()=>api.bbinom.fit([0,0,0,2],{alpha:1}),e=>e.kind==='limit' && e.model==='nbinom');
+  assert.equal(api.bbinom.fit([0,0,0,2],{alpha:.99}).estimates.size,32);
+  assert.throws(()=>api.bbinom.fit([0,0,0,10],{alpha:1}),e=>{
+    assert.equal(e.kind,'limit');
+    assert.equal(e.model,'nbinom');
+    assert.deepEqual(e.estimates,{size:1,prob:1/3.5});
+    return true;
+  });
+});
+
 test('bbinom fixed-size coefficient certificate and uncertified inclusion fallback', () => {
   const x=[...Array(10).fill(0),...Array(12).fill(1),...Array(9).fill(2),...Array(4).fill(3)];
   for(const held of [{size:3},{size:3,alpha:2},{size:3,beta:3}]) {
@@ -516,6 +562,22 @@ test('st symmetric all-nuisance reduction transports the normal face',()=>{
     assert.equal(e.kind,'limit');assert.equal(e.model,'sn');assert.equal(e.estimates.alpha,0);
     assert.ok(e.estimates.omega>0);return true;
   });
+});
+
+test('st and lst distinguish wide Cauchy maxima from conditional witnesses (#121)',()=>{
+  for (const [family,held,shape] of [['lst',{},'df'],['st',{alpha:0},'nu']]) {
+    const fit = api[family].fit([0,1,2,3,1e9],held);
+    assert.ok(fit.certified && fit.unique);
+    assert.equal(fit.estimates[shape],1);
+    assert.equal(fit.restricted[shape],'lower');
+    assert.ok(Math.abs(fit.logLik + 49.91912091954641) < 1e-10);
+    comparisonStop(()=>api[family].fit([...Array(200).keys(),1e12],held),'unresolved',e=>{
+      assert.equal(e.reason,'unresolved');
+      assert.match(e.message,/larger degrees of freedom/);
+      assert.ok(e.candidates.some(c=>c.model==='lst' && c.df===1 && Number.isFinite(c.loglik_lower)));
+      return true;
+    });
+  }
 });
 
 test('st unresolved thin-tail score arithmetic remains a numerical stop',()=>{

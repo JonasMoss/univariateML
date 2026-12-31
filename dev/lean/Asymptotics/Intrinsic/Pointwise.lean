@@ -138,9 +138,18 @@ theorem RootDense.observed (h : RootDense μ p Q (tangentValue p s a))
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
 
-/-- A local square-root majorant and pointwise tangency suffice for the
-ordinary likelihood limit with VC complexity and tangent reachability. -/
-theorem PointwiseTangent.gaussian [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 2 μ)]
+/-- A rule for obtaining the residual entropy estimate for any aligned
+frame. The pointwise chart supplies separability separately. -/
+def RootComplexity (μ ν : Measure X) (p : X → ℝ) (Q : Set (X → ℝ)) : Prop :=
+  ∀ [IsProbabilityMeasure ν] {d : ℕ} {s : X → EuclideanSpace ℝ (Fin d)}
+    {a : (X → ℝ) → EuclideanSpace ℝ (Fin d)} {T : Submodule ℝ (Lp ℝ 2 μ)}
+    [T.HasOrthogonalProjection], FlatModel μ ν p Q s a T →
+      LocalPairedSup μ ν p Q s a → LocalEntropy μ ν p Q s a
+
+theorem LocalVC.complexity (h : LocalVC μ p Q) : RootComplexity μ ν p Q :=
+  fun H ↦ H.entropy_of_vc h
+
+theorem PointwiseTangent.gaussian_of_complexity [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 2 μ)]
     [SecondCountableTopology (Lp ℝ 2 μ)] (ht : PointwiseTangent μ p Q (tangentValue p s a))
     (hb : RootBound μ p Q) (hd : RootDense μ p Q (tangentValue p s a))
     (hl : ν = μ.withDensity fun x ↦ ENNReal.ofReal (p x))
@@ -153,7 +162,7 @@ theorem PointwiseTangent.gaussian [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (L
     (hreach : ∀ u : V, ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in atTop,
       ∃ q ∈ Q, ‖scaled μ p n q - J u‖ < δ)
     (hj : ∀ u, J u ∈ T) (ha : ∀ q ∈ Q, J (a q) = T.starProjection (chord μ p q))
-    (h : LocalVC μ p Q)
+    (h : RootComplexity μ ν p Q)
     {fit : ℕ → Ω → X → ℝ}
     (hcons : ∀ ρ η : ℝ, 0 < ρ → 0 < η → ∀ᶠ n : ℕ in atTop,
       P.real {ω | ρ ^ 2 < hellingerSq μ p (fit n ω)} < η)
@@ -192,8 +201,37 @@ theorem PointwiseTangent.gaussian [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (L
       8*(W x+p x*‖s x‖^2)*r^2
     nlinarith only [hx,hv',sq_nonneg (2*(√(q x)-√(p x))+tangentValue p s a q x)]
   have H : FlatModel μ ν p Q s a T := ⟨hl,hq p hp,hq,hs,hmom,hiso,hv,hi,hflat⟩
-  exact H.gaussian_of_vc_dense S hp J hc hreach hj ha h
-    (hd.observed hl hpm (fun q hq' ↦ (hq q hq').2.2.1)) hcons hf hm
+  have : IsProbabilityMeasure ν := (S.law 0).isProbabilityMeasure_iff.mp inferInstance
+  have hd' := hd.observed hl hpm (fun q hq' ↦ (hq q hq').2.2.1)
+  exact H.gaussian_of_empirical S hp J hc hreach
+    (H.empirical_of_entropy S J hj hc ha (h H (H.paired_of_dense hd'))) hcons hf hm
+
+/-- A local square-root majorant and pointwise tangency suffice for the
+ordinary likelihood limit with VC complexity and tangent reachability. -/
+theorem PointwiseTangent.gaussian [MeasurableSpace (Lp ℝ 2 μ)] [BorelSpace (Lp ℝ 2 μ)]
+    [SecondCountableTopology (Lp ℝ 2 μ)] (ht : PointwiseTangent μ p Q (tangentValue p s a))
+    (hb : RootBound μ p Q) (hd : RootDense μ p Q (tangentValue p s a))
+    (hl : ν = μ.withDensity fun x ↦ ENNReal.ofReal (p x))
+    (hq : ∀ q ∈ Q, Measurable q ∧ Integrable q μ ∧ (∀ x, 0 ≤ q x) ∧ (∫ x, q x ∂μ) = 1)
+    (hs : Measurable s) (hmom : MemLp s 2 ν)
+    (hiso : (∫ x, gram s x ∂ν) = ContinuousLinearMap.id ℝ V)
+    (hv : ∀ q ∈ Q, ⇑(T.starProjection (chord μ p q)) =ᵐ[μ] tangentValue p s a q)
+    (S : IIDSample P ν) (hp : p ∈ Q) (J : V →ₗᵢ[ℝ] Lp ℝ 2 μ)
+    (hc : ∀ u : V, (∫ x, ⟪s x, u⟫ ∂ν) = 0)
+    (hreach : ∀ u : V, ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in atTop,
+      ∃ q ∈ Q, ‖scaled μ p n q - J u‖ < δ)
+    (hj : ∀ u, J u ∈ T) (ha : ∀ q ∈ Q, J (a q) = T.starProjection (chord μ p q))
+    (h : LocalVC μ p Q)
+    {fit : ℕ → Ω → X → ℝ}
+    (hcons : ∀ ρ η : ℝ, 0 < ρ → 0 < η → ∀ᶠ n : ℕ in atTop,
+      P.real {ω | ρ ^ 2 < hellingerSq μ p (fit n ω)} < η)
+    (hf : ∀ δ η : ℝ, 0 < δ → 0 < η → ∀ᶠ n : ℕ in atTop,
+      P.real {ω | ¬ Compares S p Q n ω (fit n ω) δ} < η)
+    (hm : ∀ n, AEMeasurable (fun ω ↦ scaled μ p n (fit n ω)) P) :
+    TendstoInDistribution (fun n ω ↦ scaled μ p n (fit n ω)) atTop J (fun _ ↦ P)
+      (multivariateGaussian (0 : V) 1) :=
+  ht.gaussian_of_complexity hb hd hl hq hs hmom hiso hv S hp J hc hreach hj ha
+    h.complexity hcons hf hm
 
 end Asymptotics.Intrinsic
 end

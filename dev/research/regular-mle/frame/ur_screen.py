@@ -1,4 +1,4 @@
-"""Index the proofs in ur-applications.md and ur-continuous.md. Run with --check to verify the CSV."""
+"""Index the proofs in ur-applications.md, ur-continuous.md and critical.md. Run with --check to verify the CSV."""
 import argparse
 import csv
 import io
@@ -22,7 +22,7 @@ INWARD = {
 }
 CONTINUOUS = {
     **dict.fromkeys(INWARD, "excluded - inward endpoint"),
-    **dict.fromkeys([500, 548, 703], "excluded - requires rho >= 1"),
+    **dict.fromkeys([500, 548, 703], "critical only - rho = 1"),
     **dict.fromkeys([705, 927], "excluded - requires rho > 1"),
     **dict.fromkeys([666, 667], "held mu - rho zero"),
 }

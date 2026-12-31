@@ -585,6 +585,12 @@ stops retain diagnostic witnesses; they do not select a limit model.
 The all-free path attempts global cover and coefficient inclusion before its
 local-search fallback; selected limit faces retain their certified comparisons. Constant positive data stop with unbounded-likelihood diagnostics.
 
+## Correct rounding research
+
+The [binary64 pilot](../../../../../dev/validation/rounding/native/betatransfer64.md)
+uses Lean to verify both beta shapes or either single free shape with the transform fixed.
+It runs separately from the installed fitter.
+
 ## Decision history
 
 univariateML 1.x estimated only the shapes, with scale fixed at 1.

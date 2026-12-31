@@ -114,7 +114,7 @@ def normalize(wire, names, holds=None):
                 if not a < b:
                     raise ValueError('invalid semicircle anchors')
                 level, complement = (a, b), ()
-            elif form in ('product', 'part_over_sum', 'count_ratio', 'adjacent_binomial'):
+            elif form in ('product', 'part_over_sum', 'count_ratio', 'adjacent_binomial', 'two_rank_odds'):
                 v = piece['level']
                 if isinstance(v, dict):
                     if not all(type(v[k]) is str and v[k].isascii() and v[k].isdigit()
@@ -140,6 +140,10 @@ def normalize(wire, names, holds=None):
                 if (not isinstance(v, dict) or level > 1 or level.denominator > COUNT_MAX or
                         not driver[4] or not dependent[4] or driver[0] < 1 or dependent[0] < 1):
                     raise ValueError('invalid count ratio domain')
+            elif form == 'two_rank_odds':
+                if (not isinstance(v, dict) or level == 1 or driver[4] or dependent[4] or
+                        driver[0] < -1 or includes(driver, -1)):
+                    raise ValueError('invalid two-rank odds domain')
             elif form == 'adjacent_binomial':
                 lower_count = number(piece['lower_count'])
                 if (not isinstance(v, dict) or not math.isfinite(lower_count) or
@@ -161,7 +165,7 @@ def normalize(wire, names, holds=None):
             if form != 'product' and complement:
                 raise ValueError('unexpected complement bits')
             rounded = piece.get('level_rounded', False)
-            if type(rounded) is not bool or (form == 'adjacent_binomial' and rounded):
+            if type(rounded) is not bool or (form in ('adjacent_binomial', 'two_rank_odds') and rounded):
                 raise ValueError('invalid level rounding flag')
             if form == 'product' and j < i:
                 i, j, complement = j, i, complement[::-1]
@@ -289,6 +293,27 @@ def merge(intervals, lattice=False):
 def relation_intervals(signature, driver, dependent):
     """Restrict the driver by the dependent axis, splitting the semicircle."""
     form, _, _, level, bits, _ = signature
+    if form == 'two_rank_odds':
+        # Orient the exponent so it increases from zero with the shift.
+        lo, hi, lc, hc = dependent[:4]
+        if level < 1:
+            lo, hi, lc, hc = -hi, -lo, hc, lc
+            level = 1 / level
+        if hi <= 0:
+            return []
+        def invert(exponent):
+            if exponent <= 0:
+                return -1
+            if math.isinf(exponent):
+                return math.inf
+            with localcontext() as ctx:
+                ctx.prec = 400
+                a = (Decimal(level.numerator) / level.denominator).ln() / Decimal(exponent)
+                if a > 1000:
+                    raise ValueError('shift rounds to excluded endpoint')
+                return Decimal(1) / (a.exp() - 1) - 1
+        bound = intersect((invert(lo), invert(hi), lc and lo > 0, hc), driver[:4])
+        return [] if bound is None else [bound]
     if form == 'count_ratio':
         n, d = level.numerator, level.denominator
         x0, x1 = max(1, driver[0]), min(COUNT_MAX, driver[1])
@@ -352,6 +377,9 @@ def relation_intervals(signature, driver, dependent):
 
 def relation_point(signature, driver):
     form, _, _, level, bits, _ = signature
+    if form == 'two_rank_odds':
+        odds = math.log1p(float(level - 1)) if level > 1 else -math.log1p(float(1 / level - 1))
+        return float(driver), odds / math.log1p(1 / (1 + float(driver)))
     if form == 'count_ratio':
         return int(driver * level.numerator), int(driver * level.denominator)
     if form == 'semicircle':
@@ -373,6 +401,17 @@ def relation_point(signature, driver):
 def relation_contains_exact(signature, x, y):
     form, _, _, level, bits, _ = signature
     x, y = Fraction(x), Fraction(y)
+    if form == 'two_rank_odds':
+        if x <= -1 or not y:
+            return False
+        base = (x + 2) / (x + 1)
+        if y < 0:
+            level, y = 1 / level, -y
+        # Coprime powers require both numerators to be perfect powers.
+        # Bound the exponents before raising rationals to large integers.
+        return (level > 1 and y.numerator < level.numerator.bit_length() and
+                y.denominator < base.numerator.bit_length() and
+                base ** y.numerator == level ** y.denominator)
     if form == 'semicircle':
         a, b = map(Fraction, level)
         return a < x < b and y > 0 and y*y == (x - a) * (b - x)
@@ -440,7 +479,7 @@ def member(value, decoded, ulps=8):
             continue
         if form == 'semicircle':
             lhs, rhs = y, math.sqrt(x - level[0]) * math.sqrt(level[1] - x)
-        elif form == 'adjacent_binomial':
+        elif form in ('adjacent_binomial', 'two_rank_odds'):
             _, rhs = relation_point((form, i, j, level, complement, False), x)
             lhs = y
         elif form == 'product':

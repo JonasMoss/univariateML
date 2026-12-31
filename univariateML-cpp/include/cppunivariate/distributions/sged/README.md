@@ -151,6 +151,21 @@ existence:
 
 The skew generalized error distribution extends the exponential-power family with Fernandez-Steel asymmetry. Its location and scale parameters are the mean and standard deviation.
 
+## Correct rounding research
+
+For shape above one, [Lean](../../../../../dev/research/arb-exponential-replay.md#skew-ged-above-shape-one)
+checks public means at held SD and joint mean and SD estimates using
+three loss probes and interval bounds on the gamma ratios.
+
+At shape one, [Lean](../../../../../dev/research/arb-exponential-replay.md#shape-one-skew-ged)
+checks the complete public mean interval and both rounded endpoints
+with SD held or jointly fitted. Joint replay checks the shared SD too.
+
+The [fixed-skew pilot](../../../../../dev/validation/rounding/native/skewged64.md)
+estimates public mean, SD or both with shape parameters held for
+[#90](https://github.com/JonasMoss/univariateML/issues/90).
+Lean also checks the [standardized half-GED moment](../../../../../dev/validation/rounding/native/skew_gamma.md) as a standalone binary64 constant.
+
 ## Details
 
 At fixed shape, [two classifications](../../../../../dev/research/evaluations/2026-12-16-sged.md)

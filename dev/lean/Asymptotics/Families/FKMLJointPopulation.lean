@@ -18,7 +18,7 @@ coming from motion of the probability integrates to minus the score
 covariance by integration by parts on the open unit interval.
 
 ## Deviations
-The derivative bounds are uniform on the open fractional square.
+The derivative bounds are uniform on the open square (1/3, 1)².
 The mean identity here is stated for directions in the closed unit ball.
 -/
 
@@ -28,16 +28,16 @@ open Real Set MeasureTheory ProbabilityTheory Filter Topology Asymptotics.FKMLFr
 namespace Asymptotics.FKMLJoint
 
 structure Bounds : Prop where
-  direct : ∀ {a b p : ℝ}, a ∈ Frac → b ∈ Frac → p ∈ Ioo (0 : ℝ) 1 →
+  direct : ∀ {a b p : ℝ}, a ∈ ShapeRange → b ∈ ShapeRange → p ∈ Ioo (0 : ℝ) 1 →
     ∀ {v : Pair}, ‖v‖ ≤ 1 → ‖D a b p (v,0)‖ ≤ 2000 * L p ^ 2
-  quantile : ∀ {a b p : ℝ}, a ∈ Frac → b ∈ Frac → p ∈ Ioo (0 : ℝ) 1 →
+  quantile : ∀ {a b p : ℝ}, a ∈ ShapeRange → b ∈ ShapeRange → p ∈ Ioo (0 : ℝ) 1 →
     ‖D a b p (0,1)‖ * p * (1 - p) ≤ 1000 * L p
 
 variable {a b p : ℝ} {v : Pair}
 
-theorem Bounds.H_le (h : Bounds) (ha : a ∈ Frac) (hb : b ∈ Frac)
+theorem Bounds.H_le (h : Bounds) (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange)
     (hp : p ∈ Ioo (0 : ℝ) 1) (hv : ‖v‖ ≤ 1) :
-    ‖H a b p v‖ ≤ 26000 * L p ^ 2 := by
+    ‖H a b p v‖ ≤ 50000 * L p ^ 2 := by
   rw [D_split]
   apply (norm_add_le _ _).trans
   rw [norm_smul,Real.norm_eq_abs]
@@ -45,19 +45,19 @@ theorem Bounds.H_le (h : Bounds) (ha : a ∈ Frac) (hb : b ∈ Frac)
   have hq := mul_le_mul_of_nonneg_right (h.quantile ha hb hp) (L_pos p).le
   linarith only [hm,hq,h.direct ha hb hp hv]
 
-theorem Bounds.integrable_H (h : Bounds) (ha : a ∈ Frac) (hb : b ∈ Frac) (hv : ‖v‖ ≤ 1) :
+theorem Bounds.integrable_H (h : Bounds) (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (hv : ‖v‖ ≤ 1) :
     Integrable (fun p ↦ H a b p v) unitLaw := by
   have hc : ContinuousOn (fun p ↦ H a b p v) (Ioo (0:ℝ) 1) := by
     intro p hp
     exact ((cont_H ha hb hp v).comp (f := fun p ↦ ((a,b),p)) (by fun_prop)).continuousWithinAt
-  apply (L_integrable.const_mul 26000).mono' (hc.aestronglyMeasurable measurableSet_Ioo)
+  apply (L_integrable.const_mul 50000).mono' (hc.aestronglyMeasurable measurableSet_Ioo)
   filter_upwards [ae_restrict_mem measurableSet_Ioo] with p hp using h.H_le ha hb hp hv
 
-theorem Bounds.direct_mean (h : Bounds) (ha : a ∈ Frac) (hb : b ∈ Frac) (hv : ‖v‖ ≤ 1) :
+theorem Bounds.direct_mean (h : Bounds) (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (hv : ‖v‖ ≤ 1) :
     Integrable (fun p ↦ D a b p (v,0)) unitLaw ∧ (∫ p, D a b p (v,0) ∂unitLaw) = 0 := by
   let F (x : ℝ) := score (a + x*v.1) (b + x*v.2)
   let G (x p : ℝ) := D (a + x*v.1) (b + x*v.2) p (v,0)
-  let S : Set ℝ := {x | a + x*v.1 ∈ Frac ∧ b + x*v.2 ∈ Frac}
+  let S : Set ℝ := {x | a + x*v.1 ∈ ShapeRange ∧ b + x*v.2 ∈ ShapeRange}
   have hs : S ∈ 𝓝 0 := by
     have ho : IsOpen S := (isOpen_Ioo.preimage (show Continuous (fun x ↦ a+x*v.1) by
       fun_prop)).inter (isOpen_Ioo.preimage (by fun_prop : Continuous (fun x ↦ b+x*v.2)))
@@ -69,7 +69,7 @@ theorem Bounds.direct_mean (h : Bounds) (ha : a ∈ Frac) (hb : b ∈ Frac) (hv 
     exact (hd.comp (f := fun p ↦ ((a,b),p)) (by fun_prop)).continuousWithinAt
   have hd := hasDerivAt_integral_of_dominated_loc_of_deriv_le (F := F) (F' := G)
     hs (Eventually.of_forall fun _ ↦ (measurable_score _ _).aestronglyMeasurable)
-    (by simpa [F] using (score_memLp ha hb).integrable (by norm_num))
+    (by simpa [F] using (score_memLp_wide ha hb).integrable (by norm_num))
     (by simp only [G,zero_mul,add_zero]; exact hc.aestronglyMeasurable measurableSet_Ioo)
     (by
       filter_upwards [ae_restrict_mem measurableSet_Ioo] with p hp x hx
@@ -85,19 +85,20 @@ theorem Bounds.direct_mean (h : Bounds) (ha : a ∈ Frac) (hb : b ∈ Frac) (hv 
         congr 1 <;> ring
       · simp [G])
   have he : (fun x ↦ ∫ p, F x p ∂unitLaw) =ᶠ[𝓝 0] fun _ ↦ (0 : Pair) := by
-    filter_upwards [hs] with x hx using score_mean hx.1 hx.2
+    filter_upwards [hs] with x hx using score_mean_wide hx.1 hx.2
   have h0 := hd.2.unique ((hasDerivAt_const (0:ℝ) (0:Pair)).congr_of_eventuallyEq he)
   simpa [G] using And.intro hd.1 h0
 
 theorem bounds : Bounds := ⟨fun ha hb hp _ hv ↦ direct_bound ha hb hp hv,
   fun ha hb hp ↦ quantile_bound ha hb hp⟩
 
-theorem outer_integrable (ha : a ∈ Frac) (hb : b ∈ Frac) (v : Pair) :
+theorem outer_integrable (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (v : Pair) :
     Integrable (fun p ↦ project v (score a b p) • score a b p) unitLaw := by
   rw [← memLp_one_iff_integrable]
-  exact (projected_memLp ha hb v).smul (score_memLp ha hb)
+  have hs := score_memLp_wide ha hb
+  exact ((hs.fst.const_mul v.1).add (hs.snd.const_mul v.2)).smul hs
 
-theorem population (ha : a ∈ Frac) (hb : b ∈ Frac) (hv : ‖v‖ ≤ 1) :
+theorem population (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (hv : ‖v‖ ≤ 1) :
     (∫ p, H a b p v ∂unitLaw) = -(∫ p, project v (score a b p) • score a b p ∂unitLaw) := by
   have ha0 : 0 < a := by linarith [ha.1]
   have hb0 : 0 < b := by linarith [hb.1]
@@ -127,9 +128,9 @@ theorem population (ha : a ∈ Frac) (hb : b ∈ Frac) (hv : ‖v‖ ≤ 1) :
   rw [integral_add hsub ho,integral_sub hh hi,hz,sub_zero] at h
   exact eq_neg_of_add_eq_zero_left h
 
-theorem mean_info (ha : a ∈ Frac) (hb : b ∈ Frac) (v : Pair) (hv : ‖v‖ ≤ 1) :
+theorem mean_info_wide (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (v : Pair) (hv : ‖v‖ ≤ 1) :
     vec (∫ p, H a b p v ∂unitLaw) = -Matrix.toEuclideanCLM (𝕜 := ℝ) (info a b) (vec v) := by
-  have hs := score_memLp ha hb
+  have hs := score_memLp_wide ha hb
   have hi := hs.integrable (by norm_num)
   have hm (i : Fin 2) : MemLp (fun p ↦ central a b p i) 2 unitLaw := by
     fin_cases i
@@ -137,8 +138,8 @@ theorem mean_info (ha : a ∈ Frac) (hb : b ∈ Frac) (v : Pair) (hv : ‖v‖ �
     · exact (ContinuousLinearMap.snd ℝ ℝ ℝ).comp_memLp' hs
   have hz (i : Fin 2) : (∫ p, central a b p i ∂unitLaw) = 0 := by
     fin_cases i
-    · exact (fst_integral hi).symm.trans (congrArg Prod.fst (score_mean ha hb))
-    · exact (snd_integral hi).symm.trans (congrArg Prod.snd (score_mean ha hb))
+    · exact (fst_integral hi).symm.trans (congrArg Prod.fst (score_mean_wide ha hb))
+    · exact (snd_integral hi).symm.trans (congrArg Prod.snd (score_mean_wide ha hb))
   have he (i j : Fin 2) :
       info a b i j = ∫ p, central a b p i * central a b p j ∂unitLaw := by
     unfold info scoreCovariance
@@ -164,5 +165,9 @@ theorem mean_info (ha : a ∈ Frac) (hb : b ∈ Frac) (v : Pair) (hv : ‖v‖ �
   change (v.1 * (score a b p).1 + v.2 * (score a b p).2) * central a b p i =
     central a b p i * (score a b p).1 * v.1 + central a b p i * (score a b p).2 * v.2
   ring
+
+theorem mean_info (ha : a ∈ Frac) (hb : b ∈ Frac) (v : Pair) (hv : ‖v‖ ≤ 1) :
+    vec (∫ p, H a b p v ∂unitLaw) = -Matrix.toEuclideanCLM (𝕜 := ℝ) (info a b) (vec v) :=
+  mean_info_wide (inShapeRange ha) (inShapeRange hb) v hv
 
 end Asymptotics.FKMLJoint

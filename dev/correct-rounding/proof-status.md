@@ -21,8 +21,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 258 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 65
+[Audit.lean](../validation/rounding/Audit.lean) lists 398 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 88
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as
@@ -34,6 +34,26 @@ the axiom list. An explicit assumption can appear as a theorem argument.
 | [ScoreBracket](../lean/UnivariateML/Generic/ScoreBracket.lean) and [AsymmetricLogisticBracket](../lean/UnivariateML/Family/AsymmetricLogisticBracket.lean) | `Score.bracket`, `existsUnique_mle`, `bracket` | Unique maximum for the transformed objective and localization given inequalities over four full sides. The numerical checker below uses these real inequalities. |
 | [FatigueCuts](../lean/UnivariateML/Family/FatigueCuts.lean) and [FatigueSearch](../lean/UnivariateML/Family/FatigueSearch.lean) | `joint_score_sign`, `joint_shape_cut_rat`, `Search.fit_correct` | From positive nonconstant rational excesses to both nearest-even words of the unique Birnbaum–Saunders maximum, with overflow sentinels. |
 | [Huber](../lean/UnivariateML/Family/Huber.lean) | `joint_of_scores` | At fixed cutoff any joint score zero is a global maximum. See the active-set results below. |
+| [LogTransformCheck](../lean/UnivariateML/Family/LogTransformCheck.lean) | `Accept.joint`, `Accept.heldScale`, `Accept.heldLoc`, `Collapse.joint`, `Collapse.heldLoc` | Enclose transformed moments, certify rounded parameters and recognize unbounded fits. |
+| [LogSeriesCheck](../lean/UnivariateML/Family/LogSeriesCheck.lean) | `Accept.certified`, `Boundary.unattained` | Compare the exact empirical mean to model means at the cuts and handle all ones. |
+| [GammaProfiles](../lean/UnivariateML/Family/GammaProfiles.lean) | `joint`, `heldShape`, `heldOther` | Identify the unique maximum in public coordinates from strict score signs or a fixed shape. |
+| [GammaCheck](../lean/UnivariateML/Family/GammaCheck.lean) | `Accept.joint`, `Accept.heldShape`, `Accept.heldOther` | Certify the public words or exclude finite rounding at overflow for four gamma families. |
+| [BetaRectangle](../lean/UnivariateML/Family/BetaRectangle.lean) and [BetaCheck](../lean/UnivariateML/Family/BetaCheck.lean) | `rectangle`, `Accept.joint`, `Accept.heldFirst`, `Accept.heldSecond`, `Constant.unbounded` | Localize the maximizer, verify nearest-even words and prove joint divergence for constant data. |
+| [BetaTransferLogs](../lean/UnivariateML/Family/BetaTransferLogs.lean) and [BetaTransferCheck](../lean/UnivariateML/Family/BetaTransferCheck.lean) | `Good.correct`, `Accept.joint`, `Accept.heldFirst`, `Accept.heldSecond`, `Constant.unbounded` | Verify transformed log statistics from the original words and certify the shape-dependent likelihood for five fixed maps. |
+| [TrGammaCheck](../lean/UnivariateML/Family/TrGammaCheck.lean) | `Accept.correct` | Certify the free first shape or prove overflow with scale and power fixed in both transformed gamma models. |
+| [PowerGammaProfile](../lean/UnivariateML/Family/PowerGammaProfile.lean), [PowerGammaCheck](../lean/UnivariateML/Family/PowerGammaCheck.lean) and [PowerGammaExact](../lean/UnivariateML/Family/PowerGammaExact.lean) | `joint`, `heldShape`, `constant_unbounded`, `Accept.joint`, `Accept.heldShape`, `Constant.unbounded`, `Exact.correct` | Verify free scales and joint fits at fixed power, including exact rational midpoint witnesses. |
+| [BurrRateCheck](../lean/UnivariateML/Family/BurrRateCheck.lean) | `Accept.correct` | Verify free shape1 for Burr or inverse Burr from the reciprocal mean. |
+| [GompertzGrowthCheck](../lean/UnivariateML/Family/GompertzGrowthCheck.lean) and [GompertzHazardCheck](../lean/UnivariateML/Family/GompertzHazardCheck.lean) | Both `Accept.correct` theorems, `Face.correct`, `Flat.correct`, `Zero.correct` | Check the free coefficient or prove nonattainment, a flat likelihood or divergence. |
+| [DoubleParetoRateCheck](../lean/UnivariateML/Family/DoubleParetoRateCheck.lean) and [DoubleParetoScaleCheck](../lean/UnivariateML/Family/DoubleParetoScaleCheck.lean) | Both `Accept.correct` theorems, `Missing.correct`, `Boundary.pareto`, `Boundary.power`, `Boundary.unbounded` | Verify the two rate words, identify a missing optimum, or prove the full maximizing scale interval. |
+| [GammaCollapse](../lean/UnivariateML/Family/GammaCollapse.lean) | `Constant.joint`, `NakaConstant.unbounded` | Prove unbounded likelihood for constant joint samples and for a held Nakagami scale equal to all squared observations. |
+| [DigammaBounds](../lean/UnivariateML/Family/DigammaBounds.lean) | `gap_bounds`, `shift_eq`, `enclosure_correct`, `Accept.correct` | Prove global positive-argument bounds and verify rational enclosures. |
+| [InverseCheck](../lean/UnivariateML/Family/InverseCheck.lean) | `InvExp.certified`, `Joint.certified`, `HeldMean.certified`, `HeldShape.certified`, `Constant.unbounded` | Check exact inverse exponential and inverse Gaussian fits, including shape range and zero residuals. |
+| [UniformCheck](../lean/UnivariateML/Family/UniformCheck.lean) | `Bounds.discrete`, `Candidates.continuous`, `Candidates.collapse`, `Excludes.discrete`, `Excludes.continuous` | Verify integer extrema, continuous endpoint words, collapse and incompatible holds. |
+| [ParetoPowerCheck](../lean/UnivariateML/Family/ParetoPowerCheck.lean) | `Accept.certified`, `Unbounded.certified` | Establish unique optimality and both rounded words or an unbounded likelihood with free shape. |
+| [LomaxHeldCheck](../lean/UnivariateML/Family/LomaxHeldCheck.lean) | `HeldRate.certified`, `HeldShape.certified`, `RateOverflow.certified`, `ShapeOverflow.certified` | Prove unique optimality and rounding or overflow with one coefficient held. |
+| [LomaxMidpoint](../lean/UnivariateML/Family/LomaxMidpoint.lean) | `tie_dvd`, `no_normal_tie` | With shape held, a tie forces the odd midpoint factor to divide the sample size. |
+| [KumaraswamyOverflow](../lean/UnivariateML/Family/KumaraswamyOverflow.lean) | `Tail.overflow`, `Tail.held_overflow`, `Tail.certified` | Prove that no finite word rounds the second shape, or certify both finite words near the transition. |
+| [KumaraswamyCheck](../lean/UnivariateML/Family/KumaraswamyCheck.lean) | `certified`, `held_a_certified`, `held_b_certified` | Check both free shapes or either single hold using rational log and power bounds. |
 | [HuberCheck](../lean/UnivariateML/Family/HuberCheck.lean) | `certified`, `multiple`, `unbounded` | Recompute the scale quadratic from tagged observations and prove both words for a unique fit, or classify a flat interval or divergence. |
 | [GompertzScaledCheck](../lean/UnivariateML/Family/GompertzScaledCheck.lean) | `endpoint`, `certified`, `invalid`, `unbounded`, `unattained` | Scaled exponential bounds, nearest-even hazard and growth, and exact boundary outcomes. |
 | [HuberActive](../lean/UnivariateML/Family/HuberActive.lean) | `joint_all_tail`, `joint_active`, `joint_active_singleton`, `quadratic_cut`, `Active.test_correct`, `Active.word_correct` | Maximizing intervals, sufficient split conditions and nearest-even signed affine comparisons given the quadratic root. The standalone C++ search constructs the split. |
@@ -129,9 +149,133 @@ A successful rigorous interval inclusion stands on its own.
 | Fréchet shape and scale with fixed threshold, including inverse Weibull at zero | [Positive excesses and reciprocal transformation](../validation/rounding/profiles.md), [Weibull.Inverse.jointMLE](../lean/UnivariateML/Family/Weibull.lean) | Reciprocal excesses preserve algebraicity. The shape transfers unchanged and the reciprocal scale preserves transcendence under SC. Rounding a reciprocal of a rounded scale can fail. The checker encloses the public scale directly. |
 | Logistic location and scale | [LocScaleInstances.logistic_existsUnique_mle](../lean/UnivariateML/Family/LocScaleInstances.lean) for nonconstant data | On rational data scale is transcendental. Location is rational exactly for reflection symmetry, where the exact center can tie. The [Lean rectangle](../validation/rounding/logistic.md#lean-rectangle-replay) handles those ties. The native Krawczyk implementation remains outside the proof. |
 | Log-logistic shape and scale | [LogLogistic.jointMLE](../lean/UnivariateML/Family/LogLogistic.lean) for positive nonconstant data | [Equal opposite-pair products](../validation/rounding/llogistic.md) give scale equal to their square root, excluding scale ties on binary64 data. Asymmetric scale and general shape ties remain open here. Log inputs need not be rational. |
-| Negative binomial size and probability | [NegBinomial.jointMLE_iff](../lean/UnivariateML/Family/NegBinomial.lean) for positive mean requires variance with divisor $n$ above the mean | Both coordinates are transcendental by the written Hermite–Lindemann argument. The separate Lean theorem [transcendental_shape](../lean/UnivariateML/Family/TranscendenceNegBinomial.lean) takes SC explicitly. Holding size gives a different, rational probability test. |
-| Kumaraswamy shapes | [Kumaraswamy.existsUnique_joint](../lean/UnivariateML/Family/Kumaraswamy.lean) for nonconstant samples in $(0,1)$ | [Profile checks](../research/joint-profiles.md) enclose both coordinates. General midpoint exclusion and formal numerical verification remain open here. |
-| Lomax shape and scale | [LomaxPeaks.enumerate](../lean/UnivariateML/Family/LomaxEnumeration.lean) reduces positive samples to finitely many comparisons | [Peak comparison](../research/lomax-rounding.md) uses strict enclosures. For algebraic data, excluding ties between distinct stationary rates uses a two-exponent form of SC. Excluding a finite versus exponential tie is unconditional. Neither result excludes coefficient midpoints. |
+| Joint Poisson–inverse Gaussian | [Profile concavity](../../univariateML-cpp/include/cppunivariate/distributions/pig/README.md#shape-profile-certificate) and the sample mean reduction | [Python cut tests](../validation/rounding/count_fit.md) use rational means and quadratic-field shape signs. [PigCut.certified](../lean/UnivariateML/Family/PigJoint.lean) proves strict global optimality over positive means and shapes and both nearest-even roundings from executable acceptance. |
+| Negative binomial size and probability | [NegBinomial.jointMLE_iff](../lean/UnivariateML/Family/NegBinomial.lean) for positive mean requires variance with divisor $n$ above the mean | [Joint count checks](../validation/rounding/count_fit.md) use rational sums and log bounds at public cuts. [NegBinomial.Cut.certified](../lean/UnivariateML/Family/NegBinomialCut.lean) proves uniqueness and both roundings from executable acceptance. Both coordinates are transcendental by the written Hermite–Lindemann argument. The separate Lean theorem [transcendental_shape](../lean/UnivariateML/Family/TranscendenceNegBinomial.lean) takes SC explicitly. Holding size gives a different, rational probability test. |
+| Kumaraswamy shapes | [Kumaraswamy.existsUnique_joint](../lean/UnivariateML/Family/Kumaraswamy.lean) for nonconstant samples in $(0,1)$ | [Profile checks](../research/joint-profiles.md) enclose both coordinates. [Lean replay](../research/joint-profiles.md#lean-replay-for-both-shapes-and-each-hold) proves unique optimality and rounding for accepted joint and single-hold fits. The [native pilot](../validation/rounding/native/kumar64.md) covers finite words and overflow. [Lean overflow replay](../research/joint-profiles.md#lean-overflow-replay) covers all 31 recorded overflows. General midpoint exclusion remains open. |
+| Joint Lomax shape and rate | [LomaxPeaks.enumerate](../lean/UnivariateML/Family/LomaxEnumeration.lean) reduces positive samples to finitely many comparisons | [Peak comparison](../research/lomax-rounding.md) uses strict enclosures. For algebraic data, excluding ties between distinct stationary rates uses a two-exponent form of SC. Excluding a finite versus exponential tie is unconditional. Neither result excludes coefficient midpoints. |
+
+### Positive counts and reciprocal data
+
+[Yule–Simon](../validation/rounding/native/yule64.md) checks exact score signs.
+[Zeta](../validation/rounding/native/zeta64.md) checks both infinite tails for
+exponent brackets starting at or above three. The native Euler–Maclaurin
+calculation uses separate bounds. [Inverse Pareto](../validation/rounding/native/invpareto64.md)
+transfers both held fits using exact reciprocals and a constant Jacobian.
+[Pareto II](../validation/rounding/native/pareto264.md) uses exact differences
+and reciprocal scale cuts for positive excesses. Its native endpoint
+classifications are outside the Lean checker. [CMP](../validation/rounding/native/cmp64.md#lean-replay)
+uses rational sums and geometric tail bounds for positive integer dispersion.
+[CMB](../validation/rounding/native/cmb64.md#lean-replay) uses finite sums for
+signed integer dispersion. Its true endpoint check allows real dispersion.
+These proofs concern the real maximum and the submitted word. They leave
+the native search and noninteger interior comparisons outside the checker.
+
+[Arb](../validation/rounding/native/arb64.md) supplies numerical verification
+for the joint discrete, fixed-threshold Pareto III and paralogistic pilots.
+Their numerical checks have no Lean replay. Joint paralogistic fits require a
+proven spread bound. With scale held, the pilot covers all candidate peaks
+and compares their likelihood heights.
+
+[UrnCheck](../lean/UnivariateML/Family/UrnCheck.lean) proves that
+`Accept.correct` identifies exactly the allowed maximizers of the real
+likelihood in both fixed-population grids.
+[UrnPopulationCheck](../lean/UnivariateML/Family/UrnPopulationCheck.lean)
+checks the three unknown-population fits using adjacent ratios and exact
+comparisons across stopping counts. It also checks all-zero population
+rays and nonattainment. For [beta count fits](../validation/rounding/native/betacount64.md),
+[BBinomTrials](../lean/UnivariateML/Family/BBinomTrials.lean) checks the
+complete list of optimal integer sizes and signed 64-bit overflow.
+The six real fits have no Lean replay. The joint beta-binomial argument uses a written
+uniqueness theorem in addition to the numerical root enclosure.
+
+The [folded normal](../validation/rounding/native/foldnorm64.md) uses
+existing Lean global results for each hold. Its numerical cuts lack Lean replay.
+
+[SkewGammaCheck](../validation/rounding/native/skew_gamma.md) verifies
+standalone binary64 moments for SGED and SSTD and the skew-t slant
+normalizer. These checks add no fitted configurations to the inventory.
+
+[GED](../validation/rounding/native/ged64.md) checks location above shape
+one by strict convexity, shape one by median ranks and exact squared
+scale comparisons, and shape two by the normal likelihood identity.
+Below one it compares [knot losses](../lean/UnivariateML/Family/GEDKnotCheck.lean)
+and proves ties by reflection. At shape ½ the [scale proof](../lean/UnivariateML/Family/GEDHalfCheck.lean)
+uses exact root bounds and the gamma recurrence.
+At other positive shapes the [scale checker](../lean/UnivariateML/Family/GEDScaleCheck.lean)
+bounds a shifted log gamma ratio and the loss across the entire location
+bracket. [Joint replay](../lean/UnivariateML/Family/GEDJointCheck.lean)
+checks the maximizing set and a shared finite positive scale with strict cuts.
+
+[TriangularCheck](../lean/UnivariateML/Family/TriangularCheck.lean)
+checks all [three triangular fits](../validation/rounding/native/triang64.md).
+For a free mode it proves exact membership in the real maximizing set.
+For a free endpoint it proves global uniqueness and signed rounding or
+overflow. A separate check proves unbounded likelihood at width collapse.
+
+[ExtremeValueCheck](../lean/UnivariateML/Family/ExtremeValueCheck.lean)
+proves global uniqueness and checks signed binary64 words for three GEV
+and two GPD fits at shape −1.
+[GPDCheck](../lean/UnivariateML/Family/GPDCheck.lean) covers all other
+held GPD shapes, using exact score comparisons for finite fits and separate
+checks for unboundedness and finite nonattainment. For the all-free
+[GEV two-point fit](../validation/rounding/native/extremevalue64.md),
+`TwoLevel.correct` checks all three words using the [weighted pair bound](../research/gev-two-level.md)
+over shapes from −1 to 1. `Majority.correct` proves unboundedness at shape
+1 for a strict majority at the minimum. GEV location at other held shapes
+still lacks numerical replay.
+
+[Generalized gamma](../validation/rounding/native/gengamma64.md)
+uses one scale bracket at fixed shape. Lean replays the lognormal
+specialization for all three calls. At nonzero shape it checks location
+at held scale using the exponential tangent inequality and signed cuts.
+The [scale checker](../lean/UnivariateML/Family/GenGammaScaleCheck.lean)
+uses a monotone inverse-scale score. The [joint checker](../lean/UnivariateML/Family/GenGammaJointCheck.lean)
+uses a profile score and verifies location over the entire scale bracket. [Both Weibull extensions](../validation/rounding/native/weibullextra64.md)
+use strict concavity and Krawczyk inclusion for a joint fit at held
+exponent. [Skellam](../validation/rounding/native/skellam64.md) uses
+existing Lean results for the held fits. [ArbReplay](../lean/UnivariateML/Generic/ArbReplay.lean)
+checks exponential, logarithm and power enclosures and nonnegative binary64 results
+by strict score signs. [ShiftedGompertzCheck](../lean/UnivariateML/Family/ShiftedGompertzCheck.lean)
+uses it for both holds, including overflow. Lean also checks the half-zero
+joint fit and the unbounded cases. The other 11
+configurations in this group lack Lean numerical replay.
+
+The [two-piece normal and GED](../validation/rounding/native/skewged64.md)
+and [standardized skew Student](../validation/rounding/native/sstd64.md)
+check public moments, including interval and isolated ties respectively.
+[Azzalini skew normal](../validation/rounding/native/sn64.md) uses normal
+tail bounds. [SGEDLaplaceCheck](../lean/UnivariateML/Family/SGEDLaplaceCheck.lean)
+checks the full public mean interval at shape one for held SD and joint
+fits, including the common fitted SD.
+[SGEDPowerCheck](../lean/UnivariateML/Family/SGEDPowerCheck.lean) uses
+three loss probes and shifted gamma ratios for both calls above one,
+including the standardized skew normal. The other 10 configurations in
+this group lack numerical Lean replay.
+For [Azzalini skew-t](../validation/rounding/native/st64.md),
+[StudentSkewCheck](../lean/UnivariateML/Family/StudentSkewCheck.lean)
+checks scale at zero slant and paired joint fits, including collapse,
+nonattainment and overflow. It also checks paired, one-sided and all-zero
+slant-only cases. General mixed-sign slant fits without pairing still
+depend on the Arb interval cover.
+
+[Bhattacharjee](../validation/rounding/native/bhatt64.md),
+[EMG](../validation/rounding/native/emg64.md),
+[NIG](../validation/rounding/native/nig64.md) and
+[slash](../validation/rounding/native/slash64.md) share the
+[Arb midpoint search](../validation/rounding/native/arbsearch64.hpp)
+for scalar scores. Family-specific arguments establish the required signs.
+These 14 calls have no numerical Lean replay.
+
+[TukeyCheck](../lean/UnivariateML/Family/TukeyCheck.lean) replays
+finite words for the [Tukey lambda pilot](../validation/rounding/native/tlambda64.md)
+at held shapes 1 and 2, at shape ½ (joint fits require reflection symmetry),
+and with free shape when a unit-shape uniform covers the data at the held scale.
+[TukeyHalf](../lean/UnivariateML/Family/TukeyHalf.lean) derives the half-shape
+density from the quantile graph and proves strict score monotonicity.
+With location held and all distances equal and positive, `Radius.correct`
+checks the scale and shape words against the unique global optimum.
+For two distinct values with equal counts, `Balanced.correct` checks the
+all-free maximizer and its three words using the [pair bound](../research/tukey-pair.md).
 
 ### Held fits and exact controls
 

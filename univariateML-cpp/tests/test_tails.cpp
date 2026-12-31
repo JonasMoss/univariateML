@@ -1,5 +1,4 @@
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include "doctest.h"
+#include "doctest_main.hpp"
 #include "cppunivariate/special/tails.hpp"
 #include <cmath>
 #include <limits>

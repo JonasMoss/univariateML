@@ -364,6 +364,8 @@ by pairing observations whose exact excess products equal the squared
 cut. It verifies the pairing including multiplicities, even ownership
 and a separate power enclosure. For two observations with a tiny relative
 gap it bounds the log ratio directly from the exact excess difference.
+For unequal shapes it uses the zero of the location response and the
+verified lower power bound to enclose scale around the excess range.
 This remains effective when forming the excesses at working precision
 would erase the gap.
 

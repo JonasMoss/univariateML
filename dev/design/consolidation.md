@@ -4,13 +4,16 @@ One outcome type for every family, agreed 2026-11-12 and in place since
 2026-11-15. It replaced per-family status handling in the bindings. The
 [decision log](../roadmap/decisions.md) has the choices under 2026-11-12, and
 the migration plan that used to fill this page is in its git history.
+Use the [completion rules](../COMPLETION.md#what-a-call-can-claim) to
+interpret the flags for a particular result.
 
 - A family's core decides its outcome in an overload `outcome(const <Family>Result&)`
   next to the fitter. Adapters report rejections that happen before the core
   call as invalid arguments.
 - [`just strict`](../validation/README.md#strict-layer-checks-with-a-density-or-a-refinement)
   checks the outcomes. Its list of known failures may only shrink.
-- Pathological families are [held for later](../research/2026-11-14-pathological-families.md).
+- [Three teaching families](../research/evaluations/2026-12-29-teaching.md)
+  exercise finite nonattainment, inconsistency and an unbounded likelihood.
 
 ## Outcome model
 
@@ -34,13 +37,17 @@ Rules agreed with Jonas:
   `unique = FALSE`. A finite set of maximizers is listed; a continuum is
   described (for example by its endpoints). Each family states its canonical
   representative for `coef()`. `vcov` and `confint` refuse; model selection
-  works. Two candidates the certificate cannot separate are a different case:
-  the better one with `certified = FALSE` and both attached.
+  works. If the global comparison stays unresolved, return an accurate
+  search result with `certified = FALSE` and `unique = NA` when available.
+  Keep comparison bounds as diagnostics. If the global value alone is
+  certified, use `certified = TRUE` and `unique = NA`.
 - **`tol` is a ceiling** on the coefficient error. A fitter may deliver more
   accuracy than asked. The default stays `1e-10` until the strict layer shows
   how often default fits stop on tolerance or conditioning.
-- **Pathological families** use this type and get no enum of their own. They
-  are its acceptance test. No mixtures for now.
+- **Teaching families** use the same public outcome types and reasons.
+  The sine example records an infinite arithmetic progression in a
+  one-dimensional maximizer set. Inconsistency concerns repeated sampling
+  and introduces no new status for a single fit.
 
 The regime table in [relaxed-likelihood.tex](../research/relaxed-likelihood.tex)
 (R1 to R8) is the reference for the kinds and reasons.

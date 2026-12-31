@@ -15,7 +15,7 @@ Separate direct shape variation at a fixed probability from motion of
 the probability at fixed endpoints.
 
 ## Deviations
-Derivatives are taken only in the interior of the fractional square.
+Derivatives are taken only in the open square with shapes between one third and one.
 -/
 
 @[expose] public section
@@ -33,7 +33,7 @@ def L (p : ℝ) := 1 + |log p| + |log (1-p)|
 
 variable {a b p t r : ℝ}
 
-theorem raw_smooth (ha : a ∈ Frac) (hb : b ∈ Frac) (hp : p ∈ Ioo (0 : ℝ) 1) :
+theorem raw_smooth (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (hp : p ∈ Ioo (0 : ℝ) 1) :
     ContDiffAt ℝ 1 raw ((a,b),p) := by
   have ha0 : 0 < a := by linarith [ha.1]
   have hb0 : 0 < b := by linarith [hb.1]
@@ -42,11 +42,11 @@ theorem raw_smooth (ha : a ∈ Frac) (hb : b ∈ Frac) (hp : p ∈ Ioo (0 : ℝ)
   unfold raw score component numerator FKMLFractionalDensity.score
   fun_prop (disch := simp only [sub_sub_cancel]; positivity)
 
-theorem raw_deriv (ha : a ∈ Frac) (hb : b ∈ Frac) (hp : p ∈ Ioo (0 : ℝ) 1) :
+theorem raw_deriv (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (hp : p ∈ Ioo (0 : ℝ) 1) :
     HasFDerivAt raw (D a b p) ((a,b),p) :=
   ((raw_smooth ha hb hp).differentiableAt one_ne_zero).hasFDerivAt
 
-theorem cont_H (ha : a ∈ Frac) (hb : b ∈ Frac) (hp : p ∈ Ioo (0 : ℝ) 1) (v : Pair) :
+theorem cont_H (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (hp : p ∈ Ioo (0 : ℝ) 1) (v : Pair) :
     ContinuousAt (fun x : Pair × ℝ ↦ H x.1.1 x.1.2 x.2 v) ((a,b),p) := by
   have ha0 : 0 < a := by linarith [ha.1]
   have hb0 : 0 < b := by linarith [hb.1]
@@ -58,12 +58,12 @@ theorem cont_H (ha : a ∈ Frac) (hb : b ∈ Frac) (hp : p ∈ Ioo (0 : ℝ) 1) 
   unfold project displacement flux numerator jac
   fun_prop (disch := simp only [sub_sub_cancel]; positivity)
 
-theorem prob_score_deriv (ha : a ∈ Frac) (hb : b ∈ Frac) (hp : p ∈ Ioo (0 : ℝ) 1) :
+theorem prob_score_deriv (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (hp : p ∈ Ioo (0 : ℝ) 1) :
     HasDerivAt (score a b) (D a b p (0,1)) p := by
   exact (raw_deriv ha hb hp).comp_hasDerivAt p
     ((hasDerivAt_const p (a,b)).prodMk (hasDerivAt_id' p))
 
-theorem direct_deriv (ha : a ∈ Frac) (hb : b ∈ Frac) (hp : p ∈ Ioo (0 : ℝ) 1)
+theorem direct_deriv (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange) (hp : p ∈ Ioo (0 : ℝ) 1)
     (v : Pair) : HasDerivAt (fun x : ℝ ↦ score (a+x*v.1) (b+x*v.2) p)
       (D a b p (v,0)) 0 := by
   have h (c d : ℝ) : HasDerivAt (fun x : ℝ ↦ c+x*d) d 0 := by
@@ -79,7 +79,7 @@ theorem D_split (a b p : ℝ) (v : Pair) :
   rw [← map_smul,← map_add]
   simp
 
-theorem trial_deriv {d l : ℝ} (ha : a ∈ Frac) (hb : b ∈ Frac)
+theorem trial_deriv {d l : ℝ} (ha : a ∈ ShapeRange) (hb : b ∈ ShapeRange)
     (hl : 0 < l) (hd : d ∈ Ioo 0 l) (v : Pair) :
     HasDerivAt (fun x : ℝ ↦ score (a+x*v.1) (b+x*v.2)
       (trialProb l d (a+x*v.1) (b+x*v.2))) (H a b (trialProb l d a b) v) 0 := by

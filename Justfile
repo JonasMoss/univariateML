@@ -75,7 +75,7 @@ test:
 test-runner-check:
 	Rscript bindings/r/scripts/test_run_local_tests.R
 
-# Exhaustive pre-merge/release suite, including slow independent oracles.
+# Full R tier and prerequisites. See dev/COMPLETION.md for the other integration checks.
 test-full: truth-check test-runner-check
 	UMVL_TEST_TIER=full just test
 
@@ -247,6 +247,13 @@ js-build:
 js-test:
     python3 bindings/js/run-tests.py
 
+# Replay every declared base hold exception after regen and js-build (#173).
+hold-check:
+    python3 dev/tools/test_regimes.py
+    UMVL_TEST_FAMILIES= TESTTHAT_CPUS=1 PKG_BUILD_EXTRA_FLAGS=false \
+      Rscript -e 'options(pkg.build_extra_flags = FALSE); testthat::test_local("univariateML-r", filter = "^structural_holds$", reporter = "summary", stop_on_failure = TRUE, load_package = "source")'
+    UMVL_JS_GROUP_COUNT=1 UMVL_JS_GROUP=0 node --test --test-name-pattern='structural hold decisions' bindings/js/stop-test.mjs
+
 # Derived site data from canonical dossiers (no authored second catalog).
 site-data:
     python3 site/scripts/data.py
@@ -262,9 +269,17 @@ site-dev: site-data
 site-check: site-build
     python3 site/scripts/check.py
 
-# Rewrite dev/BOARD.md, the state of existence and uniqueness. `just board --check` verifies it.
+# Rewrite dev/BOARD.md and dev/REGIMES.md. Use --check to verify both pages and their sources.
 board *args:
     python3 dev/tools/board.py {{args}}
+
+# Show proof and package status by family and hold set. Use --csv for a filterable export.
+regimes *args:
+    python3 dev/tools/regimes.py {{args}}
+
+# Check the ten-family study. Add --r or --wasm path/to/module.mjs for built bindings.
+recent-families *args:
+    python3 dev/tools/recent_families.py {{args}}
 
 # Verify declared special cases and transforms against dossier densities/supports.
 relations:

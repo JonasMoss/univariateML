@@ -228,6 +228,12 @@ coefficient widths certify the bisected result at `tol`. Detected limits stop wi
 `mlinvweibull` or `mlpower`; unresolved Burr comparisons retain the converged finite search and transport
 its `certified=false` flag through the reciprocal map.
 
+## Correct rounding research
+
+The [binary64 pilot](../../../../../dev/validation/rounding/native/burrrate64.md)
+checks the first shape with scale and second shape fixed using Lean.
+It runs separately from the installed fitter.
+
 ## Decision history
 
 univariateML 1.x estimated only the shapes, with scale fixed at 1.

@@ -1,5 +1,9 @@
 # q-Gaussian: parameterization, existence and fitting contract
 
+**Follow-up.** The [sampling study](2026-12-29-qgauss-geometry.md)
+addresses generic uniqueness and joint endpoint laws left open in
+this snapshot. See also the [implemented comparison](2026-12-27-qgauss-fit.md).
+
 TASK-201, 2026-11-12. Baseline: af824a98d78f2f2325c7a675c20c84c45e6bb826, branch codex/qgauss-theory. This report settles the model contract for TASK-202 and TASK-203. It changes no fitter, density, binding, production test, golden, dossier or roadmap. Statements labelled **proved** are exact-arithmetic arguments; the independent high-precision checks are numerical corroboration. A proposed certificate is not an implemented certificate.
 
 ## Decision and use case

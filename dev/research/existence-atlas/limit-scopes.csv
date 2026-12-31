@@ -56,6 +56,9 @@ pareto4,2,min;min+shape1;min+scale;min+scale+shape1,The concentration path depen
 pareto4,3,min;min+shape2,The Weibull detector describes the free regular parameters and the held-power fit.
 pareto4,4,min;min+scale,The path is available on both masks. The joint detector concerns free regular parameters and AllGeOne is the held-scale detector.
 pareto4,5,min+scale,The detector requires both scale and threshold held.
+pgw,1,all free;shape,Scale and exponent free. A held shape fixes the shape of the Gompertz face.
+pgw,2,all free;scale,Both shapes free. At a held scale equal to the minimum each tied minimum costs a factor of one half.
+pgw,3,all free;exponent;scale;exponent+scale,Constant data with free shape. A held scale must equal the datum or exceed it with the exponent free.
 pig,1,all free;mean,The variance condition depends on whether mean is fitted or held.
 slash,1,all free;mu,Held location admits an exact scalar argument. The all-free detector alone is numerical.
 snorm,1,all free;xi;mean;mean+xi,Scale must be free and all observations equal the fitted or held mean.

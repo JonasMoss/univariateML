@@ -1,20 +1,18 @@
-# qgauss (symmetric q-Gaussian) d/p/q and fitter
+# Symmetric q-Gaussian probability functions and fitter
 
-Tracked in [#131](https://github.com/JonasMoss/univariateML/issues/131).
+The [family dossier](../../univariateML-cpp/include/cppunivariate/distributions/qgauss/README.md)
+describes the implementation for [#131](https://github.com/JonasMoss/univariateML/issues/131).
+The [skewed q-Gaussian](2026-11-11-skewed-q-gaussian.md) is a separate proposal.
 
-**Status:** banked 2026-11-15 (cards TASK-202, TASK-203 archived in the board cleanup); not scheduled.
-The skewed variant is a separate idea: [skewed q-Gaussian](2026-11-11-skewed-q-gaussian.md).
+The [literature review](../research/evaluations/2026-11-10-qgauss-lit-report.md)
+and [theory report](../research/evaluations/2026-11-12-qgauss-theory-report.md)
+establish the signed inverse degrees of freedom, the fitted shape domain
+and the tests for nonexistence. The probability functions use the full
+proper family and approach the normal from both sides.
 
-Parametrization, restricted shape domain and escape analysis are done (TASK-201):
-[literature](../research/evaluations/2026-11-10-qgauss-lit-report.md),
-[theory](../research/evaluations/2026-11-12-qgauss-theory-report.md). Remaining:
-
-- `dpqr.hpp`, continuous through $\eta = 0$ from both sides: log density via
-  $\log(1+\eta z^2)/\eta$; normalizing constant through the normal without lgamma-difference
-  cancellation; CDF by incomplete beta on each side (Student t for $\eta > 0$, symmetric beta on
-  the support for $\eta < 0$), tail-accurate as $\eta \to 0$; mpmath truth table.
-- `mle.hpp` on the decided shape domain and every hold subset with certificates, delegating to
-  norm, lst and unif at the hold values; named escapes and restriction reporting; dossier with
-  `inference_numeric` regimes; tests, goldens, `just quality`, R wrapper.
-
-Schedule after the consolidation plan, like [pgw](2026-11-15-pgw-family.md).
+The fitter supports all eight subsets of held coefficients. It handles
+normal, uniform and Student members in the original three coordinates.
+The [search bounds and reproducible checks](../research/evaluations/2026-12-27-qgauss-fit.md)
+explain how it compares shape branches and when it can certify the result.
+An incomplete global comparison leaves the estimate flagged. The dossier
+records the inference regimes and the lack of numerical covariance support.

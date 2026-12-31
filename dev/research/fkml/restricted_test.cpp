@@ -1,4 +1,4 @@
-#include "restricted.hpp"
+#include <cppunivariate/distributions/fkml/restricted.hpp>
 #include <initializer_list>
 
 namespace fkml = cppunivariate::fkml;

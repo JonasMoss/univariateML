@@ -1,0 +1,239 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>FKML · A field guide to the shape square</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5ef;color:#182e38;font:15px/1.45 system-ui,sans-serif;margin:0}main{max-width:1190px;margin:auto;padding:28px 26px}header,.row,nav,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header,.row{justify-content:space-between}h1,h2,h3,p{margin:0}h1,h2{font:normal 46px/1.13 Georgia,serif;letter-spacing:-1.3px}h2{font-size:28px;letter-spacing:-.5px}h3{font-size:16px}small,.k{font:bold 11px/1.5 system-ui;letter-spacing:1.6px;text-transform:uppercase;color:#266b63}header p,.sub,footer{color:#51636a;font-size:14px}header p{margin-top:6px;font-size:16px}nav{margin:20px 0 15px}button,input,select{background:white;border:1px solid #cbd4cf;border-radius:7px;color:inherit;padding:7px 11px;font:inherit;font-size:14px}button,select{cursor:pointer}button:hover,button[aria-pressed=true]{background:#193c46;color:white}input{width:83px;font-variant-numeric:tabular-nums}label{font-weight:600}section,.card{padding:21px 23px;background:#fffefa;border:1px solid #d9ddd5;border-radius:15px}.grid{display:grid;grid-template-columns:44fr 56fr;gap:15px}section{margin-top:15px}svg{display:block;width:100%;font:14px system-ui;fill:#263e46}#map{cursor:crosshair;touch-action:none;max-width:451px;margin:auto}#plot{margin:9px auto 0}.controls{justify-content:center;margin-top:7px}.side{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}.side div{border-top:3px solid #19786f;padding-top:8px}.side div+div{border-color:#bc562d}.side b{display:block;font:23px Georgia;margin:4px 0}.side p,#joint{font-size:14px}#joint{background:#f0f4ef;border-radius:9px;padding:11px 14px;margin-top:14px}#key{text-align:center;font-size:13px;min-height:38px;margin-top:7px}table{border-collapse:collapse;width:100%;text-align:left;margin:12px 0}td,th{padding:8px 10px;border-bottom:1px solid #e0e5df}th{color:#51636a;font-size:13px}td:first-child{white-space:nowrap;font-weight:600}tr.active{background:#e4f2ec}.scroll{overflow:auto}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin-top:16px}.three p,details p{margin:7px 0}summary{cursor:pointer;font-weight:600}details{border-top:1px solid #d9ddd5;margin-top:14px;padding-top:12px}footer{padding:18px 0}a{color:#186459}#data{width:100%;margin:10px 0}#stats{font-size:14px;text-align:center}#guide{font-size:14px;margin-top:8px}#readout{font:italic 25px Georgia;color:#146a61}sup{font-size:.7em}
+@media(max-width:900px){.grid,.three{grid-template-columns:1fr}.three{gap:12px}main{padding:16px}h1{font-size:36px}.card,section{padding:15px}.controls{gap:6px}button,select,input{padding:6px}h2{font-size:24px}.side b{font-size:20px}nav{gap:5px}td{font-size:14px}}
+@media print{main{padding:0}nav,button,.controls,select{display:none}section,.card{break-inside:avoid}body{print-color-adjust:exact} .grid{grid-template-columns:44fr 56fr}}
+
+main{max-width:1320px}.maps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.maps .card{padding:16px;display:flex;flex-direction:column}.maps p{flex-grow:1}.maps svg{touch-action:none;cursor:crosshair;margin:6px auto;max-width:425px;font-size:17px}
+.maps p{font-size:14px;line-height:1.48}.maps h2{font-size:26px;margin:3px 0 9px}
+.maps output{display:block;background:#f2f4ef;font-size:14px;padding:9px 10px;border-radius:7px;margin-top:11px;font-weight:600;min-height:59px}
+.maps b{color:#195e58}#presets{margin:12px 0}.controls{justify-content:start;margin:0 0 8px}.controls span{margin-left:10px}
+#detail{display:grid;grid-template-columns:1fr 1fr;gap:25px;align-items:center;margin-top:14px}
+#plot{max-width:520px}.side{margin-top:0}#joint{font-size:15px}
+@media(max-width:940px){.maps,#detail{grid-template-columns:1fr}.maps output{min-height:0}.controls span{margin:0}.maps{max-width:540px;margin:auto}}
+#joint table{font-size:14px;line-height:1.35;margin:5px 0 10px}
+#joint td,#joint th{padding:6px 5px;border-color:#d3dfd6}
+#joint td:first-child{width:31%;white-space:normal}
+#joint tr.active{background:#d7eee5}
+#joint .sub{font-size:13px}
+#pairNote{margin-top:18px;padding:15px 17px;background:#f2f4ef;border-left:3px solid #08765f;border-radius:0 9px 9px 0;font-size:14px}
+#pairNote h3{font-size:17px;margin:0 0 6px}
+#pairNote p+p{margin-top:8px}
+#pairNote b{color:#195e58}
+#pairNote .factor{font:19px Georgia,serif;font-variant-numeric:tabular-nums;color:#105d5c;margin-top:6px}
+</style>
+<main>
+<header><div><small>Generalized Tukey lambda &nbsp; / &nbsp; FKML</small><h1>One shape pair, three maps</h1><p>Read left shape a horizontally and right shape b vertically. The same point appears on every map.</p></div><span id=readout></span></header>
+<nav id=presets><small>Try a pair</small></nav>
+<div class=controls><label>Left a &nbsp;<input id=a type=number min=-1 max=1 step=.01></label><label>Right b &nbsp;<input id=b type=number min=-1 max=1 step=.01></label><button id=swap>Swap</button><span class=sub>Drag on any map or enter exact shapes. The dashed diagonal marks symmetry.</span></div>
+<div class=maps><div class=card><small>01 &nbsp; / &nbsp; Density & support</small><h2>Where does the density end?</h2><svg id=map0 viewBox="0 0 460 410" role=img aria-label="Density & support"></svg><p><b>Rust lines at 0</b> give exponential tails. Negative shapes give power tails. Positive shapes give finite ends. <b>Dark edges at 1</b> mark density jumps.</p><output id=out0></output></div><div class=card><small>02 &nbsp; / &nbsp; MLE asymptotics</small><h2>How fast do estimates converge?</h2><svg id=map1 viewBox="0 0 460 410" role=img aria-label="MLE asymptotics"></svg><p><b>Rust lines at ½</b> give √(n log n) endpoint rates. Blue and peach mark one fractional side with rate nᵗ. <b>Dark edges at 1</b> give n rates. At −1 the shape is constrained.</p><output id=out1></output></div><div class=card><small>03 &nbsp; / &nbsp; Lean coverage</small><h2>What has been proved?</h2><svg id=map2 viewBox="0 0 460 410" role=img aria-label="Lean coverage"></svg><p><b>Everywhere</b> we have consistency and almost-sure existence for n ≥ 3. <b>Dark green</b> marks joint limits for all 15 fits. The normalizations for critical–fractional and single-contact pairs are given below.</p><output id=out2></output></div></div><div class=card id=detail><div><div class=row><h2 id=title>Density</h2><small>Median 0 &nbsp; · &nbsp; IQR 1</small></div>
+<svg id=plot viewBox="0 0 590 253" role=img aria-label="Normalized density with central half shaded"></svg>
+<div id=stats></div><div id=pairNote hidden></div></div><div><div class=side><div id=left></div><div id=right></div></div><div id=joint></div></div>
+</div>
+<section><h2>Reading the Lean map</h2><div class=three>
+<div><small>Across the square</small><h3>Existence and strong consistency</h3><p>These apply to all 15 ways to choose at least one free parameter from μ, σ, a and b. Here μ and σ are the FKML location and scale. Median 0 and IQR 1 apply only to the density plot. Each held parameter is fixed at truth. For iid samples, existence holds almost surely from n = 3.</p></div>
+<div><small>Intermediate results</small><h3>Scores and support</h3><p>Below both ½ lines, the log-likelihood gradient divided by √n has a Gaussian limit with positive-definite information. For every fixed R, almost surely all allowed changes within R/√n eventually keep every observation inside the support.</p></div>
+<div><small>Full joint estimator laws</small><h3>15/15 in all ten regimes</h3><p>The large square includes its edges at −1 and ½, including the double-critical corner. The fractional square excludes its edges. The green lines at ½ cover a critical side paired with a fractional side in either order. The top and right edges cover single contacts. These estimator limits allow any location and positive scale. The dot at (1, 1) is the uniform case. In the mixed regions, one shape lies below ½ and the other strictly between ½ and 1. Lean covers every single, pair, triple and the full fit, including the lower shape bound. Try Mixed, then Swap to see how the location sign changes.</p></div></div>
+<details><summary>What happens at −1 in the regular region?</summary><p>With both shapes below ½, Lean proves the joint √n limit for measurable fits that eventually maximize the likelihood almost surely, including tied maxima. Held coordinates stay fixed at truth.</p><p>With all coordinates free and both shapes above −1, the limit is Gaussian with inverse Fisher covariance. At −1, a free shape can only move upward. The closest allowed fit in the Fisher metric may also shift the other coordinates.</p><p>Try the logistic preset. A small positive shape introduces a finite endpoint where the true distribution has an exponential tail. The support guarantee covers this case too. Changes are measured in standardized location, log scale and the two shapes.</p></details></section>
+<section><div class=row><h2>One rule for each side</h2><small>Fixed iid truth &nbsp; · &nbsp; all four parameters free</small></div>
+<div class=scroll><table><thead><tr><th>Shape t</th><th>Density near that end</th><th>Error multiplier</th><th>Pointwise MLE limit</th></tr></thead><tbody id=rows></tbody></table></div>
+<p id=guide>For t ≥ ½, multiply the <b>outward endpoint error</b> in units of σ₀/t. For slower sides, √n applies to the ordinary parameters. Each fast endpoint replaces one location or scale coordinate. The remaining coordinates have a joint √n Gaussian limit with projection at shape constraints. The fast limits are mutually independent and independent of that block.</p>
+<details><summary>Why does ½ matter? What happens at the uniform corner?</summary><p>At distance y from a finite end with 0 &lt; t &lt; 1, the density behaves like y<sup>1/t − 1</sup>. The endpoint score grows like 1/y. Its square is integrable exactly when t &lt; ½. At equality the divergence is logarithmic. Above ½ the nearest observations drive a compensated Poisson likelihood. At 1 the density jumps, and the sample extreme determines the leading endpoint error.</p><p>At (1, 1), the inward endpoint errors times n/σ₀ converge to independent exponentials of mean 2. The scaled shape deficits √n(1−â, 1−b̂) converge to a Gaussian quadratic optimizer on the nonnegative quadrant. The fitted endpoint gaps to the extremes, multiplied by n<sup>3/2</sup>/σ₀, have the same limiting vector. The written selection formula gives about 13.8% probability of an exactly uniform fit in the limit.</p><p>Holding location or scale can link endpoint shifts. The table describes the unrestricted fit. The linked notes give the coordinate rules for other holds. These limits are pointwise and do not guarantee uniform accuracy for shapes drifting toward a threshold.</p></details>
+</section>
+<section><h2>What holds across the square?</h2><div class=three>
+<div><small>01 &nbsp; Existence</small><h3>Almost surely from n = 3</h3><p>Under iid sampling from the model, observations are distinct almost surely. A global maximum exists for every n ≥ 3, including at boundary truths. Tied data have a separate criterion below.</p></div>
+<div><small>02 &nbsp; Consistency</small><h3>All 15 free parameter subsets</h3><p>At every fixed truth, any sequence whose average log likelihood is at least the truth’s minus o(1) converges almost surely to the truth. This includes closed restrictions containing it, with held values correct.</p></div>
+<div><small>03 &nbsp; Uniqueness</small><h3>Generic, conditional on attainment</h3><p>With d free parameters and more than 2d distinct levels, uniqueness holds for almost every level vector at fixed counts. If scale is held and uniforms are feasible, all feasible uniforms maximize. With all four free, nine distinct levels suffice generically.</p></div>
+</div>
+<details open><summary>Check a sample for scale collapse · all four parameters free</summary><input id=data aria-label="Sample separated by spaces or commas" value="0, 0, 1, 2"><p id=result aria-live=polite></p>
+<p class=sub>Let k be the largest count among n observations. Below half, a maximum exists. Above half, likelihood is unbounded. At equality, likelihood is bounded and attainment requires a finite trial reaching the largest collapse ceiling. This check uses exact numeric ties and does not optimize the likelihood.</p>
+<p class=sub>For each half-tied value x, the ceiling is c<sup>k</sup> ∏<sub>xi ≠ x</sub> |xi − x|<sup>−2</sup>, counting repeats. Use c = ⅛ for an interior tie or ½ at either extreme. Equality suffices.</p></details>
+<details><summary>Density formula and plotting conventions</summary><p>T<sub>t</sub>(u) = (u<sup>t</sup> − 1)/t, with T<sub>0</sub>(u) = log u. Write q(u) = T<sub>a</sub>(u) − T<sub>b</sub>(1−u). Then Q(u) = μ + σq(u) and f(Q(u)) = 1/[σ(u<sup>a−1</sup> + (1−u)<sup>b−1</sup>)]. The plot uses σ = 1/[q(.75) − q(.25)] and μ = −σq(.5). The support extends from μ − σ/a to μ + σ/b, replacing each nonpositive shape’s endpoint by the corresponding infinity.</p><p>The horizontal window clips distant tails. Shading covers the middle 50%. Endpoint dots use the inclusive density convention. Both shapes nonnegative give log concavity. An absolute moment of order p &gt; 0 exists exactly when both shapes exceed −1/p.</p></details>
+</section>
+<footer>Research notes &nbsp; · &nbsp; <span id=links></span><p>Lean covers strong consistency throughout the square. Joint global MLE limits cover all 15 nonempty free subsets for regular pairs, critical–regular pairs, double-critical pairs, mixed pairs, strictly fractional pairs, critical–fractional pairs, all three single-contact regimes and uniform truth. These results concern global fits and do not certify a particular numerical run.</p></footer>
+</main>
+<script>
+const el=id=>document.getElementById(id),fmt=x=>Number(x.toFixed(2)).toString().replace('-','−'),txt=(x,y,s,attr='')=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" '+attr+'>'+s+'</text>',line=(x,y,X,Y,c='#c6d1cd',w=1)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+c+'" stroke-width="'+w+'"/>',dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>'
+const examples=[['Heavy tails',-.7,-.3],['Logistic',0,0],['Bounded',.3,.3],['One critical',.5,.2],['Two critical',.5,.5],['Mixed',-.2,.8],['Mixed at −1',-1,.8],['Finite mixed',.25,.75],['Critical + fractional',.5,.8],['Two fractional',.6,.9],['Contact + regular',1,.35],['Contact + critical',1,.5],['Contact + fractional',1,.75],['Uniform',1,1]]
+let A=-.7,B=-.3
+examples.forEach(([s,a,b])=>{let btn=document.createElement('button');btn.textContent=s;btn.onclick=()=>set(a,b);el('presets').append(btn)})
+const rules=[
+['−1','Power tail · no mean','√n','Gaussian block with lower constraint'],
+['−1 < t < 0','Power tail · survival exponent −1/t','√n','Regular block'],
+['0','Exponential tail','√n','Regular block'],
+['0 < t < ½','Vanishes faster than linearly','√n','Regular block, including endpoint'],
+['½','Vanishes linearly','√(n log n)','Standard normal endpoint shift'],
+['½ < t < 1','Vanishes sublinearly','nᵗ','Compensated Poisson argmax'],
+['1','Jump from 1/(2σ) to zero','n','Negative exponential shift, mean −2']]
+const group=t=>t===-1?0:t<0?1:t===0?2:t<.5?3:t===.5?4:t<1?5:6
+function drawMap(){
+for(let v=0;v<3;v++){
+const x=t=>245+170*t,y=t=>191-170*t,h=v===0?0:.5
+let s='',rect=(a,b,c,d,f)=>'<rect x="'+x(a)+'" y="'+y(d)+'" width="'+(c-a)*170+'" height="'+(d-b)*170+'" fill="'+f+'"/>'
+let labels=v===0?['Two power|tails','Left finite|Right power','Left power|Right finite','Two finite|ends']:['Root n|Gaussian block','Left|fast','Right fast','Both|fast']
+if(v===2){
+ s+=rect(-1,-1,1,1,'#e6edea')+rect(-1,-1,.5,.5,'#08765f')+rect(.52,.52,.98,.98,'#08765f')
+ s+=rect(.52,-1,.98,.48,'#08765f')+rect(-1,.52,.48,.98,'#08765f')
+ labels=['Regular|15/15','Mixed|15/15','Mixed · 15/15','15/15']
+}else for(let i=0;i<4;i++)s+=rect(i%2?h:-1,i>1?h:-1,i%2?1:h,i>1?1:h,['#dfecea','#f6dab9','#cadfeb','#a1dccc'][i])
+for(let t of [-1,-.5,0,.5,1]){s+=line(x(t),21,x(t),361,'#fff',1.2)+line(75,y(t),415,y(t),'#fff',1.2)+txt(x(t),383,fmt(t))+txt(49,y(t)+5,fmt(t))}
+s+='<path d="M75 361L415 21" stroke="#51665c" stroke-dasharray="4 5" opacity=".5"/>'
+if(v!==2)s+=line(x(h),21,x(h),361,'#a04a2b',3)+line(75,y(h),415,y(h),'#a04a2b',3)+line(75,21,415,21,'#203f51',5)+line(415,21,415,361,'#203f51',5)
+else s+=line(75,21,415,21,'#08765f',4)+line(415,21,415,361,'#08765f',4)+line(x(.5),y(.5),x(.98),y(.5),'#08765f',4)+line(x(.5),y(.5),x(.5),y(.98),'#08765f',4)+dot(x(.5),y(.5),6,'#08765f')+dot(415,21,10,'white')+dot(415,21,8,'#08765f')+txt(352,15,'Uniform','style="font-size:15px;font-weight:600;fill:#08604a"')
+s+=line(x(A),y(B),x(A),361,'#496568',1.4)+line(75,y(B),x(A),y(B),'#496568',1.4)
+labels.forEach((label,i)=>{
+let X=x((i%2?1+h:h-1)/2),Y=y((i>1?1+h:h-1)/2),rows=label.split('|')
+if(Math.abs(X-x(A))<70&&Math.abs(Y-y(B))<32)Y+=Y>=y(B)?(i===3&&v!==0?18:i===2&&v!==0?22:34):(i===3&&v!==0?-18:i===2&&v!==0?-22:-34)
+if(i===3&&v===1&&Math.abs(X-x(A))<35&&Math.abs(63-y(B))<22)rows=["Fast"]
+rows.forEach((r,j)=>{s+=txt(X,Y+6+(j-(rows.length-1)/2)*21,r,'style="font-weight:650;paint-order:stroke;stroke-width:3px;stroke:'+(v===2?'#08765f;fill:white':'#ffffff80')+'"')})})
+s+=txt(245,406,'Left shape  a','font-weight="600"')+txt(18,191,'Right shape  b','transform="rotate(-90 18 191)" font-weight="600"')
+s+=dot(x(A),y(B),12,'#142e37')+dot(x(A),y(B),9,'white')+dot(x(A),y(B),6,v===2&&((A===1&&B===1)||(A===.5&&B===.5))?'#08765f':'#142e37')
+el('map'+v).innerHTML=s}
+const names=['power','power','exponential','finite','finite','finite','jump'], rates=['√n projected','√n','√n','√n','√(n log n)','n<sup>'+fmt(A)+'</sup>','n']
+el('out0').textContent='Left '+names[group(A)]+' · Right '+names[group(B)]
+el('out1').innerHTML='Left '+rates[group(A)]+' · Right '+(group(B)===5?'n<sup>'+fmt(B)+'</sup>':rates[group(B)])
+const mixed=Math.min(A,B)<.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
+el('out2').textContent=A===1&&B===1?'Uniform · 15/15 joint laws':Math.min(A,B)>.5&&Math.max(A,B)<1?'Fractional pair · 15/15 joint laws':Math.max(A,B)<.5?'Regular pair · 15/15 joint laws':mixed?'Mixed · 15/15 joint laws':Math.max(A,B)===.5?(A===B?'Double critical · 15/15 joint laws':'Critical + regular · 15/15 joint laws'):Math.min(A,B)===.5&&Math.max(A,B)<1?(A===.5?'Critical + fractional · 15/15 joint laws':'Fractional + critical · 15/15 joint laws'):'One contact · 15/15 estimator laws'
+}
+function density(){
+const T=(t,l)=>t===0?l:Math.expm1(t*l)/t,q=u=>T(A,Math.log(u))-T(B,Math.log1p(-u)),D=q(.75)-q(.25),m=q(.5),L=A>0?(-1/A-m)/D:-Infinity,R=B>0?(1/B-m)/D:Infinity
+let pts=[]
+for(let i=-1000;i<=1000;i++){
+let z=i/20,l=-Math.log1p(Math.exp(-z)),r=-Math.log1p(Math.exp(z)),x=(T(A,l)-T(B,r)-m)/D,f=D/(Math.exp((A-1)*l)+Math.exp((B-1)*r))
+if(Math.abs(x)<=2.65)pts.push([x,f,i])}
+if(L>=-2.65)pts.unshift([L,A===1?D/2:0,-1001])
+if(R<=2.65)pts.push([R,B===1?D/2:0,1001])
+let peak=Math.max(...pts.map(p=>p[1])),step=peak<=1.19?.3:Math.ceil(peak*2.6)/10,H=4*step,X=x=>313+102*x,Y=y=>213-y*188/H
+let s='<defs><clipPath id="clip"><rect x="58" y="10" width="510" height="204"/></clipPath></defs>'
+for(let i=0;i<=4;i++){let y=Y(i*step);s+=line(58,y,568,y,'#dde4de')+txt(33,y+5,fmt(i*step))}
+for(let i=-2;i<=2;i++)s+=txt(X(i),234,fmt(i))
+let path=ps=>ps.map(([x,y])=>X(x).toFixed(3)+','+Y(y).toFixed(3)).join(' '),lo=(q(.25)-m)/D,hi=lo+1
+let inner=[[lo,D/(.25**(A-1)+.75**(B-1))],...pts.filter(p=>p[0]>lo&&p[0]<hi),[hi,D/(.75**(A-1)+.25**(B-1))]]
+s+='<g clip-path="url(#clip)"><polygon fill="#d2ebe2" points="'+X(lo)+',213 '+path(inner)+' '+X(hi)+',213"/>'+line(313,13,313,213,'#7b9993')+'<polyline fill="none" stroke="#105d5c" stroke-width="3.2" points="'+path(pts)+'"/></g>'
+for(let [x,t,c] of [[L,A,'#19786f'],[R,B,'#bc562d']])if(Math.abs(x)<=2.5){let y=Y(t===1?D/2:0);s+=line(X(x),y,X(x),213,c,1.5)+dot(X(x),y,4,c)}
+s+=txt(313,14,'median','style="font-size:12px"')+txt(505,248,'x  /  IQR units','style="font-size:12px"')
+el('plot').innerHTML=s
+el('title').textContent=A===1&&B===1?'Uniform density':A===1?'Decreasing density':B===1?'Increasing density':A===B?'Symmetric density':'Asymmetric density'
+el('stats').textContent='Support '+(A>0?'['+fmt(L):'(−∞')+', '+(B>0?fmt(R)+']':'∞)')+'   ·   '+(Math.min(A,B)===-1?'No finite mean':Math.min(A,B)<=-.5?'Infinite variance':'Finite variance')+'   ·   '+(Math.min(A,B)>=0?'Log-concave':'Not log-concave')
+}
+function side(t,id){
+let i=group(t),tail=t<0?'Power tail, exponent '+fmt(-1/t):t===0?'Exponential tail':t===1?'Positive endpoint density':'Density ∝ distance<sup>'+Number((1/t-1).toPrecision(3))+'</sup>'
+el(id).innerHTML='<small style="color:'+(id==='left'?'#19786f':'#a84620')+'">'+id+' &nbsp; / &nbsp; '+fmt(t)+'</small><b>'+[ '√n · constrained','√n · regular','√n · regular','√n · regular','√(n log n) · critical','n<sup>'+fmt(t)+'</sup> · fractional','n · contact'][i]+'</b><p>'+tail+'<br>'+['Projected Gaussian block','Gaussian block','Gaussian block','Gaussian block','Gaussian endpoint','Poisson argmax','Inward exponential shift'][i]+'</p>'}
+// Standard deviations of the two root-n shape limits. Integrate squared
+// endpoint-preserving scores over logit(p), keeping both log probabilities.
+function fastShapeSD(t,r){
+ const {exp,expm1,abs,log1p,sqrt}=Math
+ const h=1/8,lo=-48,hi=72,n=(hi-lo)/h
+ let loc=0,scale=0
+ for(let i=0;i<=n;i++){
+  const x=lo+i*h,c=log1p(exp(-abs(x))),l=Math.min(0,x)-c,u=Math.min(0,-x)-c
+  const P=exp((t-1)*l),Q=exp((r-1)*u),D=P+Q
+  const L=((1-r)*exp((r-2)*u)-(1-t)*exp((t-2)*l))/(D*D)
+  const base=-P*l/D,opposite=r===0?-u:-expm1(r*u)/r
+  // Combine the singular terms before evaluation at the fast end.
+  const a=base+exp(t*l)*(l-1/t)*L/t
+  const b=base+(exp(t*l)*l+opposite)*L/t-1/t
+  const weight=(i===0||i===n?1:i%2?4:2)*h/3*exp(l+u)
+  loc+=weight*a*a
+  scale+=weight*b*b
+ }
+ // At the slow finite end the leading squared scores decay as
+ // exp(-(1-2r)x). Retain their integrals near the half-shape boundary.
+ if(r>.2){
+  const tail=(1-r)**2*exp(-(1-2*r)*hi)/(1-2*r)
+  loc+=tail/t**4
+  scale+=tail/(r*t)**2
+ }
+ return [1/sqrt(loc),1/sqrt(scale)]
+}
+function mixedLaws(a,b){
+ const t=Math.max(a,b),r=Math.min(a,b),fast=a>b?'a':'b',slow=a>b?'b':'a'
+ const rate='n<sup>'+fmt(t)+'</sup>'
+ const slowLaw=r===-1?'√n error → Gaussian clipped at zero. Half the limiting mass is at zero.':'√n error → centered Gaussian with variance 1/J, where J is the slow shape information.'
+ const normal=r===-1?'Gaussian clipped at zero':'Gaussian'
+ const slowPair=' and √n × shape error → independent Poisson root and '+normal
+ const sd=fastShapeSD(t,r)
+ const endpointPair=rate+' × endpoint error → Poisson root. √n × error in '+fast+' → independent Gaussian'
+ const block=rate+' × endpoint error → Poisson root, independent of the √n block for '
+ const laws=[
+  ['Location μ',rate+' × outward endpoint error → Poisson root'],
+  ['Scale σ',rate+' × relative scale error → Poisson root'],
+  ['Fast shape '+fast,rate+' × shape error → −'+fmt(t)+' × Poisson root'],
+  ['Slow shape '+slow,slowLaw],
+  ['Location + scale',rate+' × endpoint error and √n × log-scale error → independent Poisson root and Gaussian'],
+  ['Location + slow shape '+slow,rate+' × endpoint error'+slowPair],
+  ['Scale + slow shape '+slow,rate+' × relative scale error'+slowPair],
+  ['Both shapes',rate+' × error in '+fast+' → −'+fmt(t)+' × Poisson root. √n × error in '+slow+' → independent '+normal],
+  ['Location + fast shape '+fast,endpointPair+' (SD ≈ '+sd[0].toFixed(3)+')'],
+  ['Scale + fast shape '+fast,endpointPair+' (SD ≈ '+sd[1].toFixed(3)+')'],
+  ['Scale + both shapes',block+'both shapes. Relative scale follows the fast shape error divided by '+fmt(t)+'.'],
+  ['Location + both shapes',block+'both shapes with scale held.'],
+  ['Location + scale + slow shape '+slow,block+'log scale and '+slow+'.'],
+  ['Location + scale + fast shape '+fast,block+'log scale and '+fast+'.'],
+  ['All four',block+'log scale and both shapes.']
+ ]
+ return '<small>Proved global MLE laws · 15/15</small>'+
+  '<table><thead><tr><th>Free parameters</th><th>Limit with all others held at truth</th></tr></thead><tbody>'+
+  laws.map(([free,law],i)=>'<tr'+(i>=8?' class="active"':'')+'><td>'+free+'</td><td>'+law+'</td></tr>').join('')+
+  '</tbody></table><p class="sub">Endpoint errors use units of σ/'+fmt(t)+'. For triples and the full fit, the central block is Gaussian projected in the information metric onto the allowed directions. At −1 a free slow shape is constrained to nonnegative shifts. The oriented location error in scale units is (relative scale error − fast shape error / '+fmt(t)+') / '+fmt(t)+' at the √n scale.</p>'
+}
+function pairNote(a,b){
+ const t=Math.max(a,b),fast=a>b?'a':'b',side=a>b?'left':'right',sign=a>b?'−':'+'
+ const number=x=>Number(x.toPrecision(5)).toString()
+ return '<h3>Why does shape '+fast+' change rates?</h3>'+
+  '<p>With μ and σ fixed, changing '+fast+' moves the '+side+' endpoint. Both errors shrink at rate <b>n<sup>−'+fmt(t)+'</sup></b>.</p>'+
+  '<p>Free either μ or σ alongside '+fast+' and the two estimates can offset each other. The endpoint keeps its fast rate. The shape error now shrinks at rate <b>1/√n</b>.</p>'+
+  '<p>Write G for the Gaussian limit of √n × error in '+fast+' in each highlighted fit. Its variance depends on the fit. The other parameter shares that same G.</p>'+
+  '<div class="factor">√n (μ̂ − μ)/σ → '+sign+number(1/(t*t))+' G</div>'+
+  '<div class="factor">√n (σ̂/σ − 1) → +'+number(1/t)+' G</div>'+
+  '<p class="sub">Swap sides to reverse the location sign. Multipliers are rounded. The standard deviations (SD) of G come from numerical integration.</p>'
+}
+function transitionNote(a,b){
+ const t=Math.max(a,b),left=a>b,sign=left?'−':'+',rate='n<sup>'+fmt(t)+'</sup>'
+ const rows=[
+  ['μ',rate,sign+Number((.5/t).toPrecision(5))+' U','2H(U)'],
+  ['σ',rate,'½ U','2H(U)'],
+  [left?'a':'b',rate,'−'+fmt(t)+' U','2H(U)'],
+  [left?'b':'a','√(n log n)','−½ G','G²']]
+ return '<h3>One free parameter</h3><p>Hold the other three at truth. Multiply the estimate minus truth by the rate. The last two columns give the joint limit at μ = 1 and σ = ½.</p>'+
+  '<table><thead><tr><th>Free</th><th>Rate</th><th>Error</th><th>2 × gain</th></tr></thead><tbody>'+
+  rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+
+  '<p class="sub">U maximizes the fractional Poisson log likelihood H. G is standard normal. Swap sides to reverse the location sign. The location multiplier is rounded.</p>'
+}
+function set(a,b,refresh=true){
+A=a;B=b;if(refresh){el('a').value=a;el('b').value=b}
+el('readout').textContent='(a, b) = ('+fmt(a)+', '+fmt(b)+')'
+document.querySelectorAll('nav button').forEach((e,i)=>e.setAttribute('aria-pressed',examples[i][1]===a&&examples[i][2]===b))
+drawMap();density();side(A,'left');side(B,'right')
+let n=+(A>=.5)+(B>=.5),joint=['Location, scale and both shapes share the √n block.','One endpoint is fast. Scale and both shapes remain in the √n block.','Two fast endpoints replace location and scale. Both shapes remain in the √n block.'][n]
+if(Math.min(A,B)===-1||Math.max(A,B)===1)joint+=' Project the Gaussian fit onto the allowed shape directions.'
+let mixed=Math.min(A,B)<.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
+let transition=Math.min(A,B)===.5&&Math.max(A,B)>.5&&Math.max(A,B)<1
+if(transition)joint+=' At μ = 1 and σ = ½, all 15 estimator limits hold jointly with twice the log likelihood gain over truth.'
+el('pairNote').hidden=!(mixed||transition)
+el('pairNote').innerHTML=mixed?pairNote(A,B):transition?transitionNote(A,B):''
+const oneContact=Math.max(A,B)===1&&Math.min(A,B)<1
+el('joint').innerHTML=oneContact?joint+' <b>Lean covers all 15 estimator laws for any location and positive scale, with either side at contact.</b>':mixed?mixedLaws(A,B):joint+' <b>Joint law in Lean · 15/15.</b>'
+el('rows').innerHTML=rules.map((r,i)=>'<tr class="'+([group(a),group(b)].includes(i)?'active':'')+'"><td>'+r.join('</td><td>')+'</td></tr>').join('')}
+function pick(e){
+let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse()),snap=t=>{let v=Math.max(-1,Math.min(1,Math.round(t*100)/100));return Math.abs(v*2-Math.round(v*2))<.056?Math.round(v*2)/2:v}
+set(snap((p.x-245)/170),snap((191-p.y)/170))}
+for(let map of document.querySelectorAll('.maps svg')){map.onpointerdown=e=>{map.setPointerCapture(e.pointerId);pick(e)}
+map.onpointermove=e=>{if(map.hasPointerCapture(e.pointerId))pick(e)}}
+for(let id of ['a','b']){el(id).oninput=()=>{if(el('a').value&&el('b').value&&el('a').validity.valid&&el('b').validity.valid)set(+el('a').value,+el('b').value,false)};el(id).onblur=()=>set(A,B)}
+el('swap').onclick=()=>set(B,A)
+function check(){
+let xs=el('data').value.trim().split(/[,\s]+/).filter(Boolean).map(Number),n=xs.length,counts=new Map(),k=0,o=el('result')
+if(!n||!xs.every(Number.isFinite)){o.textContent='Enter finite numbers separated by commas or spaces.';return}
+for(let x of xs){let j=(counts.get(x)||0)+1;counts.set(x,j);k=Math.max(k,j)}
+let msg=k*2<n?'Attained.':k*2>n?'Unbounded.':''
+if(!msg){let ceiling=-Infinity
+for(let [t,j] of counts)if(j===k){let c=(xs.some(x=>x<t)&&xs.some(x=>x>t)) ? .125 : .5,log=k*Math.log(c)
+for(let x of xs)if(x!==t)log-=2*(Number.isFinite(x-t)?Math.log(Math.abs(x-t)):Math.log(Math.abs(x/2-t/2))+Math.LN2)
+ceiling=Math.max(ceiling,log)}
+msg='Exact half tie. Attained iff some finite trial has total log likelihood ≥ '+ceiling.toFixed(5)+' (rounded).'}
+o.textContent='n = '+n+'   ·   k = '+k+'   ·   '+msg}
+el('data').oninput=check;check();set(A,B)
+el('links').innerHTML=Object.entries({'Model & consistency':'theory.md','Ties & uniqueness':'subsets.md','Below contact':'asymptotics.md','Contact':'contact.md','Physical limits':'physical_limits.md','Fractional Lean':'fractional_lean.md','Uniform Lean':'../../lean/Asymptotics/Families/FKMLUniformFull.lean'}).map(([s,p])=>'<a href="'+new URL(p,'https://github.com/JonasMoss/univariateML/blob/main/dev/research/fkml/')+'">'+s+'</a>').join(' · ')
+</script></html>

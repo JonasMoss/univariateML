@@ -1,8 +1,7 @@
 // Densities and tails with elementary formulas, where an intermediate used to
 // overflow, underflow or cancel. The references come from
 // dev/validation/silent-failures/closed.py.
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include "doctest.h"
+#include "doctest_main.hpp"
 #include "cppunivariate/distributions/bhatt/dpqr.hpp"
 #include "cppunivariate/distributions/expweibull/dpqr.hpp"
 #include "cppunivariate/distributions/gev/dpqr.hpp"

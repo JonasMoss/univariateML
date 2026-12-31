@@ -130,14 +130,16 @@ theorem freeThreshold_unbounded (hn : 0 < n) (x : Fin n → ℝ) :
 
 /-- A fixed shape below the uniform shape gives arbitrarily large finite
 log-likelihood as the upper endpoint approaches the largest excess. -/
-theorem shapeBelow_unbounded (hn : 0 < n) {y : Fin n → ℝ} (hy : ∀ i, 0 < y i)
+theorem shapeBelow_nonnegative_unbounded (hn : 0 < n) {y : Fin n → ℝ}
+    (hy : ∀ i, 0 ≤ y i) (hpos : ∃ i, 0 < y i)
     {ξ : ℝ} (hξ : ξ < -1) (C : ℝ) :
     ∃ σ ∈ scaleDomain y ξ, C < logLik y σ ξ := by
   classical
   obtain ⟨j, hj⟩ := exists_max_index hn y
+  obtain ⟨l,hl⟩ := hpos
   let c := -ξ * y j
   let p := 1 + 1 / ξ
-  have hc : 0 < c := by dsimp [c]; exact mul_pos (by linarith) (hy j)
+  have hc : 0 < c := by dsimp [c]; exact mul_pos (by linarith) (hl.trans_le (hj l))
   have hp : 0 < p := by
     dsimp [p]
     have h : -1 < 1 / ξ := by
@@ -165,7 +167,7 @@ theorem shapeBelow_unbounded (hn : 0 < n) {y : Fin n → ℝ} (hy : ∀ i, 0 < y
   have hle (i) : log (1 + ξ * (y i / σ)) ≤ 0 := by
     apply log_nonpos (hbase i).le
     have := mul_nonpos_of_nonpos_of_nonneg (show ξ ≤ 0 by linarith)
-      (div_nonneg (hy i).le hσ.le)
+      (div_nonneg (hy i) hσ.le)
     linarith
   have hjlog : log (1 + ξ * (y j / σ)) = -t - log σ := by
     have he : 1 + ξ * (y j / σ) = exp (-t) / σ := by
@@ -174,7 +176,7 @@ theorem shapeBelow_unbounded (hn : 0 < n) {y : Fin n → ℝ} (hy : ∀ i, 0 < y
     rw [he, log_div (exp_ne_zero _) hσ.ne', log_exp]
   have hlow := strictMonoOn_log.monotoneOn hc hσ
     (le_add_of_nonneg_right (exp_pos (-t)).le)
-  refine ⟨σ, ⟨hσ, fun i ↦ ⟨(hy i).le, by simpa [hξ₁] using hsupport i⟩⟩, ?_⟩
+  refine ⟨σ, ⟨hσ, fun i ↦ ⟨(hy i), by simpa [hξ₁] using hsupport i⟩⟩, ?_⟩
   have hLL : logLik y σ ξ =
       (n : ℝ) * (-log σ) + ∑ i, -(p * log (1 + ξ * (y i / σ))) := by
     simp only [logLik, logDensity_of_ne_zero hξ₀, sub_eq_add_neg,
@@ -191,6 +193,11 @@ theorem shapeBelow_unbounded (hn : 0 < n) {y : Fin n → ℝ} (hy : ∀ i, 0 < y
   have hct' := (div_lt_iff₀ hp).mp hct
   nlinarith only [hct', hsum, mul_le_mul_of_nonneg_left hlog hnt,
     mul_le_mul_of_nonneg_left hlow hp.le]
+
+theorem shapeBelow_unbounded (hn : 0 < n) {y : Fin n → ℝ} (hy : ∀ i, 0 < y i)
+    {ξ : ℝ} (hξ : ξ < -1) (C : ℝ) :
+    ∃ σ ∈ scaleDomain y ξ, C < logLik y σ ξ :=
+  shapeBelow_nonnegative_unbounded hn (fun i ↦ (hy i).le) ⟨⟨0,hn⟩,hy _⟩ hξ C
 
 /-- For the closed uniform member the unique maximizing scale is the sample maximum. -/
 theorem uniform_scale_unique (hn : 0 < n) {y : Fin n → ℝ} (hy : ∀ i, 0 < y i) :

@@ -236,6 +236,10 @@ The equivalent limiting law remains attached;
 with probability held the unidentified dispersion is represented by one.
 
 
+## Correct rounding research
+
+[CMB with size and dispersion held](../../../../../dev/validation/rounding/native/cmb64.md) · C++ pilot using FLINT and selected Lean replays.
+
 ## Decision history
 
 ### Free-size profile bounds

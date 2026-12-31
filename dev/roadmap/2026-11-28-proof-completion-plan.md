@@ -26,8 +26,7 @@ uniqueness was 443 / 77 / 0. At the update before that (reviews up to atlas-cove
 Three criteria still rely on written proofs.
 
 - NIG with mu held or beta and mu held.
-- fpareto min (since proved, [2026-12-13](../research/evaluations/2026-12-13-fpareto-complete-lean-report.md)):
-  finiteness of the connected stationary components (an o-minimality argument). Four Lean passes
+- fpareto min: finiteness of the connected stationary components (an o-minimality argument). Four Lean passes
   stalled on it, last lean-burrwit (TASK-573). The same step blocks fpareto min+shape1 and min+shape3 uniqueness.
   These claims rest on their written proofs. A possible route that avoids o-minimality (not checked): if the
   escape analysis shows a compact superlevel set inside the open parameter domain, the stationary set there is

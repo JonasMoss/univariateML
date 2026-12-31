@@ -6,7 +6,9 @@
 #' remains undetermined. A certified global value can have unknown
 #' cardinality. The first row of `maximizers` repeats the returned
 #' estimate. Additional rows illustrate the set. `candidates` records
-#' comparison evidence. Inference requires known
+#' comparison evidence. A piece of kind `progression` describes the
+#' values `first + k * spacing` for all nonnegative integers `k`.
+#' Inference requires known
 #' uniqueness. Model selection accepts estimates with any uniqueness flag.
 #'
 #' A limit names a limiting model; `nomle` records proved nonexistence.

@@ -8,14 +8,14 @@ the sample size is between 3 and 10,000. Neither requires a rank bound.
 ```r
 source("dev/research/fkml/fkml.R")
 set.seed(114)
-fit <- mlfkml_certified(rnorm(100))
+fit <- mlfkml_certified(rnorm(100), nodes=30000L, shape_only=FALSE)
 fit$coefficients
 print(fit$local$bounds, digits=14)
 fit$boundary
 fit$certified
 ```
 
-The warning in this example is intentional.
+The small budget deliberately triggers an uncertified-fit warning.
 
 * A populated `local` proves a strict local maximum. Its `bounds` enclose
   that stationary point, and `logLik_bounds` enclose the log likelihood
@@ -81,7 +81,10 @@ Thus the negative log denominator has score $-T_i/D$ and Hessian
 $T_iT_j/D^2-T_{ij}/D$. Add the derivatives of $n\log r$.
 
 Up to seven numerical Newton steps suggest a center $c$. Use the
-interval Hessian $H$ on a box of radii $10^{-8}$ in all four coordinates.
+interval Hessian $H$ on a box of radius $10^{-8}$ in all four coordinates.
+On a single-contact face the radius is four times the larger absolute
+bound on the two free Newton corrections, clipped to $[10^{-12},10^{-8}]$.
+This limits interval widening when the other extreme is close to contact.
 Interval symmetric elimination verifies negative definiteness. For
 the computed point preconditioner $C$, require
 $\|I-CH\|_\infty<1$ and strict containment of
@@ -118,15 +121,17 @@ and let $h$ be a positive lower bound on the minimum distance between
 order statistics $k$ ranks apart. At most $k$ observations lie strictly
 within $h/2$ of the location. For $s\le s_0=2^{-24}$ require
 $4s_0/h^2<1/(2s_0)$ and
-$(2s_0)^{-k}(4s_0/h^2)^{n-k}<1$. This upper bound on likelihood
+$(2s_0)^{-k}(4s_0/h^2)^{n-k}<\exp(L)$ for the verified normalized
+log likelihood lower bound $L$. This upper bound on likelihood
 decreases toward zero as scale shrinks. The gap check also implies
 strict sub-half multiplicities, hence [attainment](subsets.md).
 
-Cover $a=1$ and $a=-1$ for all $b\in[-1,1]$ and repeat on reflected
+For a [lower shape fit](lower_face.md) keep all edges in the global search.
+For an interior fit cover $a=1$ and $a=-1$ for all $b\in[-1,1]$ and repeat on reflected
 data for the other two edges. On $a=1$ the density is nonincreasing,
 so moving right up to contact $m=s$ cannot decrease likelihood. On
 $a=-1$ search both location and scale. For each shape interval $[l,h]$
-split probability into 1,024 bins. A bin $[u,v]$ covers standardized
+initially split probability into 1,024 uniform bins. A bin $[u,v]$ covers standardized
 positions between $Q(u,a,h)$ and $Q(v,a,l)$ because the quantile
 decreases in $b$. Throughout the bin
 
@@ -142,6 +147,10 @@ with a standardized observation interval. The tail inequality above
 tightens distant bins. Apply first to groups of sorted observations and
 then to individual ones. Reject boxes only when infeasible or when their
 log likelihood upper bound falls strictly below the candidate lower bound.
+On the heavy-tail edge from depth 2, use the
+[summed tangent bound](peaks.md) with a 256-bin tail table instead.
+The fixed shape has zero radius, so the same bound applies. Test
+the whole nuisance rectangle before testing its four children.
 Subdivide surviving boxes in location, scale and the free shape. Exhausting
 the depth or node limit gives no exclusion claim.
 
@@ -171,6 +180,57 @@ whether **both** the local maximum and boundary exclusion checks passed.
 | 500 | Yes | Yes | Yes |
 
 The three edge candidates now have [contact proofs](contact_fit.md).
-All fifteen examples exhaust the default budget. See also the
-[interior results with a larger budget](peaks.md). These selected inputs
+All fifteen fits certified globally within the default
+100,000 nodes. The nonnegative quadrant needed no nuisance box fallback
+in any of the fifteen searches. The [directional bound](peaks.md) brought
+the size-30 normal sample below budget. These selected inputs
 share random streams across sizes and do not estimate success frequency.
+
+## Core verification with held coefficients
+
+The [C++ search](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/checked_search.hpp)
+distinguishes a mesh proposal from a verified local estimate. Its default
+budget of 50,000 covers search evaluations and subsequent likelihood or
+derivative passes. The interval proof attempts local refinement for
+samples of at most 10,000. Each applicable analytic or fixed-shape global
+test has its own hypotheses. If the search lacks a coefficient guarantee,
+the core reports failure or exhausted budget. The standalone research
+interface can still inspect proposals.
+
+The [interval operations](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/interval.hpp)
+use IEEE binary64 round-to-nearest with gradual underflow. Each basic
+operation is enclosed by stepping to the adjacent numbers. Invalid
+intervals propagate failure. The logarithm and exponential use the
+[series bounds](exclusion.md#arithmetic-and-reproduction) with outward
+rounding at every step. The [derivative code](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/derivatives.hpp)
+uses the implicit derivatives above, including the zero-shape series.
+
+In the [contraction](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/local_certificate.hpp)
+a held location sets $t=0$ and a held scale sets $r=1$. Pin held shapes
+and proposed active shape bounds at their exact values. Pad each pinned
+dimension with an independent negative quadratic whose maximum is at
+that value. Thus the matrix calculation has four rows for every mask,
+and its free block is exactly the restricted Hessian. At an active
+**free** shape $c=\pm1$ require $c\,\partial_c\ell>0$ throughout the
+root enclosure. This strict sign and continuity exclude any sufficiently
+small inward improvement, while the free block handles motion along
+the face. Held shapes need no sign test.
+
+Transform the resulting box to physical units. A location or scale
+uses the exact fitted scale as the accuracy floor, each shape uses one.
+The lower bound for a nonnegative denominator is the larger of the
+floor's lower bound and the smallest absolute coefficient in its enclosure.
+For a reported point $v$ in the verified face neighborhood and a local
+maximizer $v^*$ the likelihood lies between $\ell(v)$ and
+$\ell(v)+\nabla\ell(v)^T(v^*-v)$ by concavity there. Bound both
+outward and compare the resulting enclosure with the sum of the core
+log densities at the actual reported doubles. The allowed error is
+$10^{-10}\max(1,|\ell(v^*)|)$.
+
+For contacts see the [held-coordinate argument](contact_fit.md#local-contacts-with-holds).
+Run `python3 -B dev/research/fkml/mask_check.py` from the repository
+root. It solves the free score equations independently with mpmath at
+55 digits on a 40-point interior example and an eight-point example
+with a tied minimum. For all 15 masks it compares the coefficients and
+the optimal log likelihood with the corresponding enclosures. These
+checks concern a local solution. They cannot exclude a distant peak.

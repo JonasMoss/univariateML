@@ -87,6 +87,15 @@ limits:
     detect_firmness: proved
     proof: ["dev/research/evaluations/2026-11-25-bbinom-math-report.md#global-necessity-proof"]
     detect_proof: ["UnivariateML.BetaBinomial.allSize_sup", "UnivariateML.BetaBinomial.allZero_sup"]
+  - model: nbinom
+    fixed: [alpha]
+    firmness: proved
+    when: '$N,\beta\to\infty$ with $\alpha$ held and $\beta/N\to\alpha/\bar x$'
+    detect: 'The fitted negative binomial beats every possible finite peak and the signed tail bound excludes all larger sizes.'
+    status: NbinomLimit
+    detect_firmness: proved
+    proof: ["dev/research/evaluations/2026-11-27-uniq-atlas-math-report.md#bbinom-held-alpha"]
+    detect_proof: ["dev/research/evaluations/2026-12-29-bbinom-size.md#signing-the-tail-even-when-the-limit-wins"]
 references:
 - Griffiths, D. A. (1973). Maximum likelihood estimation for the beta-binomial distribution and an application to
   the household distribution of the total number of cases of a disease. Biometrics, 29(4), 637-648. doi:10.2307/2529131.
@@ -116,9 +125,9 @@ relations:
 fit:
   method: profile-search
   certified: partial
-  note: "bbinom/mle.hpp and acceptance.hpp: Certified fixed-size finite fits require a negative-curvature region, score-based enclosures transported to every free public shape, and strict tangent/chord exclusion outside that region. Binomial-limit stops use a signed uniform near-face bound; size-two saturated fits are algebraic. Certificates are conditional on computed comparisons with practical floating-point margins. Unclosed finite or face comparisons, coefficient inclusion and certificate work limits return the successful finite search result uncertified; a failed local solve without a candidate stops. Supported free-size fits retain their integer tail certificates; the unrestricted free-size fit is supported for all-zero samples. See Details, Fixed-size coefficient acceptance."
-areas:
-- counts and ecology
+  note: "bbinom/mle.hpp and acceptance.hpp: Certified fixed-size finite fits require a negative-curvature region, score-based enclosures transported to every free public shape, and strict tangent/chord exclusion outside that region. Binomial-limit stops use a signed uniform near-face bound; size-two saturated fits are algebraic. Certificates are conditional on computed comparisons with practical floating-point margins. Unclosed finite or face comparisons, coefficient inclusion and certificate work limits return the successful finite search result uncertified; a failed local solve without a candidate stops. Free-size fits with a held shape use signed tail and interval comparisons; the unrestricted free-size fit is supported for all-zero samples. See Details, Fixed-size coefficient acceptance."
+  sample_restrictions: [{held: [], condition: "All observations must be zero."}]
+areas: [counts and ecology]
 classification: specialist
 classification_reason: Used to model overdispersed success counts with heterogeneous binomial probabilities.
 summary: Beta-binomial provides a model for overdispersed success counts with heterogeneous binomial probabilities.
@@ -144,8 +153,10 @@ existence:
     samples a finite maximum exists, though the numerical search may stop
     without resolving it. With alpha held and size free, constant positive
     data have a point-mass supremum and all-zero data attain likelihood one
-    at size zero with beta unidentified. Other samples may remain unresolved
-    against the negative-binomial face or the size budget.
+    at size zero with beta unidentified. Otherwise the fitted negative
+    binomial is the only competing limit at growing sizes. Strict size
+    comparisons and the conditional score identify a unique finite winner
+    when the certificate closes.
   reason: >-
     At size two the interior histogram is saturated when the fitted dispersion
     is positive. At every fixed size $n \ge 2$, the log likelihood has negative
@@ -166,11 +177,18 @@ The beta-binomial distribution is a binomial distribution whose success probabil
 
 The mass factors as `Gamma(N+1)/Gamma(N+alpha+beta) * Gamma(x+alpha)/Gamma(x+1) * Gamma(N-x+beta)/Gamma(N-x+1) / B(alpha,beta)`. For bounded shapes, these gamma-ratio logarithms grow only as `log(N)`, whereas separate factorial logarithms grow as `N log(N)`.
 
+## Correct rounding research
+
+[Conditional beta count fits and rounding checks](../../../../../dev/validation/rounding/native/betacount64.md)
+describes a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+With both shapes held, Lean checks [all maximizing trial counts](../../../../../dev/research/bbinom-trials.md)
+and whether any winner exceeds the signed 64-bit range.
+
 ## Details
 
 The limit and sample conditions are supported by the [existence analysis](../../../../../dev/research/evaluations/2026-10-31-open-existence-report.md). The number of trials $n$ is normally known. A binomial-limit declaration requires the signed certificate below; a small finite likelihood gain is never discarded in favour of that limit.
 
-With both shapes held it can also be estimated: each observed probability decreases in $n$ once $n + 1 \ge x(\alpha + \beta - 1)/\alpha$, so a finite search over $n$ finds the maximum. For a positive constant count $x$, the adjacent ratio crosses one at $x(\alpha+\beta-1)=\alpha(n+1)$. Equality is checked with an error-free expansion for the supplied shape values. The search shares the enumeration-cell budget across candidate likelihoods. With $n$ also held, the likelihood is simply evaluated. Estimating $n$ with $\alpha$ held uses a negative-binomial face and a uniform tail bound; with both shapes free only the all-zero sample is supported. There the maximum requires size zero and every pair of positive shapes attains it. Holding $\beta$ is not equivalent to holding $\alpha$ after reflecting the counts, because the reflection $x \mapsto n - x$ depends on the unknown $n$.
+With both shapes held it can also be estimated: each observed probability decreases in $n$ once $n + 1 \ge x(\alpha + \beta - 1)/\alpha$, so a finite search over $n$ finds the maximum. For a positive constant count $x$, the adjacent ratio crosses one at $x(\alpha+\beta-1)=\alpha(n+1)$. Equality is checked with an error-free expansion for the supplied shape values. The search charges a sample pass per likelihood ratio. With $n$ also held, the likelihood is simply evaluated. Estimating $n$ with $\alpha$ held uses a negative-binomial face and a uniform tail bound; with both shapes free only the all-zero sample is supported. There the maximum requires size zero and every pair of positive shapes attains it. Holding $\beta$ is not equivalent to holding $\alpha$ after reflecting the counts, because the reflection $x \mapsto n - x$ depends on the unknown $n$.
 
 The [unbounded-size analysis](../../../../../dev/research/evaluations/2026-12-13-bbinom-tails.md)
 gives a mathematical enumeration for algebraic held alpha. On $(0,0,0,2)$
@@ -181,8 +199,11 @@ often on any bounded interval. On $(7,8,13)$ exactly sizes 13 and 14 win
 at the first switch. With both shapes free, the
 finite reduction includes the Poisson case even when the fourth-order
 term vanishes. The remaining exact comparison with a fitted negative
-binomial uses [real Schanuel](../../../../../dev/research/transcendence/README.md), now proved. These results do not extend
-the implemented search or its budget.
+binomial uses [real Schanuel](../../../../../dev/research/transcendence/README.md), now proved.
+The [implemented size certificate](../../../../../dev/research/evaluations/2026-12-29-bbinom-size.md)
+uses one or both held shapes. Its work depends on the number of score
+evaluations and size intervals, so a fitted size can exceed $10^7$.
+The bound for a user-supplied fixed size remains $10^7$.
 
 ## Signed binomial-face certificate
 
@@ -266,8 +287,7 @@ fixed-size coefficient enclosures alone do not order different integer sizes;
 the free-size comparisons retain their separate likelihood margins. Held alpha has a fixed-shape
 negative-binomial face, while the unrestricted subset also has arbitrary
 negative-binomial and Poisson faces and fixed-size binomial and endpoint
-faces. A uniform tail correction when both shapes are free and a global
-comparison of the finite-size faces remain open. The held-shape searches below supply separate certificates. Details and numerical checks are recorded in
+faces. The unrestricted numerical search needs a joint comparison of these faces. The held-shape searches below supply separate certificates. Details and numerical checks are recorded in
 `dev/research/evaluations/2026-11-01-bbinom-size-report.md`.
 
 ## R notes
@@ -305,12 +325,11 @@ is positive below $m/(hH)$, where $H=\sum_{j=0}^{N}(b+j)^{-1}$.
 Consequently every maximizer lies above this bound. If
 $m(N+1-M)\ge hM(b-1)H$, the profile at $N+1$ cannot exceed that at $N$.
 The left side divided by $H$ increases with $N$, so this comparison
-holds for all subsequent sizes. The search enumerates up to the first such
-$N$, subject to the enumeration-cell budget, and stops on exhaustion. It compares profile values
-with a $2\cdot10^{-8}h$ ambiguity margin and retains competing profiles for an uncertified comparison.
-The cutoff inequality uses an additional floating-point margin; neither
-margin is an interval-arithmetic guarantee. Each visited fixed-size profile
-also passes the coefficient certificate.
+holds for all subsequent sizes. The search doubles $N$ until the test
+succeeds with $H$ replaced by its upper bound $1/b+\log(1+N/b)$.
+It then excludes intervals by the sign of the optimized size derivative.
+With both shapes held, the scaled log ratio is strictly decreasing for
+$b>1$, so the search bisects directly at its crossing.
 
 
 ## Held alpha: negative-binomial face and uniform size bound
@@ -359,60 +378,58 @@ $$
 \ell_N(b)\le F + \frac{\sum_i x_i(x_i+1)}{2(N-M)}
  +\frac{ha^2}{2}\left(\frac1{cN}+\frac1{(cN)^2}\right).
 $$
-Both upper bounds decrease with $N$. A finite fit strictly above both
-bounds at the next size excludes every subsequent size, using the retained
-cross-size ambiguity margin. The code
-selects $c$ by bisection and enumerates finite sizes subject to the enumeration-cell budget.
-Competing profiles within the margin are retained with the uncertified estimate. Before enumeration, it requires the first profile
-to exclude the tail beyond the budget and to beat $F$ clearly; otherwise it goes
-straight to the bounded search described next.
-The inequalities are proved in exact arithmetic conditional on computed
-comparisons; the practical floating-point margin is not an interval proof.
-At each fixed size, the same tangent/chord certificate used for held beta
-applies to the free beta directly. Reflection changes the data with $N$ and
-therefore cannot transfer the held-beta size-tail argument.
+A single bound works for all $b>0$. Compare the mass with the negative
+binomial of success probability $(a+b)/(N+a+b)$. The bound on $P_N(0)$
+above handles zero. Each positive-count factor in the ratio is at most
+$1+(a+1)/(N-M)$, giving
+$$
+\ell_N(b)\le F+S\log(1+(a+1)/(N-M)).
+$$
+The fitter uses this bound when a finite witness beats the face. It also
+bounds the signed derivative throughout the tail. A strictly increasing
+tail lies below $F$, so a comparison with the remaining finite peaks can
+establish a negative-binomial limit. A strictly decreasing tail leaves
+only the finite search interval.
 
-### Sizes beyond the enumeration
+### Comparing trial counts
 
-The profile over $N$ can rise again far beyond the sizes an enumeration can
-visit. When a free-size certificate does not close, `explore.hpp` evaluates
-the profile at $M,\dots,M+15$ and at 64 geometric sizes up to $10^7$, the
-largest size a fixed-size fit accepts, and refines the four highest separate
-peaks to neighbouring integers. One evaluation uses the $O(1)$ mass function,
-so its cost does not grow with $N$, and the number of evaluations is fixed.
-The winner passes the same local coefficient check as every uncertified fit.
-Nothing is proved about the sizes between the visited ones.
+[The proof](../../../../../dev/research/evaluations/2026-12-29-bbinom-size.md)
+gives the interval bounds in `size_profile.hpp`. For each real trial count
+between two integer endpoints, the free shape is the unique zero of its
+score. It varies monotonically with the trial count. Bracketing this zero
+at both ends bounds the derivative of the optimized log likelihood across
+the interval. The search bisects intervals of uncertain sign and retains
+all possible integer peaks. Close neighbours with beta held use an
+adjacent likelihood ratio plus the integral of the shape score.
 
-With alpha held the result is then compared with $F$. A size above $F$ is
-returned uncertified, with the limit listed. If every visited size lies below
-$F$, the profile usually creeps up to $F$ as $N$ grows, and the fit is a
-budget stop that names the negative binomial. For $(0,3000,0,0)$ with
-$\alpha=1.36$ size 3000 has log likelihood $-38.457$, size 5184 has
-$-37.952$, size $10^7$ has $-36.78717$ and the limit has $-36.78671$. With
-beta held there is no such limit; if the best size is the last one, the
-estimate is returned uncertified with the budget marked as exhausted.
-References are in `dev/validation/silent-failures/fits.py`.
+For the sample $(2,4,0,1,4,0,1,2,1,4,3,3,0,1,0,0)$ with $b=10^9$,
+the best size is $564234131$. The log likelihood exceeds that at the
+previous integer by about $1.05\cdot10^{-18}$. With $(0,3000,0,0)$ and
+$a=1.36$ the fitted negative binomial wins at $-36.78671$. The
+[reference code](../../../../../dev/validation/silent-failures/fits.py)
+checks the heights and neighbours at 50 and 75 digits.
 
-With both shapes free, the correction above is not uniform in $a$: its
-$a^2$ factor diverges. For each fixed $a>0$ and $\mu>0$, the path
-$b=Na/\mu$ gives the negative-binomial face; taking $a\to\infty$ at fixed
-$\mu$ gives the Poisson face. The unrestricted face supremum therefore
-includes the supremum of $F(a)$ over $a>0$ and its Poisson limit. A usable
-joint bound must control the large- and small-$a$ regimes, establish which
-other joint escape paths can retain positive sample likelihood, compare
-fixed-size binomial and endpoint faces, and propagate the finite-profile
-allowances. An exhaustive closure proof and a global search remain open.
+If the certificate fails, `explore.hpp` can still locate an interior
+candidate on a bounded grid. The returned estimate is then uncertified
+and must pass the local coefficient check. A winning grid endpoint
+stops with a work-budget diagnostic. With alpha held, the diagnostic
+names the fitted negative binomial when no visited size beats it.
+The implemented inequalities use floating-point safety margins.
+
+With both shapes free the unrestricted face comparison also involves
+the Poisson, fixed-size binomial and endpoint faces. The
+[closure analysis](../../../../../dev/research/evaluations/2026-11-03-bbinom-closure-report.md)
+and [finite reduction](../../../../../dev/research/evaluations/2026-12-13-bbinom-tails.md)
+give the mathematical comparison. The joint numerical search remains
+unsupported outside the all-zero case.
 
 ## Stop details
 
-Binomial and endpoint faces retain their fitted probabilities. Uncertified free-size results retain evaluated finite profiles and the negative-binomial face when computed. A size that loses to this face is never returned as an estimate; their global upper bound remains infinite.
-
-The size search charges rising-factorial, likelihood, derivative and
-certificate-bound scans by their support cells, sharing the cell budget
-across recursively fitted sizes. A size profile is not an O(1) cell. An
-exhausted cell ledger stops with its evaluated candidates retained; no
-size-profile unimodality is assumed.
-
+A certified negative-binomial limit reports its shape, success probability
+and log likelihood. At a budget stop the upper bound remains infinite.
+An unresolved comparison of finite peaks retains the enclosed candidates.
+The search charges each data pass to the enumeration budget and each
+subdivided or excluded interval to the certificate budget.
 
 ## Fixed-size coefficient acceptance
 

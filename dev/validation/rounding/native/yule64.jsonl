@@ -1,0 +1,21 @@
+{"group": "invalid", "inputs": [], "status": "invalid_input"}
+{"group": "invalid", "inputs": [0], "status": "invalid_input"}
+{"group": "invalid", "inputs": [-1], "status": "invalid_input"}
+{"group": "invalid", "inputs": [2, 0], "status": "invalid_input"}
+{"group": "invalid", "inputs": [1, -9223372036854775808], "status": "invalid_input"}
+{"group": "invalid", "inputs": [4097, -1], "status": "invalid_input"}
+{"group": "ones", "inputs": [1], "status": "unattained"}
+{"group": "near_one", "in_domain": true, "inputs": [2], "status": "certified", "word": "3ff6a09e667f3bcd"}
+{"group": "ones", "inputs": [1, 1], "status": "unattained"}
+{"group": "near_one", "in_domain": true, "inputs": [1, 2], "status": "certified", "word": "40047e0f66afed07"}
+{"group": "ones", "inputs": [1, 1, 1, 1, 1, 1, 1], "status": "unattained"}
+{"group": "near_one", "in_domain": true, "inputs": [1, 1, 1, 1, 1, 1, 2], "status": "certified", "word": "401f2eee75770416"}
+{"group": "ones", "inputs": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "status": "unattained"}
+{"group": "near_one", "in_domain": true, "inputs": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], "status": "certified", "word": "40503e16b51046d2"}
+{"group": "ordinary", "in_domain": true, "inputs": [3], "status": "certified", "word": "3fec23ec84a45a37"}
+{"group": "ordinary", "in_domain": true, "inputs": [1, 2, 3], "status": "certified", "word": "3ff828ff6a8b777f"}
+{"group": "ordinary", "in_domain": true, "inputs": [2, 5, 2, 10], "status": "certified", "word": "3fe640008f2781f7"}
+{"group": "ordinary", "in_domain": true, "inputs": [64], "status": "certified", "word": "3fccea0cd48dd94f"}
+{"group": "ordinary", "in_domain": true, "inputs": [1, 3, 32], "status": "certified", "word": "3fe1e79bb99db362"}
+{"group": "budget", "inputs": [1, 4097], "status": "inconclusive"}
+{"group": "budget", "inputs": [1, 9223372036854775807], "status": "inconclusive"}

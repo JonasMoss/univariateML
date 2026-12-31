@@ -138,3 +138,6 @@ Log residuals are formed from $\log1p((x_i-x_0)/x_0)$ and a two-component absolu
 
 The [binary64 verification experiment](../../../../../dev/validation/rounding/transformed.md)
 checks both free coefficients and each one-held fit.
+
+The [native binary64 pilot](../../../../../dev/validation/rounding/native/logtransform64.md)
+checks all three fits using exact transform arguments, log enclosures and Lean replay.

@@ -6,15 +6,15 @@ import Mathlib.Tactic
 set_option linter.style.header false
 
 /-!
-# Two close excesses with equal held shapes
+# Two close excesses with held shapes
 
 Compute the difference of the excesses exactly. Dividing it by the larger
 and smaller excess respectively bounds the log gap from below and above.
 This retains relative accuracy even when both excesses round to one.
-Compare the exact squared scale with the squared binary64 rounding cuts.
+Equal shapes use squared scale cuts. Unequal shapes use the response zero.
 
 ## Deviations
-A sufficient test for two distinct positive excesses and equal positive
+A sufficient test for two distinct positive excesses and positive
 shapes. Both outputs must be finite and the scale cuts nonnegative.
 -/
 
@@ -86,14 +86,77 @@ private theorem square_rounds {q : ℚ} {b : ℕ} {s : ℝ} (fb : finite b)
     · have eq : (q : ℝ) = (upperCut b : ℝ) ^ 2 := by exact_mod_cast h
       exact Or.inr ⟨by nlinarith, even⟩
 
+def drift (A B : ℚ) (K : Box) : ℚ := max (A / B) (B / A) / K.lo
+
+def shifted (x y e : ℚ) : Box := ⟨min x y * (1-e), max x y / (1-e)⟩
+
+-- The response vanishes at log(B/A). The two endpoint responses
+-- straddle zero, bounding the displacement from the log range.
+private theorem shifted_has {A B x y : ℚ} {K : Box} {s k h : ℝ}
+    (ha : 0 < A) (hb : 0 < B) (hx : 0 < x) (hy : 0 < y) (hs : 0 < s)
+    (hh : 0 < h) (pk : 0 < K.lo) (bk : K.Has k) (small : drift A B K < 1)
+    (plus : psi A B (k * (max (log x) (log y) - log s)) = 1 / h)
+    (minus : psi A B (k * (min (log x) (log y) - log s)) = -(1 / h)) :
+    (shifted x y (drift A B K)).Has s := by
+  have a : (0 : ℝ) < A := Rat.cast_pos.mpr ha
+  have b : (0 : ℝ) < B := Rat.cast_pos.mpr hb
+  have px : (0 : ℝ) < x := Rat.cast_pos.mpr hx
+  have py : (0 : ℝ) < y := Rat.cast_pos.mpr hy
+  have zero : psi A B (log (B/A)) = 0 := by
+    rw [psi_eq, exp_log (div_pos b a), mul_div_cancel₀ _ a.ne', sub_self, zero_div]
+  have l := (psi_strict a b).lt_iff_lt.mp
+    (show psi A B (k * (min (log x) (log y) - log s)) < psi A B (log (B/A)) by
+      rw [zero, minus]; exact neg_neg_of_pos (by positivity))
+  have r := (psi_strict a b).lt_iff_lt.mp
+    (show psi A B (log (B/A)) < psi A B (k * (max (log x) (log y) - log s)) by
+      rw [zero, plus]; positivity)
+  let e : ℝ := drift A B K
+  have pe : 0 < (K.lo : ℝ) := Rat.cast_pos.mpr pk
+  have hk := pe.trans_le bk.1
+  have cap : max ((A : ℝ)/B) ((B : ℝ)/A) ≤ k * e := by
+    simp only [e, drift, Rat.cast_div, Rat.cast_max]
+    rw [mul_div_assoc', le_div_iff₀ pe, mul_comm k]
+    exact mul_le_mul_of_nonneg_left bk.1 (by positivity)
+  have ll := log_le_sub_one_of_pos (div_pos b a)
+  have rr := log_le_sub_one_of_pos (div_pos a b)
+  rw [← inv_div, log_inv, inv_div] at rr
+  have low : min (log x) (log y) - log s ≤ e :=
+    le_of_mul_le_mul_left (by linarith [(le_max_right _ _).trans cap]) hk
+  have high : log s - max (log x) (log y) ≤ e :=
+    le_of_mul_le_mul_left (by linarith [(le_max_left _ _).trans cap]) hk
+  have ep : 0 < 1 - e := sub_pos.mpr (by exact_mod_cast small : (drift A B K : ℝ) < 1)
+  have hlog := log_le_sub_one_of_pos ep
+  have ml := lt_min px py
+  have mh : (0 : ℝ) < max (x : ℝ) y := px.trans_le (le_max_left _ _)
+  have lm : log (min (x : ℝ) y) ≤ min (log x) (log y) :=
+    le_min (log_le_log ml (min_le_left _ _)) (log_le_log ml (min_le_right _ _))
+  have hm : max (log x) (log y) ≤ log (max (x : ℝ) y) :=
+    max_le (log_le_log px (le_max_left _ _)) (log_le_log py (le_max_right _ _))
+  simp only [shifted, Box.Has, Set.mem_Icc, Rat.cast_mul, Rat.cast_sub, Rat.cast_one,
+    Rat.cast_min, Rat.cast_max, Rat.cast_div]
+  change min (x : ℝ) y * (1-e) ≤ s ∧ s ≤ max (x : ℝ) y / (1-e)
+  constructor
+  · apply (log_le_log_iff (mul_pos (lt_min px py) ep) hs).mp
+    rw [log_mul (lt_min px py).ne' ep.ne']
+    linarith
+  · have pm := mh
+    apply (log_le_log_iff hs (div_pos pm ep)).mp
+    rw [log_div pm.ne' ep.ne']
+    linarith
+
 def Scaled (f : Model) (xs : Fin 2 → ℕ) (H : Box) (a b : ℕ) :=
   let x := rational (xs 0) - f.threshold
   let y := rational (xs 1) - f.threshold
   let d := half (gapBox x y)
   (∀ i, finite (xs i)) ∧ 0 < x ∧ 0 < y ∧ x ≠ y ∧
-  f.upper = f.lower ∧ 0 < f.upper ∧ Check f.upper f.lower H ∧
+  0 < f.lower ∧ 0 < f.upper ∧ Check f.upper f.lower H ∧
   0 < d.lo ∧ finite a ∧ Fits (product H (inverse d)) a ∧
-  finite b ∧ SquareFits (x * y) b
+  finite b ∧
+    if f.upper = f.lower then SquareFits (x * y) b
+    else
+      let K := product H (inverse d)
+      let e := drift f.upper f.lower K
+      0 < K.lo ∧ e < 1 ∧ Fits (shifted x y e) b
 
 instance (f : Model) (xs : Fin 2 → ℕ) (H : Box) (a b : ℕ) :
     Decidable (Scaled f xs H a b) := by
@@ -106,8 +169,7 @@ theorem scaled_certified {f : Model} {xs : Fin 2 → ℕ} {H : Box} {a b : ℕ}
     ∃ p ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive p ∧
       (∀ q ∈ positive, IsMaxOn (likelihood f (decode ∘ xs)) positive q → q = p) ∧
       rounds p.1 a ∧ rounds p.2 b := by
-  obtain ⟨fin, x0, x1, diffx, eq, ha, chk, pd, fa, fp, fb, fs⟩ := h
-  have hb : 0 < f.lower := eq ▸ ha
+  obtain ⟨fin, x0, x1, diffx, hb, ha, chk, pd, fa, fp, fb, fs⟩ := h
   have hx (i : Fin 2) : (f.threshold : ℝ) < (decode ∘ xs) i := by
     rw [Function.comp_apply, ← cast_rational]
     apply Rat.cast_lt.mpr
@@ -136,7 +198,16 @@ theorem scaled_certified {f : Model} {xs : Fin 2 → ℕ} {H : Box} {a b : ℕ}
   have pos := (Rat.cast_pos.mpr pd).trans_le d.1
   have bk := product_has bh (inverse_has pd d)
   rw [mul_inv_cancel_right₀ pos.ne'] at bk
-  refine ⟨fin, p, hp, hm, hu, fits_correct fa fp bk, square_rounds fb hp.2 ?_ fs⟩
+  refine ⟨fin, p, hp, hm, hu, fits_correct fa fp bk, ?_⟩
+  split at fs
+  case isFalse =>
+    obtain ⟨pk, small, fit⟩ := fs
+    apply fits_correct fb fit
+    apply shifted_has ha hb x0 x1 hp.2 hh pk bk small
+    · simpa only [z, logs, Function.comp_apply, Rat.cast_sub, cast_rational, one_div] using plus
+    · simpa only [z, logs, Function.comp_apply, Rat.cast_sub, cast_rational, one_div] using minus
+  rename_i eq
+  refine square_rounds fb hp.2 ?_ fs
   simp only [eq, ite_true, min_add_max] at hc
   have hlog : log (p.2 ^ 2) = z 0 + z 1 := by
     rw [log_pow, Nat.cast_ofNat, hc]

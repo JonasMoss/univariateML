@@ -195,7 +195,7 @@ theorem logBeta_strictConvex : StrictConvexOn ℝ domain logBeta := by
   change logBeta r < C
   exact (log_lt_iff_lt_exp (normalizer_pos hr)).mpr hbound
 
-private theorem logLik_strictConcave (hn : 0 < n) (x : Fin n → ℝ) :
+theorem logLik_strictConcave (hn : 0 < n) (x : Fin n → ℝ) :
     StrictConcaveOn ℝ domain (logLik x) := by
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   refine ⟨logBeta_strictConvex.1, ?_⟩

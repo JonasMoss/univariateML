@@ -34,13 +34,24 @@ for(const c of cases) {
   for(let mask=0;mask<1<<names.length;mask++) {
    const held=Object.fromEntries(names.filter((_,i)=>mask>>i&1).map(k=>[k,c.g.estimates[k]]));
    const r=fit(held);
+   const rule=c.holds.find(h=>h.held.length===Object.keys(held).length && h.held.every(k=>k in held));
+   if(rule) {
+    const label=`${c.id} held ${rule.held.join('+') || 'none'}`;
+    const [kind,reason]=rule.status==='no-mle' ? ['nomle','unbounded'] : ['unsupported','unsupported'];
+    assert.ok(r.error,label);
+    assert.equal(r.kind,kind,label);
+    assert.equal(r.reason,reason,label);
+    const invalid=m['fit'+c.id](new Float64Array(),held,c.control);
+    assert.equal(invalid.kind,'invalid',label);
+    assert.equal(invalid.reason,'invalid-input',label);
+    continue;
+   }
    if(r.error) {
     if(c.id==='cmb' && !('size' in held) && !('nu' in held) && /not implemented for this sample|not excluded|work budget/i.test(r.error)) continue;
     if(c.id==='bbinom' && mask===0 && c.g.data.some(x=>x!==0) && r.kind==='unsupported' && r.error.startsWith('Estimating size together with both shapes is not implemented.')) continue;
     if(c.id==='hyper' && (!Object.keys(held).length || (Object.keys(held).length===1 && ('m' in held || 'k' in held))) && /numerical failure|not excluded/i.test(r.error)) continue;
-    const exceptions=c.holds.filter(h=>h.held.every(k=>k in held)&&(h.held.length===Object.keys(held).length||h.held.length&&!h.reason.includes('Estimating')));
-    const reasons=[...exceptions.map(h=>h.reason),...c.limits.map(l=>l.message||l.model&&`ml${l.model}`||l.name&&l.name.replace(/^shifted /,'').split(';')[0]||'')].filter(Boolean);
-    assert.ok(exceptions.length || reasons.some(s=>r.error.toLowerCase().includes(s.toLowerCase())),`${JSON.stringify(held)}: ${r.error}`);
+    const reasons=c.limits.map(l=>l.message||l.model&&`ml${l.model}`||l.name&&l.name.replace(/^shifted /,'').split(';')[0]||'').filter(Boolean);
+    assert.ok(reasons.some(s=>r.error.toLowerCase().includes(s.toLowerCase())),`${JSON.stringify(held)}: ${r.error}`);
    } else {
     for(const [k,v] of Object.entries(held)) assert.equal(r.estimates[k],v);
     assert.ok(names.filter(k=>!(k in held)).every(k=>Number.isFinite(r.estimates[k])));
@@ -461,4 +472,267 @@ test('Feller Pareto free power concentrates with both beta shapes held',()=>{
  const r=m.fitfpareto(new Float64Array(8).fill(4),{min:2,shape1:2,shape3:2},{});
  assert.equal(r.kind,'nomle');assert.equal(r.reason,'unbounded');
  assert.deepEqual(r.estimates,{});
+});
+
+test('hyperbolic holds preserve certification and change the admissible limits',()=>{
+ const x=new Float64Array([-3,-1,0,.25,1,2,6]);
+ const local=m.fithyperbolic(x,{delta:1},{});
+ assert.equal(local.status,'Ok');assert.equal(local.certified,false);assert.equal(local.unique,null);
+ assert.equal(local.estimates.delta,1);
+ assert.ok(Math.abs(local.estimates.mu+.1798762793737)<1e-10);
+ const direct=m.fithyperbolic(x,{delta:1,mu:0},{});
+ assert.equal(direct.certified,true);assert.equal(direct.unique,true);
+ const y=new Float64Array([0,0,0,1,3]);
+ const endpoint=m.fithyperbolic(y,{},{});
+ assert.equal(endpoint.model,'unavailable:translated-exponential');assert.equal(endpoint.certified,true);
+ const side=m.fithyperbolic(y,{mu:-.1},{});
+ assert.equal(side.model,'unavailable:translated-gig-one');assert.equal(side.certified,false);
+ assert.equal(side.estimates.mu,-.1);
+});
+
+test('gig resolves reciprocal quantiles on a broad log scale',()=>{
+ const z=9.260541887984375e-61, prob=Float64Array.of(1.6427283930225955e-7);
+ const ref=5.912480851658113e-62;
+ assert.ok(Math.abs(m.qgig(prob,[-z,z,z],true,false)[0]/ref-1)<1e-11);
+ assert.ok(Math.abs(m.qgig(prob,[z,z,z],false,false)[0]*ref-1)<1e-11);
+});
+
+test('gig distinguishes reciprocal limits, a finite fit and an iteration cap',()=>{
+ const x=new Float64Array([1,3,3,3]);
+ const g=m.fitgig(x,{},{});
+ const inv=m.fitgig(x.map(v=>1/v),{},{});
+ assert.equal(g.model,'gamma');
+ assert.equal(inv.model,'invgamma');
+ assert.equal(g.certified,true);
+ assert.equal(inv.certified,true);
+ assert.ok(Math.abs(g.estimates.shape-inv.estimates.alpha)<1e-10);
+ assert.ok(Math.abs(g.estimates.scale*inv.estimates.beta-1)<1e-10);
+ const y=new Float64Array([.25,.5,1,2,4]);
+ const fit=m.fitgig(y,{},{});
+ assert.equal(fit.status,'Ok');
+ assert.equal(fit.unique,true);
+ assert.ok(Math.abs(fit.estimates.lambda)<1e-10);
+ assert.ok(Math.abs(fit.estimates.chi-fit.estimates.psi)<1e-10);
+ assert.match(m.fitgig(y,{},{iterlim:1}).error,/converge/);
+ assert.equal(m.pgig(new Float64Array([2]),[0,4e100,1e100],true,false)[0],.5);
+});
+
+test('gh avoids overflow in the log-variance mode',()=>{
+ const a=1.189927540977816e82, pars=[-a,a,-1.1899275409778158e82,a,-a];
+ const x=Float64Array.of(-7.070762680948423e89), ref=-2.90405341369196146e127;
+ assert.ok(Math.abs(m.dgh(x,pars,true,true)[0]/ref-1)<1e-11);
+ assert.ok(Math.abs(m.pgh(x,pars,false,true)[0]/ref-1)<1e-11);
+});
+
+test('gh resolves quantiles far inside the initial scale',()=>{
+ const z=3.5889952566836855e-73;
+ const p=Float64Array.of(.546096186597905,.49148656793811457);
+ const [lo,hi]=m.qgh(p,[z,2*z,z,z,-z],false,false);
+ assert.ok(Math.abs(lo/(-2.26875961590729614e-60)-1)<1e-10);
+ assert.ok(Math.abs(hi/9.00727407954652413e-71-1)<1e-10);
+});
+
+test('gh separates the unrestricted spike from conditional and fixed fits',()=>{
+ const data=Float64Array.of(-1,0,0,0,1);
+ for (const held of [{},{alpha:2,beta:0},{lambda:.5},{lambda:-.7,mu:0}]) {
+  const r=m.fitgh(data,held,{});
+  assert.match(r.error,/unbounded/);
+  assert.equal(r.kind,"nomle");
+  assert.equal(r.reason,"unbounded");
+ }
+ const edge=m.fitgh(Float64Array.of(0,1,2,3),{lambda:-1/6,alpha:2,beta:0,mu:0},{});
+ assert.equal(edge.reason,'unbounded');
+ assert.equal(m.fitgh(data,{lambda:.75},{}).reason,'unbounded');
+ assert.equal(m.fitgh(Float64Array.of(0,0,1,2,3),{lambda:-.6},{}).reason,'unbounded');
+ const same=Float64Array.of(1,1,1);
+ assert.equal(m.fitgh(same,{lambda:2,delta:1,mu:0},{}).reason,'unbounded');
+ const vg=m.fitgh(same,{lambda:2,alpha:2,mu:1},{});
+ assert.equal(vg.certified,true);
+ assert.equal(vg.model,'vg');
+ assert.deepEqual(vg.estimates,{lambda:2,alpha:2,beta:0,mu:1});
+ assert.ok(Math.abs(vg.limit_loglik+3*Math.log(2))<1e-12);
+ for(const s of [-1,1]) {
+  const limit=m.fitgh(Float64Array.of(0,s,2*s),{lambda:-2,alpha:2,delta:1,mu:0},{});
+  assert.equal(limit.certified,true);
+  assert.equal(limit.model,'unavailable:gh-skew-t');
+  assert.deepEqual(limit.estimates,{lambda:-2,beta:2*s,delta:1,mu:0});
+  assert.ok(Math.abs(limit.limit_loglik+4.086280720285978)<1e-12);
+  const lost=m.fitgh(Float64Array.of(90*s,90*s,90*s),{lambda:-1.01,alpha:2,delta:1,mu:0},{});
+  assert.match(lost.error,/interior/);
+  assert.equal(lost.reason,'evaluation');
+  const near=m.fitgh(Float64Array.of(1.9999998*s),{lambda:-1.5,alpha:2,delta:1,mu:0},{});
+  assert.equal(near.certified,true);
+  assert.equal(near.estimates.beta,s*(2-11*Number.EPSILON));
+ }
+ const location=m.fitgh(Float64Array.of(-2,-1,0,1,2),{lambda:2,alpha:2,beta:0,delta:1},{});
+ assert.equal(location.certified,true);
+ const tilt=m.fitgh(data,{lambda:2,alpha:2,delta:1,mu:0},{});
+ assert.equal(tilt.status,'Ok');
+ assert.equal(tilt.certified,true);
+ assert.ok(Math.abs(tilt.estimates.beta)<1e-12);
+ const reduced=m.fitgh(Float64Array.of(-1,1),{lambda:1,mu:0},{});
+ assert.equal(reduced.model,'norm');
+ const sample=Float64Array.of(-3,-1,0,.25,1,2,6);
+ const parameters=Object.entries({alpha:2,beta:.5,delta:1,mu:0});
+ for(let mask=0;mask<16;mask++) {
+  const held=Object.fromEntries(parameters.filter((_,i)=>mask>>i&1));
+  const direct=m.fithyperbolic(sample,held,{});
+  const gh=m.fitgh(sample,{lambda:1,...held},{});
+  assert.equal(gh.kind,direct.kind);
+  assert.equal(gh.certified,direct.certified);
+  if(direct.status==='Ok') {
+   assert.deepEqual(gh.estimates,{lambda:1,...direct.estimates});
+   assert.ok(Math.abs(gh.logLik-direct.logLik)<1e-11);
+   assert.equal(gh.unique,direct.unique);
+  } else {
+   assert.equal(gh.kind,'limit');
+   assert.equal(gh.model,direct.model);
+   assert.deepEqual(gh.estimates,direct.estimates);
+   assert.equal(gh.limit_loglik,direct.limit_loglik);
+  }
+ }
+ const x=Float64Array.of(-100,-1,0,2,100);
+ for (const [order,name] of [[-.5,'nig'],[1,'hyperbolic']]) {
+  for (const op of ['d','p']) {
+   assert.deepEqual(m[op+'gh'](x,[order,2,.5,1,0],true,true),
+                    m[op+name](x,[2,.5,1,0],true,true));
+  }
+ }
+});
+
+test('vg reports singular fits and preserves conditional tilt and Laplace decisions',()=>{
+ const data=Float64Array.of(-3,-1,1,3);
+ for (const held of [{},{alpha:2,beta:0},{lambda:.5},{lambda:.25,mu:1},
+                     {lambda:.75},{lambda:.75,mu:-3},{lambda:.75,mu:3}]) {
+  const r=m.fitvg(data,held,{});
+  assert.equal(r.kind,'nomle');
+  assert.equal(r.reason,'unbounded');
+ }
+ assert.equal(m.fitvg(Float64Array.of(2,2),{mu:-1},{}).reason,'unbounded');
+ for(const sign of [-1,1]) {
+  const side=m.fitvg(data,{lambda:.75,mu:4*sign},{});
+  assert.equal(side.certified,true);
+  assert.equal(side.model,sign>0?'unavailable:reflected-gamma':'unavailable:translated-gamma');
+  assert.deepEqual(side.estimates,{mu:4*sign,shape:.75,rate:.1875});
+  const exp=m.fitvg(data,{lambda:1,mu:3*sign},{});
+  assert.equal(exp.model,sign>0?'unavailable:reflected-exponential':'unavailable:translated-exponential');
+  assert.equal(exp.estimates.rate,1/3);
+ }
+ for(const held of [{lambda:.75,alpha:2},{lambda:.75,alpha:2,beta:0},{lambda:.75,beta:0}]) {
+  const pair=m.fitvg(Float64Array.of(3,-1,-1,3),held,{});
+  assert.equal(pair.certified,true);
+  assert.equal(pair.unique,false);
+  assert.equal(pair.maximizers.length,2);
+  assert.equal(pair.maximizer_set.pieces[0].kind,'points');
+ }
+ const tilt=m.fitvg(data,{lambda:2,alpha:2,mu:0},{});
+ assert.equal(tilt.certified,true);
+ assert.equal(tilt.estimates.beta,0);
+ const laplace=m.fitvg(data,{lambda:1,beta:0},{});
+ assert.equal(laplace.estimates.alpha,.5);
+ assert.equal(laplace.estimates.mu,0);
+ assert.equal(laplace.unique,false);
+ assert.equal(m.dvg(Float64Array.of(0),[.5,2,0,0],true,true)[0],Infinity);
+ assert.ok(Math.abs(m.pvg(Float64Array.of(0),[1,2,.5,0],true,false)[0]-.375)<1e-14);
+});
+
+test('sas distinguishes concentration, shape fits and the normal subfamily',()=>{
+ const x=Float64Array.of(-3,-1,0,.25,1,2,6);
+ for (const held of [{},{epsilon:1},{mu:.25},{mu:-1,epsilon:0}]) {
+  const r=m.fitsas(x,held,{});
+  assert.equal(r.kind,'nomle');
+  assert.equal(r.reason,'unbounded');
+ }
+ const one=m.fitsas(Float64Array.of(2,2),{mu:-1,delta:1},{});
+ assert.equal(one.model,'unavailable:translated-exp-asinh-normal');
+ assert.equal(one.certified,true);
+ assert.ok(Math.abs(one.estimates.log_median-Math.log(3))<1e-13);
+ const limit=m.fitsas(Float64Array.of(-1,1),{mu:0},{});
+ assert.equal(limit.model,'unavailable:asinh-normal');
+ assert.equal(limit.certified,true);
+ assert.ok(Math.abs(limit.estimates.scale-1.0121811951102258)<1e-12);
+ const side=m.fitsas(Float64Array.of(-1,-1.1,-1.2),{mu:0,delta:1},{});
+ assert.equal(side.model,'unavailable:reflected-exp-asinh-normal');
+ assert.ok(Math.abs(side.estimates.log_median-.09116220971091267)<1e-12);
+ const shapes=m.fitsas(x,{mu:0,sigma:1},{});
+ assert.equal(shapes.certified,true);
+ assert.equal(shapes.unique,true);
+ assert.equal(m.fitsas(x,{epsilon:0,delta:1.2},{}).certified,true);
+ const normal=m.fitsas(x,{epsilon:0,delta:1},{});
+ const reference=m.fitnorm(x,{},{});
+ assert.equal(normal.certified,true);
+ assert.equal(normal.estimates.mu,reference.estimates.mean);
+ assert.equal(normal.estimates.sigma,reference.estimates.sd);
+ assert.deepEqual(m.dsas(x,[1,2,0,1],true,true),m.dnorm(x,[1,2],true,true));
+ const lp=Float64Array.of(-.01,-2,-800,-10000);
+ const p=[-1,2,.6,.7];
+ for(const lower of [true,false]) {
+  const back=m.psas(m.qsas(lp,p,lower,true),p,lower,true);
+  for(let i=0;i<lp.length;++i) assert.ok(Math.abs(back[i]/lp[i]-1)<1e-11);
+ }
+});
+
+test('sinexp reports a finite unattained bound or the whole progression',()=>{
+ for (const x of [Float64Array.of(.25,.3,1.7),Float64Array.of(0,Number.MIN_VALUE),
+                  Float64Array.of(900,901)]) {
+  const e=m.fitsinexp(x,{},{});
+  assert.equal(e.kind,'nomle');
+  assert.equal(e.reason,'unattained');
+  assert.equal(e.model,'');
+  assert.ok(Math.abs(e.loglik_upper-(x.length*Math.LN2-x.reduce((a,b)=>a+b,0)))<1e-12);
+ }
+ for (const x of [0,Math.LN2,1,900]) {
+  const fit=m.fitsinexp(Float64Array.of(x,x),{},{});
+  assert.equal(fit.certified,true);
+  assert.equal(fit.unique,false);
+  const [piece]=fit.maximizer_set.pieces;
+  assert.equal(piece.kind,'progression');
+  assert.equal(piece.first,fit.estimates.freq);
+  assert.equal(fit.maximizers.length,2);
+  for (const k of [0,1,2]) {
+   const ld=m.dsinexp(Float64Array.of(x),[piece.first+k*piece.spacing],true,true)[0];
+   assert.ok(Math.abs(ld-(Math.LN2-x))<1e-12);
+  }
+ }
+ assert.ok(Math.abs(m.dsinexp(Float64Array.of(.37),[1e308],true,true)[0]-.3140441470369262)<1e-12);
+});
+
+test('ferguson distinguishes numerical fits, narrow peaks and the uniform endpoint',()=>{
+ const smooth=m.fitferguson(Float64Array.of(0),{},{});
+ assert.ok(Math.abs(smooth.estimates.theta-.1340553660901163)<1e-11);
+ assert.equal(smooth.certified,false);
+ assert.equal(smooth.unique,null);
+ const peak=m.fitferguson(Float64Array.of(-.2,.999,.999),{},{});
+ assert.equal(peak.estimates.theta,.999);
+ assert.equal(peak.certified,true);
+ assert.ok(Number.isFinite(peak.logLik));
+ assert.equal(m.fitferguson(Float64Array.of(-1,1),{},{}).estimates.theta,1);
+ assert.equal(m.fitferguson(Float64Array.of(0),{},{iterlim:1}).kind,'budget');
+ const [median,center]=m.qferguson(Float64Array.of(.5,(1+.999**2)/2),[.999],true,false);
+ assert.equal(center,.999);
+ assert.ok(Math.abs(median-.001/.999)<1e-15);
+});
+
+test('ssqnorm distinguishes a likelihood pole from a conditional fit',()=>{
+ const x=Float64Array.of(-3,-1,0,5,9);
+ for(const held of [{},{sigma:2},{mu:0},{mu:0,sigma:2}]) {
+  const stop=m.fitssqnorm(x,held,{});
+  assert.equal(stop.kind,'nomle');
+  assert.equal(stop.reason,'unbounded');
+ }
+ const fit=m.fitssqnorm(x,{mu:2},{});
+ assert.equal(fit.estimates.mu,2);
+ assert.equal(fit.estimates.sigma,4);
+ assert.equal(fit.unique,true);
+ assert.equal(fit.certified,true);
+ assert.deepEqual(fit.fixed,['mu']);
+ const p=[2,4];
+ assert.equal(m.dssqnorm(Float64Array.of(2),p,true,false)[0],Infinity);
+ assert.equal(m.pssqnorm(Float64Array.of(2),p,false,false)[0],.5);
+ for(const lower of [false,true]) {
+  const lp=Float64Array.of(-.2,-5,-1000,-10000);
+  const q=m.qssqnorm(lp,p,lower,true);
+  const back=m.pssqnorm(q,p,lower,true);
+  for(let i=0;i<lp.length;++i) assert.ok(Math.abs(back[i]/lp[i]-1)<1e-12);
+ }
 });

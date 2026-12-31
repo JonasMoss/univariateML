@@ -71,7 +71,7 @@ private theorem uniform_limit {K : Type*} [MetricSpace K] [CompactSpace K] [None
   exact (ContinuousMap.norm_coe_le_norm _ k).trans_lt hi'
 
 
-private theorem mean_truth (ht : t ∈ Frac) (hr : r ∈ Frac) (v : Pair) :
+private theorem mean_truth (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange) (v : Pair) :
     (∫ u, evalH t r ((t,r),v) u ∂unitLaw) = ∫ p, H t r p v ∂unitLaw := by
   have ht0 : 0 < t := by linarith [ht.1]
   have hr0 : 0 < r := by linarith [hr.1]
@@ -81,12 +81,12 @@ private theorem mean_truth (ht : t ∈ Frac) (hr : r ∈ Frac) (v : Pair) :
   have he : cdfGap t r (gap t r p) = p := gap_cdf_eq ht0 r hp
   simp only [evalH,trialProb,inside,ite_eq_left hp,mul_div_cancel_left₀ _ hs.ne',he]
 
-private theorem envelope (ht : t ∈ Frac) (hr : r ∈ Frac)
-    (hle : ∀ {a b p : ℝ}, a ∈ Frac → b ∈ Frac → p ∈ Ioo (0 : ℝ) 1 →
-      ∀ {v : Pair}, ‖v‖ ≤ 1 → ‖H a b p v‖ ≤ 26000 * L p ^ 2)
-    {x : Pair × Pair} (ha : x.1.1 ∈ Frac) (hb : x.1.2 ∈ Frac)
+private theorem envelope (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange)
+    (hle : ∀ {a b p : ℝ}, a ∈ ShapeRange → b ∈ ShapeRange → p ∈ Ioo (0 : ℝ) 1 →
+      ∀ {v : Pair}, ‖v‖ ≤ 1 → ‖H a b p v‖ ≤ 50000 * L p ^ 2)
+    {x : Pair × Pair} (ha : x.1.1 ∈ ShapeRange) (hb : x.1.2 ∈ ShapeRange)
     (hv : ‖x.2‖ ≤ 1) (u : ℝ) :
-    ‖evalH t r x u‖ ≤ (26000 * 65^2) * L (inside u) ^ 2 := by
+    ‖evalH t r x u‖ ≤ (50000 * 65^2) * L (inside u) ^ 2 := by
   have ht0 : 0 < t := by linarith [ht.1]
   have hr0 : 0 < r := by linarith [hr.1]
   have ha0 : 0 < x.1.1 := by linarith [ha.1]
@@ -101,14 +101,14 @@ private theorem envelope (ht : t ∈ Frac) (hr : r ∈ Frac)
   dsimp only at hh
   linarith [abs_nonneg (log (inside u)),abs_nonneg (log (1-inside u))]
 
-theorem hessian_control (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
-    (hle : ∀ {a b p : ℝ}, a ∈ Frac → b ∈ Frac → p ∈ Ioo (0 : ℝ) 1 →
-      ∀ {v : Pair}, ‖v‖ ≤ 1 → ‖H a b p v‖ ≤ 26000 * L p ^ 2)
+theorem hessian_control_wide (s : IIDSample P unitLaw) (ht : t ∈ ShapeRange) (hr : r ∈ ShapeRange)
+    (hle : ∀ {a b p : ℝ}, a ∈ ShapeRange → b ∈ ShapeRange → p ∈ Ioo (0 : ℝ) 1 →
+      ∀ {v : Pair}, ‖v‖ ≤ 1 → ‖H a b p v‖ ≤ 50000 * L p ^ 2)
     (hmean : ∀ v : Pair, ‖v‖ ≤ 1 → vec (∫ p, H t r p v ∂unitLaw) =
       -Matrix.toEuclideanCLM (𝕜 := ℝ) (info t r) (vec v)) : HessianControl s t r := by
   intro ε hε
   obtain ⟨d,hd,hsub⟩ := Metric.nhds_basis_closedBall.mem_iff.mp
-    ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds (show (t,r) ∈ Frac ×ˢ Frac from ⟨ht,hr⟩))
+    ((isOpen_Ioo.prod isOpen_Ioo).mem_nhds (show (t,r) ∈ ShapeRange ×ˢ ShapeRange from ⟨ht,hr⟩))
   let K := Metric.closedBall (t,r) d ×ˢ Metric.closedBall (0 : Pair) 1
   have hK : IsCompact K := (isCompact_closedBall _ _).prod (isCompact_closedBall _ _)
   let _ : CompactSpace K := isCompact_iff_compactSpace.mp hK
@@ -122,9 +122,9 @@ theorem hessian_control (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ 
       continuous_subtype_val.continuousAt
   have hm (k : K) : Measurable (fun u ↦ f u k) :=
     evalH_measurable ht hr (x := k.val) (hsub k.property.1).1 (hsub k.property.1).2
-  have hi : Integrable (fun u ↦ (26000 * 65^2) * L (inside u) ^ 2) unitLaw :=
+  have hi : Integrable (fun u ↦ (50000 * 65^2) * L (inside u) ^ 2) unitLaw :=
     (inside_law.integrable_comp L_integrable).const_mul _
-  have hb (u : ℝ) (k : K) : ‖f u k‖ ≤ (26000 * 65^2) * L (inside u) ^ 2 :=
+  have hb (u : ℝ) (k : K) : ‖f u k‖ ≤ (50000 * 65^2) * L (inside u) ^ 2 :=
     envelope ht hr hle (x := k.val) (hsub k.property.1).1 (hsub k.property.1).2
       (by simpa [Metric.mem_closedBall] using k.property.2) u
   obtain ⟨δ,hδ,he⟩ := uniform_limit s f hc hm hi hb hε
@@ -142,5 +142,12 @@ theorem hessian_control (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ 
   have hh := hi' k l hkl
   rw [heq,sub_neg_eq_add] at hh
   exact hh
+
+theorem hessian_control (s : IIDSample P unitLaw) (ht : t ∈ Frac) (hr : r ∈ Frac)
+    (hle : ∀ {a b p : ℝ}, a ∈ ShapeRange → b ∈ ShapeRange → p ∈ Ioo (0 : ℝ) 1 →
+      ∀ {v : Pair}, ‖v‖ ≤ 1 → ‖H a b p v‖ ≤ 50000 * L p ^ 2)
+    (hmean : ∀ v : Pair, ‖v‖ ≤ 1 → vec (∫ p, H t r p v ∂unitLaw) =
+      -Matrix.toEuclideanCLM (𝕜 := ℝ) (info t r) (vec v)) : HessianControl s t r :=
+  hessian_control_wide s (inShapeRange ht) (inShapeRange hr) hle hmean
 
 end Asymptotics.FKMLJoint

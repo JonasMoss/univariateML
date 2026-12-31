@@ -135,6 +135,12 @@ existence:
 
 The type I discrete Weibull distribution of Nakagawa and Osaki (1975) models nonnegative counts such as the number of cycles survived before failure. A count is the integer part of a continuous Weibull variable with shape $\beta$.
 
+## Correct rounding research
+
+[Joint discrete Weibull](../../../../../dev/validation/rounding/dweibull_joint.md) · Python verifier using Arb intervals.
+
+[Joint discrete Weibull](../../../../../dev/validation/rounding/native/dweibull64.md) · C++ pilot using FLINT.
+
 ## Details
 
 The coefficient $q$ is the probability that the count is positive.

@@ -64,15 +64,17 @@ excludes power ties by Baker's theorem. Under real Schanuel, algebraic
 scale requires equal shapes and multiplicative symmetry.
 [Lean](../lean/UnivariateML/Family/AsymmetricRank.lean) proves the
 conditional rank argument through the location identity for every power.
-Deriving matching counts from that identity remains a written proof. The
+[Matching counts](../lean/UnivariateML/Family/AsymmetricCounts.lean)
+now follow unconditionally from the identity. The
 [Lean symmetry proof](../lean/UnivariateML/Family/AsymmetricSymmetry.lean)
 handles arbitrary sample sizes at equal shapes. The
 [scaled pair checker](../lean/UnivariateML/Family/AsymmetricScaledPair.lean)
 uses exact excess differences to recover both earlier finite Pareto IV
 deferrals. Neither certificate depends on Schanuel or Baker.
 The [regression](../validation/rounding/certificates/check_asymmetric_completeness.py)
-also covers F-Pareto and a five-level midpoint. Next, extend the scaled
-log range to unequal shapes and control the resulting location correction.
+also covers F-Pareto, a five-level midpoint and unequal shapes in both
+directions. The response zero bounds the scale correction using the
+verified lower bound on power ([#120](https://github.com/JonasMoss/univariateML/issues/120)).
 
 ## Joint normal milestone
 
@@ -158,7 +160,7 @@ stages while the arithmetic proofs are in progress.
 | 1. Arithmetic foundations | A and B, then C above | Audited sample-to-result theorem and documented implementation assumptions |
 | 2. Exact families | Reuse ratio and square-root comparisons for held normal, exponential, Rayleigh and counts. Handle discrete Laplace separately. | Each of the [14 exact calls](coverage.md) has a statistical argument, capacity proof, rounding proof and outcome tests |
 | 3. Transcendental arithmetic | Audit log, exp and related enclosures, including input transformations. Plan refinement from original bits. | Reproducible error bounds under stated arithmetic assumptions and an explicit unresolved outcome when the budget ends |
-| 4. Nonlinear fits | The [joint checkers](../validation/rounding/profiles.md#lean-gumbel-and-frechet-replay) cover Weibull, Gumbel and fixed-threshold Fréchet. The [rectangle checkers](../validation/rounding/logistic.md#lean-rectangle-replay) cover logistic and log-logistic. The [conditional checker](../validation/rounding/held.md#lean-held-replay) covers all ten holds. Investigate unresolved cuts and native arithmetic bounds. Compare count models in #96. | Justify global optimality and every public transformation. Separate per-sample certification from [general termination claims](../research/transcendence/rounding.md). |
+| 4. Nonlinear fits | The [joint checkers](../validation/rounding/profiles.md#lean-gumbel-and-frechet-replay) cover Weibull, Gumbel and fixed-threshold Fréchet. The [rectangle checkers](../validation/rounding/logistic.md#lean-rectangle-replay) cover logistic and log-logistic. The [conditional checker](../validation/rounding/held.md#lean-held-replay) covers all ten holds. Investigate unresolved cuts and native arithmetic bounds. See the [paired count comparison](../validation/rounding/count_fit.md). | Justify global optimality and every public transformation. Separate per-sample certification from [general termination claims](../research/transcendence/rounding.md). |
 | 5. Competing maxima | Use [Lomax](../research/lomax-rounding.md) to exercise multiple stationary points and a limiting model. | Preserve each joint solution, distinguish unattained limits and document all conditional comparisons |
 | 6. Package adoption | Review correctness, fallback and costs per family and held mask | Publish the #97 comparison and decide which calls can default to certification. A false acceptance blocks adoption. Package changes require a separate decision. |
 
@@ -170,6 +172,6 @@ stages while the arithmetic proofs are in progress.
 | [#92](https://github.com/JonasMoss/univariateML/issues/92) | [Midpoint arguments](../research/transcendence/rounding.md). Keep conditional results explicit, particularly Weibull scale. |
 | [#93](https://github.com/JonasMoss/univariateML/issues/93) | [Lean evidence](proof-status.md). A–C extend the original enclosure work. |
 | [#94](https://github.com/JonasMoss/univariateML/issues/94) and [#95](https://github.com/JonasMoss/univariateML/issues/95) | [Scalar](../validation/rounding/profiles.md) and [joint](../validation/rounding/logistic.md) pilots exist. Audit native error bounds and unresolved cases by mask. |
-| [#96](https://github.com/JonasMoss/univariateML/issues/96) | Compare Poisson–inverse Gaussian and free-size negative binomial on identical counts. The native negative-binomial fit holds size fixed. |
-| [#97](https://github.com/JonasMoss/univariateML/issues/97) | [Benchmark evidence](benchmarks.md). Finish paired comparisons and publish adoption decisions. |
+| [#96](https://github.com/JonasMoss/univariateML/issues/96) | [Paired count comparison](../validation/rounding/count_fit.md) verified 20 joint fits and retained two work-limit deferrals. [Native joint search and Lean replay](../validation/rounding/native/count64.md) cover both families. Lean derives both unique joint maxima and all four rounding claims from accepted cells. |
+| [#97](https://github.com/JonasMoss/univariateML/issues/97) | [Benchmark evidence](benchmarks.md). The [paired count study](../validation/rounding/native/count_pairs.md) includes proposal generation. Finish comparisons for other families and publish adoption decisions. |
 | [#98](https://github.com/JonasMoss/univariateML/issues/98) | Closed as not planned. Reopen if measurements show that accumulation limits a certified fit. |

@@ -1,7 +1,6 @@
 // Comparison outcomes (core/stop_detail.hpp; dev/design/consolidation.md,
 // "Outcome model"): the better candidate, and how it renders.
-#define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
-#include "doctest.h"
+#include "doctest_main.hpp"
 #include "cppunivariate/core/stop_detail.hpp"
 #include "../../bindings/common/fit.hpp"
 #include <cmath>

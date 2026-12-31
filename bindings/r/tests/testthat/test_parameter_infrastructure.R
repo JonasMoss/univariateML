@@ -46,7 +46,9 @@ test_that('synthetic codegen accepts expressions and rejects invalid signatures'
     '  - {name: sigma, role: scale, domain: "(0, inf)", simulate: 1}',
     'r:', '  density: stats::dnorm', '  sampler: stats::rnorm',
     '  shift: mu', '  args: {mean: "mu + sigma", sd: sigma}',
-    '  control: {}','fit_args: {mu: 0}', 'examples: mlsynthetic()', '---','A synthetic normal model.')
+    '  control: {}','fit_args: {mu: 0}', 'examples: mlsynthetic()', '---',
+    'A synthetic normal model. See [a sibling](../norm/README.md#details),',
+    '[the status](../../../../../dev/STATUS.md) and [R](https://www.r-project.org/).')
   writeLines(readme,file.path(synthetic,'README.md'))
   out <- file.path(work,'R'); dir.create(out)
   writeLines('mlsynthetic_ <- function(x, mu, sigma=NULL) NULL',file.path(out,'RcppExports.R'))
@@ -57,6 +59,12 @@ test_that('synthetic codegen accepts expressions and rejects invalid signatures'
   expect_identical(metadata$univariateML_args$mlsynthetic[['mean']], 'mu + sigma')
   expect_identical(metadata$univariateML_shifts$mlsynthetic, 'mu')
   expect_error(sys.source('scripts/codegen_wrappers.R',new.env()),NA)
+  docs <- readLines(file.path(out, "ml02_wrappers.R"))
+  root <- "https://github.com/JonasMoss/univariateML/blob/main/"
+  sibling <- "univariateML-cpp/include/cppunivariate/distributions/norm/README.md#details"
+  expect_true(any(grepl(paste0(root, sibling), docs, fixed = TRUE)))
+  expect_true(any(grepl(paste0(root, "dev/STATUS.md"), docs, fixed = TRUE)))
+  expect_true(any(grepl("[R](https://www.r-project.org/)", docs, fixed = TRUE)))
   writeLines(readme[!grepl('^examples:', readme)], file.path(synthetic,'README.md'))
   expect_error(sys.source('scripts/codegen_wrappers.R',new.env()), 'missing examples:')
   writeLines(readme, file.path(synthetic,'README.md'))

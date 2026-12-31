@@ -152,6 +152,10 @@ normalizer or tail work budget returns `NaN` with a warning. Quantile
 search is limited to counts below $9\times10^{15}$. Random generation
 uses inversion with R's RNG.
 
+## Correct rounding research
+
+[CMP with dispersion held](../../../../../dev/validation/rounding/native/cmp64.md) · C++ pilot using FLINT and selected Lean replays.
+
 ## Decision history
 
 ### Moment and tail arithmetic

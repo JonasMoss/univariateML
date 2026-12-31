@@ -6,15 +6,81 @@ entry stays, marked superseded. Design detail lives in the linked roadmap
 entries, reports and code; this file is the index of what was chosen.
 Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues), not here.
 
+## 2026-12-30
+
+- **Structural holds.** The [outcome rule](../COMPLETION.md#no-mle-or-unsupported)
+  applies after input validation in both bindings. The R wrapper used to
+  reject 21 proved cases before consulting the fitter. Explicit free
+  coefficients now reach the shared decision
+  ([#173](https://github.com/JonasMoss/univariateML/issues/173)).
+
+- **One definition of completion.** [What counts as finished?](../COMPLETION.md)
+  brings together the [uniqueness rule](#2026-12-21), the
+  [outcome decisions](#2026-12-24) and the [test protocol](#2026-11-20).
+  Use that guide for current criteria. These entries preserve the reasons
+  and earlier wording. A board grade alone cannot establish package support.
+  See [#169](https://github.com/JonasMoss/univariateML/issues/169).
+
+- **Report conditional fits for the seven additions.** Record the
+  [hold restrictions and evidence](../research/evaluations/2026-12-30-seven-families.md)
+  separately from the 88 graded families. Use the increasing g-and-k branch
+  with nonnegative tail parameter. Report unbounded unrestricted likelihoods
+  for both quantile families. For finite Zipf–Mandelbrot, require an explicit
+  support size or an explicit request to estimate it. Encode the two-rank
+  maximizing curve by its exact empirical odds, which determine the exponent
+  at every shift. See [#167](https://github.com/JonasMoss/univariateML/issues/167).
+
+- **Try shape-only first for smooth FKML lower faces.** Below 1,000
+  observations with the default sweep settings, retain a direct hybrid
+  search for a simultaneous lower shape and opposite contact. This narrows
+  the [December 26 exception](#2026-12-26). The four smooth lower faces
+  in the [paired replay](../research/fkml/shape_stress.md) now fit within
+  100,000 checks. Keep the shared retry budget and the uncertified
+  outcome for incomplete searches. See [#114](https://github.com/JonasMoss/univariateML/issues/114).
+
+## 2026-12-29
+
+- **Add the signed squared normal to the teaching families.**
+  The [density pole](../research/evaluations/2026-12-29-teaching.md#signed-squared-normal)
+  gives proved nonexistence with free location. With location held at
+  a datum, the same outcome protects model selection from an infinite
+  score, including when scale is held. This completes the two proposed
+  transformations in the November note. See
+  [#150](https://github.com/JonasMoss/univariateML/issues/150).
+
+- **Include two teaching examples by explicit selection.** The
+  [likelihood arguments](../research/evaluations/2026-12-29-teaching.md)
+  distinguish a finite unattained supremum
+  ([#148](https://github.com/JonasMoss/univariateML/issues/148)) from an
+  attained maximum with an inconsistent estimator
+  ([#149](https://github.com/JonasMoss/univariateML/issues/149)).
+  These two cases supersede the November deferral. Neither enters
+  automatic model rankings or conventional likelihood inference.
+
+## 2026-12-26
+
+- **Use finite-sample pivots for FKML inference across regimes.**
+  The [research interface](../research/fkml/inference.md) uses invariant
+  spacings for shape-pair tests and order statistics for conservative
+  simultaneous projections. Neither depends on fitting accuracy.
+  See [#114](https://github.com/JonasMoss/univariateML/issues/114).
+
+- **Use hybrid directly for FKML candidates with a shape of −1.**
+  Superseded for smooth faces on [December 30](#2026-12-30).
+  This exception to the small-sample rule below lets the search refine
+  nuisance parameters in the heavy tail. The [five replays](../research/fkml/lower_face.md)
+  retain the default budget for ordinary calls. See [#114](https://github.com/JonasMoss/univariateML/issues/114).
+
+- **Try shape-only first in the FKML research fitter below 1,000 observations.**
+  A stalled proof can retry with hybrid using the remaining node budget.
+  Retain hybrid where the rank proof applies or a stepped sweep was requested.
+  Strict shape-only missed two hybrid certificates in the
+  [paired stress test](../research/fkml/shape_stress.md). Hybrid alone missed
+  ten shape-only certificates. The retry can take longer and cannot promise
+  the coverage of two full searches. [Issue #114](https://github.com/JonasMoss/univariateML/issues/114).
+
 ## 2026-12-25
 
-- **Written proofs of exact tie exclusions stand; no Lean work is planned on them (Jonas)**. This covers GPD, folded
-  normal, beta prime, Lomax, double Pareto, shifted Gompertz and Tukey lambda. Why: the
-  [uniqueness rule](#2026-12-21) is already met for these families and no fitter depends on the exclusions. Evidence:
-  the [comparison table](../research/transcendence/README.md#evidence-by-comparison).
-  Issues: [#68](https://github.com/JonasMoss/univariateML/issues/68) to
-  [#74](https://github.com/JonasMoss/univariateML/issues/74) and
-  [#76](https://github.com/JonasMoss/univariateML/issues/76), closed as not planned.
 - **`gev` and `gpd` keep the rounded upper endpoint at `xi = -1`**. The binary64 value of `mu + sigma` counts as the
   endpoint: the quantile at one returns it, the distribution function there is one, and the density is `1/sigma`.
   Alternative considered: compare with the exact sum. That would give the quantile at one zero density whenever the sum
@@ -206,7 +272,7 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   coefficient is `invalid-input`; ties follow the declared tail exponent
   `sigma^(alpha (n - k) - k)`. Memo:
   [strict rule questions](../research/2026-11-14-strict-rule-questions.md).
-- **Pathological families held for later** (Jonas: "Let's hold this for
+- **Pathological families held for later** (partly superseded 2026-12-29, Jonas: "Let's hold this for
   later", TASK-214.25). Design note with the `sinexp` and `ssqnorm` proposal
   and the finding that the literal sine family has maximizers on binary64
   data: [pathological families](../research/2026-11-14-pathological-families.md).

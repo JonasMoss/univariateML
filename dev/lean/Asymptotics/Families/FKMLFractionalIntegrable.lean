@@ -16,8 +16,8 @@ The other endpoint contributes a bounded term by reflection. At the target
 endpoint the remainder grows at most as p^(1-2t), permitting a moment above 1 / t.
 
 ## Deviations
-Both shapes are in the open fractional interval. The centering constant is
-arbitrary and the moment bound alone does not imply a centered score.
+The opposite shape may equal 1/2. The centering constant is arbitrary
+and the moment bound alone does not imply a centered score.
 -/
 
 @[expose] public section
@@ -41,7 +41,7 @@ private theorem power_moment {f : ℝ → ℝ} {K a q : ℝ} (hf : Measurable f)
   exact Real.rpow_le_rpow (abs_nonneg _) (hb p hp) hq
 
 /-- Every nonnegative moment strictly below the tail index exists. -/
-theorem gap_inv_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem gap_inv_moment (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     {q : ℝ} (hq : 0 ≤ q) (hqt : t * q < 1) :
     Integrable (fun p ↦ |(gap t r p)⁻¹| ^ q) unitLaw := by
   refine power_moment (f := fun p ↦ (gap t r p)⁻¹) (a := -t) (K := 1)
@@ -55,12 +55,12 @@ theorem gap_inv_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 :
   exact (inv_le_inv₀ hg hpow).mpr hb
 
 open FKMLFractionalDensity in
-private theorem pole_bounded (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+private theorem pole_bounded (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     (hp : p ∈ Ioc (0 : ℝ) (1 / 2)) :
     |FKMLFractionalDensity.gap t r p * score t r p + 1| ≤ 58 := by
-  have hb := pole_error (r := r) ht ⟨by linarith [hr.1], hr.2.le⟩ hp
+  have hb := pole_error_closed (r := r) ht ⟨by linarith [hr.1], hr.2.le⟩ hp
   have ht0 : 0 < t := by linarith [ht.1]
-  have hc : 1 / t < 2 := (div_lt_iff₀ ht0).mpr (by linarith [ht.1])
+  have hc : 1 / t ≤ 2 := (div_le_iff₀ ht0).mpr (by linarith [ht.1])
   have hd := Real.rpow_le_one hp.1.le (by linarith [hp.2]) (sub_nonneg.mpr ht.2.le)
   rw [abs_le] at hb ⊢
   constructor <;> linarith [one_div_pos.mpr ht0]
@@ -77,7 +77,7 @@ private theorem reflected_score (ht : 0 < t) (hr : 0 < r) (hp : p ∈ Ioo (0 : �
   ring
 
 /-- Uniform quantile envelope for the difference of the score and its pole. -/
-theorem remainder_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem remainder_bound_wide (ht : t ∈ Ico (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     (m : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) :
     |endpointScore t r p / (1 + t / r) - (1 / t - 1) * ((gap t r p)⁻¹ - m)| ≤
       (120 + |m|) * p ^ (1 - 2 * t) := by
@@ -86,7 +86,7 @@ theorem remainder_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 
   have hr' : r ∈ Icc (-1 : ℝ) 1 := ⟨by linarith, hr.2.le⟩
   have hS : 1 ≤ 1 + t / r := le_add_of_nonneg_right (by positivity)
   have hS0 := zero_lt_one.trans_le hS
-  have hc : 1 / t < 2 := (div_lt_iff₀ ht0).mpr (by linarith [ht.1])
+  have hc : 1 / t ≤ 2 := (div_le_iff₀ ht0).mpr (by linarith [ht.1])
   have hc0 : 0 ≤ 1 / t - 1 := sub_nonneg.mpr ((le_div_iff₀ ht0).mpr (by linarith [ht.2]))
   have hm : |(1 / t - 1) * m| ≤ |m| := by
     rw [abs_mul, abs_of_nonneg hc0]
@@ -104,7 +104,7 @@ theorem remainder_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 
   let s := FKMLFractionalDensity.score t r p
   rcases le_total p (1 / 2) with hl | hu
   · have hsmall : |gap t r p * s - (1 / t - 1)| ≤ 56 * p ^ (1 - t) :=
-      FKMLFractionalDensity.pole_error ht hr' ⟨hp.1, hl⟩
+      FKMLFractionalDensity.pole_error_closed ht hr' ⟨hp.1, hl⟩
     have hd := hdiv (gap t r p * s + 1) (pole_bounded ht hr ⟨hp.1, hl⟩)
     have he : |s - (1 / t - 1) / gap t r p| ≤ 56 * p ^ (1 - 2 * t) := by
       rw [show s - (1 / t - 1) / gap t r p =
@@ -131,8 +131,14 @@ theorem remainder_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 
     rw [abs_le] at hd he hm ⊢
     constructor <;> linarith
 
+theorem remainder_bound (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    (m : ℝ) (hp : p ∈ Ioo (0 : ℝ) 1) :
+    |endpointScore t r p / (1 + t / r) - (1 / t - 1) * ((gap t r p)⁻¹ - m)| ≤
+      (120 + |m|) * p ^ (1 - 2 * t) :=
+  remainder_bound_wide ⟨ht.1.le, ht.2⟩ ⟨hr.1.le, hr.2⟩ m hp
+
 /-- The pole-subtracted score has a moment strictly above the fractional tail index. -/
-theorem remainder_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+theorem remainder_moment_wide (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ico (1 / 2 : ℝ) 1)
     (m : ℝ) :
     ∃ q ∈ Icc (1 : ℝ) 2, 1 < t * q ∧
       Integrable (fun p ↦ |endpointScore t r p / (1 + t / r) -
@@ -150,9 +156,16 @@ theorem remainder_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2
   refine ⟨q, ⟨(h1.trans hl).le, hq.le⟩, by rwa [mul_comm, ← div_lt_iff₀ ht0], ?_⟩
   refine power_moment (f := fun p ↦ endpointScore t r p / (1 + t / r) -
       (1 / t - 1) * ((gap t r p)⁻¹ - m)) (K := 120 + |m|) (a := 1 - 2 * t)
-      ?_ (by positivity) (by linarith) (by linarith) (fun _ ↦ remainder_bound ht hr m)
+      ?_ (by positivity) (by linarith) (by linarith) (fun _ ↦ remainder_bound_wide ⟨ht.1.le, ht.2⟩ hr m)
   have hg := measurable_gap t r
   unfold endpointScore FKMLFractionalDensity.score
   fun_prop
+
+theorem remainder_moment (ht : t ∈ Ioo (1 / 2 : ℝ) 1) (hr : r ∈ Ioo (1 / 2 : ℝ) 1)
+    (m : ℝ) :
+    ∃ q ∈ Icc (1 : ℝ) 2, 1 < t * q ∧
+      Integrable (fun p ↦ |endpointScore t r p / (1 + t / r) -
+        (1 / t - 1) * ((gap t r p)⁻¹ - m)| ^ q) unitLaw :=
+  remainder_moment_wide ht ⟨hr.1.le, hr.2⟩ m
 
 end Asymptotics.FKMLFractional

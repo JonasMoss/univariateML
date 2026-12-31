@@ -1,5 +1,5 @@
 // Local certificate on the left-contact edge. See edge.md.
-#include "scalar_certificate.hpp"
+#include <cppunivariate/distributions/fkml/scalar_certificate.hpp>
 #include <iostream>
 #include <stdexcept>
 

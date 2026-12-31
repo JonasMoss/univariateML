@@ -172,6 +172,46 @@ TEST_CASE("nhyper: symmetric lattice median allows adjacent log-half answers") {
   CHECK(adjacent(cppunivariate::distributions::qnhyper(-0.6931471805599453,5,10,3,false,true),5));
 }
 
+TEST_CASE("nhyper: joint composition profiles preserve scalar crossings, ties and work") {
+  for (const std::vector<double>& x : {std::vector<double>{2,2}, {3,3,4,4,7}, {6,7,8,9,9,9}}) {
+    const auto c = cppunivariate::hyper_detail::tabulate(mltest::as_span(x));
+    cppunivariate::nhyper_detail::JointProfiles profiles(c);
+    const auto compare = [&](double N) {
+      for (double r = 1; r <= c.min; ++r) {
+        const auto a = profiles.peak(N, r);
+        const auto b = cppunivariate::nhyper_detail::composition_peak(c, N, r);
+        CHECK(a.at == b.at);
+        CHECK((a.tie == b.tie || (std::isnan(a.tie) && std::isnan(b.tie))));
+        CHECK(a.evaluations == b.evaluations);
+        double A = 0;
+        for (double v : x) A += std::lgamma(v) - std::lgamma(r) - std::lgamma(v - r + 1);
+        const double ll = cppunivariate::nhyper_detail::log_likelihood(c, N, b.at, r);
+        CHECK_FALSE(profiles.discard(N, a.at, r, A, ll, ll - 1, 1e-9));
+        CHECK_FALSE(profiles.discard(N, a.at, r, A, ll + 1, ll, 1e-9));
+        CHECK(profiles.discard(N, a.at, r, A, ll + 1, ll - 1, 1e-9));
+      }
+    };
+    for (double N = c.max; N <= c.max + 64; ++N) compare(N);
+    // Revisit old keys after reusing their cache slots.
+    compare(c.max + 131072);
+    compare(c.max + 3);
+  }
+}
+
+TEST_CASE("nhyper: a wide joint profile still flags an unfinished search") {
+  std::vector<double> x;
+  for (int i = 500; i <= 550; ++i) x.push_back(i);
+  const auto f = cppunivariate::nhyper_mle(mltest::as_span(x), NAN, NAN, NAN);
+  REQUIRE(f.status == cppunivariate::NhyperStatus::Ok);
+  CHECK_FALSE(f.certified);
+  CHECK(f.stop_detail.budget_exhausted);
+  CHECK(f.stop_detail.limit_model == cppunivariate::StopModel::ShiftedNbinom);
+  CHECK(f.m == 179);
+  CHECK(f.N == 629);
+  CHECK(f.r == 150);
+  CHECK(f.logLik == doctest::Approx(-209.45513643956153).epsilon(1e-12));
+}
+
 TEST_CASE("nhyper: certified joint population profiles and unresolved face") {
   const double nan = std::numeric_limits<double>::quiet_NaN();
   const std::vector<double> x{3,3,3,4,4,4};

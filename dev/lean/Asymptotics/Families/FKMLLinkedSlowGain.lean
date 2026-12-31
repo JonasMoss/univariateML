@@ -1,6 +1,7 @@
 module
 
 public import Asymptotics.Families.FKMLLinkedSmall
+public import Asymptotics.Families.FKMLJointGainSample
 import all Asymptotics.Families.FKMLJointGainSample
 import Mathlib.Tactic
 

@@ -1,9 +1,9 @@
 # Scalar FKML coefficient certificates
 
 [Issue #114](https://github.com/JonasMoss/univariateML/issues/114).
-The [restricted fitter](restricted.hpp) checks the nonuniform square
+The [restricted fitter](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/restricted.hpp) checks the nonuniform square
 $0\le a,b\le1$ when both shapes and exactly one of location and scale
-are held. The [certificate](scalar_certificate.hpp) is sufficient. Failure
+are held. The [certificate](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/scalar_certificate.hpp) is sufficient. Failure
 to enclose a sign, excessive likelihood error, limited arithmetic precision
 or insufficient remaining work leaves the original candidate uncertified.
 The uniform corner keeps its separate analytic treatment.
@@ -30,7 +30,7 @@ $S_\mu=\sigma\ell_\mu=-\sum g$ and
 $S_\sigma=-A\ell_A=-\sum(1+zg)$. A numerical bisection proposes a
 point $c$ and two bracketing values $l<c<r$. The proposal is disposable.
 We check feasibility at $c$ and both ends using the integer tests in
-[holds.hpp](holds.hpp). Each feasible end must have a strictly positive
+[holds.hpp](../../../univariateML-cpp/include/cppunivariate/distributions/fkml/holds.hpp). Each feasible end must have a strictly positive
 score on the left or a strictly negative score on the right. Infeasible
 ends already bound the feasible interval because the centre is feasible.
 This traps the unique global maximum, including a possible contact.

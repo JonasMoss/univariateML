@@ -45,7 +45,14 @@ def evaluate(s, b, likelihood=False):
     return ll if likelihood else (u, v)
 
 
-s, shape = mp.findroot(evaluate, (scale, b), tol=mp.mpf('1e-32'))
+if b == -1:
+    shape = b
+    s = mp.findroot(lambda t: evaluate(t, b)[0], scale, tol=mp.mpf('1e-32'))
+    inward = evaluate(s, b)[1]
+    assert inward < 0
+    print('Inward score', mp.nstr(inward, 12))
+else:
+    s, shape = mp.findroot(evaluate, (scale, b), tol=mp.mpf('1e-32'))
 fit = (-(low+s), s, shape, 1) if flip else (low+s, s, 1, shape)
 assert all(l <= t <= h for l, t, h in zip(lower, fit, upper))
 assert values[12] <= evaluate(s, shape, True) <= values[13]

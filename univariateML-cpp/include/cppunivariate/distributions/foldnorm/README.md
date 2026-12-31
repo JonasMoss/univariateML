@@ -136,6 +136,11 @@ At constant $x_0=\mu>0$, the positive normal component alone is $1/(\sqrt{2\pi}\
 
 A small lower probability is inverted through the nearly uniform law at zero, with a six-term series for its excess. Elsewhere bisection on the smaller log tail narrows the bracket and Newton steps on a two-word tail finish. If they leave the bracket, bisection continues to adjacent doubles.
 
+## Correct rounding research
+
+[Conditional binary64 fits](../../../../../dev/validation/rounding/native/foldnorm64.md)
+cover either held parent parameter in the separate [#90](https://github.com/JonasMoss/univariateML/issues/90) pilot.
+
 ## R notes
 
 Either coefficient can be held by supplying its value. `mlhnorm` also allows the half-normal endpoint to be estimated, whereas `mlfoldnorm` keeps the folding point at zero.

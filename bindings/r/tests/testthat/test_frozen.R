@@ -1,5 +1,5 @@
-test_that("all 87 families build, evaluate, simulate and hold coefficients", {
-  expect_length(univariateML_metadata, 87L)
+test_that("all 105 families build, evaluate, simulate and hold coefficients", {
+  expect_length(univariateML_metadata, 105L)
   directory <- Sys.getenv("UMVL_DISTRIBUTIONS_DIR")
   for (name in umvl_filter_families(names(univariateML_metadata))) {
     meta <- univariateML_metadata[[name]]
@@ -16,7 +16,8 @@ test_that("all 87 families build, evaluate, simulate and hold coefficients", {
         spec <- univariateML_to_string(obj, kind)
         eval(parse(text = spec))
       }
-      probabilities <- c(.2, .5, .8)
+      # The signed squared normal has infinite density at its median.
+      probabilities <- if (name == "mlssqnorm") c(.2, .4, .8) else c(.2, .5, .8)
       x <- qml(probabilities, obj)
       expect_equal(qml(probabilities, obj), do.call(ref("q"), c(list(probabilities), args)), info = name)
       expect_equal(dml(x, obj), do.call(ref("d"), c(list(x), args)), info = name)

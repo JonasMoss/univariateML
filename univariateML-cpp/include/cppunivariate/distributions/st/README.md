@@ -63,6 +63,7 @@ fit:
   method: multistart
   certified: 'partial'
   note: certificate.hpp and README.md, Conditional certificates. Global certificates cover alpha-only, location-only, symmetric scale-only, one-sign alpha/scale fits, and constant-data location/alpha faces with df held or free, plus the exact symmetric all-nuisance Student reduction; other subsets retain numerical profiling and face comparisons.
+  sample_restrictions: [{held: [], condition: "Two distinct observations are unsupported when n = 2."}]
 areas: [robust modelling]
 classification: specialist
 classification_reason: Flexible heavy-tailed Azzalini skew model.
@@ -326,6 +327,17 @@ half-t and half-normal faces. Half-t face profiling with a held endpoint
 retains the same df restriction. Face comparisons use numerical tolerance;
 these are multistart searches, not global certificates. Location-only, symmetric scale-only and one-sign alpha/scale subsets use the conditional certificates below; other subsets retain the free-coordinate search. No penalized likelihood is used.
 
+During the multistart search, each proposal shares a Student normalizer
+and log degrees of freedom across observations. The skew factor uses a
+Student CDF with $d=\nu+1$ degrees of freedom. For $2<d<10^8$ and
+$d\ne4$, the search tries one incomplete beta tail first. It uses that
+value only when the smaller side is clear and the backend retains full
+precision there. Special shapes, tiny tails and ambiguous choices use the
+general log-CDF calculation. The final derivative checks and the limiting
+model comparisons retain their own evaluations. The [timing and numerical
+comparison](../../../../../dev/research/evaluations/2026-12-29-st-speed.md)
+covers every held subset and selected boundary and failure cases.
+
 A few remote observations stretch the sample range far beyond the spread of
 the others, and the fit to those others is then a narrow peak that a search
 in units of the range misses. With scale free, the same starts are therefore
@@ -434,6 +446,15 @@ require the relevant held coefficients to be supplied in the new model.
 
 Face comparisons retain the family tolerance but stop with the existing numerical-failure status when `core/face_compare.hpp` cannot resolve the decision after its floating-point rounding allowance. This allowance concerns computed likelihood comparisons, not optimizer convergence or global optimality; see the [comparison analysis](../../../../../dev/research/evaluations/2026-11-02-face-compare-report.md).
 
+## Correct rounding research
+
+The [binary64 skew-t pilot](../../../../../dev/validation/rounding/native/st64.md)
+checks slant at fixed location, scale and df, symmetric scale and
+paired joint scale and slant for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+Lean verifies [exact scale and slant comparisons](../../../../../dev/research/skew-t-rounding.md)
+for both scale calls and the paired, one-sided and flat slant cases.
+Lean also checks the [slant density normalizer](../../../../../dev/validation/rounding/native/skew_gamma.md) as a standalone binary64 constant.
+
 ## Conditional skew certificate
 
 When location, scale and df are held, `certificate.hpp` certifies the
@@ -535,7 +556,11 @@ When alpha is held exactly at zero and xi and nu are free, with omega free or
 held, the fitter delegates to `lst_mle` with the same nu>=1 restriction. Student
 candidate models, budget/tie witnesses and collapse bounds are preserved;
 the normal face is skew-normal with alpha=0, and the df=1 restriction is
-retained. A fit that `lst_mle` returns without a certificate is returned
+retained. With omega free this includes the
+[paired-gap certificate](../../../../../dev/research/evaluations/2026-12-29-wide-student.md)
+for wide samples at nu = 1. If the Cauchy disk closes but the free-shape
+comparison remains unresolved, the stop preserves the Student witness.
+A fit that `lst_mle` returns without a certificate is returned
 with `certified = FALSE`. When nu is held as well, the skew-t search runs first
 and the Student-t fitter is asked only if it stops numerically. With xi held and nu
 free the two fitting domains differ, since Student-t drops the bound nu>=1, so

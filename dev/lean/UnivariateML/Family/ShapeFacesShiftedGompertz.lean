@@ -67,13 +67,17 @@ theorem held_rate_zero_strict {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
   linarith
 
 
-theorem held_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
+def shapeScore (x : Fin n → ℝ) (b t : ℝ) :=
+  (∑ i, (1 - exp (-b * x i)) / (1 + t * (1 - exp (-b * x i)))) - survivalSum x b
+
+theorem held_rate_score (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
     {b : ℝ} (hb : 0 < b) :
     ∃ η ∈ Ici (0 : ℝ), IsMaxOn (logLik x b) (Ici 0) η ∧
       (∀ t ∈ Ici (0 : ℝ), IsMaxOn (logLik x b) (Ici 0) t → t = η) ∧
-      (η = 0 ↔ (n : ℝ) ≤ 2 * survivalSum x b) := by
+      (η = 0 ↔ (n : ℝ) ≤ 2 * survivalSum x b) ∧
+      (0 < η → shapeScore x b η = 0) := by
   by_cases h : (n : ℝ) ≤ 2 * survivalSum x b
-  · refine ⟨0, (show (0 : ℝ) ≤ 0 from le_rfl), ?_, ?_, by simp [h]⟩
+  · refine ⟨0, (show (0 : ℝ) ≤ 0 from le_rfl), ?_, ?_, by simp [h],by simp⟩
     · intro t ht
       change 0 ≤ t at ht
       obtain he | hp := eq_or_lt_of_le ht
@@ -154,7 +158,15 @@ theorem held_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i
     (show t ∈ Ici 0 from ht.le) ht.le hzero hneg
   have hrne : r ≠ 0 := fun he ↦ hzero.ne' (he ▸ hr.2)
   exact ⟨r, hr.1, (hm r hr.1).2 hr.2,
-    fun q hq hqmax ↦ hu q ⟨hq, (hm q hq).1 hqmax⟩, by simp [hrne, h]⟩
+    fun q hq hqmax ↦ hu q ⟨hq, (hm q hq).1 hqmax⟩, by simp [hrne, h],fun _ ↦ hr.2⟩
+
+theorem held_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
+    {b : ℝ} (hb : 0 < b) :
+    ∃ η ∈ Ici (0 : ℝ), IsMaxOn (logLik x b) (Ici 0) η ∧
+      (∀ t ∈ Ici (0 : ℝ), IsMaxOn (logLik x b) (Ici 0) t → t = η) ∧
+      (η = 0 ↔ (n : ℝ) ≤ 2 * survivalSum x b) := by
+  obtain ⟨t,ht,best,uniq,zero,_⟩ := held_rate_score hn hx hb
+  exact ⟨t,ht,best,uniq,zero⟩
 
 theorem exponential_strict {x : Fin n → ℝ} (hn : 0 < n) (hS : 0 < ∑ i, x i)
     {b : ℝ} (hb : 0 < b) (hne : b ≠ exponentialRate x) :
@@ -226,10 +238,10 @@ theorem exponential_strict_local_below_crossing {x : Fin n → ℝ} (hx : ∀ i,
     exact ⟨j, Finset.mem_univ _, exp_lt_exp.mpr (by nlinarith [mul_pos (sub_pos.mpr hb) hj])⟩
 
 
-private def rateCorrection (x η b : ℝ) : ℝ :=
+def rateCorrection (x η b : ℝ) : ℝ :=
   x * exp (-b * x) * (1 + (1 + η * (1 - exp (-b * x)))⁻¹)
 
-private def rateScore (x : Fin n → ℝ) (η b : ℝ) : ℝ :=
+def rateScore (x : Fin n → ℝ) (η b : ℝ) : ℝ :=
   (n : ℝ) / b - (∑ i, x i) + η * ∑ i, rateCorrection (x i) η b
 
 private theorem rate_den_ge_one {x η b : ℝ} (hx : 0 ≤ x) (hη : 0 ≤ η) (hb : 0 ≤ b) :
@@ -302,9 +314,11 @@ private theorem correction_anti {x η s t : ℝ} (hx : 0 ≤ x) (hη : 0 ≤ η)
     (mul_nonneg hx (exp_pos _).le)
   exact add_le_add_right (inv_anti₀ hp hd') _
 
-theorem held_shape_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
+theorem held_shape_rate_score (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
     {η : ℝ} (hη : 0 ≤ η) (hS : 0 < ∑ i, x i) :
-    ∃! b, b ∈ Ioi (0 : ℝ) ∧ IsMaxOn (fun t ↦ logLik x t η) (Ioi 0) b := by
+    StrictAntiOn (rateScore x η) (Ioi 0) ∧
+    (∃! b, b ∈ Ioi (0 : ℝ) ∧ rateScore x η b = 0) ∧
+    ∀ b ∈ Ioi (0 : ℝ), IsMaxOn (fun t ↦ logLik x t η) (Ioi 0) b ↔ rateScore x η b = 0 := by
   have hN : 0 < (n : ℝ) := by exact_mod_cast hn
   let S := ∑ i, x i
   let a := (n : ℝ) / (2 * S)
@@ -358,6 +372,12 @@ theorem held_shape_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 �
   obtain ⟨⟨r, hr, hu⟩, hm⟩ := Generic.existsUnique_score_zero_of_signs
     (convex_Ioi (0 : ℝ)) (fun _ ht ↦ rate_hasDerivAt hx hη ht) hcont hanti
     (show a ∈ Ioi 0 from ha) (show b ∈ Ioi 0 from hb) hab hsa hsb
+  exact ⟨hanti, ⟨r,hr,hu⟩,hm⟩
+
+theorem held_shape_rate_unique (hn : 0 < n) {x : Fin n → ℝ} (hx : ∀ i, 0 ≤ x i)
+    {η : ℝ} (hη : 0 ≤ η) (hS : 0 < ∑ i, x i) :
+    ∃! b, b ∈ Ioi (0 : ℝ) ∧ IsMaxOn (fun t ↦ logLik x t η) (Ioi 0) b := by
+  obtain ⟨_,⟨r,hr,hu⟩,hm⟩ := held_shape_rate_score hn hx hη hS
   exact ⟨r, ⟨hr.1, (hm r hr.1).2 hr.2⟩, fun q hq ↦ hu q ⟨hq.1, (hm q hq.1).1 hq.2⟩⟩
 
 

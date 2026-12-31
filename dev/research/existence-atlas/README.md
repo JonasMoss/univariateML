@@ -1,15 +1,84 @@
 # Existence atlas data
 
+Use the [completion rules](../../COMPLETION.md#mathematical-results) to
+assess a result. This page describes how to record the evidence.
+
 The [base overview](overview.md) describes the unmodified regimes and their
 proof inputs. The [modifier overview](modifier-overview.md) summarizes the
 [modifier atlas](modifier-atlas.csv). Regenerate both atlases and overviews
-with `python3 dev/tools/existence_atlas.py --overview`. Use `--check` to
-validate the saved outputs.
+with `python3 dev/tools/existence_atlas.py --overview`. Review the diff
+of the base overview. Use `--check` for the atlas data and modifier overview.
 
-A family at `stage: dpqr` has no fitter. It enters the atlas and the
-[board](../../BOARD.md) once its dossier has an `existence` block. PGW has one.
-FKML does not yet, so its results are tracked in
-[#114](https://github.com/JonasMoss/univariateML/issues/114).
+The [Lean source check](../../tools/lean_sources.py) resolves each unmarked
+base and modifier citation by its qualified name in the specified file.
+Line numbers help locate a theorem and can drift. The uniqueness audit also
+checks its additional names under `UnivariateML`. The scanner follows the
+repository's explicit `theorem` and `lemma` declarations and namespace
+conventions. It cannot check compilation, axioms, or whether a statement
+proves the claim. See the [formal proof criteria](../../COMPLETION.md#lean-and-board-grades).
+Run `python3 dev/tools/test_lean_sources.py` for citation regressions.
+
+A family at `stage: dpqr` has no fitter. It enters the
+[board](../../BOARD.md) once its dossier has an `existence` block.
+The 15 [FKML](../evaluations/2026-12-30-fkml-geometry.md) cases
+remain in the supplement after [package integration](../fkml/README.md).
+Their mathematical results apply to global maxima. A fit with only a
+local certificate does not establish that hypothesis.
+
+## Supplement
+
+The [graded atlas](atlas.csv) and [written supplement](supplement.csv)
+partition the eligible families. The former contains the 523 reviewed
+regimes from the formal audit. The latter covers all 175 nonempty free
+subsets of the 17 later families. Its rows carry **no star or Lean
+grade**. The [ten-family review](../evaluations/2026-12-29-family-coverage.md)
+explains the distinction between likelihood escape and law closure.
+The [seven-family review](../evaluations/2026-12-30-seven-families.md)
+records the evidence and unresolved questions for the latest additions.
+
+For a new family, enter one row per nonempty free subset, with the
+remaining coefficients held. Use sorted names separated by `+` and
+`all free` for the empty held set. Use `open` for an unanswered question
+and `partial` for a restricted result. Cite the dated files under
+[evaluations](../evaluations/) that give the hypotheses. A criterion
+can involve comparisons against limits. A fixed-truth entry about local
+information or DQM leaves global selection open. A named path describes
+only that path. An eventual uniqueness result need not settle every
+sample. For Ferguson there is now also a [finite-sample argument](../evaluations/2026-12-29-ferguson-uniqueness.md)
+for almost every real data vector. The [GIG analysis](../evaluations/2026-12-29-gig-faces.md)
+covers every choice of held coordinates. The
+[variance-gamma analysis](../evaluations/2026-12-29-vg-location.md)
+gives attainment criteria, law closure and local experiments for
+every hold pattern and interior sampling laws for exact global fits.
+Its [uniqueness follow-up](../evaluations/2026-12-29-vg-uniqueness.md)
+handles the smooth fits, held location and the Laplace member.
+The [generalized hyperbolic analysis](../evaluations/2026-12-29-gh-geometry.md)
+includes two critical tie comparisons beyond ordinary density limits
+and gives a selection law at skew t truths.
+The [classical analysis](../evaluations/2026-12-29-hyperbolic-geometry.md)
+specializes these results at index one. The
+[q-Gaussian study](../evaluations/2026-12-29-qgauss-geometry.md)
+allows a uniform location interval in its generic uniqueness result.
+The [sinh–arcsinh study](../evaluations/2026-12-29-sas-geometry.md)
+also includes generic uniqueness and selection at limiting laws.
+In those rows $U$ is the inverse hyperbolic sine of a standard normal
+variable. The one-sided laws are translated or reflected exponentials
+of affine transforms of $U$. See
+[#151](https://github.com/JonasMoss/univariateML/issues/151).
+
+For [FKML](../evaluations/2026-12-30-fkml-geometry.md) $m$ counts
+distinct levels with fixed multiplicities. Uniqueness is conditional
+on positive attainment. The [Lean declaration map](../fkml/subsets.md)
+covers existence and failure separately from generic uniqueness.
+These results do not change the original formal grades.
+
+The [original closure comparison](../law-closure/README.md) preserves
+the historical PGW stage. In the current atlas PGW is a fitted family.
+PGW paths 1 and 2 still mean power-transformed Gompertz and conditional
+Weibull respectively. Path 3 records concentration. The
+[scope table](limit-scopes.csv) lists the applicable held coefficients.
+Run `python3 dev/tools/board.py --check` to check both inventories,
+the closure index, the uniqueness audit and the generated page.
 
 ## Modifier regimes
 
@@ -74,8 +143,8 @@ For a concrete regime, `coverage` is a JSON object keyed by question or
 Review the declaration against the written claim in the exact family,
 mask and modifier before assigning a grade. Use `full` when the statement
 proves the whole written claim, and `partial` for a narrower result.
-Leave helper coverage blank. The generator validates the theorem, source
-line and recorded Lean signature against the source, and checks that
+Leave helper coverage blank. The generator checks the qualified theorem
+name and recorded Lean signature against the source and checks that
 each graded key has a corresponding proof row. A full grade promotes
 the written claim to `lean` and supplies its theorem names as evidence.
 Partial evidence is recorded in the `*_lean_partial` fields or the

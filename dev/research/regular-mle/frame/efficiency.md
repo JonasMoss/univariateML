@@ -21,6 +21,11 @@ The helper `efficient_of_factor` uses the existing Gaussian score projection
 with ambient information equal to the identity. On every $Bv$ this projection
 returns $v$, identifying the law of $B^{-1}Z$ for standard Gaussian $Z$.
 
+[SquareModulus.efficient](../../../lean/Asymptotics/Intrinsic/Efficiency.lean)
+takes the [two-point condition](square.md) and local chart membership
+in place of the patch and VC inputs. The identification of the
+information matrix is shared.
+
 [Import check](CheckEfficiency.lean) and [axioms](efficiency-axioms.txt).
 
 ## GED location
@@ -33,12 +38,12 @@ location estimate is consistent and efficient, with scalar information
 
 $$I=(a/w)^2\,\Gamma((2a-1)/a)/\Gamma(1/a).$$
 
-The [translation envelope](power.md) controls secants through the truth.
+The [translation estimate](power.md) controls every pair of nearby shifts.
 At every observation away from the center the doubled-root derivative is
 the score times the square root of the density. The original score second
-moment gives the Gram identity and positivity gives rank. Two translates
-can change order only at their midpoint, so the VC bound is two. Exact
-maximization implies comparison because every density is positive.
+moment gives the Gram identity and positivity gives rank. The two-point
+condition supplies the empirical bound. Exact maximization implies
+comparison because every density is positive.
 Consistency still comes from `location_consistent`. No result here covers
 a freely estimated shape or width, the critical half-power or attainment.
 
@@ -58,8 +63,10 @@ nice -n 10 lean -j1 -DElab.async=false frame/GedEfficiency.lean
 ## Compression decision
 
 The original location theorem alone occupied 120 code lines. The independent
-root pilot uses 166 and the envelope application uses 36 including checks.
-The generic efficiency module costs 85 including its umbrella import.
+root pilot originally used 166 and the envelope application used 36
+including checks. The original generic efficiency module cost 85 including
+its umbrella import. The [two-point comparison](square.md#compression-measurement)
+gives 138 and 63 for the revised pilot and application.
 This comparison motivated a [cluster-wide reduction](ged.md). The production
 proof now uses the existing two-piece theorem for both location and scale.
 The pilot imports only the scalar coordinates and moments from this cluster,

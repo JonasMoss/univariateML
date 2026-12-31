@@ -145,6 +145,12 @@ $S(0)-S(z)$ about the median when that is at most $1/4$, or on $H$ at the
 nearer edge when $b\ge18$. Accuracy was compared with the 80-digit truth table
 and with mpmath at random points; there is no rounding-error proof.
 
+## Correct rounding research
+
+The [conditional pilot](../../../../../dev/validation/rounding/native/bhatt64.md)
+checks fixed-width fits and normal winners at held Gaussian scale for
+[#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 With Gaussian scale fixed, [the width classification](../../../../../dev/research/evaluations/2026-12-16-bhatt-width.md)

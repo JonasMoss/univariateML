@@ -1,0 +1,10 @@
+{"inputs": [], "ones": 0, "status": "invalid_input", "word": null}
+{"inputs": [0], "ones": 0, "status": "invalid_input", "word": null}
+{"inputs": [-1], "ones": 1, "status": "invalid_input", "word": null}
+{"inputs": [], "ones": 3, "status": "unattained", "word": null}
+{"inputs": [2], "ones": 0, "status": "certified", "word": "3ffe10cbddd53de7"}
+{"inputs": [2], "ones": 1, "status": "certified", "word": "4002d4a3ddd5b10a"}
+{"inputs": [3, 5], "ones": 17, "status": "certified", "word": "4009216efdf3ec83"}
+{"inputs": [9223372036854775807], "ones": 0, "status": "certified", "word": "3ff05c954e572aae"}
+{"inputs": [2, 3, 4], "ones": 0, "status": "certified", "word": "3ffa703eac95b306"}
+{"inputs": [2], "ones": 1048575, "status": "certified", "word": "4034002d229669b1"}

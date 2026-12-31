@@ -22,7 +22,7 @@ export StudentCommon (awayWeight_mean)
 /-- An arbitrary likelihood with the stated common tail envelope admits a
 uniform exclusion outside a finite location and log-scale rectangle.
 The projection need not be one-to-one or have bounded shape coordinates. -/
-theorem nuisance_exclusion {Ω Θ : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+theorem nuisance_exclusion_events {Ω Θ : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {ν : Measure ℝ} [IsProbabilityMeasure ν]
     (sample : IIDSample P ν) (ell : ℝ → Θ → ℝ) (truth : Θ) (S : Set Θ)
     (project : Θ → V)
@@ -35,8 +35,10 @@ theorem nuisance_exclusion {Ω Θ : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {M0 d : ℝ} (hM0 : 0 < M0) (hd : 0 < d)
     (hbulk : b+e ≤ ∫ x, bulkWeight M0 x ∂ν)
     (haway : ∀ m, b+e ≤ ∫ x, awayWeight d m x ∂ν) :
-    ∃ M H : ℝ, 0 ≤ M ∧ 0 ≤ H ∧ Excludes P (meanGap sample ell truth)
-      (S \ {θ | |(project θ) 0| ≤ M ∧ |(project θ) 1| ≤ H}) 1 := by
+    ∃ M H : ℝ, 0 ≤ M ∧ 0 ≤ H ∧ ∃ G : ℕ → Set Ω,
+      Tendsto (fun n ↦ P (G n)ᶜ) atTop (𝓝 0) ∧ (∀ᵐ w ∂P, ∀ᶠ n in atTop, w ∈ G n) ∧
+      ∀ n w, w ∈ G n → ∀ θ ∈
+      (S \ {θ | |(project θ) 0| ≤ M ∧ |(project θ) 1| ≤ H}), 1 < meanGap sample ell truth n w θ := by
   let L := (∫ x, ell x truth ∂ν)-2
   let c := a₀*b
   have hcp : 0 < c := by linarith [show 1/2 < c from hc]
@@ -85,7 +87,7 @@ theorem nuisance_exclusion {Ω Θ : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     filter_upwards [eventually_gt_atTop (0:ℕ), hwB.eventually_const_lt hbc,
       Metric.tendsto_nhds.mp hwV e he, hwT.eventually_const_lt htc] with n hn hbn hvn htn
     exact ⟨⟨⟨hn,hbn.le⟩,by simpa [dist_eq_norm] using hvn⟩,htn.le⟩
-  refine ⟨M,H,hM,hH,G,nullEvent_failure hmG hev,?_⟩
+  refine ⟨M,H,hM,hH,G,nullEvent_failure hmG hev,hev,?_⟩
   intro n w hw θ hθ
   let p := project θ
   by_contra! hcomp
@@ -175,6 +177,25 @@ theorem nuisance_exclusion {Ω Θ : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     rw [abs_le]
     constructor <;> dsimp [H] <;> linarith [le_abs_self (B-L),neg_abs_le lo,abs_nonneg lo,abs_nonneg (B-L)]
   exact hθ.2 ⟨hp0,hp1⟩
+
+theorem nuisance_exclusion {Ω Θ : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {ν : Measure ℝ} [IsProbabilityMeasure ν]
+    (sample : IIDSample P ν) (ell : ℝ → Θ → ℝ) (truth : Θ) (S : Set Θ)
+    (project : Θ → V)
+    (ht : Measurable (fun x ↦ ell x truth))
+    (hi : Integrable (fun x ↦ ell x truth) ν)
+    {B a₀ : ℝ} (ha₀ : 0 < a₀)
+    (hB : ∀ x θ, θ ∈ S → ell x θ ≤ B-(project θ) 1-a₀*tailPenalty x (project θ))
+    {b e : ℝ} (hbpos : 0 < b) (he : 0 < e)
+    (hc : 1/2 < a₀*b)
+    {M0 d : ℝ} (hM0 : 0 < M0) (hd : 0 < d)
+    (hbulk : b+e ≤ ∫ x, bulkWeight M0 x ∂ν)
+    (haway : ∀ m, b+e ≤ ∫ x, awayWeight d m x ∂ν) :
+    ∃ M H : ℝ, 0 ≤ M ∧ 0 ≤ H ∧ Excludes P (meanGap sample ell truth)
+      (S \ {θ | |(project θ) 0| ≤ M ∧ |(project θ) 1| ≤ H}) 1 := by
+  obtain ⟨M,H,hM,hH,G,hG,_,hg⟩ := nuisance_exclusion_events sample ell truth S project
+    ht hi ha₀ hB hbpos he hc hM0 hd hbulk haway
+  exact ⟨M,H,hM,hH,G,hG,hg⟩
 
 theorem bulkWeight_mean {ν : Measure ℝ} [IsProbabilityMeasure ν] {u : ℝ} (hu : u < 1) :
     ∃ M > (0:ℝ), u ≤ ∫ x, bulkWeight M x ∂ν := by

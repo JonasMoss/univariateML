@@ -25,7 +25,7 @@ open UnivariateML.LocScaleTukeyLambda
 
 namespace UnivariateML.AE1TukeyLambda
 
-private theorem uniform_weight (p : ℝ) {lam : ℝ} (hlam : lam = 1 ∨ lam = 2) :
+theorem uniform_weight (p : ℝ) {lam : ℝ} (hlam : lam = 1 ∨ lam = 2) :
     weight lam p = lam / 2 := by
   rcases hlam with rfl | rfl
   · norm_num [weight]

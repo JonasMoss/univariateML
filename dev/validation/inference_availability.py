@@ -40,12 +40,12 @@ def covariance_rows(eligibility):
             return value == family
         for family in eligibility:
             if contains(data, family):
-                validators.setdefault(family, []).append(str(path.relative_to(ROOT)))
+                validators.setdefault(family, []).append(path.relative_to(ROOT).as_posix())
     followups = {}
     for path in sorted((ROOT / VCOV_DATA / 'simbox').glob('*.json')):
         data = json.loads(path.read_text())
         for family, result in data['families'].items():
-            followups.setdefault(family, []).append((str(path.relative_to(ROOT)), data, result))
+            followups.setdefault(family, []).append((path.relative_to(ROOT).as_posix(), data, result))
     # Retain the report's interpretations verbatim as data, including later
     # corrections to the first follow-up; never synthesize a coverage claim.
     followup_text = report.split('## Follow-up on simbox', 1)[1]

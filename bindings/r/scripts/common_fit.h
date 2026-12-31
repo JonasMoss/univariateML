@@ -41,6 +41,11 @@ inline Rcpp::List common_maximizer_set(const cppunivariate::MaximizerSet& set,
   Rcpp::List pieces(set.size);
   for (std::size_t i = 0; i < set.size; ++i) {
     const auto& piece = set.pieces[i].value;
+    if (const auto* p = std::get_if<cppunivariate::Progression>(&piece)) {
+      pieces[i] = Rcpp::List::create(Rcpp::_["kind"] = "progression",
+          Rcpp::_["first"] = p->first, Rcpp::_["spacing"] = p->spacing);
+      continue;
+    }
     if (const auto* points = std::get_if<cppunivariate::Points>(&piece)) {
       Rcpp::List entries(points->size);
       for (std::size_t j = 0; j < points->size; ++j) {

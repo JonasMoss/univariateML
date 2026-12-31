@@ -3,7 +3,7 @@ test_that("zero knobs reproduce legacy fixtures and coefficient holds", {
                 nbinom=c("ztnbinom","zmnbinom","zinb"),geom=c("ztgeom","zmgeom"))
   for(id in names(pairs)) for(i in seq_along(pairs[[id]])) {
     old <- pairs[[id]][i]
-    g <- jsonlite::fromJSON(file.path("fixtures",paste0(".modifier_",old),"golden.json"),simplifyVector=TRUE)
+    g <- jsonlite::fromJSON(file.path("fixtures", "modifiers", old, "golden.json"),simplifyVector=TRUE)
     args <- lapply(g$fit_args,function(v) if(is.character(v) && v %in% c("Inf","-Inf"))as.numeric(v) else v)
     if(is.null(args)) args <- list()
     zero <- c("truncated","modified","inflated")[i]
@@ -90,7 +90,7 @@ test_that("censoring reaches native fits and never fits recorded values", {
 })
 test_that("ordinary truncation reproduces frozen t-family goldens", {
   for(old in c("tpois","tbinom","tnorm")) {
-    g <- jsonlite::fromJSON(file.path("fixtures",paste0(".modifier_",old),"golden.json"))
+    g <- jsonlite::fromJSON(file.path("fixtures", "modifiers", old, "golden.json"))
     args <- lapply(g$fit_args,function(v) if(is.character(v) && v %in% c("Inf","-Inf"))as.numeric(v) else v)
     if(is.null(args)) args <- list()
     legacy <- do.call(get(paste0(".modifier_",old)),c(list(x=g$data),args))
@@ -457,7 +457,7 @@ modifier_roundtrip_cases <- function() {
     cases[[length(cases)+1L]]<<-list(id=id,args=args,config=config,centre=centre,label=label)
   }
   for(base in names(pairs))for(id in pairs[[base]]) {
-    t<-jsonlite::fromJSON(file.path("fixtures",paste0(".modifier_",id),"truth.json"),simplifyVector=FALSE)
+    t<-umvl_truth(paste0("modifier/", id))
     matrix_of<-function(rows)do.call(rbind,lapply(rows,function(row)vapply(row,as.numeric,numeric(1))))
     t$parameters<-matrix_of(t$parameters);t$quantiles<-matrix_of(t$quantiles)
     t$parameter_names<-unlist(t$parameter_names)

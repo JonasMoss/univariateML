@@ -486,7 +486,7 @@ private theorem graph_probability {n : ℕ} {x : Fin n → ℝ} {l s : ℝ}
   · rw [graph, ite_eq_right h] at hq
     exact (hq j).1
 
-private theorem uniform_compatible {n : ℕ} {x : Fin n → ℝ} {m s : ℝ}
+theorem uniform_compatible {n : ℕ} {x : Fin n → ℝ} {m s : ℝ}
     (hs : 0 < s) :
     (∃ p : Fin n → ℝ, (m,p) ∈ graph x 1 s) ↔ ∀ i, |x i-m| ≤ s := by
   rw [graph,ite_eq_right (by norm_num : ¬ (1 : ℝ) ≤ 0)]
@@ -500,6 +500,31 @@ private theorem uniform_compatible {n : ℕ} {x : Fin n → ℝ} {m s : ℝ}
     constructor <;> nlinarith [mul_nonneg hs.le hb.1,mul_nonneg hs.le (sub_nonneg.mpr hb.2)]
   · intro h
     exact (H.mpr (by simpa using h)).exists
+
+/-- With scale fixed the uniform height strictly dominates every smaller
+shape, including shapes below the free-location floor. -/
+theorem subuniform_lt {n : ℕ} {x : Fin n → ℝ} (hn : 0 < n) {s l : ℝ} (hs : 0 < s)
+    {q : ℝ × (Fin n → ℝ)} (hq : q ∈ graph x l s) (hl : l < 1) :
+    graphLikelihood l s q < ∏ _ : Fin n, (1/2 : ℝ)/s := by
+  let C := ∏ _ : Fin n, (1/2 : ℝ)/s
+  let f : Fin n → ℝ := fun j ↦ weight l (q.2 j) / s
+  change (∏ j, f j) < C
+  have hnneg (j : Fin n) : 0 ≤ f j := by
+    have hp := graph_probability hq j
+    unfold f
+    rw [weight, ite_eq_left hl]
+    have ha := rpow_nonneg hp.1 (1-l)
+    have hb := rpow_nonneg (sub_nonneg.mpr hp.2) (1-l)
+    exact div_nonneg (div_nonneg (mul_nonneg ha hb) (add_nonneg ha hb)) hs.le
+  have hstrict (j : Fin n) : f j < (1/2 : ℝ)/s :=
+    div_lt_div_of_pos_right (weight_lt_uniform hl (graph_probability hq j)) hs
+  by_cases hzero : ∃ j, f j = 0
+  · obtain ⟨j,hj⟩ := hzero
+    rw [Finset.prod_eq_zero (Finset.mem_univ j) hj]
+    exact Finset.prod_pos (fun _ _ ↦ by positivity)
+  · exact Finset.prod_lt_prod_of_nonempty₀
+      (fun j _ ↦ lt_of_le_of_ne (hnneg j) (fun h ↦ hzero ⟨j,h.symm⟩))
+      (fun j _ ↦ hstrict j) ⟨⟨0,hn⟩, Finset.mem_univ _⟩
 
 /-- If the closed uniform support is feasible at the held positive scale,
 the full fitted graph has exactly the uniform maximizing locations.
@@ -522,24 +547,7 @@ theorem held_scale_uniform {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ) {s : ℝ} 
     simp [fittedLikelihood, graphLikelihood, weight, C]
   have hlt {q : ℝ × (ℝ × (Fin n → ℝ))} (hq : q ∈ fittedGraph x s) (hl : q.1 < 1) :
       fittedLikelihood s q < C := by
-    let f : Fin n → ℝ := fun j ↦ weight q.1 (q.2.2 j) / s
-    change (∏ j, f j) < C
-    have hnneg (j : Fin n) : 0 ≤ f j := by
-      have hp := graph_probability hq.2 j
-      unfold f
-      rw [weight, ite_eq_left hl]
-      have ha := rpow_nonneg hp.1 (1-q.1)
-      have hb := rpow_nonneg (sub_nonneg.mpr hp.2) (1-q.1)
-      exact div_nonneg (div_nonneg (mul_nonneg ha hb) (add_nonneg ha hb)) hs.le
-    have hstrict (j : Fin n) : f j < (1/2 : ℝ)/s :=
-      div_lt_div_of_pos_right (weight_lt_uniform hl (graph_probability hq.2 j)) hs
-    by_cases hzero : ∃ j, f j = 0
-    · obtain ⟨j,hj⟩ := hzero
-      rw [Finset.prod_eq_zero (Finset.mem_univ j) hj]
-      exact Finset.prod_pos (fun _ _ ↦ by positivity)
-    · exact Finset.prod_lt_prod_of_nonempty₀
-        (fun j _ ↦ lt_of_le_of_ne (hnneg j) (fun h ↦ hzero ⟨j,h.symm⟩))
-        (fun j _ ↦ hstrict j) ⟨⟨0,hn⟩, Finset.mem_univ _⟩
+    exact subuniform_lt hn hs hq.2 hl
   constructor
   · rintro ⟨p,hp,hm⟩
     obtain ⟨a,ha⟩ := hfeasible
@@ -771,6 +779,179 @@ theorem held_shape_scale {n : ℕ} (w : Fin n → ℕ) (hw : ∀ i, 0 < w i)
   have hv := graph_interior_of_positive hl hs hr hrp i
   have hz := graph_interior_of_positive hl hs hq hqp i
   exact (quantile_strictMono l).injOn hv.1 hz.1 (by rw [hv.2,hz.2,he])
+
+private theorem upper_radius {l p : ℝ} (hl : l < 1) (hp : p ∈ Ioo (1/2 : ℝ) 1) :
+    |quantileExtended l p| < jac l p / 2 := by
+  have inside {z : ℝ} (hz : z ∈ Icc (1/2 : ℝ) p) : z ∈ Ioo (0 : ℝ) 1 :=
+    ⟨lt_of_lt_of_le (by norm_num) hz.1,hz.2.trans_lt hp.2⟩
+  obtain ⟨t,ht,he⟩ := exists_hasDerivAt_eq_slope (quantileExtended l) (jac l) hp.1
+    (fun _ hz ↦ (quantile_deriv (inside hz)).continuousAt.continuousWithinAt)
+    (fun _ hz ↦ quantile_deriv (inside (Ioo_subset_Icc_self hz)))
+  have sub : Icc t p ⊆ Icc (1/2 : ℝ) p := Icc_subset_Icc_left ht.1.le
+  obtain ⟨z,hz,he'⟩ := exists_hasDerivAt_eq_slope (jac l) (jacDeriv l) ht.2
+    (fun _ hu ↦ (jac_hasDeriv (inside (sub hu))).continuousAt.continuousWithinAt)
+    (fun _ hu ↦ jac_hasDeriv (inside (sub (Ioo_subset_Icc_self hu))))
+  have hpos : 0 ≤ jacDeriv l z := mul_nonneg_of_nonpos_of_nonpos (by linarith)
+    (sub_nonpos.mpr (rpow_le_rpow_of_nonpos (by linarith [hz.2,hp.2])
+      (by linarith [ht.1,hz.1]) (by linarith)))
+  have hle : jac l t ≤ jac l p := by
+    rw [he'] at hpos
+    exact sub_nonneg.mp (by simpa using (le_div_iff₀ (sub_pos.mpr ht.2)).mp hpos)
+  have mid : quantileExtended l (1/2) = 0 := by
+    simp only [quantileExtended, quantile, show (1 : ℝ) - 1/2 = 1/2 by norm_num,
+      sub_self, zero_div, ite_self]
+  rw [mid,sub_zero,eq_div_iff (sub_pos.mpr hp.1).ne'] at he
+  have hj := jac_pos (l := l) (inside (Ioo_subset_Icc_self ht))
+  rw [← he,abs_of_pos (mul_pos hj (sub_pos.mpr hp.1))]
+  nlinarith [mul_pos hj (sub_pos.mpr hp.2)]
+
+/-- A point away from the centre has density strictly below the tight
+uniform height for every smaller shape, regardless of scale. -/
+theorem radius_lt {n : ℕ} {x : Fin n → ℝ} {l s m : ℝ} {q : Fin n → ℝ}
+    (hl : l < 1) (hs : 0 < s) (hq : (m, q) ∈ graph x l s) (i : Fin n)
+    (hd : 0 < |x i - m|) :
+    0 ≤ weight l (q i) / s ∧ weight l (q i) / s < (1/2) / |x i - m| := by
+  have hp : q i ∈ Icc (0 : ℝ) 1 := graph_probability hq i
+  by_cases h : q i ∈ Ioo (0 : ℝ) 1
+  · have eq : m + s * quantileExtended l (q i) = x i := by
+      by_cases h0 : l ≤ 0
+      · rw [graph,ite_eq_left h0] at hq
+        exact (hq i).2
+      rw [graph,ite_eq_right h0] at hq
+      rw [quantileExtended,ite_eq_right (ne_of_gt (lt_of_not_ge h0))]
+      exact (hq i).2
+    have e : |x i - m| = s * |quantileExtended l (q i)| := by
+      rw [← eq,add_sub_cancel_left,abs_mul,abs_of_pos hs]
+    have bound : |quantileExtended l (q i)| < jac l (q i) / 2 := by
+      rcases lt_trichotomy (q i) (1/2) with a|a|a
+      · have b := upper_radius hl (p := 1-q i) ⟨by linarith,by linarith [h.1]⟩
+        have r : quantileExtended l (1-q i) = -quantileExtended l (q i) := by
+          simp only [quantileExtended,quantile,sub_sub_cancel]
+          split <;> ring
+        rw [r,abs_neg] at b
+        simpa [jac,add_comm] using b
+      · rw [e,a] at hd
+        simp only [quantileExtended, quantile, show (1 : ℝ) - 1/2 = 1/2 by norm_num,
+          sub_self, zero_div, ite_self, abs_zero, mul_zero, lt_self_iff_false] at hd
+      exact upper_radius hl ⟨a,h.2⟩
+    have hj := jac_pos (l := l) h
+    rw [weight_eq_jac h]
+    refine ⟨by positivity,(div_lt_div_iff₀ hs hd).mpr ?_⟩
+    rw [e,inv_mul_lt_iff₀ hj]
+    nlinarith [mul_lt_mul_of_pos_left bound hs]
+  · have ends : q i = 0 ∨ q i = 1 := by
+      by_contra! ne
+      exact h ⟨lt_of_le_of_ne hp.1 ne.1.symm,lt_of_le_of_ne hp.2 ne.2⟩
+    have zero : weight l (q i) = 0 := by
+      rcases ends with a|a <;> simp [weight,hl,a,zero_rpow (sub_pos.mpr hl).ne']
+    rw [zero,zero_div]
+    exact ⟨le_rfl, by positivity⟩
+
+/- A majorant for the increment of a primitive of t^(2b).
+Its derivative dominates the integrand by weighted AM–GM. -/
+private noncomputable def chord (b p t : ℝ) := (t-p) * p^b * t^b
+
+private theorem chord_bound {b p t : ℝ} (hb : -1 ≤ b) (hb' : b ≤ 0)
+    (hp : 0 < p) (ht : 0 < t) :
+    ∃ d, HasDerivAt (chord b p) d t ∧ t^(b+b) ≤ d := by
+  have h := (((hasDerivAt_id' t).sub_const p).mul_const (p^b)).mul
+    (hasDerivAt_rpow_const (x := t) (p := b) (Or.inl ht.ne'))
+  refine ⟨_,h,?_⟩
+  have am := geom_mean_le_arith_mean2_weighted
+    (show 0 ≤ 1+b by linarith) (neg_nonneg.mpr hb') zero_le_one
+    (div_nonneg hp.le ht.le) (by ring)
+  rw [one_rpow,one_mul,rpow_neg (by positivity),div_rpow hp.le ht.le,inv_div] at am
+  have hle := (div_le_iff₀ (rpow_pos_of_pos hp b)).mp am
+  rw [rpow_add ht,rpow_sub_one ht.ne']
+  calc
+    _ ≤ ((1+b)*1 + -b*(p/t)) * p^b * t^b :=
+      mul_le_mul_of_nonneg_right hle (rpow_pos_of_pos ht b).le
+    _ = _ := by field_simp; ring
+
+private theorem increment {l p q : ℝ} (hl : -1 ≤ l) (hu : l ≤ 1)
+    (hp : p ∈ Ioo (0 : ℝ) 1) (hq : q ∈ Ioo (0 : ℝ) 1) (lt : p < q) :
+    (quantileExtended l q - quantileExtended l p)^2 < jac l p * jac l q := by
+  let b := (l-1)/2
+  have hb : -1 ≤ b := by unfold b; linarith
+  have hb' : b ≤ 0 := by unfold b; linarith
+  have e : l-1 = b+b := by unfold b; ring
+  let F (t : ℝ) := chord b p t - chord b (1-p) (1-t) - quantileExtended l t
+  have hd (t) (ht : t ∈ Ioo (0 : ℝ) 1) : ∃ d, HasDerivAt F d t ∧ 0 ≤ d := by
+    obtain ⟨a,ha,la⟩ := chord_bound hb hb' hp.1 ht.1
+    obtain ⟨c,hc,lc⟩ := chord_bound hb hb' (sub_pos.mpr hp.2) (sub_pos.mpr ht.2)
+    refine ⟨_,(ha.sub (hc.comp t ((hasDerivAt_id' t).const_sub 1))).sub
+      (quantile_deriv (l := l) ht),?_⟩
+    rw [e]
+    linarith
+  have mono : MonotoneOn F (Ioo (0 : ℝ) 1) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Ioo _ _)
+    · exact fun t ht ↦ (hd t ht).choose_spec.1.continuousAt.continuousWithinAt
+    · exact fun t ht ↦
+        (hd t (interior_subset ht)).choose_spec.1.differentiableAt.differentiableWithinAt
+    intro t ht
+    obtain ⟨d,h,h'⟩ := hd t (interior_subset ht)
+    rwa [h.deriv]
+  have H := mono hp hq lt.le
+  simp only [F,chord,sub_self,zero_mul] at H
+  have pos := sub_pos.mpr (quantile_strictMono l hp hq lt)
+  have dot : quantileExtended l q - quantileExtended l p <
+      p^b * q^b + (1-p)^b * (1-q)^b := by
+    have gap : 0 < 1 - (q-p) := by linarith [hp.1,hq.2]
+    have a := mul_pos gap (mul_pos (rpow_pos_of_pos hp.1 b) (rpow_pos_of_pos hq.1 b))
+    have c := mul_pos gap (mul_pos (rpow_pos_of_pos (sub_pos.mpr hp.2) b)
+      (rpow_pos_of_pos (sub_pos.mpr hq.2) b))
+    linarith
+  refine lt_of_lt_of_le (pow_lt_pow_left₀ dot pos.le (by decide : (2:ℕ) ≠ 0)) ?_
+  unfold jac
+  rw [e,rpow_add hp.1,rpow_add hq.1,rpow_add (sub_pos.mpr hp.2),rpow_add (sub_pos.mpr hq.2)]
+  nlinarith only [sq_nonneg (p^b * (1-q)^b - (1-p)^b * q^b)]
+
+/-- Two distinct observations at any common location and scale. -/
+theorem pair_lt {n : ℕ} {x : Fin n → ℝ} {l s m : ℝ} {q : Fin n → ℝ}
+    (hl : -1 ≤ l) (hu : l < 1) (hs : 0 < s) (hq : (m, q) ∈ graph x l s)
+    {i j : Fin n} (lt : x i < x j) :
+    0 ≤ weight l (q i) / s ∧ 0 ≤ weight l (q j) / s ∧
+    weight l (q i) / s * (weight l (q j) / s) < (1 / (x j - x i))^2 := by
+  have point (k : Fin n) : 0 ≤ weight l (q k) / s ∧
+      (weight l (q k) = 0 ∨ q k ∈ Ioo (0 : ℝ) 1) := by
+    by_cases h : q k ∈ Ioo (0 : ℝ) 1
+    · have hj := jac_pos (l := l) h
+      exact ⟨by rw [weight_eq_jac h]; positivity,Or.inr h⟩
+    have hp : q k ∈ Icc (0 : ℝ) 1 := graph_probability hq k
+    have ends : q k = 0 ∨ q k = 1 := by
+      by_contra! ne
+      exact h ⟨lt_of_le_of_ne hp.1 ne.1.symm,lt_of_le_of_ne hp.2 ne.2⟩
+    have zero : weight l (q k) = 0 := by
+      rcases ends with a|a <;> simp [weight,hu,a,zero_rpow (sub_pos.mpr hu).ne']
+    exact ⟨by rw [zero,zero_div],Or.inl zero⟩
+  have dx := sub_pos.mpr lt
+  refine ⟨(point i).1,(point j).1,?_⟩
+  rcases (point i).2 with z|hi
+  · rw [z,zero_div,zero_mul]; positivity
+  rcases (point j).2 with z|hj
+  · rw [z,zero_div,mul_zero]; positivity
+  have eq (k : Fin n) : m + s * quantileExtended l (q k) = x k := by
+    by_cases h0 : l ≤ 0
+    · rw [graph,ite_eq_left h0] at hq
+      exact (hq k).2
+    rw [graph,ite_eq_right h0] at hq
+    rw [quantileExtended,ite_eq_right (ne_of_gt (lt_of_not_ge h0))]
+    exact (hq k).2
+  have gap : x j - x i = s * (quantileExtended l (q j) - quantileExtended l (q i)) := by
+    rw [← eq i,← eq j]; ring
+  have ord : q i < q j := by
+    by_contra! h
+    have bad := mul_nonpos_of_nonneg_of_nonpos hs.le
+      (sub_nonpos.mpr ((quantile_strictMono l).monotoneOn hj hi h))
+    exact dx.not_ge (gap.trans_le bad)
+  have a := jac_pos (l := l) hi
+  have b := jac_pos (l := l) hj
+  have cmp := mul_lt_mul_of_pos_left (increment hl hu.le hi hj ord) (sq_pos_of_pos hs)
+  rw [← mul_pow,← gap] at cmp
+  rw [weight_eq_jac hi,weight_eq_jac hj]
+  field_simp
+  linarith
+
 
 end UnivariateML.AE10TukeyLambda
 

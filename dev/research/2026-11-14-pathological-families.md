@@ -1,6 +1,9 @@
 # Pathological families for the outcome type (consolidation step 7)
 
-Design note, 2026-11-14. No code. Inputs: [consolidation plan, step 7](../design/consolidation.md),
+The [December implementation](evaluations/2026-12-29-teaching.md) adopts
+`sinexp`, Ferguson and `ssqnorm`. The original proposals follow.
+
+Design note, 2026-11-14. Inputs: [consolidation plan, step 7](../design/consolidation.md),
 [decision of 2026-11-12](../roadmap/decisions.md) ("Pathological families use the shared
 outcome type; no mixtures for now"), [`core/outcome.hpp`](../../univariateML-cpp/include/cppunivariate/core/outcome.hpp),
 [relaxed-likelihood.tex](relaxed-likelihood.tex) (Examples `ex:sine`, `ex:ferguson`).

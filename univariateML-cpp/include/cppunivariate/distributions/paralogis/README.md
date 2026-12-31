@@ -108,6 +108,10 @@ scale and the shape $\alpha$ links the lower and upper tail behaviour.
 The upper-tail exponent is $\alpha^2$ and the
 lower-tail power is $\alpha$.
 
+## Correct rounding research
+
+[Joint and fixed shape](../../../../../dev/validation/rounding/native/paralogis64.md) · [Fixed scale](../../../../../dev/validation/rounding/native/paralogis_shape64.md) · C++ pilot using FLINT.
+
 ## Details
 
 With both parameters free, every count from one through $k$ occurs on

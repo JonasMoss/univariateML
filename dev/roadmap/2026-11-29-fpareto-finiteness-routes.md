@@ -1,9 +1,6 @@
 # Feller–Pareto: routes to finiteness of stationary components
 
-**Superseded for `min`.** The finite component theorem with `min` held is proved in Lean
-([report of 2026-12-13](../research/evaluations/2026-12-13-fpareto-complete-lean-report.md)). For `min+shape1` and
-`min+shape3` the almost-everywhere uniqueness is in Lean and finiteness of the components rests on the written proof.
-No further work is planned ([#133](https://github.com/JonasMoss/univariateML/issues/133), closed 2026-12-25). The text below is the plan of 2026-11-29.
+Tracked in [#133](https://github.com/JonasMoss/univariateML/issues/133).
 
 Three base-atlas claims for `fpareto` rest on their written proofs because one step is not in Lean: the
 stationary set of the log likelihood has finitely many connected components. The claims are the `min` existence

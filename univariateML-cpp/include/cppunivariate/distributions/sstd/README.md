@@ -203,6 +203,13 @@ existence:
 
 The skew Student-t distribution combines heavy tails with asymmetry using the Fernandez-Steel construction. Its location and scale parameters are the mean and standard deviation.
 
+## Correct rounding research
+
+The [fixed-shape pilot](../../../../../dev/validation/rounding/native/sstd64.md)
+checks public mean and SD in restricted scalar and joint regimes for
+[issue #90](https://github.com/JonasMoss/univariateML/issues/90).
+Lean also checks the [standardized half-Student moment](../../../../../dev/validation/rounding/native/skew_gamma.md) as a standalone binary64 constant.
+
 ## Details
 
 With degrees of freedom held, the [total width analysis](../../../../../dev/research/evaluations/2026-12-16-sstd.md)

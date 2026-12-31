@@ -1,7 +1,7 @@
 #include "common/distributions/genbeta/fit.hpp"
 #include "common_fit.h"
 // [[Rcpp::export]]
-Rcpp::List mlgenbeta_(const Rcpp::NumericVector &x, double scale,
+Rcpp::List mlgenbeta_(const Rcpp::NumericVector &x, Rcpp::Nullable<double> scale,
     double tol = 1e-10, int iterlim = 300,
     Rcpp::Nullable<double> shape1 = R_NilValue,
     Rcpp::Nullable<double> shape2 = R_NilValue,

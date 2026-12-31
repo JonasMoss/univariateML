@@ -101,6 +101,11 @@ existence:
 
 The Skellam distribution describes the difference between two independent Poisson counts. The rates $\mu_1$ and $\mu_2$ describe the positive and subtracted counts, respectively. Their difference is the mean of the observed difference.
 
+## Correct rounding research
+
+[Conditional and single-magnitude joint fits](../../../../../dev/validation/rounding/native/skellam64.md)
+use scaled Bessel enclosures in a separate research pilot for [#90](https://github.com/JonasMoss/univariateML/issues/90).
+
 ## Details
 
 Exact real weights on integer support can give two global winners, even at mean zero. Integer-sample ties remain open. [Proof](../../../../../dev/research/evaluations/2026-11-25-skellam2-math-report.md#weighted-coexistence-and-integer-near-ties).
