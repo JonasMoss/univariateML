@@ -108,6 +108,14 @@ $\log(n_1/n_2)/\log(1+1/(1+v))$, so the entire curve attains the
 empirical Bernoulli likelihood. The equal-frequency case gives $s=0$
 for every shift. General numerical shift profiles can miss peaks.
 
+With the exponent held, the counts $(1,5,0,0,4)$ have
+[two global shifts](../seven-families/zipfmand-uniqueness.md) at some held
+value between $-0.205$ and $-0.19$, and a finite procedure lists every
+maximizer. If the exponent is held at $-1$ and an odd $N$ is held with every
+observation at the middle rank, every shift is a maximizer and the laws
+differ. With both shapes free the fitted law is unique for three ranks.
+For four or more ranks real weights can tie, and integer samples are open.
+
 ## gk
 
 The [g-and-k transform](../../../univariateML-cpp/include/cppunivariate/distributions/gk/README.md)

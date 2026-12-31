@@ -28,7 +28,7 @@ The [supplement](research/existence-atlas/supplement.csv) covers 175 choices of 
 | [`sinexp`](research/evaluations/2026-12-29-singular-experiments.md) | 1 | binary64 criterion | infinite if attained on binary64 | unattained a.s. from n=2 |
 | [`ssqnorm`](research/evaluations/2026-12-29-singular-experiments.md) | 3 | unbounded | no finite MLE | no MLE, location estimable at n^-2 |
 | [`vg`](research/evaluations/2026-12-28-vg.md) | 15 | unbounded | no finite MLE | no MLE |
-| [`zipfmand`](research/evaluations/2026-12-30-seven-families.md) | 7 | criterion | partial | normal at nonzero power for N > 2; persistent nonattainment at uniform truth |
+| [`zipfmand`](research/evaluations/2026-12-30-seven-families.md) | 7 | criterion | open for N >= 4; unique law at N = 3 | normal at nonzero power for N > 2; persistent nonattainment at uniform truth |
 
 [Review and remaining work](research/existence-atlas/README.md#supplement) ([#151](https://github.com/JonasMoss/univariateML/issues/151))
 

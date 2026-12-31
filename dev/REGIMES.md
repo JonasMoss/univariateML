@@ -1852,11 +1852,11 @@ The unrestricted likelihood is unbounded. The tilt-only root and the fixed-rate 
 
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
-| all free | N+s+v | criterion | geometric or first-rank limits and endpoint atoms | partial | written | implemented |
-| N | s+v | criterion | geometric or first-rank limits and endpoint atoms | partial | written | implemented |
-| s | N+v | criterion | uniform or first-rank limit | partial | written | implemented |
+| all free | N+s+v | criterion | geometric or first-rank limits and endpoint atoms | open for N >= 4; unique law at N = 3 | written | implemented |
+| N | s+v | criterion | geometric or first-rank limits and endpoint atoms | open for N >= 4; unique law at N = 3 | written | implemented |
+| s | N+v | criterion | uniform or first-rank limit | explicit tie; finite procedure | written | implemented |
 | v | N+s | criterion | endpoint atoms | unique for N > 1 | written | implemented |
-| N+s | v | criterion | uniform or first-rank limit | partial | written | implemented |
+| N+s | v | criterion | uniform or first-rank limit | explicit tie; finite procedure | written | implemented |
 | N+v | s | criterion | endpoint atoms | unique for N > 1 | written | implemented |
 | s+v | N | always | none | unique | written | implemented |
 | N+s+v | — | — | — | — | ungraded | evaluation |
