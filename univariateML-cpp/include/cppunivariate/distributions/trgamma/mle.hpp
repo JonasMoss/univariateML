@@ -155,10 +155,10 @@ inline double log_minus_digamma(double a) {
     a += 1.0;
   }
   const double r = 1.0 / a, r2 = r * r;
-  return correction + (0.5 * r +
-         r2 * (1.0 / 12.0 +
-               r2 * (-1.0 / 120.0 +
-                     r2 * (1.0 / 252.0 + r2 * (-1.0 / 240.0 + r2 / 132.0)))));
+  const double tail = 1.0 / 132.0 - r2 * (691.0 / 32760.0);
+  const double series = 1.0 / 12.0 + r2 * (-1.0 / 120.0 +
+      r2 * (1.0 / 252.0 + r2 * (-1.0 / 240.0 + r2 * tail)));
+  return correction + (0.5 * r + r2 * series);
 }
 
 // d/da (log(a) - digamma(a)) = 1/a - trigamma(a) < 0.
