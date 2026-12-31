@@ -92,7 +92,7 @@ versions of this page are in its git history.
   (`ssqnorm`). Each requires explicit selection in `model_select()`.
 - **CI.** GitHub Actions have required manual dispatch since 2026-11-06
   after the quota was spent. [#127](https://github.com/JonasMoss/univariateML/issues/127)
-  tracks the hosted results, including remaining macOS arm64 failures.
+  tracks the hosted results, including the remaining Windows failures.
 - **Releases.** The last CRAN version is `1.5.0`. The
   [development check](../bindings/r/cran-comments.md) covers
   `1.5.0.9000`. The [package name and reverse dependencies](roadmap/2026-11-23-revdep-and-package-name.md)

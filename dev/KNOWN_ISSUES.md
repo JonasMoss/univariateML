@@ -70,17 +70,15 @@ The [native macOS 15 arm64 run](https://github.com/JonasMoss/univariateML/action
 at `117ecb380` passed all five Bhattacharjee groups and failed 13 of
 209 CTest groups overall. [#127](https://github.com/JonasMoss/univariateML/issues/127)
 tracks the affected platforms.
-The [run at `995d59157`](https://github.com/JonasMoss/univariateML/actions/runs/52972066495)
-still failed 8 of 209 on macOS (`bbinom`, `binom`, `gev`, `invburr`, `kumar`,
-`norm`, `sged`, `zmlogarithmic`) and 15 of 209 on Windows (`bbinom`, `ged`,
-`gengamma`, `ht`, `invgamma`, `invtrgamma`, `invweibull`, `kumar`, `lgamma`,
-`lst`, `nsbeta`, `pgw`, `trgamma`, `weibull`, `zmlogarithmic`).
-Windows distribution groups that passed before `d3993a197` are not evidence:
-the source filter did not match Windows path separators, so they ran no test
-cases. The `sged` failures come from cusp and support-endpoint recovery that
-relied on a residual rounding to exactly zero. That is since corrected: all
-`sged` groups pass in the [macOS run at `be86d339e`](https://github.com/JonasMoss/univariateML/actions/runs/52984436165),
-where the other seven still fail. A successful run of the double-width
+The [run at `e6c650f63`](https://github.com/JonasMoss/univariateML/actions/runs/53028489575)
+passes all 209 on macOS and Ubuntu. The macOS failures were the compiler bug
+below, `sged` recovery that relied on a residual rounding to exactly zero, and
+tests that demanded more than rounding or the stopping rule allows.
+Windows fails 13 of 209 in that run: `bbinom`, `ged`, `gengamma`, `ht`,
+`invgamma`, `invtrgamma`, `invweibull`, `lgamma`, `lst`, `nsbeta`, `pgw`,
+`trgamma`, `weibull`. Windows distribution groups that passed before
+`d3993a197` are not evidence: the source filter did not match Windows path
+separators, so they ran no test cases. A successful run of the double-width
 proxy on x86-64 cannot establish native arm64 results.
 
 Clang 19 for arm64 miscompiles the second derivatives in
