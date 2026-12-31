@@ -42,7 +42,7 @@ ingredients, both needed:
 1. **Model geometry.** The closure of the family (faces, limit models, blow-up
    points), the tangent cone at each boundary point, Hellinger and KL behaviour
    along each approach, rates. The NIG shape triangle
-   ([GH-family entry](2026-11-30-gh-family.md)) is the worked sketch: regular
+   ([NIG asymptotics](../research/nig-asymptotics.md)) is the worked example: regular
    interior, a cusp at the normal apex, regular one-sided side edges, a
    collapsed Cauchy edge with rate $n$, blow-up corners.
 2. **How ML actually behaves.** Escape probabilities at each face, which limit
@@ -162,6 +162,8 @@ $L^4$-Lipschitz at symmetry; there is no second shape derivative at any observat
    $\lvert R_h-R_{h'}\rvert\le B_r\lVert h-h'\rVert$, $B_r=\sup_{\lVert h\rVert\le r}\lVert S_{\theta_0+h}-S_0\rVert$,
    $\lVert B_r\rVert_4\to0$. Not a Lipschitz score, which fails for the skew-normal
    ([sn-ground](../research/evaluations/2026-12-02-sn-ground-report.md)).
+
+   `Chaining.C1LocalLikelihood` needs more than item 1 states: the normalized remainder $r_h=R_h/\lVert h\rVert$ must be $L^4$-Lipschitz across radii, which is close to a $C^{1,1}$ condition. The centred skew-normal fails it. Along the shape axis $R_h\approx\frac{j}{24}H_4(y)t^4$ with $t\propto\gamma_1^{1/3}$, so $r_h\propto\lvert\gamma_1\rvert^{1/3}H_4(y)$ is only Hölder-$1/3$. Its fourth-moment increments have exponent $4/3$, while Kolmogorov-Chentsov in dimension three needs an exponent above three. The remedy is to chain $u\mapsto R_{ru}/r$ at fixed radius $r$ and sum over dyadic shells (`Chaining.ShellLocalLikelihood`).
 2. **Transfer under a homeomorphism** (not a diffeomorphism): maximizers correspond; limits map by the continuous
    mapping theorem ($n^{1/6}\hat\alpha$ from $\sqrt n\hat\gamma_1$).
 3. **Consistency** of the centred-coordinate MLE (block Wald on the skew-normal compactification; the half-normal

@@ -245,6 +245,5 @@ Begin from a documented baseline with explicit capability gaps.
 
 ## Related plans
 
-- [Package structure and mathematical documentation](2026-10-30-package-and-documentation.md).
 - [Inference regularity and derivative support](2026-10-30-inference-and-dqm.md).
-- [Frozen distributions](2026-10-30-frozen-distributions.md).
+- Frozen distributions: [decision of 2026-10-30](decisions.md#2026-10-30).

@@ -1,7 +1,7 @@
 # Zero, truncation and interval observations
 
 This document records the implemented interface and the decided target. Rationale
-and retirement decisions are in the [zero/truncation roadmap](../roadmap/2026-11-11-zero-and-truncation-modifiers.md)
+and retirement decisions are in the [decision log](../roadmap/decisions.md)
 and [censoring roadmap](../roadmap/2026-11-05-censoring-truncation.md).
 The 16 former public wrappers are retired in 2.0. Their kernels remain internal
 to the modifier routes; there are no aliases or redirects.

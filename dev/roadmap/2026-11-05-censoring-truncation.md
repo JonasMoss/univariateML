@@ -97,7 +97,7 @@ Censoring and binning cells are half-open, $(b_{j-1}, b_j]$, so adjacent
 cells partition the line without counting an edge twice. Truncation windows
 are closed, $[a, b] \cap \operatorname{supp}(f)$, so that a free bound's MLE
 (the sample extreme) is attained; see
-[the modifiers entry](2026-11-11-zero-and-truncation-modifiers.md). The two
+[the modifier design](../design/modifiers.md). The two
 are different objects; do not unify them.
 
 ## Grouped data (income brackets), added 2026-11-07

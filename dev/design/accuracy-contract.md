@@ -3,7 +3,7 @@
 Decided by Jonas for the 2.0 release: every fitter meets the same accuracy
 target, and every fitter takes the same two controls. Compatibility with the
 CRAN univariateML arguments and defaults is not a constraint. This supersedes
-[decision D3](../roadmap/2026-10-28-cran-argument-names.md) on argument names.
+decision D3 on argument names (see the [decision log](../roadmap/decisions.md)).
 
 ## Contract
 

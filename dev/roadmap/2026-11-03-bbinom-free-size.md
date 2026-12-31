@@ -1,6 +1,7 @@
 # bbinom with size and both shapes free (later; TASK-113)
 
-Tracked in [#124](https://github.com/JonasMoss/univariateML/issues/124).
+[#124](https://github.com/JonasMoss/univariateML/issues/124) settled free size with one or both shapes held.
+The fit with size and both shapes free is still not implemented and has no open issue.
 
 Parked 2026-11-03 after four research rounds; Jonas wants to return to it
 ("exactly the kind of problem we do want to solve"). The fitter stops as

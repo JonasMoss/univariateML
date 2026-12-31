@@ -5,6 +5,7 @@ Newest first. A decision that replaces an earlier one says so; the earlier
 entry stays, marked superseded. Design detail lives in the linked roadmap
 entries, reports and code; this file is the index of what was chosen.
 Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues), not here.
+Finished roadmap notes were removed on 2026-12-31; entries that cite one as "in git history" name its file.
 
 ## 2026-12-30
 
@@ -171,7 +172,7 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   $(\alpha\delta,\beta\delta)$ and $(\zeta,\rho)$ (cleaner for the role schema, unfamiliar to users); the shape
   triangle stays internal. Order: d/p/q with several independent p/q implementations, the ML mathematics in
   parallel, then the fitter, then Lean; asymptotics later. Overrides the pause on new families for this one
-  family. Plan: [GH-family entry](2026-11-30-gh-family.md); board TASK-601.
+  family. Geometry: [NIG shape triangle](../research/nig-asymptotics.md); board TASK-601.
 
 ## 2026-11-28
 
@@ -184,8 +185,8 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   envelopes near every face of a three- or four-parameter chart). *Status 2026-11-30: no longer the bottleneck. After the
   rounds up to atlas-coverage45 the failure (exhaustiveness) claim has full Lean in 520 of 521 regimes and the criterion
   in 518; the exception in both is the new nig all-free regime (TASK-601). See the
-  [proof completion plan](2026-11-28-proof-completion-plan.md).* Plan and status:
-  [proof completion plan](2026-11-28-proof-completion-plan.md).
+  [existence atlas](../research/existence-atlas/README.md) for the current state.* The plan,
+  `2026-11-28-proof-completion-plan.md`, is in git history.
 
 ## 2026-11-25
 
@@ -405,7 +406,7 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   aliases and reparameterizations map to an existing family, truncated and
   zero-modified variants are modifiers. Checked 2026-11-12 (extraDistr,
   actuar 3.3.7, flexsurv): parity holds. The mapping is in the
-  [new-distributions roadmap](2026-10-28-new-distributions.md#reference-package-parity).
+  [parity table](2026-10-28-new-distributions.md#reference-package-parity).
 - **Defective distributions are out of scope** (Jonas: "yeah, this sounds out
   of scope"). Members with mass at infinity, such as flexsurv's Gompertz with
   negative shape, are not supported; our gompertz keeps both coefficients
@@ -423,7 +424,7 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   `zero`/`truncate` on its base reproduces it in the retirement audit, not
   held back for a single 2.0 cut. The half families (hnorm, hcauchy, ht) and
   other families that are not windows of a parent stay. Design:
-  [modifiers roadmap](2026-11-11-zero-and-truncation-modifiers.md); work:
+  [modifiers](../design/modifiers.md); work:
   TASK-191.
 
 ## 2026-11-11
@@ -530,8 +531,8 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   construction, relations, fitting method and certainty, and application
   areas (written, controlled vocabularies). Special-case and
   transformation relations are checked symbolically. The theory articles
-  (TASK-101.6.3) wait and will explain these tags. Plan:
-  `dev/roadmap/2026-10-31-family-taxonomy.md`.
+  (TASK-101.6.3) wait and will explain these tags. Schema:
+  [README_SCHEMA.md](../../univariateML-cpp/include/cppunivariate/distributions/README_SCHEMA.md).
 
 ## 2026-10-30
 
@@ -542,8 +543,8 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   dossiers directly, with Svelte islands for interactivity and MathML at
   build time. Family pages are micropapers with generated notices, usage
   tabs for R, C++, Python and JS, and folded implementation detail and
-  decision history. Supersedes the Quarto preference. Plan and staging:
-  `dev/roadmap/2026-10-30-site-and-js-binding.md`.
+  decision history. Supersedes the Quarto preference. Code:
+  [site](../../site/), [bindings/js](../../bindings/js/README.md).
 - **Dossier prose schema adopted** (Jonas; TASK-101.2): family READMEs
   carry the fitting method in `## Details` and an optional
   `## Decision history`, which stays source-only (dossier and future
@@ -579,15 +580,16 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   d/p/q/r is internal, including the 18 families that had exported d/p/q/r
   before any release (v1.5.0 exported none). A companion density package
   remains possible later. Supersedes the 2026-10-29 state "18 own families
-  exported". Evidence: `dev/roadmap/2026-10-28-r-package-scope-revisited.md`,
-  merge 8471607.
+  exported". Evidence:
+  `2026-10-28-r-package-scope-revisited.md` (in git history), merge 8471607.
 - **Frozen distributions through the fitters** (agreed direction, TASK-99).
   Without data nothing is estimated and unspecified coefficients take their
   README `simulate:` values (`mlgamma()`, `mlgamma(shape = 3)`); with every
   coefficient held and data, `logLik` is evaluated at those values with
   df = 0. Replaces `simulate_default` (never released) and
-  `univariateML:::` in examples. Design:
-  `dev/roadmap/2026-10-30-frozen-distributions.md`.
+  `univariateML:::` in examples. Fixed
+  models are checked against `domain`, not `fit_domain`, because fitting
+  restrictions exist for the MLE and not for the distribution.
 - **Examples** use real data only where the family is a plausible model;
   otherwise they simulate from a frozen model. Every README has
   `examples:`. Part of TASK-99.
@@ -595,7 +597,8 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   families that used them run on the package's own generated d/p/q/r;
   runtime repair registries deleted; Imports is Rcpp only. Defects found
   in those packages stay on record in `dev/KNOWN_ISSUES.md` and
-  `dev/research/upstream/`. Supersedes `dev/roadmap/2026-10-29-reference-repairs.md`.
+  `dev/research/upstream/`. Supersedes the plan of 2026-10-29 to
+  repair them at runtime.
 - **logitnorm's `...` dropped** from its d/p/q/r: the functions were never
   released, and `...` swallowed misspelt arguments.
 - **Generated d/p/q/r entrypoints share each family's adapter translation
@@ -665,8 +668,8 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   and kept uncertified cases open; sol (P2b, P4, TASK-94, TASK-78) was
   reliable on implementation and plumbing.
 - **Package structure and documentation plan banked** as a direction, with
-  implementation after the density and parameter work:
-  `dev/roadmap/2026-10-30-package-and-documentation.md`; inference regularity
+  implementation after the density and parameter work (landed; the plan
+  `2026-10-30-package-and-documentation.md` is in git history); inference regularity
   plan `dev/roadmap/2026-10-30-inference-and-dqm.md`.
 
 ## 2026-10-29
@@ -704,11 +707,25 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   (TASK-77).
 - **Parameter rules R1–R8 and amendments A1–A7**:
   `dev/roadmap/2026-10-29-parameter-rules.md` (board TASK-79 to TASK-86).
-- **Density coverage and exclusions**: `dev/roadmap/2026-10-29-density-scope.md`.
+- **Density coverage and exclusions** (Jonas: "cover all of extraDistr and
+  actuar"). Every density gets a fitter, an equivalent family or a recorded
+  exclusion. A family whose unrestricted MLE never exists still gets a fitter:
+  the coefficient that breaks the likelihood must be held, and the message says
+  why. Excluded: multivariate laws, discretization utilities, random-only
+  helpers and phase-type laws (many non-identified representations).
+  [Parity table](2026-10-28-new-distributions.md#reference-package-parity).
 - **Suggests trimmed** to jsonlite, testthat, knitr, rmarkdown; fGarch,
   logitnorm, nakagami and sads replaced by own d/p/q/r (TASK-76).
 
+## 2026-05-10
+
+- **`fatigue` uses the standard Birnbaum-Saunders estimate** (Jonas accepted the
+  regenerated goldens). The profiled shape is $\alpha^2=\bar x/\beta+\beta/H-2$ with
+  $H$ the harmonic mean. The inherited fitter left out the $-2$, so its estimate
+  was biased even in the limit. Commit 11c618afc.
+
 ## Earlier
+
 
 - **D1–D7** (escape policy, per-distribution layout, R argument names,
   cross-machine goldens, Nakagami shape, GED/SGED shape bound, mlhnorm and
@@ -717,8 +734,9 @@ Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/i
   the 2026-10-30 tolerance rule; D6 is now part of R5; D7's hnorm mapping
   (`extraDistr::dtnorm`) is superseded by C5 and the own d/p/q/r.
 - **R argument names follow CRAN** (`reltol`, `abstol`, `gradtol`,
-  `iterlim`, `<param>0`): `dev/roadmap/2026-10-28-cran-argument-names.md`.
-- **One folder per distribution**:
-  `dev/roadmap/2026-10-28-per-distribution-layout.md`.
-- **C++ core as source of truth**:
-  `dev/roadmap/2026-05-08-cpp-core-source-of-truth.md`.
+  `iterlim`, `<param>0`). Superseded by the 2026-11-07 rule of `tol` and
+  `iterlim` only.
+- **One folder per distribution** (2026-10-28), with one `README.md` as its
+  declarative source. The 2026-10-30 migration layout applies it per layer.
+- **C++ core as source of truth** (2026-05-08): fitting and probability code
+  lives in C++, and each language binding is a thin shell over it.

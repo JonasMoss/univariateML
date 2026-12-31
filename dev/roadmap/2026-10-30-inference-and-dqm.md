@@ -6,7 +6,7 @@ implemented by this plan. The inventory covers all 98 families; 69 remain
 unreviewed mathematically, and the other 29 have the conditional classifications
 below. These are model statements, not a certification of the current fitters.
 
-Extend the [package and documentation plan](2026-10-30-package-and-documentation.md)
+Extend the [family dossiers](../../univariateML-cpp/include/cppunivariate/distributions/README_SCHEMA.md)
 with an inference catalog indexed by free parameters, parameter regime and
 hypothesis. A family-wide yes/no label cannot capture regular submodels,
 singular information, nonregular nuisance parameters or integer coordinates.
