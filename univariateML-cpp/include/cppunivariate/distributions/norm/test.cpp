@@ -826,6 +826,7 @@ TEST_CASE("dyadic estimated normal window has a finite fit arbitrarily close to 
     const auto held = cppunivariate::tnorm_mle(mltest::as_span(x),cuts.first,cuts.second,1e-10,100,NAN,2);
     REQUIRE(held.status == cppunivariate::TnormStatus::Ok);
     CHECK(cppunivariate::outcome(held).certified);
-    CHECK(held.mean == 0);
+    // Zero by symmetry, up to rounding of the location step.
+    CHECK(std::abs(held.mean) <= 1e-12*held.sd);
   }
 }

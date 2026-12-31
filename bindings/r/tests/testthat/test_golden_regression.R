@@ -14,11 +14,13 @@ DISTRIBUTIONS_DIR <- Sys.getenv("UMVL_DISTRIBUTIONS_DIR", "")
 
 # Measured accuracy against independent references, not drift from our output.
 # See dev/research/evaluations/2026-11-09-golden-ref-port-report.md and its captures.
+# Six values also cover one-ulp maths library differences; see kGolden_* in
+# univariateML-cpp/tests/test_support.hpp (issue #127).
 GOLDEN_TOLERANCE <- c(
-  bbinom = 1e-15,
+  bbinom = 5e-15,
   beta = 1e-14, # 2026-11-15: summed logLik rounding at the returned point is 5.1e-15 relative (coefficients within 1.5e-15 of the 50-digit reference; ctrl-b2 report)
   betapr = 1e-11,
-  binom = 2e-16,
+  binom = 3e-15,
   bnbinom = 1.5e-13, # analytic Newton refinement; acc-allfree measurements
   burr = 2e-14,
   cauchy = 3e-12,
@@ -44,7 +46,7 @@ GOLDEN_TOLERANCE <- c(
   genbeta = 1e-14, # analytic Newton refinement
   gengamma = 5e-14, # 50-digit reference; worst coefficient relative error 8.5e-16
   geom = 5e-15,
-  gev = 1e-13,
+  gev = 3e-13,
   gompertz = 5e-13,
   gpd = 2e-15,
   gumbel = 2e-15,
@@ -53,7 +55,7 @@ GOLDEN_TOLERANCE <- c(
   ht = 1e-14, # analytic Newton refinement
   huber = 1e-12,
   hyper = 2e-16,
-  invburr = 1e-15,
+  invburr = 7e-15,
   invexp = 1e-15,
   invgamma = 2e-15,
   invgauss = 2e-15,
@@ -61,7 +63,7 @@ GOLDEN_TOLERANCE <- c(
   invpareto = 1e-10,
   invtrgamma = 1e-13,
   invweibull = 1e-14,
-  kumar = 5e-16,
+  kumar = 5e-15,
   laplace = 1e-15,
   lgamma = 2e-15,
   lgser = 5e-16,
@@ -128,7 +130,7 @@ GOLDEN_TOLERANCE <- c(
   zipf = 1e-13,
   zmbinom = 5e-16,
   zmgeom = 2e-15,
-  zmlogarithmic = 5e-17,
+  zmlogarithmic = 2e-15,
   zmnbinom = 1e-14, # analytic Newton refinement
   zmpois = 5e-15,
   ztbinom = 1e-15,

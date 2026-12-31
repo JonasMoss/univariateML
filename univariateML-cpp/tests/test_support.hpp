@@ -52,10 +52,14 @@ constexpr double kPareto4GoldenTol = 1e-8;
 // native GCC, double intermediates, R and WASM. See the TASK-149.1 report and
 // its retained captures. TASK-150.2.1 tightens eight families using the
 // 2026-11-10-acc-newton report. These empirical allowances are not error bounds.
-constexpr double kGolden_bbinom = 1e-15;
+// bbinom, binom, gev, invburr, kumar and zmlogarithmic allow about twice the
+// largest error over 600 fits with one-ulp perturbations of the maths library,
+// with and without fused multiply-adds: 2.6e-15, 1.2e-15, 1.4e-13, 3.2e-15,
+// 2.3e-15 and 6.3e-16 (issue #127, macOS arm64).
+constexpr double kGolden_bbinom = 5e-15;
 constexpr double kGolden_beta = 5e-15;
 constexpr double kGolden_betapr = 1e-11;
-constexpr double kGolden_binom = 2e-16;
+constexpr double kGolden_binom = 3e-15;
 // bnbinom: joint analytic Newton refinement; measured native/double/R/WASM reference error.
 constexpr double kGolden_bnbinom = 1.5e-13;
 constexpr double kGolden_burr = 2e-14;
@@ -87,7 +91,7 @@ constexpr double kGolden_genbeta = 1e-14;
 // gengamma: 50-digit reference; measured native relative coefficient error 8.5e-16.
 constexpr double kGolden_gengamma = 5e-14;
 constexpr double kGolden_geom = 5e-15;
-constexpr double kGolden_gev = 1e-13;
+constexpr double kGolden_gev = 3e-13;
 constexpr double kGolden_gompertz = 5e-13;
 constexpr double kGolden_gpd = 2e-15;
 constexpr double kGolden_gumbel = 2e-15;
@@ -97,7 +101,7 @@ constexpr double kGolden_hnorm = 2e-16;
 constexpr double kGolden_ht = 1e-14;
 constexpr double kGolden_huber = 1e-12;
 constexpr double kGolden_hyper = 2e-16;
-constexpr double kGolden_invburr = 1e-15;
+constexpr double kGolden_invburr = 7e-15;
 constexpr double kGolden_invexp = 1e-15;
 constexpr double kGolden_invgamma = 2e-15;
 constexpr double kGolden_invgauss = 2e-15;
@@ -105,7 +109,7 @@ constexpr double kGolden_invparalogis = 3e-15;
 constexpr double kGolden_invpareto = 1e-10;
 constexpr double kGolden_invtrgamma = 1e-13;
 constexpr double kGolden_invweibull = 1e-14;
-constexpr double kGolden_kumar = 5e-16;
+constexpr double kGolden_kumar = 5e-15;
 constexpr double kGolden_laplace = 1e-15;
 constexpr double kGolden_lgamma = 2e-15;
 constexpr double kGolden_lgser = 5e-16;
@@ -182,7 +186,7 @@ constexpr double kGolden_zip = 5e-15;
 constexpr double kGolden_zipf = 1e-13;
 constexpr double kGolden_zmbinom = 5e-16;
 constexpr double kGolden_zmgeom = 2e-15;
-constexpr double kGolden_zmlogarithmic = 5e-17;
+constexpr double kGolden_zmlogarithmic = 2e-15;
 // zmnbinom: analytic Newton correction; measured native/double/R/WASM reference checks.
 constexpr double kGolden_zmnbinom = 1e-14;
 constexpr double kGolden_zmpois = 5e-15;
