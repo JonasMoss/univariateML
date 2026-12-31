@@ -5,7 +5,7 @@
 Across the C++ research pilots, **222 configurations across 87 families**
 have native code. **167 configurations** have a Lean route for checking
 individual results. For CMP and CMB the interior replay covers integer
-dispersion. Both GPD fits support arbitrary held shapes. GEV location has replay only at shape −1.
+dispersion; noninteger dispersion has none (#90). Both GPD fits support arbitrary held shapes. GEV location has replay only at shape −1.
 All 55 configurations without Lean numerical replay use [FLINT Arb](../validation/rounding/native/arb64.md).
 Only the U1 rows use a common portable certificate format.
 

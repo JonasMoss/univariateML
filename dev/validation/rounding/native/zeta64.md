@@ -33,6 +33,8 @@ Lean uses telescoping instead. At $s\ge j+2$ for positive integer $j$,
 each series tail after $M$ terms is at most $M^{-j}$. This independent
 check is useful at high exponents. It does not verify the compiled code
 or the Euler–Maclaurin implementation.
+Interior fits with a cut below three have no Lean replay, because the
+bound needs $s\ge3$ (#90).
 
 Arb checked both cuts on six fits and 40 seeded samples. Three invalid
 inputs and an all-ones boundary complete the corpus. Lean accepted the

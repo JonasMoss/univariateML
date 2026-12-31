@@ -21,8 +21,8 @@ Three questions need separate evidence for each family and held mask.
 
 ## Lean certificate audit
 
-[Audit.lean](../validation/rounding/Audit.lean) lists 398 declarations.
-The [reproduction commands](../validation/rounding/README.md) build 88
+[Audit.lean](../validation/rounding/Audit.lean) lists 501 declarations.
+The [reproduction commands](../validation/rounding/README.md) build 136
 targets and their imports and print axiom dependencies. The recorded
 audit uses only subsets of `propext`, `Classical.choice` and `Quot.sound`.
 This check concerns those declarations. Read the hypotheses as well as

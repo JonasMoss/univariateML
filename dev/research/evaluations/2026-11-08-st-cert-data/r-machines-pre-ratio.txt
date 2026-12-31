@@ -1,2 +1,0 @@
-r-dev simbox
-r-full simbox

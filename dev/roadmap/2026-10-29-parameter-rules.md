@@ -136,7 +136,7 @@ Unsupported cases stop with the reason.
 | frechet | `lambda >= 1` | collapse, $c = \lambda$ | `mu` (inverse Weibull on $x - \mu$) |
 | ht | `nu >= 1` | collapse, $c = \nu$ | `mu` (the fixed-endpoint half-t) |
 | gev | `xi <= 1` | collapse, $c = 1/\xi$ | none (diverges with `mu` or `sigma` held, P0) |
-| gev, gpd | `xi >= -1` (now $-1/2$) | endpoint (attained by R7a) | none |
+| gev, gpd | `xi >= -1` | endpoint (attained by R7a) | none |
 | tlambda | `lambda >= -1` | collapse, $c = -1/\lambda$ | `mu`? |
 | tlambda | `lambda <= 1` | branch | none |
 | ged, sged | `nu >= 1` | spike, Laplace member | not `sd` (spikes when ties at the mean exceed 13.79 % of n, P0) |

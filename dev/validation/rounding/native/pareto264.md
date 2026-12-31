@@ -33,6 +33,11 @@ For $x=1+2^{-52}$, $m=s=1$ the fitted shape is just below
 $2^{52}+1/2$. A 100-bit absolute log enclosure did not settle that
 case. The replay uses 192 bits there.
 
+Exact midpoint ties occur for the scale at normal words. With shape held at
+one and a single observation, the fitted scale equals the excess, which lies
+halfway between consecutive doubles for $x=1$ and threshold $-2^{-53}$ or
+$-3\cdot2^{-53}$.
+
 ## Reproduction
 
 Run from this directory with Boost headers and the rounding dependencies.

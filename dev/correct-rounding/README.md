@@ -112,8 +112,8 @@ proposed words on acceptance. Failed checks remain inconclusive.
 Two strict score signs certify the single free word. A separate reflection
 test handles exact logistic centers when spread is held.
 
-The [native inventory](coverage.md) now covers **37 configurations across 21 families**.
-Five families have a joint fit and two one-free-parameter fits each. Ten
+The header-only API [fit64.hpp](../validation/rounding/native/fit64.hpp) covers **37 configurations across 21 families**.
+The full [native inventory](coverage.md) has 222 across 87. In the API, five families have a joint fit and two one-free-parameter fits each. Ten
 more families share 14 fixed-width fits. Six families share eight rational searches. The installed package retains its
 [existing accuracy contract](../design/accuracy-contract.md).
 
