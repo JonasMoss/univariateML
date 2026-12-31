@@ -208,9 +208,10 @@ interval must have relative width below $10^{-6}$. It assumes no global
 unimodality. Ambiguous arithmetic and unrepresentable reciprocals stop with
 `NumericalFailure`. If reciprocal rounding merges a nonconstant sample,
 the fit also stops numerically rather than declaring an unbounded likelihood.
-Proof-budget exhaustion stops with `CertificateBudget`;
-proposal exhaustion preserves `BfgsFailure`. The bindings transport
-structured stop details and never return the unchecked proposal.
+A certificate that does not close, for example because it exhausts its
+budget, keeps the converged fit and marks it uncertified. Proposal
+exhaustion preserves `BfgsFailure`. The bindings transport structured stop
+details.
 
 There is no additional density in the Hellinger closure. The weak closure
 on $[0,\infty)$ also contains point masses, including at zero.

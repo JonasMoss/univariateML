@@ -1,6 +1,6 @@
 # Entry 8: Student t. (a) escape to the normal as nu -> infinity for data
 # with sample kurtosis K <= 3 (necessary for the normal to be the global
-# supremum, ml-behaviour.tex Section "std"). (b) tie-collapse with free df:
+# supremum, std dossier, Details). (b) tie-collapse with free df:
 # a tie of multiplicity k with k > nu*(n-k) makes the likelihood unbounded
 # as the ordinary t scale collapses, even with nu *held*; free nu needs
 # only k > 2(n-k) for some held nu in (2, infinity) to hit that window.

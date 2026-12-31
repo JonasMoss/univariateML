@@ -148,8 +148,7 @@ inline FatigueResult fatigue_proposal_impl(span x, double tol, int maxit, bool s
   // (and self-consistent against) the buggy fitter. The AI-first
   // validation harness flagged it on 2026-05-10 by symbolically
   // deriving the score from the standard BS density and finding it
-  // ≈ 30 at the recovered α — see roadmap/2026-05-10-fatigue-cost-mismatch.md
-  // for the full investigation.
+  // ≈ 30 at the recovered α. See dev/roadmap/decisions.md, 2026-05-10.
   CPPUNIV_EXTENDED_REAL alpha_sq=CPPUNIV_EXTENDED_LITERAL(0.0,0.0L);
   for (auto v:x) {
     const CPPUNIV_EXTENDED_REAL d=(static_cast<CPPUNIV_EXTENDED_REAL>(v)-beta)/std::sqrt(static_cast<CPPUNIV_EXTENDED_REAL>(v))/std::sqrt(static_cast<CPPUNIV_EXTENDED_REAL>(beta));

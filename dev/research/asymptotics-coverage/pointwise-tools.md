@@ -823,6 +823,25 @@ python3 dev/tools/cloud-lean-check.py \
   UnivariateML.Family.GPD
 ```
 
+### GPD curvature with the threshold held
+
+Hold the threshold at zero, let the true endpoint be one and let $1<\alpha_0<2$, where $a=-\sigma/\xi$ and $\alpha=-1/\xi$. The negative log-likelihood Hessian in $(a,\alpha)$ has entries
+$$
+A=(\alpha-1)\sum_i(a-x_i)^{-2}-\frac{\alpha n}{a^2},\qquad
+B=\frac na-\sum_i(a-x_i)^{-1},\qquad C=\frac n{\alpha^2}.
+$$
+For every $H,\eta>0$ there are fixed $\delta,\rho>0$ such that almost surely, eventually,
+$$
+A\ge Hn,\qquad B^2\le\eta nA
+$$
+simultaneously for $|a-1|\le\delta$, $|\alpha-\alpha_0|\le\rho$ and $a>\max_i x_i$. Taking $\eta$ small makes the Hessian positive definite, so the log likelihood is strictly concave on this convex feasible box and has at most one stationary point there. This is eventual and local: it does not show that every global maximizer lies in the box.
+
+The band of distances $[\delta,2\delta)$ has probability $(2\delta)^{\alpha_0}-\delta^{\alpha_0}$, so its contribution to $n^{-1}\sum_i(a-x_i)^{-2}$ is of order $\delta^{\alpha_0-2}$, which is arbitrarily large. For the cross term, split at a distance $d$ and let $m$ count the near observations. Cauchy-Schwarz gives
+$$
+B^2\le4m\sum_i(a-x_i)^{-2}+(8+16/d^2)n^2.
+$$
+First choose $d$ to make $m/n$ small, then $\delta$ to make $A/n$ large. The Lean proof (`uniform_hessian_schur`, `uniform_hessian_positive`) was removed as unused in `ebc900809` and remains in its parent, in `dev/lean/Asymptotics/Endpoint/GPDJoint.lean`.
+
 ### One free endpoint
 
 Six fitting regimes now have global Lean proofs at all three rates.
@@ -1085,6 +1104,8 @@ to every global maximizing sequence.
 
 **Remaining work.** One regular two-endpoint beta fit and eight
 fixed-endpoint interiors remain in the local-to-global group.
+
+**Plugging in the extreme.** At a jump endpoint the sample extreme has error of order $n^{-1}$, so replacing the endpoint in the nuisance score is negligible at root-$n$ scale when the score has an integrable Lipschitz envelope. This does not by itself transfer the nuisance estimator's expansion. An asymptotically linear expansion at the known endpoint describes one maximizer; a small perturbation of the criterion can move the global maximum to another branch or let it escape. The transfer also needs consistency of the perturbed maximizer with a uniform local expansion, or an explicit formula that is stable in the endpoint. See [JumpReduction](../../lean/Asymptotics/Threshold/JumpReduction.lean).
 
 ### Regular coordinate fits
 

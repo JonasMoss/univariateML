@@ -17,7 +17,7 @@ cat("Pareto II, min = min(x) - eps, shape/scale free:\n")
 print(data.frame(eps = eps_grid, logLik = logliks_a))
 # Larger eps (0.1, 0.01, 0.001) shift the data into a regime where the
 # *delegate* Lomax fit itself has no MLE (the exponential-face escape of
-# Theorem 1, ml-behaviour.tex); unrelated to the threshold spike studied
+# lomax dossier, Details); unrelated to the threshold spike studied
 # here, so the grid starts below that boundary.
 
 ## (b) GPD with xi < -1 ---------------------------------------------------

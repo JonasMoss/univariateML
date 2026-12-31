@@ -2,6 +2,7 @@
 
 **Status:** banked idea, 2026-11-08 (Jonas: "the ultimate univariateML
 project"). Not scheduled; no implementation authorized by this entry.
+Type IV has its own [fitter](../../univariateML-cpp/include/cppunivariate/distributions/pearson4/README.md).
 
 ## Idea
 
@@ -211,11 +212,8 @@ Literature on type IV (ML, computation, software, the type V boundary):
 
 ## Trigger to revisit
 
-After the [quantile-defined families](2026-11-08-quantile-defined-families.md),
-or when the [ML-difficulties paper](2026-11-02-ml-difficulties-paper.md)
-wants one model exhibiting all failure types. Pearson type IV alone could
-come earlier as an ordinary family (ion-implantation profiles, skewed
-heavy-tailed returns).
+When the [ML-difficulties paper](2026-11-02-ml-difficulties-paper.md)
+wants one model exhibiting all failure types.
 
 ## Verification
 

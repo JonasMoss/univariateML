@@ -1,9 +1,8 @@
 # Skewed q-Gaussian
 
 **Status:** banked, 2026-11-11, after a quick survey; not scheduled. The
-symmetric location-scale family `qgauss` (Student t through the normal into
-Pearson II, shape $\eta = 1/\nu$) is planned separately as TASK-201 to
-TASK-203.
+symmetric location-scale family [`qgauss`](../../univariateML-cpp/include/cppunivariate/distributions/qgauss/README.md) (Student t
+through the normal into Pearson II, shape $\eta = 1/\nu$) has landed.
 
 Evidence labels: **[derived]** short calculation here, **[repo]** existing
 repository result, **[search]** search-result level only, full text not read.
@@ -80,7 +79,7 @@ two gamma variables with different shapes. [search]
 
 ## Trigger to revisit
 
-- `qgauss` (TASK-203) has landed, and a user or the
+- A user or the
   [ML-difficulties paper](2026-11-02-ml-difficulties-paper.md) wants one
   family that is skewed and runs from bounded support to heavy tails.
 - The Pearson system work needs a comparison along its symmetric axis.

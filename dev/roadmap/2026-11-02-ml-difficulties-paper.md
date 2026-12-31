@@ -35,8 +35,8 @@ grade (Lean, written proof, certified computation, simulation).
    lognormal corner); collapse at atoms and ties (Cauchy $2k<n$, NIG at mass
    $1/3$); integer parameters (hypergeometric, beta-binomial size);
    multimodality and exact ties (one-observation paralogistic). Material: the
-   sections below, `dev/research/ml-behaviour.tex`,
-   `dev/research/failure-gallery.tex`, `dev/research/showcase.md`.
+   sections below and
+   [paper material](../research/paper/material.md).
 4. **What software usually does, and how to read its failures.** The
    practical core.
    - Standard practice: a generic optimizer (`optim`, `nlminb`, L-BFGS-B) from
@@ -109,7 +109,7 @@ to (the two-outcome procedure).
 ## Material already in the repository
 
 - Existence statements and graded limits in all 99 dossiers (TASK-101.6.4.1),
-  `dev/research/ml-behaviour.tex` (closure, firmness grades).
+  [paper material](../research/paper/material.md) (closure) and the existence atlas.
 - Certificates (TASK-116, TASK-113, TASK-114, TASK-121): skellam, sn, dgamma,
   slash, ht, cauchy (geodesic convexity), cmb block bounds, hyper Poisson
   envelope.

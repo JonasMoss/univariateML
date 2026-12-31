@@ -3,7 +3,7 @@
 // Negative Binomial MLE. Newton on size (1D, hybrid-step convergence)
 // using the unique-counts trick to avoid recomputing digamma at duplicate
 // observations. A finite MLE exists iff the population-form variance
-// exceeds the mean (Aragon, Eberly and Eberly 1992); otherwise, including
+// exceeds the mean (proof and references in README.md); otherwise, including
 // equality, the profile likelihood increases to the Poisson limit and the
 // result is flagged Underdispersed (caller routes to mlpois). When Newton
 // leaves the domain or does not converge, the unique root of the profile

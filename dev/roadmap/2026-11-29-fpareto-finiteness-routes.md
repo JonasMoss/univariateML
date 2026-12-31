@@ -1,14 +1,12 @@
 # Feller–Pareto: routes to finiteness of stationary components
 
-Tracked in [#133](https://github.com/JonasMoss/univariateML/issues/133).
-
-Three base-atlas claims for `fpareto` rest on their written proofs because one step is not in Lean: the
-stationary set of the log likelihood has finitely many connected components. The claims are the `min` existence
-criterion and the `min+shape1` and `min+shape3` uniqueness claims, all for almost every sample (see
-[the proof plan](2026-11-28-proof-completion-plan.md#where-the-base-atlas-stands)). Four Lean passes stalled
-there, the last being lean-burrwit (TASK-573,
-[report](../research/evaluations/2026-11-28-lean-burrwit-report.md)). The written proofs get the step from
-o-minimality, via the definability of $\Gamma$ on $(0,\infty)$.
+**Status:** optional. [#133](https://github.com/JonasMoss/univariateML/issues/133) was closed as not planned.
+With `min` held, the finite component theorem has been in Lean since 2026-12-13
+([report](../research/evaluations/2026-12-13-fpareto-complete-lean-report.md)). For `min+shape1` and `min+shape3`,
+almost-everywhere uniqueness is in Lean, which is what the [stopping rule](decisions.md#2026-12-21) asks for.
+Finiteness of the stationary components there still rests on the written proof, which uses o-minimality via the
+definability of $\Gamma$ on $(0,\infty)$. The routes below were surveyed before the Lean proof for `min`. They
+matter if someone wants the last two in Lean.
 
 The prior-work search prior-ominimal (TASK-586,
 [report](../research/evaluations/2026-11-29-prior-ominimal-report.md)) mapped what exists and how long each

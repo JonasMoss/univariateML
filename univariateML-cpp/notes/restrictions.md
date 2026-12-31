@@ -4,7 +4,7 @@
 
 ### Policy: existence, not regularity
 
-R5 restricts a shape when the unrestricted family has no MLE for almost any sample, to make fitting possible. The restriction is chosen for existence, not to assert differentiability, finite information, or valid Wald inference. Even a restricted family can have exceptional tied samples or conditional problems without an MLE. The exact domain of proper laws and the domain used for fitting are distinct. [Parameter rules R5](../../dev/roadmap/2026-10-29-parameter-rules.md); [Section “Existence under holds and restrictions” of ML behaviour](../../dev/research/ml-behaviour.tex).
+R5 restricts a shape when the unrestricted family has no MLE for almost any sample, to make fitting possible. The restriction is chosen for existence, not to assert differentiability, finite information, or valid Wald inference. Even a restricted family can have exceptional tied samples or conditional problems without an MLE. The exact domain of proper laws and the domain used for fitting are distinct. [Parameter rules R5](../../dev/roadmap/2026-10-29-parameter-rules.md); [parameter rules](../../dev/roadmap/2026-10-29-parameter-rules.md).
 
 The dossier's `fit_domain` records the bound, mechanism, reason, and any held-set exemptions. It does not redefine the density's full parameter domain. A finite endpoint of the proper domain can be attained; a fitting restriction can also be attained, in which case the R interface flags the restricted fit. Exact bounds and held cases belong to the relevant dossier, and the generated table below reproduces their declarations. [Schema](../include/cppunivariate/distributions/README_SCHEMA.md).
 
@@ -12,11 +12,11 @@ The dossier's `fit_domain` records the bound, mechanism, reason, and any held-se
 
 ### Collapse (proved for the described paths)
 
-When a location approaches a value repeated $k$ times and scale $\sigma$ tends to zero, the likelihood can behave like $\sigma^{c(n-k)-k}$, with tail exponent $c>0$. A negative exponent gives an unbounded likelihood. Requiring $c\ge1$ prevents this strict divergence whenever fewer than half the observations coincide at the collapsing point; equality and larger ties need their own analysis. For example, Fréchet's free threshold and scale lead to the declared $\lambda\ge1$ fit bound. Holding its threshold changes the problem and is an explicit exemption. [Section “The collapse exponent: a weakest bound” of ML behaviour](../../dev/research/ml-behaviour.tex); [Fréchet dossier](../include/cppunivariate/distributions/frechet/README.md).
+When a location approaches a value repeated $k$ times and scale $\sigma$ tends to zero, the likelihood can behave like $\sigma^{c(n-k)-k}$, with tail exponent $c>0$. A negative exponent gives an unbounded likelihood. Requiring $c\ge1$ prevents this strict divergence whenever fewer than half the observations coincide at the collapsing point; equality and larger ties need their own analysis. For example, Fréchet's free threshold and scale lead to the declared $\lambda\ge1$ fit bound. Holding its threshold changes the problem and is an explicit exemption. [collapse exponent](../../dev/research/paper/material.md#collapse-why-the-common-bound-is-one); [Fréchet dossier](../include/cppunivariate/distributions/frechet/README.md).
 
 ### Spike (proved mechanism)
 
-GED can concentrate a spike at one observation as its shape $\nu\to0$. There is no weakest positive bound that eliminates this path in the stated design, so the fit is restricted at the named Laplace member $\nu=1$. Skew-GED has the corresponding restriction; holding standard deviation does not remove the spike. A finite bound chosen this way is a policy choice supported by the mechanism, not an assertion that every excluded value defines an improper density. [Section “No MLE at all: ged and sged” of ML behaviour](../../dev/research/ml-behaviour.tex); [GED dossier](../include/cppunivariate/distributions/ged/README.md).
+GED can concentrate a spike at one observation as its shape $\nu\to0$. There is no weakest positive bound that eliminates this path in the stated design, so the fit is restricted at the named Laplace member $\nu=1$. Skew-GED has the corresponding restriction; holding standard deviation does not remove the spike. A finite bound chosen this way is a policy choice supported by the mechanism, not an assertion that every excluded value defines an improper density. [GED dossier](../include/cppunivariate/distributions/ged/README.md#details); [GED dossier](../include/cppunivariate/distributions/ged/README.md).
 
 ### Branch (design choice)
 
@@ -24,7 +24,7 @@ Tukey lambda changes the character of its density beyond the principal branch. T
 
 ### Endpoint singularity (proved mechanism)
 
-For GPD and GEV, $\xi<-1$ can make the density diverge at a finite upper support endpoint. Moving that endpoint to the sample maximum makes the likelihood unbounded. Their declared lower fit bound is $\xi\ge-1$. R7a assigns an endpoint density by its limit from inside, allowing an attained proper boundary where appropriate; it does not cure the singularity below the bound. GEV also has a separate upper bound for a scale-collapse mechanism. [GEV dossier](../include/cppunivariate/distributions/gev/README.md); [GPD dossier](../include/cppunivariate/distributions/gpd/README.md); [Section “Spike, branch and endpoint” of ML behaviour](../../dev/research/ml-behaviour.tex).
+For GPD and GEV, $\xi<-1$ can make the density diverge at a finite upper support endpoint. Moving that endpoint to the sample maximum makes the likelihood unbounded. Their declared lower fit bound is $\xi\ge-1$. R7a assigns an endpoint density by its limit from inside, allowing an attained proper boundary where appropriate; it does not cure the singularity below the bound. GEV also has a separate upper bound for a scale-collapse mechanism. [GEV dossier](../include/cppunivariate/distributions/gev/README.md); [GPD dossier](../include/cppunivariate/distributions/gpd/README.md); [GPD dossier](../include/cppunivariate/distributions/gpd/README.md#details).
 
 ## Scope and exemptions
 

@@ -241,8 +241,8 @@ $-1276.3456581776477$, while every diagonal point has log likelihood below
 $-1276.4458273656892$. Compactness and symmetry therefore give at least two
 distinct labeled global maximizers. The
 [diagonal-exclusion reproducer](../../../../../dev/research/evaluations/2026-11-06-bnbinom-cert-data/nonuniqueness.py)
-uses monotone mass-ratio bounds on 861 log-shape segments and bounds both
-exterior tails. Its comparisons use 60-digit arithmetic with a $10^{-20}$
+uses monotone mass-ratio bounds on 431 terminal log-shape intervals (861 evaluated)
+and bounds both exterior tails. Its comparisons use 60-digit arithmetic with a $10^{-20}$
 absolute log-likelihood margin, conditional on computed comparisons rather
 than outward rounding. The witness need not itself be a maximizer. The
 [certification report](../../../../../dev/research/evaluations/2026-11-06-bnbinom-cert-report.md)

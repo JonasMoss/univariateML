@@ -114,6 +114,14 @@ loss equals $d^2/(2\sigma^2)+e^t(\exp(d)-1-d)$. The two half integrals
 use Gauss-Legendre panels scaled by curvature and the density at the
 mode. These are numerical approximations.
 
+Two findings from before the fitter was written may save time. A 40-node
+Gauss-Hermite rule centred at the mode stalls at errors of about
+$2$ to $4\times10^{-10}$ in the log pmf for small $k$ and moderate or large
+$\sigma$. A plain trapezoid rule reached $10^{-15}$ with 80 to 160 points in
+all five tested cases. For checking fits, `poilogMLE` is an independent
+reference with about six digits. `PLNmodels` maximizes a variational lower
+bound, so it is not a reference for the maximum likelihood estimate.
+
 For $n=\lfloor q\rfloor+1$ take an independent
 $Y=\log(\mathrm{Gamma}(n,1))$. Then $P(K>q)=P(X>Y)$. This identity
 also gives the Sichel tails. When the mode of $X$ is left of the mode

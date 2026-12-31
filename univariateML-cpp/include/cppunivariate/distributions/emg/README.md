@@ -100,8 +100,9 @@ existence:
     With all coefficients free, constant samples have unbounded likelihood.
     For nonconstant samples a finite maximum need not exist, because a
     normal or translated-exponential limit can compete with interior fits.
-    A complete existence criterion and joint uniqueness result are not
-    established. Holding $\lambda$ removes the normal escape; holding
+    A finite maximum exists exactly when a stationary value of the compact
+    shape profile is at least as large as both limiting values. Joint
+    uniqueness fails in general. Holding $\lambda$ removes the normal escape; holding
     $\sigma$ removes the translated-exponential escape. With both held,
     free location has a unique finite maximum. Other held subsets use
     conditional global bounds and their compatible limits; an unexcluded

@@ -173,7 +173,7 @@ The [family analysis](../../../../../dev/research/evaluations/2026-10-29-p0-locs
 
 Two equally frequent distinct values have a continuum of joint maxima. The fit selects their midpoint as location and half their distance as scale. An atom with more than half the sample mass instead gives unbounded likelihood. An atom with exactly half the mass gives a finite unattained supremum unless the sample has just those two equally frequent values.
 
-Holding location leaves a strictly decreasing scale score with one root exactly below the half-mass threshold. Holding positive scale prevents collapse, but the location likelihood can have several modes and several global maxima. The conditional location fit uses the interval certificate below. The joint fit uses safeguarded Newton steps with its separate geometric certificate.
+Holding location with at least one nonzero residual leaves a strictly decreasing scale score with one root exactly below the half-mass threshold. Holding positive scale prevents collapse, but the location likelihood can have several modes and several global maxima. The conditional location fit uses the interval certificate below. The joint fit uses safeguarded Newton steps with its separate geometric certificate.
 
 For held location, the log-scale score is
 `g(t) = -k + sum(tanh(log(abs(x-location))-t))`, summing over nonzero

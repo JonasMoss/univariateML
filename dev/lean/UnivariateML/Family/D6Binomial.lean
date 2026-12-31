@@ -16,7 +16,9 @@ The held-probability theorem compares the ordinary product likelihood on
 the positive-likelihood domain. For the all-free fit, the integer
 adjacent comparison and the profile graph are unconditional. The
 neighbor characterization still takes the strict middle comparison as
-a hypothesis. The arithmetic exclusion here covers positive integer
+a hypothesis, which is false for some samples
+(`BP1BinomialPeaks.peaks_177`). `MC2Binomial.all_free_finite_comparison`
+covers the general case. The arithmetic exclusion here covers positive integer
 means below the lower size.
 -/
 
@@ -296,7 +298,9 @@ private theorem no_adjacent_tie_at_integer_mean {n N c : ℕ} (hn : 0 < n) (x : 
 
 /-- The all-free profile reduction, with the integer outgoing comparison
 and the conditional neighbor characterization. The strict middle
-comparison and arithmetic tie exclusion are open in this module. -/
+comparison is a hypothesis and fails for some samples
+(`BP1BinomialPeaks.peaks_177`). The arithmetic tie exclusion is not proved
+here. -/
 theorem all_free_profile {n : ℕ} (hn : 0 < n) (x : Fin n → ℕ) :
     let L := fun p : ℕ × ℝ ↦ sampleLikelihood x p.1 p.2
     let W := {p ∈ parameterDomain | IsMaxOn L parameterDomain p}

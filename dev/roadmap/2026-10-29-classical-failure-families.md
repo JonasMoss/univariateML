@@ -1,7 +1,7 @@
 # Classical ML-failure families, and a failure gallery
 
 **Status:** skew-normal landed as `mlsn` (TASK-63) and skew-t as `mlst`
-(TASK-110); the q-Gaussian is planned (TASK-201 to TASK-203); the threshold
+(TASK-110), and the q-Gaussian as [`qgauss`](../../univariateML-cpp/include/cppunivariate/distributions/qgauss/README.md); the threshold
 families remain deferred. Recorded 2026-10-29.
 
 The univariate families most famous for failing maximum likelihood, which
@@ -34,15 +34,15 @@ Related, as illustrations of "removable" escapes (see the taxonomy below):
   the [literature check](../research/evaluations/2026-11-10-qgauss-lit-report.md)
   (TASK-184), by direct derivation that agrees with Smith's $\alpha > 2$
   criterion. The check added the critical case. The joint endpoint
-  asymptotics with the shape free are still open.) Planned as the
-  location-scale family `qgauss` (TASK-201 to TASK-203). Skewed variants are
+  asymptotics with the shape free are still open.) Landed as
+  `qgauss`. Skewed variants are
   banked in [skewed q-Gaussian](2026-11-11-skewed-q-gaussian.md).
 
 ## Failure gallery
 
 One entry per phenomenon, across all families: failure type, minimal
 reproducer sample, exact condition where known, profile-likelihood figure.
-Material: `dev/research/ml-behaviour.tex`, `dev/research/evaluations/2026-10-2*`.
+Material: `dev/research/paper/material.md`, `dev/research/evaluations/2026-10-2*`.
 
 Taxonomy (working version):
 

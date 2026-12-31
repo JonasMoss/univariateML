@@ -1057,8 +1057,9 @@ inline TrGammaResult trgamma_fixed_scale_log(span y,double logscale,double a,dou
     auto p=at(b*unit);
     return result(p,numerical?TrGammaStatus::IterationFailure:TrGammaStatus::Ok);
   }
-  // Fixed shape: strict concavity in q, with endpoint scores +infinity
-  // and negative infinity (unless every observation is at the scale).
+  // Fixed shape: strict concavity in q. The score starts at +infinity and
+  // ends negative (finite when no observation exceeds the scale), unless
+  // every observation is at the scale.
   if(!std::isnan(a)) {
     double lo=0,hi=1;
     auto p=at(hi);

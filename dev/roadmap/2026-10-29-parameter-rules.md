@@ -304,7 +304,7 @@ Each group is one Codex job, and the conformance list shrinks to zero.
 **P5, documentation.**
 - `README_SCHEMA.md` and CLAUDE.md "Adding a new distribution";
 - NEWS (all default changes in one list);
-- `dev/research/ml-behaviour.tex` (R5 mechanisms).
+- `dev/research/paper/material.md` (R5 collapse mechanism).
 
 ## Interaction with TASK-78 (own d/p/q/r for every family)
 

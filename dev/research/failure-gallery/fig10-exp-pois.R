@@ -1,6 +1,6 @@
 # Entry 10: escapes to a smaller-dimensional exponential family.
 # (a) Lomax -> exponential (kappa -> infinity, lambda*kappa fixed), exact
-#     profile gap from ml-behaviour.tex eq. (lomax-profile) and Theorem 1.
+#     profile gap from the lomax dossier, Details.
 # (b) negative binomial -> Poisson (size -> infinity, mean fixed).
 source("dev/research/failure-gallery/common.R")
 

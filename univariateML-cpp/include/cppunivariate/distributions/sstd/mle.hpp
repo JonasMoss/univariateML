@@ -463,7 +463,7 @@ inline HalfTFit best_half_t(const std::vector<double> &y,int maxit=200) {
 }  // namespace sstd_detail
 
 // The skew-t likelihood can be maximised on the boundary of the parameter
-// space (notes/ml-behaviour.tex). In mode/scale coordinates (c, a, b, nu),
+// space (README.md, Details). In mode/scale coordinates (c, a, b, nu),
 // xi = sqrt(b / a), the closure has three faces:
 //   nu -> inf        the two-piece normal (snorm, exact fit), whose own
 //                    xi -> inf / 0 corners are translated half-normals;

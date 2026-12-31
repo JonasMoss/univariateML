@@ -746,7 +746,7 @@ which are the real work.
   "$a^4$ seam"). The chart changes but the theorem is the same.
 
 *NIG apex (normal truth, all free; prediction only, status none).* From
-`dev/roadmap/2026-11-30-gh-family.md`:
+`2026-11-30-gh-family.md` (a former roadmap note, in git history):
 * *Chart.* Triangle coordinates $\chi$ at $\sqrt n$, $\xi$ at $n^{1/4}$. Use
   $(h_\chi,h_t)=(\sqrt n\chi,\sqrt n\xi^2)$ plus the normal location and scale, on
   $\mathbb R^3\times[0,\infty)$.

@@ -130,7 +130,7 @@ existence:
     With all coefficients free, the likelihood is unbounded for every nonempty
     sample. With $\mu$ held and all observations strictly above it, existence
     is exactly the Lomax existence criterion on the excesses. The exponential
-    limit may supply the supremum, and joint uniqueness is not established.
+    limit may supply the supremum, and joint uniqueness fails for some samples.
     Holding either shape or scale as well gives a unique finite estimate of
     the remaining coefficient. With positive scale and shape held, the lower
     endpoint power is one. The density decreases strictly with excess, so

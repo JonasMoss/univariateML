@@ -13,9 +13,8 @@ supremum, singular information or a limiting density at infinite parameters.
 Keep point estimation, finite-sample existence, consistency, optimization and
 valid uncertainty quantification separate.
 
-Coordinate this with the [inference plan](2026-10-30-inference-and-dqm.md),
-[failure-family plan](2026-10-29-classical-failure-families.md), and
-[package/documentation plan](2026-10-30-package-and-documentation.md).
+Coordinate this with the [inference plan](2026-10-30-inference-and-dqm.md)
+and the [failure-family plan](2026-10-29-classical-failure-families.md).
 Do not duplicate or supersede their classification and validation requirements.
 
 ## Closure-compatible coordinates

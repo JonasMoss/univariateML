@@ -31,7 +31,6 @@ are different kinds of evidence.
 | Self-contained R package | `just check-standalone` | self-containment under CRAN-like conditions | extended |
 | Quality harness on stored golden estimates, including likelihood, score, observed information and eight starts | `just quality` | independent numerical comparisons without rerunning the fitter | extended, needs Python tools |
 | Truth-table regeneration | `just dpqr-truth` | produces the oracle; rewrites tracked files | extended, needs Python tools |
-| Slow-oracle sweep | `dev/research/ml-behaviour-sweep.R` | independent optimizer on finite samples | historical, needs extraDistr |
 | C++ export without R; assembly reproducibility | `dev/tools/` scripts | portability; reproducibility | extended |
 | Existence, uniqueness and limit results | dossier `## Details`, [atlas and supplement](../research/existence-atlas/README.md), [board](../BOARD.md) | follow each claim to its proof | separate mathematical review |
 
@@ -336,17 +335,6 @@ test dispatch. The mathematical claim still needs its proof.
   the model definition. Python dependencies, including optional mpmath, SciPy,
   SymPy, NumPy and PyYAML, are listed in [pyproject.toml](quality/pyproject.toml).
   Run their own tests with `env PYTHONPATH=dev/validation python3 -m unittest discover -s dev/validation/quality -p 'test_*.py'`.
-- The historical [slow sweep](../research/ml-behaviour-sweep.R) fits seeded
-  ordinary and edge datasets and compares selected R density likelihoods with
-  six transformed-coordinate starts. It retains valid starts as candidates,
-  holds binomial/Zipf integer size, and flags escape magnitudes and likelihood
-  gaps; the threshold is in the script. It has no family selector, writes a
-  tracked report and `/tmp` results, and uses optional `extraDistr`; do not run
-  it casually. Its selected density can be our own implementation, so the
-  optimization is independent of the fitter but the objective need not be.
-  A higher feasible likelihood is a counterexample only in the same parameter
-  space; restrictions can explain a discrepancy. A clean sweep cannot certify
-  globality or existence. Use its dated results with [ml-behaviour.tex](../research/ml-behaviour.tex).
 
 For portability, `nice -n 10 bash dev/tools/standalone-export.sh`
 exports the C++ tree, audits includes and builds/tests without R in PATH;
