@@ -37,6 +37,12 @@ rd_link <- function(ref) paste0("[", ref, "()]")
 # roxygen treats a backtick span beginning with "r " as inline R. Emit
 # an Rd code macro for those literal spans, wherever dossier prose uses them.
 roxy <- function(lines) {
+  # Dossier links to the repository root or sibling distributions must
+  # still work after installation, when neither directory is on disk.
+  root <- "https://github.com/JonasMoss/univariateML/blob/main/"
+  siblings <- paste0(root, "univariateML-cpp/include/cppunivariate/distributions/")
+  lines <- gsub("](../../../../../", paste0("](", root), lines, fixed = TRUE)
+  lines <- gsub("\\]\\(\\.\\./(?=[a-z0-9]+/)", paste0("](", siblings), lines, perl = TRUE)
   lines <- gsub("`(r[[:space:]][^`]*)`", "\\\\code{\\1}", lines)
   paste0("#' ", lines)
 }
