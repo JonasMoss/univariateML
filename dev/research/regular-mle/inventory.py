@@ -117,7 +117,7 @@ for k in routes:
     group = [r for r in rows if r['route']==k]
     print(k,len(group),len(routes[k].split()),Counter(r['comparison'] for r in group))
 
-# Written ray verification in rays.md. These are alternative proofs on the
+# Written ray verification in applications.md. These are alternative proofs on the
 # existing charts, with exactly the same guards and comparison restrictions.
 ray_groups = {
     'moving coordinates and piecewise smooth roots': 'LPBJWQ',

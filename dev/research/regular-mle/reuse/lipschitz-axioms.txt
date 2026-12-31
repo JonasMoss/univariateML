@@ -1,5 +1,0 @@
-'Asymptotics.centeredWeightedScore' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Asymptotics.dominatedScore' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Asymptotics.ScoreIdentities.coord_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Asymptotics.ScoreIdentities.matrix' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Asymptotics.lipschitzScore' depends on axioms: [propext, Classical.choice, Quot.sound]

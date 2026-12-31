@@ -1,2 +1,0 @@
-'Asymptotics.Intrinsic.centered_of_reach' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Asymptotics.Intrinsic.FirstChart.centered' depends on axioms: [propext, Classical.choice, Quot.sound]

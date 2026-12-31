@@ -1,4 +1,0 @@
-'Asymptotics.Intrinsic.SquareModulus.gaussian' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Asymptotics.Intrinsic.SquareModulus.parameterLimit' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Asymptotics.Intrinsic.PointwiseChart.gaussian' depends on axioms: [propext, Classical.choice, Quot.sound]
-'Asymptotics.Intrinsic.RootPatch.parameterLimit' depends on axioms: [propext, Classical.choice, Quot.sound]

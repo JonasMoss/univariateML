@@ -1,4 +1,4 @@
-"""Reproduce the moving-endpoint power experiment in cdf-stress.md."""
+"""Reproduce the moving-endpoint power experiment in restricted-fits.md."""
 import math
 import numpy as np
 

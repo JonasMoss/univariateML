@@ -1,4 +1,4 @@
-"""Check row coverage and the two continuous pilot counterexamples in pilot.md."""
+"""Check row coverage and the two continuous pilot counterexamples in restricted-fits.md."""
 from collections import Counter
 import csv
 from pathlib import Path
