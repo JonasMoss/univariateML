@@ -8,7 +8,8 @@ set_option linter.style.header false
 
 ## Deviations
 This proves the arithmetic comparison. Sufficiency of the two neighbor
-tests and the exclusion at prime-power sizes require separate arguments.
+tests is false in general (`BP1BinomialPeaks.not_neighbor_rule_argmax`).
+The exclusion at prime-power sizes requires a separate argument.
 -/
 
 @[expose] public section
@@ -117,7 +118,8 @@ theorem adjacent_profile_le_iff {n N : ℕ} (hn : 0 < n) (x : Fin n → ℕ)
 /-- Strict quasiconcavity of the continuous-size profile, restricted to
 integer sizes, suffices for the two neighbor tests and for adjacency of
 distinct co-winners. The strict middle-point comparison is an explicit
-hypothesis here. -/
+hypothesis here. It fails for some samples: one zero and 177 copies of 100
+give strict peaks at sizes 100 and 103 (`BP1BinomialPeaks.peaks_177`). -/
 theorem neighbor_test_of_strict_middle {n : ℕ} (x : Fin n → ℕ)
     (hmid : ∀ a b c : ℕ, a ∈ feasible x → a < b → b < c →
       min (profile x a) (profile x c) < profile x b) :
