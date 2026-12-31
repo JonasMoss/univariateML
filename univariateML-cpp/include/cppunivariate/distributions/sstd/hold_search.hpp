@@ -487,10 +487,10 @@ inline Result fit(span x, bool student, double fm, double fs, double fn, double 
       double left=minscale>0 ? std::log(minscale) : -24;
       if(left>24) return inf;
       // The support constraint is closed; include its endpoint explicitly.
-      // Evaluate it at minscale itself: exp(log(minscale)) can round below the
-      // constraint, and for nu<1 a residual of one ulp costs far more than an ulp.
+      // For the GED evaluate it at minscale itself: exp(log(minscale)) can round
+      // below the constraint, and for nu<1 one ulp of residual costs about eps^nu.
       const double t=scan(at,left,24,96,maxit);
-      return std::min(minscale>0 ? evaluate(minscale,true) : at(left),at(t));
+      return std::min(!student && minscale>0 ? evaluate(minscale,true) : at(left),at(t));
     };
     if(hn) {if(accept(half(fn),side==1 ? 7 : 8,fn))out.face_detail=selected_half;}
     else {

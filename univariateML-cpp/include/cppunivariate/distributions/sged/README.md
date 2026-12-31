@@ -251,7 +251,6 @@ at that bound itself with the endpoint set to the observation. For $\nu<1$ a
 rounded endpoint can fall outside the support or lose about $\epsilon^\nu$,
 which used to leave constant samples without a reported face.
 
-
 Every coefficient may be held, singly or jointly; held values are returned
 exactly. Other conditional fits compare multistart interior searches with every
 reachable half-family and shape boundary, retaining the held mean and standard deviation
