@@ -14,6 +14,11 @@ versions of this page are in its git history.
   records 17 families across 175 free subsets. Regeneration checks both
   inventories and the historical PGW path assignments
   ([#151](https://github.com/JonasMoss/univariateML/issues/151)).
+- **Modifiers.** Full coverage of truncation and zero modification is a
+  [goal](COMPLETION.md#coverage-goal), not yet reached. The
+  [overview](research/existence-atlas/modifier-overview.md) covers the 88
+  atlas families; the 17 later ones and all asymptotics are missing
+  ([#179](https://github.com/JonasMoss/univariateML/issues/179)).
 - **d/p/q.** Every family is checked against its truth table. A hunt away from
   the tables in December 2026 found errors that the tables had missed; see
   [what was wrong and what is still open](validation/silent-failures/README.md).

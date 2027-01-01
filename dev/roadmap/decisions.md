@@ -7,6 +7,15 @@ entries, reports and code; this file is the index of what was chosen.
 Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues), not here.
 Finished roadmap notes were removed on 2026-12-31; entries that cite one as "in git history" name its file.
 
+## 2027-01-01
+
+- **Full coverage includes the modifiers.** Jonas: "we want full coverage
+  eventually", as a goal across all families. Zero modification and truncation
+  therefore count toward the [coverage goal](../COMPLETION.md#coverage-goal).
+  This ends the [November 28 parking](#2026-11-28) of the modifier atlas as a
+  matter of scope. It sets no date and does not hold up 2.0. See
+  [#179](https://github.com/JonasMoss/univariateML/issues/179).
+
 ## 2026-12-30
 
 - **Structural holds.** The [outcome rule](../COMPLETION.md#no-mle-or-unsupported)
