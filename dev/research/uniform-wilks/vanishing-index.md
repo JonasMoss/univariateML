@@ -1,6 +1,6 @@
 # One theorem for a vanishing index
 
-Part of [Uniform Wilks sets](README.md). [Simulation](check_index.py). Written 2027-01-01. Not reviewed.
+Part of [Uniform Wilks sets](README.md). [Simulation](check_index.py). Written 2027-01-01; reviewed once by an independent AI agent, corrections included.
 
 The [gamma](gamma.md) and the [Lomax](lomax.md) were done by hand. This chapter gives a condition on the family that replaces the hand work near the edge where the index tends to zero.
 
@@ -13,16 +13,16 @@ So far out $Y$ looks exponential with rate $a$, and $r_a$ describes the *knee* n
 **Conditions.**
 
 1. Every $f_a$ is log-concave, and $\sup_yf_a(y)$ is bounded below over $a>\bar a$.
-2. On $a\le\bar a$, $r_a(y)$ is finite and smooth in $(a,y)$, and $r_a,r_a',r_a''$ converge locally uniformly as $a\to0$, with limit $r_0$. Also $|\partial_a\partial_yr_a|\le C$.
+2. On $a\le\bar a$, $r_a(y)$ is finite and smooth in $(a,y)$, and $r_a,r_a',r_a''$ converge locally uniformly as $a\to0$, with limit $r_0$. Also $|\partial_a\partial_yr_a|\le C$ for all $y$ and $a\le\bar a$.
 3. There is a $g$ that bounds $r_a$, $|r_a'|$, $(r_a')^2$, $r_a''$, $|\partial_ar_a|$ and $|\partial_a^2r_a|$ at all $y+u$ with $|u|\le1$, for all $a\le\bar a$. It is bounded and integrable on $[0,\infty)$, and $\int_{-\infty}^0(1+y^2+g^2)e^{-ay-r_a}dy\le C$.
 
 Since $\log f_a$ is concave, $r_a$ is convex. With limit $0$ at $\infty$ it is nonnegative and nonincreasing.
 
-**Theorem 9.** Take $n$ independent observations with true index $a_0$. As $n\to\infty$ and $a_0\to0$, at any relative rates:
+**Theorem 9.** Take $n$ independent observations with true index $a_0$. As $n\to\infty$ and $a_0\to0$, at any relative rates, with *valid* meaning that the limit superior of the size is at most 5 percent:
 
 1. The statistic for $s$ satisfies $D_s=K+o_P(1)$, where $K$ is the statistic with the index known. So $\limsup P(D_s>c)\le e^{-c/2}$, and $5.99$ is valid for $s$. No smaller constant is, since $K\to\chi^2_2$ when $na_0\to0$.
 2. The statistic for $a$ tends to $\chi^2_1$, so $3.84$ is right for $a$.
-3. Part 1 also holds for every parameter $s+\rho(\log a)$ with $\rho$ Lipschitz.
+3. Part 1 also holds for every parameter $s+\rho(\log a)$ with $\rho$ Lipschitz. This cannot simply be dropped, see [below](#the-lipschitz-condition).
 4. At fixed $n\ge2$, $\liminf_{a_0\to0}P(D_s>c)\ge e^{-c(n-1)/(2n)}$. So a cutoff valid at sample size $n$ is at least $5.99\,n/(n-1)$.
 
 ## Which families
@@ -37,9 +37,9 @@ Since $\log f_a$ is concave, $r_a$ is convex. With limit $0$ at $\infty$ it is n
 | inverse Pareto | $-\log X$ | the same | scale |
 | normal plus exponential, $\sigma$ known | $X$ | $-\log\Phi(y-a)$ | location |
 
-The conditions are immediate in each row: $r_a$ and its derivatives decay exponentially or faster to the right, and to the left they grow at most like $e^{|y|}$ when $r_a$ does, and like $y^2$ otherwise. In the last row the mean is $s+1/a$, which is not of the form in part 3 and is not covered.
+The conditions are immediate in each row: $r_a$ and its derivatives decay exponentially or faster to the right. To the left they grow at most like $e^{|y|}$ for the gamma type, $|y|$ for the Lomax type and $y^2$ in the last row, and the factor $e^{-r_a}$ makes the integral finite. In the last row the mean is $s+1/a$, which is not of the form in part 3 and is not covered.
 
-**Not covered.** The knee must have a known shape. If a third parameter sets its width, as the power in GB2, Burr and the generalized gamma or $\sigma$ in the full EMG, then only the $O_P(na_0)$ observations at the knee inform about it, just as for $s$. It is then not known in the limit, and Theorem 7 does not apply. That case is open, and the cutoff may be larger. In the paralogistic the index itself sets the width.
+**Not covered.** The knee must have a known shape. If a third parameter sets its width, as the power in GB2, Burr and the generalized gamma or $\sigma$ in the full EMG, then only the $O_P(na_0)$ observations at the knee inform about it, just as for $s$. While $na_0$ stays bounded it is not known in the limit, and Theorem 7 does not apply. That case is open, and the cutoff may be larger. In the paralogistic the index itself sets the width.
 
 The theorem is about $a_0\to0$. Uniformity over a whole family also needs the other indices, as in [Case 2 for the Lomax](lomax.md#case-2-the-index-stays-away-from-zero).
 
@@ -51,21 +51,24 @@ Each $\ell_a$ is concave with $\ell_a(0)=0$. Taking the supremum over $s$ first 
 
 **Preliminaries.** Condition 3 gives $1/c_a=1/a+b(a)$ with $b=O(1)$, $b'=O(1/a)$, $b''=O(1/a^2)$. So $c_a/a\to1$ and $a^2(\log c_a)''\to-1$. Under the truth $a_0Z$ tends to a unit exponential, with all moments needed. For $g$ as in condition 3, $E\sum g(Z_i)\le C\lambda$.
 
+By condition 3 and Fatou $\int_{-\infty}^0e^{-r_0}<\infty$, so the convex nonincreasing $r_0$ is not constant, and $r_0\le g$ gives $r_0\to0$ at $\infty$, so it is not linear. By local uniform convergence of $r_a'$ and convexity there are $\delta,y_0>0$ with
+$$r_a(y)\ge\delta(-y-y_0)\quad\text{for all }y\text{ and all small }a.\tag{0}$$
+
 **Step 1. The index has the right order.** A log-concave density with maximum $h$ at $m$ satisfies
 $$f(x)\le h\,e^{1-h|x-m|}.$$
 Indeed, if $f(x)=he^{-t}$ then $f$ lies above the exponential interpolation between $m$ and $x$, so $1\ge h|x-m|(1-e^{-t})/t\ge h|x-m|/(1+t)$.
 
 So any fit whose density has height $h$ has log-likelihood at most $n\log h+n-h\sum|Z_i-m|$. Here $a_0n^{-1}\sum|Z_i-m|$ is at least its value at the sample median, which tends to $\log2$. The true parameters have log-likelihood at least $n\log a_0-n(1+o_P(1))$. Hence a competitor trails by order $n$ unless $c\le h/a_0\le C$. This holds for all competitors at once.
-By condition 1 and the preliminaries $h$ is of exact order $a$ for $a\le\bar a$ and bounded below otherwise. So every competitive $a$ has $\beta$ in a fixed compact $I\subset(0,\infty)$.
+Now $h\ge c_ae^{-r_a(0)}\ge ca$ for $a\le\bar a$, and $h$ is bounded below for $a>\bar a$ by condition 1. For small $a$ also $h\le Ca$, since (0) gives $-ay-r_a(y)\le\delta y_0$ on $y<0$ when $a\le\delta$. So every competitive $a$ has $\beta$ in a fixed compact $I\subset(0,\infty)$.
 
-**Step 2. The index at $s=0$.** In $\beta$, the second derivative of $N$ is $-n\{\beta^{-2}+o(1)\}$ plus at most $a_0^2\sum g(Z_i)=O_P(a_0^2\lambda)=o_P(n)$, uniformly on $I$. The score at $\beta=1$ has mean zero and variance $O(n)$. So
+**Step 2. The index at $s=0$.** In $\beta$, the second derivative of $N$ is $-n\{\beta^{-2}+o(1)\}$ plus at most $a_0^2\sum g(Z_i)=O_P(a_0^2\lambda)=o_P(n)$, uniformly on $I$. The score at $\beta=1$ has mean zero and is $-\sum a_0Z_i$ plus a constant, apart from $a_0\sum\partial_ar_{a_0}(Z_i)$, whose variance is $O(na_0^3)$. Since $a_0Z$ tends to a unit exponential with its second moment, the score over $\sqrt n$ tends to a standard normal by Lindeberg. So
 $$N(a)\le-cn(\beta-\hat\beta)^2\ \text{ on }I,\qquad \hat\beta-1=O_P(n^{-1/2}),\qquad -2N(a_0)\to\chi^2_1.$$
 
 **Step 3. The location has the right order.** With $R=M(1+1/\lambda)$ and $M$ large, $\ell_a(\pm R)<0$ for all $\beta\in I$. By concavity the maximizers over $s$ then lie in $[-R,R]$.
 
 - *Left.* $\ell_a(-R)\le-naR+\sum g(Z_i)\le-c\lambda R+C\lambda<0$.
-- *Right.* $\ell_a(R)=naR-\sum\{r_a(Z_i-R)-r_a(Z_i)\}$, and all terms of the sum are nonnegative. Since $f_a$ is integrable, $r_0$ is not constant. So there are $\delta,y_0>0$ with $r_a(y)\ge\delta(-y-y_0)$ for small $a$.
-  Each $Z_i\in[0,R/4]$ then contributes at least $\delta R/2$. As $a_0R\to0$, the number of them is binomial with mean at least $c\lambda R\ge cM$, so it is at least half its mean. Hence $\ell_a(R)\le C\lambda R-c\lambda R^2<0$.
+- *Right.* $\ell_a(R)=naR-\sum\{r_a(Z_i-R)-r_a(Z_i)\}$, and all terms of the sum are nonnegative.
+  By (0) each $Z_i\in[0,R/4]$ contributes at least $\delta R/2$. As $a_0R\to0$, the number of them is binomial with mean at least $c\lambda R\ge cM$, so it is at least half its mean. Hence $\ell_a(R)\le C\lambda R-c\lambda R^2<0$.
 
 **Step 4. Comparison.** By the bound on $\partial_a\partial_yr_a$,
 $$|\ell_a(s)-\ell_{a_0}(s)|\le C\lambda|\beta-1||s|.\tag{1}$$
@@ -84,14 +87,21 @@ So $D_s\le K+o_P(1)$. For the other direction use $\hat\beta$ and the maximizer 
 **Step 6. Other parameters.** For $\varphi=s+\rho(\log a)$ the null fits have $|s|\le C|\beta-1|$ on $I$. Fits with $|\beta-1|$ bounded away from $0$ still trail by order $n$, by Steps 2 and 4. For the rest, by (1) and condition 3, $N(a)+\ell_a(s)$ differs from $N(a)$ there by at most $O_P(\lambda|\beta-1|)$ if $\lambda<\infty$, and by $O_P(\sqrt\lambda)|\beta-1|+C\lambda(\beta-1)^2$ if $\lambda=\infty$.
 Both are $o_P(1)+o(n)(\beta-\hat\beta)^2$. So the null maximum is $o_P(1)$, as for $s$, and $D_\varphi=D_s+o_P(1)$.
 
-**Step 7. The corner.** Let $na_0\to0$ and let $Z_{(1)}$ be the smallest observation. Put $s=Z_{(1)}-b$ with $b$ fixed. The other observations are at distances of order $1/a_0$, so $\sum_ig(Z_i-s)\le g(b)+o_P(1)$, with $g$ taken nonincreasing on $[0,\infty)$; $\sup_ar_a$ is, and it is enough here.
+**Step 7. The corner.** Let $na_0\to0$ and let $Z_{(1)}$ be the smallest observation. Put $s=Z_{(1)}-b$ with $b$ fixed. Write $\bar r=\sup_ar_a\le g$, which is nonincreasing. With probability tending to one no $Z_i$ is negative. Given $Z_{(1)}$, the excess of each other observation then has density at most $Ca_0$, so
+$$\sum_i\bar r(Z_i-s)\le\bar r(b)+o_P(1),\qquad\text{since the others add at most }Cna_0\int_0^\infty\bar r\text{ in mean}.$$
 
-- *$n\to\infty$.* $\tfrac12K\ge\ell_{a_0}(s)\ge\lambda Z_{(1)}-\lambda b-g(b)-o_P(1)$, and $\lambda Z_{(1)}$ tends to a unit exponential. With $b\to\infty$ and Theorem 7, $K\to\chi^2_2$. This completes part 1.
-- *$n$ fixed.* Since $r_a\ge0$, the null maximum is at most $\sup_a\{n\log c_a-a\sum Z_i\}$. Inserting the same $s$ in the full likelihood gives
-$$D_s\ge2n\log\frac{\sum Z_i}{\sum(Z_i-Z_{(1)})}-2g(b)-o_P(1).$$
+- *$n\to\infty$.* $\tfrac12K\ge\ell_{a_0}(s)\ge\lambda Z_{(1)}-\lambda b-\bar r(b)-o_P(1)$, and $\lambda Z_{(1)}$ tends to a unit exponential. With $b\to\infty$ and Theorem 7, $K\to\chi^2_2$. This completes part 1.
+- *$n$ fixed.* For $a>\bar a$ the inequality of Step 1 bounds the log-likelihood by $n\log h+n-hS$ with $S=\sum|Z_i-\mathrm{median}|$ of order $1/a_0$ and $h\ge c$. That is at most $-c'/a_0$, far below the order $n\log a_0$ of the truth. For $a\le\bar a$ use $r_a\ge0$: the null log-likelihood is at most $n\log c_a-a\sum Z_i$, which peaks at $a$ of order $a_0$, where $c_a/a\to1$. So the null maximum is at most $n\log(n/\sum Z_i)-n+o_P(1)$. Inserting the same $s$ in the full likelihood gives
+$$D_s\ge2n\log\frac{\sum Z_i}{\sum(Z_i-Z_{(1)})}-2\bar r(b)-o_P(1).$$
   The ratio tends to $1+E/G$ with $E\sim\Gamma(1)$ and $G\sim\Gamma(n-1)$ independent, as in the [gamma corner](gamma.md#finite-samples). This is part 4. $\square$
 
-**The model behind the corner.** If the knee is a wall, $r=\infty$ on $y<0$ and $0$ on $y>0$, then $Z$ is a shifted exponential and $X$ a Pareto with unknown minimum. There $D_s=2n\log(1+E/G)$ exactly, for every $a_0$. Near $a_0=0$ all the families above look like this one.
+**The model behind the corner.** If the knee is a wall, $r=\infty$ on $y<0$ and $0$ on $y>0$, then $Z$ is a shifted exponential and $X$ a Pareto with unknown minimum. There $D_s=2n\log(1+E/G)$ exactly, for every $a_0$. When $na_0\to0$ all the families above look like this one.
+
+## The Lipschitz condition
+
+Let $\rho$ depend on $n$, or be steep at $a=0$, so that $\sqrt n\,a_0|\rho'|\to\tau$ while $na_0\to0$. In the shifted-exponential limit, with $T\sim\Gamma(1)$ and $u\sim N(0,1)$ independent,
+$$\tfrac12D_\varphi\to T-\max_{\tau w\le T}\{\tau w-\tfrac12(w-u)^2\}.$$
+For $\tau=0$ this is $\chi^2_2$. The size of $5.99$ is $5.17$ percent near $\tau=1$ and falls to $2.1$ percent at $\tau=4$ (simulation of the limit, $2\cdot10^7$ draws). So $5.99$ fails slightly. Moving the knee has the same effect: $Y=N(0,1)+\mathrm{Exp}(a)+\tfrac43a^{-3/4}$ is log-concave with the index as the only other parameter, but violates conditions 2 and 3.
 
 ## Simulation
 

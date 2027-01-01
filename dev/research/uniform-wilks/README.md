@@ -15,7 +15,7 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | Any shape, $d$ local coordinates | $\chi^2_d$ |
 | No Gaussian limit, [one-parameter exponential family](rare.md) | 7.38 at every $n$; at least 5.99 if there is an atom at an end |
 | [Location model, log-concave in $\theta\in\mathbb R^d$](location.md) | $\chi^2_{2d}$ at every $n$: 5.99 for a location, or for a scale with the other parameters known |
-| An index that may vanish, as $n\to\infty$ | 5.99 for the scale, if the index is the only other parameter and the log density is log-concave ([general theorem](vanishing-index.md); [gamma](gamma.md), [Lomax](lomax.md)) |
+| An index that may vanish, as $n\to\infty$ | 5.99 for the scale, if the density of its logarithm is log-concave, the index is the only other parameter and the part of the density that locates the scale keeps its shape ([general theorem](vanishing-index.md); [gamma](gamma.md), [Lomax](lomax.md)) |
 
 For a scalar parameter at 95 percent the second row gives
 
@@ -45,7 +45,7 @@ Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), 
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 11 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapters 8 and 12 are newer and unreviewed.
+The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 12 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
 The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open
