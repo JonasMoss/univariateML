@@ -2,7 +2,7 @@
 
 Part 1 simulates the Poisson limit for three knee shapes, part 2 fits the full
 three-parameter generalized gamma at finite n. They share only the peak interpolation.
-About a minute on four cores; with --all every cell of the table, about four.
+About two minutes on four cores; with --all every cell of the table, about six.
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -32,7 +32,7 @@ def limit(job):
     name, mu, reps, seed = job
     r, dr, k0, left = KNEES[name]
     rng = np.random.default_rng(seed)
-    lo = 0.25 * min(1.0, mu)
+    lo = 0.03 * min(1.0, mu) if mu <= 2 else 0.25  # wide knees matter when mu is small
     top = 6.0 / lo
     grid = np.exp(np.arange(np.log(lo), np.log(60.0), 0.15))
     size = int(mu * (top - left) + 7 * np.sqrt(mu * (top - left)) + 5)
@@ -168,7 +168,7 @@ def show(pool, f, jobs):
 ALL = (0.1, 1.0, 2.0, 4.0, 6.0, 8.0, 12.0, 24.0, 48.0)
 
 if __name__ == "__main__":
-    cells = ALL if "--all" in sys.argv else (0.1, 2.0, 4.0, 8.0)
+    cells = ALL if "--all" in sys.argv else (0.1, 1.0, 4.0, 8.0)
     for name in KNEES:
         print("d^2 / min(delta, delta^2), smallest and largest:", name, "%.3f %.3f" % separation(name))
     print("rejection at 3.84 and 5.99 in percent, 95% quantile: scale | width | both; last: % of fits at the lower grid end")

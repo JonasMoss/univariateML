@@ -39,7 +39,7 @@ Since $\log f_a$ is concave, $r_a$ is convex. With limit $0$ at $\infty$ it is n
 
 The conditions are immediate in each row: $r_a$ and its derivatives decay exponentially or faster to the right. To the left they grow at most like $e^{|y|}$ for the gamma type, $|y|$ for the Lomax type and $y^2$ in the last row, and the factor $e^{-r_a}$ makes the integral finite. In the last row the mean is $s+1/a$, which is not of the form in part 3 and is not covered.
 
-**Not covered.** The knee must have a known shape. If a third parameter sets its width, as the power in GB2, Burr and the generalized gamma or $\sigma$ in the full EMG, then only the $O_P(na_0)$ observations at the knee inform about it, just as for $s$. While $na_0$ stays bounded it is not known in the limit, and Theorem 7 does not apply. Simulation shows that the cutoff is then larger, about 6.5 to 7.1, see [the next chapter](lost-knee.md). In the paralogistic the index itself sets the width.
+**Not covered.** The knee must have a known shape. If a third parameter sets its width, as the power in GB2, Burr and the generalized gamma or $\sigma$ in the full EMG, then only the $O_P(na_0)$ observations at the knee inform about it, just as for $s$. While $na_0$ stays bounded it is not known in the limit, and Theorem 7 does not apply. Simulation shows that the cutoff is then larger, about 6.4 to 7.1, see [the next chapter](lost-knee.md). In the paralogistic the index itself sets the width.
 
 The theorem is about $a_0\to0$. Uniformity over a whole family also needs the other indices, as in [Case 2 for the Lomax](lomax.md#case-2-the-index-stays-away-from-zero).
 

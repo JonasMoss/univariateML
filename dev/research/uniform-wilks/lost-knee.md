@@ -1,8 +1,8 @@
 # Scale and knee width lost together
 
-Part of [Uniform Wilks sets](README.md). [Simulation](check_knee.py). Written 2027-01-01. Theorem 10 reviewed once by an independent AI agent, corrections included.
+Part of [Uniform Wilks sets](README.md). [Simulation](check_knee.py). Written 2027-01-01. Theorems 10 and 11 reviewed once by independent AI agents, corrections included.
 
-**Status.** [Theorem 10](#a-finite-cutoff) proves that a finite cutoff exists. [Theorem 11](#the-limit-model-is-right) proves the limit model (not reviewed). The numbers are simulated from that model and agree with full fits for all three families.
+**Status.** [Theorem 10](#a-finite-cutoff) proves that a finite cutoff exists. [Theorem 11](#the-limit-model-is-right) proves the limit model. The numbers are simulated from that model and agree with full fits for all three families.
 
 [Theorem 9](vanishing-index.md) needs a knee of known shape. In the transformed gamma, the Burr and the full ex-Gaussian a third parameter sets its width. When the index $a_0$ tends to zero, only the observations near the knee inform about the scale or the width, and there are $O_P(1)$ of them when $na_0\times\text{width}$ is bounded.
 
@@ -12,7 +12,7 @@ Part of [Uniform Wilks sets](README.md). [Simulation](check_knee.py). Written 20
 |---|---:|---:|
 | transformed gamma | 6.7 to 6.9 | 6.8 to 6.9 |
 | Burr, first shape vanishing | 6.5 to 6.6 | 7.0 to 7.1 |
-| ex-Gaussian | 6.5 to 6.6 | 6.9 to 7.0 |
+| ex-Gaussian | 6.4 to 6.6 | 6.9 to 7.0 |
 
 The excess is modest: $5.99$ has size at most about $7.6$ percent for the scale and $8.7$ percent for the width. With $3.84$ the size reaches $22$ and $24$ percent. The constants depend on the family, so there is no universal number as in Theorem 9.
 
@@ -33,26 +33,27 @@ For the transformed gamma $s$ maximizes out: $\sup_s\ell=\mu\{\kappa-1-\log(cS/\
 
 ## Simulation
 
-Size in percent of $3.84$ and $5.99$, and the 95 percent quantile of $D$. 6000 samples per cell, 1600 for $\mu\ge24$. The standard error is about $.3$ for a size of 5 percent and $.1$ for a quantile.
+Size in percent of $3.84$ and $5.99$, and the 95 percent quantile of $D$. 6000 samples per cell, 1600 for $\mu\ge24$. The standard error is about $.3$ for a size of 5 percent and $.1$ for a quantile, about twice that for $\mu\ge24$. `check_knee.py --all` prints these and further cells.
 
 | Family | $\mu$ | Scale: 3.84 | 5.99 | quantile | Width: 3.84 | 5.99 | quantile |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| transformed gamma | .1 | 10.7 | 2.9 | 4.99 | .2 | .0 | .67 |
-| | 1 | 17.9 | 4.9 | 5.93 | .4 | .0 | 3.07 |
-| | 2 | 21.6 | 6.7 | 6.43 | 13.1 | .3 | 4.52 |
+| transformed gamma | .1 | 9.9 | 2.7 | 4.89 | .4 | .1 | .67 |
+| | 1 | 17.7 | 4.4 | 5.82 | 1.0 | .3 | 3.14 |
+| | 2 | 21.4 | 6.6 | 6.48 | 12.8 | .4 | 4.54 |
 | | 4 | 20.2 | 7.4 | 6.74 | 21.9 | 5.2 | 6.05 |
 | | 6 | 17.1 | 6.8 | 6.70 | 19.9 | 6.9 | 6.50 |
 | | 8 | 14.8 | 6.1 | 6.41 | 17.4 | 7.4 | 6.86 |
 | | 12 | 9.8 | 3.9 | 5.30 | 11.8 | 5.4 | 6.17 |
 | | 48 | 5.2 | 1.5 | 3.90 | 5.0 | 1.3 | 3.83 |
-| Burr | .1 | 16.0 | 5.4 | 6.12 | .2 | .1 | .78 |
-| | 2 | 19.9 | 6.9 | 6.56 | 24.4 | 3.0 | 5.61 |
+| Burr | .1 | 14.6 | 5.2 | 6.09 | .3 | .0 | .78 |
+| | 2 | 18.8 | 6.8 | 6.56 | 24.0 | 2.8 | 5.56 |
 | | 4 | 14.5 | 5.2 | 6.11 | 19.7 | 8.3 | 7.09 |
 | | 8 | 8.8 | 3.5 | 5.04 | 9.3 | 4.0 | 5.32 |
 | | 48 | 5.2 | 1.4 | 3.87 | 4.2 | 1.3 | 3.57 |
-| ex-Gaussian | .1 | 14.8 | 5.6 | 6.16 | .2 | .0 | .46 |
-| | 2 | 20.3 | 6.7 | 6.55 | 11.9 | .4 | 4.31 |
+| ex-Gaussian | .1 | 15.8 | 5.1 | 6.04 | .4 | .1 | .47 |
+| | 2 | 20.1 | 6.2 | 6.37 | 11.5 | .4 | 4.29 |
 | | 4 | 17.9 | 6.0 | 6.35 | 24.0 | 4.9 | 5.97 |
+| | 6 | 16.2 | 5.8 | 6.32 | 21.9 | 8.7 | 6.83 |
 | | 8 | 13.5 | 5.3 | 6.10 | 18.1 | 8.0 | 7.01 |
 | | 48 | 5.2 | 1.6 | 3.87 | 5.1 | 1.4 | 3.87 |
 
@@ -182,19 +183,19 @@ and let $\Lambda_\infty^s,\Lambda_\infty^w,\Lambda_\infty^{sw}$ be $\chi^2_1,\ch
 
 **Theorem 11.** Let $n\to\infty$, $k_0\to0$ and $nk_0\to\mu\in[0,\infty]$.
 
-1. $(D_s,D_w,D_{sw})$ tends jointly to $(\Lambda_\mu^s,\Lambda_\mu^w,\Lambda_\mu^{sw})$ for finite $\mu$, and each separately for $\mu=\infty$.
+1. $(D_s,D_w,D_{sw})$ tends jointly to $(\Lambda_\mu^s,\Lambda_\mu^w,\Lambda_\mu^{sw})$ for finite $\mu$, and each separately for $\mu=\infty$, where they are functions of one normal vector.
 2. The statistic for the index tends to $\chi^2_1$, independent of these. The one for all three parameters tends to $\Lambda^{sw}_\mu+\chi^2_1$.
-3. The limit of $D_s$ also holds for $s+w_0\rho(\log a)$ with $\rho$ Lipschitz, and for $s-aw^2$, the normal mean of the ex-Gaussian.
+3. The limit of $D_s$ also holds for $s+w\,g(aw)$ with $g$ Lipschitz near $0$ and $g(0)=0$. With $g(k)=-k$ this is the normal mean of the ex-Gaussian. It need not hold for $s+\rho(\log a)$ as in Theorem 9: in units of the true width that shift is unbounded when the width tends to $0$.
 
 **Corollary.** The laws $\Lambda_\mu$ are weakly continuous in $\mu\in[0,\infty]$. Let $\bar c$ be the supremum over $\mu\in[0,\infty]$ of the 95 percent quantiles. Near the edge any $c>\bar c$ is valid, and no $c<\bar c$ is. So the table above estimates the smallest valid cutoff itself. What separates it from a proved number is simulation error and the grid in $\mu$.
 
-*Proof of the corollary.* For a sequence $\mu_m\to\mu$ choose $n_m$ and $k_m$ with $n_mk_m$ near $\mu_m$ and the law of $D$ within $1/m$ of $\Lambda_{\mu_m}$; Theorem 11 along this sequence gives continuity. Every sequence of truths has a subsequence with $nk_0\to\mu\in[0,\infty]$. By continuity and compactness $\sup_\mu P(\Lambda_\mu\ge c)$ is attained, and it is at most $.05$ for $c>\bar c$. For $c<\bar c$ some $\mu$ has $P(\Lambda_\mu>c)>.05$. $\square$
+*Proof of the corollary.* Truths with $w_0=0$ are limits of truths with $w_0>0$ at fixed $n$: the model converges in total variation, and $\ell$ at the truth and $\sup_{a,s}$ at width $w_0$ converge too. So their laws tend to $\Lambda_0$. For other truths and a sequence $\mu_m\to\mu$ choose $n_m$ and $k_m$ with $n_mk_m$ near $\mu_m$ and the law of $D$ within $1/m$ of $\Lambda_{\mu_m}$; Theorem 11 along this sequence gives continuity. Every sequence of truths has a subsequence with $nk_0\to\mu\in[0,\infty]$. By continuity and compactness $\sup_\mu P(\Lambda_\mu\ge c)$ is attained, and it is at most $.05$ for $c>\bar c$. For $c<\bar c$ some $\mu$ has $P(\Lambda_\mu>c)>.05$. $\square$
 
 ### Proof for finite $\mu>0$
 
 Scale as in the proof of Theorem 10, so $a_0=k_0$. Write $a=a_0(1+b/\sqrt n)$.
 
-**Step 1. Compactness.** For $\mu_n=na_0$ bounded, the sum in Step 5 of Theorem 10, taken only over $|b|>K$ or $\mu_n\delta>K$, tends to $0$ as $K\to\infty$, uniformly in $n$. So with probability near one $\ell<0$ outside $\mathcal K=\{|b|\le K,\ \mu_n\delta\le K\}$. The full supremum and every null supremum are at least $\ell=0$ at the truth, so all are reached inside $\mathcal K$.
+**Step 1. Compactness.** For $\mu_n=na_0$ bounded, take $\mu_1$ in the proof of Theorem 10 above all $\mu_n$, so that its Step 5 covers all near fits. The sum there, taken only over $|b|>K$ or $\mu_n\delta>K$, is at most some $\varepsilon(K)\to0$, uniformly in $n$. So with probability near one $\ell<0$ outside $\mathcal K=\{|b|\le K,\ \mu_n\delta\le K\}$. The full supremum and every null supremum are at least $\ell=0$ at the truth, so all are reached inside $\mathcal K$.
 
 **Step 2. The same points.** Let $T$ be large. The observations below $T$ form a binomial process with success probability $p=O(a_0)$. Its total variation distance to the Poisson process with the same intensity is at most $p$. That intensity,
 $$nf_0(u)=\mu_nC(a_0)e^{-a_0u-(1+\tau a_0)r(u)},$$
@@ -213,9 +214,9 @@ $$\ell=\Bigl(bG_n-\frac{b^2}2\Bigr)+L_\mu(s,w)+o_P(1)\quad\text{uniformly where 
 
 **Step 4. The index is independent.** Given the observations below $T$, which are $O_P(1)$ in number, the others are independent draws with $E(a_0z\mid z>T)=1+O(a_0)$ and variance tending to $1$. Since $\sqrt na_0=\mu_n/\sqrt n\to0$, $G_n$ tends to a standard normal $G$ given them, and the observations below $T$ change $G_n$ by $o_P(1)$. Let $n\to\infty$ and then $T\to\infty$.
 
-**Step 5. Suprema.** By (4) the full supremum is $\frac12G_n^2+\sup L_\mu+o_P(1)$. Holding $s$, $w$ or both, the supremum over the rest is $\frac12G_n^2$ plus the corresponding supremum of $L_\mu$. Holding the index removes $\frac12G_n^2$ and leaves $\sup L_\mu$. This gives parts 1 and 2; the suprema of $L_\mu$ are reached in a compact set, since each is the limit of suprema over $\mathcal K$ for every large $K$.
+**Step 5. Suprema.** By (4) the full supremum is $\frac12G_n^2+\sup L_\mu+o_P(1)$. Holding $s$, $w$ or both, the supremum over the rest is $\frac12G_n^2$ plus the corresponding supremum of $L_\mu$. Holding the index removes $\frac12G_n^2$ and leaves $\sup L_\mu$. This gives parts 1 and 2; the suprema of $L_\mu$ are finite and attained. Indeed Step 1 gives $P(\sup_{\mathcal K'\setminus\mathcal K}\ell\ge-1)\le C\varepsilon(K)$ for every larger compact $\mathcal K'$. By (4) at $b=0$ then $L_\mu<0$ outside $\mathcal K$ with probability at least $1-C\varepsilon(K)$, while $L_\mu=0$ at the truth and $L_\mu$ is upper semicontinuous.
 
-For part 3 the null set is $s=s_n(b,w)$ with $s_n\to0$ uniformly on $\mathcal K$: $|s_n|\le C|b|/\sqrt n$ for $s+\rho(\log a)$, and $|aw^2-a_0|\le C_Ka_0$ for $s-aw^2$.
+For part 3 the null set is $s=s_n(b,w)$ with $s_n\to0$ uniformly on $\mathcal K$: $|s_n|=|g(a_0)-w\,g(aw)|\le C_Ka_0$.
 
 - *Above.* $L_\mu$ is upper semicontinuous on $w\ge0$, because $r(y/w)$ is lower semicontinuous with the value $0$ at $y=w=0$ and the far sums are uniformly small. So $\limsup\sup_wL_\mu(s_n,w)\le\sup_wL_\mu(0,w)$.
 - *Below.* For each $w$, $L_\mu(s_n,w)\to L_\mu(0,w)$. For $w=0$ this uses that no $u_i$ equals $0$.
@@ -227,18 +228,18 @@ Use the scale of the smallest observation: $U=\mu_nu$, $S=\mu_ns$, $W=\mu_nw$. T
 - *Points.* The number below $T$ in this scale is binomial with $p=O(T/n)$. The intensity is $C(a_0)e^{-U/n-(1+\tau a_0)r(U/\mu_n)}$ and tends to $1\{U>0\}$ in $L^1(-\infty,T]$.
 - *Expansion.* $aw=(1+o(1))W/n$, so $n\log C(aw)\to\kappa W$, and $nas\to S$. At the truth $\sum r(u_i)$ has mean at most $C\mu_n\int re^{-r}\to0$. So (4) holds with $L_0$. As $n^{-1/2}\to0$, $G_n$ is independent as before.
 - *Width held.* Then $W=\mu_n\to0$. By upper semicontinuity $\limsup\sup_SL_0(S,\mu_n)\le\sup_SL_0(S,0)=U_{(1)}$. With $S=U_{(1)}-\varepsilon$ the limit is $U_{(1)}-\varepsilon$.
-- *Part 3.* $|S_n|\le\mu_nC|b|/\sqrt n$ and $\mu_n|aw^2-a_0|\le\mu_na_0+CW^2/n$ both tend to $0$.
+- *Part 3.* $|S_n|\le C\mu_na_0+C|W||aw|\le C\mu_na_0+CW^2/n\to0$.
 
 ### $\mu=\infty$
 
-Step 5 of Theorem 10 excludes $\delta>\delta_0/2$, and Step 4 gives $\xi=(b,v)=O_P(1)$ for all maximizers. It remains to show that on compacts
+The sum in Step 5 of Theorem 10 over $\delta>\delta_0/2$ has $j\ge\mu_n\delta_0/2-1$ and tends to $0$, which excludes these fits, and Step 4 gives $\xi=(b,v)=O_P(1)$ for all maximizers. It remains to show that on compacts
 $$\ell=\xi^\top\Delta_n-\tfrac12\xi^\top J\xi+o_P(1),\qquad \Delta_n\to N(0,J),\quad J=\begin{pmatrix}1&0\\0&J_0\end{pmatrix},\quad J_0=\int r'(u)^2\binom1u\binom1u^{\!\top}e^{-r}du.$$
 
 - *Pointwise.* By condition 2 and dominated convergence $\theta\mapsto\sqrt{H_\theta}$ is continuously differentiable in $L^2$ at the truth, and $x\mapsto\sqrt{\beta}e^{-\beta x/2}$ is as well. Hence $\sqrt n(\sqrt f-\sqrt{f_0})$ differs in $L^2$ from $\frac12\xi^\top g_n\sqrt{f_0}$ by $o(1)$, where $g_n$ holds the scores $1-a_0z$ for $b$ and $\mu_n^{-1/2}\sqrt n\{\psi+O(a_0)\}$ for $v$.
   The second moments of $g_n$ tend to $J$. The mixed ones are $O(\sqrt{a_0})$, since $E|\psi|=O(a_0)$. The fourth moment bound in Step 4 of Theorem 10 gives Lindeberg's condition, as $n^{-1}E|g_n|^4\le C(n^{-1}+\mu_n^{-1})$. Le Cam's expansion for triangular arrays then gives the claim at each $\xi$.
 - *Uniformly.* The bound $E\int_Qe^{\lambda\ell}|\nabla_\xi\ell|^4\le C$ makes $e^{\lambda\ell/4}$ bounded in probability in $W^{1,4}(Q)$. That space embeds in the Hölder functions of order $\frac14$, so $e^{\lambda\ell/4}$ is equicontinuous in probability and the pointwise limits are uniform. The limit is positive, so the same holds for $\ell$.
 
-$J_0$ is nonsingular because $(\sigma+\omega u)r'(u)$ is not identically zero. The three null hypotheses are linear in $\xi$, which gives the $\chi^2$ laws and the independence. In part 3 the null set is $\sqrt{\mu_n}\,s=O(\sqrt{a_0}\,|b|)+O(a_0|\xi|)$, which tends to the linear one. $\square$
+$J_0$ is nonsingular because $(\sigma+\omega u)r'(u)$ is not identically zero. All the null hypotheses are linear in $\xi$, which gives the $\chi^2$ laws and the independence. In part 3 the null set is $\sqrt{\mu_n}\,s=O(a_0|\xi|)$, which tends to the linear one. $\square$
 
 ## Open
 
