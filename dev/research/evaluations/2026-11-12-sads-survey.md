@@ -10,7 +10,7 @@ library; signatures and bodies read from the installed package.
 | `dpoig` (Poisson–gamma) | `nbinom` | covered |
 | `dpoix` (Poisson–exponential) | `geom` | covered |
 | `dpower` | `zeta` | covered |
-| `dzipf` | `zipf` | covered; defects in [KNOWN_ISSUES](../../KNOWN_ISSUES.md) |
+| `dzipf` | `zipf` | covered; defects in [the defect list](../upstream/defects.md) |
 | `dpareto`, `fitexp/gamma/lnorm/weibull/geom/nbinom` | same families | covered |
 | `dpoilog` | [TASK-195](../../roadmap/2026-11-11-poisson-lognormal.md) | banked |
 | `trunc=` on every fitter, `dtrunc` | zt families; [modifiers](../../roadmap/2026-11-11-zero-and-truncation-modifiers.md) | covered / planned |

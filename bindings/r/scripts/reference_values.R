@@ -95,7 +95,7 @@ families <- list(
   naka = list(pkg = "nakagami", cases = dpq_cases(
     "nakagami", "naka", seq(.01, 5, length.out = 25), seq(.01, .99, .07),
     list(shape = 1, scale = 2), 1e-10)),
-  # sads::qzipf is off by one (KNOWN_ISSUES.md), so only d and p.
+  # sads::qzipf is off by one (dev/research/upstream/defects.md), so only d and p.
   zipf = list(pkg = "sads", cases = list(
     reference_case("sads::dzipf", "dzipf", 1:10, list(N = 10, s = 1), "equal", 1e-12),
     reference_case("sads::pzipf", "pzipf", 1:10, list(N = 10, s = 1), "equal", 1e-12)))

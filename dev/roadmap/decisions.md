@@ -9,6 +9,13 @@ Finished roadmap notes were removed on 2026-12-31; entries that cite one as "in 
 
 ## 2027-01-01
 
+- **The package keeps the name `univariateML` for 2.0.** Jonas: "we keep name".
+  The breaking changes ship as a major version, and the affected packages get
+  patches instead of a second package with the old interface. The
+  [comparison](2026-11-23-revdep-and-package-name.md) lists them. Nothing has
+  been sent to their maintainers. See
+  [#128](https://github.com/JonasMoss/univariateML/issues/128).
+
 - **Full coverage includes the modifiers.** Jonas: "we want full coverage
   eventually", as a goal across all families. Zero modification and truncation
   therefore count toward the [coverage goal](../COMPLETION.md#coverage-goal).
@@ -612,7 +619,7 @@ Finished roadmap notes were removed on 2026-12-31; entries that cite one as "in 
 - **extraDistr and actuar dropped** (TASK-78.9, merge 8471607). The 66
   families that used them run on the package's own generated d/p/q/r;
   runtime repair registries deleted; Imports is Rcpp only. Defects found
-  in those packages stay on record in `dev/KNOWN_ISSUES.md` and
+  in those packages stay on record in [defects.md](../research/upstream/defects.md) and
   `dev/research/upstream/`. Supersedes the plan of 2026-10-29 to
   repair them at runtime.
 - **logitnorm's `...` dropped** from its d/p/q/r: the functions were never
