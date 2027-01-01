@@ -64,6 +64,18 @@ every maximizer. Label swaps of the same law do not count. A finite search
 procedure alone leaves uniqueness open. Exact real comparisons are allowed.
 See the [original decision](roadmap/decisions.md#2026-12-21).
 
+### Coverage goal
+
+The long-term goal is a settled answer to all three questions, the law closure
+and the asymptotics for **every family, hold set and modifier**, including
+zero modification and truncation with known or estimated bounds. A
+modified regime gets its own verdict. It does not inherit one from the base
+family, because conditioning on a window can add or remove limits. The
+[modifier overview](research/existence-atlas/modifier-overview.md) tracks the
+finite-sample questions. Modifier asymptotics have no
+inventory yet, only [a first note](research/asymptotics-coverage/truncation.md). See
+[#179](https://github.com/JonasMoss/univariateML/issues/179).
+
 ### Lean and board grades
 
 Read the [atlas](research/existence-atlas/overview.md) for the precise claims
