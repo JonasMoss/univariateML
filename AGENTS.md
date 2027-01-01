@@ -194,5 +194,5 @@ dimension (such as finite mixtures and categorical models) are out of scope.
 | `python3 dev/tools/check_links.py` | check local Markdown links |
 
 For Lean commands see the [Lean setup guide](dev/lean/README.md).
-See [project status](dev/STATUS.md), [known issues](dev/KNOWN_ISSUES.md)
+See [project status](dev/STATUS.md), [platform precision](dev/validation/platforms.md)
 and [decisions](dev/roadmap/decisions.md) for background.

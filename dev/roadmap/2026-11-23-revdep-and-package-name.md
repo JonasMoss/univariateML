@@ -1,8 +1,8 @@
 # Reverse dependencies and the 2.0 package name
 
 Tracked in [#128](https://github.com/JonasMoss/univariateML/issues/128).
-The author will decide whether the breaking changes ship under
-`univariateML` or as a separate package. The checks below compare the
+The breaking changes ship as `univariateML` 2.0, under the existing name
+([decided on January 1, 2027](decisions.md#2027-01-01)). The checks below compare the
 same downstream source code with two installed builds.
 
 ## Comparison on December 30, 2026
@@ -109,12 +109,10 @@ an MLE. No changes were sent upstream.
 
 ### Package name
 
-The recommendation for [#128](https://github.com/JonasMoss/univariateML/issues/128)
-is to keep the existing name for a major version if the affected packages
-can migrate together. Recheck kdensity first because it fails during
-installation and RealSurvSim imports it. If coordination proves
-impractical, a separate package would allow the interfaces to coexist.
-The author decides the name and release timing.
+The name stays. The affected packages have to migrate with the release, or
+CRAN will see them break. Start with kdensity, because it fails during
+installation and RealSurvSim imports it. Jonas decides when to release and
+what to send upstream.
 
 ## Reproducing the comparison
 

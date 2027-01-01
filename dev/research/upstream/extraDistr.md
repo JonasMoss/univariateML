@@ -425,7 +425,7 @@ extraDistr::qhnorm(-100, lower.tail = FALSE, log.p = TRUE)
 
 ### Skellam log density
 - **Reproducer:** `extraDistr::dskellam(0, 1000, 1000, log = TRUE)` → `NA`
-- **Status:** Returns `NA`; the KNOWN_ISSUES entry says it should be about -4.72, not NaN. This suggests the density computation itself has an issue.
+- **Status:** Returns `NA`; the [defect list](defects.md) says it should be about -4.72, not NaN. This suggests the density computation itself has an issue.
 
 ### Zero-inflated binomial quantile at boundary
 - **Reproducer:** `extraDistr::qzib(1, 10, 0.4, 1)` → `NA`

@@ -36,7 +36,7 @@ The initial full proxy run failed 12/922 distribution cases (57 assertions) and 
 
 ## Remaining differences and validation
 
-The Bhattacharjee fit is precision-dependent within the measured tolerance, and the gamma upper-tail helper returns NaN when its bound cannot be certified; see `dev/KNOWN_ISSUES.md`. The beta logit quantile returns NaN when a finite bracket cannot be represented or the bisection cannot certify its endpoint. The continued fraction also returns NaN if it does not converge. The inventory above identifies further unbounded input-domain and search-decision gaps: the test grid does not prove universal platform independence.
+The Bhattacharjee fit is precision-dependent within the measured tolerance, and the gamma upper-tail helper returns NaN when its bound cannot be certified; see [platform precision](../../validation/platforms.md). The beta logit quantile returns NaN when a finite bracket cannot be represented or the bisection cannot certify its endpoint. The continued fraction also returns NaN if it does not converge. The inventory above identifies further unbounded input-domain and search-decision gaps: the test grid does not prove universal platform independence.
 
 Final runs, all through `/tmp/umvl-cpu/run4` (`nice -n 10`, four build slots; BLAS/OpenMP one thread):
 

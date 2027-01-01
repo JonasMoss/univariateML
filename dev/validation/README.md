@@ -213,7 +213,7 @@ a family selector. Testthat reports failures, warnings, skips and passes.
   [reference_values.R](../../bindings/r/scripts/reference_values.R). Quantile
   comparisons allow more rounding drift than direct d/p values. These are
   independent implementation comparisons, subject to reference defects; see
-  [known issues](../KNOWN_ISSUES.md). Regeneration requires those optional R
+  [the defect list](../research/upstream/defects.md). Regeneration requires those optional R
   packages and rewrites tracked fixtures.
 - [Restricted fits](../../bindings/r/tests/testthat/test_restricted.R),
   [parameter infrastructure](../../bindings/r/tests/testthat/test_parameter_infrastructure.R),

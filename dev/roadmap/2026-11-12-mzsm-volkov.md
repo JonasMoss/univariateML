@@ -27,7 +27,7 @@ $$
 which the approximation replaces by $(1-n/J)^{\theta-1}$. The approximation
 fails at $y=J$, where the weight is $0$ for $\theta>1$ and infinite for
 $\theta<1$; that is the source of the sads defect recorded in
-[KNOWN_ISSUES](../KNOWN_ISSUES.md). If implemented, prefer the exact form and
+[the defect list](../research/upstream/defects.md). If implemented, prefer the exact form and
 check its concavity in $\theta$ separately (it is not an exponential family).
 
 **Caveat for any iid fit.** The $S$ species abundances of one sample sum to

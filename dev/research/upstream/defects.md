@@ -6,7 +6,7 @@ uses its own d/p/q/r, generated from the C++ core and checked against
 high-precision truth tables (`distributions/<id>/truth.json`); none of
 these packages is a dependency. The table is kept as a record of what was
 found, with a one-line reproducer each. Drafts for upstream reports:
-`dev/research/upstream/extraDistr.md` and `dev/research/upstream/actuar.md`.
+[extraDistr](extraDistr.md) and [actuar](actuar.md).
 
 VGAM was never used as a reference: it is unmaintained and its densities
 were unreliable (issue #52). sads, fGarch, logitnorm and nakagami were
@@ -61,75 +61,4 @@ dropped on 2026-10-29.
 | extraDistr 1.10.0.5 | `dbhatt`/`pbhatt` subtract rounded normal CDFs (log density `-Inf`, tails lost); no `qbhatt`; the help shows a CDF that is zero at `mu` | `extraDistr::dbhatt(10, log = TRUE)` is `-Inf`, should be -44.3213 |
 | nakagami 1.1.0 | `pnaka` is positive below the support | `nakagami::pnaka(-1, 2, 3)` is 0.144, should be 0 |
 
-Upstream trackers:
 nakagami is maintained by the univariateML author.
-
-## Platform precision (TASK-125)
-
-The [native macOS 15 arm64 run](https://github.com/JonasMoss/univariateML/actions/runs/52864050364/job/163652614909)
-at `117ecb380` passed all five Bhattacharjee groups and failed 13 of
-209 CTest groups overall. [#127](https://github.com/JonasMoss/univariateML/issues/127)
-tracks the affected platforms.
-The [run at `e6c650f63`](https://github.com/JonasMoss/univariateML/actions/runs/53028489575)
-passes all 209 on macOS and Ubuntu. The macOS failures were the compiler bug
-below, `sged` recovery that relied on a residual rounding to exactly zero, and
-tests that demanded more than rounding or the stopping rule allows.
-Windows failed 13 of 209 there, because of its maths library: MinGW's `lgamma`
-is wrong near 0, 1 and 2, and Microsoft's `exp` and `pow` have errors before
-Windows 11 24H2. [`core/libm.hpp`](../univariateML-cpp/include/cppunivariate/core/libm.hpp)
-describes the errors and avoids them. `exp` is replaced only where a search or a
-tail needs the smallest subnormal, so elsewhere a result of 4.9e-324 can still be
-0 on those Windows versions. Boost.Math still calls the library directly.
-MinGW also emulates `fma`, and the emulation is wrong for one product in ten. The
-toolchain of R on Windows links it, while the C++ run there got the exact one from
-Microsoft's library, so only the R tests failed (`betapr` and `gh`). `core/libm.hpp` now has
-a correctly rounded version.
-The [run at `f863dc6ed`](https://github.com/JonasMoss/univariateML/actions/runs/53067026861)
-passes all 210 groups on Windows 2022, macOS and Ubuntu.
-
-R on arm64 macOS has no `long double`, and its parser then rounds decimals of more than
-15 significant digits, or with a power of ten beyond 22, several times. `9e307` and
-`1.189927540977816e82` come out one or two places off. A concentrated sample turns
-that into a visible change of the estimate. The fits are right for the values they receive, but
-49 R checks compared them with references for the intended values. `assemble_package.R` therefore
-writes such literals in the tests as hexadecimal, which every R parses exactly.
-Anyone who types 17-digit data into R on those machines meets the same
-effect before the package sees the data; `jsonlite` and hexadecimal literals avoid it.
-Five more (`burr`, `pareto4`) met a tie at the Weibull seam that was reported as a numerical
-failure when rounding let the search drift far enough. It now stays a tie.
-The `nsbeta` golden was pinned tighter than the summation error of its log likelihood.
-[`r-no-long-double.R`](validation/r-no-long-double.R) runs the tests on Linux with that parser.
-
-A successful run of the double-width
-proxy on x86-64 cannot establish native arm64 results.
-
-Clang 19 for arm64 miscompiles the second derivatives in
-[`sstd/local_accuracy.hpp`](../univariateML-cpp/include/cppunivariate/distributions/sstd/local_accuracy.hpp)
-when its SLP vectorizer meets fused multiply-adds. The `st` Hessian then has a relative error of
-1.5e-4, the same wrong digits as AppleClang 17 in that run. Clang 18, Clang 20 and GCC 13 are correct, and
-address and undefined-behaviour sanitizers find nothing. The products there are kept unfused under Clang.
-Cross-compiling with `clang++-19 --target=aarch64-linux-gnu` and running under `qemu-aarch64-static`
-reproduces the failure and the fix on Linux. It does not reproduce Apple's maths library.
-
-In the [earlier proxy study](research/evaluations/2026-10-30-long-double-report.md),
-the three Bhattacharjee coefficients differed from the native 80-bit
-golden by at most 1.61e-8 relatively. The score norm was 5.73e-6 against
-the family's 1e-3 gate. Those measurements cover one dataset. Current
-C++ tests apply the separate coefficient check `kFitReferenceTol` as well
-as the platform-specific `kBhattGoldenTol` in
-[test_support.hpp](../univariateML-cpp/tests/test_support.hpp).
-The [R test](../bindings/r/tests/testthat/test_golden_regression.R)
-checks the coefficients at 1e-10 relatively in addition to the 2e-6
-joint check that includes the log likelihood.
-
-For an underflowed gamma upper tail, the asymptotic helper returns NaN if its
-remainder criterion cannot be met within one million terms. Platforms with a
-wider exponent range may instead evaluate such a tail directly. The double-width
-regression at shape `1e14`, argument `1e14 + 4e8` pins the NaN failure. There
-is no uniform accuracy or availability guarantee outside the tested parameter grid.
-
-Beta-coordinate quantile inversion reports NaN when it cannot represent a
-finite logit bracket or reduce it to adjacent floating-point values within its
-iteration budget. For example, log probability -1e308 and beta shape 1e-308
-have a logit outside the finite double range. It does not return a capped
-interior estimate in this case.

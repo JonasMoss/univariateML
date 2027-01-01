@@ -6,7 +6,7 @@ expect_warning(
 )
 
 ## qml inverts pml: F(q - 1) < p <= F(q). sads::qzipf 0.6.5, the former
-## reference, is off by one (KNOWN_ISSUES.md).
+## reference, is off by one (dev/research/upstream/defects.md).
 test_that("qml for zipf is the discrete inverse of pml", {
   fit <- .modifier_zipf(corbet)
   p <- c(0, 0.1, 0.4, 0.5, 0.9, 0.995, 1)

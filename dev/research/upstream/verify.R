@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# Verification script: test all extraDistr and actuar defects from KNOWN_ISSUES.md
+# Verification script: test all extraDistr and actuar defects from defects.md
 # Usage: Rscript verify.R > verify.out 2>&1
 
 suppressPackageStartupMessages({
