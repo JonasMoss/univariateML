@@ -87,6 +87,19 @@ a correctly rounded version.
 The [run at `f863dc6ed`](https://github.com/JonasMoss/univariateML/actions/runs/53067026861)
 passes all 210 groups on Windows 2022, macOS and Ubuntu.
 
+R on arm64 macOS has no `long double`, and its parser then rounds decimals of more than
+15 significant digits, or with a power of ten beyond 22, several times. `9e307` and
+`1.189927540977816e82` come out one or two places off. A concentrated sample turns
+that into a visible change of the estimate. The fits are right for the values they receive, but
+49 R checks compared them with references for the intended values. `assemble_package.R` therefore
+writes such literals in the tests as hexadecimal, which every R parses exactly.
+Anyone who types 17-digit data into R on those machines meets the same
+effect before the package sees the data; `jsonlite` and hexadecimal literals avoid it.
+Five more (`burr`, `pareto4`) met a tie at the Weibull seam that was reported as a numerical
+failure when rounding let the search drift far enough. It now stays a tie.
+The `nsbeta` golden was pinned tighter than the summation error of its log likelihood.
+[`r-no-long-double.R`](validation/r-no-long-double.R) runs the tests on Linux with that parser.
+
 A successful run of the double-width
 proxy on x86-64 cannot establish native arm64 results.
 

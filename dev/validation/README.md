@@ -616,6 +616,14 @@ compile `mingw-w64-crt/math` of MinGW-w64 v11.0.1 and link it first with
 `-Wl,--allow-multiple-definition`. This reproduced the `betapr` and `gh` failures
 of the R package exactly, and both disappear with `libm::fma`.
 
+## R without long double
+
+[`r-no-long-double.R`](r-no-long-double.R) runs R tests on Linux with the number parser
+that R has on arm64 macOS. Given the test sources under `bindings/r/`, it reproduces the 49
+parsing failures of the macOS job in
+[run 53117295022](https://github.com/JonasMoss/univariateML/actions/runs/53117295022), family by family;
+the assembled tests pass. It imitates the parser only, not Apple's maths library.
+
 ## Fit snapshot
 
 `fit-snapshot.py` records what every fitter returns on a fixed set of hard
