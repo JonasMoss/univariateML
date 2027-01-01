@@ -41,7 +41,7 @@ Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), 
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 1 to 6 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapters 8 and 9 are newer and unreviewed.
+The proofs are written and none are in Lean. Chapters 1 to 6 and 9 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
 The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open

@@ -54,6 +54,8 @@ def statistics(n, a, reps):
 if __name__ == "__main__":
     al = np.logspace(-6, 3, 400)
     assert np.all((m(al) > 0.5) & (m(al) < 1 + 1e-9))
+    b = np.logspace(-2, 4, 300)
+    assert np.all(1 / np.expm1(2 * k(b)) <= b * (1 - m(b)) / m(b))  # reduction at n = 2
     lams = np.logspace(-5, 3.5, 90)
     for c in (0.1, 1.0, CRIT1, CRIT2, 12.0):
         t = np.array([tail(c, x) for x in lams])
