@@ -1,10 +1,11 @@
 """Numerical checks for criterion.md and faces.md. Needs numpy and scipy; under a minute."""
-import itertools
 import sys
 
 import numpy as np
 from scipy.optimize import brentq
 from scipy.stats import chi2, norm
+
+from polyhedra import size
 
 rng = np.random.default_rng(1)
 node, wt = np.polynomial.legendre.leggauss(80)
@@ -76,25 +77,7 @@ for r in (0, .5, .7071, 2 / 7**.5, .8, .9, .95, .99, 1):
     print(f"  {r:.4f}  {max(at_edge(r, C95), .05):.4f}  {cut(lambda c: max(at_edge(r, c), chi2.sf(c, 1)), .05):.2f}")
 
 
-# ---- simulated polyhedra, projection by enumerating active faces ----
-def dist2(G, A, b):
-    best = np.full(len(G), np.inf)
-    for r in range(len(A) + 1):
-        for S in map(list, itertools.combinations(range(len(A)), r)):
-            P = G - (G @ A[S].T + b[S]) @ np.linalg.pinv(A[S] @ A[S].T) @ A[S] if S else G
-            ok = (P @ A.T >= -b - 1e-9).all(1)
-            best = np.minimum(best, np.where(ok, ((G - P)**2).sum(1), np.inf))
-    return best
-
-
-def size(nu, b, c, n):
-    """nu: unit face normals, truth at the origin, slacks b >= 0; interest is the first coordinate."""
-    G = rng.standard_normal((n, nu.shape[1]))
-    g, u = G.copy(), nu.copy()
-    g[:, 0] = u[:, 0] = 0
-    return np.mean(G[:, 0]**2 + dist2(g, u, b) - dist2(G, nu, b) > c)
-
-
+# ---- simulated polyhedra ----
 nu = np.array([[.95, np.sqrt(1 - .95**2), 0, 0, 0]])
 check("one face in five dimensions, rho=.95", size(nu, np.zeros(1), C95, 400000), at_edge(.95, C95), .0015)
 for m in (2, 3):

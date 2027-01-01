@@ -61,6 +61,27 @@ parameters. Since $\rho$ is a continuous function of the truth, $c(\hat\rho)$ al
 | Size of the cutoff 3.84 | .0500 | .0500 | .0502 | .0505 | .0521 | .0544 | .0583 | .0616 |
 | 95 percent cutoff $c(\rho)$ | 3.84 | 3.84 | 3.85 | 3.86 | 3.92 | 4.00 | 4.13 | 4.23 |
 
+### A quick test: one value on the face
+
+Let the closure have regular local coordinates $(b,\eta)$ with the face at $b=0$.
+
+**Proposition 3.** Suppose that near the face every level set of the interest parameter is a graph $b=\beta(\eta)$ with $\beta>0$, and that
+$\nabla\beta\to0$ uniformly, for $\eta$ in a compact set, as the level sets approach the face. Then along truths tending to the face, $D$ is asymptotically at most $\chi^2_1$ in distribution.
+
+*Proof.* Let the truth be at $(b_n,\eta_n)$ with $b_n\to0$. At the scale $n^{-1/2}$ the level set through it is a graph whose slope tends to zero, so it converges to the line parallel to the face through the truth. The local set
+is a half-plane containing that line. Projection onto the line stays in it, and Theorem 1 applies. $\square$
+
+The assumption says that the parameter takes a **single value on the whole face**, possibly infinite, and approaches it regularly. A sufficient condition is $g(\psi)=b\,u(b,\eta)$ for a monotone $g$ and a smooth $u>0$:
+the gradient $(u+bu_b,\,bu_\eta)$ tends to $(u,0)$. This covers shapes that diverge at the face, such as the degrees of freedom of a t family.
+
+For the truncated normal mean, $-1/(2\mu)=b/|\theta_1|$ with $b=-\theta_2$. So $u=1/|\theta_1|$, which is fine on a half-line after scaling. On a bounded window it blows up at the uniform law $\theta_1=0$.
+
+So with one face nearby there are three cases for a scalar:
+
+1. one value on the face: $3.84$,
+2. varies along the face, uncorrelated with the distance to it: $3.84$,
+3. varies and is correlated: $c(\rho)$, at most $4.23$.
+
 **The jump at $|\rho|=1$.** Nearly parallel is the worst case and exactly parallel is harmless. What matters is whether the null line meets the face at a local distance. For the truncated normal mean it
 does so at the uniform law, which breaks Wilks on a bounded window. On a half-line the corresponding point is missing from the closure, so Wilks holds.
 
@@ -70,16 +91,8 @@ See [Several boundaries at once](faces.md). With $m$ faces the sharp worst-case 
 
 ## Edges in our families
 
-These concern the edge only. A uniform statement over a whole family needs (R) at every other limit too.
+The [survey](survey.md) goes through the package. Three calculations by hand:
 
-| Model → edge | Interest | $\rho$ at the edge | Wilks there |
-|---|---|---:|---|
-| Gompertz → exponential | $b$ | boundary coordinate | valid |
-| Gompertz → exponential | $a$ | $-1/\sqrt2$ | size $5.02\%$ |
-| negative binomial → Poisson | mean | $0$ | valid |
-| Student t → normal | location, or SD | $0$ | valid |
-| Student t → normal | ordinary scale $\sigma$ | $-2/\sqrt7$ | size $5.03\%$ |
-
-*Calculations.* At the unit exponential the Gompertz scores are $1-x$ for $a$ and $x-x^2/2$ for $b$, with information $\begin{pmatrix}1&1\\1&2\end{pmatrix}$. At the standard normal the scores for
+At the unit exponential the Gompertz scores are $1-x$ for $a$ and $x-x^2/2$ for $b$, with information $\begin{pmatrix}1&1\\1&2\end{pmatrix}$. At the standard normal the scores for
 $\log\sigma$ and $1/\nu$ are $z^2-1$ and $(z^4-2z^2-1)/4$, with information $\begin{pmatrix}2&2\\2&7/2\end{pmatrix}$. To first order $\log\mathrm{SD}=\log\sigma+1/\nu$, whose estimate is uncorrelated with that of $1/\nu$.
 For the negative binomial the mean and size are information-orthogonal. Location follows by symmetry.

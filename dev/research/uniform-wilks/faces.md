@@ -18,7 +18,7 @@ in every case of the table.
 | 95 percent | 4.23 | 6.25 | 8.02 | 9.66 | 11.23 | 18.41 |
 | 99 percent | 7.29 | 9.64 | 11.68 | 13.55 | 15.33 | 23.37 |
 
-**What counts as a face.** Only constraints active at the local scale count. One whose normal is orthogonal, in the information metric, to the interest directions and to all
+**What counts as a face.** Only constraints active at the local scale count. A smooth curved boundary looks flat there, so it is one face. One whose normal is orthogonal, in the information metric, to the interest directions and to all
 the other face normals splits off and cancels. So $m$ is the number of faces that are linked to the interest parameter through correlations. The number of nuisance parameters does not matter.
 
 ## What the worst case looks like
@@ -119,4 +119,4 @@ The constant is the price of knowing only the number of faces. With more informa
 - if Theorem 1 of [the criterion](criterion.md#case-1-no-correction) applies there, no correction is needed, and
 - the distances to the faces cannot be estimated consistently. They can only be bounded, as Cavaliere et al. ([2025](https://arxiv.org/abs/2507.19603)) do.
 
-In 80 random configurations for each of $m=2,3$, the largest simulated size at the cutoff above was $4.7\%$ and $4.3\%$. Values near $5\%$ need the near-parallel construction.
+In 80 random configurations for each of $m=2,3$, including nearly parallel faces, no simulated size at the cutoff above exceeded $5\%$ by more than the simulation error.

@@ -27,8 +27,9 @@ For a scalar parameter at 95 percent the second row gives
 1. [The criterion](criterion.md): setup, when no correction is needed, one face and its correlation, edges in our families.
 2. [Several boundaries](faces.md): the sharp bound and its proof.
 3. [Worked example](truncated-normal.md): the truncated normal over its whole parameter space.
+4. [Survey](survey.md): which of our families need which cutoff. At regular edges $3.84$ is nearly right everywhere.
 
-Checks: [faces](check_faces.py) and [truncated normal](check_truncated_normal.py), each under a minute.
+Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py) and [survey](survey.py), each under a minute.
 
 ## Status
 
@@ -38,8 +39,8 @@ All proofs are written, none are in Lean, and nobody has reviewed them independe
 
 Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 
-- Curved or infinitely many faces: is $\tfrac12\chi^2_{d-1}+\tfrac12\chi^2_d$ the sharp bound for convex sets in $d$ local coordinates?
-- Which of our families have limit experiments with two or more faces?
+- Tips that are not made of finitely many flat sides, such as a zero covariance matrix: is $\tfrac12\chi^2_{d-1}+\tfrac12\chi^2_d$ the sharp bound for convex sets in $d$ local coordinates?
+- The edges the survey left unclassified, and a check of the GB2 lognormal corner.
 - Cutoffs that use the estimated information matrix and distances, compared with the constant above.
 - The whole parameter space of a base family. Gompertz is the natural first one.
 - Estimated truncation bounds.
