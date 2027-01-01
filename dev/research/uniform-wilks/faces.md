@@ -121,7 +121,7 @@ normals across the ray and $(Z_2^+)^2$ along it. Its tail is $\kappa_{m+k}$. $\s
 $C_0$, and a supporting half-space at $p$ contains $C$. Proposition B with $N=d$ gives $P(D>c)\le\kappa_d(c)\le\beta_d(c)$. $\square$
 
 At 95 percent the cutoffs are $5.14$, $7.05$ and $8.76$ for $d=2,3,4$, against $5.99$, $7.81$ and $9.49$ from $\chi^2_d$. They also beat $\kappa_{m+1}$ when $m\ge d$. By the wedge, the bound is sharp for scalar interest.
-**Open:** the truth inside $C$ and $C_0$ bounded ([#181](https://github.com/JonasMoss/univariateML/issues/181)). The half-space device of (1) goes back to Perlman (1969) for a point null.
+**Open:** the truth inside $C$ and $C_0$ bounded ([#181](https://github.com/JonasMoss/univariateML/issues/181)). The half-space argument and the bound in (1) are those of Perlman ([1969](https://doi.org/10.1214/aoms/1177697723), Theorem 6.2) for a point null.
 
 ## Using it
 

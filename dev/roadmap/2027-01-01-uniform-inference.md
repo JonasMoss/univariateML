@@ -60,7 +60,7 @@ Guesses, stated so that they can fail. The scouting round on 2027-01-01 already 
 
 ## Order of work
 
-**Stage 0. Foundations.** The proofs have had one agent review. A [first literature search](../research/uniform-wilks/README.md#prior-work) is done, but the papers closest to the sharp bound are still unread.
+**Stage 0. Foundations.** The proofs have had one agent review. A [first literature search](../research/uniform-wilks/README.md#prior-work) is done, but two of the papers closest to the sharp bound are still unread: Raubertas et al. (1986) and Kopylev and Sinha (2011).
 
 **Stage 1. First problems**, by value per effort.
 

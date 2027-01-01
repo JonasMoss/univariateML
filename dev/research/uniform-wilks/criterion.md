@@ -33,7 +33,7 @@ asymptotic coverage at least nominal.
 *Proof.* Let $p$ be a closest point to $G$ in $C$. Since $P_Lp\in C_0$,
 $$D\le|G-P_Lp|^2-|G-p|^2=|P_{L^\perp}G|^2-|P_{L^\perp}(G-p)|^2\le|P_{L^\perp}G|^2.\qquad\square$$
 
-Convexity is not needed. The condition holds when
+For convex cones this is due to Menéndez, Rueda and Salvador ([1992](https://doi.org/10.1214/aos/1176348904), Lemma 2.1 and (2.9)). Convexity is not needed. The condition holds when
 
 - there is no boundary nearby,
 - the interest parameter **is** the boundary coordinate, so the null is parallel to the face, or

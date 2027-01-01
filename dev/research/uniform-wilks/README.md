@@ -63,10 +63,12 @@ Searched 2027-01-01. Papers marked * were not available in full and are known fr
   In their example of 2010 ([doi](https://doi.org/10.1017/S0266466609100051), Table 1) the symmetric $t$-test built on the constrained estimator has size 5.0 percent with one face, whatever the correlation. There the Wald set needs no correction and the Wilks set does.
 - Batlle et al. ([2024](https://arxiv.org/abs/2310.02461), [2025](https://arxiv.org/abs/2510.11708)) study the same statistic for constrained Gaussian problems. They refute the conjecture that $\chi^2_1$ suffices. Lemma 5.2 of 2025 shows that $\chi^2_d$ is the smallest dominating law within the gamma family, and
   Section 5.2.1 says that no general result is known for where the worst case lies. Theorem A is a sharp tail bound at a fixed cutoff and counts faces. Neither result implies the other.
-- Perlman* ([1969](https://doi.org/10.1214/aoms/1177697723)) has $\tfrac12\chi^2_{p-1}+\tfrac12\chi^2_p$ as the sharp bound over covariances for a *point* null (quoted by [Tsai 2017](https://arxiv.org/abs/1710.06573)).
+- Perlman ([1969](https://doi.org/10.1214/aoms/1177697723), Theorems 6.2 and 8.3) has $\tfrac12\chi^2_{p-1}+\tfrac12\chi^2_p$, with an estimated covariance, as the sharp bound over covariances in two cases: a point null inside a cone, and a cone as null inside the whole space.
+  Theorem A is the mixed case, where the cone constrains both fits.
 - Raubertas, Lee and Nordheim* ([1986](https://doi.org/10.1080/03610928608829280)) give conservative tests by stochastic ordering with polyhedral hypotheses. The likeliest place for an older version of Theorem A.
 - Kopylev and Sinha* ([2011](https://doi.org/10.1007/s13571-011-0022-z)) have the law for one interest and one nuisance parameter, both nonnegative. Its limit as $\rho\to1$ is $\kappa_2$.
-- Menéndez, Rueda and Salvador* ([1992](https://doi.org/10.1214/aos/1176348904)) treat non-oblique hypotheses, $P_{C_0}=P_{C_0}P_C$. Neither that condition nor the one in Theorem 1 of chapter 1 implies the other.
+- Menéndez, Rueda and Salvador ([1992](https://doi.org/10.1214/aos/1176348904)) have [Theorem 1](criterion.md#case-1-no-correction) for convex cones with null $C\cap L$: same condition (Lemma 2.1) and same pointwise bound (2.9). They also find the exact size, that of testing $L$ against $\overline{C+L}$.
+  Menéndez and Salvador ([1991](https://doi.org/10.1214/aos/1176348126)) did acute cones first, and show in a planar example that the bound fails for a non-acute cone. Neither paper bounds the size when the condition fails, which is the subject of Theorem A.
 
 *Uniform inference near boundaries*
 
