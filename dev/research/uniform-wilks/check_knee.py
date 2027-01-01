@@ -57,7 +57,26 @@ def limit(job):
     best = np.maximum(peak(full[:-1]), wall)
     zero = np.maximum(peak(null[:-1]), np.where(first > 0, 0.0, -np.inf))
     low = np.mean(full[:-1].argmax(0) == 0)
-    return (name, mu), 2 * (best - zero), 2 * (best - full[-1]), low
+    return (name, mu), 2 * (best - zero), 2 * (best - full[-1]), 2 * (best - null[-1]), low
+
+
+def separation(name):
+    """Smallest d^2 / min(delta, delta^2), d^2 = int (exp(-r((u-s)/w)/2) - exp(-r(u)/2))^2 du,
+    delta = |s| + |w - 1|: the geometric inequality (1) of lost-knee.md."""
+    r = KNEES[name][0]
+    ratios = []
+    for delta in 10.0 ** np.arange(-2, 4.01, 0.5):
+        u = np.sort(np.concatenate([np.linspace(-40, 40, 4001), np.linspace(-40, 40, 4001) * max(delta, 1)]))
+        base = np.exp(-r(np.maximum(u, -700)) / 2)
+        for v in np.linspace(-1, 1, 41):
+            for side in (-1, 1):
+                w = 1 + side * delta * (1 - abs(v))
+                if w < 0:
+                    continue
+                y = np.clip((u - delta * v) / max(w, 1e-9), -700, 1e300)
+                gap = (np.exp(-r(y) / 2) - base) ** 2
+                ratios.append(np.trapezoid(gap, u) / min(delta, delta**2))
+    return min(ratios), max(ratios)
 
 
 def shape(f, w):
@@ -89,7 +108,7 @@ def finite(job):
             null.append(n * np.log(c) + (c * k - 1) * total - n * gammaln(k) - np.exp(c * top) * part)
     full, null = np.array(full), np.maximum(np.array(null), -1e12)
     best = peak(full[:-1])
-    return (f"n = {n}", mu), 2 * (best - peak(null[:-1])), 2 * (best - full[-1]), 0.0
+    return (f"n = {n}", mu), 2 * (best - peak(null[:-1])), 2 * (best - full[-1]), 2 * (best - null[-1]), 0.0
 
 
 def show(pool, f, jobs):
@@ -98,17 +117,19 @@ def show(pool, f, jobs):
         cells.setdefault(key, []).append(values)
     for (name, mu), runs in cells.items():
         out = f"{name:18s} {mu:5.1f}"
-        for i in (0, 1):
+        for i in (0, 1, 2):
             d = np.concatenate([v[i] for v in runs])
             out += f" | {100*np.mean(d > 3.841):5.1f} {100*np.mean(d > 5.991):5.1f} {np.quantile(d, .95):5.2f}"
-        print(out + f" | {100*np.mean([v[2] for v in runs]):.1f}", flush=True)
+        print(out + f" | {100*np.mean([v[3] for v in runs]):.1f}", flush=True)
 
 
 ALL = (0.1, 1.0, 2.0, 4.0, 6.0, 8.0, 12.0, 24.0, 48.0)
 
 if __name__ == "__main__":
     cells = ALL if "--all" in sys.argv else (0.1, 2.0, 4.0, 8.0)
-    print("rejection at 3.84 and 5.99 in percent, 95% quantile: scale | width; last: % of fits at the lower grid end")
+    for name in KNEES:
+        print("d^2 / min(delta, delta^2), smallest and largest:", name, "%.3f %.3f" % separation(name))
+    print("rejection at 3.84 and 5.99 in percent, 95% quantile: scale | width | both; last: % of fits at the lower grid end")
     with ProcessPoolExecutor(4) as pool:
         jobs = [(k, m, 1500 if m < 20 else 400, 100 * i + 10 * j + s) for i, k in enumerate(KNEES)
                 for j, m in enumerate(ALL) if m in cells for s in range(4)]
