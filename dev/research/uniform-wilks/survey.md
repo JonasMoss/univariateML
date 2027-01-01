@@ -67,9 +67,7 @@ cautious. For the location and the shapes the largest simulated size over a coar
 
 ## The lognormal limit of GB2
 
-This is a second example of the uniform corner in the [truncated normal](truncated-normal.md), by a hand calculation that has not been simulated. Locally the edge is one face, height $\ge0$, with the skew $s$ free. With equal
-large shapes, $\log(\text{scale})\approx\text{mode}-\text{SD}\cdot s/h$ where $h$ is the height. So for the scale all values meet at the lognormal law, and the one-face worst case $4.23$ is approached. For a shape at a large value the null is
-the part of the edge beyond a point, which gives the same worst case.
+This is a second example of the uniform corner: $4.23$ is approached for the scale and for large shapes, but only extremely close to the lognormal. See the [GB2 chapter](gb2.md).
 
 ## What to conclude
 
