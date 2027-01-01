@@ -16,7 +16,7 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | No Gaussian limit, [one-parameter exponential family](rare.md) | 7.38 at every $n$; at least 5.99 if there is an atom at an end |
 | [Location model, log-concave in $\theta\in\mathbb R^d$](location.md) | $\chi^2_{2d}$ at every $n$: 5.99 for a location, or for a scale with the other parameters known |
 | An index that may vanish, as $n\to\infty$ | 5.99 for the scale, if the density of its logarithm is log-concave, the index is the only other parameter and the part of the density that locates the scale keeps its shape ([general theorem](vanishing-index.md); [gamma](gamma.md), [Lomax](lomax.md)) |
-| The same with an unknown knee width | finite, [proved](lost-knee.md#a-finite-cutoff); about 6.5 to 7.1 by simulation |
+| The same with an unknown knee width | finite near that edge, [proved](lost-knee.md#a-finite-cutoff) for three families; about 6.5 to 7.1 by simulation |
 
 For a scalar parameter at 95 percent the second row gives
 
@@ -41,13 +41,13 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 10. [Log-concave location models](location.md): 5.99 at every sample size.
 11. [Lomax](lomax.md) over its whole parameter space.
 12. [Vanishing index](vanishing-index.md): one theorem behind chapters 9 and 11, near that edge.
-13. [Scale and knee width lost together](lost-knee.md): transformed gamma, Burr and ex-Gaussian. A proof that a finite cutoff exists, and its size by simulation.
+13. [Scale and knee width lost together](lost-knee.md): transformed gamma, Burr and ex-Gaussian. A proof that a finite cutoff exists near the edge, and its size by simulation.
 
 Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py) and [knee width](check_knee.py), each under two minutes.
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 12 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapters 8 and 13 are newer and unreviewed.
+The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 13 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
 The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open

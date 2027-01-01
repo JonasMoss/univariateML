@@ -1,6 +1,6 @@
 # Scale and knee width lost together
 
-Part of [Uniform Wilks sets](README.md). [Simulation](check_knee.py). Written 2027-01-01. Not reviewed.
+Part of [Uniform Wilks sets](README.md). [Simulation](check_knee.py). Written 2027-01-01. Theorem 10 reviewed once by an independent AI agent, corrections included.
 
 **Status.** [Theorem 10](#a-finite-cutoff) proves that a finite cutoff exists. The numbers are from simulation of a heuristic limit that agrees with full fits for one family.
 
@@ -27,7 +27,7 @@ $$\ell(s,c)=\mu\Bigl(s+\frac\kappa c\Bigr)-\sum_ir\{c(u_i-s)\}.$$
 | Burr, $Z=\log X$ | $\log(1+e^{-y})$ | 0 |
 | ex-Gaussian, $Z=X$ | $-\log\Phi(y)$ | 0 |
 
-The law depends on $\mu$ only. For the transformed gamma $\mu=nk_0$, with $k_0$ the first shape. The fit may choose $c=\infty$, a sharp wall at the smallest point, which is the Pareto fit.
+The law depends on $\mu$ only. For the transformed gamma $\mu=nk_0$, with $k_0$ the first shape. The fit may choose $c=\infty$, a sharp wall at the smallest point, which is a shifted exponential for $Z$.
 
 For the transformed gamma $s$ maximizes out: $\sup_s\ell=\mu\{\kappa-1-\log(cS/\mu)\}/c$ with $S=\sum e^{-cu_i}$.
 
@@ -77,11 +77,11 @@ Size in percent of $3.84$ and $5.99$, and the 95 percent quantile of $D$. 6000 s
 
 The limit model is heuristic, but a finite cutoff can be proved for the actual likelihood. Let
 $$f(z)=a\,C(k)\,e^{-a(z-s)-(1+\tau k)\,r((z-s)/w)},\qquad k=aw,\quad a>0,\ s\in\mathbb R,\ w\ge0,$$
-with a fixed $\tau\ge0$ and $C$ the normalizer. At $w=0$ the knee is a wall: $f=ae^{-a(z-s)}$ on $z>s$. Conditions on $r$:
+with a fixed $\tau\ge0$ and $C$ the normalizer, over the $k$ for which it exists (all $k$ in the three families below). At $w=0$ the knee is a wall: $f=ae^{-a(z-s)}$ on $z>s$. Conditions on $r$:
 
 1. $r$ is $C^1$, convex and nonincreasing, $r\to0$ at $+\infty$, and $y^3|r'(y)|$ is bounded for $y\ge1$.
 2. For some $\delta_0<\frac12$ let $M(y)$ and $\bar h(y)$ be the suprema of $(1+|x|)|r'(x)|+r(x)$ and $e^{-r(x)}$ over $|x-y|\le2\delta_0(1+|y|)$. Then $\int_{-\infty}^0(1+|y|+M^4)\,\bar h^\varepsilon\,dy<\infty$ for every $\varepsilon>0$.
-3. No sequence of members with $k$ bounded away from $0$, after any changes of location and scale, converges to an exponential density.
+3. No sequence of members with $k$ bounded away from $0$, after any changes of location and scale, converges to a density $\alpha e^{-\alpha(x-m)}$ on $x>m$.
 
 | Family | $r(y)$ | $\tau$ | $C(k)$ | Limits as $k\to\infty$ |
 |---|---|---:|---|---|
@@ -99,7 +99,9 @@ The theorem gives no usable number: $C_\lambda$ comes from compactness. The tail
 
 ## Proof
 
-[check_knee.py](check_knee.py) evaluates the ratio in (1) on a grid of directions with $\delta$ from $10^{-2}$ to $10^4$: it is at least $.039$ in all three families. A random search over the full densities gave at least $.036$ in (2).
+[check_knee.py](check_knee.py) evaluates the ratio in (1) on a grid of directions with $\delta$ from $10^{-2}$ to $10^4$: it is at least $.039$ in all three families.
+
+A truth with $w_0=0$ is covered as a limit: for fixed $n$ the model tends to the wall in total variation and the log-likelihood at the truth converges, so $P_0(D>c)\le\liminf P_{k_0}(D>c')$ as $k_0\to0$ for $c'<c$. Let therefore $w_0>0$.
 
 By a change of scale and location the truth is $s_0=0$, $w_0=1$, $a_0=k_0$. Put $\mu=na_0$, $q=a/a_0-1$, $\delta=|s|+|w-1|$. Let $\ell$ be the log-likelihood minus its value at the truth, $H_\theta(z)=e^{-r((z-s)/w)}$ and $H_0=e^{-r}$. Constants $c,C>0$ depend only on $r,\tau,\lambda$ and change from line to line. By condition 1, $r$ grows at least linearly to the left, since $f$ is integrable for small $k$ by condition 2 and $r$ is not constant. To the right $r\le C/y^2$. So
 $$\frac1{C(k)}=1+k\Bigl\{\int_0^\infty e^{-ky}(e^{-(1+\tau k)r}-1)dy+\int_{-\infty}^0e^{-ky-(1+\tau k)r}dy\Bigr\}$$
@@ -112,7 +114,7 @@ If a bracket contains a density at squared Hellinger distance at least $\varepsi
 
 It remains that $|q|+a_0\delta>\eta$ forces a distance bounded below. If not, a sequence of such members converges to the unit exponential. Then $k\to0$ by condition 3. The height lies between $ca$ and $Ca$ (in the same units), so $a$ stays bounded away from $0$ and $\infty$ and $w=k/a\to0$. The limit is an exponential with rate $\lim a$ shifted by $\lim s$, so $q\to0$ and $a_0\delta\to0$, a contradiction.
 
-From here on $|q|+a_0\delta\le\eta$, with $\eta$ and $k_0$ small. In particular $k\le C(\eta+k_0)$.
+From here on $|q|+a_0\delta\le\eta$, with $\eta$ and $k_0$ small, also relative to $\lambda$. In particular $k\le C(\eta+k_0)$.
 
 **Step 2. Geometry of the knee.** There are $A$ and $c$ with
 $$\int_{|z|\le A(1+\delta)}\bigl(\sqrt{H_\theta}-\sqrt{H_0}\bigr)^2dz\ge c\min(\delta,\delta^2)\quad\text{for all }s\in\mathbb R,\ w\ge0.\tag{1}$$
@@ -124,9 +126,9 @@ $$\int_{|z|\le A(1+\delta)}\bigl(\sqrt{H_\theta}-\sqrt{H_0}\bigr)^2dz\ge c\min(\
 **Step 3. Hellinger distance.** For small $\eta,k_0$,
 $$\mathcal H^2=\int(\sqrt f-\sqrt{f_0})^2\ge c\{q^2+a_0\min(\delta,\delta^2)\}.\tag{2}$$
 
-- *Index.* Put $x=a_0z\in[1,2]$. There $\log(f/f_0)=p-qx+e$ with $p$ constant in $x$. The error $e$ comes from $r$ at arguments of order at least $1/\{a_0(1+\delta)\}$. By condition 1, $|e|\le Ca_0\delta$ if $\delta\le1$ and $|e|\le C(a_0\delta)^2$ otherwise. Since $\int_1^2(p-qx)^2dx\ge q^2/12$ for every $p$,
+- *Index.* Put $x=a_0z\in[1,2]$. There $\log(f/f_0)=p-qx+e$ with $p$ constant in $x$. The error $e$ comes from $r$ at arguments of order at least $1/\{a_0(1+\delta)\}$. By condition 1, $|e|\le Ca_0\delta$ if $\delta\le1$ and $|e|\le C(a_0\delta)^2$ otherwise, plus $C(a_0+\eta)|q|$ from the change of $k$ when $\tau>0$. If $|p|\ge1$ then $\mathcal H^2\ge c$. Otherwise use $|e^{t/2}-1|\ge c|t|$ for bounded $t$ and $\int_1^2(p-qx)^2dx\ge q^2/12$:
 $$\mathcal H^2\ge cq^2-C(a_0+\eta)\,a_0\min(\delta,\delta^2).$$
-- *Knee.* On $|z|\le A(1+\delta)$, $\sqrt f=\sqrt{a_0}\,(1+\epsilon_\theta)\sqrt{H_\theta}$ up to the factor $H^{\tau k/2}$, and $|\epsilon_\theta-\epsilon_0|\le C(|q|+a_0\delta)$. The factor changes this by at most the same order, because $H^{1/2}|\log H|$ is bounded. With (1),
+- *Knee.* On $|z|\le A(1+\delta)$, $\sqrt f=\sqrt{a_0}\,(1+\epsilon_\theta)\sqrt{H_\theta}$ up to the factor $H^{\tau k/2}$, and $|\epsilon_\theta-\epsilon_0|\le C(|q|+a_0\delta)$. The factor changes $\sqrt{H_\theta}-\sqrt{H_0}$ by at most the same order. For $\delta>\delta_0$ this holds because $H^{1/2}|\log H|$ is bounded and $k\le Ca_0(1+\delta)$. For $\delta\le\delta_0$ the change of $k$ gives $Ca_0(|q|+\delta)$. At fixed $k$, with $u=\sqrt{H_\theta}$ and $p=1+\tau k$, the gradient of $u^p-u$ in $(s,w)$ is at most $Ck(1+r)Me^{-r/2}\le Ca_0$. With (1),
 $$\mathcal H^2\ge ca_0\min(\delta,\delta^2)-Ca_0(1+\delta)(q^2+a_0^2\delta^2),$$
 and the last term is at most $C(a_0+\eta)\{q^2+a_0\min(\delta,\delta^2)\}$.
 
@@ -135,7 +137,7 @@ $$\int f^\lambda f_0^{1-\lambda}\le1-c\{q^2+a_0\min(\delta,\delta^2)\}.\tag{3}$$
 
 Put $b=\sqrt n\,q$. The $n$-th power of (3) is at most $\exp[-c\{b^2+\mu\min(\delta,\delta^2)\}]$.
 
-**Step 4. Near the truth, $\mu\ge1$ and $\delta\le\delta_0$.** Use coordinates $\xi=(b,v)$ with $v=\sqrt\mu(s,w-1)$. On a unit cube $Q$ in $\mathbb R^3$, Sobolev's inequality with exponent $4>3$, applied to $e^{\lambda\ell/4}$, gives
+**Step 4. Near the truth, $\mu\ge\mu_1$ and $\delta\le\delta_0/2$.** Here $\mu_1=16/\delta_0^2$. Use coordinates $\xi=(b,v)$ with $v=\sqrt\mu(s,w-1)$. A unit cube that meets this region stays within $\delta\le\delta_0$, so widths stay above $\frac12$ and condition 2 applies. On such a cube $Q$ in $\mathbb R^3$, Sobolev's inequality with exponent $4>3$, applied to $e^{\lambda\ell/4}$, gives
 $$E\sup_Qe^{\lambda\ell}\le C\int_QE\,e^{\lambda\ell}(1+|\nabla_\xi\ell|^4)\,d\xi.$$
 Now $E\,e^{\lambda\ell}F=(\int f^\lambda f_0^{1-\lambda})^nE_pF$, where $E_p$ means $n$ independent draws from $p\propto f^\lambda f_0^{1-\lambda}$.
 
@@ -145,23 +147,23 @@ Now $E\,e^{\lambda\ell}F=(\int f^\lambda f_0^{1-\lambda})^nE_pF$, where $E_p$ me
 
 So $E\sup_Qe^{\lambda\ell}\le C(1+|\xi|)^4e^{-c|\xi|^2}$, and the sum over all cubes is at most $C$.
 
-**Step 5. The other near fits.** These have $\delta>\delta_0$ or $\mu<1$. Cut the $(s,w)$ half-plane in squares $B$ of side $1/\mu$, and the $b$ axis in unit intervals. Let $U_B=\sup_{\theta\in B}H_\theta$, let $w_-$ be the smallest width in $B$, and let $(s_B,w_B)\in B$ be its centre. For all $\theta\in B$
+**Step 5. The other near fits.** These have $\delta>\delta_0/2$ or $\mu<\mu_1$. Cut the $(s,w)$ half-plane in squares $B$ of side $1/\mu$, and the $b$ axis in unit intervals. Let $U_B=\sup_{\theta\in B}H_\theta$, let $w_-$ be the smallest width in $B$, and let $(s_B,w_B)\in B$ be its centre. For all $\theta\in B$
 $$f(z)\le m(z):=e^{C/n}\,a\,C(aw_B)\,e^{-a(z-s_B)}\,U_B(z)^{1+\tau aw_-},$$
 since $a/\mu=O(1/n)$ and $U_B\le1$. This bound is smooth in $a$.
 
 - *The bound costs a constant.* $H_\theta(z)=H_0((z-s)/w)$ with $H_0$ increasing. So $U_B$ uses the smallest $s$, and the largest or smallest $w$ according to the side of it. Hence for every power $\varepsilon>0$ and $\theta\in B$, $\int|U_B^\varepsilon-H_\theta^\varepsilon|dz\le C/\mu$. The weight $e^{-a(z-s_B)}$ is harmless on the left, where it is $e^{k|y|}$ with $k$ small against an exponentially decaying $U_B$. This gives $\int m^\lambda f_0^{1-\lambda}\le\int f^\lambda f_0^{1-\lambda}+Ca_0/\mu+C/n$, and $a_0/\mu=1/n$. By (3) the $n$-th power is at most $C\exp[-c\{b^2+\mu\min(\delta,\delta^2)\}]$.
-- *The index.* The one-dimensional inequality $\sup_I|F|\le\int_I(|F|+|F'|)$, with $F=\prod(m/f_0)^\lambda$, needs the first absolute moment of $\partial_b\log F$ under the tilted law. It is at most $C\{1+|b|+\sqrt n\,a_0(1+\delta)\}$. Here $\sqrt n\,a_0(1+\delta)\le C(1+\mu\delta)$: for $\mu<1$ since $\sqrt na_0<1$, and for $\mu\ge1$ since $\delta>\delta_0$.
-- *Counting.* At most $C(j+1)$ squares have $j\le\mu\delta<j+1$. For $\mu\ge1$ and $\delta>\delta_0$, $\mu\min(\delta,\delta^2)\ge\delta_0\mu\delta$. For $\mu<1$ and $j\ge1$, $\delta\ge1$ and it equals $\mu\delta$. So
+- *The index.* The one-dimensional inequality $\sup_I|F|\le\int_I(|F|+|F'|)$, with $F=\prod(m/f_0)^\lambda$, needs the first absolute moment of $\partial_b\log F$ under the tilted law. It is at most $C\{1+|b|+\sqrt n\,a_0(1+\delta)\}$. Here $\sqrt n\,a_0\delta\le\mu\delta$, and $\sqrt n\,a_0=\sqrt{\mu a_0}$ is bounded for $\mu<\mu_1$ and at most $\mu\le2\mu\delta/\delta_0$ otherwise. So the moment is at most $C(1+|b|+\mu\delta)$.
+- *Counting.* At most $C(j+1)$ squares have $j\le\mu\delta<j+1$. For $\mu\ge\mu_1$ and $\delta>\delta_0/2$, $\mu\min(\delta,\delta^2)\ge\frac12\delta_0j$. For $\mu<\mu_1$ and $j\ge1$ it is at least $\min(j,j^2/\mu_1)\ge cj$. So
 $$E\sup e^{\lambda\ell}\le C\sum_{b\in\mathbb Z}\sum_{j\ge0}(j+1)(2+|b|+j)e^{-c(b^2+j)}\le C.$$
 
 Steps 4 and 5 give $P(2\sup\ell>c)\le Ce^{-\lambda c/2}$ over the near fits, and Step 1 removes the far ones. $\square$
 
-**Where the log-concavity went.** Theorem 9 used concavity in $s$ to compare with a one-parameter problem. Here it only enters Step 1. The near fits are handled by counting: the number of distinguishable knees grows like $j$, while each is excluded at rate $e^{-cj}$. The same would work with more knee parameters, as long as (1) holds.
+**Where the log-concavity went.** Theorem 9 used concavity in $s$ to compare with a one-parameter problem. Here it only enters Step 1, and convexity of $r$ the growth to the left. The near fits are handled by counting: the number of distinguishable knees grows like $j$, while each is excluded at rate $e^{-cj}$. The same would work with more knee parameters, as long as (1), condition 3 and the moment and bracketing bounds of Steps 4 and 5 hold for them.
 
 ## Open
 
 - Prove the limit model. Theorem 10 supplies the tightness that this needs.
 - An explicit bound. $C_\lambda$ could be computed for one family from the constants in (1) to (3), but would be far from sharp.
 - An adaptive cutoff from the estimated $\mu$. The width is not estimated consistently when $\mu$ is bounded, so the [gamma construction](gamma.md#a-cutoff-that-adapts) does not carry over.
-- GB2 with its second shape free: a fourth parameter changes the shape of the knee as well. The counting argument should extend if (1) does.
+- GB2 with its second shape free: a fourth parameter changes the shape of the knee as well. The counting argument may extend, see the end of the proof.
 - Combinations such as the mean.
