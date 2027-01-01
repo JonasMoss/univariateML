@@ -611,6 +611,10 @@ This is a finite regression census, not a proof over all data or hold values.
 `core/libm.hpp` with mpmath for each Windows runtime version. The script
 explains how to run Windows builds on Linux with Wine. The same setup runs the C++
 tests, and reproduced all 13 failures of the Windows job.
+R's toolchain takes more functions from MinGW than that setup does. To imitate it,
+compile `mingw-w64-crt/math` of MinGW-w64 v11.0.1 and link it first with
+`-Wl,--allow-multiple-definition`. This reproduced the `betapr` and `gh` failures
+of the R package exactly, and both disappear with `libm::fma`.
 
 ## Fit snapshot
 
