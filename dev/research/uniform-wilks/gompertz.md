@@ -62,4 +62,4 @@ So at ordinary sample sizes the error of the normal approximation is larger than
 ## Which other families?
 
 The argument needs a group that makes the remaining parameter space compact, regular limits at both of its ends, and localization, which concavity gave for free. An end where the information vanishes stops it. For example
-Lomax passes at its exponential end, but when the tail index tends to zero the information about the scale vanishes, so this argument breaks down there. Whether coverage fails is open.
+Lomax passes at its exponential end, but when the tail index tends to zero the information about the scale vanishes, so this argument breaks down there. In a simulation coverage fails there too ([vanishing information](rare.md)).
