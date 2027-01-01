@@ -22,7 +22,7 @@ inline void sged_face_payload(span x, double mean, double sd, SgedResult& r,int 
   if(hs)a=sd/std::sqrt(v-m*m);
   else if(!hm) {
     const double range=*mm.second-*mm.first;
-    double moment=0;for(double z:x)moment+=std::pow(std::abs(z-c)/range,nu)/n;
+    double moment=0;for(double z:x)moment+=libm::pow(std::abs(z-c)/range,nu)/n;
     a=range*std::exp((std::log(nu)+std::log(moment))/nu);
   } else {
     double cap=INFINITY;
@@ -31,7 +31,7 @@ inline void sged_face_payload(span x, double mean, double sd, SgedResult& r,int 
       double s=-n/u;
       for(double z:x) {
         const double d=side*(z-mean),w=std::max(0.,m+d*u);
-        s+=nu*d*std::pow(w,nu-1);
+        s+=nu*d*libm::pow(w,nu-1);
       }
       return s;
     };
@@ -48,13 +48,13 @@ inline void sged_face_payload(span x, double mean, double sd, SgedResult& r,int 
       double lo=0,hi=cap;
       for(int j=0;j<solver_budget(maxit);++j) {
         const double mid=lo/2+hi/2;double curvature=n;
-        for(double z:x){const double d=side*(z-mean),du=d*mid,w=std::max(0.,m+du);curvature-=nu*(1-nu)*du*du*std::pow(w,nu-2);}
+        for(double z:x){const double d=side*(z-mean),du=d*mid,w=std::max(0.,m+du);curvature-=nu*(1-nu)*du*du*libm::pow(w,nu-2);}
         if(std::isnan(curvature))return;
         if(curvature>0)lo=mid;else hi=mid;
       }
       const double peak=lo/2+hi/2,maximum=score(peak);
       double magnitude=n/peak;
-      for(double z:x){const double d=side*(z-mean),w=std::max(0.,m+d*peak);magnitude+=std::abs(nu*d*std::pow(w,nu-1));}
+      for(double z:x){const double d=side*(z-mean),w=std::max(0.,m+d*peak);magnitude+=std::abs(nu*d*libm::pow(w,nu-1));}
       const double margin=128*std::numeric_limits<double>::epsilon()*magnitude;
       if(!std::isfinite(maximum) || !std::isfinite(margin) || std::abs(maximum)<=margin)return;
       if(maximum>0) {
@@ -65,7 +65,7 @@ inline void sged_face_payload(span x, double mean, double sd, SgedResult& r,int 
           if(!std::isfinite(endpoint))return FitCandidate{};
           endpoint=side>0?std::min(endpoint,*mm.first):std::max(endpoint,*mm.second);
           double value=n*(std::log(nu)-special::lgamma(1/nu)+std::log(inverse_scale));
-          for(double z:x)value-=std::pow(std::max(0.,side*(z-endpoint)/base_scale),nu);
+          for(double z:x)value-=libm::pow(std::max(0.,side*(z-endpoint)/base_scale),nu);
           return FitCandidate{{endpoint,base_scale,nu},value,value,side>0?StopModel::HalfGed:StopModel::ReflectedHalfGed};
         };
         const auto first=candidate(interior),last=candidate(cap);
@@ -104,7 +104,7 @@ inline void sged_face_payload(span x, double mean, double sd, SgedResult& r,int 
     double w=side*(z-c)/a;
     if(w < -1e-10*(1+std::abs(z/a)))return;
     if(hm&&hs&&std::abs(z-c)<1e-14*(1+std::abs(c)))w=m*v/(2*(v-m*m));
-    ll-=std::pow(std::max(0.,w),nu);
+    ll-=libm::pow(std::max(0.,w),nu);
   }
   // The existing search's face value must agree; otherwise keep its ordinary
   // unresolved error rather than manufacture a fitted face.

@@ -1,6 +1,7 @@
 // X = mu + beta*W + sqrt(W)*Z with Z standard normal and
 // W ~ GIG(lambda, delta^2, alpha^2-beta^2). Work in log W.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../gig/kernel.hpp"
 #include "../hyperbolic/dpqr.hpp"
 
@@ -30,7 +31,7 @@ struct Law {
   Law(Real l,Real a,Real b,Real d)
     : lambda(l),alpha(a),log_alpha(std::log(a)),beta(b),delta(d),
       prior(mixing(l,std::log(d),log_gamma(a,b))),normalizer(d==0 && l<16 ?
-          std::exp(std::lgamma(1+l)+l*(1-std::log(l)))/l : prior.normalizer()) {}
+          std::exp(libm::lgamma(1+l)+l*(1-std::log(l)))/l : prior.normalizer()) {}
 
   gig_detail::Kernel tilted(Real y,Real order) const {
     return mixing(order,std::log(std::hypot(delta,y)),log_alpha);

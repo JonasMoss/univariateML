@@ -1,6 +1,7 @@
 // Shape-only Student certificates with location and physical scale held.
 // std's physical scale is sd, hence a^2=(nu-2)*sd^2. See the job derivation.
 #pragma once
+#include "../../core/libm.hpp"
 #include "certificate.hpp"
 #include "../../special/special.hpp"
 namespace cppunivariate {
@@ -36,7 +37,7 @@ inline t_cert_detail::I shape_remainder(t_cert_detail::I u) {
     for(double k:{17.,16.,15.,14.,13.,12.,11.,10.,9.,8.,7.,6.,5.,4.,3.,2.})
       polynomial=1/k+t*polynomial;
     const double value=t*t*polynomial;
-    const double tail=std::pow(t,19)/(19*(1-t));
+    const double tail=libm::pow(t,19)/(19*(1-t));
     return t_cert_detail::pad(value,value+tail);
   };
   const auto low=at(u.lo),high=at(u.hi);

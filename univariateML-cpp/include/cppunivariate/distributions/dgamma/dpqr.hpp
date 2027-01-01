@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../gamma/dpqr.hpp"
 #include "../../special/count_tails.hpp"
 #include "../../special/special.hpp"
@@ -36,7 +37,7 @@ inline bool dgamma_centered_cell(double x,double shape,double rate,double &lp) {
     if((n+1)%2==0) sum+=next/(n+2);
     previous=current;current=next;
   }
-  const double remainder=std::exp(log_bound)*std::pow(.25,33)/.75;
+  const double remainder=std::exp(log_bound)*libm::pow(.25,33)/.75;
   if(!(sum>0 && remainder<=1e-13*sum)) return false;
   lp=.5*std::log(shape)-std::log(mid)-.91893853320467274178
     -special::density_stirling_remainder(shape)-special::scaled_positive_deviance(shape,u)+std::log(sum);

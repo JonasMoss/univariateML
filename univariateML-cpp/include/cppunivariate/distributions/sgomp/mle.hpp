@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/stop_detail.hpp"
@@ -265,9 +266,9 @@ inline SgompResult sgomp_accuracy_search(span x,double tol=1e-10,int maxit=200,
         const double al=-std::expm1(-q.l*v),vl=std::exp(-q.l*v),vh=std::exp(-q.h*v),vc=std::exp(-mid*v),ac=-std::expm1(-mid*v);
         score_lower+=el*v*vh*(1+1/(1+el*(-std::expm1(-q.h*v))));
         score_upper+=eh*v*vl*(1+1/(1+eh*al));
-        cross+=v*vl*(1+1/std::pow(1+el*al,2));
-        den+=std::pow(al/(1+eh*al),2);
-        negative+=el*v*v*vh+el*(1+el)*v*v*vh/std::pow(1+eh*(-std::expm1(-q.h*v)),2);
+        cross+=v*vl*(1+1/libm::pow(1+el*al,2));
+        den+=libm::pow(al/(1+eh*al),2);
+        negative+=el*v*v*vh+el*(1+el)*v*v*vh/libm::pow(1+eh*(-std::expm1(-q.h*v)),2);
         score+=ec*v*vc*(1+1/(1+ec*ac));
         escore+=ac/(1+ec*ac)-vc;
       }

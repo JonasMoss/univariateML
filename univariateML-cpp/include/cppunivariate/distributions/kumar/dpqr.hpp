@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
 
@@ -74,7 +75,7 @@ inline double qkumar(double p, double a, double b, bool lower_tail,
 template <typename Rng>
 inline double rkumar(Rng &rng, double a, double b) {
   const double u = rng.runif(0.0, 1.0);
-  return std::pow(1.0 - std::pow(1.0 - u, 1.0 / b), 1.0 / a);
+  return libm::pow(1.0 - libm::pow(1.0 - u, 1.0 / b), 1.0 / a);
 }
 
 } // namespace distributions

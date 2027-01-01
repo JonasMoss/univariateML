@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
@@ -49,7 +50,7 @@ inline Pareto2Result pareto2_mle(span x, double min, double tol, int maxit, doub
         for(double v:x)if(v>min) {
           const double logratio=special::log_abs_difference(v,min)-std::log(scale);
           max_logratio=std::max(max_logratio,std::abs(logratio));
-          const double term=(std::max(logratio,0.)+std::log1p(std::exp(-std::abs(logratio))))-carry;
+          const double term=(std::max(logratio,0.)+std::log1p(libm::exp(-std::abs(logratio))))-carry;
           const double next=sum+term;carry=(next-sum)-term;sum=next;
         }
         return point(n/sum,scale,0,64*std::numeric_limits<double>::epsilon()*(1+n+max_logratio));
@@ -70,7 +71,7 @@ inline Pareto2Result pareto2_mle(span x, double min, double tol, int maxit, doub
         double sum=0,carry=0,magnitude=0;
         for(double v:x)if(v>min) {
           const double t=special::log_abs_difference(v,min)-logscale;
-          const double logistic=t>0?std::exp(-t)/(1+std::exp(-t)):1/(1+std::exp(t));
+          const double logistic=t>0?libm::exp(-t)/(1+libm::exp(-t)):1/(1+libm::exp(t));
           const double term=logistic-carry,next=sum+term;
           carry=(next-sum)-term;sum=next;magnitude+=logistic;
         }
@@ -90,7 +91,7 @@ inline Pareto2Result pareto2_mle(span x, double min, double tol, int maxit, doub
           if(a.value>a.margin && b.value< -b.margin){lo=left;hi=right;}
           else return {shape,NAN,min,NAN,iterations,Pareto2Status::AccuracyFailure};
         }
-        if(hi-lo<=tol/2)return point(shape,std::exp(lo/2+hi/2),iterations+1);
+        if(hi-lo<=tol/2)return point(shape,libm::exp(lo/2+hi/2),iterations+1);
         if(mid==lo && mid==hi)break;
       }
       return {shape,NAN,min,NAN,iterations,Pareto2Status::IterationFailure};

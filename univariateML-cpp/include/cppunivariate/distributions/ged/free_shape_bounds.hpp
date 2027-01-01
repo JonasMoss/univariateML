@@ -62,7 +62,7 @@ inline Moment moment(span x,double p,double held_mean,int maxit,
       double radius=0;for(double v:y)radius=std::max(radius,std::abs(v-c));
       Sum score,absolute;
       for(double v:y)if(v!=c) {
-        const double term=std::pow(std::abs(v-c)/radius,p-1);
+        const double term=libm::pow(std::abs(v-c)/radius,p-1);
         score.add(c>v?term:-term);absolute.add(term);
       }
       ++out.iterations;
@@ -80,14 +80,14 @@ inline Moment moment(span x,double p,double held_mean,int maxit,
   Sum values,gradients,absolutes,distances;
   for(double v:y) {
     const double d=std::abs(v-c)/radius;
-    values.add(std::pow(d,p));
+    values.add(libm::pow(d,p));
     if(v!=c) {
-      const double g=std::pow(d,p-1);
+      const double g=libm::pow(d,p-1);
       gradients.add(c>v?g:-g);absolutes.add(g);
     }
     // Lower enclosure obtained by minimizing each residual independently.
     const double min_distance=v<a?a-v:(v>b?v-b:0);
-    distances.add(std::pow(min_distance/radius,p));
+    distances.add(libm::pow(min_distance/radius,p));
   }
   const double value=values.value/n,gradient=gradients.value/n,absolute=absolutes.value/n,distance_lower=distances.value/n;
   const double error=margin(value+distance_lower+absolute,n)*(1+p);
@@ -113,7 +113,7 @@ inline double endpoint_power(double k,double l,double p) {
   if(!(k>0 && l>0 && p>=1) || !std::isfinite(k+l+p))return NAN;
   if(p==1)return 2*std::min(k,l);
   const double s=p-1,z=std::abs(std::log(k)-std::log(l))/(2*s);
-  const double logcosh=z<.5?std::log1p(2*std::pow(std::sinh(z/2),2)):
+  const double logcosh=z<.5?std::log1p(2*libm::pow(std::sinh(z/2),2)):
       z+std::log1p(std::exp(-2*z))-log2;
   return std::exp(log2+(std::log(k)+std::log(l))/2-s*logcosh);
 }

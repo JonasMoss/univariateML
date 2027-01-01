@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "profile_bounds.hpp"
 namespace sged_mode_skew {
 struct Powers {double A=0,B=0,C=0,E=0,H=0,J=0;};
@@ -6,8 +7,8 @@ inline Powers powers(span y,double c,double p) {
   Powers out;sged_profile::Sum A,B,C,E,H,J;
   bool left_singular=false,right_singular=false;
   for(double x:y) {
-    if(x<c){const double r=c-x;A.add(std::pow(r,p));C.add(std::pow(r,p-1));H.add(std::pow(r,p-2));}
-    else if(x>c){const double r=x-c;B.add(std::pow(r,p));E.add(std::pow(r,p-1));J.add(std::pow(r,p-2));}
+    if(x<c){const double r=c-x;A.add(libm::pow(r,p));C.add(libm::pow(r,p-1));H.add(libm::pow(r,p-2));}
+    else if(x>c){const double r=x-c;B.add(libm::pow(r,p));E.add(libm::pow(r,p-1));J.add(libm::pow(r,p-2));}
     else if(p<2){left_singular=true;right_singular=true;}
     else if(p==2){H.add(1);J.add(1);} // conservative one-sided Hessian
   }
@@ -24,8 +25,8 @@ inline sged_profile::Range side_hessian(span y,double lo,double hi,double p,bool
       continue;
     }
     double low=0,high=0;
-    if(a>0){low=std::min(std::pow(a,p-2),std::pow(b,p-2));high=std::max(std::pow(a,p-2),std::pow(b,p-2));}
-    else {low=p>2?0:std::pow(b,p-2);high=p<2?INFINITY:std::max(1.,std::pow(b,p-2));
+    if(a>0){low=std::min(libm::pow(a,p-2),libm::pow(b,p-2));high=std::max(libm::pow(a,p-2),libm::pow(b,p-2));}
+    else {low=p>2?0:libm::pow(b,p-2);high=p<2?INFINITY:std::max(1.,libm::pow(b,p-2));
       // If this observation changes side inside the box, its absent-side
       // contribution is zero, even when the present-side Hessian diverges.
       if((left && x>=lo) || (!left && x<=hi))low=0;
@@ -48,17 +49,17 @@ inline Box box(span y,double lo,double hi,double p) {
   if(!(S.lo>0))return out;
   out.upper=n*(std::log(p)-special::lgamma(1/p)-(std::log(p/n)+1)/p-(1+1/p)*std::log(S.lo));
   out.upper+=sged_profile::margin(std::abs(out.upper)+n*10,n)*(1+p);
-  double lower=A.hi>0?C.lo/std::pow(A.hi,f):0,upper=B.hi>0?E.lo/std::pow(B.hi,f):0;
-  double left_high=A.lo>0?C.hi/std::pow(A.lo,f):INFINITY,right_high=B.lo>0?E.hi/std::pow(B.lo,f):INFINITY;
+  double lower=A.hi>0?C.lo/libm::pow(A.hi,f):0,upper=B.hi>0?E.lo/libm::pow(B.hi,f):0;
+  double left_high=A.lo>0?C.hi/libm::pow(A.lo,f):INFINITY,right_high=B.lo>0?E.hi/libm::pow(B.lo,f):INFINITY;
   // At the two domain ends the apparent 0/0 has a signed infinite limit.
   // Before the nearest distinct knot its exact term is k^r distance^-r.
   if(lo==y[0]) {
     std::size_t k=0;while(k<y.size() && y[k]==y[0])++k;
-    if(k<y.size() && hi<=y[k] && hi>lo)lower=std::pow(static_cast<double>(k),r)*std::pow(hi-lo,-r);
+    if(k<y.size() && hi<=y[k] && hi>lo)lower=libm::pow(static_cast<double>(k),r)*libm::pow(hi-lo,-r);
   }
   if(hi==y[y.size()-1]) {
     std::size_t k=0;while(k<y.size() && y[y.size()-1-k]==hi)++k;
-    if(k<y.size() && lo>=y[y.size()-1-k] && hi>lo)upper=std::pow(static_cast<double>(k),r)*std::pow(hi-lo,-r);
+    if(k<y.size() && lo>=y[y.size()-1-k] && hi>lo)upper=libm::pow(static_cast<double>(k),r)*libm::pow(hi-lo,-r);
   }
   out.score={lower-right_high,left_high-upper};
   if(std::isfinite(out.score.lo))out.score.lo-=sged_profile::margin(std::abs(lower)+std::abs(right_high),n)*(1+p);
@@ -77,7 +78,7 @@ inline Box box(span y,double lo,double hi,double p) {
 }
 struct Point {double c=NAN,a=NAN,b=NAN,ll=-INFINITY;bool valid=false;};
 inline Point point(span y,double c,double p) {
-  const auto sums=powers(y,c,p);const double r=1/(p+1),ar=std::pow(sums.A,r),br=std::pow(sums.B,r),S=ar+br;
+  const auto sums=powers(y,c,p);const double r=1/(p+1),ar=libm::pow(sums.A,r),br=libm::pow(sums.B,r),S=ar+br;
   const double t=std::exp(std::log(p*S/y.size())/p);
   Point out{c,t*ar,t*br,y.size()*(std::log(p)-special::lgamma(1/p)-std::log(t*S)-1/p),false};
   out.valid=S>0 && t>0 && std::isfinite(out.a+out.b+out.ll) &&
@@ -101,7 +102,7 @@ inline SgedResult fit(span x,double /*tol*/,int maxit,double p) {
     if(!(scale>0 && std::isfinite(scale)) || std::abs(std::log(scale/system.unit)-std::log(v.a+v.b))>2e-8)return FitCandidate{};
     sged_profile::Sum penalty;for(double z:x) {
       if((model==StopModel::HalfGed && z<endpoint) || (model==StopModel::ReflectedHalfGed && z>endpoint))return FitCandidate{};
-      penalty.add(std::pow(std::abs(z-endpoint)/scale,p));
+      penalty.add(libm::pow(std::abs(z-endpoint)/scale,p));
     }
     const double actual=n*(std::log(p)-special::lgamma(1/p)-std::log(scale))-penalty.value;
     if(!std::isfinite(actual) || std::abs(actual-ll)>pad)return FitCandidate{};

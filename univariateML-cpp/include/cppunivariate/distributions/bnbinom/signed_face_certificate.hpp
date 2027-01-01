@@ -50,7 +50,7 @@ inline double signed_poisson_remainder(const Data &d,double lambda,double hmax=1
   CPPUNIV_EXTENDED_REAL sum=0;
   for(std::size_t i=0;i<d.x.size();++i) {
     const double x=d.x[i];
-    sum+=d.count[i]*x*std::pow(1+std::max(0.,x-1)*hmax/4,2);
+    sum+=d.count[i]*x*libm::pow(1+std::max(0.,x-1)*hmax/4,2);
   }
   return static_cast<double>(sum)*lambda*lambda*.5*
     (1+4096*std::numeric_limits<double>::epsilon());
@@ -107,7 +107,7 @@ inline SignedFaceProof signed_face_cover(const Data &d,double nb_size,
     while(!pending.empty()) {
       if(!spend())return out;
       const auto q=pending.back();pending.pop_back();
-      const double B=B0+margin+d.n*.5*std::max(std::pow(q[0]-mean,2),std::pow(q[1]-mean,2));
+      const double B=B0+margin+d.n*.5*std::max(libm::pow(q[0]-mean,2),libm::pow(q[1]-mean,2));
       const double R=signed_poisson_remainder(d,q[1]);
       double h=0;
       if(B<0)h=std::min(1.,-B/(2*(1+R)));
@@ -171,7 +171,7 @@ inline SignedFaceProof signed_face_cover(const Data &d,double nb_size,
         std::isfinite(out.concentration_upper)?out.concentration_upper:0.,1/q.th);
     };
     if(std::isfinite(lamhi+hmax) && hmax>0) {
-      const double B=(f2-d.n*mean*mean+d.n*std::max(std::pow(lamlo-mean,2),std::pow(lamhi-mean,2)))/2;
+      const double B=(f2-d.n*mean*mean+d.n*std::max(libm::pow(lamlo-mean,2),libm::pow(lamhi-mean,2)))/2;
       const double Bmargin=4096*std::numeric_limits<double>::epsilon()*(1+f2+d.n*mean*mean+std::abs(B));
       const double R=signed_poisson_remainder(d,lamhi,hmax),BU=B+Bmargin;
       if(poisson && std::isfinite(R) && BU+R*hmax<0){record_tail();continue;}

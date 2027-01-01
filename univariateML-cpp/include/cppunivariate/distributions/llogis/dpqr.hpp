@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
 namespace cppunivariate { namespace distributions {
@@ -60,7 +61,7 @@ inline double rllogis(Rng &rng, double shape, double scale) {
   if (!(scale > 0.0 && std::isfinite(scale))) return special::kNaN;
   if (!(shape > 0.0 && std::isfinite(shape))) return special::kNaN;
   const double u = rng.runif(0.0, 1.0);
-  return scale * std::pow(u / (1.0 - u), 1.0 / shape);
+  return scale * libm::pow(u / (1.0 - u), 1.0 / shape);
 }
 
 

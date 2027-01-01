@@ -1,6 +1,7 @@
 // Complete two-chart search for the unrestricted hyperbolic likelihood.
 // Returns an estimate or a face only after excluding every competitor.
 #pragma once
+#include "../../core/libm.hpp"
 #include "isolate.hpp"
 #include "held.hpp"
 #include <queue>
@@ -21,7 +22,7 @@ inline Real normal_radius(const Sample& data) {
   }
   const Real k = fourth.value(), margin = std::min(3-k,4*k-6)/8;
   if (!(margin > 1e-10)) return 0;
-  return std::sqrt(margin/(2*(1+8192*std::pow(M,6))));
+  return std::sqrt(margin/(2*(1+8192*libm::pow(M,6))));
 }
 
 enum class Solution { Normal, Laplace, Interior, Side };

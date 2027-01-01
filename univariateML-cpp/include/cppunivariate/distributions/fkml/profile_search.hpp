@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "profile_polygon.hpp"
 
 namespace cppunivariate::fkml::profile {
@@ -245,7 +246,7 @@ struct Peaks {
       // then use weighted AM-GM on D >= p^(a-1) + 1.
       double cap = std::max(1e-30, gap.h * .5);
       I divisor = 1 + expi((mesh.a.h - 1) * logp(cap)) / mesh.a.h;
-      double w = 1 / (1 + std::pow(cap, 1 - mesh.a.mid()));
+      double w = 1 / (1 + libm::pow(cap, 1 - mesh.a.mid()));
       I entropy = I(w) * logp(w) + (1 - I(w)) * ln(1 - I(w));
       I gradient = A + G / (mesh.a.mid() * mesh.a);
       // At fixed gap the remaining bound is affine in a. A tangent

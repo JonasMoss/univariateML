@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/discrete_stop.hpp"
@@ -82,7 +83,7 @@ class JointProfiles {
       for (std::size_t j = 0; j < c_.value.size(); ++j) {
         const double a = s - c_.value[j] + 1;
         u.add(c_.count[j] * std::log(a));
-        v.add(c_.count[j] * std::lgamma(a));
+        v.add(c_.count[j] * libm::lgamma(a));
       }
       entry = {s, static_cast<double>(u.value()), static_cast<double>(v.value())};
     }
@@ -113,9 +114,9 @@ class JointProfiles {
   // Only screen clear losers. Always use stable masses to update the best
   // height, decide face overlaps and establish the tail cutoff.
   bool discard(double N, double m, double r, double A, double best, double face, double margin) {
-    const double choose = std::lgamma(N + 1) - std::lgamma(m + 1) - std::lgamma(N - m + 1);
+    const double choose = libm::lgamma(N + 1) - libm::lgamma(m + 1) - libm::lgamma(N - m + 1);
     const double ll = A + terms(N).factorial - terms(N - m + r).factorial -
-                      c_.h * (std::lgamma(m - r + 1) + choose);
+                      c_.h * (libm::lgamma(m - r + 1) + choose);
     const double err = N * guard(N);
     return std::isfinite(ll) && ll + err < best && std::fabs(ll - face) > margin + err;
   }
@@ -364,7 +365,7 @@ inline NhyperResult nhyper_mle_search(span x, double r, double N, double m, int 
       for (std::size_t j = 0; j < c.value.size(); ++j) {
         const double v = c.value[j], y = v-rr;
         const double qterm = y == 0 ? 0 : y*std::log1p(-p);
-        const double choose = std::lgamma(v) - std::lgamma(rr) - std::lgamma(y + 1);
+        const double choose = libm::lgamma(v) - libm::lgamma(rr) - libm::lgamma(y + 1);
         A.add(c.count[j] * choose);
         ll += c.count[j] * (choose + rr*std::log(p) + qterm);
       }

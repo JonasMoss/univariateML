@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/precision.hpp"
 #include "ztpois_profile.hpp"
@@ -49,7 +50,7 @@ inline PositiveRoot poisson_positive_root(ispan x,double tol,int maxit,double sc
     const auto den=-std::expm1(-t);
     const auto v=t<.01 ? t*(.5+t*(1./12+t*t*(-1./720+t*t/30240))) : (t-den)/den;
     const auto pad=16*std::numeric_limits<CPPUNIV_EXTENDED_REAL>::epsilon()*
-      (t<.01?v:1+v+excess)+(t<.01?std::pow(t,8)/1e6:0);
+      (t<.01?v:1+v+excess)+(t<.01?libm::pow(t,8)/1e6:0);
     return v<excess-pad?-1:v>excess+pad?1:0;
   },target);
 }
@@ -65,7 +66,7 @@ inline PositiveRoot logarithmic_positive_root(ispan x,double tol,int maxit,bool 
       -(1-t)*std::log1p(-t);
     const auto v=t<.0001 ? t*(.5+t*(5./12+t*(3./8+t*251./720))) : (t-den)/den;
     const auto pad=16*std::numeric_limits<CPPUNIV_EXTENDED_REAL>::epsilon()*
-      (t<.0001?v:1+v+excess)+(t<.0001?std::pow(t,5):0);
+      (t<.0001?v:1+v+excess)+(t<.0001?libm::pow(t,5):0);
     const auto margin=confirmed?pad:0;
     const int sign=v<excess-margin?-1:v>excess+margin?1:0;
     return complement?-sign:sign;

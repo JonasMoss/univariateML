@@ -1,4 +1,5 @@
 #pragma once
+#include "libm.hpp"
 #include "precision.hpp"
 #include "stop_detail.hpp"
 #include "work_budget.hpp"
@@ -68,7 +69,7 @@ inline Jet log1pmx(const Jet& a) {
   }
   const ExtendedReal d=1+a.v;return compose(a,value,-a.v/d,-1/(d*d));
 }
-inline Jet lgamma(const Jet& a){return compose(a,std::lgamma(a.v),special::digamma(static_cast<double>(a.v)),special::trigamma(static_cast<double>(a.v)));}
+inline Jet lgamma(const Jet& a){return compose(a,libm::lgamma(a.v),special::digamma(static_cast<double>(a.v)),special::trigamma(static_cast<double>(a.v)));}
 inline Jet softplus(const Jet& a){return a.v>0?a+log1p(exp(-a)):log1p(exp(a));}
 inline Jet logcdf(const Jet& a) {
   // Continued fraction for the inverse Mills ratio avoids cancellation in

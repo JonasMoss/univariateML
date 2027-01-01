@@ -5,6 +5,7 @@
 // Nonexistent MLEs and numerical failures are reported through CauchyStatus.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/maximizer_set.hpp"
@@ -150,7 +151,7 @@ inline CauchyResult fit_cauchy(span x, double tol, int maxit) {
   double dmu = 0.0, dth = 0.0;
   int iter = 1;
   for (; iter <= maxit; ++iter) {
-    const double inv_s = std::exp(-theta);
+    const double inv_s = libm::exp(-theta);
     const double inv_s2 = inv_s * inv_s;
 
     double sum1 = 0.0, sum2 = 0.0, sum3 = 0.0, sum4 = 0.0, sum5 = 0.0;
@@ -182,11 +183,11 @@ inline CauchyResult fit_cauchy(span x, double tol, int maxit) {
     bool newton_direction = true;
     if (!(H_mm > 0.0 && det > 0.0) || !std::isfinite(dmu + dth)) {
       newton_direction = false;
-      dmu = U_mu * std::exp(2.0 * theta) / static_cast<double>(n);
+      dmu = U_mu * libm::exp(2.0 * theta) / static_cast<double>(n);
       dth = U_th / static_cast<double>(n);
     }
     const CauchyCost cost{x};
-    const double current[] = {mu, std::exp(theta)};
+    const double current[] = {mu, libm::exp(theta)};
     const double old = cost(current);
     // Convergence is judged on the undamped Newton step (see below), measured
     // before the line search shortens it.
@@ -199,7 +200,7 @@ inline CauchyResult fit_cauchy(span x, double tol, int maxit) {
     double step = 1.0;
     bool accepted = false;
     for (int ls = 0; ls < maxit; ++ls) {
-      const double candidate[] = {mu + step * dmu, std::exp(theta + step * dth)};
+      const double candidate[] = {mu + step * dmu, libm::exp(theta + step * dth)};
       if (std::isfinite(candidate[0]) && std::isfinite(candidate[1]) &&
           candidate[1] > 0.0 && std::isfinite(cost(candidate)) && cost(candidate) <= old + allowance) {
         accepted = true;
@@ -207,7 +208,7 @@ inline CauchyResult fit_cauchy(span x, double tol, int maxit) {
       }
       step *= 0.5;
     }
-    if (!accepted) return {mu, std::exp(theta), -old, iter, CauchyStatus::IterationFailure};
+    if (!accepted) return {mu, libm::exp(theta), -old, iter, CauchyStatus::IterationFailure};
     dmu *= step;
     dth *= step;
     mu += dmu;
@@ -224,7 +225,7 @@ inline CauchyResult fit_cauchy(span x, double tol, int maxit) {
     if (accepted && step == 1.0 && newton_direction && full <= tol) break;
   }
 
-  const double scale = std::exp(theta);
+  const double scale = libm::exp(theta);
   double sum_log1p_z2 = 0.0;
   double score_location = 0.0, score_log_scale = 0.0;
   for (std::size_t i = 0; i < n; ++i) {
@@ -545,14 +546,14 @@ inline CauchyResult fit_cauchy(span x,double tol,int maxit,double location,doubl
     }
     if (!converged) return failure();
     const double t = lo/2 + hi/2;
-    s = std::exp(t);
+    s = libm::exp(t);
     if (!(s > 0 && std::isfinite(s))) return failure();
     // Rounding to a subnormal scale may destroy log-coordinate accuracy.
     if (std::abs(score(std::log(s))) > 1e-10 * y.size()) return failure();
     double logLik = -static_cast<double>(y.size()) * (std::log(cppunivariate::pi) + std::log(s));
     for (double r : log_residuals) {
       const double d = r - std::log(s);
-      logLik -= 2*std::max(d, 0.0) + std::log1p(std::exp(-2*std::abs(d)));
+      logLik -= 2*std::max(d, 0.0) + std::log1p(libm::exp(-2*std::abs(d)));
     }
     if (!std::isfinite(logLik)) return failure();
     return {m, s, logLik, it, CauchyStatus::Ok};

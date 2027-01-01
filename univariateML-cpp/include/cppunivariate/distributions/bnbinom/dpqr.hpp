@@ -1,5 +1,6 @@
 // Beta negative binomial: gamma-ratio masses and controlled beta-mixture tails.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/precision.hpp"
 #include "../../special/count_tails.hpp"
 #include "../../special/special.hpp"
@@ -32,7 +33,7 @@ inline CPPUNIV_EXTENDED_REAL zero(CPPUNIV_EXTENDED_REAL r, CPPUNIV_EXTENDED_REAL
       CPPUNIV_EXTENDED_REAL cross=0,choose=1;
       for(int j=1;j<n;++j) {
         choose*=static_cast<CPPUNIV_EXTENDED_REAL>(n-j+1)/j;
-        cross+=choose*std::pow(u,j)*std::pow(v,n-j);
+        cross+=choose*libm::pow(u,j)*libm::pow(v,n-j);
       }
       const CPPUNIV_EXTENDED_REAL coefficient=a/(n*(n-1.0))+0.5/n;
       total+=(n%2?1:-1)*cross*coefficient;
@@ -41,7 +42,7 @@ inline CPPUNIV_EXTENDED_REAL zero(CPPUNIV_EXTENDED_REAL r, CPPUNIV_EXTENDED_REAL
     // relative error O((r+b)/a); include its convergent binomial series.
     CPPUNIV_EXTENDED_REAL corr=0;
     for(int n=2;n<=12;++n)
-      corr+=(n%2?-1:1)*(std::pow(u+v,n)-std::pow(u,n)-std::pow(v,n));
+      corr+=(n%2?-1:1)*(libm::pow(u+v,n)-libm::pow(u,n)-libm::pow(v,n));
     return total-corr/(12*a);
   }
   CPPUNIV_EXTENDED_REAL correction = 0;

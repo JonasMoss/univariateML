@@ -1,6 +1,7 @@
 // Tails of the logarithmic series law, shared with its zero-modified form and
 // the size-zero negative binomial.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/special.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
@@ -10,7 +11,7 @@ namespace cppunivariate { namespace lgser_detail {
 struct Law {
   double theta,log_theta,normalizer;
   bool exact; // theta itself is not rounded
-  double power(double j) const { return exact ? std::pow(theta,j) : std::exp(j*log_theta); }
+  double power(double j) const { return exact ? libm::pow(theta,j) : std::exp(j*log_theta); }
 };
 inline Law law(double theta) { return {theta,std::log(theta),-std::log1p(-theta),true}; }
 inline Law complement_law(double rest) {
@@ -27,7 +28,7 @@ inline double scaled_upper(double k,const Law &at) {
     double power=1,total=0,low=0;
     for(int i=0;i<2000;++i) {
       // A fresh power now and then stops the products from drifting.
-      if(i%16==0) power=std::pow(theta,static_cast<double>(i));
+      if(i%16==0) power=libm::pow(theta,static_cast<double>(i));
       const double term=power/(k+i),next=total+term;
       low+=special::addition_residual(total,term,next);
       total=next;power*=theta;
@@ -55,9 +56,9 @@ inline double scaled_upper(double k,const Law &at) {
   const double u=1/k;
   const double c2=(t+u)*u/12;
   const double c4=-(t*t*t+3*t*t*u+6*t*u*u+6*u*u*u)*u/720;
-  const double c6=(std::pow(t,5)+5*std::pow(t,4)*u+20*std::pow(t,3)*u*u+
-    60*t*t*std::pow(u,3)+120*t*std::pow(u,4)+120*std::pow(u,5))*u/30240;
-  const double bound=std::pow(t+7*u,7)*u/1209600;
+  const double c6=(libm::pow(t,5)+5*libm::pow(t,4)*u+20*libm::pow(t,3)*u*u+
+    60*t*t*libm::pow(u,3)+120*t*libm::pow(u,4)+120*libm::pow(u,5))*u/30240;
+  const double bound=libm::pow(t+7*u,7)*u/1209600;
   const double total=e1+(.5*u+c2+c4+c6);
   return bound>total*1e-12 ? special::kNaN : total;
 }

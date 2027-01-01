@@ -2,6 +2,7 @@
 // See README.md and dev/research/evaluations/2026-11-06-t-close-data/derivation.md;
 // no outward rounding is claimed.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/span.hpp"
 #include "../../core/stop_detail.hpp"
@@ -74,11 +75,11 @@ inline I gamma(double v,int order){
     shift+=d;mag+=std::abs(d);
   }
   double z=1/q,z2=z*z,value=0,remainder=0;
-  if(order==0){value=-z/4+z*z2/24-z*z2*z2/20+17*z*z2*z2*z2/112;remainder=31*std::pow(z,9)/36;value-=shift;}
-  if(order==1){value=z/2+z2/4-std::pow(z,4)/8+std::pow(z,6)/4-17*std::pow(z,8)/16;remainder=31*std::pow(z,10)/4;value+=shift;}
-  if(order==2){value=z2/2+std::pow(z,3)/2-std::pow(z,5)/2+1.5*std::pow(z,7)-8.5*std::pow(z,9);remainder=77.5*std::pow(z,11);value+=shift;}
-  if(order==3){value=z2/4-std::pow(z,4)/8+std::pow(z,6)/4-17*std::pow(z,8)/16;remainder=31*std::pow(z,10)/4;value+=shift;}
-  if(order==4){value=std::pow(z,3)/2-std::pow(z,5)/2+1.5*std::pow(z,7)-8.5*std::pow(z,9);remainder=77.5*std::pow(z,11);value+=shift;}
+  if(order==0){value=-z/4+z*z2/24-z*z2*z2/20+17*z*z2*z2*z2/112;remainder=31*libm::pow(z,9)/36;value-=shift;}
+  if(order==1){value=z/2+z2/4-libm::pow(z,4)/8+libm::pow(z,6)/4-17*libm::pow(z,8)/16;remainder=31*libm::pow(z,10)/4;value+=shift;}
+  if(order==2){value=z2/2+libm::pow(z,3)/2-libm::pow(z,5)/2+1.5*libm::pow(z,7)-8.5*libm::pow(z,9);remainder=77.5*libm::pow(z,11);value+=shift;}
+  if(order==3){value=z2/4-libm::pow(z,4)/8+libm::pow(z,6)/4-17*libm::pow(z,8)/16;remainder=31*libm::pow(z,10)/4;value+=shift;}
+  if(order==4){value=libm::pow(z,3)/2-libm::pow(z,5)/2+1.5*libm::pow(z,7)-8.5*libm::pow(z,9);remainder=77.5*libm::pow(z,11);value+=shift;}
   const double e=eps*(8+2*shifts)*(mag+std::abs(value)+std::numeric_limits<double>::min());
   return {value-remainder-e,value+remainder+e};
 }
@@ -175,7 +176,7 @@ inline double nuisance_lower(const System& s,double location_unit=1){
     b=b*location_unit;
   }
   double mid=.5*(a.mid()+c.mid()-std::hypot(a.mid()-c.mid(),2*b.mid()));
-  return mid-std::sqrt(std::pow((a.hi-a.lo)/2,2)+2*std::pow((b.hi-b.lo)/2,2)+std::pow((c.hi-c.lo)/2,2))-eps*(1+a.mag()+c.mag()+2*b.mag());
+  return mid-std::sqrt(libm::pow((a.hi-a.lo)/2,2)+2*libm::pow((b.hi-b.lo)/2,2)+libm::pow((c.hi-c.lo)/2,2))-eps*(1+a.mag()+c.mag()+2*b.mag());
 }
 inline bool positive(const System& s,const System& point){
   // Inverse Cholesky congruence, then Frobenius norm bound.
@@ -543,7 +544,7 @@ inline bool tail(Engine& e,double witness,Tail& tail){
   I A=(fourth.get()-3*n)/4;double G=std::hypot(gm.get().hi,gt.get().hi);
   if(A.valid()&&(A.hi<0||witness>0)){
     for(double r:{.01,.03,.1})for(int j=0;j<e.maxit;++j){double h=std::ldexp(1.,-j-1);if(1/h<=static_cast<double>(e.d.mass)/(n-e.d.mass))continue;Sum mm,tt,cross;bool ok=true;
-      for(I y:x){I z=(y-I(-r,r))*exp(I(-r,r)),z2=sq(z);double hi=std::max(0.,z2.hi),lo=std::max(0.,z2.lo);if(h*hi>=1){ok=false;break;}I den=I(1,std::pow(1+h*hi,2));mm.add(I(1-h*hi)/den);tt.add(I(lo)/den);cross.add(z/den);}
+      for(I y:x){I z=(y-I(-r,r))*exp(I(-r,r)),z2=sq(z);double hi=std::max(0.,z2.hi),lo=std::max(0.,z2.lo);if(h*hi>=1){ok=false;break;}I den=I(1,libm::pow(1+h*hi,2));mm.add(I(1-h*hi)/den);tt.add(I(lo)/den);cross.add(z/den);}
       if(!ok)continue;
       double off=(I(2*(1+h))*exp(I(r))*cross.get()).mag();
       I lam=I(std::min((exp(I(-2*r))*mm.get()).lo,2*tt.get().lo))-off;

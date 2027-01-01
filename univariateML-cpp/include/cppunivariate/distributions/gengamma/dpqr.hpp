@@ -1,6 +1,7 @@
 // Prentice generalized gamma, in log-location, log-scale and signed shape.
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/special.hpp"
 #include "../../special/gamma_inverse.hpp"
 #include <algorithm>
@@ -34,7 +35,7 @@ inline double remainder(double shape) {
     return s*(1.0/12-s*s/360+s*s*s*s/1260-s*s*s*s*s*s/1680);
   const double a=(1/q)/q;
   if (a==0) return std::log(q)-half_log_two_pi;
-  return std::lgamma(a)-(a-0.5)*std::log(a)+a-half_log_two_pi;
+  return libm::lgamma(a)-(a-0.5)*std::log(a)+a-half_log_two_pi;
 }
 struct TailIntegrand {
   double w, shape, rate, direction, slope, ew;
@@ -136,7 +137,7 @@ inline special::LogTails very_large_tails(double w,double shape,double ratio) {
 // Preserve log Gamma(1+a) when a is too small for 1+a to retain it.
 inline special::LogTails gamma_tails(double lx,double a) {
   if (lx < -36) {
-    const double lg=a<=1.0/32 ? special::lgamma1p(a) : std::lgamma(a+1);
+    const double lg=a<=1.0/32 ? special::lgamma1p(a) : libm::lgamma(a+1);
     return special::tails_from_log(a*lx-lg,true);
   }
   return special::gamma_log_tails(lx,a);
@@ -146,7 +147,7 @@ inline double gamma_quantile(double p,double a,bool lower,bool log_p) {
   if (!t.valid) return special::kNaN;
   if (t.lower==special::kNegInf) return special::kNegInf;
   if (t.upper==special::kNegInf) return special::kPosInf;
-  const double lg=a<=1.0/32 ? special::lgamma1p(a) : std::lgamma(a+1);
+  const double lg=a<=1.0/32 ? special::lgamma1p(a) : libm::lgamma(a+1);
   const double leading=(t.lower+lg)/a;
   if (leading < -36) return leading;
   return special::gamma_log_quantile(p,a,lower,log_p);
@@ -186,7 +187,7 @@ inline double dgengamma(double x,double mu,double sigma,double Q,bool log) {
     const double a=(1/Q)/Q;
     const double ld=!std::isfinite(a) ? special::kPosInf : a==0 ? -mu : a>=10 ?
         (a-0.5*std::log(a)-gengamma_detail::half_log_two_pi-gengamma_detail::remainder(Q))-mu :
-        a*std::log(a)-(a<=1.0/32 ? special::lgamma1p(a) : std::lgamma(1+a))-mu;
+        a*std::log(a)-(a<=1.0/32 ? special::lgamma1p(a) : libm::lgamma(1+a))-mu;
     return log ? ld : std::exp(ld);
   }
   const double lx=std::log(x), w=special::scaled_difference(lx,mu,sigma);
@@ -214,7 +215,7 @@ inline double pgengamma(double q,double mu,double sigma,double Q,bool lower_tail
   if ((std::isinf(w) || std::isinf(Q*w)) && std::abs(Q)>1 && std::abs(Q)<=1e10 &&
       std::signbit(w)!=std::signbit(Q)) {
     const double a=(1/std::abs(Q))/std::abs(Q);
-    const double lg=a<=1.0/32 ? special::lgamma1p(a) : std::lgamma(a+1);
+    const double lg=a<=1.0/32 ? special::lgamma1p(a) : libm::lgamma(a+1);
     const double ratio=gengamma_detail::large_ratio(lx,mu,sigma,Q);
     const auto g=special::tails_from_log(a*std::log(a)-lg+ratio,true);
     const auto t=Q>0 ? g : special::LogTails{g.upper,g.lower,g.valid};
@@ -280,7 +281,7 @@ inline double qgengamma(double p,double mu,double sigma,double Q,bool lower_tail
   if (std::abs(Q)>0.25) {
     const double a=(1/std::abs(Q))/std::abs(Q);
     const double gl=Q>0 ? target.lower : target.upper;
-    const double norm=a<=1.0/32 ? special::lgamma1p(a) : std::lgamma(a+1);
+    const double norm=a<=1.0/32 ? special::lgamma1p(a) : libm::lgamma(a+1);
     const double leading=(gl+norm)/a;
     if (std::isfinite(leading) && leading<=-36) {
       // The first correction to log G is exp(leading)/(a+1).  Keep it

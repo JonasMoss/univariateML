@@ -3,6 +3,7 @@
 // Quantiles and draws are formed on the log scale, so scale * G^(1/shape2)
 // does not overflow when G^(1/shape2) alone would.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../gamma/dpqr.hpp"
 #include "../../special/fixed_log.hpp"
 #include "../../special/gamma_inverse.hpp"
@@ -110,7 +111,7 @@ inline double dtrgamma(double x, double shape1, double shape2, double scale, boo
     const double difference = std::fma(shape1,shape2,-1.0);
     if (difference < 0.0) return std::numeric_limits<double>::infinity();
     if (difference > 0.0) return log ? -std::numeric_limits<double>::infinity() : 0.0;
-    const double ld = std::log(shape2) - std::log(scale) - std::lgamma(shape1);
+    const double ld = std::log(shape2) - std::log(scale) - libm::lgamma(shape1);
     return log ? ld : std::exp(ld);
   }
   const double ld=trgamma_power_logdensity(x,x,scale,shape1,shape2);

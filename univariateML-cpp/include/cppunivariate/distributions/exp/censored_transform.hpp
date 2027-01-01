@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "censored.hpp"
 namespace cppunivariate {
 namespace censored_detail {
@@ -37,7 +38,7 @@ inline Result fit(CensoredData x, Transform kind, double held) {
       // Normalize before powering; never form a dimensional square/power.
       const CPPUNIV_EXTENDED_REAL ratio=big>0?static_cast<CPPUNIV_EXTENDED_REAL>(v)/big:0;
       const CPPUNIV_EXTENDED_REAL logratio=ratio>0?std::log(ratio):std::log(v)-std::log(big);
-      total+=v==0?0:ratio>0?std::pow(ratio,power):std::exp(power*logratio);
+      total+=v==0?0:ratio>0?libm::pow(ratio,power):std::exp(power*logratio);
       if(kind==Transform::Weibull && power<.01 && v>0)
         shifted+=std::expm1(power*logratio);
     } else if(kind==Transform::Pareto) {
@@ -57,7 +58,7 @@ inline Result fit(CensoredData x, Transform kind, double held) {
   double coefficient, ll;
   if(kind==Transform::Weibull || kind==Transform::Rayleigh) {
     CPPUNIV_EXTENDED_REAL logfactor=std::log(total/(kind==Transform::Rayleigh?2*d:d))/power;
-    CPPUNIV_EXTENDED_REAL factor=std::pow(total/(kind==Transform::Rayleigh?2*d:d),1/static_cast<CPPUNIV_EXTENDED_REAL>(power));
+    CPPUNIV_EXTENDED_REAL factor=libm::pow(total/(kind==Transform::Rayleigh?2*d:d),1/static_cast<CPPUNIV_EXTENDED_REAL>(power));
     if(kind==Transform::Weibull && power<.01) {
       const CPPUNIV_EXTENDED_REAL n=positive;
       logfactor=(std::log1p((n-d)/d)+std::log1p(shifted/n))/power;

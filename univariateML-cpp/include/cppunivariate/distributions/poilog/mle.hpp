@@ -2,6 +2,7 @@
 // has a strictly decreasing score. Profile in half the variance, which
 // has a nonvanishing score on the Poisson boundary.
 #pragma once
+#include "../../core/libm.hpp"
 #include "count_sample.hpp"
 #include "dpqr.hpp"
 
@@ -62,7 +63,7 @@ inline Point evaluate(const mixed_count::Sample& sample,Real m,Real s) {
     if (s==0) {
       const Real rate=std::exp(m);
       add(n-rate,rate,rate,1);
-      point.ll+=f*(n*m-rate-std::lgamma(n+1));
+      point.ll+=f*(n*m-rate-libm::lgamma(n+1));
     } else {
       const auto post=prior.posterior(n);
       const bool normal=post.rate.value*s*s>1;

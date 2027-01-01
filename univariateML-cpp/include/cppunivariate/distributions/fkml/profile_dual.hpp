@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "profile_boundary.hpp"
 #include <optional>
 
@@ -88,14 +89,14 @@ inline bool anchors(const std::vector<I> &x, double a, double b, double t, doubl
         if (std::abs(err) < 1e-12)
           break;
         (err < 0 ? lo : hi) = u;
-        u -= err / (std::pow(u, a - 1) + std::pow(v, b - 1));
+        u -= err / (libm::pow(u, a - 1) + libm::pow(v, b - 1));
         if (!(u > lo && u < hi))
           u = .5 * (lo + hi);
       }
       if (!(u > 1e-13 && u < 1 - 1e-13))
         return false;
       p[i] = u;
-      double v = 1 - u, X = std::pow(u, -a), Y = std::pow(v, -b);
+      double v = 1 - u, X = libm::pow(u, -a), Y = libm::pow(v, -b);
       double w = v * Y / (v * Y + u * X), q = 1 - w;
       double l = (1 - a) * w * X, s = (1 - b) * q * Y;
       double slope = w * l - q * s;
@@ -213,7 +214,7 @@ struct Cutoff {
   Cutoff(I a, I b) {
     if (a.l >= 0)
       return;
-    double u = 1.001 * std::pow(-a.l / (2 - a.l), 1 / (1 - a.l));
+    double u = 1.001 * libm::pow(-a.l / (2 - a.l), 1 / (1 - a.l));
     I L = logp(u);
     check(((2 - I(a.l)) * expi((1 - I(a.l)) * L)).l >= -a.l);
     probability = u;

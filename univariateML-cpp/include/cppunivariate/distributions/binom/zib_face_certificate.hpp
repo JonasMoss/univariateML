@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "ztbinom_face_certificate.hpp"
 namespace cppunivariate {
 namespace zib_fit_detail {
@@ -13,7 +14,7 @@ inline double signed_zip_cutoff(ispan x,binomial_certificate_detail::Work& work,
   const double pm=S/k,eps=8192*std::numeric_limits<double>::epsilon();
   const double gap=F2-S*pm-eps*(1+F2+S*pm);
   if(!(gap>0))return INFINITY;
-  const double C=(S*pm*pm+(x.size()-k)*std::pow(pm,4)/32)*(1+eps)+eps;
+  const double C=(S*pm*pm+(x.size()-k)*libm::pow(pm,4)/32)*(1+eps)+eps;
   const double end=std::ceil(std::max({double(mx)+1,2*pm,4*C/gap}));
   if(!(end<4503599627370496.)){work.numerical=true;return INFINITY;}
   return end;
@@ -31,7 +32,7 @@ inline double localized_zip_cutoff(ispan x,double pi,double face,
   if(!(k>0 && k<x.size()))return INFINITY;
   const double n0=x.size()-k,pm=S/k,m=S/x.size();
   const double eps=8192*std::numeric_limits<double>::epsilon();
-  const double C=(S*pm*pm+n0*std::pow(pm,4)/32)*(1+eps)+eps;
+  const double C=(S*pm*pm+n0*libm::pow(pm,4)/32)*(1+eps)+eps;
   const double globalA=std::max(0.,(S*pm-F2)/2)+eps*(1+F2+S*pm);
   const double constant=k*std::log1p(-pi)-factorial;
   const double margin=1e-9*x.size()+eps*(1+std::abs(face));
@@ -88,7 +89,7 @@ inline double boundary_zip_cutoff(ispan x,double face,
   const double m=S/n,v=S/k,z=n0/n,threshold=-std::log(z);
   const double eps=8192*std::numeric_limits<double>::epsilon();
   if(!(threshold>m+eps*(1+threshold+m)))return INFINITY;
-  const double C=(S*v*v+n0*std::pow(v,4)/32)*(1+eps)+eps;
+  const double C=(S*v*v+n0*libm::pow(v,4)/32)*(1+eps)+eps;
   const double globalA=std::max(0.,(S*v-F2)/2)+eps*(1+F2+S*v);
   const double margin=1e-9*n+eps*(1+std::abs(face));
   std::vector<std::pair<double,double>> pending{{m,v}};

@@ -163,7 +163,7 @@ inline Bounds nuisance_evaluate(span data,Range xi,Range v,int maxit) {
     // a later numerical stop. Remainders decrease with the series degree.
     const double radius=magnitude(q);
     if(radius<=.25 && d!=0) {
-      const double Z=z.hi,r=radius,power=std::pow(r,maxit+1);
+      const double Z=z.hi,r=radius,power=libm::pow(r,maxit+1);
       const double e0=Z*power/((maxit+2.)*(1-r));
       const double e1=Z*Z*power/(1-r);
       const double e2=Z*Z*Z*power*((maxit+3.)/(1-r)+r/((1-r)*(1-r)));
@@ -376,7 +376,7 @@ inline std::pair<Range,Range> coefficients(span data,Range xi,Range v,int maxit)
       L=z;Range power=point(1);bool done=d==0;
       for(int j=1;!done&&j<=maxit;++j) {
         power=mul(power,neg(q));L=add(L,scale(mul(z,power),1./(j+1)));
-        const double r=magnitude(q),err=z.hi*std::pow(r,j+1)/((j+2)*(1-r));
+        const double r=magnitude(q),err=z.hi*libm::pow(r,j+1)/((j+2)*(1-r));
         if(err<4*std::numeric_limits<double>::epsilon()) {L=pad(L,err);done=true;}
       }
       if(!done)return {{NAN,NAN},{NAN,NAN}};

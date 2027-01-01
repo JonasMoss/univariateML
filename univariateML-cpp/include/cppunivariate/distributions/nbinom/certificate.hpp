@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/work_budget.hpp"
 #include "../pois/mle.hpp"
 namespace cppunivariate {
@@ -130,10 +131,10 @@ inline NbinomResult nbinom_mle(ispan x,double tol,int maxit,
         const double endpoint=dispersion_removed?-(v/r)*(v/r)*w/2:(v/r)*w/2;
         h=r*(integral+endpoint+(u2-w2)/12-
           (u2*u2-w2*w2)/120+(u2*u2*u2-w2*w2*w2)/252-
-          (std::pow(u,8)-std::pow(w,8))/240+
-          (std::pow(u,10)-std::pow(w,10))/132);
+          (libm::pow(u,8)-libm::pow(w,8))/240+
+          (libm::pow(u,10)-libm::pow(w,10))/132);
         endpoint_scale=2*r*std::abs(endpoint);
-        e=(691./32760)*std::pow(u,11);
+        e=(691./32760)*libm::pow(u,11);
       } else {
         h=r*(special::digamma(r+v)-special::digamma(r));
         e=128*std::numeric_limits<double>::epsilon()*r*(1+std::abs(special::digamma(r+v))+std::abs(special::digamma(r)));

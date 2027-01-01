@@ -1,6 +1,7 @@
 // Contract, retained choices, evidence and known numerical limitations:
 // dev/research/evaluations/2026-10-31-step7-routines.md (repository root).
 #pragma once
+#include "../core/libm.hpp"
 #include "../core/precision.hpp"
 
 #include "../core/span.hpp"
@@ -77,7 +78,7 @@ inline CPPUNIV_EXTENDED_REAL residual(CPPUNIV_EXTENDED_REAL k, CPPUNIV_EXTENDED_
         return c*lm+d*l+CPPUNIV_EXTENDED_LITERAL(.5,.5L)*l+d*(std::log(c)-a)+
             stirling_correction(k)-stirling_correction(c);
     }
-    return std::lgamma(k+1)-std::lgamma(c+1)-a*d;
+    return libm::lgamma(k+1)-libm::lgamma(c+1)-a*d;
 }
 struct Sums {
     CPPUNIV_EXTENDED_REAL z = 1, extra = 0, d = 0, r = 0, dd = 0, rr = 0, dr = 0;
@@ -106,8 +107,8 @@ inline CPPUNIV_EXTENDED_REAL tail_bound(CPPUNIV_EXTENDED_REAL lw, CPPUNIV_EXTEND
     if (!(lr < 0)) return special::kPosInf;
     const CPPUNIV_EXTENDED_REAL q = std::exp(lr), v = -std::expm1(lr);
     const CPPUNIV_EXTENDED_REAL s0=q/v, s1=q/(v*v), s2=q*(1+q)/(v*v*v);
-    const CPPUNIV_EXTENDED_REAL s3=q*(1+4*q+q*q)/std::pow(v,4);
-    const CPPUNIV_EXTENDED_REAL s4=q*(1+11*q+11*q*q+q*q*q)/std::pow(v,5);
+    const CPPUNIV_EXTENDED_REAL s3=q*(1+4*q+q*q)/libm::pow(v,4);
+    const CPPUNIV_EXTENDED_REAL s4=q*(1+11*q+11*q*q+q*q*q)/libm::pow(v,5);
     d=std::abs(d); r=std::abs(r);
     const CPPUNIV_EXTENDED_REAL bd=d*d*s0+2*d*s1+s2;
     // |residual increment| <= c*j + quadratic*j^2.
@@ -217,19 +218,19 @@ inline CmpMoments euler_maclaurin(double eta, double nu, double tol, CmpWorkLedg
     const CPPUNIV_EXTENDED_REAL endpoint=std::exp(-n*res(-radius))+std::exp(-n*res(radius));
     // For |u|<.01, the log1p remainder after u^32 contributes
     // less than 1e-60 to nu*residual across this window.
-    const CPPUNIV_EXTENDED_REAL stirling_error=2*n/(1188*std::pow(lower,9))+CPPUNIV_EXTENDED_LITERAL(1e-60,1e-60L);
+    const CPPUNIV_EXTENDED_REAL stirling_error=2*n/(1188*libm::pow(lower,9))+CPPUNIV_EXTENDED_LITERAL(1e-60,1e-60L);
     CPPUNIV_EXTENDED_REAL worst=0;
     for (int p=0;p<6;++p) {
         const auto& b=bounds[p];
         CPPUNIV_EXTENDED_REAL factorial=1, em=endpoint*b[0], sigmapower=1;
         for (int j=1;j<=16;++j) {
             factorial*=j; sigmapower/=sigma;
-            if (j < 16) em+=endpoint*4/std::pow(2*pi,j+1)*factorial*b[j]*sigmapower;
+            if (j < 16) em+=endpoint*4/libm::pow(2*pi,j+1)*factorial*b[j]*sigmapower;
         }
-        em+=4/std::pow(2*pi,16)*factorial*b[16]*2*radius*sigma*sigmapower;
+        em+=4/libm::pow(2*pi,16)*factorial*b[16]*2*radius*sigma*sigmapower;
         // Gauss-Legendre remainder: h^33 (16!)^4 / [33 (32!)^3] sup |g^(32)|.
-        const CPPUNIV_EXTENDED_REAL gauss=panels*std::pow(step,33)*
-            std::exp(4*std::lgamma(CPPUNIV_EXTENDED_LITERAL(17.,17.L))-2*std::lgamma(CPPUNIV_EXTENDED_LITERAL(33.,33.L)))/33*b[32];
+        const CPPUNIV_EXTENDED_REAL gauss=panels*libm::pow(step,33)*
+            std::exp(4*libm::lgamma(CPPUNIV_EXTENDED_LITERAL(17.,17.L))-2*libm::lgamma(CPPUNIV_EXTENDED_LITERAL(33.,33.L)))/33*b[32];
         const CPPUNIV_EXTENDED_REAL error=em/sigma+gauss+stirling_error*2*radius*b[0];
         // Odd moments may vanish; certify against the corresponding scale.
         const CPPUNIV_EXTENDED_REAL scale=p == 1 ? std::sqrt(sums[0]*sums[3]) :
@@ -258,14 +259,14 @@ inline CmpMoments euler_maclaurin(double eta, double nu, double tol, CmpWorkLedg
     }
     if (!(worst < tol)) return out;
     const CPPUNIV_EXTENDED_REAL md=sigma*sums[1]/sums[0], mr=sums[2]/sums[0];
-    const CPPUNIV_EXTENDED_REAL vd=sigma*sigma*(sums[3]/sums[0]-std::pow(sums[1]/sums[0],2));
+    const CPPUNIV_EXTENDED_REAL vd=sigma*sigma*(sums[3]/sums[0]-libm::pow(sums[1]/sums[0],2));
     const CPPUNIV_EXTENDED_REAL vr=sums[4]/sums[0]-mr*mr;
     const CPPUNIV_EXTENDED_REAL cr=sigma*(sums[5]/sums[0]-sums[1]/sums[0]*mr);
     const CPPUNIV_EXTENDED_REAL sc=stirling_correction(z);
     out.log_scaled_z=std::log(sigma)+std::log(sums[0]);
     out.log_z=static_cast<double>(n*z-n*CPPUNIV_EXTENDED_LITERAL(.5,.5L)*(std::log(2*pi)+lm)-n*sc+out.log_scaled_z);
     out.center=z; out.slope=lm; out.offset=md; out.residual_mean=mr;
-    out.mean=static_cast<double>(z+md); out.mean_h=static_cast<double>(std::lgamma(z+1)+lm*md+mr);
+    out.mean=static_cast<double>(z+md); out.mean_h=static_cast<double>(libm::lgamma(z+1)+lm*md+mr);
     out.variance=static_cast<double>(vd); out.variance_h=static_cast<double>(lm*lm*vd+2*lm*cr+vr);
     out.covariance=static_cast<double>(lm*vd+cr);
     out.variance_residual=static_cast<double>(vr); out.covariance_residual=static_cast<double>(cr);
@@ -302,7 +303,7 @@ inline CmpMoments cmp_moments(double eta, double nu, CmpWorkLedger& ledger,
     }
     if (lm > std::log(CPPUNIV_EXTENDED_LITERAL(9e15,9e15L))) { out.status=CmpStatus::NumericalFailure; return out; }
     const CPPUNIV_EXTENDED_REAL mode=lm > 0 ? std::floor(std::exp(lm)) : 0;
-    const CPPUNIV_EXTENDED_REAL h0=std::lgamma(mode+1), a=mode <= 1 ? 0 : std::log(mode+1);
+    const CPPUNIV_EXTENDED_REAL h0=libm::lgamma(mode+1), a=mode <= 1 ? 0 : std::log(mode+1);
     cmp_detail::Sums s;
     out.work=preliminary_work;
     if (!ledger.spend(1)) { out.status=CmpStatus::BudgetLimit; return out; }
@@ -437,9 +438,9 @@ inline CPPUNIV_EXTENDED_REAL geometric_lower(CPPUNIV_EXTENDED_REAL m) {
         const CPPUNIV_EXTENDED_REAL lo=j*step;
         const CPPUNIV_EXTENDED_REAL prob=std::exp(-rate*lo)*(-std::expm1(-rate*step));
         const CPPUNIV_EXTENDED_REAL conditional=lo+m-step/std::expm1(rate*step);
-        bound+=prob*std::lgamma(conditional+1);
+        bound+=prob*libm::lgamma(conditional+1);
     }
-    bound+=std::exp(-rate*1024*step)*std::lgamma(1024*step+m+1);
+    bound+=std::exp(-rate*1024*step)*libm::lgamma(1024*step+m+1);
     return bound;
 }
 }
@@ -456,7 +457,7 @@ inline CmpResult cmp_mle_work(span x, const CmpFitControl& ctl, CmpWorkLedger& l
     double xmin=special::kPosInf, xmax=0;
     for (double v : x) {
         if (!std::isfinite(v) || v < 0 || v != std::floor(v) || v > 2147483647.0) return out;
-        sx+=v; sh+=std::lgamma(static_cast<CPPUNIV_EXTENDED_REAL>(v)+1);
+        sx+=v; sh+=libm::lgamma(static_cast<CPPUNIV_EXTENDED_REAL>(v)+1);
         xmin=std::min(xmin,v); xmax=std::max(xmax,v);
     }
     if (fl && ctl.fixed_lambda==0 && xmax>0) return out;
@@ -567,7 +568,7 @@ inline CmpResult cmp_mle(span x, const CmpFitControl& ctl, CmpWorkLedger& ledger
         // Closed-form proper members provide witnesses even before a series
         // completes. Retain the better member when both respect the holds.
         if(out.stop_detail.candidates.empty()) {
-            double sum=0,h=0;for(double v:x){sum+=v;h+=std::lgamma(v+1);}
+            double sum=0,h=0;for(double v:x){sum+=v;h+=libm::lgamma(v+1);}
             const double mean=sum/x.size();
             const auto keep=[&](double lambda,double nu,double ll) {
                 if(!std::isfinite(ll) || !(lambda>0) || !std::isfinite(lambda))return;

@@ -2,6 +2,7 @@
 // log-GIG posterior. Its first two sufficient-statistic moments give
 // the score and observed information with no Bessel order differences.
 #pragma once
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "../poilog/count_sample.hpp"
 #include "../gig/mle.hpp"
@@ -74,7 +75,7 @@ struct Moments {
   }
   // On the inverse-gamma boundary chi/(2W) is Gamma(-lambda,1).
   explicit Moments(Real shape) {
-    integral=std::exp(std::lgamma(shape)+shape*(1-std::log(shape)));
+    integral=std::exp(libm::lgamma(shape)+shape*(1-std::log(shape)));
     mean[0]=std::log(shape)-special::digamma(shape);
     covariance[0][0]=special::trigamma(shape);
     covariance[1][0]=1;

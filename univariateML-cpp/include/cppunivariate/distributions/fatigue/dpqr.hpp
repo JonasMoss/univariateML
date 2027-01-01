@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "cppunivariate/core/constants.hpp"
 #include "../../special/tails.hpp"
 #include "../../special/special.hpp"
@@ -73,7 +74,7 @@ template <typename Rng>
 inline double rfatigue(Rng &rng, double alpha, double beta, double mu) {
   const double z = rng.rnorm();
   const double aZ2 = alpha * z / 2.0;
-  return std::pow(aZ2 + std::sqrt(aZ2 * aZ2 + 1.0), 2.0) * beta + mu;
+  return libm::pow(aZ2 + std::sqrt(aZ2 * aZ2 + 1.0), 2.0) * beta + mu;
 }
 
 } // namespace distributions

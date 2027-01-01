@@ -1,5 +1,6 @@
 // Conditional Fernandez--Steel fits. Used only by sstd and sged.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/work_budget.hpp"
 #include "../snorm/mle.hpp"
 #include "../../core/bfgs.hpp"
@@ -23,12 +24,12 @@ inline double variance(bool student, double nu) {
   return student ? nu/(nu-2) : std::exp(special::ged_log_gamma_ratio(nu,3));
 }
 inline double logmode(bool student, double nu) {
-  if (!student) return nu>=1 ? -std::log(2.0)-special::lgamma1p(1/nu) : std::log(nu)-std::log(2.0)-std::lgamma(1/nu);
+  if (!student) return nu>=1 ? -std::log(2.0)-special::lgamma1p(1/nu) : std::log(nu)-std::log(2.0)-libm::lgamma(1/nu);
   return special::log_t_mode(nu);
 }
 inline double kernel(bool student, double nu, double w) {
   if(student) return -0.5*(nu+1)*std::log1p(w*w/nu);
-  return -std::pow(std::abs(w),nu);
+  return -libm::pow(std::abs(w),nu);
 }
 inline double density_cost(span x, bool student, double c, double a, double b, double nu) {
   if(!(a>0 && b>0 && std::isfinite(a+b) && std::isfinite(c))) return inf;
@@ -197,7 +198,7 @@ inline Result fit(span x, bool student, double fm, double fs, double fn, double 
         double largest=0;
         for(double a:y) largest=std::max(largest,std::abs((a-c)/(a<c ? 1/fx : fx)));
         double sum=0;
-        for(double a:y) sum+=std::pow(std::abs((a-c)/(a<c ? 1/fx : fx))/largest,fn)/n;
+        for(double a:y) sum+=libm::pow(std::abs((a-c)/(a<c ? 1/fx : fx))/largest,fn)/n;
         ls=std::log(largest)+(std::log(fn)+std::log(sum))/fn;
       } else {
         double left=-32,right=32;
@@ -467,7 +468,7 @@ inline Result fit(span x, bool student, double fm, double fs, double fn, double 
         if(!student) {
           const double range=yh-yl;
           double sum=0;
-          for(double a:y) sum+=std::pow(std::abs(a-endpoint)/range,nu)/n;
+          for(double a:y) sum+=libm::pow(std::abs(a-endpoint)/range,nu)/n;
           ls=std::log(range)+(std::log(nu)+std::log(sum))/nu;
         } else {
           double l=-32,r=32;

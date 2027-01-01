@@ -1,4 +1,5 @@
 #pragma once
+#include "../core/libm.hpp"
 #include "special.hpp"
 #include "tails.hpp"
 #include "beta_large.hpp"
@@ -547,7 +548,7 @@ inline double scaled_root(double scale,Number r,double k) {
   if(std::isnormal(result) && scale>1e-290) return result;
  } else if(std::isnormal(inverse)) {
   const double low=(std::fma(-inverse,k,1.0)/k)*std::log(r.high)+inverse*(r.low/r.high);
-  const double value=std::pow(r.high,inverse),power=std::fma(value,std::expm1(low),value);
+  const double value=libm::pow(r.high,inverse),power=std::fma(value,std::expm1(low),value);
   const double result=scale*power;
   if(std::abs(low)<.5 && std::isnormal(power) && std::isnormal(result)) return result;
  }

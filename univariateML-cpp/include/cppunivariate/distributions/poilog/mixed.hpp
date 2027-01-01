@@ -2,6 +2,7 @@
 // The small count tail is a comparison of two independent variables,
 // log(rate) and log(Gamma(k+1,1)). See the Poisson-lognormal dossier.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../gig/kernel.hpp"
 #include "../pois/dpqr.hpp"
 #include <array>
@@ -18,7 +19,7 @@ struct Joint {
   Real dx, dy;
   // log gamma density at its mode, before dividing by n for a count pmf.
   static Real log_height(Real n) {
-    return n<16 ? n*std::log(n)-n-std::lgamma(n)
+    return n<16 ? n*std::log(n)-n-libm::lgamma(n)
                 : std::log(n)/2-half_log_two_pi-special::density_stirling_remainder(n);
   }
   Real log_pois(Real n) const {

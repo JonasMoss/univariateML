@@ -48,9 +48,9 @@ inline Jet ratio(Jet xi,double z,int maxit,bool& ok,bool& exhausted) {
   if(z==0)return sum;
   for(int j=1;j<=maxit;++j) {
     power=mul(power,neg(q));sum=add(sum,scale(power,z/(j+1)));
-    const double e0=std::abs(z)*std::pow(r,j+1)/((j+2)*(1-r));
-    const double e1=z*z*std::pow(r,j)/(1-r);
-    const double e2=2*std::abs(z*z*z)*(j+1)*std::pow(r,j-1)/std::pow(1-r,3);
+    const double e0=std::abs(z)*libm::pow(r,j+1)/((j+2)*(1-r));
+    const double e1=z*z*libm::pow(r,j)/(1-r);
+    const double e2=2*std::abs(z*z*z)*(j+1)*libm::pow(r,j-1)/libm::pow(1-r,3);
     if(std::max({e0,e1,e2})<2*std::numeric_limits<double>::epsilon()) {
       sum.v=add(sum.v,{-e0,e0});sum.d=add(sum.d,{-e1,e1});sum.dd=add(sum.dd,{-e2,e2});
       return sum;

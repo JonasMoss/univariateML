@@ -24,7 +24,7 @@ struct Profile {
     const double w=std::sqrt(v+D*z*z);
     sged_profile::Sum penalty;
     for(double t:x){const double d=(t-mean)/sd,q=d*w/2+k*z;
-      const double r=2*std::abs(q)/(q<0?1-z:1+z);penalty.add(std::pow(r,p));}
+      const double r=2*std::abs(q)/(q<0?1-z:1+z);penalty.add(libm::pow(r,p));}
     return constant+n*std::log(w)-penalty.value;
   }
   SgedResult point(double z)const {
@@ -53,7 +53,7 @@ struct Profile {
       const double support_margin=128*std::numeric_limits<double>::epsilon()*
           (1+std::abs((t-mean)/b)+std::abs(k))*(1+p+1/p);
       if(!(stored>support_margin && exact>support_margin) || !std::isfinite(stored+exact))return out;
-      actual.add(std::pow(stored,p));ideal.add(std::pow(exact,p));
+      actual.add(libm::pow(stored,p));ideal.add(libm::pow(exact,p));
     }
     const double normalizer=n*(std::log(p)-special::lgamma(1/p)-std::log(b));
     out.value=normalizer-actual.value;
@@ -82,7 +82,7 @@ struct Profile {
       double lower=0;
       if(q.lo>0)lower=2*q.lo/(1+hi);
       else if(q.hi<0)lower=-2*q.hi/(1-lo);
-      penalty.add(std::pow(lower,p));
+      penalty.add(libm::pow(lower,p));
       if(q.lo<=0 && q.hi>=0){smooth=false;continue;}
       if(!smooth)continue;
       const double sign=q.lo>0?1:-1;
@@ -92,7 +92,7 @@ struct Profile {
       if(!(r.lo>0) || !std::isfinite(r.hi)){smooth=false;continue;}
       const auto qp=sged_profile::add({k,k},sged_profile::mul({d*D/2,d*D/2},sged_profile::divide(z,w)));
       const auto rp=sged_profile::divide(sged_profile::add(sged_profile::mul({2*sign,2*sign},sged_profile::mul(qp,den)),sged_profile::neg(sged_profile::mul({sign,sign},num))),sged_profile::square(den));
-      const sged_profile::Range power{std::min(std::pow(r.lo,p-1),std::pow(r.hi,p-1)),std::max(std::pow(r.lo,p-1),std::pow(r.hi,p-1))};
+      const sged_profile::Range power{std::min(libm::pow(r.lo,p-1),libm::pow(r.hi,p-1)),std::max(libm::pow(r.lo,p-1),libm::pow(r.hi,p-1))};
       score=sged_profile::add(score,sged_profile::neg(sged_profile::mul({p,p},sged_profile::mul(power,rp))));
     }
     const double upper=constant+n*std::log(w.hi)-penalty.value;

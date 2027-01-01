@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../norm/dpqr.hpp"
 #include "../unif/dpqr.hpp"
 #include "../hnorm/dpqr.hpp"
@@ -27,12 +28,12 @@ inline double log_mode(double nu) {
   // Preserve the moderate-shape profile's rounding (its value search has
   // likelihood plateaus); use the stable shared ratio on the large-df path.
   if (nu < 128.0)
-    return std::lgamma((nu+1)/2)-std::lgamma(nu/2)
+    return libm::lgamma((nu+1)/2)-libm::lgamma(nu/2)
         -0.5*(std::log(std::acos(-1.0))+std::log(nu));
   return special::log_t_mode(nu);
 }
-inline double softplus(double z) { return std::max(z,0.0)+std::log1p(std::exp(-std::abs(z))); }
-inline double logistic(double z) { return z >= 0 ? 1/(1+std::exp(-z)) : std::exp(z)/(1+std::exp(z)); }
+inline double softplus(double z) { return std::max(z,0.0)+std::log1p(libm::exp(-std::abs(z))); }
+inline double logistic(double z) { return z >= 0 ? 1/(1+libm::exp(-z)) : libm::exp(z)/(1+libm::exp(z)); }
 // All scale computations use log distances: finite data need not have finite squares.
 inline double profile(span x, double nu, double &ls, bool fixed_scale) {
   const double n = static_cast<double>(x.size());
@@ -66,7 +67,7 @@ inline double normal(span x, double &ls, bool fixed_scale) {
     ls=std::log(m)+0.5*std::log(ss/static_cast<double>(x.size()));
   }
   double ll=static_cast<double>(x.size())*(0.5*std::log(2/std::acos(-1.0))-ls);
-  for(double v:x) if(v>0) ll-=0.5*std::exp(2*(std::log(v)-ls));
+  for(double v:x) if(v>0) ll-=0.5*libm::exp(2*(std::log(v)-ls));
   return ll;
 }
 } // namespace ht_detail
@@ -93,7 +94,7 @@ inline HtResult ht_mle_zero_legacy(span x, double held_nu = std::numeric_limits<
   double ls=fs ? std::log(held_sigma) : 0;
   if(fn) {
     const double ll=ht_detail::profile(x,held_nu,ls,fs);
-    const double sigma=fs ? held_sigma : std::exp(ls);
+    const double sigma=fs ? held_sigma : libm::exp(ls);
     return {held_nu,sigma,ll,0, std::isfinite(ll)&&sigma>0&&std::isfinite(sigma) ? HtStatus::Ok : HtStatus::SearchFailure};
   }
   const double normal_ll=ht_detail::normal(x,ls,fs);
@@ -101,7 +102,7 @@ inline HtResult ht_mle_zero_legacy(span x, double held_nu = std::numeric_limits<
   double best=-ht_detail::inf, best_t=0, best_ls=ls;
   auto value = [&](double t) {
     double u=fs ? std::log(held_sigma) : 0;
-    const double ll=ht_detail::profile(x,std::exp(t),u,fs);
+    const double ll=ht_detail::profile(x,libm::exp(t),u,fs);
     if(ll>best) {best=ll;best_t=t;best_ls=u;}
     return ll;
   };
@@ -111,7 +112,7 @@ inline HtResult ht_mle_zero_legacy(span x, double held_nu = std::numeric_limits<
   const double benchmark=std::max(normal_ll,value(0.0));
   double lower=-4;
   for(int j=0;j<180;++j) {
-    const double nu=std::exp(lower);
+    const double nu=libm::exp(lower);
     double bound=0;
     for(double v:x) bound+= v>0 ? std::log(2.0)+ht_detail::log_mode(nu)-std::log(v)
         -0.5*(nu+1)*std::log1p(1/nu) : std::log(2.0)+ht_detail::log_mode(nu)-std::log(held_sigma);
@@ -134,11 +135,11 @@ inline HtResult ht_mle_zero_legacy(span x, double held_nu = std::numeric_limits<
       else {a=l;l=r;fl=fr;r=a+ratio*(b-a);fr=value(r);}
     }
   }
-  if(normal_ll>=best-1e-8*n) return {ht_detail::inf,std::exp(normal_ls),normal_ll,count,HtStatus::NormalLimit};
+  if(normal_ll>=best-1e-8*n) return {ht_detail::inf,libm::exp(normal_ls),normal_ll,count,HtStatus::NormalLimit};
   if(best_t>=upper-delta || best_t<=lower+delta || !std::isfinite(best) ||
-      !(std::exp(best_ls)>0) || !std::isfinite(std::exp(best_ls)))
-    return {std::exp(best_t),std::exp(best_ls),best,count,HtStatus::SearchFailure};
-  return {std::exp(best_t),fs?held_sigma:std::exp(best_ls),best,count,HtStatus::Ok};
+      !(libm::exp(best_ls)>0) || !std::isfinite(libm::exp(best_ls)))
+    return {libm::exp(best_t),libm::exp(best_ls),best,count,HtStatus::SearchFailure};
+  return {libm::exp(best_t),fs?held_sigma:libm::exp(best_ls),best,count,HtStatus::Ok};
 }
 } // namespace ht_detail
 
@@ -165,7 +166,7 @@ inline HtResult free_threshold_search(span y, double held_sigma) {
   double best=-inf, best_t=0.0, best_ls=0.0;
   auto value = [&](double t) {
     double u = fs ? std::log(held_sigma) : 0.0;
-    const double ll = profile(y, std::exp(t), u, fs);
+    const double ll = profile(y, libm::exp(t), u, fs);
     if (ll > best) { best = ll; best_t = t; best_ls = u; }
     return ll;
   };
@@ -189,11 +190,11 @@ inline HtResult free_threshold_search(span y, double held_sigma) {
   }
   const double tol=1e-8*n;
   const double challenger=std::max(best,boundary_ll);
-  if(normal_ll>=challenger-tol) return {inf,std::exp(normal_ls),normal_ll,count,HtStatus::NormalLimit};
+  if(normal_ll>=challenger-tol) return {inf,libm::exp(normal_ls),normal_ll,count,HtStatus::NormalLimit};
   if(tie && boundary_ll>=best-tol) return {1.0,0.0,nan,count,HtStatus::ScaleBoundary};
-  if(best_t>=upper-delta || !std::isfinite(best) || !(std::exp(best_ls)>0) || !std::isfinite(std::exp(best_ls)))
-    return {std::exp(best_t),std::exp(best_ls),best,count,HtStatus::SearchFailure};
-  HtResult r{std::exp(best_t),fs ? held_sigma : std::exp(best_ls),best,count,HtStatus::Ok};
+  if(best_t>=upper-delta || !std::isfinite(best) || !(libm::exp(best_ls)>0) || !std::isfinite(libm::exp(best_ls)))
+    return {libm::exp(best_t),libm::exp(best_ls),best,count,HtStatus::SearchFailure};
+  HtResult r{libm::exp(best_t),fs ? held_sigma : libm::exp(best_ls),best,count,HtStatus::Ok};
   // Landing exactly on the restriction's lower edge (only possible when not
   // at the tie, whose interior search starts strictly above 1) means the
   // restriction, not an interior score, picked this nu.
@@ -274,8 +275,8 @@ inline HtResult ht_mle(span x,double mu,double nu,double sigma) {
     return normalizer+terms.value;
   };
   if(!accuracy_detail::polish(q,free,1e-10,200,objective,r.stop_detail)){r.status=HtStatus::SearchFailure;{if(r.nu>0 && r.sigma>0)record_accuracy(r,1e-10,{r.mu,r.nu,r.sigma},{0,std::isnan(nu)?r.nu:0,std::isnan(sigma)?r.sigma:0});else{r.stop_detail.accuracy_stop=AccuracyStop::None;r.stop_detail.attainable_tol=NAN;}}return r;}
-  if(free[0])r.nu=std::exp(q[0]);
-  if(free[1])r.sigma=unit*std::exp(q[1]);
+  if(free[0])r.nu=libm::exp(q[0]);
+  if(free[1])r.sigma=unit*libm::exp(q[1]);
   if(free[1]&&!accuracy_detail::scale_projection(r.sigma,unit,q[1],1e-10)){{r.status=HtStatus::AccuracyFailure;{if(r.nu>0 && r.sigma>0)record_accuracy(r,1e-10,{r.mu,r.nu,r.sigma},{0,std::isnan(nu)?r.nu:0,std::isnan(sigma)?r.sigma:0});else{r.stop_detail.accuracy_stop=AccuracyStop::None;r.stop_detail.attainable_tol=NAN;}}}return r;}
   std::vector<double> y;for(double v:x)y.push_back(v-r.mu);
   double logscale=std::log(r.sigma);r.logLik=ht_detail::profile({y.data(),y.size()},r.nu,logscale,true);

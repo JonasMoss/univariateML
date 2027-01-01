@@ -16,6 +16,7 @@
 // Example: Lomax log_upper=-kappa*log1p_product(lambda,x);
 // q=expm1(-log_upper/kappa)/lambda (guard intermediate overflow).
 #pragma once
+#include "../core/libm.hpp"
 #include "../core/precision.hpp"
 #include "constants.hpp"
 #include "gamma_centered.hpp"
@@ -31,7 +32,7 @@ template <typename Real>
 inline auto log1mexp(Real x) -> decltype(std::log(x)) {
   if (!(x <= 0.0)) return kNaN;
   return x > -0.69314718055994530942 ? std::log(-std::expm1(x))
-                                     : std::log1p(-std::exp(x));
+                                     : std::log1p(-libm::exp(x));
 }
 inline double log_sum_exp(double x, double y) {
   if (std::isnan(x) || std::isnan(y)) return kNaN;
@@ -39,7 +40,7 @@ inline double log_sum_exp(double x, double y) {
   if (x == kNegInf) return y;
   if (y == kNegInf) return x;
   const double hi = x > y ? x : y;
-  return hi + std::log1p(std::exp(-std::fabs(x-y)));
+  return hi + std::log1p(libm::exp(-std::fabs(x-y)));
 }
 // log(exp(x)-exp(y)); equal finite inputs (also -Inf) give -Inf.
 // Inf-Inf and y>x are undefined.
@@ -119,34 +120,34 @@ inline double ratio_power(double a, double b, double k) {
   const double ratio = a / b;
   if (std::isnormal(ratio)) {
     const double low = std::fma(-ratio, b, a) / b / ratio;
-    const double value = std::pow(ratio, k);
+    const double value = libm::pow(ratio, k);
     const double result = std::fma(value, std::expm1(k * low), value);
     // A large correction would cancel against value; the logs do not.
     if (std::abs(k * low) < 0.5 && std::isnormal(value) && std::isnormal(result)) return result;
   }
-  return std::exp(k * log_positive_ratio(a, b));
+  return libm::exp(k * log_positive_ratio(a, b));
 }
 // x^(1/k) for positive finite x and nonzero finite k.
 inline double root_power(double x, double k) {
   const double inverse = 1 / k;
   if (std::isnormal(inverse)) {
     const double low = std::fma(-inverse, k, 1.0) / k;
-    const double value = std::pow(x, inverse);
+    const double value = libm::pow(x, inverse);
     const double result = std::fma(value, std::expm1(low * std::log(x)), value);
     if (std::isnormal(result)) return result;
   }
-  return std::exp(std::log(x) / k);
+  return libm::exp(std::log(x) / k);
 }
 // exp(a/b) for finite a and nonzero finite b.
 inline double exp_quotient(double a, double b) {
-  const double v = a / b, value = std::exp(v);
+  const double v = a / b, value = libm::exp(v);
   if (!std::isnormal(value) || !std::isnormal(v)) return value;
   return std::fma(value, std::fma(-v, b, a) / b, value);
 }
 // scale*exp(v), falling back to log(scale)+v outside the normal range.
 inline double scaled_exp(double scale, double v) {
-  const double w = std::exp(v), result = scale * w;
-  return std::isnormal(w) && std::isnormal(result) ? result : std::exp(std::log(scale) + v);
+  const double w = libm::exp(v), result = scale * w;
+  return std::isnormal(w) && std::isnormal(result) ? result : libm::exp(std::log(scale) + v);
 }
 // E^(-1/k)-1 for a tail E supplied as log_E and, when natural, as E itself.
 inline double root_excess(double E, double log_E, bool natural, double k) {
@@ -157,8 +158,8 @@ inline double root_excess(double E, double log_E, bool natural, double k) {
 // (1+u)^(-k) for positive finite u, with the rounding of 1+u restored.
 inline double power_tail_exp(double u, double k) {
   const double s = 1 + u, low = u > 1 ? 1 - (s - u) : u - (s - 1);
-  const double value = std::pow(s, -k), correction = -k * low / s;
-  if (!(std::abs(correction) < 0.5) || !std::isnormal(value)) return std::exp(-k * std::log1p(u));
+  const double value = libm::pow(s, -k), correction = -k * low / s;
+  if (!(std::abs(correction) < 0.5) || !std::isnormal(value)) return libm::exp(-k * std::log1p(u));
   return std::fma(value, std::expm1(correction), value);
 }
 // Low part of an addition (FastTwoSum with magnitude ordering).
@@ -184,7 +185,7 @@ inline double shifted_scaled_exp(double location, double scale, double displacem
   const double offset=std::expm1(displacement);
   if (displacement>=-0.6931471805599453 && std::isfinite(center) && std::isfinite(offset))
     return std::fma(scale,offset,center)+addition_residual(location,scale,center);
-  return location+std::exp(std::log(scale)+displacement);
+  return location+libm::exp(std::log(scale)+displacement);
 }
 // Do not underflow log_power/power before multiplying by a huge scale.
 inline double shifted_scaled_power_quantile(double location,double scale,
@@ -198,7 +199,7 @@ inline double shifted_scaled_power_quantile(double location,double scale,
       const double ratio=scale/power;
       if (ratio>=std::numeric_limits<double>::min() && std::isfinite(ratio))
         return std::fma(ratio,log_power,center)+low;
-      const double offset=std::copysign(std::exp(std::log(scale)+std::log(std::abs(log_power))-std::log(power)),log_power);
+      const double offset=std::copysign(libm::exp(std::log(scale)+std::log(std::abs(log_power))-std::log(power)),log_power);
       return (center+offset)+low;
     }
   }
@@ -214,7 +215,7 @@ inline double centered_interval_quantile(double lo, double hi, double offset) {
 }
 // Stable log(1+exp(x)) and its logarithm, including underflowed exp(x).
 inline double softplus(double x) {
-  return x > 0.0 ? x + std::log1p(std::exp(-x)) : std::log1p(std::exp(x));
+  return x > 0.0 ? x + std::log1p(libm::exp(-x)) : std::log1p(libm::exp(x));
 }
 inline double log_softplus(double x) {
   return x < -36.0 ? x : std::log(softplus(x));
@@ -232,7 +233,7 @@ inline double log_softplus_product(double a, double b) {
 // log(expm1(exp(lv))) without forming an overflowing or underflowing expm1.
 inline double log_expm1_from_log(double lv) {
   if (lv < -36.0) return lv;
-  const double v = std::exp(lv);
+  const double v = libm::exp(lv);
   return v == kPosInf ? v : v + log1mexp(-v);
 }
 
@@ -312,14 +313,14 @@ inline LogTails tails_from_log(double log_tail, bool lower_tail) {
 // tiny shape/hazard can still supply an accurate log complement.
 inline LogTails tails_from_log_hazard(double log_h, bool exp_tail_lower) {
   return log_h < -36.0 ? tails_from_log(log_h, !exp_tail_lower)
-                      : tails_from_log(-std::exp(log_h), exp_tail_lower);
+                      : tails_from_log(-libm::exp(log_h), exp_tail_lower);
 }
 // One tail is E=exp(-h), supplied with its hazard h. log_h is read only when
 // h itself is below the normal range.
 inline double hazard_probability(double h, double E, double log_h,
                                  bool exp_tail_lower, bool lower_tail, bool log_p) {
   if (lower_tail == exp_tail_lower) return log_p ? -h : E;
-  if (h < std::numeric_limits<double>::min()) return log_p ? log_h : std::exp(log_h);
+  if (h < std::numeric_limits<double>::min()) return log_p ? log_h : libm::exp(log_h);
   if (h <= 0.69314718055994530942) return log_p ? std::log(-std::expm1(-h)) : -std::expm1(-h);
   return log_p ? std::log1p(-E) : 1 - E;
 }
@@ -328,7 +329,7 @@ inline double hazard_probability(double h, double E, double log_h,
 inline double tail_probability(const LogTails &tails, bool lower_tail, bool log_p) {
   if (!tails.valid) return kNaN;
   const double lp = lower_tail ? tails.lower : tails.upper;
-  return log_p ? lp : std::exp(lp);
+  return log_p ? lp : libm::exp(lp);
 }
 // The same choice from the smaller tail on its natural, normal scale.
 inline double small_tail_probability(double small, bool small_lower,
@@ -339,7 +340,7 @@ inline double small_tail_probability(double small, bool small_lower,
 // Natural smaller tail of a quantile input, never by way of log(p). The
 // subtraction is exact because it is reached only for p>=1/2.
 inline double smaller_probability(double p, bool small_lower, bool lower_tail, bool log_p) {
-  if (small_lower == lower_tail) return log_p ? std::exp(p) : p;
+  if (small_lower == lower_tail) return log_p ? libm::exp(p) : p;
   return log_p ? -std::expm1(p) : 1 - p;
 }
 // No support/rounding semantics here: discrete callers still own flooring
@@ -400,7 +401,7 @@ inline double scaled_positive_deviance(double shape,double u) {
 inline double gamma_log_density_positive(double x,double shape,double scale) {
   const double lx=std::log(x);
   if (shape<16)
-    return shape*log_positive_ratio(x,scale)-lx-x/scale-std::lgamma(shape);
+    return shape*log_positive_ratio(x,scale)-lx-x/scale-libm::lgamma(shape);
   int scale_exponent=0, shape_exponent=0;
   const double ms=std::frexp(scale,&scale_exponent);
   const double mk=std::frexp(shape,&shape_exponent);
@@ -428,7 +429,7 @@ inline double log_beta_positive(double a, double b) {
   if (a==1) return -std::log(b);
   if (b==1) return -std::log(a);
   const double small=std::min(a,b), large=std::max(a,b);
-  if (small<16) return std::lgamma(small)-log_gamma_ratio(large,small,0);
+  if (small<16) return libm::lgamma(small)-log_gamma_ratio(large,small,0);
   const auto remainder=[](double y) {
     const double t=1.0/y, t2=t*t;
     return t*(1.0/12-t2*(1.0/360-t2*(1.0/1260-t2*(1.0/1680-t2*(1.0/1188-t2*691.0/360360)))));
@@ -832,7 +833,7 @@ inline Exponential exponential(Number x) {
   return {static_cast<int>(k), e};
 }
 inline Number exp(Number x) {
-  if (!(std::abs(x.high) < 746)) return {std::exp(x.high), 0};
+  if (!(std::abs(x.high) < 746)) return {libm::exp(x.high), 0};
   const Exponential e = exponential(x);
   return scaled(add({1, 0}, e.fraction), e.exponent);
 }
@@ -991,7 +992,7 @@ inline double normal_log_upper(double z) {
 inline double normal_upper(double z) {
   constexpr double root = 0.7071067811865476, root_low = -4.833646656726457e-17;
   const double y = z * root, error = std::fma(z, root, -y) + z * root_low;
-  return 0.5 * std::erfc(y) - std::exp(-y * y) * error * 0.56418958354775628695;
+  return 0.5 * std::erfc(y) - libm::exp(-y * y) * error * 0.56418958354775628695;
 }
 // exp(log(p)) - 1/2 near the median, with the residual of binary64 log(2).
 // This preserves the nonzero quantile at log(p) = double(-log(2)).
@@ -1100,7 +1101,7 @@ inline double normal_log_mills(double z) {
   return -std::log(z+r);
 }
 inline double normal_log_mills_slope(double z) {
-  if (z < 8.0) return std::log1p(-z*std::exp(normal_log_mills(z)));
+  if (z < 8.0) return std::log1p(-z*libm::exp(normal_log_mills(z)));
   double r=0.0;
   for (int k=80;k>=2;--k) r=k/(z+r);
   const double h=1.0/(z+r);
@@ -1119,13 +1120,13 @@ inline LogTails gamma_log_tails(double lx, double a, double supplied_x=kNaN) {
   if (lx == kNegInf) return tails_from_log(kNegInf, true);
   if (lx > std::log(std::numeric_limits<double>::max()))
     return tails_from_log(kNegInf, false);
-  const double x = std::isnan(supplied_x)?std::exp(lx):supplied_x;
+  const double x = std::isnan(supplied_x)?libm::exp(lx):supplied_x;
   if(a>=16 && x>0 && std::isfinite(x)) {
     const double root=std::sqrt(a), w=root*log_positive_ratio(x,a);
     return tails_from_log(gamma_centered::log_tail(w,1/root),w<0);
   }
   if (lx < -36.0)
-    return tails_from_log(a*lx - (a<=1.0/32?lgamma1p(a):std::lgamma(a+1.0)), true);
+    return tails_from_log(a*lx - (a<=1.0/32?lgamma1p(a):libm::lgamma(a+1.0)), true);
   const double p = gamma_p(a,x), q = gamma_q(a,x);
   if (p > 1e-280 && p <= 0.5) return tails_from_log(std::log(p), true);
   if (q > 1e-280 && q < 0.5) return tails_from_log(std::log(q), false);

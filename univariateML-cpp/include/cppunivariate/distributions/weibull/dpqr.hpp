@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 
 #include <cmath>
@@ -75,7 +76,7 @@ inline double qweibull(double p, double shape, double scale, bool lower_tail,
 template <typename Rng>
 inline double rweibull(Rng &rng, double shape, double scale) {
   const double u = rng.runif(0.0, 1.0);
-  return scale * std::pow(-std::log1p(-u), 1.0 / shape);
+  return scale * libm::pow(-std::log1p(-u), 1.0 / shape);
 }
 
 }  // namespace distributions

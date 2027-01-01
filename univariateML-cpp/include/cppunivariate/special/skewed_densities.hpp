@@ -10,6 +10,7 @@
 
 #pragma once
 
+#include "../core/libm.hpp"
 #include "cppunivariate/core/constants.hpp"
 #include "special.hpp"
 #include <cmath>
@@ -41,7 +42,7 @@ inline double ged_g(double nu, double lambda) {
   if (nu >= 1.0)
     return std::exp(-std::log(2.0)-std::log(lambda)-std::log(2.0)/nu
                    -special::lgamma1p(1.0/nu));
-  return nu / (lambda * std::pow(2.0, 1.0 + 1.0 / nu) * std::tgamma(1.0 / nu));
+  return nu / (lambda * libm::pow(2.0, 1.0 + 1.0 / nu) * std::tgamma(1.0 / nu));
 }
 
 // E|Z| for the variance-one Student t. At small nu use the backend ratio;
@@ -91,7 +92,7 @@ inline double log_dnorm_unit(double z) {
 inline double log_dged_unit(double z, double nu) {
   const double lambda = ged_lambda(nu);
   const double g = ged_g(nu, lambda);
-  return std::log(g) - 0.5 * std::pow(std::fabs(z / lambda), nu);
+  return std::log(g) - 0.5 * libm::pow(std::fabs(z / lambda), nu);
 }
 
 // log of the unit-variance t density at 0: the z-free part of log_dstd_unit.
@@ -111,19 +112,19 @@ inline double log_dstd_unit(double z, double nu) {
 // Each takes z already standardised to (mean=0, sd=1) frame, returns log f.
 
 inline double log_dsnorm_core(double z, double xi) {
-  const double Xi = std::pow(xi, sign1(z));
+  const double Xi = libm::pow(xi, sign1(z));
   const double log_g = std::log(2.0 / (xi + 1.0 / xi));
   return log_g + log_dnorm_unit(z / Xi);
 }
 
 inline double log_dsstd_core(double z, double nu, double xi) {
-  const double Xi = std::pow(xi, sign1(z));
+  const double Xi = libm::pow(xi, sign1(z));
   const double log_g = std::log(2.0 / (xi + 1.0 / xi));
   return log_g + log_dstd_unit(z / Xi, nu);
 }
 
 inline double log_dsged_core(double z, double nu, double xi) {
-  const double Xi = std::pow(xi, sign1(z));
+  const double Xi = libm::pow(xi, sign1(z));
   const double log_g = std::log(2.0 / (xi + 1.0 / xi));
   return log_g + log_dged_unit(z / Xi, nu);
 }

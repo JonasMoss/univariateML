@@ -1,5 +1,6 @@
 // Historical proposal; the certified public dispatcher is included below.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
 #include "../nbinom/mle.hpp"
@@ -63,7 +64,7 @@ inline ZinbResult zinb_candidate_mle(ispan x, double tol = 1e-10, int maxit = 20
   if(sum==0) {
     const double r=fixed?fixed_size:0, p=fp?fixed_prob:(fixed_size>0?1:.5);
     const double pi=fi?fixed_pi:(r==0 || p==1?0:1);
-    return {r,p,pi,n*std::log(pi+(1-pi)*std::pow(p,r)),0,ZinbStatus::Ok};
+    return {r,p,pi,n*std::log(pi+(1-pi)*libm::pow(p,r)),0,ZinbStatus::Ok};
   }
   const double positive_mean = sum / (n - zeros);
   if(!fixed && maxit < std::ceil(std::log(std::min(tol,0.5)/2)/std::log(0.6180339887498948482))) {

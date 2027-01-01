@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/discrete_stop.hpp"
@@ -54,7 +55,7 @@ inline CmpDomainResult cmp_domain_mle(span x, const CmpFitControl& ctl = {}) {
     };
     auto moments=moment_evaluate(eta,out.nu);
     if(boundary) {
-      double t=0;for(double k:x)t+=std::lgamma(k+1)/n;
+      double t=0;for(double k:x)t+=libm::lgamma(k+1)/n;
       if(moments.status!=CmpStatus::Ok || !(moments.mean_h-t < -1e-12*(1+std::abs(t)))) {
         out.status=CmpStatus::IterationFailure;
         const double margin=1e-9*(n+std::abs(out.logLik));

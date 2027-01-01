@@ -79,7 +79,7 @@ inline FatigueResult fit(span x,double tol,int maxit,double alpha,double beta) {
   if(fb){auto r=value(beta/unit);r.beta=beta;r.singleton_proved=true;if(!fa&&r.alpha==0)r.status=FatigueStatus::Unbounded;else if(!std::isfinite(r.logLik))return failure;return r;}
   if(!fa&&mn==1){failure.status=FatigueStatus::Unbounded;return failure;}
   double lo=H,hi=A;
-  if(fa){double r=1;if(alpha>2){r=std::pow(alpha/2+std::sqrt((alpha/2-1)*(alpha/2+1)),2);}lo=mn/r;hi=r;}
+  if(fa){double r=1;if(alpha>2){r=libm::pow(alpha/2+std::sqrt((alpha/2-1)*(alpha/2+1)),2);}lo=mn/r;hi=r;}
   if(!(lo>0)||!std::isfinite(hi))return failure;
   // A/H can round together before the induced alpha accuracy is resolved.
   // Do not turn a tiny beta bracket into an unchecked alpha estimate.

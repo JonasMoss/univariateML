@@ -1,6 +1,7 @@
 // Conditional Prentice generalized-gamma likelihood calculations.
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../core/span.hpp"
 #include "../../core/stop_detail.hpp"
 #include "dpqr.hpp"
@@ -74,7 +75,7 @@ inline ConditionalResult location(span y, double sigma, double q) {
     k = std::log1p(static_cast<double>(residual / y.size() + linear));
   } else {
     CPPUNIV_EXTENDED_REAL weights = 0;
-    for (double t : z) weights += std::exp(t - maximum);
+    for (double t : z) weights += libm::exp(t - maximum);
     k = maximum + std::log(static_cast<double>(weights / y.size()));
   }
   const double mu = mean + (k / q) * sigma;
@@ -97,7 +98,7 @@ inline ConditionalResult scale(span y, double mu, double q, double tol, int maxi
   if (maxdev == 0) return {nan, ConditionalStatus::Unbounded};
   if (!std::isfinite(maxdev)) return {nan, ConditionalStatus::IterationFailure};
   auto score = [&](double logsigma) {
-    const double sigma = std::exp(logsigma);
+    const double sigma = libm::exp(logsigma);
     if (sigma == 0) return std::numeric_limits<double>::infinity();
     if (!std::isfinite(sigma)) return -1.0;
     CPPUNIV_EXTENDED_REAL sum = 0;
@@ -122,11 +123,11 @@ inline ConditionalResult scale(span y, double mu, double q, double tol, int maxi
     const double mid = lo + (hi - lo) / 2;
     if (mid == lo || mid == hi || hi - lo <= 2 * tol) {
       if (hi - lo > 2 * tol) {
-        const double value=std::exp(mid);
+        const double value=libm::exp(mid);
         return {value,ConditionalStatus::IterationFailure,
           conditional_accuracy(y,mu,value,q,false,tol,coefficient_spacing(mid,1.))};
       }
-      const double out = std::exp(mid);
+      const double out = libm::exp(mid);
       return std::isfinite(out) && out > 0 ? ConditionalResult{out, ConditionalStatus::Ok}
                                            : ConditionalResult{nan, ConditionalStatus::IterationFailure};
     }
@@ -136,7 +137,7 @@ inline ConditionalResult scale(span y, double mu, double q, double tol, int maxi
     else {
       const double a = std::max(lo, mid - tol/2), b = std::min(hi, mid + tol/2);
       if (!(a < mid && mid < b && score(a) > 0 && score(b) < 0)) {
-        const double value=std::exp(mid);
+        const double value=libm::exp(mid);
         return {value,ConditionalStatus::IterationFailure,
           conditional_accuracy(y,mu,value,q,false,tol,2*coefficient_spacing(mid,1.))};
       }

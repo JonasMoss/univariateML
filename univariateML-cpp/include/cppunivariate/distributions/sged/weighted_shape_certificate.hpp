@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "profile_bounds.hpp"
 namespace sged_weighted_shape {
 struct Weights {double left,right,lognormal;explicit Weights(double xi) {
@@ -48,7 +49,7 @@ inline sged_profile::Range locations(span y,double p,double q,const Weights& w,i
         const double e=std::max(w.left*std::max(0.,b-x),w.right*std::max(0.,x-a))/radius;
         double h=0;
         if(d>0)h=std::exp(std::min({(p-2)*std::log(d),(q-2)*std::log(d),(p-2)*std::log(e),(q-2)*std::log(e)}));
-        else if(q<=2 && e>0)h=std::min(std::pow(e,p-2),std::pow(e,q-2));
+        else if(q<=2 && e>0)h=std::min(libm::pow(e,p-2),libm::pow(e,q-2));
         hessian.add(weight*weight*h);
       }
       const double derivative=(p-1)*std::max(0.,hessian.value-sged_profile::margin(hessian.value,y.size())*(1+q))/radius;
@@ -143,7 +144,7 @@ inline Point point(span y,double p,const Weights& w,int maxit,double held=NAN) {
   double radius=0;for(double x:y)radius=std::max(radius,(x<out.mode?w.left:w.right)*std::abs(x-out.mode));
   if(!(radius>0))return out;
   sged_profile::Sum T;
-  for(double x:y)T.add(std::pow((x<out.mode?w.left:w.right)*std::abs(x-out.mode)/radius,p));
+  for(double x:y)T.add(libm::pow((x<out.mode?w.left:w.right)*std::abs(x-out.mode)/radius,p));
   out.h=radius*std::exp((std::log(p)+std::log(T.value/y.size()))/p);
   out.ll=y.size()*(-special::lgamma(1+1/p)-w.lognormal-std::log(radius)-(std::log(p)+std::log(T.value/y.size())+1)/p);
   out.valid=out.h>0 && std::isfinite(out.h+out.ll) && out.modebox.hi-out.modebox.lo<=2e-8;

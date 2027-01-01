@@ -1,5 +1,6 @@
 // Package-defined, mean/standard-deviation parameterisation.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../snorm/fs.hpp"
 #include "../../special/skewed_densities.hpp"
 #include "../../special/special.hpp"
@@ -200,7 +201,7 @@ inline double rsnorm(Rng &rng, double mean, double sd, double xi) {
   const double sigma = cppunivariate::dens::snorm_sigma(xi, mu);
   const double weight = xi / (xi + 1.0 / xi);
   const double z = rng.runif(-weight, 1.0 - weight);
-  const double Xi = std::pow(xi, cppunivariate::dens::sign1(z));
+  const double Xi = libm::pow(xi, cppunivariate::dens::sign1(z));
   const double base =
       -std::fabs(rng.rnorm()) / Xi * cppunivariate::dens::sign1(z);
   const double scaled = (base - mu) / sigma;

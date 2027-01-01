@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/span.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../special/special.hpp"
@@ -58,16 +59,16 @@ inline int sign(double score,double magnitude) {
 }
 
 inline double softplus(double z) {
-  return std::max(0.,z)+std::log1p(std::exp(-std::abs(z)));
+  return std::max(0.,z)+std::log1p(libm::exp(-std::abs(z)));
 }
 inline double logistic(double z) {
-  return z>=0?1/(1+std::exp(-z)):std::exp(z)/(1+std::exp(z));
+  return z>=0?1/(1+libm::exp(-z)):libm::exp(z)/(1+libm::exp(z));
 }
 
 inline double log_excess(double log_t,double log_d) {
   if(log_t==-INFINITY)return log_d;
   if(log_d==-INFINITY)return log_t;
-  return std::max(log_t,log_d)+std::log1p(std::exp(-std::abs(log_t-log_d)));
+  return std::max(log_t,log_d)+std::log1p(libm::exp(-std::abs(log_t-log_d)));
 }
 
 inline Result fit(span x,double p,double q,double c,double scale,double tol,int maxit) {
@@ -151,7 +152,7 @@ inline Result fit(span x,double p,double q,double c,double scale,double tol,int 
       return Bracket{center-error,center+error};
     }
     const auto score=[&](double log_q) {
-      const double shape=std::exp(log_q);
+      const double shape=libm::exp(log_q);
       const double direct=shape<20 && p>=.01*shape?
           std::abs(special::digamma(shape+p))+std::abs(special::digamma(shape)):0;
       return sign(beta_detail::psi_increment(shape,p)-target,direct+(n+4)*target);
@@ -168,7 +169,7 @@ inline Result fit(span x,double p,double q,double c,double scale,double tol,int 
     double magnitude=0,log_sensitivity=0;
     for(double d:gaps) {
       const double log_y=log_excess(t,d),z=c*(log_y-log_s);
-      const double w=std::exp(t-log_y),up=logistic(z),down=logistic(-z);
+      const double w=libm::exp(t-log_y),up=logistic(z),down=logistic(-z);
       const double positive_term=(a_minus_one+1)*down;
       const double negative_term=(c*tail)*up+1;
       total.push(w*(positive_term-negative_term));
@@ -181,7 +182,7 @@ inline Result fit(span x,double p,double q,double c,double scale,double tol,int 
   const auto profile_score=[&](double t) {
     const auto s=scale_at(t),shape=tail_at(t);
     if(!s.valid() || !shape.valid())return 0;
-    const double q_hi=free_q?std::exp(shape.hi):q,q_lo=free_q?std::exp(shape.lo):q;
+    const double q_hi=free_q?libm::exp(shape.hi):q,q_lo=free_q?libm::exp(shape.lo):q;
     if(threshold_score(t,s.lo,q_hi)>0)return 1;
     if(threshold_score(t,s.hi,q_lo)<0)return -1;
     return 0;
@@ -194,15 +195,15 @@ inline Result fit(span x,double p,double q,double c,double scale,double tol,int 
     if((free_scale && 8*eps*(1+std::abs(s.mid()))>tol/2) ||
        (free_q && 8*eps*(1+std::abs(shape.mid()))>tol/2))return r;
     r.iterations=s.iterations+shape.iterations;
-    r.threshold=log_t==-INFINITY?smallest:smallest-std::exp(log_t);
-    r.scale=free_scale?std::exp(s.mid()):scale;
-    r.upper=free_q?std::exp(shape.mid()):q;
+    r.threshold=log_t==-INFINITY?smallest:smallest-libm::exp(log_t);
+    r.scale=free_scale?libm::exp(s.mid()):scale;
+    r.upper=free_q?libm::exp(shape.mid()):q;
     if(!(std::isfinite(r.threshold) && r.scale>0 && std::isfinite(r.scale) &&
          r.upper>0 && std::isfinite(r.upper)))return r;
     if((free_scale && std::abs(std::log(r.scale)-s.mid())>tol/4) ||
        (free_q && std::abs(std::log(r.upper)-shape.mid())>tol/4))return r;
     if(log_t!=-INFINITY && (!(r.threshold<smallest) ||
-       8*eps*(std::abs(smallest)+std::exp(log_t)*(1+std::abs(log_t)))>
+       8*eps*(std::abs(smallest)+libm::exp(log_t)*(1+std::abs(log_t)))>
            tol/2*std::max(1.,std::abs(r.threshold))))return r;
     const double log_s=std::log(r.scale);
     double ll=n*(std::log(c)-special::lbeta(p,r.upper)-log_s);
@@ -212,8 +213,8 @@ inline Result fit(span x,double p,double q,double c,double scale,double tol,int 
         continue;
       }
       const double l=special::log_abs_difference(v,r.threshold)-log_s,z=c*l;
-      ll+=z>0?-(1+c*r.upper)*l-(p+r.upper)*std::log1p(std::exp(-z)):
-                   a_minus_one*l-(p+r.upper)*std::log1p(std::exp(z));
+      ll+=z>0?-(1+c*r.upper)*l-(p+r.upper)*std::log1p(libm::exp(-z)):
+                   a_minus_one*l-(p+r.upper)*std::log1p(libm::exp(z));
     }
     if(!std::isfinite(ll))return r;
     r.logLik=ll;r.status=Status::Ok;
@@ -236,12 +237,12 @@ inline Result fit(span x,double p,double q,double c,double scale,double tol,int 
     hi=std::min(log_max,hi+std::log(2.));
     const auto q0=tail_at(-INFINITY);
     if(!q0.valid())return out;
-    const double q_hi=std::exp(q0.hi);
+    const double q_hi=libm::exp(q0.hi);
     double inv_gaps=0;
-    for(double d:gaps)if(d!=-INFINITY)inv_gaps+=std::exp(-d);
+    for(double d:gaps)if(d!=-INFINITY)inv_gaps+=libm::exp(-d);
     const auto exterior_positive=[&](double t) {
-      const double first=a_minus_one-(p+q_hi)*c*std::exp(c*(t-std::log(scale)));
-      const double rest=(1+c*q_hi)*inv_gaps*std::exp(t);
+      const double first=a_minus_one-(p+q_hi)*c*libm::exp(c*(t-std::log(scale)));
+      const double rest=(1+c*q_hi)*inv_gaps*libm::exp(t);
       return first>0 && sign(k*first-rest,k*std::abs(first)+rest)>0;
     };
     for(int it=0;it<maxit && lo>log_min && !exterior_positive(lo);++it)
@@ -257,7 +258,7 @@ inline Result fit(span x,double p,double q,double c,double scale,double tol,int 
     if(!root.valid())return out;
     auto r=point(root.mid());
     if(r.status!=Status::Ok)return out;
-    const double low_gap=std::exp(root.lo),high_gap=std::exp(root.hi);
+    const double low_gap=libm::exp(root.lo),high_gap=libm::exp(root.hi);
     const double delta=(high_gap-low_gap)+8*std::numeric_limits<double>::epsilon()*
         (std::abs(smallest)+high_gap*(1+std::abs(root.hi)));
     if(!(delta<=tol*std::max(1.,std::abs(r.threshold))))return out;
@@ -275,7 +276,7 @@ inline Result fit(span x,double p,double q,double c,double scale,double tol,int 
 
   // A tiny exterior bound can leave most log-spaced points far from
   // the upper end. Cover both scales before comparing local maxima.
-  const double first=std::exp(lo),last=std::exp(hi);
+  const double first=libm::exp(lo),last=libm::exp(hi);
   std::vector<double> mesh;
   for(int i=1;i<maxit;++i) {
     const double fraction=static_cast<double>(i)/maxit;

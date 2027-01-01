@@ -1,5 +1,6 @@
 // Direct Euler--Maclaurin tails; no support enumeration or integer narrowing.
 #pragma once
+#include "../../core/libm.hpp"
 #include "mle.hpp"
 #include "zipf_dpqr.hpp"
 namespace cppunivariate {
@@ -10,7 +11,7 @@ inline double normalizer(double s) {
   if (s<=32) return special::zeta(s);
   double sum=0;
   for (int k=2;k<=1024;++k) {
-    const double term=std::pow(static_cast<double>(k),-s);
+    const double term=libm::pow(static_cast<double>(k),-s);
     sum+=term;
     if (!(term>sum*1e-20)) break;
   }
@@ -53,10 +54,10 @@ inline Tail upper_sum(double a,double s) {
 inline double lower_sum(double k,double s) {
   double sum=0;
   if (k>64) {
-    const double v=s-1, first=std::pow(65.0,-s), last=std::pow(k,-s);
+    const double v=s-1, first=libm::pow(65.0,-s), last=libm::pow(k,-s);
     sum=first*(-65*std::expm1(-v*std::log(k/65))/v+.5+corrections(65,s))+last*(.5-corrections(k,s));
   }
-  for (int j=static_cast<int>(std::min(k,64.0));j>=1;--j) sum+=std::pow(static_cast<double>(j),-s);
+  for (int j=static_cast<int>(std::min(k,64.0));j>=1;--j) sum+=libm::pow(static_cast<double>(j),-s);
   return sum;
 }
 }
@@ -74,7 +75,7 @@ inline double pzeta(double q,double s,bool lower_tail=true,bool log_p=false) {
   const double k=std::floor(q), z=zeta_detail::normalizer(s);
   const auto above=zeta_detail::upper_sum(k+1,s);
   // Stay on the natural scale down to its last normal value.
-  const double upper=std::pow(k+1,-above.power)*(above.sum/z);
+  const double upper=libm::pow(k+1,-above.power)*(above.sum/z);
   if (upper>.5) return special::small_tail_probability(std::min(1.0,zeta_detail::lower_sum(k,s)/z),true,lower_tail,log_p);
   if (std::isnormal(upper)) return special::small_tail_probability(upper,false,lower_tail,log_p);
   const double lp=std::log(above.sum)-above.power*std::log(k+1)-std::log(z);

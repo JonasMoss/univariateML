@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "scalar_certificate.hpp"
 
 namespace cppunivariate {
@@ -34,7 +35,7 @@ inline FitResult check(span x, FitResult fit, double tol, int limit) {
       const auto inv=fkml_detail::inverse(w-1,0,1,1,b);
       const long double v=inv.left ? -std::expm1(inv.log_small) : std::exp(inv.log_small);
       if (!(v>0)) { score=INFINITY; break; }
-      score+=w*(1-b)*std::pow(v,b-2)*std::exp(2*inv.log_density)-1;
+      score+=w*(1-b)*libm::pow(v,b-2)*std::exp(2*inv.log_density)-1;
     }
     if (score>0) l=s;
     else r=s;

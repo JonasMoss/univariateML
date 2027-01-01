@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include <map>
 #include "../../core/precision.hpp"
 #include "../../special/cmp.hpp"
@@ -15,16 +16,16 @@ inline double log_complement(double x) {
 // Scale before forming x*log(x), which can overflow although nu*log(x!)
 // is representable. Stirling's omitted correction is between 0 and nu/(12*x).
 inline double diffuse_log_weight(double x,double nu) {
- if(x<1e305) return -nu*std::lgamma(x+1);
+ if(x<1e305) return -nu*libm::lgamma(x+1);
  const double lx=std::log(x);
  return -(nu*x)*(lx-1)-.5*nu*(lx+1.83787706640934548356);
 }
 // Unit-rate diffuse tail: Euler--Maclaurin with a bounded trapezoid
 // remainder, plus positive Simpson integration with an analytic fourth-derivative bound.
 inline double diffuse_tail(double start,double nu) {
- const double delta=nu*special::digamma(start+1), lg=std::lgamma(start+1);
+ const double delta=nu*special::digamma(start+1), lg=libm::lgamma(start+1);
  if(!(delta>0)) return special::kNaN;
- const auto f=[&](double y) {return std::exp(-nu*(std::lgamma(start+1+y/delta)-lg));};
+ const auto f=[&](double y) {return std::exp(-nu*(libm::lgamma(start+1+y/delta)-lg));};
  struct Panel {double a,b; int depth;};
  std::vector<Panel> stack{{0,80,0}};
  double integral=0,error=0;
@@ -34,9 +35,9 @@ inline double diffuse_tail(double start,double nu) {
    const double a=panel.a,b=panel.b,h=b-a, x=start+a/delta;
    const double A=nu/delta*std::log(start+1+b/delta);
    const double B=nu/(delta*delta)*(1/x+1/(x*x));
-   const double C=nu/std::pow(delta,3)*(1/(x*x)+2/std::pow(x,3));
-   const double D=nu/std::pow(delta,4)*(2/std::pow(x,3)+6/std::pow(x,4));
-   const double bound=f(a)*(std::pow(A,4)+6*A*A*B+3*B*B+4*A*C+D)*std::pow(h,5)/2880;
+   const double C=nu/libm::pow(delta,3)*(1/(x*x)+2/libm::pow(x,3));
+   const double D=nu/libm::pow(delta,4)*(2/libm::pow(x,3)+6/libm::pow(x,4));
+   const double bound=f(a)*(libm::pow(A,4)+6*A*A*B+3*B*B+4*A*C+D)*libm::pow(h,5)/2880;
    if(bound<=2e-13*h*f(b)) {
      integral+=h*(f(a)+4*f((a+b)/2)+f(b))/6;error+=bound;
    } else {
@@ -49,7 +50,7 @@ inline double diffuse_tail(double start,double nu) {
  // |psi|<=log(x+1), psi'<=1/x+1/x^2; concavity of log f
  // supplies f(start+t)<=f(start)*exp(-delta*t).
  const double L=std::log(start+1), u=1/(start+1);
- const double rem=(nu*nu*(L*L/delta+2*L*u/(delta*delta)+2*u*u/std::pow(delta,3))+
+ const double rem=(nu*nu*(L*L/delta+2*L*u/(delta*delta)+2*u*u/libm::pow(delta,3))+
                    nu*(1/start+1/(start*start))/delta)/12;
  const double value=integral+.5;
  if((rem+error)>value*2e-12) return special::kNaN;
@@ -61,7 +62,7 @@ inline double diffuse_log_z(double nu) {
  if(nu==cached_nu) return cached_z;
  double sum=0,correction=0;
  for(int k=0;k<100000;++k) {
-   const double y=std::exp(-nu*std::lgamma(k+1.0))-correction,next=sum+y;
+   const double y=std::exp(-nu*libm::lgamma(k+1.0))-correction,next=sum+y;
    correction=(next-sum)-y;sum=next;
  }
  cached_z=special::log_sum_exp(std::log(sum),diffuse_tail(100000,nu));
@@ -113,7 +114,7 @@ struct Law {
    if(down) {
      double sum=0,correction=0;
      for(int k=0;k<=q;++k) {
-       const double y=std::exp(-nu*std::lgamma(k+1.0))-correction,next=sum+y;
+       const double y=std::exp(-nu*libm::lgamma(k+1.0))-correction,next=sum+y;
        correction=(next-sum)-y;sum=next;
      }
      small=std::log(sum)-diffuse_z;

@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
@@ -522,7 +523,7 @@ inline GenbetaResult genbeta_mle(span x,double scale,double tol=1e-10,int maxit=
      (a==1&&std::isnan(b)&&std::isnan(t)))return r;
   if(!std::isnan(t)) {
     if(std::isnan(a)&&std::isnan(b)) {
-      std::vector<double> u;for(double v:x)u.push_back(std::pow(v/scale,t));
+      std::vector<double> u;for(double v:x)u.push_back(libm::pow(v/scale,t));
       const auto beta=beta_mle({u.data(),u.size()},tol,maxit);
       if(beta.status!=BetaStatus::Ok){return accuracy_failure();}
       r.shape1=beta.alpha;r.shape2=beta.beta;

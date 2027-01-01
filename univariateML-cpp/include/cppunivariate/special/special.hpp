@@ -7,6 +7,7 @@
 // Swap this file to retarget another backend.
 
 #pragma once
+#include "../core/libm.hpp"
 #include "cppunivariate/core/constants.hpp"
 #include "../core/precision.hpp"
 
@@ -154,12 +155,12 @@ inline double psigamma(double x, int deriv) {
   return checked([&]{ return boost::math::polygamma(deriv, x, NoThrowPolicy{}); });
 }
 
-inline double lgamma(double x) { return std::lgamma(x); }
+inline double lgamma(double x) { return libm::lgamma(x); }
 
 // log Gamma(1+x) without first rounding 1+x. Taylor degree 12 has
 // absolute remainder <= zeta(13)*x^13/[13*(1-x)] < 2.2e-21 on [0,1/32].
 inline double lgamma1p(double x) {
-  if (x < 0.0 || x > 1.0/32.0) return std::lgamma(1.0+x);
+  if (x < 0.0 || x > 1.0/32.0) return libm::lgamma(1.0+x);
   return x*(-0.57721566490153286060651209008240243104215933593992359880576723488486772677766467+x*(
       0.82246703342411321823620758332301259460947495060339921886777911468500373520160044+x*(
       -0.4006856343865314284665793871704833302549954307801662939307571851139460685954377+x*(
@@ -184,7 +185,7 @@ inline double gamma_delta_ratio(double x, double delta) {
 // the first omitted term: 691/(88*nu^11) < 5.2e-23 at nu >= 128.
 inline double log_half_gamma_correction(double nu) {
   if (nu < 1.0)
-    return std::lgamma(0.5*(nu+1.0))-std::lgamma(1.0+0.5*nu)
+    return libm::lgamma(0.5*(nu+1.0))-libm::lgamma(1.0+0.5*nu)
         +0.5*(std::log(nu)-std::log(2.0));
   if (nu < 128.0)
     return -std::log(gamma_delta_ratio(0.5*nu, 0.5)*std::sqrt(0.5*nu));
@@ -201,7 +202,7 @@ inline double log_t_mode(double nu) {
 inline double ged_log_gamma_ratio(double nu, double k) {
   if (nu >= 1.0)
     return -std::log(k)+lgamma1p(k/nu)-lgamma1p(1.0/nu);
-  return std::lgamma(k/nu)-std::lgamma(1.0/nu);
+  return libm::lgamma(k/nu)-libm::lgamma(1.0/nu);
 }
 
 inline double lbeta(double a, double b) {
@@ -230,7 +231,7 @@ inline double dnorm(double x, double mean, double sd, bool log) {
   const double z = (x - mean) / sd;
   const double log_pref = -std::log(sd) - 0.5 * std::log(2.0 * cppunivariate::pi);
   const double log_density = log_pref - 0.5 * z * z;
-  return log ? log_density : std::exp(log_density);
+  return log ? log_density : libm::exp(log_density);
 }
 
 inline double dpois(double x, double lambda, bool log) {
@@ -252,8 +253,8 @@ inline double dpois(double x, double lambda, bool log) {
     return log ? kNegInf : 0.0;
   }
   const double log_density =
-      k * std::log(lambda) - lambda - std::lgamma(k + 1.0);
-  return log ? log_density : std::exp(log_density);
+      k * std::log(lambda) - lambda - libm::lgamma(k + 1.0);
+  return log ? log_density : libm::exp(log_density);
 }
 
 inline double dgeom(double x, double prob, bool log) {
@@ -263,7 +264,7 @@ inline double dgeom(double x, double prob, bool log) {
   const double k = std::floor(x + 0.5); // R's geometric is on 0,1,2,...
   if (prob == 1.0) return k == 0.0 ? (log ? 0.0 : 1.0) : (log ? kNegInf : 0.0);
   const double log_density = k * std::log1p(-prob) + std::log(prob);
-  return log ? log_density : std::exp(log_density);
+  return log ? log_density : libm::exp(log_density);
 }
 
 inline double dnbinom(double x, double size, double prob, bool log) {
@@ -278,10 +279,10 @@ inline double dnbinom(double x, double size, double prob, bool log) {
     return log ? kNegInf : 0.0;
   }
   if (size == 0.0 || prob == 1.0) return k == 0.0 ? (log ? 0.0 : 1.0) : (log ? kNegInf : 0.0);
-  const double log_density = std::lgamma(k + size) - std::lgamma(size) -
-                             std::lgamma(k + 1.0) + size * std::log(prob) +
+  const double log_density = libm::lgamma(k + size) - libm::lgamma(size) -
+                             libm::lgamma(k + 1.0) + size * std::log(prob) +
                              k * std::log1p(-prob);
-  return log ? log_density : std::exp(log_density);
+  return log ? log_density : libm::exp(log_density);
 }
 
 // --- normal cdf / quantile -------------------------------------------------
@@ -303,7 +304,7 @@ inline double backend_log(double p, bool support_end) {
 inline double qnorm(double p, double mean, double sd, bool lower_tail,
                     bool log_p) {
   const boost::math::normal_distribution<double, NoThrowPolicy> d(mean, sd);
-  if (log_p) p = std::exp(p);
+  if (log_p) p = libm::exp(p);
   return law_quantile(d, p, lower_tail);
 }
 
@@ -319,7 +320,7 @@ inline double plogis(double x, double location, double scale, bool lower_tail,
 inline double qlogis(double p, double location, double scale, bool lower_tail,
                      bool log_p) {
   const boost::math::logistic_distribution<double, NoThrowPolicy> d(location, scale);
-  if (log_p) p = std::exp(p);
+  if (log_p) p = libm::exp(p);
   return law_quantile(d, p, lower_tail);
 }
 
@@ -332,7 +333,7 @@ inline double dgamma(double x, double shape, double scale, bool log) {
   if (log) {
     // Closed-form log-density: tail-stable.
     if (x == 0.0) return shape == 1.0 ? -std::log(scale) : kNegInf;
-    return -std::lgamma(shape) - shape * std::log(scale) +
+    return -libm::lgamma(shape) - shape * std::log(scale) +
            (shape - 1.0) * std::log(x) - x / scale;
   }
   return law_pdf(boost::math::gamma_distribution<double, NoThrowPolicy>(shape, scale), x);
@@ -348,7 +349,7 @@ inline double pgamma(double x, double shape, double scale, bool lower_tail,
 inline double qgamma(double p, double shape, double scale, bool lower_tail,
                      bool log_p) {
   const boost::math::gamma_distribution<double, NoThrowPolicy> d(shape, scale);
-  if (log_p) p = std::exp(p);
+  if (log_p) p = libm::exp(p);
   return law_quantile(d, p, lower_tail);
 }
 
@@ -374,7 +375,7 @@ inline double pt(double x, double df, bool lower_tail, bool log_p) {
 
 inline double qt(double p, double df, bool lower_tail, bool log_p) {
   const boost::math::students_t_distribution<double, NoThrowPolicy> d(df);
-  if (log_p) p = std::exp(p);
+  if (log_p) p = libm::exp(p);
   return law_quantile(d, p, lower_tail);
 }
 
@@ -493,7 +494,7 @@ inline double fs_normal_p(double x, bool lower, bool log_p) {
     lp = -0.5*a*a - std::log(a) - 0.5*std::log(2.0*cppunivariate::pi) + std::log(sum);
   }
   if ((x < 0.0) != lower) lp = fs_log1mexp(lp);
-  return log_p ? lp : std::exp(lp);
+  return log_p ? lp : libm::exp(lp);
 }
 
 // Positive-root inversion for log probabilities beyond the backend exponent
@@ -524,7 +525,7 @@ inline double fs_normal_q(double lp, bool lower) {
   if (lp == kNegInf) return lower ? kNegInf : kPosInf;
   const boost::math::normal_distribution<ExtendedReal, NoThrowPolicy> d;
   const double q = lp < std::log(std::numeric_limits<ExtendedReal>::min()) + CPPUNIV_EXTENDED_LITERAL(2.0,2.0L) ? fs_log_quantile(lp, [](double x) { return fs_normal_p(x,false,true); })
-      : (double)law_quantile(d, std::exp((ExtendedReal)lp), false);
+      : (double)law_quantile(d, libm::exp((ExtendedReal)lp), false);
   return lower ? -q : q;
 }
 
@@ -551,12 +552,12 @@ inline double fs_gamma_p(double x, double shape, bool lower, bool log_p) {
       }
     }
     if (!converged || !(sum>0)) return kNaN;
-    lq=(shape-1.0)*std::log(x)-x-std::lgamma(shape)+std::log(sum);
+    lq=(shape-1.0)*std::log(x)-x-libm::lgamma(shape)+std::log(sum);
   }
   if(p>CPPUNIV_EXTENDED_LITERAL(0.5,0.5L)) lp=fs_log1mexp(lq);
   else lq=fs_log1mexp(lp);
   const double result=lower ? lp : lq;
-  return log_p ? result : std::exp(result);
+  return log_p ? result : libm::exp(result);
 }
 inline double fs_gamma_q(double lp, double shape, bool lower) {
   if(lp > -std::log(2.0)) return fs_gamma_q(fs_log1mexp(lp),shape,!lower);
@@ -564,7 +565,7 @@ inline double fs_gamma_q(double lp, double shape, bool lower) {
   const boost::math::gamma_distribution<ExtendedReal, NoThrowPolicy> d(shape);
   if(!lower && lp < std::log(std::numeric_limits<ExtendedReal>::min()) + CPPUNIV_EXTENDED_LITERAL(2.0,2.0L))
     return fs_log_quantile(lp,[&](double x) { return fs_gamma_p(x,shape,false,true); });
-  const ExtendedReal p=std::exp((ExtendedReal)lp);
+  const ExtendedReal p=libm::exp((ExtendedReal)lp);
   return (double)law_quantile(d,p,lower);
 }
 

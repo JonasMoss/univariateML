@@ -1,5 +1,6 @@
 // Location-scale Student t, constrained to df >= 1.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../norm/dpqr.hpp"
 #include "../unif/dpqr.hpp"
 #include "../hnorm/dpqr.hpp"
@@ -45,8 +46,8 @@ struct LstCost {
   bool exact_fixed = false;
   int dim() const { return fixed_df > 0.0 ? 2 : 3; }
   double operator()(const double *p) const {
-    const double s = std::exp(p[1]);
-    const double df = fixed_df > 0.0 ? fixed_df : 1.0 + std::exp(p[2]);
+    const double s = libm::exp(p[1]);
+    const double df = fixed_df > 0.0 ? fixed_df : 1.0 + libm::exp(p[2]);
     if (!(s > 0.0) || !std::isfinite(s) || !std::isfinite(df) || (!exact_fixed && df > 1e7))
       return std::numeric_limits<double>::infinity();
     // Gamma ratio expansion avoids cancellation on the normal approach.
@@ -59,8 +60,8 @@ struct LstCost {
     return f;
   }
   void gradient(const double *p, double *g) const {
-    const double s = std::exp(p[1]);
-    const double df = fixed_df > 0.0 ? fixed_df : 1.0 + std::exp(p[2]);
+    const double s = libm::exp(p[1]);
+    const double df = fixed_df > 0.0 ? fixed_df : 1.0 + libm::exp(p[2]);
     g[0] = g[1] = 0.0;
     if (dim() == 3) g[2] = 0.0;
     const double dc = df > 1e4 ? 0.25 / (df * df) :
@@ -188,7 +189,7 @@ inline LstResult lst_mle_fixed_df(span x, double df, double tol, int maxit) {
     for(std::size_t j:{std::size_t(0),n/4,n/2,3*n/4,n-1})for(double scale:{.05,.25,1.}){
       const double start[2]={z[j],std::log(scale)};auto fit=bfgs_minimize(cost,start,ctl);
       if(fit.theta.size()!=2)continue;
-      LstResult candidate{center+unit*fit.theta[0],unit*std::exp(fit.theta[1]),df,-fit.f-n*std::log(unit),fit.iterations,LstStatus::Ok};candidate.certified=false;
+      LstResult candidate{center+unit*fit.theta[0],unit*libm::exp(fit.theta[1]),df,-fit.f-n*std::log(unit),fit.iterations,LstStatus::Ok};candidate.certified=false;
       if(t_local_accuracy::refine(candidate,x,NAN,NAN,df,tol,maxit,false,candidate.df)&&candidate.logLik>best.logLik)best=candidate;
     }
     if(best.status==LstStatus::Ok){
@@ -327,7 +328,7 @@ inline LstResult lst_mle_impl(span x, double tol, int maxit) {
       LstCost joint{{y.data(),y.size()}};
       const double p[3] = {profile.theta[0],profile.theta[1],std::log(df-1.0)};
       auto r = bfgs_minimize(joint,p,ctl);
-      if (consider_bfgs_candidate(best,r)) best_df = 1.0+std::exp(r.theta[2]);
+      if (consider_bfgs_candidate(best,r)) best_df = 1.0+libm::exp(r.theta[2]);
     }
   }
   const double tie = 1e-8*n;
@@ -339,7 +340,7 @@ inline LstResult lst_mle_impl(span x, double tol, int maxit) {
   if (normal > -best.f + tie || (best_df >= 1e5 && normal >= -best.f-tie))
     return {center+unit*mean,unit*std::sqrt(variance),INFINITY,
             normal-n*std::log(unit),best.iterations,LstStatus::NormalBoundary};
-  return {center+unit*best.theta[0],unit*std::exp(best.theta[1]),best_df,
+  return {center+unit*best.theta[0],unit*libm::exp(best.theta[1]),best_df,
           -best.f-n*std::log(unit),best.iterations,
           best.status == BfgsStatus::Ok ? LstStatus::Ok : LstStatus::BfgsFailure};
 }
@@ -392,7 +393,7 @@ template<class Envelope>
 inline std::vector<bool> location_exclusions(const std::vector<double>& grid,
     double n,double scale,double df,double mode,Envelope upper) {
   if(grid.size()<5)return {};
-  const double ls=std::log(scale),radius=(grid.back()-grid.front())/std::exp(ls);
+  const double ls=std::log(scale),radius=(grid.back()-grid.front())/libm::exp(ls);
   // Keep the full search when a squared residual could need the log fallback.
   if(!std::isfinite(radius*radius/df))return {};
   // Allow for sequential sums and cancellation between the common log
@@ -438,7 +439,7 @@ inline LstResult conditional(span x,double df,double mu,double sigma,double tol,
   auto envelope=[&](double lo,double hi,double s) -> double {
     const double ls=std::log(s);
     // LstCost reconstructs s from log(s); keep that rounding.
-    const double represented=std::exp(ls);
+    const double represented=libm::exp(ls);
     if(!(represented>0) || !std::isfinite(represented))return -INFINITY;
     double f=0;
     for(double v:x) {
@@ -448,7 +449,7 @@ inline LstResult conditional(span x,double df,double mu,double sigma,double tol,
       if(std::isfinite(q))tail=std::log1p(q);
       else {
         const double w=2*(log_distance(v,m)-ls)-std::log(df);
-        tail=std::max(w,0.0)+std::log1p(std::exp(-std::abs(w)));
+        tail=std::max(w,0.0)+std::log1p(libm::exp(-std::abs(w)));
       }
       f+=ls-c+0.5*(df+1.0)*tail;
     }
@@ -483,11 +484,11 @@ inline LstResult conditional(span x,double df,double mu,double sigma,double tol,
     // The total log-scale score decreases strictly; expand before bisecting.
     // Log weights also retain products of huge df and tiny tail probabilities.
     const double lower=std::log(std::numeric_limits<double>::denorm_min()),upper=std::log(std::numeric_limits<double>::max());
-    auto score=[&](double t){double g=-static_cast<double>(y.size());for(double v:y){const double z=2*(log_distance(v,m)-t)-std::log(df);g+=std::exp(std::log1p(df)-std::max(-z,0.0)-std::log1p(std::exp(-std::abs(z))));}return g;};
+    auto score=[&](double t){double g=-static_cast<double>(y.size());for(double v:y){const double z=2*(log_distance(v,m)-t)-std::log(df);g+=libm::exp(std::log1p(df)-std::max(-z,0.0)-std::log1p(libm::exp(-std::abs(z))));}return g;};
     double lo=std::max(lower,log_r-350),hi=std::min(upper,log_r+2),step=32;
     for(std::int64_t bracket_pass=0; bracket_pass<solver_budget(maxit) && (score(lo)<=0 && lo>lower); ++bracket_pass){lo=std::max(lower,lo-step);step*=2;}
     step=32;for(std::int64_t bracket_pass=0; bracket_pass<solver_budget(maxit) && (score(hi)>=0 && hi<upper); ++bracket_pass){hi=std::min(upper,hi+step);step*=2;}
-    if(!(score(lo)>0 && score(hi)<0)){bad.status=LstStatus::IterationFailure;retain(m,std::exp(lo/2+hi/2));return bad;}
+    if(!(score(lo)>0 && score(hi)<0)){bad.status=LstStatus::IterationFailure;retain(m,libm::exp(lo/2+hi/2));return bad;}
     for(int it=0;it<maxit && hi-lo>1e-12;++it){const double t=lo/2+hi/2;if(score(t)>0)lo=t;else hi=t;}
     const double midpoint=lo/2+hi/2;
     // A practical roundoff margin for log weights and sequential reduction.
@@ -499,7 +500,7 @@ inline LstResult conditional(span x,double df,double mu,double sigma,double tol,
     const double left=std::max(lower,midpoint-5e-9),right=std::min(upper,midpoint+5e-9);
     if(certify_location && !(score(left)>margin&&score(right)<-margin)){
       bad.status=LstStatus::NumericalFailure;
-      const double candidate=std::exp(midpoint),value=ll(m,candidate);
+      const double candidate=libm::exp(midpoint),value=ll(m,candidate);
       if(std::isfinite(value)) {
         const double allowance=256*std::numeric_limits<double>::epsilon()*y.size()*(1+std::abs(value));
         bad.stop_detail.candidates.push_back({{m,candidate,df},value-allowance,value+allowance,StopModel::Lst});
@@ -507,7 +508,7 @@ inline LstResult conditional(span x,double df,double mu,double sigma,double tol,
       }
       return bad;
     }
-    s=std::exp(midpoint);
+    s=libm::exp(midpoint);
     if(s>0 && std::isfinite(s) && std::abs(std::log(s)-midpoint)>5e-9){bad.status=LstStatus::NumericalFailure;retain(m,s);return bad;}
     if(!(hi-lo<=1e-10 && s>0 && std::isfinite(s) && std::abs(score(std::log(s)))<1e-3)){bad.status=LstStatus::IterationFailure;retain(m,s);return bad;}
 
@@ -553,7 +554,7 @@ inline LstResult lst_mle_impl(span x,double tol,int maxit,double mu,double sigma
     std::size_t k=0;for(double v:x)k+=v==mu;
     if((floor==0 && k>0) || 2*k>x.size())return {mu,nan,1,INFINITY,0,LstStatus::Unbounded};
   }
-  auto profile=[&](double t){return lst_detail::conditional(x,floor+std::exp(t),mu,sigma,tol,maxit);};
+  auto profile=[&](double t){return lst_detail::conditional(x,floor+libm::exp(t),mu,sigma,tol,maxit);};
   std::vector<double> grid;for(double t=-12;t<=16;t+=.5)grid.push_back(t);
   StopDetail nomination;nomination.loglik_upper=INFINITY;
   const auto optimum=lst_detail::maximize([&](double a){
@@ -561,7 +562,7 @@ inline LstResult lst_mle_impl(span x,double tol,int maxit,double mu,double sigma
     if(nomination.candidates.empty())t_shape_detail::retain_point(x,
       std::isfinite(point.mu)?point.mu:(std::isnan(mu)?x[0]:mu),
       std::isfinite(point.sigma)&&point.sigma>0?point.sigma:(std::isnan(sigma)?1.:sigma),
-      floor+std::exp(a),false,nomination);
+      floor+libm::exp(a),false,nomination);
     return point.logLik;
   },grid,1e-8,maxit);
   if(!optimum.converged){

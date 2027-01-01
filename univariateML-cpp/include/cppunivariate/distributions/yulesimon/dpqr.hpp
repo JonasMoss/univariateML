@@ -1,5 +1,6 @@
 // Yule--Simon beta tail, with stable log gamma increments from beta-NB.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/precision.hpp"
 #include "../bnbinom/dpqr.hpp"
 namespace cppunivariate {
@@ -21,7 +22,7 @@ inline double logtail(double k,double rho) {
     a*special::digamma(static_cast<double>(b+1))+
       CPPUNIV_EXTENDED_LITERAL(.5,.5L)*a*a*special::trigamma(static_cast<double>(b+1)) :
     bnbinom_detail::increment(1+b,a);
-  return static_cast<double>((a<=CPPUNIV_EXTENDED_LITERAL(1e-7,1e-7L) ? -CPPUNIV_EXTENDED_LITERAL(0.5772156649015328606,0.5772156649015328606L)*a+CPPUNIV_EXTENDED_LITERAL(0.8224670334241132182,0.8224670334241132182L)*a*a : std::lgamma(1+a))-increment);
+  return static_cast<double>((a<=CPPUNIV_EXTENDED_LITERAL(1e-7,1e-7L) ? -CPPUNIV_EXTENDED_LITERAL(0.5772156649015328606,0.5772156649015328606L)*a+CPPUNIV_EXTENDED_LITERAL(0.8224670334241132182,0.8224670334241132182L)*a*a : libm::lgamma(1+a))-increment);
 }
 // P(X>k) without a logarithm, or 0 where a factor leaves the normal range or
 // the shape is not small beside k. The caller then uses logtail.
@@ -35,7 +36,7 @@ inline double tail(double k,double rho) {
   for (int j=2;j<=20 && power!=0;++j) {series+=(j%2 ? 1.0 : -1.0)*power/j;power*=t;}
   const double excess=rho*series+(rho-.5)*std::log1p(t)+
       special::density_stirling_remainder(z+rho)-special::density_stirling_remainder(z);
-  const double scale=std::pow(z,-rho), out=scale*(std::tgamma(1+rho)*std::exp(-excess));
+  const double scale=libm::pow(z,-rho), out=scale*(std::tgamma(1+rho)*std::exp(-excess));
   return std::isnormal(scale) && std::isnormal(out) ? out : 0;
 }
 }
