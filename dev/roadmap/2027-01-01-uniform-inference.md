@@ -69,7 +69,7 @@ Guesses, stated so that they can fail. The scouting round on 2027-01-01 already 
 **Stage 1. First problems**, by value per effort.
 
 1. *Exponential families.* The [7.38 bound](../research/uniform-wilks/rare.md) is proved. Tabulate the smallest valid cutoff for each count family and $n$.
-2. *Gamma over its whole space.* [Written](../research/uniform-wilks/gamma.md): 3.84 for the shape, 5.99 for the scale and the mean, and a cutoff that uses $n\cdot$(estimated shape) and is right everywhere. The [Lomax](../research/uniform-wilks/lomax.md) is written too. A [general theorem](../research/uniform-wilks/vanishing-index.md) covers an index next to one scale. Next: a second parameter that is also lost at the edge, as in GB2.
+2. *Gamma over its whole space.* [Written](../research/uniform-wilks/gamma.md): 3.84 for the shape, 5.99 for the scale and the mean, and a cutoff that uses $n\cdot$(estimated shape) and is right everywhere. The [Lomax](../research/uniform-wilks/lomax.md) is written too. A [general theorem](../research/uniform-wilks/vanishing-index.md) covers an index next to one scale. With a knee width that is lost too, as in the transformed gamma and the Burr, [simulation](../research/uniform-wilks/lost-knee.md) gives cutoffs of 6.5 to 7.1. Next: a proof, or at least a proved bound.
 3. *Cusps.* When the interest parameter contains a fractional power of a regular coordinate, the null collapses locally. Expected cutoffs are 3.84, 4.23 or 5.14 by parity. Cases: skew normal, folded normal, EMG.
 
 Next: pivotal families with the lognormal and Weibull means, zero-modified families, the negative binomial mean, functions of two endpoints, and the search for an infinite $c^*$ with a bounded likelihood.
