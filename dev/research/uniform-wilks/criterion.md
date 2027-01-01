@@ -1,7 +1,6 @@
-# When does a Wilks set have uniform coverage?
+# The criterion
 
-[#139](https://github.com/JonasMoss/univariateML/issues/139), 2027-01-01. Written proofs, no Lean.
-[Numerical check](check_wilks.py). Worked example: [truncated normal](truncation.md).
+Part of [Uniform Wilks sets](README.md). [Numerical check](check_faces.py).
 
 **Answer.** Look at the limit experiment and ask whether the null can be reached by an
 information-orthogonal projection without leaving the model.
@@ -10,7 +9,7 @@ information-orthogonal projection without leaving the model.
 |---|---|
 | Projection onto the null stays in the model | Valid with the usual $\chi^2_1$ cutoff |
 | One smooth face, oblique to the null | Valid with a cutoff $c(\rho)$ between $3.84$ and $4.23$ at 95 percent |
-| Several faces, $d$ local coordinates | $\chi^2_d$ cutoff always works. No cutoff works for all $d$ |
+| $m$ faces | Valid with a [sharp cutoff that grows with $m$](faces.md): 6.25 for two faces, 8.02 for three |
 | No Gaussian limit (moving support, singular information, lost identifiability) | Nothing here applies |
 
 ## Setup
@@ -47,12 +46,12 @@ $\rho=w\cdot\nu$ is the limit correlation between the unrestricted efficient est
 
 **Theorem 2.** The limit law depends only on $\rho$ and $\delta$, not on $d$. For $0<|\rho|<1$,
 $$\sup_{\delta\ge0}P(D>c)=\max\{P(\varphi,0),\,P(\chi^2_1>c)\},$$
-with $P(\varphi,0)$ as in [Proposition 5](truncation.md#the-corner-is-the-worst-case). For $c\ge2.7$ and every $\rho$ it is at most
+where $P(\varphi,0)=P(D_{\varphi,0}>c)$ for the planar variable in [Proposition B](faces.md#reduction-to-one-ray). For $c\ge2$ and every $\rho$ it is at most
 $$\kappa(c)=\tfrac12P(\chi^2_1>c)+\tfrac14P(\chi^2_2>c),$$
 and $\kappa(c)$ is the limit as $|\rho|\to1$.
 
 *Proof.* Both sets are unrestricted orthogonally to $\operatorname{span}(w,\nu)$, so those coordinates cancel. In the plane $C$ is a half-plane and $C_0$ a ray at angle $\varphi$ to its edge,
-with the truth at distance $\delta/\sin\varphi$ along it. Apply Proposition 5. If $|\rho|=1$ or $\rho=0$, Theorem 1 applies, and $P(\chi^2_1>c)\le\kappa(c)$ by Lemma 6 there. $\square$
+with the truth at distance $\delta/\sin\varphi$ along it. Apply Proposition B and its Step 1 with $N=2$. If $|\rho|=1$ or $\rho=0$, Theorem 1 applies, and $P(\chi^2_1>c)\le\kappa(c)$ is the case $\varphi=\pi/2$. $\square$
 
 So a model whose limit experiments all have at most one smooth face has a uniformly valid 95 percent Wilks set for any smooth scalar with cutoff **$4.23$**, whatever the number of nuisance
 parameters. Since $\rho$ is a continuous function of the truth, $c(\hat\rho)$ also works when $\rho$ is estimated consistently along the sequences in (R):
@@ -67,9 +66,7 @@ does so at the uniform law, which breaks Wilks on a bounded window. On a half-li
 
 ## Case 3: several faces
 
-Since the origin lies in $C_0$, $D\le|G|^2\sim\chi^2_d$, so that cutoff is always valid under (R). It cannot be replaced by a constant.
-Already for two faces let $C$ be a wedge in the plane with angle close to $\pi$ and $C_0$ its apex. Then $D$ tends to $\tfrac12\chi^2_1+\tfrac12\chi^2_2$, and the size of $3.84$ is $9.8\%$.
-Batlle et al. ([arXiv:2310.02461](https://arxiv.org/abs/2310.02461)) prove that no finite-mean law dominates $D$ for all dimensions. Here a numerical least favorable or adaptive cutoff is needed.
+See [Several boundaries at once](faces.md). With $m$ faces the sharp worst-case tail for a scalar is $\tfrac14\chi^2_{m-1}+\tfrac12\chi^2_m+\tfrac14\chi^2_{m+1}$. Case 2 is $m=1$.
 
 ## Edges in our families
 
@@ -86,11 +83,3 @@ These concern the edge only. A uniform statement over a whole family needs (R) a
 *Calculations.* At the unit exponential the Gompertz scores are $1-x$ for $a$ and $x-x^2/2$ for $b$, with information $\begin{pmatrix}1&1\\1&2\end{pmatrix}$. At the standard normal the scores for
 $\log\sigma$ and $1/\nu$ are $z^2-1$ and $(z^4-2z^2-1)/4$, with information $\begin{pmatrix}2&2\\2&7/2\end{pmatrix}$. To first order $\log\mathrm{SD}=\log\sigma+1/\nu$, whose estimate is uncorrelated with that of $1/\nu$.
 For the negative binomial the mean and size are information-orthogonal. Location follows by symmetry.
-
-## Prior work
-
-The ingredients are known. The framework of drifting truths and least favorable cutoffs is due to Andrews and Guggenberger (2009), and the boundary limits to Chernoff (1954) and Self and Liang (1987).
-Menéndez, Rueda and Salvador (1992) studied obliqueness of cone hypotheses; Theorem 1 is in that spirit, but their paper has not been read in full here.
-Cavaliere, McCloskey, Pedersen and Rahbek ([arXiv:2507.19603](https://arxiv.org/abs/2507.19603)) give uniform adaptive cutoffs with several boundary nuisances, and Shedden and Ekvall
-([arXiv:2610.33912](https://arxiv.org/abs/2610.33912)) uniform score-based sets.
-A short search on 2027-01-01 did not find the closed form $\kappa(c)$ as a sharp bound over $\rho$ and distance. That is not evidence that it is new.
