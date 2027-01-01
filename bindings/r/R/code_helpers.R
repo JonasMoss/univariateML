@@ -371,7 +371,8 @@ univariateML_support <- function(obj) {
 # Internal density of a law, such as "dgumbel" or "core_dgamma". The public
 # metadata field `density` holds the exported expression instead.
 ml_kernel_name <- function(name) {
-  if (startsWith(name, ".modifier_")) ml_law_metadata(name)$density else univariateML_kernels[[name]]
+  if (startsWith(name, ".modifier_")) return(ml_law_metadata(name)$density)
+  if (name %in% names(univariateML_kernels)) univariateML_kernels[[name]]
 }
 ml_kernel <- function(name, type) {
   kernel <- ml_kernel_name(name)

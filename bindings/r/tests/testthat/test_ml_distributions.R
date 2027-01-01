@@ -117,6 +117,7 @@ test_that("degenerate lattice laws have one-point supports", {
   expect_identical(D$binom$support(5, 0), c(0, 0))
   expect_identical(D$binom$support(5, 1), c(5, 5))
   expect_identical(D$binom$q(c(0, 1), 5, 0), c(0, 0))
+  expect_identical(D$cmb$q(c(0, 1), 5, 1, 1), c(5, 5))
   expect_identical(D$nbinom$support(3, 1), c(0, 0))
   expect_identical(D$pois$support(1e-20), c(0, Inf))
   expect_identical(D$pois$support(2, zero = "modified", p0 = 1), c(0, 0))

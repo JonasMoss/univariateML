@@ -50,7 +50,7 @@ test_that("continuous slash quantiles recycle and retain log tails", {
   expect_length(q(numeric()),0)
   expect_true(is.na(q(NA_real_)))
   expect_warning(expect_true(is.nan(q(-1))),"NaNs")
-  expect_equal(d(f[1]),unname(1/(2*sqrt(2*pi)*f[2])),tolerance=1e-12)
+  expect_equal(unname(d(f[1])),unname(1/(2*sqrt(2*pi)*f[2])),tolerance=1e-12)
   expect_equal(d(f[1]+1e-10),d(f[1]),tolerance=1e-12)
   set.seed(35); actual <- rml(10,f)
   set.seed(35); expected <- rslash(n = 10, mu = f[1], sigma = f[2])

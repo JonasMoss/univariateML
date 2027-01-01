@@ -58,7 +58,8 @@ test_that('sn inverse inequalities and logarithmic extreme tails', {
 test_that('sn vectorisation, invalid input, NA and seeded RNG follow stats', {
   expect_equal(dsn(x = c(0, 1, 2), xi = c(0, 1), omega = 1, alpha = 0), c(dsn(x = 0, xi = 0, omega = 1, alpha = 0),dsn(x = 1, xi = 1, omega = 1, alpha = 0),dsn(x = 2, xi = 0, omega = 1, alpha = 0)))
   expect_identical(dsn(x = numeric(), xi = 0, omega = 1, alpha = 0), numeric())
-  expect_identical(rsn(n = 3, xi = 0, omega = numeric(), alpha = 0), numeric())
+  expect_warning(draws <- rsn(n = 3, xi = 0, omega = numeric(), alpha = 0), "NAs produced")
+  expect_identical(draws, rep(NA_real_, 3))
   expect_true(is.na(psn(q = NA_real_, xi = 0, omega = 1, alpha = 0)))
   expect_true(is.nan(dsn(x = NaN, xi = 0, omega = 1, alpha = 0)))
   expect_warning(expect_true(is.nan(dsn(x = 0, xi = 0, omega = -1, alpha = 0))), 'NaNs')

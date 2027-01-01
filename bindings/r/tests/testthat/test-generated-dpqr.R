@@ -61,7 +61,7 @@ test_that("generated d/p/q/r agree with independent truth tables", {
     # Staged families (dossier `stage: dpqr`) have generated d/p/q/r and no
     # fit metadata; their dispatch checks are skipped below (has_fit).
     model <- metadata[[paste0("ml", id)]]
-    prefix <- if (!is.null(model) && startsWith(model$density, "core_")) "core_" else ""
+    prefix <- if (!is.null(model) && startsWith(ml_kernel_name(paste0("ml", id)), "core_")) "core_" else ""
     if (!exists(paste0(prefix, "d", id), ns, inherits = FALSE)) next
     checked <- checked + 1L
     truth <- umvl_truth(id, directory)
@@ -110,7 +110,12 @@ test_that("generated d/p/q/r agree with independent truth tables", {
           if (!nrow(q)) next
           q <- q[pick(nrow(q), if (tier_at_least("dev")) 3L else 1L), , drop = FALSE]
           got <- suppressWarnings(do.call(fun[[3]], c(list(q[, 4]), theta, list(lower.tail = lower, log.p = log_input))))
-          if (has_fit) expect_equal(suppressWarnings(qml(q[, 4], fit, lower.tail = lower, log.p = log_input)), got,
+          # A point mass has its only value at every probability. The CMB truth
+          # table keeps the nominal lower endpoint at probability zero.
+          point_mass <- if (has_fit) diff(do.call(ml_distributions[[id]]$support, theta)) %in% 0 else FALSE
+          nothing <- if (log_input) { if (lower) -Inf else 0 } else as.numeric(!lower)
+          same <- !(point_mass & q[, 4] == nothing)
+          if (has_fit) expect_equal(suppressWarnings(qml(q[same, 4], fit, lower.tail = lower, log.p = log_input)), got[same],
                        info = paste(info, "quantile dispatch", lower, log_input))
           expected <- q[, 5]
           good <- got == expected | (is.finite(got) & is.finite(expected) &
@@ -206,7 +211,9 @@ test_that("generated wrappers recycle and preserve missing values and warnings",
   expect_warning(q(2, 1, 2), "NaNs produced")
   expect_warning(getFromNamespace("dbbinom", "univariateML")(1.5, 5, 2, 3), "non-integer x")
   expect_identical(r(0, 1, 2), numeric())
-  expect_identical(r(4, numeric(), 2), numeric())
+  # As in stats, missing parameter values give missing draws.
+  expect_warning(draws <- r(4, numeric(), 2), "NAs produced")
+  expect_identical(draws, rep(NA_real_, 4))
   expect_length(r(c(2, 9, 4), 1, 2), 3L)
   expect_length(r(2.9, 1, 2), 2L)
   expect_error(r(NA, 1, 2), "invalid arguments")
