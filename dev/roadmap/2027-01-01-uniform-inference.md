@@ -56,7 +56,7 @@ Guesses, stated so that they can fail.
 
 ## Order of work
 
-**Stage 0. Foundations.** Finish the proof review, and do the literature search.
+**Stage 0. Foundations.** The proofs have had one agent review. The literature search remains.
 
 **Stage 1. Pilot: ten models, one per difficulty.**
 

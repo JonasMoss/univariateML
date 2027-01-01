@@ -7,7 +7,7 @@ import sys
 import numpy as np
 from scipy.optimize import brentq
 from scipy.special import exp1
-from scipy.stats import gamma, norm
+from scipy.stats import chi2, gamma, norm
 
 from survey import at_edge, line
 
@@ -69,6 +69,7 @@ def tangent():
     for e in (0, .5, 1, 2):
         D = G[:, 0]**2 + np.minimum(G[:, 1], 0)**2 + np.maximum(G[:, 1] - e, 0)**2 - np.minimum(G[:, 0], 0)**2
         print(f'  e={e:<4}', *(f'{(D > c).mean():.4f}' for c in (C, 4.2306, 5.9915)))
+    print(f'two faces, null a point: size of 6.2514 is {(chi2.sf(6.2514, 2) + chi2.sf(6.2514, 3)) / 2:.4f}')
     print('null a circle of radius r around a critical point: size of 3.84')
     for r in (0, .5, 1, 2, 4, 8):
         D = (np.hypot(G[:, 0] + r, G[:, 1]) - r)**2

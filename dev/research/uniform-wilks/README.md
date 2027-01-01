@@ -11,7 +11,7 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | Local geometry | Uniformly valid cutoff |
 |---|---|
 | Projecting onto the null never leaves the model | $\chi^2_k$, the usual one |
-| At most $m$ flat faces, interest level sets not tangent to them | quantile of $\tfrac14\chi^2_{m+k-2}+\tfrac12\chi^2_{m+k-1}+\tfrac14\chi^2_{m+k}$, and this is sharp |
+| At most $m$ flat faces, interest gradient [linearly independent](criterion.md#when-the-null-touches-a-corner) of their normals | quantile of $\tfrac14\chi^2_{m+k-2}+\tfrac12\chi^2_{m+k-1}+\tfrac14\chi^2_{m+k}$, and this is sharp |
 | Any shape, $d$ local coordinates | $\chi^2_d$ |
 | No Gaussian limit | outside the theory |
 
@@ -20,7 +20,9 @@ For a scalar parameter at 95 percent the second row gives
 | Faces $m$ | 0 | 1 | 2 | 3 | 4 | 5 |
 |---|---:|---:|---:|---:|---:|---:|
 | Cutoff | 3.84 | 4.23 | 6.25 | 8.02 | 9.66 | 11.23 |
-| Worst size of 3.84 | .050 | .062 | .156 | .283 | .427 | .568 |
+| Worst size of 3.84 | .05 | .06 | .16 | .28 | .43 | .57 |
+
+The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are proved as lower bounds only, because the theorem needs a cutoff of at least $m+1$. Numerically they are also the upper bounds to two decimals.
 
 ## Chapters
 
@@ -36,7 +38,7 @@ Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), 
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 3 to 6 have been through one review by an independent AI agent, and its corrections are included. No person other than the author has reviewed them, and chapter 2 is still under review.
+The proofs are written and none are in Lean. Chapters 1 to 6 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs.
 The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open

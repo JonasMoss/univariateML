@@ -55,7 +55,7 @@ versions of this page are in its git history.
   keeps the beta width question and other deferred work.
 - **Uniform Wilks sets.** A separate [paper folder](research/uniform-wilks/README.md) gives the cutoffs
   that keep coverage near model boundaries, with sharp constants by number of faces
-  ([#181](https://github.com/JonasMoss/univariateML/issues/181)). Written proofs, not reviewed.
+  ([#181](https://github.com/JonasMoss/univariateML/issues/181)). Written proofs, reviewed by agents only.
 - **Inference.** Percentile intervals for fitted endpoints (uniform, Pareto,
   power) have zero coverage by construction. `confint` warns there and in the
   other documented nonregular regimes

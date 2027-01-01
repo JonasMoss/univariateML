@@ -3,7 +3,7 @@
 Part of [Uniform Wilks sets](README.md). [Numerical check](check_interest.py). Worked through for one family in [Gompertz](gompertz.md).
 
 **Answer.** The interest parameter may be any smooth function $g(\theta)$ of the parameters: a mean, an SD, a quantile, a survival probability. The Wilks set profiles over the level set
-$\{g=g_0\}$ and uses no delta method. Its cutoffs are those of the earlier chapters, under two conditions on $g$: a nonzero gradient, and no tangency between its level sets and the boundary.
+$\{g=g_0\}$ and uses no delta method. Its cutoffs are those of the earlier chapters, under two conditions on $g$: a nonzero gradient, and a gradient linearly independent of the normals of the boundaries that meet at the point.
 Means of suitable statistics need no correction at all.
 
 ## Uniform coverage for a smooth function
