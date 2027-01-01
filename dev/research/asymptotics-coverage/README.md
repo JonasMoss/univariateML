@@ -23,7 +23,8 @@ the [Lean coverage guide](seven-families.md) separates finite-sample
 attainment, consistency and pointwise limits by parameter hold.
 
 [Truncated models](truncation.md) are outside the counts below. That note covers the normal
-and five count families, with a uniform Wilks result on half-lines.
+and five count families at a fixed truth. Uniform coverage has its own folder,
+[Uniform Wilks sets](../uniform-wilks/README.md).
 
 ## What happens to the global fit?
 

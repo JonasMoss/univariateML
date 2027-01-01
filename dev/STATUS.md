@@ -53,6 +53,9 @@ versions of this page are in its git history.
   These procedures and the [Ferguson endpoint interval](research/evaluations/2026-12-29-ferguson-endpoint.md#an-honest-interval-near-one)
   are research implementations. The [roadmap](roadmap/2026-12-14-intrinsic-geometry.md)
   keeps the beta width question and other deferred work.
+- **Uniform Wilks sets.** A separate [paper folder](research/uniform-wilks/README.md) gives the cutoffs
+  that keep coverage near model boundaries, with sharp constants by number of faces
+  ([#181](https://github.com/JonasMoss/univariateML/issues/181)). Written proofs, not reviewed.
 - **Inference.** Percentile intervals for fitted endpoints (uniform, Pareto,
   power) have zero coverage by construction. `confint` warns there and in the
   other documented nonregular regimes
