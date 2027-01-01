@@ -24,6 +24,7 @@ attainment, consistency and pointwise limits by parameter hold.
 
 [Truncated models](truncation.md) are outside the counts below. That note covers the normal
 and five count families, with a uniform Wilks result on half-lines.
+[When does a Wilks set have uniform coverage?](wilks.md) gives the general criterion.
 
 ## What happens to the global fit?
 
