@@ -14,6 +14,8 @@
 #'         densities.
 #'   \item Supports plenty of generics such as `plot` and `AIC` to
 #'         aid your data analysis.
+#'   \item Evaluate and simulate from every distribution at chosen
+#'         parameters with [ml_distributions].
 #' }
 #'
 #' Evaluation uses internal C++ d/p/q/r functions checked against high-precision

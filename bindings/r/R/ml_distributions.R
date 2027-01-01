@@ -209,7 +209,7 @@ ml_distribution_entry <- function(name) {
     d = evaluate("d"), p = evaluate("p"), q = evaluate("q"), r = evaluate("r"),
     support = build(c(blank, modifier_formals),
       as.call(c(quote(ml_distribution_support), name, call("if", none, NULL, values), modifier_args))),
-    support_varies = ml_support_varies(name)
+    support_varies = any(vapply(meta$support$expressions, is.character, logical(1)))
   ), class = "ml_distribution")
 }
 

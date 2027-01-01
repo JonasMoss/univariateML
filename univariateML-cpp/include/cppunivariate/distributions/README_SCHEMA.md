@@ -287,7 +287,9 @@ to avoid duplicate R formals.
 
 All generated d/p/q/r functions are internal, with required coefficients and no
 coefficient defaults or roxygen topics. Use exported `dml`/`pml`/`qml`/`rml`
-with a fitted or fixed object. Family-specific evaluation facts belong in a short
+with a fitted or fixed object, or the exported list `ml_distributions` with
+parameters. `bindings/r/R/ml_distributions.R` builds the list from the metadata;
+a new family needs nothing extra. Family-specific evaluation facts belong in a short
 `## d/p/q/r` prose section, rather than export metadata.
 
 All-held fits and ordinary `dml` use the same generated internal C++ density.

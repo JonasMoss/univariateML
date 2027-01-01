@@ -171,7 +171,8 @@ docs, validation harness and site page
 
 ## R package and scope
 
-R exports fitters, fitted-model d/p/q/r, model selection, bootstrap and plots.
+R exports fitters, fitted-model d/p/q/r, the `ml_distributions` list of
+distribution functions, model selection, bootstrap and plots.
 Generate distribution wrappers from `dpqr.hpp` and the family dossier at assembly.
 Edit the inputs under `bindings/r/`. Keep R dependencies to Rcpp and BH.
 
