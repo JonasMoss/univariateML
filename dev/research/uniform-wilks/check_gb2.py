@@ -1,4 +1,4 @@
-"""Simulated size of Wilks sets for GB2 near the lognormal law (survey.md). About a minute on four cores.
+"""Simulated size of Wilks sets for GB2 near the lognormal law (gb2.md). About a minute on four cores.
 
 Chart for y = log x: mode m, SD-like scale exp(t), skew s and height h >= s^2, where h = s^2 are the two gamma
 edges and h = 0 the lognormal. With pi = p/(p+q), kappa^2 = h = 1/((p+q) pi (1-pi)) and s = (1-2 pi) kappa.

@@ -27,7 +27,8 @@ For a scalar parameter at 95 percent the second row gives
 1. [The criterion](criterion.md): setup, when no correction is needed, one face and its correlation, edges in our families.
 2. [Several boundaries](faces.md): the sharp bound and its proof.
 3. [Worked example](truncated-normal.md): the truncated normal over its whole parameter space.
-4. [Survey](survey.md): which of our families need which cutoff. At regular edges $3.84$ is nearly right everywhere.
+4. [Second example](gb2.md): GB2 near the lognormal.
+5. [Survey](survey.md): which of our families need which cutoff. At regular edges $3.84$ is nearly right everywhere.
 
 Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [survey](survey.py) and [GB2](check_gb2.py), each about a minute or less.
 
