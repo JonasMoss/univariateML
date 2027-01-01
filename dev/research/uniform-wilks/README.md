@@ -55,7 +55,7 @@ Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 
 ## Prior work
 
-Searched 2027-01-01. Papers marked * were not available in full and are known from an abstract or through another paper. All papers in the first group have been read, and none contains Theorem A. That is a search result, not a proof that the theorem is new.
+Searched 2027-01-01. Papers marked * were not available in full and are known from an abstract or through another paper. The papers in the first group have been read (Andrews and Guggenberger only in the parts on size correction and the examples), and none contains Theorem A. That is a search result, not a proof that the theorem is new.
 
 *The cutoff and the sharp bound*
 
