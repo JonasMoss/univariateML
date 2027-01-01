@@ -2,7 +2,7 @@
 
 Part of [Uniform Wilks sets](README.md). [Simulation](check_knee.py). Written 2027-01-01. Theorem 10 reviewed once by an independent AI agent, corrections included.
 
-**Status.** [Theorem 10](#a-finite-cutoff) proves that a finite cutoff exists. The numbers are from simulation of a heuristic limit that agrees with full fits for one family.
+**Status.** [Theorem 10](#a-finite-cutoff) proves that a finite cutoff exists. [Theorem 11](#the-limit-model-is-right) proves the limit model (not reviewed). The numbers are simulated from that model and agree with full fits for all three families.
 
 [Theorem 9](vanishing-index.md) needs a knee of known shape. In the transformed gamma, the Burr and the full ex-Gaussian a third parameter sets its width. When the index $a_0$ tends to zero, only the observations near the knee inform about the scale or the width, and there are $O_P(1)$ of them when $na_0\times\text{width}$ is bounded.
 
@@ -18,7 +18,7 @@ The excess is modest: $5.99$ has size at most about $7.6$ percent for the scale 
 
 ## The limit model
 
-Write $Z=s+Y$ with $\log f=\log c_a-ay-r(cy)$, where $1/c$ is the width and $\log c_a=\log a+\kappa a/c+\dots$ Let $n\to\infty$ and $a_0\to0$ with $na_0/c_0\to\mu$. The index is still learned from all $n$ observations. In units of the true width the rest is a Poisson process with intensity $\mu e^{-r(u)}$ on the line, and
+Write $Z=s+Y$ with $\log f=\log c_a-ay-r(cy)$, where $1/c$ is the width and $\log c_a=\log a+\kappa a/c+\dots$ This section is informal; the precise statement is [Theorem 11](#the-limit-model-is-right). Let $n\to\infty$ and $a_0\to0$ with $na_0/c_0\to\mu$. The index is still learned from all $n$ observations. In units of the true width the rest is a Poisson process with intensity $\mu e^{-r(u)}$ on the line, and
 $$\ell(s,c)=\mu\Bigl(s+\frac\kappa c\Bigr)-\sum_ir\{c(u_i-s)\}.$$
 
 | Family | $r(y)$ | $\kappa$ |
@@ -67,6 +67,15 @@ Size in percent of $3.84$ and $5.99$, and the 95 percent quantile of $D$. 6000 s
 | 300 | 4 | 19.8 | 7.6 | 6.86 | 21.4 | 5.0 | 5.97 |
 | 300 | 8 | 14.7 | 5.9 | 6.37 | 17.4 | 7.5 | 6.91 |
 
+The other two families at $n=300$, 3000 samples per cell, where the index maximizes out in closed form:
+
+| Family | $\mu$ | Scale: 3.84 | 5.99 | quantile | Width: 3.84 | 5.99 | quantile |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Burr | 2 | 18.9 | 6.1 | 6.45 | 22.4 | 2.7 | 5.57 |
+| | 4 | 14.7 | 5.7 | 6.27 | 20.0 | 8.1 | 7.06 |
+| ex-Gaussian | 2 | 18.5 | 6.4 | 6.41 | 10.9 | .3 | 4.30 |
+| | 4 | 18.8 | 6.1 | 6.39 | 24.5 | 5.2 | 6.03 |
+
 ## What it shows
 
 - **The worst case moves.** With a known width it is the corner $\mu\to0$. Here it is at $\mu$ between 2 and 8, a handful of observations at the knee.
@@ -75,7 +84,7 @@ Size in percent of $3.84$ and $5.99$, and the 95 percent quantile of $D$. 6000 s
 
 ## A finite cutoff
 
-The limit model is heuristic, but a finite cutoff can be proved for the actual likelihood. Let
+Let
 $$f(z)=a\,C(k)\,e^{-a(z-s)-(1+\tau k)\,r((z-s)/w)},\qquad k=aw,\quad a>0,\ s\in\mathbb R,\ w\ge0,$$
 with a fixed $\tau\ge0$ and $C$ the normalizer, over the $k$ for which it exists (all $k$ in the three families below). At $w=0$ the knee is a wall: $f=ae^{-a(z-s)}$ on $z>s$. Conditions on $r$:
 
@@ -95,7 +104,7 @@ as $n\to\infty$ and $k_0\to0$ at any relative rates. Every $D_\varphi$, for any 
 
 The theorem gives no usable number: $C_\lambda$ comes from compactness. The tail rate $e^{-c/2}$, up to $\lambda$, is that of every $\chi^2$.
 
-**Joint sets.** With $s$ and $w$ held together and the index free, the limit model gives quantiles up to about 8.6, at $\mu$ between 4 and 8. That number then serves every function of $(s,w)$ at once, subject to the limit model.
+**Joint sets.** With $s$ and $w$ held together and the index free, the limit model gives quantiles up to about 8.6, at $\mu$ between 4 and 8. That number then serves every function of $(s,w)$ at once.
 
 ## Proof
 
@@ -160,9 +169,80 @@ Steps 4 and 5 give $P(2\sup\ell>c)\le Ce^{-\lambda c/2}$ over the near fits, and
 
 **Where the log-concavity went.** Theorem 9 used concavity in $s$ to compare with a one-parameter problem. Here it only enters Step 1, and convexity of $r$ the growth to the left. The near fits are handled by counting: the number of distinguishable knees grows like $j$, while each is excluded at rate $e^{-cj}$. The same would work with more knee parameters, as long as (1), condition 3 and the moment and bracketing bounds of Steps 4 and 5 hold for them.
 
+## The limit model is right
+
+Assume conditions 1 to 3 of Theorem 10 and its parametrization. For $0<\mu<\infty$ let $u_i$ be the points of a Poisson process with intensity $\mu e^{-r(u)}$, and
+$$L_\mu(s,w)=\mu\{s+\kappa(w-1)\}-\sum_i\{r((u_i-s)/w)-r(u_i)\},\qquad \kappa=C'(0).$$
+For $\mu=0$ let $U_i$ be a Poisson process with rate 1 on $(0,\infty)$, and $L_0(S,W)=S+\kappa W-\sum_ir((U_i-S)/W)$. At width $0$, $r=0$ on $y\ge0$ and $\infty$ on $y<0$. Define
+$$\begin{aligned}
+\Lambda_\mu^s&=2\{\sup L_\mu-\sup_wL_\mu(0,w)\},&\Lambda_\mu^w&=2\{\sup L_\mu-\sup_sL_\mu(s,1)\},&\Lambda^{sw}_\mu&=2\sup L_\mu,\\
+\Lambda_0^s&=2\{\sup L_0-\sup_WL_0(0,W)\},&\Lambda_0^w&=2\{\sup L_0-U_{(1)}\},&\Lambda_0^{sw}&=2\sup L_0,
+\end{aligned}$$
+and let $\Lambda_\infty^s,\Lambda_\infty^w,\Lambda_\infty^{sw}$ be $\chi^2_1,\chi^2_1,\chi^2_2$.
+
+**Theorem 11.** Let $n\to\infty$, $k_0\to0$ and $nk_0\to\mu\in[0,\infty]$.
+
+1. $(D_s,D_w,D_{sw})$ tends jointly to $(\Lambda_\mu^s,\Lambda_\mu^w,\Lambda_\mu^{sw})$ for finite $\mu$, and each separately for $\mu=\infty$.
+2. The statistic for the index tends to $\chi^2_1$, independent of these. The one for all three parameters tends to $\Lambda^{sw}_\mu+\chi^2_1$.
+3. The limit of $D_s$ also holds for $s+w_0\rho(\log a)$ with $\rho$ Lipschitz, and for $s-aw^2$, the normal mean of the ex-Gaussian.
+
+**Corollary.** The laws $\Lambda_\mu$ are weakly continuous in $\mu\in[0,\infty]$. Let $\bar c$ be the supremum over $\mu\in[0,\infty]$ of the 95 percent quantiles. Near the edge any $c>\bar c$ is valid, and no $c<\bar c$ is. So the table above estimates the smallest valid cutoff itself. What separates it from a proved number is simulation error and the grid in $\mu$.
+
+*Proof of the corollary.* For a sequence $\mu_m\to\mu$ choose $n_m$ and $k_m$ with $n_mk_m$ near $\mu_m$ and the law of $D$ within $1/m$ of $\Lambda_{\mu_m}$; Theorem 11 along this sequence gives continuity. Every sequence of truths has a subsequence with $nk_0\to\mu\in[0,\infty]$. By continuity and compactness $\sup_\mu P(\Lambda_\mu\ge c)$ is attained, and it is at most $.05$ for $c>\bar c$. For $c<\bar c$ some $\mu$ has $P(\Lambda_\mu>c)>.05$. $\square$
+
+### Proof for finite $\mu>0$
+
+Scale as in the proof of Theorem 10, so $a_0=k_0$. Write $a=a_0(1+b/\sqrt n)$.
+
+**Step 1. Compactness.** For $\mu_n=na_0$ bounded, the sum in Step 5 of Theorem 10, taken only over $|b|>K$ or $\mu_n\delta>K$, tends to $0$ as $K\to\infty$, uniformly in $n$. So with probability near one $\ell<0$ outside $\mathcal K=\{|b|\le K,\ \mu_n\delta\le K\}$. The full supremum and every null supremum are at least $\ell=0$ at the truth, so all are reached inside $\mathcal K$.
+
+**Step 2. The same points.** Let $T$ be large. The observations below $T$ form a binomial process with success probability $p=O(a_0)$. Its total variation distance to the Poisson process with the same intensity is at most $p$. That intensity,
+$$nf_0(u)=\mu_nC(a_0)e^{-a_0u-(1+\tau a_0)r(u)},$$
+tends to $\mu e^{-r(u)}$ in $L^1(-\infty,T]$ by dominated convergence. So the observations and the $u_i$ can be coupled to agree on $(-\infty,T]$ with probability tending to one.
+
+Beyond $T$ both are negligible, uniformly on $\mathcal K$. There $r((z-s)/w)\le C_K/z^2$ for $T$ large, so the mean of $\sum_{z_i>T}\sup_{\mathcal K}r((z_i-s)/w)$ is at most $C_K\mu_n/T$.
+
+This is why the wall is harmless. With the points equal, the sums of $r((z_i-s)/w)$ over the knee are equal too, for every $(s,w)$ including $w=0$.
+
+**Step 3. The expansion.** Let $G_n=n^{-1/2}\sum(1-a_0z_i)$. On $\mathcal K$,
+$$\ell=\Bigl(bG_n-\frac{b^2}2\Bigr)+L_\mu(s,w)+o_P(1)\quad\text{uniformly where }\ell\ge-1\text{ or }L_\mu\ge-1.\tag{4}$$
+
+- $n\log(1+b/\sqrt n)-bn^{-1/2}\sum a_0z_i=bG_n-b^2/2+o(1)$.
+- $nas=\mu s+o(1)$ and $n\log\{C(aw)/C(a_0)\}=\mu\kappa(w-1)+o(1)$.
+- The knee sums agree up to $o_P(1)$ by Step 2. The extra factor $1+\tau aw$ changes them by at most $Ca_0\sum r((z_i-s)/w)$. Where $\ell\ge-1$ or $L_\mu\ge-1$ the sum is $O_P(1)$, because all other terms are bounded on $\mathcal K$.
+
+**Step 4. The index is independent.** Given the observations below $T$, which are $O_P(1)$ in number, the others are independent draws with $E(a_0z\mid z>T)=1+O(a_0)$ and variance tending to $1$. Since $\sqrt na_0=\mu_n/\sqrt n\to0$, $G_n$ tends to a standard normal $G$ given them, and the observations below $T$ change $G_n$ by $o_P(1)$. Let $n\to\infty$ and then $T\to\infty$.
+
+**Step 5. Suprema.** By (4) the full supremum is $\frac12G_n^2+\sup L_\mu+o_P(1)$. Holding $s$, $w$ or both, the supremum over the rest is $\frac12G_n^2$ plus the corresponding supremum of $L_\mu$. Holding the index removes $\frac12G_n^2$ and leaves $\sup L_\mu$. This gives parts 1 and 2; the suprema of $L_\mu$ are reached in a compact set, since each is the limit of suprema over $\mathcal K$ for every large $K$.
+
+For part 3 the null set is $s=s_n(b,w)$ with $s_n\to0$ uniformly on $\mathcal K$: $|s_n|\le C|b|/\sqrt n$ for $s+\rho(\log a)$, and $|aw^2-a_0|\le C_Ka_0$ for $s-aw^2$.
+
+- *Above.* $L_\mu$ is upper semicontinuous on $w\ge0$, because $r(y/w)$ is lower semicontinuous with the value $0$ at $y=w=0$ and the far sums are uniformly small. So $\limsup\sup_wL_\mu(s_n,w)\le\sup_wL_\mu(0,w)$.
+- *Below.* For each $w$, $L_\mu(s_n,w)\to L_\mu(0,w)$. For $w=0$ this uses that no $u_i$ equals $0$.
+
+### $\mu=0$
+
+Use the scale of the smallest observation: $U=\mu_nu$, $S=\mu_ns$, $W=\mu_nw$. The true width is $\mu_n\to0$ there, so the truth is a wall, and the same steps apply.
+
+- *Points.* The number below $T$ in this scale is binomial with $p=O(T/n)$. The intensity is $C(a_0)e^{-U/n-(1+\tau a_0)r(U/\mu_n)}$ and tends to $1\{U>0\}$ in $L^1(-\infty,T]$.
+- *Expansion.* $aw=(1+o(1))W/n$, so $n\log C(aw)\to\kappa W$, and $nas\to S$. At the truth $\sum r(u_i)$ has mean at most $C\mu_n\int re^{-r}\to0$. So (4) holds with $L_0$. As $n^{-1/2}\to0$, $G_n$ is independent as before.
+- *Width held.* Then $W=\mu_n\to0$. By upper semicontinuity $\limsup\sup_SL_0(S,\mu_n)\le\sup_SL_0(S,0)=U_{(1)}$. With $S=U_{(1)}-\varepsilon$ the limit is $U_{(1)}-\varepsilon$.
+- *Part 3.* $|S_n|\le\mu_nC|b|/\sqrt n$ and $\mu_n|aw^2-a_0|\le\mu_na_0+CW^2/n$ both tend to $0$.
+
+### $\mu=\infty$
+
+Step 5 of Theorem 10 excludes $\delta>\delta_0/2$, and Step 4 gives $\xi=(b,v)=O_P(1)$ for all maximizers. It remains to show that on compacts
+$$\ell=\xi^\top\Delta_n-\tfrac12\xi^\top J\xi+o_P(1),\qquad \Delta_n\to N(0,J),\quad J=\begin{pmatrix}1&0\\0&J_0\end{pmatrix},\quad J_0=\int r'(u)^2\binom1u\binom1u^{\!\top}e^{-r}du.$$
+
+- *Pointwise.* By condition 2 and dominated convergence $\theta\mapsto\sqrt{H_\theta}$ is continuously differentiable in $L^2$ at the truth, and $x\mapsto\sqrt{\beta}e^{-\beta x/2}$ is as well. Hence $\sqrt n(\sqrt f-\sqrt{f_0})$ differs in $L^2$ from $\frac12\xi^\top g_n\sqrt{f_0}$ by $o(1)$, where $g_n$ holds the scores $1-a_0z$ for $b$ and $\mu_n^{-1/2}\sqrt n\{\psi+O(a_0)\}$ for $v$.
+  The second moments of $g_n$ tend to $J$. The mixed ones are $O(\sqrt{a_0})$, since $E|\psi|=O(a_0)$. The fourth moment bound in Step 4 of Theorem 10 gives Lindeberg's condition, as $n^{-1}E|g_n|^4\le C(n^{-1}+\mu_n^{-1})$. Le Cam's expansion for triangular arrays then gives the claim at each $\xi$.
+- *Uniformly.* The bound $E\int_Qe^{\lambda\ell}|\nabla_\xi\ell|^4\le C$ makes $e^{\lambda\ell/4}$ bounded in probability in $W^{1,4}(Q)$. That space embeds in the Hölder functions of order $\frac14$, so $e^{\lambda\ell/4}$ is equicontinuous in probability and the pointwise limits are uniform. The limit is positive, so the same holds for $\ell$.
+
+$J_0$ is nonsingular because $(\sigma+\omega u)r'(u)$ is not identically zero. The three null hypotheses are linear in $\xi$, which gives the $\chi^2$ laws and the independence. In part 3 the null set is $\sqrt{\mu_n}\,s=O(\sqrt{a_0}\,|b|)+O(a_0|\xi|)$, which tends to the linear one. $\square$
+
 ## Open
 
-- Prove the limit model. Theorem 10 supplies the tightness that this needs.
+- Turn the simulated quantiles into proved bounds: computation with error bounds, and control in $\mu$ between grid points.
 - An explicit bound. $C_\lambda$ could be computed for one family from the constants in (1) to (3), but would be far from sharp.
 - An adaptive cutoff from the estimated $\mu$. The width is not estimated consistently when $\mu$ is bounded, so the [gamma construction](gamma.md#a-cutoff-that-adapts) does not carry over.
 - GB2 with its second shape free: a fourth parameter changes the shape of the knee as well. The counting argument may extend, see the end of the proof.

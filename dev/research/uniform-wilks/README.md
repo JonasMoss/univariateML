@@ -41,13 +41,13 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 10. [Log-concave location models](location.md): 5.99 at every sample size.
 11. [Lomax](lomax.md) over its whole parameter space.
 12. [Vanishing index](vanishing-index.md): one theorem behind chapters 9 and 11, near that edge.
-13. [Scale and knee width lost together](lost-knee.md): transformed gamma, Burr and ex-Gaussian. A proof that a finite cutoff exists near the edge, and its size by simulation.
+13. [Scale and knee width lost together](lost-knee.md): transformed gamma, Burr and ex-Gaussian. A proof that a finite cutoff exists near the edge, the limit law that determines it, and its size by simulation.
 
 Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py) and [knee width](check_knee.py), each under two minutes.
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 13 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
+The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 13 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2, chapter 8 and Theorem 11 in chapter 13 are newer and unreviewed.
 The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open

@@ -2,7 +2,7 @@
 
 Part 1 simulates the Poisson limit for three knee shapes, part 2 fits the full
 three-parameter generalized gamma at finite n. They share only the peak interpolation.
-About a minute on four cores; with --all every cell of the table, about three.
+About a minute on four cores; with --all every cell of the table, about four.
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -111,6 +111,48 @@ def finite(job):
     return (f"n = {n}", mu), 2 * (best - peak(null[:-1])), 2 * (best - full[-1]), 2 * (best - null[-1]), 0.0
 
 
+def finite_closed(job):
+    """Burr or ex-Gaussian at finite n; given (s, w) the index has a closed form."""
+    name, n, mu, reps, seed = job
+    rng = np.random.default_rng(seed)
+    a0 = mu / n
+    r = KNEES[name][0]
+    if name == "Burr":
+        z = -np.log(rng.random((reps, n))) / a0
+        z = z + np.log(-np.expm1(-z))
+    else:
+        z = rng.standard_normal((reps, n)) + rng.exponential(size=(reps, n)) / a0 - a0
+    first, mean = z.min(1), z.mean(1)
+
+    def fit(s, w):
+        knee = r((z - s[:, None]) / w).sum(1)
+        m = mean - s
+        if name == "Burr":  # a e^{-a(z-s)} e^{-(1+aw) r}
+            return np.where(m + w * knee / n > 0, -n * np.log(np.abs(m + w * knee / n)) - n - knee, -1e12)
+        a = 2 / (m + np.sqrt(m * m + 4 * w * w))  # a e^{-(aw)^2/2 - a(z-s)} Phi((z-s)/w)
+        return n * np.log(a) - n * (a * w) ** 2 / 2 - a * n * m - knee
+
+    def over_s(w):
+        grid = [first + w * t for t in np.linspace(-12, 5, 18)]
+        vals = np.array([fit(s, w) for s in grid])
+        mid = np.array(grid)[vals.argmax(0), np.arange(reps)]
+        a, b = mid - w, mid + w
+        for _ in range(16):
+            c, d = b - 0.618 * (b - a), a + 0.618 * (b - a)
+            up = fit(c, w) < fit(d, w)
+            a, b = np.where(up, c, a), np.where(up, b, d)
+        return np.maximum(vals.max(0), fit((a + b) / 2, w))
+
+    widths = np.exp(np.arange(np.log(0.01), np.log(16 / min(mu, 1)), 0.2))
+    zero = np.zeros(reps)
+    full = peak(np.array([over_s(w) for w in widths]))
+    full = np.maximum(full, -n * np.log(mean - first) - n)
+    null = peak(np.array([fit(zero, w) for w in widths]))
+    null = np.maximum(null, np.where(first > 0, -n * np.log(np.maximum(mean, 1e-9)) - n, -1e12))
+    one = over_s(1.0)
+    return (f"{name}, {n}", mu), 2 * (full - null), 2 * (full - one), 2 * (full - fit(zero, 1.0)), 0.0
+
+
 def show(pool, f, jobs):
     cells = {}
     for key, *values in pool.map(f, jobs):
@@ -137,3 +179,7 @@ if __name__ == "__main__":
         jobs = [(n, m, 4000, 1000 + 10 * i + s) for i, (n, m) in
                 enumerate(((50, 1.0), (50, 4.0), (300, 0.1), (300, 1.0), (300, 4.0), (300, 8.0))) for s in range(2)]
         show(pool, finite, jobs)
+        if "--all" in sys.argv:
+            jobs = [(k, 300, m, 750, 5000 + 100 * i + 10 * j + s) for i, k in enumerate(("Burr", "ex-Gaussian"))
+                    for j, m in enumerate((2.0, 4.0)) for s in range(4)]
+            show(pool, finite_closed, jobs)
