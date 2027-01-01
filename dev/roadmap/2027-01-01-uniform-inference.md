@@ -1,6 +1,6 @@
 # Uniform likelihood inference: a subprogram
 
-**Status:** proposal, 2027-01-01, waiting for Jonas. Issue: [#181](https://github.com/JonasMoss/univariateML/issues/181).
+**Status:** under way, 2027-01-01. Issue: [#181](https://github.com/JonasMoss/univariateML/issues/181).
 Theory: [Uniform Wilks sets](../research/uniform-wilks/README.md). It takes over the uniformity items of
 [Inference beyond first-order asymptotics](2026-12-01-inference-beyond-asymptotics.md) (11 to 14 and the second item 17), and later its items 8 to 10.
 
@@ -25,27 +25,31 @@ Usual practice assumes $c^*=3.84$. The program finds out where that is true. The
 | Normal truncated to a half-line, mean and SD | 3.84 | [written proof](../research/uniform-wilks/truncated-normal.md) |
 | Normal truncated to a bounded window, mean | 4.23 | same |
 | Uniform on $(0,\theta)$, $\theta$ | 5.99 | exact: $D=2n\log(\theta/\max x)\sim\chi^2_2$ |
-| Poisson, mean | about 6.2 | [exact sums](../research/uniform-wilks/check_counts.py) |
-| Three-parameter lognormal, any parameter | $\infty$ | the likelihood is unbounded, so the set is empty |
+| Poisson, mean | 6.19 | [exact sums](../research/uniform-wilks/check_counts.py) |
+| Any one-parameter exponential family | at most 7.38 | [proved, at every $n$](../research/uniform-wilks/rare.md) |
+| Gamma, scale and mean | at least 5.99 | [limit law and simulation](../research/uniform-wilks/rare.md) |
+| Three-parameter lognormal, threshold and sdlog | $\infty$ | the likelihood is unbounded, so the set is empty. For meanlog $D$ is undefined |
 
 **The Poisson mean is a warning.** The total count is Poisson with mean $n\mu$, so a small mean with $n\mu$ bounded never becomes normal. At $n\mu$ just above $1.92$ the value is rejected whenever all counts are zero, which has
-probability $e^{-1.92}=.147$. The worst size of $3.84$ is $16\%$ **at every $n$**. This is larger than anything found at the regular edges, and the same corner should appear in every count family with a small mean.
+probability $e^{-1.92}=.147$. The worst size of $3.84$ is $16\%$ **at every $n$**. This is larger than anything found at the regular edges.
+
+**So is the gamma.** With $n\cdot$shape bounded the scale and the mean have the same trouble without any atom: $3.84$ has worst size at least $14.7\%$.
 
 ## What we expect to learn
 
-Guesses, stated so that they can fail.
+Guesses, stated so that they can fail. The scouting round on 2027-01-01 already changed four of them.
 
 1. **Regular edges hardly matter.** With one face $c^*\le4.23$, and the gain is invisible at ordinary $n$. Mostly confirmed.
-2. **Rare counts matter most.** Every count family whose mean can tend to zero has $c^*\ge6.2$ for the mean. If right, this is the most useful practical finding.
-3. **Moving endpoints are tractable.** They have their own limits, with finite $c^*$ near $5.99$.
-4. **Singular information often does no harm.** $D$ does not depend on the coordinates, so when the information vanishes only because a parameter enters through its cube, $D$ can still be $\chi^2_1$. The skew normal at zero slant is the test.
-5. **Lost identifiability is the real enemy.** Where a parameter disappears at an edge, $c^*$ is large or infinite, and another statistic is needed.
-6. **Means are easier than native coefficients.** True at regular edges. Rare counts show that it is not true in general.
+2. **Vanishing information matters most.** Where the total information about a parameter can stay bounded, $c^*$ is at least $5.99$. *First version: every count mean needs at least 6.2. Wrong for the negative binomial with free size, where an all-zero sample rejects nothing.*
+3. **Moving endpoints are tractable.** Finite $c^*$, $5.99$ for one endpoint, more for functions of two. The width of a uniform appears to need $9.49$.
+4. **Singular information is harmless for some parameters and not for others.** At zero slant the skew normal location and slant look fine, but $\omega$ appears to need $5.14$.
+5. **Lost identifiability is the real enemy.** Where a parameter disappears at an edge, $c^*$ is large or infinite, and another statistic is needed. Untested: we have no example yet with a bounded likelihood and infinite $c^*$.
+6. **Means are easier than native coefficients at regular edges only.** For the gamma the mean is hard and the shape is easy.
 
 ## Win conditions
 
 1. **Theory.** The theorems in the folder survive independent review. Each local type in the [asymptotics map](../research/asymptotics-coverage/README.md) has a theorem giving $c^*$, or an example showing that no general one exists.
-   Types: regular, face, rare counts, moving endpoint, singular information, lost identifiability.
+   Types: regular, face, vanishing information (rare counts, tiny shapes), moving endpoint, singular information, lost identifiability.
 2. **Map.** Every base family with all coefficients free has an entry for each native parameter: a value of $c^*$, two-sided bounds, or a proof that it is infinite. For an infinite value the entry names the edge that causes it and gives $c^*$ away from that edge.
    An entry that covers only some of the edges is marked partial. Held subsets come next, then modifiers.
 3. **Honest finite samples.** For each finite $c^*$, computed worst coverage over the parameter space at $n=20$, $100$ and $500$, so that nobody mistakes a limit for a guarantee.
@@ -56,9 +60,17 @@ Guesses, stated so that they can fail.
 
 ## Order of work
 
-**Stage 0. Foundations.** The proofs have had one agent review. The literature search remains.
+**Stage 0. Foundations.** The proofs have had one agent review. A [first literature search](../research/uniform-wilks/README.md#prior-work) is done, but the papers closest to the sharp bound are still unread.
 
-**Stage 1. Pilot: ten models, one per difficulty.**
+**Stage 1. First problems**, by value per effort.
+
+1. *Exponential families.* The [7.38 bound](../research/uniform-wilks/rare.md) is proved. Tabulate the smallest valid cutoff for each count family and $n$.
+2. *Gamma over its whole space.* Prove 3.84 for the shape and 5.99 for the scale and the mean. Then the same for the other families whose index may vanish, and a cutoff that uses $n\cdot$(estimated shape), which can be estimated here.
+3. *Cusps.* When the interest parameter contains a fractional power of a regular coordinate, the null collapses locally. Expected cutoffs are 3.84, 4.23 or 5.14 by parity. Cases: skew normal, folded normal, EMG.
+
+Next: pivotal families with the lognormal and Weibull means, zero-modified families, the negative binomial mean, functions of two endpoints, and the search for an infinite $c^*$ with a bounded likelihood.
+
+**Pilot: eleven models, one per difficulty.**
 
 | Model | What it tests | State |
 |---|---|---|
@@ -66,12 +78,13 @@ Guesses, stated so that they can fail.
 | Gompertz | regular face, whole space | written |
 | truncated normal | uniform corner | written for known bounds |
 | uniform endpoint | moving support | exact |
-| Poisson | rare counts | computed, needs a proof |
+| Poisson | rare counts | computed; bounds proved |
+| gamma | tiny shape | lower bound and simulation |
 | three-parameter lognormal | unbounded likelihood | immediate |
 | negative binomial | rare counts and a face together, with a nuisance | open |
-| Student t with free scale | regular face, and very heavy tails at the other end | open |
+| Student t with free scale, df at least 1 | regular faces at both ends | open |
 | skew normal | singular information and a one-sided limit | open |
-| generalized Pareto | endpoint that turns on as the shape changes | open |
+| generalized Pareto with known threshold, shape at least $-1$ | endpoint that turns on as the shape changes | open |
 
 **Decision point.** Review the guesses above against the pilot, then decide whether to do all families.
 

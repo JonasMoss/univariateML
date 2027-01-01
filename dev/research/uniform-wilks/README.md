@@ -13,7 +13,8 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | Projecting onto the null never leaves the model | $\chi^2_k$, the usual one |
 | At most $m$ flat faces, interest gradient [linearly independent](criterion.md#when-the-null-touches-a-corner) of their normals | quantile of $\tfrac14\chi^2_{m+k-2}+\tfrac12\chi^2_{m+k-1}+\tfrac14\chi^2_{m+k}$, and this is sharp |
 | Any shape, $d$ local coordinates | $\chi^2_d$ |
-| No Gaussian limit | outside the theory |
+| No Gaussian limit, [one-parameter exponential family](rare.md) | 7.38 at every $n$; at least 5.99 if there is an atom at an end |
+| No Gaussian limit otherwise | case by case; the gamma scale and mean need at least 5.99 |
 
 For a scalar parameter at 95 percent the second row gives
 
@@ -33,12 +34,13 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 5. [Truncated normal](truncated-normal.md) over its whole parameter space.
 6. [GB2](gb2.md) near the lognormal.
 7. [Survey](survey.md): which of our families need which cutoff. At regular edges $3.84$ is nearly right everywhere.
+8. [Vanishing information](rare.md): rare counts, and the gamma with a tiny shape.
 
-Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py) and [GB2](check_gb2.py), each about a minute or less.
+Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py) and [gamma](check_gamma.py), each under two minutes.
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 1 to 6 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs.
+The proofs are written and none are in Lean. Chapters 1 to 6 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
 The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open

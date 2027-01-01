@@ -3,7 +3,7 @@ import numpy as np
 from scipy.special import xlogy
 from scipy.stats import binom, poisson
 
-CUTS = (3.8415, 4.2306, 5.9915, 6.15, 6.2)
+CUTS = (3.8415, 4.2306, 5.9915, 6.15, 6.19, 6.2)
 
 
 def worst(D, P, grid, x):
