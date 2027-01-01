@@ -45,7 +45,7 @@ The GB2 chapter assumes its limit experiment. The numbers are checked by quadrat
 
 Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 
-- Tips that are not made of finitely many flat sides, such as a zero covariance matrix: is $\tfrac12\chi^2_{d-1}+\tfrac12\chi^2_d$ the sharp bound for convex sets in $d$ local coordinates?
+- Tips that are not made of finitely many flat sides, such as a zero covariance matrix: [Proposition D](faces.md#bounds-in-terms-of-the-dimension) gives $\tfrac12\chi^2_{d-1}+\tfrac12\chi^2_d$ when the truth is on the boundary or the null is unbounded. A bounded null with the truth inside is open.
 - The edges the survey left unclassified.
 - Cutoffs that use the estimated information matrix and distances, compared with the constant above.
 - More families over their whole parameter space. Gompertz is done; log-concavity in linear coordinates makes the next ones easiest.
@@ -53,14 +53,30 @@ Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 
 ## Prior work
 
-The framework of drifting truths and least favorable cutoffs is due to Andrews and Guggenberger (2009), and the boundary limits to Chernoff (1954) and Self and Liang (1987).
-The literature search so far is short, and papers marked * have been seen only in summary.
+Searched 2027-01-01. Papers marked * were not available in full and are known from an abstract or through another paper. **No novelty claim is cleared until the starred papers in the first group are read.**
 
-- Menéndez, Rueda and Salvador* ([1992](https://www.projecteuclid.org/euclid.aos/1176348904)) study obliqueness of cone hypotheses. Theorem 1 of chapter 1 is in that spirit.
+*The cutoff and the sharp bound*
+
+- Andrews and Guggenberger (2009*, [doi](https://doi.org/10.3982/ecta7015)) define the least favorable, or size-corrected, cutoff. That is our uniform cutoff, and $c(\hat\rho)$ is their plug-in version. We found no closed form for likelihood ratios and no table by family.
+  In their example of 2010 ([doi](https://doi.org/10.1017/S0266466609100051), Table 1) the symmetric $t$-test built on the constrained estimator has size 5.0 percent with one face, whatever the correlation. There the Wald set needs no correction and the Wilks set does.
+- Batlle et al. ([2024](https://arxiv.org/abs/2310.02461), [2025](https://arxiv.org/abs/2510.11708)) study the same statistic for constrained Gaussian problems. They refute the conjecture that $\chi^2_1$ suffices. Lemma 5.2 of 2025 shows that $\chi^2_d$ is the smallest dominating law within the gamma family, and
+  Section 5.2.1 says that no general result is known for where the worst case lies. Theorem A is a sharp tail bound at a fixed cutoff and counts faces. Neither result implies the other.
+- Perlman* ([1969](https://doi.org/10.1214/aoms/1177697723)) has $\tfrac12\chi^2_{p-1}+\tfrac12\chi^2_p$ as the sharp bound over covariances for a *point* null (quoted by [Tsai 2017](https://arxiv.org/abs/1710.06573)).
+- Raubertas, Lee and Nordheim* ([1986](https://doi.org/10.1080/03610928608829280)) give conservative tests by stochastic ordering with polyhedral hypotheses. The likeliest place for an older version of Theorem A.
+- Kopylev and Sinha* ([2011](https://doi.org/10.1007/s13571-011-0022-z)) have the law for one interest and one nuisance parameter, both nonnegative. Its limit as $\rho\to1$ is $\kappa_2$.
+- Menéndez, Rueda and Salvador* ([1992](https://doi.org/10.1214/aos/1176348904)) treat non-oblique hypotheses, $P_{C_0}=P_{C_0}P_C$. Neither that condition nor the one in Theorem 1 of chapter 1 implies the other.
+
+*Uniform inference near boundaries*
+
+- Cavaliere, McCloskey, Pedersen and Rahbek ([2025](https://arxiv.org/abs/2507.19603)): uniform adaptive cutoffs by simulation and a Bonferroni step. Cox ([2024](https://arxiv.org/abs/2409.09962)): a uniform interval for one inequality, never longer than the usual one.
+- Shedden and Ekvall ([2026](https://arxiv.org/abs/2610.33912)) and Ekvall and Bottai ([2022](https://arxiv.org/abs/2103.10236)): uniform sets from score statistics, the latter also at singular information.
+- Self and Liang (1987), Drton (2009) and Bertinelli Salucci ([2026](https://arxiv.org/abs/2601.03909)): limits at a fixed truth. Brazzale and Mameli ([2024](https://arxiv.org/abs/2206.15178)) review nonregular likelihood ratios.
+- Bei and Navjeevan ([2026](https://arxiv.org/abs/2602.07377)): functions with vanishing gradient, without a boundary. We found nothing on a level set tangent to a face.
+- Gleser and Hwang (1987): when a valid set must be unbounded.
+
+*Rare counts and special edges*
+
+- Poor coverage of constant-cutoff Poisson intervals at small means is known: Heinrich* (2003) at the 68 percent level, and Patil and Kulkarni* ([2012](https://doi.org/10.57805/revstat.v10i2.117)). Wang* (2007) gives exact minimum coverage for the binomial.
+  We have not seen the values 16 percent and 6.2 in print. Chen ([2007](https://arxiv.org/abs/0707.2814), Theorem 11) reduces the Poisson infimum to the interval endpoints.
+- Hogg* ([1956](https://doi.org/10.1214/aoms/1177728276)): the exact $\chi^2_2$ law for endpoints. Griffiths and Hill* ([2025](https://doi.org/10.25071/1874-6322.40621)): the GB2 test of the lognormal has no $\chi^2$ limit.
 - Hjort and Pollard (1993), *Asymptotics for minimisers of convex processes*, is the source of the convexity argument in chapter 4. Cited from memory.
-- Cavaliere, McCloskey, Pedersen and Rahbek ([2025](https://arxiv.org/abs/2507.19603)) give uniform adaptive cutoffs with several boundary nuisances, by simulation and a Bonferroni step.
-- Batlle, Patil, Stanley, Owhadi and Kuusela ([2023](https://arxiv.org/abs/2310.02461)) refute the Burrus conjecture that $\chi^2_1$ always suffices, and show that no law with finite mean works in all dimensions.
-- Shedden and Ekvall ([2026](https://arxiv.org/abs/2610.33912)) give uniform score-based sets.
-- Bertinelli Salucci* ([2026](https://arxiv.org/abs/2601.03909)) gives the limit at a boundary point with inequality-constrained nuisance parameters.
-
-We have not found the sharp bound of chapter 2 stated elsewhere. That is not evidence that it is new.

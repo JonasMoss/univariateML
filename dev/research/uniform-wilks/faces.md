@@ -109,7 +109,19 @@ normals across the ray and $(Z_2^+)^2$ along it. Its tail is $\kappa_{m+k}$. $\s
 
 - For any closed $C$, $D\le|G|^2$, so the $\chi^2_d$ cutoff always works. It beats $\kappa_{m+k}$ when $d<m+k$.
 - A wedge in the plane with angle near $\pi$ and the null at its apex gives $\tfrac12\chi^2_1+\tfrac12\chi^2_2$, and size $9.8\%$ for the cutoff $3.84$. The same construction in $d$ coordinates gives
-  $\tfrac12\chi^2_{d-1}+\tfrac12\chi^2_d$ for scalar interest. Whether that is the worst case over convex sets is open ([#181](https://github.com/JonasMoss/univariateML/issues/181)).
+  $\tfrac12\chi^2_{d-1}+\tfrac12\chi^2_d$ for scalar interest.
+
+**Proposition D.** Let $C\subsetneq\mathbb R^d$ be closed and convex, $d\ge2$, and $0\in C_0=C\cap L$. Write $\beta_d(c)=\tfrac12P(\chi^2_{d-1}>c)+\tfrac12P(\chi^2_d>c)$. Then $P(D>c)\le\beta_d(c)$
+
+1. for every $c$, if the truth $0$ is on the boundary of $C$, and
+2. for $c\ge d$, if $C_0$ is unbounded.
+
+*Proof.* (1) A supporting half-space $H\supseteq C$ has $0$ on its edge. Since $0\in C_0$, $D\le|G|^2-\operatorname{dist}(G,H)^2$, which has tail $\beta_d$.
+(2) Let $r$ be a recession direction of $C_0$ and go from $0$ along $-r$. If the whole line stays in $C_0$, then $D\le\chi^2_{d-1}$. Otherwise we leave $C_0$, and hence $C$, at a point $p\in\partial C$. The ray from $p$ through $0$ lies in
+$C_0$, and a supporting half-space at $p$ contains $C$. Proposition B with $N=d$ gives $P(D>c)\le\kappa_d(c)\le\beta_d(c)$. $\square$
+
+At 95 percent the cutoffs are $5.14$, $7.05$ and $8.76$ for $d=2,3,4$, against $5.99$, $7.81$ and $9.49$ from $\chi^2_d$. They also beat $\kappa_{m+1}$ when $m\ge d$. By the wedge, the bound is sharp for scalar interest.
+**Open:** the truth inside $C$ and $C_0$ bounded ([#181](https://github.com/JonasMoss/univariateML/issues/181)). The half-space device of (1) goes back to Perlman (1969) for a point null.
 
 ## Using it
 
