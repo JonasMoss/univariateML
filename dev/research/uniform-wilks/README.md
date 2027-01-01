@@ -55,18 +55,18 @@ Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 
 ## Prior work
 
-Searched 2027-01-01. Papers marked * were not available in full and are known from an abstract or through another paper. **No novelty claim is cleared until the starred papers in the first group are read.**
+Searched 2027-01-01. Papers marked * were not available in full and are known from an abstract or through another paper. All papers in the first group have been read, and none contains Theorem A. That is a search result, not a proof that the theorem is new.
 
 *The cutoff and the sharp bound*
 
-- Andrews and Guggenberger (2009*, [doi](https://doi.org/10.3982/ecta7015)) define the least favorable, or size-corrected, cutoff. That is our uniform cutoff, and $c(\hat\rho)$ is their plug-in version. We found no closed form for likelihood ratios and no table by family.
+- Andrews and Guggenberger ([2009](https://doi.org/10.3982/ecta7015)) define the size-corrected cutoff, the supremum of the limiting quantiles over local parameters (3.2), and prove that it gives correct asymptotic size (Theorem 2). That is our uniform cutoff, and $c(\hat\rho)$ is their plug-in version (Theorem 3). They compute the supremum numerically, example by example, and work out no likelihood ratio at a boundary.
   In their example of 2010 ([doi](https://doi.org/10.1017/S0266466609100051), Table 1) the symmetric $t$-test built on the constrained estimator has size 5.0 percent with one face, whatever the correlation. There the Wald set needs no correction and the Wilks set does.
 - Batlle et al. ([2024](https://arxiv.org/abs/2310.02461), [2025](https://arxiv.org/abs/2510.11708)) study the same statistic for constrained Gaussian problems. They refute the conjecture that $\chi^2_1$ suffices. Lemma 5.2 of 2025 shows that $\chi^2_d$ is the smallest dominating law within the gamma family, and
   Section 5.2.1 says that no general result is known for where the worst case lies. Theorem A is a sharp tail bound at a fixed cutoff and counts faces. Neither result implies the other.
 - Perlman ([1969](https://doi.org/10.1214/aoms/1177697723), Theorems 6.2 and 8.3) has $\tfrac12\chi^2_{p-1}+\tfrac12\chi^2_p$, with an estimated covariance, as the sharp bound over covariances in two cases: a point null inside a cone, and a cone as null inside the whole space.
   Theorem A is the mixed case, where the cone constrains both fits.
-- Raubertas, Lee and Nordheim* ([1986](https://doi.org/10.1080/03610928608829280)) give conservative tests by stochastic ordering with polyhedral hypotheses. The likeliest place for an older version of Theorem A.
-- Kopylev and Sinha* ([2011](https://doi.org/10.1007/s13571-011-0022-z)) have the law for one interest and one nuisance parameter, both nonnegative. Its limit as $\rho\to1$ is $\kappa_2$.
+- Raubertas, Lee and Nordheim ([1986](https://doi.org/10.1080/03610928608829280)) study our statistic for nested polyhedral cones and call its general law intractable. They find conditions under which it increases stochastically as the truth moves along the null (Theorem 3.6), and so where the worst case lies. There is no bound by number of faces and no supremum over cones.
+- Kopylev and Sinha ([2011](https://doi.org/10.1007/s13571-011-0022-z)) have the law at the corner for one interest and one nuisance parameter, both nonnegative, with correlation $\rho\ge0$ (Theorem 2.1). Its limit as $\rho\to1$ is $\kappa_2$, which they do not note. With three parameters they simulate, and they consider no truth away from the corner.
 - Menéndez, Rueda and Salvador ([1992](https://doi.org/10.1214/aos/1176348904)) have [Theorem 1](criterion.md#case-1-no-correction) for convex cones with null $C\cap L$: same condition (Lemma 2.1) and same pointwise bound (2.9). They also find the exact size, that of testing $L$ against $\overline{C+L}$.
   Menéndez and Salvador ([1991](https://doi.org/10.1214/aos/1176348126)) did acute cones first, and show in a planar example that the bound fails for a non-acute cone. Neither paper bounds the size when the condition fails, which is the subject of Theorem A.
 
