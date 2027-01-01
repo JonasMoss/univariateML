@@ -53,8 +53,8 @@ and $\kappa(c)$ is the limit as $|\rho|\to1$.
 *Proof.* Both sets are unrestricted orthogonally to $\operatorname{span}(w,\nu)$, so those coordinates cancel. In the plane $C$ is a half-plane and $C_0$ a ray at angle $\varphi$ to its edge,
 with the truth at distance $\delta/\sin\varphi$ along it. Apply Proposition B and its Step 1 with $N=2$. If $|\rho|=1$ or $\rho=0$, Theorem 1 applies, and $P(\chi^2_1>c)\le\kappa(c)$ is the case $\varphi=\pi/2$. $\square$
 
-So a model whose limit experiments all have at most one smooth face has a uniformly valid 95 percent Wilks set for any smooth scalar with cutoff **$4.23$**, whatever the number of nuisance
-parameters. Since $\rho$ is a continuous function of the truth, $c(\hat\rho)$ also works when $\rho$ is estimated consistently along the sequences in (R):
+So a model whose limit experiments all have at most one smooth face has a uniformly valid 95 percent Wilks set with cutoff **$4.23$**, whatever the number of nuisance
+parameters. This covers any smooth scalar whose level sets are [not tangent to the face](interest.md#where-a-smooth-function-goes-wrong). Since $\rho$ is a continuous function of the truth, $c(\hat\rho)$ also works when $\rho$ is estimated consistently along the sequences in (R):
 
 | $\lvert\rho\rvert$ | 0 | 0.5 | 0.71 | 0.8 | 0.9 | 0.95 | 0.99 | $\to1$ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|

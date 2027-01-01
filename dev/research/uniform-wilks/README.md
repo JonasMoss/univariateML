@@ -11,7 +11,7 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | Local geometry | Uniformly valid cutoff |
 |---|---|
 | Projecting onto the null never leaves the model | $\chi^2_k$, the usual one |
-| At most $m$ flat faces | quantile of $\tfrac14\chi^2_{m+k-2}+\tfrac12\chi^2_{m+k-1}+\tfrac14\chi^2_{m+k}$, and this is sharp |
+| At most $m$ flat faces, interest level sets not tangent to them | quantile of $\tfrac14\chi^2_{m+k-2}+\tfrac12\chi^2_{m+k-1}+\tfrac14\chi^2_{m+k}$, and this is sharp |
 | Any shape, $d$ local coordinates | $\chi^2_d$ |
 | No Gaussian limit | outside the theory |
 
@@ -26,11 +26,13 @@ For a scalar parameter at 95 percent the second row gives
 
 1. [The criterion](criterion.md): setup, when no correction is needed, one face and its correlation, edges in our families.
 2. [Several boundaries](faces.md): the sharp bound and its proof.
-3. [Worked example](truncated-normal.md): the truncated normal over its whole parameter space.
-4. [Second example](gb2.md): GB2 near the lognormal.
-5. [Survey](survey.md): which of our families need which cutoff. At regular edges $3.84$ is nearly right everywhere.
+3. [Interest parameters](interest.md): smooth functions such as means and quantiles, and the uniform coverage theorem for them.
+4. [Gompertz](gompertz.md): uniform coverage over a whole base family.
+5. [Truncated normal](truncated-normal.md) over its whole parameter space.
+6. [GB2](gb2.md) near the lognormal.
+7. [Survey](survey.md): which of our families need which cutoff. At regular edges $3.84$ is nearly right everywhere.
 
-Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [survey](survey.py) and [GB2](check_gb2.py), each about a minute or less.
+Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py) and [GB2](check_gb2.py), each about a minute or less.
 
 ## Status
 
@@ -43,7 +45,7 @@ Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 - Tips that are not made of finitely many flat sides, such as a zero covariance matrix: is $\tfrac12\chi^2_{d-1}+\tfrac12\chi^2_d$ the sharp bound for convex sets in $d$ local coordinates?
 - The edges the survey left unclassified.
 - Cutoffs that use the estimated information matrix and distances, compared with the constant above.
-- The whole parameter space of a base family. Gompertz is the natural first one.
+- More families over their whole parameter space. Gompertz is done; log-concavity in linear coordinates makes the next ones easiest.
 - Estimated truncation bounds.
 
 ## Prior work
@@ -52,6 +54,7 @@ The framework of drifting truths and least favorable cutoffs is due to Andrews a
 The literature search so far is short, and papers marked * have been seen only in summary.
 
 - Menéndez, Rueda and Salvador* ([1992](https://www.projecteuclid.org/euclid.aos/1176348904)) study obliqueness of cone hypotheses. Theorem 1 of chapter 1 is in that spirit.
+- Hjort and Pollard (1993), *Asymptotics for minimisers of convex processes*, is the source of the convexity argument in chapter 4. Cited from memory.
 - Cavaliere, McCloskey, Pedersen and Rahbek ([2025](https://arxiv.org/abs/2507.19603)) give uniform adaptive cutoffs with several boundary nuisances, by simulation and a Bonferroni step.
 - Batlle, Patil, Stanley, Owhadi and Kuusela ([2023](https://arxiv.org/abs/2310.02461)) refute the Burrus conjecture that $\chi^2_1$ always suffices, and show that no law with finite mean works in all dimensions.
 - Shedden and Ekvall ([2026](https://arxiv.org/abs/2610.33912)) give uniform score-based sets.
