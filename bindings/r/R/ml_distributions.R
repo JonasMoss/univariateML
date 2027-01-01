@@ -104,11 +104,7 @@ ml_distribution_modified <- function(name, type, first, values, flags, zero, tru
       next
     }
     fun <- univariateML_to_function(obj, type)
-    out[at] <- if (type == "r") fun(length(at)) else {
-      value <- do.call(fun, c(list(x[at]), flags))
-      if (type == "q") value <- ml_distribution_close_quantile(value, x[at], flags, name, obj, row, zero)
-      value
-    }
+    out[at] <- if (type == "r") fun(length(at)) else do.call(fun, c(list(x[at]), flags))
   }
   if (invalid) warning(if (type == "r") "NAs produced" else "NaNs produced", call. = FALSE)
   if (type != "r") {
@@ -118,6 +114,15 @@ ml_distribution_modified <- function(name, type, first, values, flags, zero, tru
   out
 }
 
+# A lattice law can put all its mass on one point inside its usual support,
+# for example binom(size, prob = 0). Only `support` reports this: as in stats,
+# quantiles at probabilities 0 and 1 keep the ends of the usual support.
+ml_degenerate_bounds <- function(bounds, median, log_density) {
+  if (length(median) != 1L || !is.finite(median)) return(bounds)
+  if (identical(as.numeric(log_density(median - 1)), -Inf) &&
+      identical(as.numeric(log_density(median + 1)), -Inf)) c(median, median) else bounds
+}
+
 ml_distribution_modified_support <- function(name, obj, zero) {
   bounds <- as.numeric(attr(obj, "support"))
   if (isTRUE(attr(obj, "continuous"))) return(bounds)
@@ -125,18 +130,6 @@ ml_distribution_modified_support <- function(name, obj, zero) {
   # A zero probability of exactly nothing moves the lower endpoint.
   if (zero == "modified" && obj[["p0"]] == 0 && bounds[1L] == 0) bounds[1L] <- 1
   ml_degenerate_bounds(bounds, suppressWarnings(univariateML_to_function(obj, "q")(0.5)), log_density)
-}
-
-ml_distribution_close_quantile <- function(value, p, flags, name, obj, row, zero) {
-  flag <- function(v) isTRUE(as.logical(v)[1L])
-  low <- which(p == (if (flag(flags$log.p)) -Inf else 0))
-  high <- which(p == (if (flag(flags$log.p)) 0 else 1))
-  if (!length(low) && !length(high)) return(value)
-  bounds <- ml_distribution_modified_support(name, obj, zero)
-  if (!flag(flags$lower.tail)) bounds <- rev(bounds)
-  value[low] <- bounds[1L]
-  value[high] <- bounds[2L]
-  value
 }
 
 ml_distribution_support <- function(name, values, zero = "none", truncate = NULL, extra = list()) {

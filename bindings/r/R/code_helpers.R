@@ -417,14 +417,6 @@ ml_law_bounds <- function(expressions, values) {
   vapply(expressions, function(e) as.numeric(if (is.language(e)) eval(e, values) else e), numeric(1))
 }
 
-# A lattice law can put all its mass on one point inside its usual support,
-# for example binom(size, prob = 0). `log_density` must take one point.
-ml_degenerate_bounds <- function(bounds, median, log_density) {
-  if (length(median) != 1L || !is.finite(median)) return(bounds)
-  if (identical(as.numeric(log_density(median - 1)), -Inf) &&
-      identical(as.numeric(log_density(median + 1)), -Inf)) c(median, median) else bounds
-}
-
 # Evaluate d, p or q with exact behaviour at and beyond moving endpoints.
 # Shared by dml/pml/qml and `ml_distributions`. Coefficients recycle.
 ml_closed_evaluate <- function(fun, name, type, args, values) {
@@ -444,13 +436,6 @@ ml_closed_evaluate <- function(fun, name, type, args, values) {
     valid[g] <- !is.nan(middle)
   }
   bounds <- vapply(groups$rows, function(v) ml_law_bounds(expressions, v), numeric(2))
-  if (type == "q" && s$type == "Z") for (g in which(valid)) {
-    v <- groups$rows[[g]]
-    if (anyNA(v)) next
-    bounds[, g] <- ml_degenerate_bounds(bounds[, g],
-      suppressWarnings(do.call(ml_kernel(name, "q"), c(list(0.5), v))),
-      function(at) suppressWarnings(do.call(ml_kernel(name, "d"), c(list(at), v, list(log = TRUE)))))
-  }
   bounds[, !valid] <- NA_real_
   lower <- bounds[1L, id]
   upper <- bounds[2L, id]

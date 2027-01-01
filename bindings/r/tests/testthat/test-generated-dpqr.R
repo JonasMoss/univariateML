@@ -110,12 +110,7 @@ test_that("generated d/p/q/r agree with independent truth tables", {
           if (!nrow(q)) next
           q <- q[pick(nrow(q), if (tier_at_least("dev")) 3L else 1L), , drop = FALSE]
           got <- suppressWarnings(do.call(fun[[3]], c(list(q[, 4]), theta, list(lower.tail = lower, log.p = log_input))))
-          # A point mass has its only value at every probability. The CMB truth
-          # table keeps the nominal lower endpoint at probability zero.
-          point_mass <- if (has_fit) diff(do.call(ml_distributions[[id]]$support, theta)) %in% 0 else FALSE
-          nothing <- if (log_input) { if (lower) -Inf else 0 } else as.numeric(!lower)
-          same <- !(point_mass & q[, 4] == nothing)
-          if (has_fit) expect_equal(suppressWarnings(qml(q[same, 4], fit, lower.tail = lower, log.p = log_input)), got[same],
+          if (has_fit) expect_equal(suppressWarnings(qml(q[, 4], fit, lower.tail = lower, log.p = log_input)), got,
                        info = paste(info, "quantile dispatch", lower, log_input))
           expected <- q[, 5]
           good <- got == expected | (is.finite(got) & is.finite(expected) &
