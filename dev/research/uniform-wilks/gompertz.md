@@ -34,7 +34,8 @@ and it converges with its derivatives to that of a Gumbel law for minima, with $
 Gumbel location-scale model, which is nonsingular. The face $b=0$ is at infinite local distance. So the limit has no boundary.
 
 **Interest parameters.** The nulls for $a$ and $b$ are straight lines in all these coordinates. For $a$ when $\xi=\infty$, the line $\Lambda-bm_n=\text{const}$ has normal proportional to $(1,-m_n)$, which converges in direction.
-Increasing $\lambda$ increases the hazard, so the mean and all quantiles are strictly decreasing in $\lambda$. Their gradients are nonzero and, after subtracting $m_n$ in the last case, converge. So Theorem 4 applies:
+With cumulative hazard $H$ and survival function $S$, $\partial_\lambda EX=-\int HS\,dx<0$, and a quantile $x_p$ has $\partial_\lambda x_p=-H(x_p)/H'(x_p)<0$. When $\xi=\infty$, after subtracting $m_n$, both functions converge with their
+derivatives, and $\partial_\Lambda$ tends to $-1/b$. So the gradients stay away from zero and Theorem 4 applies:
 
 - $\xi>0$, including infinity: $D\Rightarrow\chi^2_1$.
 - $\xi=0$: the information for $(\lambda,b)$ is $\begin{pmatrix}1&1\\1&2\end{pmatrix}$. The null for $b$ is parallel to the face, so $D\le\chi^2_1$. The mean has $\rho=0$ by Proposition 5. For $a$, $\rho=-1/\sqrt2$.
@@ -61,4 +62,4 @@ So at ordinary sample sizes the error of the normal approximation is larger than
 ## Which other families?
 
 The argument needs a group that makes the remaining parameter space compact, regular limits at both of its ends, and localization, which concavity gave for free. An end where the information vanishes stops it. For example
-Lomax passes at its exponential end, but when the tail index tends to zero the information about the scale vanishes, so the result can hold only with the tail index bounded away from zero.
+Lomax passes at its exponential end, but when the tail index tends to zero the information about the scale vanishes, so this argument breaks down there. Whether coverage fails is open.

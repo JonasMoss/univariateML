@@ -5,6 +5,7 @@ import multiprocessing
 import sys
 
 import numpy as np
+from scipy.optimize import brentq
 from scipy.special import exp1
 from scipy.stats import gamma, norm
 
@@ -30,7 +31,7 @@ def correlations():
     ps = (.01, .1, .5, .9, .99, .999)
     for p in ps:
         t = -np.log1p(-p)
-        r = (t / 2 - 1) / np.hypot(1, t / 2 - 1)
+        r = (1 - t / 2) / np.hypot(1, 1 - t / 2)
         print(f"  {'gompertz -> exp':<22} {f'quantile {p}':<16} rho {r:+.3f}  size of 3.84 {max(at_edge(r, C), .05):.4f}")
     # indicator edges are placed on panel ends, so quadrature is exact
     def nodes(cuts):
@@ -40,13 +41,25 @@ def correlations():
     x, w = nodes([-12, *q, 12])
     w = w * norm.pdf(x)
     table('t -> normal', x, w, np.array([x, x**2 - 1, (x**4 - 2 * x**2 - 1) / 4]),
-          [('mean', x), ('E x^2', x**2)] + [(f'quantile {p}', (x < c) * 1.) for p, c in zip(ps, q)])
+          [('mean', x), ('E x^2', x**2)] + [(f'quantile {p}', (x < c) * -1.) for p, c in zip(ps, q)])
     for k in (1., 5.):                          # beta prime with second shape 1/b: score x^2/2 - (k+1) x + const
         q = gamma.ppf(ps, k)
         x, w = nodes([1e-12, *q, 120])
         w = w * gamma.pdf(x, k)
         table(f'betapr -> gamma({k:.0f})', x, w, np.array([np.log(x), x, x**2 / 2]),
-              [('mean', x), ('E log x', np.log(x))] + [(f'quantile {p}', (x < c) * 1.) for p, c in zip(ps, q)])
+              [('mean', x), ('E log x', np.log(x))] + [(f'quantile {p}', (x < c) * -1.) for p, c in zip(ps, q)])
+
+
+def near_critical():
+    """Gompertz, P(s < X < t) at exponential truths with rate exp(e) times the critical rate: rho tends to one."""
+    s = .5
+    t = brentq(lambda v: v * np.exp(-v) - s * np.exp(-s), 1.01, 10)
+    V = np.linalg.inv([[1., 1], [1, 2]])
+    for e in (.2, .1, .03, .01):
+        u = np.exp(e) * np.array([s, t])        # unit rate after scaling; cumulative hazard a (x + b x^2 / 2)
+        g = np.array([np.diff(-u * np.exp(-u))[0] * -1, np.diff(-u**2 / 2 * np.exp(-u))[0] * -1])
+        r = g @ V[1] / np.sqrt(g @ V @ g * V[1, 1])
+        print(f'  P({s} < X < {t:.3f}), log rate {e}: rho {r:+.3f}  size of 3.84 {at_edge(r, C):.4f}')
 
 
 def tangent():
@@ -136,6 +149,7 @@ def job(arg):
 
 if __name__ == '__main__':
     correlations()
+    near_critical()
     tangent()
     n, B, parts = 200, 2000, 8
     cells = [0, .05, .2, 1, 10, 1000]

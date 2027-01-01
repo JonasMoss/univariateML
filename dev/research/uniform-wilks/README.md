@@ -36,7 +36,8 @@ Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), 
 
 ## Status
 
-All proofs are written, none are in Lean, and nobody has reviewed them independently. The numbers are checked by quadrature and simulation.
+The proofs are written and none are in Lean. Chapters 3 to 6 have been through one review by an independent AI agent, and its corrections are included. No person other than the author has reviewed them, and chapter 2 is still under review.
+The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open
 

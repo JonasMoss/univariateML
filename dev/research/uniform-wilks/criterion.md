@@ -65,11 +65,11 @@ parameters. This covers any smooth scalar whose level sets are [not tangent to t
 
 Let the closure have regular local coordinates $(b,\eta)$ with the face at $b=0$.
 
-**Proposition 3.** Suppose that near the face every level set of the interest parameter is a graph $b=\beta(\eta)$ with $\beta>0$, and that
-$\nabla\beta\to0$ uniformly, for $\eta$ in a compact set, as the level sets approach the face. Then along truths tending to the face, $D$ is asymptotically at most $\chi^2_1$ in distribution.
+**Proposition 3.** Suppose that near the face every level set of the interest parameter is a graph $b=\beta(\eta)$ with $\beta>0$, or the face itself, and that
+$\beta\to0$ and $\nabla\beta\to0$ uniformly, for $\eta$ in a compact set, along the level sets through truths that tend to the face. Then along truths tending to the face, $D$ is asymptotically at most $\chi^2_1$ in distribution.
 
 *Proof.* Let the truth be at $(b_n,\eta_n)$ with $b_n\to0$. At the scale $n^{-1/2}$ the level set through it is a graph whose slope tends to zero, so it converges to the line parallel to the face through the truth. The local set
-is a half-plane containing that line. Projection onto the line stays in it, and Theorem 1 applies. $\square$
+is a half-plane containing that line. Projection onto the line stays in it, and Theorem 1 applies. If the truth is on the face, the null is the edge of the half-plane and the same argument works. $\square$
 
 The assumption says that the parameter takes a **single value on the whole face**, possibly infinite, and approaches it regularly. A sufficient condition is $g(\psi)=b\,u(b,\eta)$ for a monotone $g$ and a smooth $u>0$:
 the gradient $(u+bu_b,\,bu_\eta)$ tends to $(u,0)$. This covers shapes that diverge at the face, such as the degrees of freedom of a t family.
