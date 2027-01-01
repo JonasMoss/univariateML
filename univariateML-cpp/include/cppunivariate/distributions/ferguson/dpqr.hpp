@@ -1,6 +1,7 @@
 // Ferguson's fixed fourth-power example. The triangular part has mass
 // 1-theta, half-width (1-theta) exp(-b) and peak exp(b).
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/compensated_log.hpp"
 #include "../../core/precision.hpp"
 
@@ -97,7 +98,7 @@ inline double qferguson(double p,double theta,bool lower_tail,bool log_p) {
   // Inside the tent solve the quadratic in distance from the mode.
   // Rationalize the subtractive root, including the flat endpoint.
   const double disc=c*c+2*law.k*std::max(0.,std::exp(lp)-base);
-  return std::fma(law.width,2*d.high/(law.k+c+std::sqrt(disc)),theta);
+  return libm::fma(law.width,2*d.high/(law.k+c+std::sqrt(disc)),theta);
 }
 
 template<typename Rng>

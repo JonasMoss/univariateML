@@ -1,5 +1,6 @@
 // Finite joint Student profiles with one nuisance coefficient held.
 #pragma once
+#include "../../core/libm.hpp"
 #include "signed_face_certificate.hpp"
 #include "../../core/tie_collapse.hpp"
 
@@ -13,7 +14,7 @@ struct System {
 };
 inline bool includes(Box box,double df,const System& center,const System& system_bounds) {
   const double a=center.curvature[0][0].mid(),b=center.curvature[0][1].mid(),
-    c=center.curvature[1][1].mid(),det=std::fma(a,c,-b*b);
+    c=center.curvature[1][1].mid(),det=libm::fma(a,c,-b*b);
   if(!(a<0 && det>0) || !std::isfinite(det))return false;
   const std::array<std::array<double,2>,2> inverse{{{{c/det,-b/det}},{{-b/det,a/det}}}};
   const std::array<double,2> radii{{std::min(-box.nuisance.lo,box.nuisance.hi),

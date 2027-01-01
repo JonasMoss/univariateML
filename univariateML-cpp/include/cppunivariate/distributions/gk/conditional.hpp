@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "search.hpp"
 
 namespace cppunivariate { namespace g_transform {
@@ -37,8 +38,8 @@ inline bool h_spike(const std::vector<double>& x,double mu,double sigma,double g
       const std::size_t m=j-i;
       // Growing skew lets observations on its long side cost only
       // O(log(t)) with sigma=exp(-t) and |g|=t.
-      if (skew && std::fma(Real(h),Real(m),-Real(std::min(i,n-j)))>0) return true;
-      const Real slope=std::fma(Real(h),Real(m),-Real(n-m));
+      if (skew && libm::fma(Real(h),Real(m),-Real(std::min(i,n-j)))>0) return true;
+      const Real slope=libm::fma(Real(h),Real(m),-Real(n-m));
       if (slope>0 || (slope==0 &&
           ((g>0 && j<n) || (g<0 && i>0) || (g==0 && h<1)))) return true;
     }

@@ -1,4 +1,5 @@
 #pragma once
+#include "../core/libm.hpp"
 #include "tails.hpp"
 #include <cmath>
 namespace cppunivariate { namespace special { namespace compensated_log {
@@ -15,7 +16,7 @@ inline Number negative(Number a) {return {-a.high,-a.low};}
 inline Number multiply(Number a,Number b) {
  const double high=a.high*b.high;
  if(!std::isfinite(high))return {high,0};
- return sum(high,std::fma(a.high,b.high,-high)+a.high*b.low+a.low*b.high+a.low*b.low);
+ return sum(high,libm::fma(a.high,b.high,-high)+a.high*b.low+a.low*b.high+a.low*b.low);
 }
 inline Number divide(Number a,Number b) {
  const double high=a.high/b.high;

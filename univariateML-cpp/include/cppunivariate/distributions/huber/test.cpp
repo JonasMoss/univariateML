@@ -614,7 +614,7 @@ TEST_CASE("huber: balanced two-level data certify the held-tuning gap at the cut
   CHECK_FALSE(o.unique);
   REQUIRE(fit.maximizers.size == 1);
   const auto& box = std::get<cppunivariate::Box>(fit.maximizers.pieces[0].value);
-  const double width = std::fma(-c, c, 1.);
+  const double width = cppunivariate::libm::fma(-c, c, 1.);
   CHECK(fit.sigma == c);
   CHECK(box.axes[0].range.lower == -width);
   CHECK(box.axes[0].range.upper == width);

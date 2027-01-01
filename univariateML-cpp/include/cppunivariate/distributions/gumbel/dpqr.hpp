@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
 
@@ -43,7 +44,7 @@ inline double qgumbel(double p, double mu, double sigma, bool lower_tail,
   const double log_v = t.upper < -36.0 ? special::log_neg_log1mexp(t.upper)
                                       : std::log(-t.lower);
   // FMA keeps a finite affine result even when sigma*log_v overflows.
-  return std::fma(-sigma, log_v, mu);
+  return libm::fma(-sigma, log_v, mu);
 }
 
 template <typename Rng>

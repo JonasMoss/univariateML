@@ -4,6 +4,7 @@
 // are recovered from the two outer probability gaps. A mesh termination
 // alone provides no accuracy guarantee. Only the independent checks in
 // restricted.hpp or a global uniform proof can promote a candidate.
+#include "../../core/libm.hpp"
 #include <cppunivariate/distributions/fkml/dpqr.hpp>
 #include <cppunivariate/distributions/fkml/global_uniform.hpp>
 #include "trial.hpp"
@@ -106,8 +107,8 @@ struct Search {
     if (!(qr>ql)) return;
     const long double scale = (static_cast<long double>(right)-left)/(qr-ql);
     p.sigma = scale;
-    p.mu = std::abs(ql)<=std::abs(qr) ? std::fma(-scale,ql,left)
-                                     : std::fma(-scale,qr,right);
+    p.mu = std::abs(ql)<=std::abs(qr) ? libm::fma(-scale,ql,left)
+                                     : libm::fma(-scale,qr,right);
     if (!fkml_detail::valid(p.mu,p.sigma,a,b)) return;
     // Rounding a contact can put data outside the fitted support.
     // Expand the radius to the next feasible double and score that fit.

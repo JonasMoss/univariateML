@@ -1,4 +1,5 @@
 #pragma once
+#include "../core/libm.hpp"
 #include "special.hpp"
 #include "tails.hpp"
 #include <array>
@@ -24,7 +25,7 @@ inline Number multiply(Number a,Number b) {
  const std::array<double,3> av{{a.high,a.low,a.tiny}},bv{{b.high,b.low,b.tiny}};
  for(int i=0;i<3;++i)for(int j=0;j<3-i;++j) {
   const double p=av[i]*bv[j];out=add_scalar(out,p);
-  out=add_scalar(out,std::fma(av[i],bv[j],-p));
+  out=add_scalar(out,libm::fma(av[i],bv[j],-p));
  }
  return out;
 }

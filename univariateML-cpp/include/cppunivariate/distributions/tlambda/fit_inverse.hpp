@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "../../core/work_budget.hpp"
 #include <array>
@@ -101,7 +102,7 @@ inline std::array<double,4> weights(double x,int& k,int n) {
   return {-(u-1)*(u-2)*(u-3)/6,u*(u-2)*(u-3)/2,-u*(u-1)*(u-3)/2,u*(u-1)*(u-2)/6};
 }
 inline Root inverse(double az,double l,double logslack=NAN,int maxit=1000) {
-  if(l>0 && std::isnan(logslack))logslack=std::log(std::fma(-l,az,1.0));
+  if(l>0 && std::isnan(logslack))logslack=std::log(libm::fma(-l,az,1.0));
   if(az==0 || l==0 || l==-1 || l==1 || l==2)return solve(az,l,logslack,NAN,maxit);
   const double eta=l==0?az:l>0?-logslack/l:tlambda_detail::logadd(0,std::log(-l)+std::log(az))/(-l);
   double seed=-eta-std::log(2.0)*std::exp(-eta);

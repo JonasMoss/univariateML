@@ -123,7 +123,7 @@ inline double log_e1(double lx) {
 }
 inline special::LogTails very_large_tails(double w,double shape,double ratio) {
   const double logq=std::log(std::abs(shape)), loga=-2*logq;
-  const double lx=std::fma(shape,w,loga);
+  const double lx=libm::fma(shape,w,loga);
   special::LogTails t;
   if (lx < -36) {
     const double lh=std::isinf(lx) ? (std::isinf(w) ? std::log(std::abs(ratio)) : std::log(std::abs(w))-logq) :
@@ -181,7 +181,7 @@ inline double dgengamma(double x,double mu,double sigma,double Q,bool log) {
   if (x<0 || x==special::kPosInf) return log ? special::kNegInf : 0;
   if (x==0) {
     if (Q<=0) return log ? special::kNegInf : 0;
-    const double product=std::fma(Q,sigma,-1.0);
+    const double product=libm::fma(Q,sigma,-1.0);
     if (product<0) return log ? special::kNegInf : 0;
     if (product>0) return special::kPosInf;
     const double a=(1/Q)/Q;
@@ -202,7 +202,7 @@ inline double dgengamma(double x,double mu,double sigma,double Q,bool log) {
   const double ratio=std::abs(Q)>1e10 ? gengamma_detail::large_ratio(lx,mu,sigma,Q) : 0;
   const double ld=std::abs(Q)>1e10 ?
       -std::log(std::abs(Q))-std::log(sigma)-lx+ratio-
-        std::exp(std::fma(Q,w,-2*std::log(std::abs(Q)))) :
+        std::exp(libm::fma(Q,w,-2*std::log(std::abs(Q)))) :
       -std::log(sigma)-lx-gengamma_detail::half_log_two_pi-
         gengamma_detail::remainder(Q)-gengamma_detail::penalty(w,Q);
   return log ? ld : std::exp(ld);
@@ -248,8 +248,8 @@ inline double qgengamma(double p,double mu,double sigma,double Q,bool lower_tail
       const double h=lower_gamma < -0.6931471805599453 ? -lower_gamma : std::exp(logh);
       const double correction=(sigma/Q)*(loga+0.57721566490153286061);
       if (std::isfinite(product) && h>0 && std::isfinite(h)) {
-        const double error=std::fma(sigma,Q,-product);
-        return std::exp((std::fma(-product,h,mu)-error*h)-correction);
+        const double error=libm::fma(sigma,Q,-product);
+        return std::exp((libm::fma(-product,h,mu)-error*h)-correction);
       }
       const double magnitude=std::exp(std::log(sigma)+logq+logh);
       return std::exp((mu-std::copysign(magnitude,Q))-correction);
@@ -263,7 +263,7 @@ inline double qgengamma(double p,double mu,double sigma,double Q,bool lower_tail
         if (std::isnan(e)) return special::kNaN;
         if (e>wanted) lo=mid; else hi=mid;
       }
-      return std::exp(std::fma(sigma/Q,lo+(hi-lo)/2-loga,mu));
+      return std::exp(libm::fma(sigma/Q,lo+(hi-lo)/2-loga,mu));
     }
   }
   // Solve for log G in two words, with a=1/Q^2 also in two words, while the
@@ -287,7 +287,7 @@ inline double qgengamma(double p,double mu,double sigma,double Q,bool lower_tail
       // The first correction to log G is exp(leading)/(a+1).  Keep it
       // separate: rounding it away before applying sigma can change even a
       // representable quantile into the wrong endpoint at very large scale.
-      const double base=std::fma(sigma,(leading-std::log(a))/Q,mu);
+      const double base=libm::fma(sigma,(leading-std::log(a))/Q,mu);
       const double log_correction=std::log(sigma)-std::log(std::abs(Q))+
           leading-std::log1p(a);
       const double correction=std::copysign(std::exp(log_correction),Q);
@@ -308,14 +308,14 @@ inline double qgengamma(double p,double mu,double sigma,double Q,bool lower_tail
     if (lg==special::kNegInf) {
       const double product=sigma*Q;
       if (std::isfinite(product)) {
-        const double error=std::fma(sigma,Q,-product);
+        const double error=libm::fma(sigma,Q,-product);
         const double correction=(sigma/Q)*(norm/a-std::log(a));
-        return std::exp((std::fma(product,gl,mu)+error*gl)+correction);
+        return std::exp((libm::fma(product,gl,mu)+error*gl)+correction);
       }
       const double term=std::exp(std::log(sigma)+std::log(std::abs(Q))+std::log(-gl));
       return std::exp(mu-std::copysign(term,Q)+(sigma/Q)*(norm/a-std::log(a)));
     }
-    return std::exp(std::fma(sigma,(lg-std::log(a))/Q,mu));
+    return std::exp(libm::fma(sigma,(lg-std::log(a))/Q,mu));
   }
   // Here w=(log X-mu)/sigma has its own density with a=1/Q^2>=16. Below the
   // centered range the two-word gamma solve applied above, so a is larger.
@@ -326,11 +326,11 @@ inline double qgengamma(double p,double mu,double sigma,double Q,bool lower_tail
 template <typename Rng>
 inline double rgengamma(Rng &rng,double mu,double sigma,double Q) {
   if (!gengamma_detail::valid(mu,sigma,Q)) return special::kNaN;
-  if (Q==0) return std::exp(std::fma(sigma,rng.rnorm(),mu));
+  if (Q==0) return std::exp(libm::fma(sigma,rng.rnorm(),mu));
   const double q=std::abs(Q), a=(1/q)/q;
   if (q>0.25) {
     if (a<1.0) return qgengamma(rng.runif(0,1),mu,sigma,Q,true,false);
-    return std::exp(std::fma(sigma,(std::log(rng.rgamma(a,1))-std::log(a))/Q,mu));
+    return std::exp(libm::fma(sigma,(std::log(rng.rgamma(a,1))-std::log(a))/Q,mu));
   }
   const double v=1-q*q/3, root=std::sqrt(v);
   for (;;) {
@@ -342,7 +342,7 @@ inline double rgengamma(Rng &rng,double mu,double sigma,double Q) {
     const double loss=v*(normalized*normalized)*gengamma_detail::expm1_remainder_ratio(lv);
     if (u<1-0.0331*z*z*z*z || std::log(u)<0.5*z*z-loss) {
       const double center=-Q/3 * (q*q/3==0 ? 1 : std::log1p(-q*q/3)/(-q*q/3));
-      return std::exp(std::fma(sigma,center+normalized,mu));
+      return std::exp(libm::fma(sigma,center+normalized,mu));
     }
   }
 }

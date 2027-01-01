@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include <algorithm>
 #include "../../core/span.hpp"
 #include "../../core/work_budget.hpp"
@@ -13,7 +14,7 @@ inline Pair normalize(double a,double b){Pair r;r.hi=a+b;r.lo=b-(r.hi-a);return 
 inline Pair operator+(Pair a,Pair b){const double s=a.hi+b.hi,v=s-a.hi,e=(a.hi-(s-v))+(b.hi-v);return normalize(s,e+a.lo+b.lo);}
 inline Pair operator-(Pair a){a.hi=-a.hi;a.lo=-a.lo;return a;}
 inline Pair operator-(Pair a,Pair b){return a+(-b);}
-inline Pair operator*(Pair a,Pair b){const double p=a.hi*b.hi,e=std::fma(a.hi,b.hi,-p);return normalize(p,e+a.hi*b.lo+a.lo*b.hi+a.lo*b.lo);}
+inline Pair operator*(Pair a,Pair b){const double p=a.hi*b.hi,e=libm::fma(a.hi,b.hi,-p);return normalize(p,e+a.hi*b.lo+a.lo*b.hi+a.lo*b.lo);}
 inline Pair operator/(Pair a,Pair b){const double q=a.hi/b.hi;const Pair residual=a-Pair(q)*b;return Pair(q)+Pair((residual.hi+residual.lo)/b.hi);}
 inline int sign(Pair a){return a.hi>0?1:a.hi<0?-1:a.lo>0?1:a.lo<0?-1:0;}
 inline double value(Pair a){return a.hi+a.lo;}

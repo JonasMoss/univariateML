@@ -32,6 +32,7 @@
 // 128 * min(maxit, 100000) interval evaluations); no unimodality assumption is made.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/maximizer_set.hpp"
@@ -400,7 +401,7 @@ inline double size_ratio_sign(double x, double gap, double alpha, double beta) {
   if (!std::isfinite(xb) || !std::isfinite(ag)) return NAN;
   std::array<double,5> expansion{};
   std::size_t length = 0;
-  for (double term : {xb,-ag,-x,std::fma(x,beta,-xb),-std::fma(alpha,gap,-ag)}) {
+  for (double term : {xb,-ag,-x,libm::fma(x,beta,-xb),-libm::fma(alpha,gap,-ag)}) {
     for (std::size_t i=0;i<length;++i) {
       const double sum = term + expansion[i];
       if (!std::isfinite(sum)) return NAN;

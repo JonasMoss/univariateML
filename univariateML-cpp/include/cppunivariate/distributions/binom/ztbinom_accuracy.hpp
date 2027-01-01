@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/precision.hpp"
 #include "../../core/work_budget.hpp"
 #include <algorithm>
@@ -19,7 +20,7 @@ inline Pair add(Pair a,Pair b) {
 inline Pair neg(Pair a){return {-a.hi,-a.lo};}
 inline Pair mul(Pair a,Pair b) {
   const double p=a.hi*b.hi;
-  const double e=std::fma(a.hi,b.hi,-p)+a.hi*b.lo+a.lo*b.hi+a.lo*b.lo;
+  const double e=libm::fma(a.hi,b.hi,-p)+a.hi*b.lo+a.lo*b.hi+a.lo*b.lo;
   const double t=p+e;return {t,e-(t-p)};
 }
 inline Pair divide(Pair x,Pair y) {
@@ -160,7 +161,7 @@ inline PositiveRoot precise_positive_root(double p,double N,double S,double n,do
   if(S==N*n)return {Pair(1),0,true};
   if(N==2) {
     const auto root=divide(Pair(2*(S-n)),Pair(S));
-    const bool exact=root.lo==0 && std::fma(-root.hi,S,2*(S-n))==0;
+    const bool exact=root.lo==0 && libm::fma(-root.hi,S,2*(S-n))==0;
     return {root,exact?0:64*std::numeric_limits<double>::epsilon()*std::numeric_limits<double>::epsilon(),true};
   }
   // Exact dyadic conditional means are closed cases, even when an ordinary

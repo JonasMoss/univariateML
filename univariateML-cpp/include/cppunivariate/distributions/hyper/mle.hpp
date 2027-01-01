@@ -208,7 +208,7 @@ struct Sum {
 inline CPPUNIV_EXTENDED_REAL product_difference(CPPUNIV_EXTENDED_REAL a, CPPUNIV_EXTENDED_REAL b,
                                       CPPUNIV_EXTENDED_REAL c, CPPUNIV_EXTENDED_REAL d) {
   const CPPUNIV_EXTENDED_REAL ab = a * b;
-  return std::fma(-c, d, ab) + std::fma(a, b, -ab);
+  return libm::fma(-c, d, ab) + libm::fma(a, b, -ab);
 }
 
 // Combine the two factors before taking logs. This avoids cancellation of

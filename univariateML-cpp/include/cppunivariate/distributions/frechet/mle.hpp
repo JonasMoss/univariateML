@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/stop_detail.hpp"
@@ -218,7 +219,7 @@ inline FrechetResult frechet_held_mle(span x,double tol,int maxit,double mu,
  if(hl && !hs) {
    std::size_t k=0;for(double v:x) if(v==m) ++k;
    const double n=static_cast<double>(x.size());
-   const double E=std::fma(lambda,static_cast<double>(x.size()-k),-static_cast<double>(k));
+   const double E=libm::fma(lambda,static_cast<double>(x.size()-k),-static_cast<double>(k));
    if(E<=0) {
      double C=n*std::log(n*lambda)-n-n*std::log(static_cast<double>(k));
      for(double v:x)if(v>m) {

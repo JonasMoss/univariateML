@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "../../core/span.hpp"
 #include "../../core/work_budget.hpp"
@@ -266,7 +267,7 @@ inline CertRoot cert_validate_root(const CertModel& model,const std::array<doubl
     coef[1]=CertInterval(model.unit)*coef[1];coef[2]=CertInterval(model.unit)*coef[2];
     double mu,sigma,a;model.coordinates(p,mu,sigma,a);
     out.accurate=true;
-    const std::array<double,3> center{{std::fma(model.unit,mu,model.origin),model.unit*sigma,model.unit*a}};
+    const std::array<double,3> center{{libm::fma(model.unit,mu,model.origin),model.unit*sigma,model.unit*a}};
     for(int i=0;i<3;++i) {
       if((i==0&&!std::isnan(model.mu))||(i==1&&!std::isnan(model.sigma))||(i==2&&!std::isnan(model.a)))continue;
       const double floor=i==0?coef[1].lo:coef[i].lo;

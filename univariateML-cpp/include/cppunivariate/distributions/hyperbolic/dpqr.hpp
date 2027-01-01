@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../nig/dpqr.hpp"
 
 namespace cppunivariate { namespace distributions {
@@ -53,7 +54,7 @@ struct Shape {
     // thin layer at y=1 when C and r are both small.
     const double k=linear+64*inverse;
     const double end=128/(k+std::sqrt(k*k+256*quadratic));
-    const double gap=std::max(0.,std::fma(-end,inverse,1.));
+    const double gap=std::max(0.,libm::fma(-end,inverse,1.));
     const auto kernel=[&](double u) {
       const double u4=u*u*u*u;
       const double v=end*(1-u4);
@@ -107,7 +108,7 @@ struct Shape {
     if (r>0 && r>=C) {
       const double u=C/r, v=u*(u/(std::hypot(u,.5)+.5));
       const double weight=(g.a+direction*g.b)/g.a;
-      const double shift=std::fma(weight,u*u+.5,-v*v);
+      const double shift=libm::fma(weight,u*u+.5,-v*v);
       const double distance=direction*unit*m*m*shift;
       const int exponent=2*e-g.alpha_exponent;
       const double value=std::scalbn(distance,exponent);
@@ -115,7 +116,7 @@ struct Shape {
       return 2*(.5*mu+std::scalbn(distance,exponent-1));
     }
     const auto ratio=special::compensated_log::divide(g.beta,g.gamma);
-    const double mode=std::fma(delta,ratio.high,mu)+delta*ratio.low;
+    const double mode=libm::fma(delta,ratio.high,mu)+delta*ratio.low;
     if (r==0) return mode;
     int f=0;
     const double q=std::hypot(C,.5*r), h=std::frexp(q,&f);
@@ -126,7 +127,7 @@ struct Shape {
     // Either summand may overflow before cancellation. For r<C both
     // are bounded by |mu| + 2*delta*alpha/gamma, with alpha/gamma < 2^27.
     const double d=std::scalbn(delta,-32);
-    const double center=std::fma(d,ratio.high,std::scalbn(mu,-32))+d*ratio.low;
+    const double center=libm::fma(d,ratio.high,std::scalbn(mu,-32))+d*ratio.low;
     return std::scalbn(center+direction*std::scalbn(shift,exponent-32),32);
   }
 };

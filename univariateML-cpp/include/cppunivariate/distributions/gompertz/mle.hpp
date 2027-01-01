@@ -73,7 +73,7 @@ inline Moments scaled_moments(span x, double xmax) {
     double err = 0;
     m.sh = two_sum(m.sh, z, err);
     m.sl += err;
-    const double p = z * z, pe = std::fma(z, z, -p);
+    const double p = z * z, pe = libm::fma(z, z, -p);
     m.qh = two_sum(m.qh, p, err);
     m.ql += err;
     m.ql += pe;
@@ -118,8 +118,8 @@ inline double gamma(double k) {
 // and checked only by the test below, not by an independent proof assistant.
 inline Comparison free_face(const Moments& m, double dn) {
   const double sh = m.sh, sl = m.sl, qh = m.qh, ql = m.ql;
-  const double p1 = dn * qh, e1 = std::fma(dn, qh, -p1);
-  const double p2 = sh * sh, e2 = std::fma(sh, sh, -p2);
+  const double p1 = dn * qh, e1 = libm::fma(dn, qh, -p1);
+  const double p2 = sh * sh, e2 = libm::fma(sh, sh, -p2);
   double f = 0.0;
   const double d = two_sum(p1, -2.0 * p2, f);
   const double b = (dn * ql - 4.0 * (sh * sl)) - 2.0 * (sl * sl);
@@ -142,7 +142,7 @@ inline Comparison held_face(const Moments& m, double n, double alpha) {
   // z_max >= 1/2 gives Q >= 1/4 and S < n.
   if (alpha >= 8 * n) return {-1, 0};
   const double half = alpha / 2;
-  const double p = half * m.qh, pe = std::fma(half, m.qh, -p);
+  const double p = half * m.qh, pe = libm::fma(half, m.qh, -p);
   double de = 0;
   const double d = two_sum(m.sh, -p, de);
   const double low_q = half * m.ql;

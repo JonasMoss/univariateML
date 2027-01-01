@@ -147,8 +147,8 @@ docs, validation harness and site page
 
 - C++17, header-only, depending only on the standard library and Boost.Math.
   Boost only through `special/special.hpp`, with its no-throw policy.
-  Call `libm::pow` and `libm::lgamma` (`core/libm.hpp`), not `std::`, which is
-  wrong on Windows; the header says when to use `libm::exp`.
+  Call `libm::pow`, `libm::lgamma` and `libm::fma` (`core/libm.hpp`), not
+  `std::`, which is wrong on Windows; the header says when to use `libm::exp`.
 - No exceptions, printing or logging. A fitter reports through its
   `<Id>Status` enum and an `outcome()` overload that maps the result to the
   shared `FitOutcome` (`core/outcome.hpp`); bindings and generic code read the

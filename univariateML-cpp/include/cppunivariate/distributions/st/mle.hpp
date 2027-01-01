@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/outcome.hpp"
 #include "local_accuracy.hpp"
@@ -200,7 +201,7 @@ inline StResult st_mle_impl(span data,double tol=1e-10,int maxit=200,double xi=s
  if(std::isnan(omega)) {
   std::size_t k=std::isnan(xi)?maxrun:std::count(sorted.begin(),sorted.end(),xi);
   double floor=std::isnan(nu)?1:nu;
-  const double exponent=std::fma(floor,static_cast<double>(n-k),-static_cast<double>(k));
+  const double exponent=libm::fma(floor,static_cast<double>(n-k),-static_cast<double>(k));
   if(exponent<0){bad.status=StStatus::Unbounded;return bad;}
   if(exponent==0){bad.status=StStatus::ScaleBoundary;return bad;}
  }
@@ -396,7 +397,7 @@ inline StResult st_mle(span data,double tol=1e-10,int maxit=200,double xi=specia
  }
  if(k==0 || m==0 || (pos&&neg))return out;
  const double floor=std::isnan(nu)?1:nu;
- if(std::isnan(omega) && std::fma(floor,static_cast<double>(m),-static_cast<double>(k))<0)return out;
+ if(std::isnan(omega) && libm::fma(floor,static_cast<double>(m),-static_cast<double>(k))<0)return out;
  if(out.status==StStatus::ScaleBoundary && out.reason==6)return out;
  // Uniform finite bounds: t_nu(z)<=phi(0), and for nu>=1,
  // t_nu(z)<=2*phi(0)/(1+z*z). For fixed nu use the power-tail

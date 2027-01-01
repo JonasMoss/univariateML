@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 // Included inside cppunivariate after SstdResult. No density changes.
 namespace sstd_cert_detail {
 // Exact extrema of z/(c^2+z^2) or z(z-shift)/(c^2+z^2).
@@ -183,7 +184,7 @@ inline SstdResult fit(span x,double tol,int maxit,double mean,double sd,double n
  if(hs){left=(lo-origin)/unit+shift/su;right=(hi-origin)/unit+shift/su;}
  else {
   std::size_t k=0;for(double v:x)if(v==mean)++k;
-  const double exponent=std::fma(nu,double(x.size()-k),-double(k));
+  const double exponent=libm::fma(nu,double(x.size()-k),-double(k));
   if(exponent<0){out.status=SstdStatus::Unbounded;out.certified=true;return out;}
   if(exponent==0) {
    // Keep the relative accuracy of a small nonzero skew displacement.

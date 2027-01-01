@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 
 #include <cmath>
@@ -65,7 +66,7 @@ inline double qunif(double p, double min, double max, bool lower_tail,
   const bool small_lower=t.lower<t.upper;
   const double s=special::smaller_probability(p,small_lower,lower_tail,log_p);
   if (std::isnormal(s))
-    return small_lower ? std::fma(s,max-min,min) : std::fma(-s,max-min,max);
+    return small_lower ? libm::fma(s,max-min,min) : libm::fma(-s,max-min,max);
   const double lw=unif_log_distance(max,min);
   return small_lower ? min+std::exp(t.lower+lw) : max-std::exp(t.upper+lw);
 }

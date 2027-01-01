@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "likelihood.hpp"
 #include "../norm/mle.hpp"
@@ -109,7 +110,7 @@ inline Pearson4Result pearson4_mle(span x,double location=NAN,double scale=NAN,
         if (!free[0] && free[2]) return unbounded();
         const auto k=j-i;
         const p::Real a=free[2] ? 1 : 2*p::Real(m)-1;
-        const p::Real exponent=std::fma(a,p::Real(n-k),-p::Real(k));
+        const p::Real exponent=libm::fma(a,p::Real(n-k),-p::Real(k));
         if (exponent<0) return unbounded();
         if (exponent==0) {
           if (!free[0] && !free[3] && ((nu>=0 && j==n) || (nu<=0 && i==0) || nu==0))
@@ -166,7 +167,7 @@ inline Pearson4Result pearson4_mle(span x,double location=NAN,double scale=NAN,
         if (!free[0]) break;
       }
     }
-    if (free[0]) location=std::fma(unit,search.best[0],center);
+    if (free[0]) location=libm::fma(unit,search.best[0],center);
     if (free[1]) scale=unit*std::exp(search.best[1]);
     if (free[2]) m=search.best[2];
     if (free[3]) nu=search.best[3];

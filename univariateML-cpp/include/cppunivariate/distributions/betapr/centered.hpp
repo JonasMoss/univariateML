@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../beta/mle.hpp"
 #include <vector>
 
@@ -68,11 +69,11 @@ inline BetaResult centered_shapes(span x, double scale, double tol, int maxit, b
   // raw anchor ratio and the centered displacement, using division and
   // product residuals before the final rounding of alpha.
   const double ratio=anchor/scale;
-  const double ratio_error=std::fma(-ratio,scale,anchor)/scale;
+  const double ratio_error=libm::fma(-ratio,scale,anchor)/scale;
   const double offset_at_root=root.t*spread;
   const double adjustment=offset_at_root*(1+ratio)/(yc-offset_at_root);
   const double product=b*ratio;
-  const double a=product+(std::fma(b,ratio,-product)+b*(ratio_error+adjustment));
+  const double a=product+(libm::fma(b,ratio,-product)+b*(ratio_error+adjustment));
   if(!(a>0 && std::isfinite(a) && b>0 && std::isfinite(b))) {
     arithmetic_failure=true;
     return {NAN,NAN,NAN,static_cast<int>(root.evaluations),BetaStatus::IterationFailure};
@@ -85,7 +86,7 @@ inline BetaResult centered_shapes(span x, double scale, double tol, int maxit, b
   const double aa=std::ldexp(a,-shape_exp),bb=std::ldexp(b,-shape_exp);
   const double ss=std::ldexp(scale,-data_exp),xx=std::ldexp(anchor,-data_exp);
   const double p=aa*ss,r=bb*xx;
-  const double displacement=((p-r)+(std::fma(aa,ss,-p)-std::fma(bb,xx,-r)))/((aa+bb)*(ss+xx));
+  const double displacement=((p-r)+(libm::fma(aa,ss,-p)-libm::fma(bb,xx,-r)))/((aa+bb)*(ss+xx));
   mu=aa/(aa+bb);mc=bb/(aa+bb);t=a+b;kl=0;
   for(double dy:delta) {
     const double d=dy-displacement;

@@ -43,7 +43,7 @@ inline double dbinom(double x, double size, double prob, bool log) {
   if((size+1)-size!=1) {
     // The beta-density identity would round its shifted counts. Center
     // directly at np instead; fma retains np-k before either product rounds.
-    const double delta=std::fma(size,prob,-x),u=delta/x,v=-delta/other;
+    const double delta=libm::fma(size,prob,-x),u=delta/x,v=-delta/other;
     const double first=std::abs(u)<=.5?special::scaled_positive_deviance(x,u)
       :delta-x*(special::log_positive_ratio(size,x)+std::log(prob));
     const double second=std::abs(v)<=.5?special::scaled_positive_deviance(other,v)

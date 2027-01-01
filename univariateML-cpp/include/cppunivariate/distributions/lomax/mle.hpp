@@ -258,7 +258,7 @@ inline LomaxResult lomax_mle(span x,double tol,int maxit,double lambda,double ka
       }
       // The high observations alone give F <= n-(1+kappa)*high/2.
       if(high>0 && kappa>4*n/high) {error=0;return -1.;}
-      const double constant=std::fma(-kappa,high,n-high);
+      const double constant=libm::fma(-kappa,high,n-high);
       if(constant!=0)maximum=std::max(maximum,std::log(std::abs(constant)));
       CPPUNIV_EXTENDED_REAL sum=constant==0?0:std::copysign(libm::exp(std::log(std::abs(constant))-maximum),constant),c=0,absolute=std::abs(sum);
       for(std::size_t i=0;i<x.size();++i) {

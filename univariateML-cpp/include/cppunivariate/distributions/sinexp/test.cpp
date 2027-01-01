@@ -52,7 +52,7 @@ TEST_CASE("sinexp: all maximizing frequencies form a progression") {
     const auto p=std::get<c::Progression>(r.maximizers.pieces[0].value);
     CHECK(r.freq==p.first);
     for (int k=0;k<5;++k) {
-      const double t=std::fma(k,p.spacing,p.first);
+      const double t=cppunivariate::libm::fma(k,p.spacing,p.first);
       CHECK(r.maximizers.contains({{t}}));
       CHECK(std::abs(c::distributions::dsinexp(a,t,true)-(std::log(2.)-a))<1e-12);
     }

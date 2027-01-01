@@ -1,6 +1,7 @@
 // An independent certificate for the all-free Student fit when the normal
 // coordinates cannot resolve a narrow Cauchy maximum. See README.md.
 #pragma once
+#include "../../core/libm.hpp"
 #include "certificate.hpp"
 #include "../cauchy/dpqr.hpp"
 
@@ -90,7 +91,7 @@ inline Endpoint solve(span x, double tol, int maxit) {
     if (!(det > 0)) return {};
     const double dm = -2*((n-c)*b+d*a)/det, ds = 2*((n+c)*a+d*b)/det;
     const double step = .5/std::max(.5,std::abs(dm)+std::abs(ds));
-    const double next_m = std::fma(s,step*dm,m), next_s = s*(1+step*ds);
+    const double next_m = libm::fma(s,step*dm,m), next_s = s*(1+step*ds);
     if (next_m == m && next_s == s) return {};
     m = next_m;
     s = next_s;

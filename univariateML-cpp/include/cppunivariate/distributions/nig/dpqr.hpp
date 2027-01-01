@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/bessel_k01.hpp"
 #include "../../special/compensated_log.hpp"
 #include "../invgauss/dpqr.hpp"
@@ -70,7 +71,7 @@ typedef special::compensated_log::Number Number;
 
 inline Number root(Number v) {
   const double r=std::sqrt(v.high);
-  return r>0 ? special::compensated_log::sum(r,(std::fma(-r,r,v.high)+v.low)/(2*r)) : Number{0,0};
+  return r>0 ? special::compensated_log::sum(r,(libm::fma(-r,r,v.high)+v.low)/(2*r)) : Number{0,0};
 }
 
 inline Number scale(Number v,int exponent) {
@@ -447,7 +448,7 @@ inline double qnig(double p,double alpha,double beta,double delta,double mu,
   width=std::max(std::numeric_limits<double>::denorm_min(),std::min(largest,width));
   double x=mu;
   if (s.log_zeta>0) {
-    const double center=std::fma(delta,s.b/s.gamma.high,mu);
+    const double center=libm::fma(delta,s.b/s.gamma.high,mu);
     if (std::isfinite(center)) x=center;
   }
   // The normal core has displacement O(sqrt(-log p)); the eventual
@@ -567,7 +568,7 @@ inline double rnig(Rng& rng,double alpha,double beta,double delta,double mu) {
     const double v=rng.runif(0.,1.)<=1/(1+std::exp(-root)) ? -root : root;
     const double normal=rng.rnorm();
     const auto ratio=special::compensated_log::divide(s.beta,s.gamma);
-    const double center=std::fma(delta,ratio.high,mu)+delta*ratio.low;
+    const double center=libm::fma(delta,ratio.high,mu)+delta*ratio.low;
     const double shift=std::expm1(v);
     const double drift=shift==0 || beta==0 ? 0 : std::copysign(
         std::exp(s.log_d+std::log(std::abs(ratio.high))+std::log(std::abs(shift))),

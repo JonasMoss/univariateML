@@ -1,5 +1,6 @@
 // Exponentiated Weibull: scale a, Weibull shape b, CDF exponent c.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
 
@@ -13,7 +14,7 @@ inline double dexpweibull(double x, double scale, double shape, double exponent,
   if (!expweibull_parameters(scale,shape,exponent) || std::isnan(x)) return special::kNaN;
   if (x<0 || x==special::kPosInf) return log ? special::kNegInf : 0;
   if (x==0) {
-    const double power_minus_one=std::fma(shape,exponent,-1.0);
+    const double power_minus_one=libm::fma(shape,exponent,-1.0);
     if (power_minus_one<0) return special::kPosInf;
     if (power_minus_one>0) return log ? special::kNegInf : 0;
     return log ? -std::log(scale) : 1/scale;

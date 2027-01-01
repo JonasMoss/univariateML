@@ -63,7 +63,7 @@ inline double qfatigue(double p, double alpha, double beta, double mu,
   const double aZ=(alpha/2)*z;
   if(aZ==0 && z!=0) {
     const double center=mu+beta;
-    return std::fma(beta*alpha,z,center)+special::addition_residual(mu,beta,center);
+    return libm::fma(beta*alpha,z,center)+special::addition_residual(mu,beta,center);
   }
   const double displacement=std::isfinite(aZ)?2*std::asinh(aZ)
       :std::copysign(2*(std::log(alpha)+std::log(std::abs(z))),z);

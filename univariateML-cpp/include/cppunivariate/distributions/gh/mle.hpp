@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "likelihood.hpp"
 #include "limits.hpp"
 #include "../nig/mle.hpp"
@@ -95,7 +96,7 @@ inline bool spike(span x,double lambda,double mu) {
   // Rounding the product before adding m can turn a small positive
   // exponent into zero. Compare at the supplied binary64 index.
   const auto diverges=[&](std::size_t m) {
-    return std::fma(lambda,2.*double(x.size()-m),double(m))>0;
+    return libm::fma(lambda,2.*double(x.size()-m),double(m))>0;
   };
   if (!std::isnan(mu)) {
     const auto m=std::count(x.begin(),x.end(),mu);

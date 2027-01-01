@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "mle.hpp"
 #include "winner_certificate.hpp"
 #include "accuracy.hpp"
@@ -504,7 +505,7 @@ inline BhattResult certificate_mle(span x,double tol=1e-10,int maxit=500,double 
     out.stop_detail.candidates.front().loglik_lower-=margin;out.stop_detail.candidates.front().loglik_upper+=margin;
   }else if(out.status==BhattStatus::Ok){
     const auto normalized=bhatt_detail::cert_witness({y.data(),y.size()},out.mu,out.sigma,out.a);
-    out.mu=std::isnan(mu)?std::fma(scale,out.mu,center):mu;
+    out.mu=std::isnan(mu)?libm::fma(scale,out.mu,center):mu;
     out.sigma=std::isnan(sigma)?scale*out.sigma:sigma;out.a=std::isnan(a)?scale*out.a:a;
     const auto witness=bhatt_detail::cert_witness(x,out.mu,out.sigma,out.a);
     const double margin=128*std::numeric_limits<double>::epsilon()*(x.size()+std::abs(shift));
@@ -515,14 +516,14 @@ inline BhattResult certificate_mle(span x,double tol=1e-10,int maxit=500,double 
     out.logLik=(witness.loglik_lower/2+witness.loglik_upper/2);
   }else{
     for(auto& point:out.accurate_points) {
-      point={std::isnan(mu)?std::fma(scale,point[0],center):mu,std::isnan(sigma)?scale*point[1]:sigma,std::isnan(a)?scale*point[2]:a};
+      point={std::isnan(mu)?libm::fma(scale,point[0],center):mu,std::isnan(sigma)?scale*point[1]:sigma,std::isnan(a)?scale*point[2]:a};
     }
     for(auto& c:out.stop_detail.candidates){
       if(c.model==StopModel::None&&c.coef.size()==3){
-        const double cm=std::isnan(mu)?std::fma(scale,c.coef[0],center):mu,cs=std::isnan(sigma)?scale*c.coef[1]:sigma,ca=std::isnan(a)?scale*c.coef[2]:a;
+        const double cm=std::isnan(mu)?libm::fma(scale,c.coef[0],center):mu,cs=std::isnan(sigma)?scale*c.coef[1]:sigma,ca=std::isnan(a)?scale*c.coef[2]:a;
         c=bhatt_detail::cert_witness(x,cm,cs,ca);
       }else{
-        if(c.model==StopModel::Unif&&c.coef.size()==2){for(double& v:c.coef)v=std::fma(scale,v,center);}
+        if(c.model==StopModel::Unif&&c.coef.size()==2){for(double& v:c.coef)v=libm::fma(scale,v,center);}
         c.loglik_lower-=shift;c.loglik_upper-=shift;
       }
     }

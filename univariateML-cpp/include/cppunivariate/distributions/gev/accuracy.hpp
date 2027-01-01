@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 // Included inside cppunivariate. Local accuracy is independent of coverage.
 namespace gev_accuracy_detail {
 inline accuracy_detail::Jet ratio(const accuracy_detail::Jet& xi,const accuracy_detail::Jet& z,int maxit) {
@@ -29,7 +30,7 @@ inline Pair operator-(Pair a) {return {-a.hi,-a.lo};}
 inline Pair operator-(Pair a,Pair b) {return a+(-b);}
 inline Pair operator*(Pair a,Pair b) {
   const double h=a.hi*b.hi;
-  return renorm(h,std::fma(a.hi,b.hi,-h)+a.hi*b.lo+a.lo*b.hi+a.lo*b.lo);
+  return renorm(h,libm::fma(a.hi,b.hi,-h)+a.hi*b.lo+a.lo*b.hi+a.lo*b.lo);
 }
 inline Pair operator/(Pair a,Pair b) {
   const double q=a.hi/b.hi;const auto r=a-Pair(q)*b;

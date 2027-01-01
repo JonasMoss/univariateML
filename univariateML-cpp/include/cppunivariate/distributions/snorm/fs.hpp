@@ -32,7 +32,7 @@ inline double ged_logscale(double nu) {
 inline double ged_log_radius(double z,double nu,double logscale) {
   const double u=std::abs(z);
   if(nu>=1e6 && u>1 && u<2)
-    return .5*std::log1p(std::fma(u,u,-3.0)/3.0)
+    return .5*std::log1p(libm::fma(u,u,-3.0)/3.0)
         -.5*(special::lgamma1p(1/nu)-special::lgamma1p(3/nu));
   return std::log(u)-logscale;
 }

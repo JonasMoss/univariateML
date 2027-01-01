@@ -9,6 +9,7 @@
 //   z = (x - mu)/sigma * sigma_u + mu_u.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../hnorm/dpqr.hpp"
 #include "../norm/dpqr.hpp"
 #include "../lst/dpqr.hpp"
@@ -771,7 +772,7 @@ inline SstdResult sstd_mle(span x, double tol=1e-10, int maxit=200,
     const auto extremes=std::minmax_element(x.begin(),x.end());
     for(double atom:{*extremes.first,*extremes.second}) {
       const double count=std::count(x.begin(),x.end(),atom);
-      if(std::fma(fixed_nu,x.size()-count,-count)!=0)continue;
+      if(libm::fma(fixed_nu,x.size()-count,-count)!=0)continue;
       const bool right=atom==*extremes.first;
       if(hx && (right?fixed_xi<1:fixed_xi>1))continue;
       // Replacing both widths by the larger one bounds the finite

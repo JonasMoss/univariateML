@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 // Included inside cppunivariate, after FatigueResult. Rational-score inclusion
 // avoids expanding an n+2 degree polynomial in the monomial basis.
 namespace fatigue_certificate {
@@ -40,7 +41,7 @@ inline bool offset_fit(span x,FatigueResult& out) {
   for(int i=0;i<2000;++i){const double m=lo+(hi-lo)/2;if(!(m>lo&&m<hi))break;if(score(m)>0)lo=m;else hi=m;}
   const double u=lo+(hi-lo)/2;
   const double alpha=std::sqrt(s_total(u)/static_cast<double>(n));
-  const double beta=std::fma(mn,std::expm1(u),mn);
+  const double beta=libm::fma(mn,std::expm1(u),mn);
   if(!(alpha>0)||!(beta>0)||!std::isfinite(alpha)||!std::isfinite(beta))return false;
   const double ur=std::log1p((beta-mn)/mn);
   double ll=-sum_log_x-static_cast<double>(n)*(std::log(alpha)+.5*std::log(2*std::acos(-1.0)));

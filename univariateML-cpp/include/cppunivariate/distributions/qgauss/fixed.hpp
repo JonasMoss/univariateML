@@ -1,5 +1,6 @@
 // Conditional q-Gaussian likelihood at fixed signed inverse degrees of freedom.
 #pragma once
+#include "../../core/libm.hpp"
 #include "result.hpp"
 #include "dpqr.hpp"
 #include "../lst/mle.hpp"
@@ -211,7 +212,7 @@ inline QgaussResult student_scale(span x, double eta, double mu, double tol, int
     lo = std::min(lo, d);
     hi = std::max(hi, d);
   }
-  const double delta = std::fma(-eta, static_cast<double>(k), static_cast<double>(x.size() - k));
+  const double delta = libm::fma(-eta, static_cast<double>(k), static_cast<double>(x.size() - k));
   if (delta < 0) return stop(eta, QgaussStatus::Unbounded);
   if (delta == 0) return collapse(x, mu, eta);
   const ExtendedReal factor = std::sqrt(static_cast<ExtendedReal>(delta) / x.size());
@@ -279,12 +280,12 @@ inline double pair_discriminant(double h, double t, double w, double s) {
   const auto product = [&](double a, double b) {
     const double p = a*b;
     add(p);
-    add(std::fma(a,b,-p));
+    add(libm::fma(a,b,-p));
   };
   const auto triple = [&](double a, double b) {
     const double p = a*b;
     product(w,p);
-    product(w,std::fma(a,b,-p));
+    product(w,libm::fma(a,b,-p));
   };
   product(-s,s);
   triple(h,h);
@@ -435,7 +436,7 @@ inline QgaussResult pair_joint(span x, double lo, double hi, double eta, double 
       return stop(eta, QgaussStatus::NumericalFailure);
     return r;
   }
-  const ExtendedReal a = std::fma(-eta, nlo, nhi), b = std::fma(-eta, nhi, nlo);
+  const ExtendedReal a = libm::fma(-eta, nlo, nhi), b = libm::fma(-eta, nhi, nlo);
   const ExtendedReal half = static_cast<ExtendedReal>(hi) / 2 - static_cast<ExtendedReal>(lo) / 2;
   const double m = static_cast<double>(a <= b ? lo + half * (2 * a / (a + b)) :
                                                   hi - half * (2 * b / (a + b)));
@@ -615,7 +616,7 @@ inline QgaussResult student_joint(span x, double lo, double hi, double eta, doub
   }
   // A rounded 1/eta can turn strict mass into equality. Decide collapse
   // directly on the held binary64 eta before invoking lst.
-  const double delta = std::fma(-eta, static_cast<double>(largest),
+  const double delta = libm::fma(-eta, static_cast<double>(largest),
                                 static_cast<double>(x.size() - largest));
   if (delta < 0) return stop(eta, QgaussStatus::Unbounded);
   const bool pair = y[nlo] == hi;

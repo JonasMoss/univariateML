@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../sstd/local_accuracy.hpp"
 #include "../binom/ztbinom_accuracy.hpp"
 #include "../../core/span.hpp"
@@ -27,7 +28,7 @@ inline bool fallback_accuracy(ispan x,double size,double& alpha,double& beta,
     const double denominator=N*counts[0]-counts[1];
     if(numerator>0 && denominator>0) {
       const double a=numerator/denominator;
-      if(std::isfinite(a) && std::abs(std::fma(-a,denominator,numerator))/denominator<=tol/4*std::max(1.,a)) {
+      if(std::isfinite(a) && std::abs(libm::fma(-a,denominator,numerator))/denominator<=tol/4*std::max(1.,a)) {
         alpha=beta=a;return true;
       }
     }

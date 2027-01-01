@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 // Included inside cppunivariate after TlambdaResult and uniform_fit.
 namespace tlambda_fit_detail {
 struct Obs {double lg=0,psi=0,dpsi=0,dl=0,zdpsi=0,z2dpsi=0;bool ok=true;};
@@ -116,7 +117,7 @@ inline Inner inner(const std::vector<double>& x,double A,double B,double l,doubl
     if(damp==0 && quadratic && norm<=target)return {A,B,v,true,it};
     double step=1;bool accepted=false;Val w;
     for(int k=0;k<maxit;++k) {
-      const double na=A*(1+step*du),nb=hm?-mu*na:std::fma(B,step*du,B)-step*dv;
+      const double na=A*(1+step*du),nb=hm?-mu*na:libm::fma(B,step*du,B)-step*dv;
       if(na>0){w=value(x,na,nb,l,maxit);if(w.ok && w.ll>=v.ll-8e-15*(std::abs(v.ll)+x.size())){A=na;B=nb;accepted=true;break;}}
       step/=2;if(step==0)break;
     }
@@ -239,7 +240,7 @@ inline TlambdaResult profile(span x,double tol,int maxit,double l=NAN,double mu=
     return uniform;
   }
   const double normalized_mu=out.mu;
-  out.mu=hm?mu:std::fma(unit,normalized_mu,origin);out.sigma=hs?sigma:unit*out.sigma;
+  out.mu=hm?mu:libm::fma(unit,normalized_mu,origin);out.sigma=hs?sigma:unit*out.sigma;
   const double eps=std::numeric_limits<double>::epsilon();
   const double location_rounding=4*eps*std::abs(origin)+4*std::abs(normalized_mu)*(eps*unit);
   if(!hm && location_rounding>tol*.25*std::max(std::abs(out.mu),out.sigma)) {

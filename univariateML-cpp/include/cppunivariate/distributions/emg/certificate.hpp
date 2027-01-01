@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "fixed_shape_certificate.hpp"
 #include "normal_tail_certificate.hpp"
 #include <map>
@@ -355,7 +356,7 @@ inline EmgResult outer_certificate(span x,double tol,int maxit,double mu,double 
   const auto pad=[&](double v){return 16*eps*(std::abs(v)+std::abs(shift));};
   const auto lower=[&](double v){return std::isfinite(v)?ll(v)-pad(v):v;};
   const auto upper=[&](double v){return std::isfinite(v)?ll(v)+pad(v):v;};
-  const auto location=[&](double m){return std::fma(scale,m,origin);};
+  const auto location=[&](double m){return libm::fma(scale,m,origin);};
   const auto convert=[&](StopModel model,std::vector<double>& c) {
     if(model==StopModel::None&&c.size()==3){c[0]=location(c[0]);c[1]*=scale;c[2]/=scale;}
     else if(model==StopModel::Norm&&c.size()==2){c[0]=location(c[0]);c[1]*=scale;}

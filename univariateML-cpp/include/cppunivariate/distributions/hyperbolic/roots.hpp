@@ -2,6 +2,7 @@
 // dev/research/evaluations/2026-12-28-hyperbolic-theory.md.
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../core/span.hpp"
 #include "../../core/precision.hpp"
 #include "../../special/bessel_k01.hpp"
@@ -85,7 +86,7 @@ inline ExtendedReal location(span x, ExtendedReal a, ExtendedReal b, ExtendedRea
       }
     }
     const ExtendedReal n = x.size(), nb = n*b;
-    body.add((std::fma(balance,a,-nb) - std::fma(n,b,-nb))/a);
+    body.add((libm::fma(balance,a,-nb) - libm::fma(n,b,-nb))/a);
     body.add(tails.value());
     return body.value();
   };

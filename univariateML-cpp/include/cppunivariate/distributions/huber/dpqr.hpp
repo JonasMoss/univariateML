@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "cppunivariate/core/constants.hpp"
 #include "../../special/tails.hpp"
 #include "mle.hpp"
@@ -53,7 +54,7 @@ inline double qhuber(double p, double mu, double sigma, double epsilon,
   const double offset=special::probability_minus_half(p,lower_tail,log_p);
   const double central=offset*huber_z(epsilon);
   if (std::fabs(central)<1e-3 && std::fabs(central)<epsilon/2)
-    return std::fma(sigma,central+central*central*central/6,mu);
+    return libm::fma(sigma,central+central*central*central/6,mu);
 
   const double lp=std::min(t.lower,t.upper), sign=t.lower<t.upper ? -1.0 : 1.0;
   if (offset==0) return mu;
@@ -61,10 +62,10 @@ inline double qhuber(double p, double mu, double sigma, double epsilon,
   // log(2*tail), from the offset near the median, against the mass log.
   const double level=(std::fabs(offset)<0.25 ? std::log1p(-2*std::fabs(offset))
       : lp+0.69314718055994530942)+huber_log_mass(epsilon);
-  if (level>-(0.5*epsilon)*epsilon) return std::fma(sigma,sign*special::fs_log_quantile(lp,
+  if (level>-(0.5*epsilon)*epsilon) return libm::fma(sigma,sign*special::fs_log_quantile(lp,
       [epsilon](double z) { return phuber(z,0,1,epsilon,false,true); }),mu);
   const double a=epsilon/2-level/epsilon;
-  if (std::isfinite(a)) return std::fma(sigma,sign*a,mu);
+  if (std::isfinite(a)) return libm::fma(sigma,sign*a,mu);
   // The scale can still rescue a quotient by a tiny epsilon.
   const double distance=special::support_offset(sigma,0,epsilon,-level);
   return std::isfinite(distance) ? mu+sign*distance

@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/beta_tails.hpp"
 #include "../../special/tails.hpp"
 namespace cppunivariate { namespace student_detail {
@@ -66,7 +67,7 @@ inline missing_detail::BetaTail large_upper(missing_detail::Number z,double df,d
   namespace cl=special::compensated_log;
   const auto t=large_tail(z,df,square);
   const double e=std::exp(-t.penalty.high);
-  if(e>1e-280) return {t.front*std::fma(e,-t.penalty.low,e),{0,0},false,false};
+  if(e>1e-280) return {t.front*libm::fma(e,-t.penalty.low,e),{0,0},false,false};
   return {special::kNaN,cl::add(special::gamma_inverse::natural_log({t.front,0}),cl::negative(t.penalty)),false,true};
 }
 inline double probability_log(double logabsx,bool negative,double df,bool lower,bool logp) {
@@ -191,7 +192,7 @@ inline double radius(const missing_detail::BetaTarget &target,double df,double s
     const double step=(gap.high+gap.low)*(t.mills/x);
     if(std::isnan(step)) return special::kNaN;
     // The neglected second-order term is about df*step^2/2 in log(x).
-    if(std::abs(step)<1e-9 && std::abs(gap.high)<1e-6) return std::fma(scale*x,step,scale*x);
+    if(std::abs(step)<1e-9 && std::abs(gap.high)<1e-6) return libm::fma(scale*x,step,scale*x);
     x*=std::exp(step);
     if(!std::isfinite(x)) return x;
   }

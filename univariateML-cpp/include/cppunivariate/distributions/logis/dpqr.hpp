@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include "../../special/special.hpp"
 
@@ -38,10 +39,10 @@ inline double qlogis(double p, double location, double scale, bool lower_tail,
   if (!t.valid) return special::kNaN;
   const double offset=special::probability_minus_half(p,lower_tail,log_p);
   // The logs of the two tails cancel near the median.
-  if (std::fabs(offset)<0.25) return std::fma(scale,std::log1p(2*offset)-std::log1p(-2*offset),location);
+  if (std::fabs(offset)<0.25) return libm::fma(scale,std::log1p(2*offset)-std::log1p(-2*offset),location);
 
   const double z=t.lower-t.upper;
-  return std::fma(scale,z,location);
+  return libm::fma(scale,z,location);
 }
 
 template <typename Rng>

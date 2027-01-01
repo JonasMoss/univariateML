@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 
 #include <cmath>
@@ -23,11 +24,11 @@ inline double dexp(double x, double rate, bool log) {
   if (!(rate>0 && std::isfinite(rate))) return special::kNaN;
   if (std::isnan(x)) return special::kNaN;
   if (x<0 || x==special::kPosInf) return log ? special::kNegInf : 0;
-  if (log) return std::fma(-rate,x,std::log(rate));
+  if (log) return libm::fma(-rate,x,std::log(rate));
   // exp(-h) amplifies the rounding of h=rate*x, so carry its residual.
-  const double h=rate*x, e=std::exp(-h), f=rate*std::fma(-e,std::fma(rate,x,-h),e);
+  const double h=rate*x, e=std::exp(-h), f=rate*libm::fma(-e,libm::fma(rate,x,-h),e);
   if (e>=std::numeric_limits<double>::min() && f>=std::numeric_limits<double>::min()) return f;
-  return std::exp(std::fma(-rate,x,std::log(rate)));
+  return std::exp(libm::fma(-rate,x,std::log(rate)));
 }
 
 inline double pexp(double q, double rate, bool lower_tail, bool log_p) {
@@ -36,7 +37,7 @@ inline double pexp(double q, double rate, bool lower_tail, bool log_p) {
   if (q<=0) return special::tail_probability(special::tails_from_log(special::kNegInf,true),lower_tail,log_p);
   // exp(-h) amplifies the rounding of h=rate*q, so carry its residual.
   const double h=rate*q, e=std::exp(-h);
-  const double E=e>0 ? std::fma(-e,std::fma(rate,q,-h),e) : e;
+  const double E=e>0 ? libm::fma(-e,libm::fma(rate,q,-h),e) : e;
   return special::hazard_probability(h,E,std::log(rate)+std::log(q),false,lower_tail,log_p);
 }
 

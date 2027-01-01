@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "cppunivariate/core/constants.hpp"
 #include "../../core/precision.hpp"
 #include "../../special/special.hpp"
@@ -40,8 +41,8 @@ struct Tail {
   // Zero where a factor leaves the normal range.
   double natural() const {
     const double uu=u*u,vv=v*v,square=uu+vv;
-    const double low=std::fma(u,u,-uu)+std::fma(v,v,-vv)+special::addition_residual(uu,vv,square);
-    const double e=std::exp(-0.5*square),value=mass*std::fma(e,-0.5*low,e);
+    const double low=libm::fma(u,u,-uu)+libm::fma(v,v,-vv)+special::addition_residual(uu,vv,square);
+    const double e=std::exp(-0.5*square),value=mass*libm::fma(e,-0.5*low,e);
     return std::isnormal(e) && std::isnormal(value) ? value : 0;
   }
 };
@@ -135,14 +136,14 @@ inline double qsn(double p,double xi=0,double omega=1,double alpha=0,bool lower_
     const bool direct=alpha==1?lower_tail:!lower_tail;
     const double sign=alpha==1?1:-1;
     if(log_p && direct && std::abs(p+1.3862943611198906)<.01)
-      return std::fma(sign*omega,special::normal_quantile(p/2,true,true),xi);
+      return libm::fma(sign*omega,special::normal_quantile(p/2,true,true),xi);
     if(!log_p) {
       const double displacement=direct?p-.25:.75-p;
       if(std::abs(displacement)<1e-4) {
         const double root=std::sqrt(direct?p:1-p);
         const double offset=displacement/(root+.5);
         const double y=offset*2.5066282746310005024,y2=y*y;
-        return std::fma(sign*omega,y*(1+y2*(1.0/6+y2*7.0/120)),xi);
+        return libm::fma(sign*omega,y*(1+y2*(1.0/6+y2*7.0/120)),xi);
       }
     }
   }

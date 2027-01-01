@@ -1,5 +1,6 @@
 #pragma once
 
+#include "libm.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -71,7 +72,7 @@ struct Progression {
   bool contains(double x) const {
     if (!valid() || !std::isfinite(x) || x<first) return false;
     const double k=std::round((x-first)/spacing);
-    return std::fma(k,spacing,first)==x;
+    return libm::fma(k,spacing,first)==x;
   }
 };
 struct Piece { std::variant<Points, Box, Relation, Progression> value; };

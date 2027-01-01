@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "kernel.hpp"
 #include "../lst/dpqr.hpp"
 #include "../../special/tails.hpp"
@@ -87,7 +88,7 @@ inline Real coordinate(double x,double location,double scale) {
 }
 
 inline double project(Real t,Real location,Real scale) {
-  if (std::abs(t)<20) return std::fma(scale,std::sinh(t),location);
+  if (std::abs(t)<20) return libm::fma(scale,std::sinh(t),location);
   return location+std::copysign(std::exp(std::log(scale)+std::abs(t)-log2p),t);
 }
 
@@ -168,7 +169,7 @@ inline double rpearson4(Rng& rng,double location,double scale,double m,double nu
       continue;
     }
     const p::Real z=s*w*d0*std::expm1(a)-f.r;
-    if (std::log(v)<=f.logratio(z)+b*(a-1)) return std::fma(p::Real(scale),z,p::Real(location));
+    if (std::log(v)<=f.logratio(z)+b*(a-1)) return libm::fma(p::Real(scale),z,p::Real(location));
   }
   return special::kNaN;
 }

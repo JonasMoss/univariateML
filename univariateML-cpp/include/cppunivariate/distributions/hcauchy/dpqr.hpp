@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../ht/dpqr.hpp"
 namespace cppunivariate {
 namespace distributions {
@@ -12,7 +13,7 @@ inline double qhcauchy(double p,double mu,double sigma,bool lower_tail,bool log_
   if(std::abs(offset)<=.25) {
     const double u=std::tan(1.57079632679489661923*offset);
     const double center=mu+sigma;
-    return std::fma(sigma,2*u/(1-u),center)+special::addition_residual(mu,sigma,center);
+    return libm::fma(sigma,2*u/(1-u),center)+special::addition_residual(mu,sigma,center);
   }
   if(tails.lower==special::kNegInf) return mu;
   if(tails.upper==special::kNegInf) return special::kPosInf;

@@ -343,8 +343,8 @@ TEST_CASE("pig: binary Poisson seam uses the exact product residual") {
   const double mu=4./3,larger=std::nextafter(mu,2.);
   CHECK(mu*3==4);
   CHECK(larger*3==4);
-  CHECK(std::fma(mu,3.,-4.)<0);
-  CHECK(std::fma(larger,3.,-4.)>0);
+  CHECK(cppunivariate::libm::fma(mu,3.,-4.)<0);
+  CHECK(cppunivariate::libm::fma(larger,3.,-4.)>0);
   CHECK(cppunivariate::pig_mle(pig_span(thirds),1e-9,1,mu,NAN).status==cppunivariate::PigStatus::PoissonLimit);
   CHECK(cppunivariate::pig_mle(pig_span(thirds),1e-9,1,larger,NAN).status==cppunivariate::PigStatus::Ok);
 }

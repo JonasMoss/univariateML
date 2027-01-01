@@ -54,8 +54,8 @@ inline double invgauss_log(const InvGaussTail &t) {
 }
 // The same tail on its natural scale, or zero where a factor is not normal.
 inline double invgauss_natural(const InvGaussTail &t) {
-  const double square=t.a*t.a,low=std::fma(t.a,t.a,-square),e=libm::exp(-0.5*square);
-  const double value=0.39894228040143267794*t.mass*std::fma(e,-0.5*low,e);
+  const double square=t.a*t.a,low=libm::fma(t.a,t.a,-square),e=libm::exp(-0.5*square);
+  const double value=0.39894228040143267794*t.mass*libm::fma(e,-0.5*low,e);
   return std::isnormal(e) && std::isnormal(value) ? value : 0;
 }
 } // namespace detail
@@ -118,7 +118,7 @@ inline double qinvgauss(double p, double mean, double shape, bool lower_tail,
     const double error=natural>0 && std::isnormal(small) ? special::log_positive_ratio(natural,small)
                                                        : detail::invgauss_log(v)-target;
     const double step=error*(left?-1:1)*v.mass/v.root;
-    const double next=std::fma(q,std::expm1(step),q);
+    const double next=libm::fma(q,std::expm1(step),q);
     if (!std::isnormal(next)) break;
     // The slopes of both log tails change by at most a factor exp(|step|)
     // times (1+a*b), which leaves the last displacement negligible.

@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
 
@@ -36,10 +37,10 @@ inline double qlaplace(double p, double mu, double sigma, bool lower_tail,
   const auto t=special::quantile_log_tails(p,lower_tail,log_p);
   if (!t.valid) return special::kNaN;
   const double offset=special::probability_minus_half(p,lower_tail,log_p);
-  if (std::fabs(offset)<1e-8) return std::fma(sigma,std::copysign(-std::log1p(-2*std::fabs(offset)),offset),mu);
+  if (std::fabs(offset)<1e-8) return libm::fma(sigma,std::copysign(-std::log1p(-2*std::fabs(offset)),offset),mu);
 
   const double z=(t.lower<t.upper ? t.lower+std::log(2.0) : -t.upper-std::log(2.0));
-  return std::fma(sigma,z,mu);
+  return libm::fma(sigma,z,mu);
 }
 
 template <typename Rng>

@@ -565,7 +565,7 @@ TEST_CASE("st: tied held endpoints prove nonattainment rather than a wrong half-
 TEST_CASE("st: held endpoint proof retains the exact scale-exponent sign") {
  const std::vector<double> x{0,0,1,2,3};
  const double below=2./3.,above=std::nextafter(below,INFINITY);
- CHECK(below*3==2);CHECK(std::fma(below,3.,-2.)<0);
+ CHECK(below*3==2);CHECK(cppunivariate::libm::fma(below,3.,-2.)<0);
  const auto lower=cppunivariate::st_mle(mltest::as_span(x),1e-8,200,0,NAN,NAN,below);
  CHECK(cppunivariate::outcome(lower).reason==cppunivariate::OutcomeReason::Unbounded);
  const auto upper=cppunivariate::st_mle(mltest::as_span(x),1e-8,200,0,NAN,NAN,above);

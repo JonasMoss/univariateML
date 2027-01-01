@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 
 namespace cppunivariate { namespace dnorm_detail {
 
@@ -113,7 +114,7 @@ inline DnormResult seam_location(const Cells& p, double seam, double sd, double 
   int it=0;
   for (; it<maxit; ++it) {
     const double q=lo+(hi-lo)/2;
-    const double mean=std::fma(q,sd,seam);
+    const double mean=libm::fma(q,sd,seam);
     // Express product rounding in q units. This also sees the loss of
     // all fractional bits when sd is subnormal.
     const double represented_shift=(mean-seam)/sd;
@@ -127,7 +128,7 @@ inline DnormResult seam_location(const Cells& p, double seam, double sd, double 
     const double nearest=std::abs(represented_shift-q);
     const double uncertainty=(hi-lo)/2+score_margin*(1+std::abs(represented_shift));
     if (nearest-uncertainty>tol*std::max(1.0,std::abs(mean)/sd+nearest+uncertainty) &&
-        std::fma(lo,sd,seam)==mean && std::fma(hi,sd,seam)==mean)
+        libm::fma(lo,sd,seam)==mean && libm::fma(hi,sd,seam)==mean)
       return {mean,sd,NAN,it+1,DnormStatus::IterationFailure,{},OutcomeReason::Tolerance};
     const int side=sign(q);
     if (side<0) lo=q;

@@ -441,8 +441,8 @@ inline CauchyResult fit_cauchy_location(const std::vector<double>& data, double 
         if (index < point_set.size()) {
           auto& point = point_set[index];
           point.estimate = {{{mu, scale}}};
-          const double lower = std::nextafter(std::fma(-scale, error, mu), -maxset_inf);
-          const double upper = std::nextafter(std::fma(scale, error, mu), maxset_inf);
+          const double lower = std::nextafter(libm::fma(-scale, error, mu), -maxset_inf);
+          const double upper = std::nextafter(libm::fma(scale, error, mu), maxset_inf);
           point.enclosure = Enclosure{{{lower, scale}}, {{upper, scale}}};
         }
         out.stop_detail.candidates.push_back({{mu,scale},r.ll-offset-ll_margin,bound-offset});

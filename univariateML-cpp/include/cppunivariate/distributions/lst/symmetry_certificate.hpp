@@ -2,6 +2,7 @@
 // likelihood exclusion of the symmetry center. Candidates are witnesses,
 // not claimed coefficient enclosures for the unknown maximizing points.
 #pragma once
+#include "../../core/libm.hpp"
 #include "shape_certificate.hpp"
 namespace cppunivariate {
 namespace t_symmetry_detail {
@@ -62,7 +63,7 @@ inline Result subunit(span x,span sorted,double df,int maxit,double witness_mu=N
     if(!std::isfinite(sorted[j]))return out;
     run=j&&sorted[j]==sorted[j-1]?run+1:1;mass=std::max(mass,run);zeros+=sorted[j]==center;
   }
-  if(!(std::fma(df,static_cast<double>(x.size()-mass),-static_cast<double>(mass))>0))return out;
+  if(!(libm::fma(df,static_cast<double>(x.size()-mass),-static_cast<double>(mass))>0))return out;
   const auto charge=[&](){
     if(out.evaluations>=certificate_budget(maxit)){out.outcome=2;out.detail.budget_exhausted=true;return false;}
     ++out.evaluations;return true;

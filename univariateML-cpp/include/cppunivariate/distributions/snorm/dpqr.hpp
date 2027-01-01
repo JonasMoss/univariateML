@@ -22,7 +22,7 @@ inline DD add(DD a,DD b) {
 inline DD negative(DD a) {return {-a.high,-a.low};}
 inline DD multiply(DD a,DD b) {
   const double high=a.high*b.high;
-  return sum(high,std::fma(a.high,b.high,-high)+a.high*b.low+a.low*b.high+a.low*b.low);
+  return sum(high,libm::fma(a.high,b.high,-high)+a.high*b.low+a.low*b.high+a.low*b.low);
 }
 inline DD divide(DD a,DD b) {
   int exponent=0;

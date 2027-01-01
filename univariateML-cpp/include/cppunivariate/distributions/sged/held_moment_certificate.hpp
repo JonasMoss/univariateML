@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 // Fixed nu, both public moments held, free skew. Included after profile_bounds.
 namespace sged_held_moment {
 struct Box {double lo,hi,upper;sged_profile::Range score;bool valid;};
@@ -41,7 +42,7 @@ struct Profile {
   }
   Face face(int side,double target)const {
     Face out;
-    const double r=std::sqrt(v-k*k),b=sd/r,c=std::fma(-side*k,b,mean);
+    const double r=std::sqrt(v-k*k),b=sd/r,c=libm::fma(-side*k,b,mean);
     if(!(b>0) || !std::isfinite(b+c))return out;
     const double mean_error=128*std::numeric_limits<double>::epsilon()*(std::abs(c)+std::abs(k*b))*(1+p+1/p);
     if(mean_error>target*(1+std::abs(mean)) || 64*std::numeric_limits<double>::epsilon()*(1+p+1/p)>target)return out;

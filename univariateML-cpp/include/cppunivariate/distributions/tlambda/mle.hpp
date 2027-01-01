@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/maximizer_set.hpp"
 #include <string_view>
 #include "../../core/outcome.hpp"
@@ -51,7 +52,7 @@ inline MaxsetStatus add_uniform_set(TlambdaResult& out,double lo,double hi) {
   const auto rounded=[&](double base,double offset) {
     const double endpoint=base+offset,back=endpoint-base;
     return !std::isfinite(endpoint) || (base-(endpoint-back))+(offset-back)!=0 ||
-        std::fma(width,out.lambda,-out.sigma)!=0;
+        libm::fma(width,out.lambda,-out.sigma)!=0;
   };
   // A rounded endpoint must not exclude the returned location.
   const double left=std::min(hi-width,out.mu),right=std::max(lo+width,out.mu);
@@ -80,7 +81,7 @@ inline TlambdaResult constant_location(double value,std::size_t n,double sigma,d
       if(slack(value,mu,sigma,lambda)==0)return true;
       if(image!=value)return false;
       const double distance=std::abs(value-mu);
-      const double delta=std::abs(std::fma(lambda,distance,-sigma))/lambda;
+      const double delta=std::abs(libm::fma(lambda,distance,-sigma))/lambda;
       const double pad=4*std::numeric_limits<double>::epsilon()*distance;
       return delta+pad<=tol*std::abs(mu);
     };
@@ -98,7 +99,7 @@ inline TlambdaResult constant_location(double value,std::size_t n,double sigma,d
     const double back = endpoint - value;
     const double residual = (value - (endpoint - back)) + (offset - back);
     return !std::isfinite(endpoint) || residual != 0 ||
-        std::fma(width, lambda, -sigma) != 0;
+        libm::fma(width, lambda, -sigma) != 0;
   };
   out.maximizers.dimension = 3;
   if (uniform) {

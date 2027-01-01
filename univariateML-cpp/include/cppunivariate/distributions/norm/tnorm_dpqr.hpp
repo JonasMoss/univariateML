@@ -2,6 +2,7 @@
 // Use normal log-tail ratios, with local quadrature for narrow intervals
 // and parent parameters whose standardization loses endpoint offsets.
 #pragma once
+#include "../../core/libm.hpp"
 #include "tnorm_mle.hpp"
 #include "../../special/special.hpp"
 #include <algorithm>
@@ -162,7 +163,7 @@ inline double qtnorm(double p, double mean, double sd, double a, double b,
   if (a-mean == -(b-mean) && std::abs(offset)<1e-4) {
     const double displacement=offset/std::exp(dtnorm(mean,mean,sd,a,b,true));
     const double r=displacement/sd;
-    return std::fma(displacement,1+r*r/6,mean);
+    return libm::fma(displacement,1+r*r/6,mean);
   }
   const bool near_lower=below<above;
   const double endpoint=near_lower?a:b;
@@ -189,7 +190,7 @@ inline double qtnorm(double p, double mean, double sd, double a, double b,
     const double l=special::log_sum_exp(special::normal_log_upper(-alpha0),below+mass);
     const double u=special::log_sum_exp(special::normal_log_upper(beta0),above+mass);
     const double z=l<u ? special::normal_quantile(l,true,true) : special::normal_quantile(u,false,true);
-    return std::min(std::max(std::fma(sd,z,mean),a),b);
+    return std::min(std::max(libm::fma(sd,z,mean),a),b);
   }
   auto c = tnorm_coordinates(mean, sd, a, b);
   // Anchor a small tail at its finite endpoint, preserving tiny distances

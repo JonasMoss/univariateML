@@ -15,6 +15,7 @@
 // the exponent is within kCut of its maximum. This is accurate in both tails
 // and near t2 = 0, where differences of normal CDFs cancel.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/stop_detail.hpp"
@@ -380,7 +381,7 @@ inline bool exact_uniform_score(span x, double a, double b) {
   const double width = b - a, n = double(x.size());
   const double total = width * n;
   if (!std::isfinite(total) || norm_detail::residual_error(b, a, width) != 0 ||
-      std::fma(width, n, -total) != 0) return false;
+      libm::fma(width, n, -total) != 0) return false;
   double hi = -total, lo = 0;
   for (double v : x) {
     const double d = v - a, doubled = 2 * d;
@@ -692,7 +693,7 @@ inline TnormResult tnorm_mle_impl(span x,
     const double rate = factor / d;
     const double ratio = d / (face_sd * factor);
     limit = {lower ? -rate : rate, n * (std::log(rate) - 1),
-             rate > 0 && std::abs(std::fma(rate, d, -factor)) <= tol * factor / 2 &&
+             rate > 0 && std::abs(libm::fma(rate, d, -factor)) <= tol * factor / 2 &&
              tol >= 8 * std::numeric_limits<double>::epsilon(), ratio * ratio, ratio * ratio};
   }
   res.limit_rate = limit.rate;
@@ -780,8 +781,8 @@ inline TnormResult tnorm_mle(span x,double a=-INFINITY,double b=INFINITY,double 
       ib=-cov/det/scale1/scale2;
       ic=q.var/det/scale2/scale2;
     }
-    const auto natural1=[&](double v){return fm?theta1*(1-v):std::fma(v,scale1,theta1);};
-    const auto natural2=[&](double v,double w){return fs?theta2:std::fma(fm?v:w,scale2,theta2);};
+    const auto natural1=[&](double v){return fm?theta1*(1-v):libm::fma(v,scale1,theta1);};
+    const auto natural2=[&](double v,double w){return fs?theta2:libm::fma(fm?v:w,scale2,theta2);};
     const auto evaluate=[&](double v,double w) {
       const double t1=natural1(v),t2=natural2(v,w);
       const auto z=tnorm_detail::mass(t1,t2,lo,hi);

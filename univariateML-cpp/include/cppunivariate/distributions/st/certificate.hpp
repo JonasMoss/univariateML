@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 // Included inside cppunivariate, after StResult and st_detail definitions.
 namespace st_cert_detail {
 // Bound the positive weighted Student pdf/CDF ratio before exponentiation.
@@ -286,7 +287,7 @@ inline StResult symmetric_scale_fit(span data,double xi,double nu,int maxit) {
   logs.push_back(std::log(std::abs(d)));
  }
  const double n=static_cast<double>(data.size()),m=nu+1;
- const double exponent=std::fma(nu,double(logs.size()),-double(ties));
+ const double exponent=libm::fma(nu,double(logs.size()),-double(ties));
  if(exponent<0 || logs.empty()){out.status=StStatus::Unbounded;out.certified=true;return out;}
  if(exponent==0) {
   const double a=n*st_detail::log_t_density(-INFINITY,nu),b=.5*m*logs.size()*std::log(nu);

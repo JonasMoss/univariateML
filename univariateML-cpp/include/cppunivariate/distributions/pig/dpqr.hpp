@@ -1,5 +1,6 @@
 // Stable PIG log masses and tail probabilities.
 #pragma once
+#include "../../core/libm.hpp"
 #include <map>
 #include <array>
 #include <cmath>
@@ -59,11 +60,11 @@ inline Number normalized(double high,double low) {
 }
 inline Number product(Number a,Number b) {
   const double high=a.high*b.high;
-  return normalized(high,std::fma(a.high,b.high,-high)+(a.high*b.low+a.low*b.high));
+  return normalized(high,libm::fma(a.high,b.high,-high)+(a.high*b.low+a.low*b.high));
 }
 inline Number quotient(Number a,Number b) {
   const double high=a.high/b.high;
-  return normalized(high,(std::fma(-high,b.high,a.high)+(a.low-high*b.low))/b.high);
+  return normalized(high,(libm::fma(-high,b.high,a.high)+(a.low-high*b.low))/b.high);
 }
 inline Number total_of(Number a,Number b) {
   const double high=a.high+b.high, shift=high-a.high;
@@ -97,7 +98,7 @@ struct MassStream {
     namespace l=special::compensated_log;
     const auto root=[](Number v) {
       const double r=std::sqrt(v.high);
-      return l::sum(r,(std::fma(-r,r,v.high)+v.low)/(2*r));
+      return l::sum(r,(libm::fma(-r,r,v.high)+v.low)/(2*r));
     };
     // sqrt(shape/2); scaling keeps the low word of a tiny shape representable.
     const Number one{1,0}, r0=root({shape<1 ? shape*0x1p401 : shape*.5,0});

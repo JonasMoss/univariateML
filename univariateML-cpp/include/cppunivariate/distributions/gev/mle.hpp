@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/maximizer_set.hpp"
 #include <string_view>
 #include "../../core/outcome.hpp"
@@ -130,7 +131,7 @@ inline bool gev_restore_support(span x,GevResult& r,bool held_mu,bool held_sigma
       // absolute change would spoil a much smaller, accurately fitted scale.
       if(!repaired && !held_mu && r.xi!=0) {
         const double direction=r.xi>0 ? -INFINITY : INFINITY;
-        double location=std::fma(t,r.sigma/r.xi,r.mu);
+        double location=libm::fma(t,r.sigma/r.xi,r.mu);
         if(std::isfinite(location) && !inside(v,location,r.sigma))
           location=std::nextafter(location,direction);
         if(std::isfinite(location) && std::abs(location-initial_mu)<=
@@ -200,7 +201,7 @@ inline bool exact_count_scale(double minimum,double maximum,std::size_t numerato
   const double product=a*range;
   return std::isnormal(range) && std::isfinite(error) && error==0 &&
     std::isfinite(product) && std::isfinite(scale) && scale>0 &&
-    std::fma(a,range,-product)==0 && std::fma(b,scale,-product)==0;
+    libm::fma(a,range,-product)==0 && libm::fma(b,scale,-product)==0;
 }
 } // namespace extreme_detail
 
@@ -290,7 +291,7 @@ inline GevResult gev_held_certificate(span data,double mu,double sigma,double to
 inline int gev_collapse_order(double xi,std::size_t k,std::size_t rest) {
   const double product=xi*static_cast<double>(k),target=static_cast<double>(rest);
   if(product<target)return -1;if(product>target)return 1;
-  const double residual=std::fma(xi,static_cast<double>(k),-target);
+  const double residual=libm::fma(xi,static_cast<double>(k),-target);
   return residual<0?-1:residual>0?1:0;
 }
 inline void gev_record_critical_collapse(GevResult& r,span sorted,double xi,std::size_t k,bool held_location) {
@@ -566,11 +567,11 @@ inline GevResult gev_two_point_certificate(span x,double minimum,double maximum,
   };
   if(2*k==x.size()) {
     if(std::isfinite(range))
-      precise=precise && std::abs(std::fma(2.,scale,-range))<=precision_tol*.25*range;
+      precise=precise && std::abs(libm::fma(2.,scale,-range))<=precision_tol*.25*range;
     if(std::signbit(minimum)!=std::signbit(maximum)) {
       const double sum=minimum+maximum;
       location=sum/2;
-      precise=precise && std::abs(std::fma(2.,location,-sum))<=precision_tol*.25*std::abs(sum);
+      precise=precise && std::abs(libm::fma(2.,location,-sum))<=precision_tol*.25*std::abs(sum);
     }
     // Preserve the accurate midpoint while making the stored endpoint feasible.
     const double gap=maximum-location,error=difference_error(maximum,location,gap);

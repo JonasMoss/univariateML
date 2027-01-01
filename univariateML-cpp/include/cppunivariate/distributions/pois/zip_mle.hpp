@@ -2,6 +2,7 @@
 // zero-rate exceeds exp(-mean), the principal branch W_0 yields the MLE.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/discrete_stop.hpp"
 
@@ -170,7 +171,7 @@ inline ZipResult zip_mle(ispan x,
         rate_error=(std::abs(root.coefficient-stopped.lambda)+root.error)/(root.coefficient-root.error);
         if(!root.closed)rate_error=INFINITY;
       } else if(!fl && (stopped.pi==0 || positive.size()==x.size())) {
-        rate_error=std::abs(std::fma(-stopped.lambda,n,total))/total;
+        rate_error=std::abs(libm::fma(-stopped.lambda,n,total))/total;
       }
       if(!fp && stopped.pi<1 && std::isfinite(rate_error)) {
         const CPPUNIV_EXTENDED_REAL rate=stopped.lambda;
