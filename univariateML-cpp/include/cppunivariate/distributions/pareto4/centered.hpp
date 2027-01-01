@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 // Implementation included by mle.hpp after Pareto4Result is declared.
 
 namespace cppunivariate {
@@ -51,8 +52,8 @@ inline Pareto4Result centered_shape(span x,double min,double a,double tol,int ma
   },tol,maxit);
   const double k=std::exp(root),c=location(k),b=k/unit;
   const double expansion=std::expm1(c/b);
-  const double scale=residual==0?std::fma(anchor,expansion,anchor):
-      anchor+std::fma(anchor,expansion,residual);
+  const double scale=residual==0?libm::fma(anchor,expansion,anchor):
+      anchor+libm::fma(anchor,expansion,residual);
   if(!(b>0 && scale>0 && std::isfinite(b) && std::isfinite(scale)))
     return {a,NAN,NAN,min,NAN,0,BurrStatus::IterationFailure};
   // Re-evaluate at the represented scale, rather than at the latent root.

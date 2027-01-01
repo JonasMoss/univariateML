@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../../core/libm.hpp"
 #include <cmath>
 #include <optional>
 
@@ -49,7 +50,7 @@ inline std::optional<LocationScale> from_median_iqr(MedianIQR input, double a, d
   if (!coordinates_detail::valid(input.median, input.iqr, a, b)) return std::nullopt;
   const auto q = coordinates_detail::standard(a, b);
   const long double scale = input.iqr / q.iqr;
-  const LocationScale out{static_cast<double>(std::fma(-scale, q.median, input.median)),
+  const LocationScale out{static_cast<double>(libm::fma(-scale, q.median, input.median)),
                           static_cast<double>(scale)};
   if (!coordinates_detail::valid(out.mu, out.sigma, a, b)) return std::nullopt;
   return out;
@@ -58,7 +59,7 @@ inline std::optional<LocationScale> from_median_iqr(MedianIQR input, double a, d
 inline std::optional<MedianIQR> to_median_iqr(LocationScale input, double a, double b) {
   if (!coordinates_detail::valid(input.mu, input.sigma, a, b)) return std::nullopt;
   const auto q = coordinates_detail::standard(a, b);
-  const MedianIQR out{static_cast<double>(std::fma(q.median, input.sigma, input.mu)),
+  const MedianIQR out{static_cast<double>(libm::fma(q.median, input.sigma, input.mu)),
                       static_cast<double>(input.sigma * q.iqr)};
   if (!coordinates_detail::valid(out.median, out.iqr, a, b)) return std::nullopt;
   return out;

@@ -1,5 +1,6 @@
 // A sufficient certificate for the attained Q=0 member.
 #pragma once
+#include "../../core/libm.hpp"
 #include "face_certificate.hpp"
 #include <algorithm>
 #include <cmath>
@@ -25,7 +26,7 @@ inline bool multiplicatively_symmetric(span x) {
     // The exponent guard also keeps any nonzero product residual well above
     // the binary64 underflow range, so equality of both parts is exact.
     if (!(p>std::ldexp(1.,-900) && p<std::ldexp(1.,900)))return false;
-    const double e=std::fma(a,b,-p);
+    const double e=libm::fma(a,b,-p);
     if (i==0) {product=p;residual=e;}
     else if (p!=product || e!=residual) return false;
   }

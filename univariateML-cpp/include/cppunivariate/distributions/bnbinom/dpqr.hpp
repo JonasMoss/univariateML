@@ -74,10 +74,10 @@ inline double unit_tail_product(int cells,double r,double a) {
     const double bottom=top+a,bottom_low=special::addition_residual(top,a,bottom)+top_low;
     const double f=top/bottom,next=out*f;
     if(!std::isnormal(f) || !(next>=0x1p-1000) || !std::isfinite(bottom)) return 0;
-    low+=(std::fma(-f,bottom,top)-f*bottom_low+top_low)/top+std::fma(out,f,-next)/next;
+    low+=(libm::fma(-f,bottom,top)-f*bottom_low+top_low)/top+libm::fma(out,f,-next)/next;
     out=next;
   }
-  return std::fma(out,low,out);
+  return libm::fma(out,low,out);
 }
 inline double log_mass(double x,double r,double a,double b) {
   return std::min(0.,special::count_tails::BetaNegativeBinomial<false>({x,0},r,a,b).log_mass(0));

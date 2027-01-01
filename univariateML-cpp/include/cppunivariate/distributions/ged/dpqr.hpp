@@ -205,8 +205,8 @@ inline Number add(Number a,Number b) {
 inline Number negative(Number a) {return {-a.high,-a.low};}
 inline Number multiply(Number a,Number b) {
  const double product=a.high*b.high;
- const double cross=std::fma(a.high,b.low,a.low*b.high);
- return normalize(product,std::fma(a.high,b.high,-product)+cross);
+ const double cross=libm::fma(a.high,b.low,a.low*b.high);
+ return normalize(product,libm::fma(a.high,b.high,-product)+cross);
 }
 inline Number divide(Number a,Number b) {
  const double q=a.high/b.high;

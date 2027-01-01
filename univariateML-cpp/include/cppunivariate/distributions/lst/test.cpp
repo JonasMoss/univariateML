@@ -564,7 +564,7 @@ TEST_CASE("lst: fused collapse comparison does not manufacture rational equality
   const std::vector<double> x{0,1,2,3};
   const double df=1./3;
   REQUIRE(df*3==1); // Rounded multiplication hides the negative exact exponent.
-  REQUIRE(std::fma(df,3.,-1.)<0);
+  REQUIRE(cppunivariate::libm::fma(df,3.,-1.)<0);
   const auto held=cppunivariate::lst_mle(mltest::as_span(x),1e-7,200,0,NAN,df);
   CHECK(held.status==cppunivariate::LstStatus::Unbounded);
   const auto joint=cppunivariate::lst_mle_fixed_df(mltest::as_span(x),df,1e-7,200);

@@ -6,6 +6,7 @@
 // solve supplies the start. A last step evaluates the tail residual with
 // two-word logarithms and the caller's own p, a and x.
 #pragma once
+#include "../core/libm.hpp"
 #include "compensated_log.hpp"
 #include "normal_mills.hpp"
 #include "tails.hpp"
@@ -348,7 +349,7 @@ inline Number log_quantile(const Target &t,Number a,double exponent=1) {
 inline double scaled_exponential(double scale,Number v) {
   if (std::isnan(v.high)) return kNaN;
   if (std::isfinite(v.high)) {
-    const double e=std::exp(v.high),factor=std::fma(e,v.low,e),result=scale*factor;
+    const double e=std::exp(v.high),factor=libm::fma(e,v.low,e),result=scale*factor;
     if (std::isnormal(e) && std::isnormal(result)) return result;
     v=two::add(natural_log({scale,0}),v);
     if (std::abs(v.high)<800) {
@@ -356,7 +357,7 @@ inline double scaled_exponential(double scale,Number v) {
       const int exponent=static_cast<int>(std::floor(v.high/0.6931471805599453+0.5));
       const Number r=two::add(v,two::negative(two::multiply(two::log_two(),{double(exponent),0})));
       const double m=std::exp(r.high);
-      return std::scalbn(std::fma(m,r.low,m),exponent);
+      return std::scalbn(libm::fma(m,r.low,m),exponent);
     }
   }
   return v.high<0?0:kPosInf;

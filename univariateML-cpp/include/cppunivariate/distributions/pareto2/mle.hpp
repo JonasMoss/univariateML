@@ -56,7 +56,7 @@ inline Pareto2Result pareto2_mle(span x, double min, double tol, int maxit, doub
         return point(n/sum,scale,0,64*std::numeric_limits<double>::epsilon()*(1+n+max_logratio));
       }
       const double rest=static_cast<double>(x.size()-zeros),k=static_cast<double>(zeros);
-      const double rounded=shape*rest,residual=std::fma(shape,rest,-k);
+      const double rounded=shape*rest,residual=libm::fma(shape,rest,-k);
       const int order=rounded<k?-1:rounded>k?1:residual<0?-1:residual>0?1:0;
       if(order<0)return {shape,scale,min,INFINITY,0,Pareto2Status::Unbounded};
       if(order==0) {

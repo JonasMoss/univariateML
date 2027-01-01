@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../core/maximizer_set.hpp"
 #include <algorithm>
 #include <vector>
@@ -14,7 +15,7 @@ struct Center {
   bool halved = false;
 
   double reflect(double location) const {
-    return halved ? std::fma(2., high, -location) + 2*low
+    return halved ? libm::fma(2., high, -location) + 2*low
                   : (high-location) + low;
   }
 };

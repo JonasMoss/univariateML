@@ -79,7 +79,7 @@ inline Result fit(span x,double p,double q,double c,double scale,double tol,int 
   for(double value:{p,q,c,scale})
     if(!std::isnan(value) && !(value>0 && std::isfinite(value)))return out;
   const bool free_q=std::isnan(q),free_scale=std::isnan(scale);
-  const double a_minus_one=std::fma(c,p,-1.);
+  const double a_minus_one=libm::fma(c,p,-1.);
   const auto nonexistence=[&](Status status,double ll) {
     out.status=status;out.logLik=ll;out.certified=true;return out;
   };
@@ -99,9 +99,9 @@ inline Result fit(span x,double p,double q,double c,double scale,double tol,int 
   const double n=x.size(),k=n-positive,b=c*q;
   out.status=Status::Numerical;
   if(free_scale) {
-    const double tail_low=std::fma(c,q,-b);
-    const double head=std::fma(b,positive,-k);
-    const double displacement=std::fma(tail_low,positive,head);
+    const double tail_low=libm::fma(c,q,-b);
+    const double head=libm::fma(b,positive,-k);
+    const double displacement=libm::fma(tail_low,positive,head);
     if(std::isfinite(b) && sign(displacement,std::abs(head)+positive*std::abs(tail_low))<0)
       return nonexistence(Status::Unbounded,INFINITY);
     if(head==0 && tail_low==0) {

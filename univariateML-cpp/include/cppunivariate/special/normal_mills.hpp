@@ -1,6 +1,7 @@
 // Natural-scale normal Mills ratio M(t)=Q(t)/phi(t) and its differences,
 // for convolutions whose two normal terms nearly cancel.
 #pragma once
+#include "../core/libm.hpp"
 #include "tails.hpp"
 #include <algorithm>
 #include <array>
@@ -12,8 +13,8 @@ inline double normal_mills(double t) {
   if (t<0) return 2.5066282746310005024*std::exp((0.5*t)*t)-normal_mills(-t);
   if (t<8) {
     // Restore the rounding of t*t, which exp would amplify.
-    const double square=t*t,low=std::fma(t,t,-square),e=std::exp(0.5*square);
-    return 2.5066282746310005024*std::fma(e,0.5*low,e)*normal_upper(t);
+    const double square=t*t,low=libm::fma(t,t,-square),e=std::exp(0.5*square);
+    return 2.5066282746310005024*libm::fma(e,0.5*low,e)*normal_upper(t);
   }
   double r=0;
   for (int k=t<30?80:16;k>=1;--k) r=k/(t+r);
@@ -54,6 +55,6 @@ inline double normal_upper_start(double log_tail) {
 inline double location_scale_sum(double location,double scale,double z,double low) {
   const double product=scale*z,sum=location+product;
   if (!std::isfinite(product) || !std::isfinite(sum)) return 2*(location/2+(scale/2)*z);
-  return sum+(addition_residual(location,product,sum)+(std::fma(scale,z,-product)+scale*low));
+  return sum+(addition_residual(location,product,sum)+(libm::fma(scale,z,-product)+scale*low));
 }
 } }

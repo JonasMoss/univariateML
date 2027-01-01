@@ -194,7 +194,7 @@ TEST_CASE("frechet: near-collapse exponent is evaluated without a rounded false 
  const double a=1./3.;
  // This double lies below the exact rational boundary; its ordinary
  // product by 3 rounds to 1, whereas fma retains the negative exponent.
- REQUIRE(std::fma(a,3.,-1.)<0);
+ REQUIRE(cppunivariate::libm::fma(a,3.,-1.)<0);
  const auto f=cppunivariate::frechet_mle(mltest::as_span(x),1e-10,100,NAN,a);
  CHECK(f.status==cppunivariate::FrechetStatus::InvalidData);
  CHECK(std::isinf(f.stop_detail.loglik_upper));
@@ -203,7 +203,7 @@ TEST_CASE("frechet: near-collapse exponent is evaluated without a rounded false 
 TEST_CASE("frechet: the double above the collapse ratio is not classified as nonexistence") {
  const std::vector<double> x{0,1,2,3};
  const double a=std::nextafter(1./3.,1.);
- REQUIRE(std::fma(a,3.,-1.)>0);
+ REQUIRE(cppunivariate::libm::fma(a,3.,-1.)>0);
  const auto f=cppunivariate::frechet_mle(mltest::as_span(x),1e-10,100,NAN,a);
  CHECK(f.status!=cppunivariate::FrechetStatus::InvalidData);
  CHECK(f.status!=cppunivariate::FrechetStatus::NoMLE);

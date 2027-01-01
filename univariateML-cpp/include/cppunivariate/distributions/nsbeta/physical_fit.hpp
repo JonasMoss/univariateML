@@ -62,8 +62,8 @@ inline BetaResult joint_fit(span x, double lo, double hi, double tol, int maxit,
     transformed_detail::Sum divergence, angular, magnitude;
     for (double v : x) {
       const double offset = scale*v-scale*anchor;
-      const double u = std::fma(offset/left,ratio_left,shift_left);
-      const double w = std::fma(-offset/right,ratio_right,shift_right);
+      const double u = libm::fma(offset/left,ratio_left,shift_left);
+      const double w = libm::fma(-offset/right,ratio_right,shift_right);
       double lu, lw;
       if (u < -.5 || w < -.5) {
         const auto logs = special::interval_log_coordinates(v,lo,hi);
@@ -197,14 +197,14 @@ inline BetaResult joint_fit(span x, double lo, double hi, double tol, int maxit,
     const double origin = pass == 0 ? start : gap;
     if (!(width_eta>0 && std::isfinite(width_eta))) break;
     const auto centered = [&](double z, double& f, double& df) {
-      const bool ok = profile(std::fma(width_eta,z,origin),f,df);
+      const bool ok = profile(libm::fma(width_eta,z,origin),f,df);
       df *= width_eta;
       return ok;
     };
     const auto root = beta_detail::decreasing_root(centered,0,1,1,
         -700/width_eta,700/width_eta,budget,step/width_eta);
     if (!root.ok) break;
-    gap = std::fma(width_eta,root.t,origin);
+    gap = libm::fma(width_eta,root.t,origin);
     if (!profile(gap,score,derivative)) break;
     if (resolution() >= width_eta*.99) {
       if (check(gap,t,4*width_eta,tol/4)) {

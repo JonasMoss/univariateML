@@ -1,6 +1,7 @@
 // Sums of (k+v)^(-s) exp(-omega*k) on integer intervals. Also used by
 // finite Zipf--Mandelbrot. No allocation proportional to support.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/precision.hpp"
 #include "../../special/special.hpp"
 #include <algorithm>
@@ -24,10 +25,10 @@ struct Law {
       // log(1+x)-x, with cancellation removed near a concentrated mode.
       Real f = -Real(1)/24;
       for (int i=23; i>=2; --i) f = (i%2 ? Real(1) : Real(-1))/i + x*f;
-      return std::fma(-s*x,x*f,std::fma(-omega,t,-s)*x);
+      return libm::fma(-s*x,x*f,libm::fma(-omega,t,-s)*x);
     }
     const Real lr = x<-.5 ? std::log(k+v)-std::log(t) : std::log1p(x);
-    return std::fma(-s,lr,-omega*(k-r));
+    return libm::fma(-s,lr,-omega*(k-r));
   }
   Real peak(Real l, Real h) const {
     if (s>=0) return l;
@@ -71,7 +72,7 @@ inline void block(Moments& z, Law law, Real anchor, Real base, Real c, Real n) {
   const Real weight=n*std::exp(law.relative(c,anchor));
   if (weight==0) return;
   const Real t=c+law.v, half=n/2, h=half/t;
-  const Real a=std::fma(-law.omega,t,-law.s)*h, b=-law.omega*half*h;
+  const Real a=libm::fma(-law.omega,t,-law.s)*h, b=-law.omega*half*h;
   const Real y0=need==Need::Shift ? (c-1)/t : (c-base)/base;
   const Real l0=std::abs(c-base)<(base+law.v)/2 ?
     std::log1p((c-base)/(base+law.v)) : std::log(t)-std::log(base+law.v);
@@ -134,7 +135,7 @@ inline Moments sum(Law law, Real lo, Real hi, Real base=1) {
       const Real remaining=dir*(end-k)+1;
       if (remaining<1) break;
       const Real t=k+law.v;
-      const Real slope=std::fma(law.omega,t,law.s)/t;
+      const Real slope=libm::fma(law.omega,t,law.s)/t;
       if (i>0 && (i%8==0 || t>300)) {
         // The outward ratio is bounded by exp(-decay). For cutoff
         // moments absorb a quadratic growth envelope as well.

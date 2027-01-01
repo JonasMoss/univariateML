@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/precision.hpp"
 #include <algorithm>
@@ -42,8 +43,8 @@ inline Result held_rate(double n,double k,double S,double pi,int maxit,
     if(t==v)return {INFINITY,0};
     // Use the residuals of n*t and k*t directly, eliminating the rounding
     // of S/n and S/k in the two near-endpoint logarithms.
-    const auto a=std::log(std::fma(static_cast<CPPUNIV_EXTENDED_REAL>(n),t,-S));
-    const auto b=std::log(std::fma(static_cast<CPPUNIV_EXTENDED_REAL>(-k),t,S));
+    const auto a=std::log(libm::fma(static_cast<CPPUNIV_EXTENDED_REAL>(n),t,-S));
+    const auto b=std::log(libm::fma(static_cast<CPPUNIV_EXTENDED_REAL>(-k),t,S));
     const auto c=std::log(static_cast<CPPUNIV_EXTENDED_REAL>(pi));
     const auto d=std::log1p(-static_cast<CPPUNIV_EXTENDED_REAL>(pi));
     const auto error=8*std::numeric_limits<CPPUNIV_EXTENDED_REAL>::epsilon()*

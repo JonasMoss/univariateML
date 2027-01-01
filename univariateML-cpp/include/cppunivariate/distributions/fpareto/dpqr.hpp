@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include "../../special/beta_tails.hpp"
 #include <cmath>
@@ -9,7 +10,7 @@ inline double dfpareto(double x,double shape1,double shape2,double shape3,double
  if(!(shape1>0 && shape2>0 && shape3>0 && scale>0) || !std::isfinite(min) || !std::isfinite(scale) || !(std::isfinite(shape1)&&std::isfinite(shape2)&&std::isfinite(shape3)) || std::isnan(x)) return std::numeric_limits<double>::quiet_NaN();
  if(x<min || x==inf) return log ? -inf : 0;
  const double c=std::log(shape2)-std::log(scale)-cppunivariate::special::log_beta_positive(shape3,shape1);
- const double power=std::fma(shape2,shape3,-1.0);
+ const double power=libm::fma(shape2,shape3,-1.0);
  if(x==min) {const double ll=power<0 ? inf : (power>0 ? -inf : c); return log ? ll : std::exp(ll);}
  const double z=special::log_shifted_positive_ratio(x,min,scale),t=shape2*z;
  double centered;

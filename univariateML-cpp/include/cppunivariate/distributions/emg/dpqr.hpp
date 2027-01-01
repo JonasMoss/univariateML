@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include "../../special/normal_mills.hpp"
 #include "../../core/precision.hpp"
@@ -79,8 +80,8 @@ inline Tail lower_tail(double z,double a) {
   if (z<=1) {
     // phi(z)*(M(-z)-M(a-z)).
     const double mass=special::normal_mills_difference(-z,a);
-    const double square=z*z,low=std::fma(z,z,-square),e=std::exp(-0.5*square);
-    const double value=0.39894228040143267794*mass*std::fma(e,-0.5*low,e);
+    const double square=z*z,low=libm::fma(z,z,-square),e=std::exp(-0.5*square);
+    const double value=0.39894228040143267794*mass*libm::fma(e,-0.5*low,e);
     return {std::isnormal(e) && std::isnormal(value)?value:0,
         (std::log(mass)-0.91893853320467274178)-(0.5*z)*z,mass/(a*special::normal_mills(a-z))};
   }
@@ -100,13 +101,13 @@ inline Tail upper_tail(double z,double a) {
     // exp(-a*(z-a/2))*(Phi(z-a)+phi(z-a)*M(z)).
     const double d=z-a,below=1-special::normal_upper(std::min(d,37.0));
     const double mass=below+0.39894228040143267794*std::exp(-0.5*d*d)*special::normal_mills(z);
-    const double v=z-a/2,h=a*v,e=std::exp(-h),value=mass*std::fma(e,-std::fma(a,v,-h),e);
+    const double v=z-a/2,h=a*v,e=std::exp(-h),value=mass*libm::fma(e,-libm::fma(a,v,-h),e);
     return {std::isnormal(e) && std::isnormal(value)?value:0,std::log(mass)-h,mass/(a*below)};
   }
   // phi(z)*(M(z)+M(a-z)).
   const double shifted=special::normal_mills(a-z),mass=special::normal_mills(z)+shifted;
-  const double square=z*z,low=std::fma(z,z,-square),e=std::exp(-0.5*square);
-  const double value=0.39894228040143267794*mass*std::fma(e,-0.5*low,e);
+  const double square=z*z,low=libm::fma(z,z,-square),e=std::exp(-0.5*square);
+  const double value=0.39894228040143267794*mass*libm::fma(e,-0.5*low,e);
   return {std::isnormal(e) && std::isnormal(value)?value:0,
       (std::log(mass)-0.91893853320467274178)-(0.5*z)*z,mass/(a*shifted)};
 }
@@ -148,7 +149,7 @@ inline double qemg(double p,double mu,double sigma,double lambda,bool lower_tail
   if (relative<=.001 && std::isfinite(exponential_mean) && normal<=.02) {
     const double central=special::normal_quantile(p,lower_tail,log_p),center=mu+exponential_mean;
     if (std::abs(central)<=.01) {
-      candidate=std::fma(sigma,central,center)+special::addition_residual(mu,exponential_mean,center);
+      candidate=libm::fma(sigma,central,center)+special::addition_residual(mu,exponential_mean,center);
       candidate_error=8*(sigma*relative)*relative*(std::abs(central)+relative);
     }
   }

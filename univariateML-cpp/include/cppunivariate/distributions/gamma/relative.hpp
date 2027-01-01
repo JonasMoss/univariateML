@@ -5,6 +5,7 @@
 // the spread v_i itself when the sample is near-constant. The two quantities a
 // gamma fit needs are functions of the offsets alone.
 #pragma once
+#include "../../core/libm.hpp"
 #include "mle.hpp"
 #include <cmath>
 #include <vector>
@@ -74,7 +75,7 @@ inline DD dd_add(DD a, DD b) {
   return quick_sum(u.hi, t.lo + u.lo);
 }
 inline DD dd_neg(DD a) { return {-a.hi, -a.lo}; }
-inline DD two_prod(double a, double b) { const double p = a * b; return {p, std::fma(a, b, -p)}; }
+inline DD two_prod(double a, double b) { const double p = a * b; return {p, libm::fma(a, b, -p)}; }
 inline DD dd_div_d(DD a, double b) {
   const double q1 = a.hi / b;
   DD r = dd_add(a, dd_neg(two_prod(q1, b)));

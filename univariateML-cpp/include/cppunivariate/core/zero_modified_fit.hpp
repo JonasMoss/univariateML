@@ -1,5 +1,6 @@
 // Zero-modified likelihood = Bernoulli zero indicator + positive conditional law.
 #pragma once
+#include "libm.hpp"
 #include "work_budget.hpp"
 #include "discrete_stop.hpp"
 #include "../distributions/pois/ztpois_mle.hpp"
@@ -13,7 +14,7 @@ struct ModifiedResult { double lambda, size, prob, p0, logLik; int iterations; M
 // FMA gives the residual of the rounded count ratio without first rounding
 // the product. The public probability coordinate has unit accuracy scale.
 inline bool zero_fraction_accurate(double zeros,double n,double p0,double tol,StopDetail& detail) {
-  const double residual=std::abs(std::fma(-p0,n,zeros));
+  const double residual=std::abs(libm::fma(-p0,n,zeros));
   if(residual==0)return true;
   const double error=std::nextafter(residual/n,INFINITY);
   if(error<=tol)return true;

@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "tpois_profile.hpp"
 #include "../../special/tails.hpp"
 #include "../../special/compensated_log.hpp"
@@ -71,7 +72,7 @@ inline double probability_log_ratio(double k,double parameter,double size) {
 }
 // Cells x with below<x<=hi. The open lower end stays exact above 2^53.
 inline RelativeMass probability_mass(double parameter,double below,double hi,double size) {
- const double lo=below+1,centre=size<0?parameter:std::fma(size,parameter,parameter);
+ const double lo=below+1,centre=size<0?parameter:libm::fma(size,parameter,parameter);
  const double mode=std::floor(std::max(lo,std::min(hi,centre)));
  if(!std::isfinite(mode))return {0,0,false};
  const bool dense=mode>=kDenseCounts,open=dense && centre<=below;

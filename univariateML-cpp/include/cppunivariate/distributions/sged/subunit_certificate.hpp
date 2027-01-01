@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 // Included within sged_cert_detail. Compact-domain certificate for held mean
 // and asymmetric subunit shapes; see README.md for bounds and arithmetic scope.
 inline SgedResult subunit_scale_fit(span x,double tol,int maxit,double mean,double nu,double xi) {
@@ -34,7 +35,7 @@ inline SgedResult subunit_scale_fit(span x,double tol,int maxit,double mean,doub
   const auto residual=[](const Term& a,double r) {
     // The algebraic knot is exact in these coordinates; cancellation in the
     // public density is separately checked before a candidate can be returned.
-    return r==a.knot?0:std::fma(a.b,r,1.);
+    return r==a.knot?0:libm::fma(a.b,r,1.);
   };
   const auto weight=[&](double z){return k*std::exp((z>0)==(shift>0)?-wx:wx);};
   std::int64_t work=0;

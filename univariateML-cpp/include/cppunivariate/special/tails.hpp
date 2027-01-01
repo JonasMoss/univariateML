@@ -104,7 +104,7 @@ inline double log_product(double a, double b) {
   const double product = a * b;
   if (!std::isnormal(product)) return std::log(a) + std::log(b);
   if (std::abs(product-1) < 0.5)
-    return std::log1p((product-1) + std::fma(a, b, -product));
+    return std::log1p((product-1) + libm::fma(a, b, -product));
   return std::log(product);
 }
 
@@ -119,9 +119,9 @@ inline double ratio_power(double a, double b, double k) {
   if (a < 0x1p-900 && b < 0x1p-900) { a *= 0x1p200; b *= 0x1p200; }
   const double ratio = a / b;
   if (std::isnormal(ratio)) {
-    const double low = std::fma(-ratio, b, a) / b / ratio;
+    const double low = libm::fma(-ratio, b, a) / b / ratio;
     const double value = libm::pow(ratio, k);
-    const double result = std::fma(value, std::expm1(k * low), value);
+    const double result = libm::fma(value, std::expm1(k * low), value);
     // A large correction would cancel against value; the logs do not.
     if (std::abs(k * low) < 0.5 && std::isnormal(value) && std::isnormal(result)) return result;
   }
@@ -131,9 +131,9 @@ inline double ratio_power(double a, double b, double k) {
 inline double root_power(double x, double k) {
   const double inverse = 1 / k;
   if (std::isnormal(inverse)) {
-    const double low = std::fma(-inverse, k, 1.0) / k;
+    const double low = libm::fma(-inverse, k, 1.0) / k;
     const double value = libm::pow(x, inverse);
-    const double result = std::fma(value, std::expm1(low * std::log(x)), value);
+    const double result = libm::fma(value, std::expm1(low * std::log(x)), value);
     if (std::isnormal(result)) return result;
   }
   return libm::exp(std::log(x) / k);
@@ -142,7 +142,7 @@ inline double root_power(double x, double k) {
 inline double exp_quotient(double a, double b) {
   const double v = a / b, value = libm::exp(v);
   if (!std::isnormal(value) || !std::isnormal(v)) return value;
-  return std::fma(value, std::fma(-v, b, a) / b, value);
+  return libm::fma(value, libm::fma(-v, b, a) / b, value);
 }
 // scale*exp(v), falling back to log(scale)+v outside the normal range.
 inline double scaled_exp(double scale, double v) {
@@ -160,7 +160,7 @@ inline double power_tail_exp(double u, double k) {
   const double s = 1 + u, low = u > 1 ? 1 - (s - u) : u - (s - 1);
   const double value = libm::pow(s, -k), correction = -k * low / s;
   if (!(std::abs(correction) < 0.5) || !std::isnormal(value)) return libm::exp(-k * std::log1p(u));
-  return std::fma(value, std::expm1(correction), value);
+  return libm::fma(value, std::expm1(correction), value);
 }
 // Low part of an addition (FastTwoSum with magnitude ordering).
 inline double addition_residual(double a, double b, double sum) {
@@ -184,7 +184,7 @@ inline double shifted_scaled_exp(double location, double scale, double displacem
   const double center=location+scale;
   const double offset=std::expm1(displacement);
   if (displacement>=-0.6931471805599453 && std::isfinite(center) && std::isfinite(offset))
-    return std::fma(scale,offset,center)+addition_residual(location,scale,center);
+    return libm::fma(scale,offset,center)+addition_residual(location,scale,center);
   return location+libm::exp(std::log(scale)+displacement);
 }
 // Do not underflow log_power/power before multiplying by a huge scale.
@@ -198,7 +198,7 @@ inline double shifted_scaled_power_quantile(double location,double scale,
       if (log_power==0) return center+low;
       const double ratio=scale/power;
       if (ratio>=std::numeric_limits<double>::min() && std::isfinite(ratio))
-        return std::fma(ratio,log_power,center)+low;
+        return libm::fma(ratio,log_power,center)+low;
       const double offset=std::copysign(libm::exp(std::log(scale)+std::log(std::abs(log_power))-std::log(power)),log_power);
       return (center+offset)+low;
     }
@@ -210,7 +210,7 @@ inline double centered_interval_quantile(double lo, double hi, double offset) {
   const double a=lo*0.5, b=hi*0.5, center=a+b, radius=b-a;
   const double low=addition_residual(a,b,center);
   const double radius_low=addition_residual(b,-a,radius);
-  const double value=std::fma(radius,2*offset,center)+(low+radius_low*(2*offset));
+  const double value=libm::fma(radius,2*offset,center)+(low+radius_low*(2*offset));
   return std::isnan(value)?value:std::max(lo,std::min(hi,value));
 }
 // Stable log(1+exp(x)) and its logarithm, including underflowed exp(x).
@@ -270,7 +270,7 @@ inline double support_residual(double x, double location, double scale, double s
   if (std::abs(shape*d) < 1e290 && scale > 1e-250 && scale < 1e290) {
     const double v = d-x;
     const double error = (x-(d-v))-(location+v);
-    return (std::fma(shape,d,scale)+shape*error)/scale;
+    return (libm::fma(shape,d,scale)+shape*error)/scale;
   }
   int ed = 0, es = 0, ec = 0, halved = 0;
   if (!std::isfinite(d)) { x /= 2; location /= 2; d = x-location; halved = 1; }
@@ -279,7 +279,7 @@ inline double support_residual(double x, double location, double scale, double s
   const int k = ed + es - ec + halved;
   if (md == 0 || k < -200) return 1;
   if (k > 1020) return std::copysign(kPosInf, ms*md);
-  return (std::fma(ms, std::ldexp(md, k), mc) + ms*std::ldexp(error, k-ed))/mc;
+  return (libm::fma(ms, std::ldexp(md, k), mc) + ms*std::ldexp(error, k-ed))/mc;
 }
 // log(1+shape*z)/shape for z=(x-location)/scale, continued to z at shape=0.
 // The caller has checked that the support residual is positive.
@@ -405,7 +405,7 @@ inline double gamma_log_density_positive(double x,double shape,double scale) {
   int scale_exponent=0, shape_exponent=0;
   const double ms=std::frexp(scale,&scale_exponent);
   const double mk=std::frexp(shape,&shape_exponent);
-  const double mean=ms*mk, low=std::fma(ms,mk,-mean);
+  const double mean=ms*mk, low=libm::fma(ms,mk,-mean);
   const double normalized=std::scalbn(x,-(scale_exponent+shape_exponent));
   double penalty;
   if (normalized>=mean*0.5 && normalized<=mean*2) {
@@ -444,7 +444,7 @@ inline double log_beta_positive(double a, double b) {
 // All products are bounded by one after power-of-two normalization.
 inline double beta_center_residual(double x,double a,double b) {
   const double p=x*a, q=x*b;
-  const std::array<double,5> terms{{p,std::fma(x,a,-p),q,std::fma(x,b,-q),-a}};
+  const std::array<double,5> terms{{p,libm::fma(x,a,-p),q,libm::fma(x,b,-q),-a}};
   std::array<double,6> expansion{};
   std::size_t length=0;
   for (double term:terms) {
@@ -519,7 +519,7 @@ inline double affine_beta_log_density_positive(double x,double a,double b,double
   std::size_t length=0;
   for(std::size_t k=0;k<4;++k) {
     const double product=first[k]*second[k];
-    const std::array<double,2> pieces{{product,std::fma(first[k],second[k],-product)}};
+    const std::array<double,2> pieces{{product,libm::fma(first[k],second[k],-product)}};
     for(double piece:pieces) {
       double carry=piece;
       for(std::size_t i=0;i<length;++i) {
@@ -781,18 +781,18 @@ inline Number add(Number a, Number b) {
 inline Number multiply(Number a, Number b) {
   const double high = a.high * b.high;
   if (!std::isfinite(high) || high == 0) return {high, 0};
-  return renormalize(high, std::fma(a.high, b.high, -high) + (a.high * b.low + a.low * b.high));
+  return renormalize(high, libm::fma(a.high, b.high, -high) + (a.high * b.low + a.low * b.high));
 }
 inline Number divide(Number a, Number b) {
   const double high = a.high / b.high;
   if (!std::isfinite(high) || high == 0) return {high, 0};
-  const double residual = std::fma(-high, b.high, a.high) + (a.low - high * b.low);
+  const double residual = libm::fma(-high, b.high, a.high) + (a.low - high * b.low);
   return renormalize(high, residual / b.high);
 }
 inline Number root(Number a) {
   const double high = std::sqrt(a.high);
   if (!std::isfinite(high) || high == 0) return {high, 0};
-  return renormalize(high, (std::fma(-high, high, a.high) + a.low) / (2 * high));
+  return renormalize(high, (libm::fma(-high, high, a.high) + a.low) / (2 * high));
 }
 inline Number log_two() { return {0.69314718055994530942, 2.3190468138462995584e-17}; }
 // 2*atanh(z), |z| <= 0.172. The omitted terms are below 1e-20 relative.
@@ -991,7 +991,7 @@ inline double normal_log_upper(double z) {
 // Natural upper normal tail for 0<=z<37.5, with z/sqrt(2)'s rounding restored.
 inline double normal_upper(double z) {
   constexpr double root = 0.7071067811865476, root_low = -4.833646656726457e-17;
-  const double y = z * root, error = std::fma(z, root, -y) + z * root_low;
+  const double y = z * root, error = libm::fma(z, root, -y) + z * root_low;
   return 0.5 * std::erfc(y) - libm::exp(-y * y) * error * 0.56418958354775628695;
 }
 // exp(log(p)) - 1/2 near the median, with the residual of binary64 log(2).
@@ -1006,7 +1006,7 @@ inline Number root_two_pi() { return {2.5066282746310007, -1.8328579980459167e-1
 // exp(-z^2/2)/sqrt(2*pi).
 inline Number normal_density(double z) {
   const double square = 0.5 * z * z;
-  return divide(exp({-square, -std::fma(0.5 * z, z, -square)}), root_two_pi());
+  return divide(exp({-square, -libm::fma(0.5 * z, z, -square)}), root_two_pi());
 }
 // Phi(z)-1/2 over the density for 0<=z<=3, by its positive series.
 inline Number normal_central_ratio(double z) {
@@ -1031,7 +1031,7 @@ inline NormalUpper normal_upper_tail(double z) {
   for (int k = 10 + static_cast<int>(650 / (z * z)); k >= 2; --k) r = k / (z + r);
   const Number hazard = add({z, 0}, divide({1, 0}, sum(z, r)));
   const double square = (0.5 * z) * z;
-  const Number exponent{-square, -std::fma(0.5 * z, z, -square)};
+  const Number exponent{-square, -libm::fma(0.5 * z, z, -square)};
   return {add(add(exponent, negative(log_root_two_pi())), negative(log(hazard))), hazard.high};
 }
 // z with Phi(z)-1/2 = d, 0<=d<=0.3, relatively accurate at zero.
@@ -1157,7 +1157,7 @@ inline LogTails gamma_log_tails(double lx, double a, double supplied_x=kNaN) {
 inline LogTails gamma_centered_physical_tails(double x,double a,double scale) {
   int es=0,ea=0;
   const double ms=std::frexp(scale,&es),ma=std::frexp(a,&ea);
-  const double mean=ms*ma, low=std::fma(ms,ma,-mean);
+  const double mean=ms*ma, low=libm::fma(ms,ma,-mean);
   const double normalized=std::scalbn(x,-(es+ea));
   double lr;
   if(normalized>=mean*0.5 && normalized<=mean*2)
@@ -1172,7 +1172,7 @@ inline bool gamma_laplace_tails(double x,double a,double scale,LogTails &answer)
   if(a<1 || !(x>0) || !std::isfinite(x)) return false;
   int es=0,ea=0;
   const double ms=std::frexp(scale,&es), ma=std::frexp(a,&ea);
-  const double mean=ms*ma, low=std::fma(ms,ma,-mean);
+  const double mean=ms*ma, low=libm::fma(ms,ma,-mean);
   const double normalized=std::scalbn(x,-(es+ea));
   if(!std::isfinite(normalized)) return false;
   const double one_scale=std::scalbn(ms,-ea);

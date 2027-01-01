@@ -158,7 +158,7 @@ inline CmpMoments euler_maclaurin(double eta, double nu, double tol, CmpWorkLedg
     CPPUNIV_EXTENDED_REAL z=std::exp(lm);
 #ifdef BOOST_MATH_NO_LONG_DOUBLE_MATH_FUNCTIONS
     // Recover the quotient's rounding error before exponentiation.
-    z*=std::exp(std::fma(-lm,n,static_cast<CPPUNIV_EXTENDED_REAL>(eta))/n);
+    z*=std::exp(libm::fma(-lm,n,static_cast<CPPUNIV_EXTENDED_REAL>(eta))/n);
 #endif
     const CPPUNIV_EXTENDED_REAL sigma=std::sqrt(z/n), radius=16, pi=std::acos(-CPPUNIV_EXTENDED_LITERAL(1.,1.L));
     if (!(z > CPPUNIV_EXTENDED_LITERAL(1e6,1e6L) && sigma >= CPPUNIV_EXTENDED_LITERAL(1e3,1e3L) && radius*sigma < z/2) || !std::isfinite(z)) return out;
@@ -323,7 +323,7 @@ inline CmpMoments cmp_moments(double eta, double nu, CmpWorkLedger& ledger,
                 // Retain the low part of log(2) and the log-weight sum.
                 const double log2_lo=2.3190468138462995584e-17;
                 const double product=n*dr;
-                const double product_error=std::fma(n,dr,-product)+n*log2_lo;
+                const double product_error=libm::fma(n,dr,-product)+n*log2_lo;
                 cmp_detail::Sums::compensated(lw,lw_correction,direction*e);
                 cmp_detail::Sums::compensated(lw,lw_correction,-direction*product);
                 cmp_detail::Sums::compensated(lw,lw_correction,-direction*product_error);

@@ -1,4 +1,5 @@
 #pragma once
+#include "libm.hpp"
 #include "span.hpp"
 #include <algorithm>
 #include <cmath>
@@ -17,7 +18,7 @@ inline Pair add(Pair a,Pair b) {
 }
 inline Pair neg(Pair a) { return {-a.hi,-a.lo}; }
 inline Pair mul(Pair a,Pair b) {
-  const double p=a.hi*b.hi,e=std::fma(a.hi,b.hi,-p)+a.hi*b.lo+a.lo*b.hi;
+  const double p=a.hi*b.hi,e=libm::fma(a.hi,b.hi,-p)+a.hi*b.lo+a.lo*b.hi;
   return add({p,0},{e,a.lo*b.lo});
 }
 inline Pair div(Pair a,Pair b) {

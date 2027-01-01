@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/special.hpp"
 #include <cmath>
 #include <algorithm>
@@ -58,20 +59,20 @@ inline double qslash(double p,double mu=0,double sigma=1,bool lower_tail=true,bo
   if(!(std::isfinite(mu)&&std::isfinite(sigma)&&sigma>0)||std::isnan(p)||(log_p?p>0:p<0||p>1))return special::kNaN;
   constexpr double c=0.39894228040143267794;
   const double offset=special::probability_offset(p,log_p)*(lower_tail?1.0:-1.0), distance=std::abs(offset);
-  if (distance<1e-4) { const double y=offset*5.0132565492620010048,y2=y*y; return std::fma(sigma,y*(1+y2/12+y2*y2/80),mu); }
+  if (distance<1e-4) { const double y=offset*5.0132565492620010048,y2=y*y; return libm::fma(sigma,y*(1+y2/12+y2*y2/80),mu); }
   const bool left=offset<0;
   const double sign=left?-1.0:1.0;
   const double small=special::smaller_probability(p,left,lower_tail,log_p);
   if (small<=c/8.5) {
     // The tail is c/w. Spread the factors when 1/small leaves the normal range.
-    if (std::isnormal(small)) return std::fma(sign*sigma,c/small,mu);
+    if (std::isnormal(small)) return libm::fma(sign*sigma,c/small,mu);
     if (log_p && left==lower_tail) {
       if (p==special::kNegInf) return sign*special::kPosInf;
       const double root=std::exp(-0.25*p);
-      return std::fma(sign*root,((root*sigma)*root)*(c*root),mu);
+      return libm::fma(sign*root,((root*sigma)*root)*(c*root),mu);
     }
     if (small==0) return sign*special::kPosInf;
-    return std::fma(sign*(c/std::scalbn(small,100)),std::scalbn(sigma,100),mu);
+    return libm::fma(sign*(c/std::scalbn(small,100)),std::scalbn(sigma,100),mu);
   }
   // Halley steps on the density scale: cubic, so a step below 1e-6 is the last.
   double w=distance*5.0132565492620010048;
@@ -82,7 +83,7 @@ inline double qslash(double p,double mu=0,double sigma=1,bool lower_tail=true,bo
     w=std::max(w*0.5,w+step);
     if (std::abs(step)<=1e-6*w) break;
   }
-  return std::fma(sign*sigma,w,mu);
+  return libm::fma(sign*sigma,w,mu);
 }
 template <typename Rng> inline double rslash(Rng& rng,double mu=0,double sigma=1) {if(!std::isfinite(mu)||!std::isfinite(sigma)||sigma<=0)return special::kNaN;return mu+sigma*rng.rnorm()/rng.runif(0,1);}
 }

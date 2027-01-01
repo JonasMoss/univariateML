@@ -165,7 +165,7 @@ inline Fit fit(span x, bool inverse, double tol, int maxit) {
 
   // theta = c * exp(sigma * mu), mu = rbar + z / alpha, rounded once: c * (1 + t) = fma(c, t, c).
   const Real mu_exact = static_cast<Real>(P.rbar) + root.z / alpha;
-  const double scale = std::fma(P.c, static_cast<double>(std::expm1(P.sigma * mu_exact)), P.c);
+  const double scale = libm::fma(P.c, static_cast<double>(std::expm1(P.sigma * mu_exact)), P.c);
   if (!(scale > 0) || !std::isfinite(scale) || !std::isfinite(alpha)) return out;
   const double spacing = std::nextafter(scale, INFINITY) - scale;
   if (spacing > tol * scale) return out;

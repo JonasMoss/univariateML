@@ -164,7 +164,7 @@ inline Result fit(span x, bool student, double fm, double fs, double fn, double 
   // table incorrectly excludes this path (its own experiment exhibits it).
   double critical_loglik=NAN;
   if(student && (!hs || !hn)) {
-    const double exponent=std::fma(hn?fn:2.,static_cast<double>(x.size()-k),-static_cast<double>(k));
+    const double exponent=libm::fma(hn?fn:2.,static_cast<double>(x.size()-k),-static_cast<double>(k));
     if(exponent<0){out.status=3;return out;}
     if(exponent==0) {
       if(!(hm && hs && hx && !hn)){out.status=4;return out;}

@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/fixed_uint.hpp"
 #include "dpqr.hpp"
 #include "../../core/span.hpp"
@@ -17,7 +18,7 @@ inline bool endpoint_spike(span x,double lambda,double mu) {
   const auto diverges=[&](double knot) {
     if (!std::isnan(mu) && mu!=knot) return false;
     const std::size_t hits=std::count(x.begin(),x.end(),knot);
-    return std::fma(lambda,double(x.size()-hits),double(hits))>0;
+    return libm::fma(lambda,double(x.size()-hits),double(hits))>0;
   };
   return diverges(*bounds.first) || diverges(*bounds.second);
 }

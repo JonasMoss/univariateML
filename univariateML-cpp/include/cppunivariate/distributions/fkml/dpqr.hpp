@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "coordinates.hpp"
 #include <algorithm>
 #include <cmath>
@@ -34,14 +35,14 @@ inline long double quantile(long double lu, long double lv, long double mu,
     return 2 * (mu / 2 - std::exp(ld - std::log(2.0L)));
   }
   if (a > 0 && a * lu < -1) {
-    const long double endpoint = std::fma(a, mu, -sigma) / a;
+    const long double endpoint = libm::fma(a, mu, -sigma) / a;
     if (endpoint == 0 && a * lu < -600)
       return std::exp(std::log(mu) + a * lu) + std::exp(std::log(sigma) + lu);
     if (!std::isfinite(endpoint))
-      return std::fma(sigma, transform(lu, a) - transform(lv, b), mu);
-    return std::fma(sigma, std::exp(a * lu) / a - transform(lv, b), endpoint);
+      return libm::fma(sigma, transform(lu, a) - transform(lv, b), mu);
+    return libm::fma(sigma, std::exp(a * lu) / a - transform(lv, b), endpoint);
   }
-  return std::fma(sigma, transform(lu, a) - transform(lv, b), mu);
+  return libm::fma(sigma, transform(lu, a) - transform(lv, b), mu);
 }
 
 struct Inverse {
@@ -82,7 +83,7 @@ inline Inverse inverse(long double x, long double mu, long double sigma,
   // Capture the low word of x-mu before testing the support boundary.
   const long double v = delta - x;
   const long double low = (x - (delta - v)) - (mu + v);
-  const long double residual = a > 0 ? std::fma(a, delta, sigma) + a * low : sigma;
+  const long double residual = a > 0 ? libm::fma(a, delta, sigma) + a * low : sigma;
   const long double gap = residual / sigma;
   if (residual > 0 && gap < std::numeric_limits<long double>::min()) {
     // gap = exp(-a*t) + a*exp(-t)*(1+O(exp(-t))).
@@ -134,7 +135,7 @@ inline double qfkml(double p, double mu=0, double sigma=1,
       (log_p ? p > 0 : (p < 0 || p > 1)))
     return std::numeric_limits<double>::quiet_NaN();
   if (!log_p && p == 0.5)
-    return std::fma(sigma, fkml::coordinates_detail::shift(a, b), mu);
+    return libm::fma(sigma, fkml::coordinates_detail::shift(a, b), mu);
   const long double prob = p;
   const long double lu = log_p ? prob : std::log(prob);
   const long double lv = log_p ? fkml_detail::complement(lu) : std::log1p(-prob);

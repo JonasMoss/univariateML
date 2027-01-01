@@ -45,7 +45,7 @@ inline LogMoment first_moment(CensoredData x,double scale,const std::vector<doub
   if(factors.size()!=2)return out;
   int ea=0,eb=0,es=0;
   const double a=std::frexp(factors[0],&ea),b=std::frexp(factors[1],&eb),s=std::frexp(scale,&es);
-  const double p=a*b,pe=std::fma(a,b,-p),q=s*s,qe=std::fma(s,s,-q);
+  const double p=a*b,pe=libm::fma(a,b,-p),q=s*s,qe=libm::fma(s,s,-q);
   const int exponent=ea+eb-2*es;
   if(std::abs(exponent)<=2) {
     // Error-free expansion of the difference between the exact products.

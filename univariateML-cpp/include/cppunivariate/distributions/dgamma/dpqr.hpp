@@ -25,7 +25,7 @@ inline double dgamma_logtail(double t,double shape,bool lower) {
 // Cauchy's coefficient bound controls the omitted terms after degree 32.
 inline bool dgamma_centered_cell(double x,double shape,double rate,double &lp) {
   if(!(shape>=16 && x>4 && x<4503599627370496.0)) return false;
-  const double mid=x+.5, displacement=std::fma(mid,rate,-shape);
+  const double mid=x+.5, displacement=libm::fma(mid,rate,-shape);
   const double u=displacement/shape;
   if(std::abs(u)>.5) return false;
   const double slope=-(displacement+1)/mid, r=2/mid;
@@ -51,7 +51,7 @@ struct DgammaPoint {
 inline DgammaPoint dgamma_point(double x,double shape,double rate,bool next) {
   const double t=x*rate;
   if(!std::isfinite(t)) return {t,t};
-  const double low=std::fma(x,rate,-t);
+  const double low=libm::fma(x,rate,-t);
   return {t+(next?low+rate:low),(t-shape)+(next?low+rate:low)};
 }
 // shape*(u-log(t/shape)) for u=displacement/shape.

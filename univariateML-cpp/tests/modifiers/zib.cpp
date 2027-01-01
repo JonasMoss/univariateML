@@ -555,7 +555,7 @@ TEST_CASE("zib: strict Bernoulli saturation uses the nonidentified maximum curve
   const auto f=cppunivariate::zib_mle({x.data(),x.size()},1e-18,200,1);
   REQUIRE(f.status==cppunivariate::ZibStatus::Ok);
   CHECK(f.prob>=1./3);CHECK(f.pi>=0);
-  CHECK(std::abs(std::fma(-3*f.prob,f.pi,std::fma(3.,f.prob,-1.)))<=1e-18);
+  CHECK(std::abs(cppunivariate::libm::fma(-3*f.prob,f.pi,cppunivariate::libm::fma(3.,f.prob,-1.)))<=1e-18);
   const std::vector<int>y{0,0,0,1};
   const auto g=cppunivariate::zib_mle({y.data(),y.size()},1e-18,200,1,NAN,.5);
   REQUIRE(g.status==cppunivariate::ZibStatus::Ok);CHECK(g.prob==.5);

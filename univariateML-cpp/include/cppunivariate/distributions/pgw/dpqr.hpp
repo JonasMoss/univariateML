@@ -27,12 +27,12 @@ struct PgwRatioError { double hi; double lo; };
 // Normalized operands keep every residual far from underflow. Two products
 // and a corrected division retain the low bits before multiplication by b.
 inline PgwRatioError pgw_ratio_error(double mx, double ma, double q) {
-  const double product=q*ma, product_low=std::fma(q,ma,-product);
+  const double product=q*ma, product_low=libm::fma(q,ma,-product);
   const double difference=mx-product;
   const double residual=difference-product_low;
   const double low=special::addition_residual(difference,-product_low,residual);
   const double hi=residual/product;
-  const double lo=(std::fma(-hi,product,residual)+low-hi*product_low)/product;
+  const double lo=(libm::fma(-hi,product,residual)+low-hi*product_low)/product;
   return {hi,lo};
 }
 inline double pgw_v(double x, double scale, double lr, double shape,
@@ -52,9 +52,9 @@ inline double pgw_v(double x, double scale, double lr, double shape,
       const double mc=std::scalbn(exponent,-ec), q=mx/ma;
       const PgwRatioError error=pgw_ratio_error(mx,ma,q);
       const double base=mc*libm::pow(q,shape)*
-          std::exp2(std::fma(shape,static_cast<double>(ex-ea),static_cast<double>(ec)));
+          std::exp2(libm::fma(shape,static_cast<double>(ex-ea),static_cast<double>(ec)));
       if (std::isfinite(base))
-        return std::fma(base,std::expm1(shape*std::log1p(error.hi)),base);
+        return libm::fma(base,std::expm1(shape*std::log1p(error.hi)),base);
     } else {
       const double ratio=x/scale;
       if (ratio>=std::numeric_limits<double>::min() && ratio<1) {
@@ -65,10 +65,10 @@ inline double pgw_v(double x, double scale, double lr, double shape,
           const double q=std::scalbn(ratio,ea-ex);
           const PgwRatioError error=pgw_ratio_error(mx,ma,q);
           const double high=half*error.hi;
-          const double low=std::fma(half,error.hi,-high)+
+          const double low=libm::fma(half,error.hi,-high)+
               half*(error.lo-0.5*error.hi*error.hi);
           const double leading=power*libm::exp(high);
-          const double corrected=std::fma(leading,std::expm1(low),leading);
+          const double corrected=libm::fma(leading,std::expm1(low),leading);
           if (corrected>0 && std::isfinite(corrected)) return (exponent*corrected)*corrected;
         }
       }

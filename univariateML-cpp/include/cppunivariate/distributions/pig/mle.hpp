@@ -144,7 +144,7 @@ inline PigResult binary_shape(const Counts& data,double mean) {
   // The integer target is exactly representable. At a rounded equality,
   // FMA recovers the product residual, avoiding a false Poisson decision.
   // Near target this residual cannot underflow (counts are int frequencies).
-  const double residual=std::isfinite(product)?std::fma(mean,data.n,-product):0;
+  const double residual=std::isfinite(product)?libm::fma(mean,data.n,-product):0;
   if(product<target || (product==target && residual<=0)) {
     const double ll=data.poisson(mean);
     PigResult out{mean,INFINITY,ll,0,PigStatus::PoissonLimit};

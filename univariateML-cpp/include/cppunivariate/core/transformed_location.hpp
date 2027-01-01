@@ -1,4 +1,5 @@
 #pragma once
+#include "libm.hpp"
 #include "transformed_data.hpp"
 #include "work_budget.hpp"
 
@@ -105,7 +106,7 @@ inline LocationFit location_fit(span x,double power,double scale,double a,
     b=std::exp(t);power=b/unit;
   }
   const double c=location(b),shift=c/power;
-  if(free_scale)scale=std::abs(shift)<.5?std::fma(x[0],std::expm1(sign*shift),x[0]):std::exp(value(add(l.anchor,{sign*shift,0})));
+  if(free_scale)scale=std::abs(shift)<.5?libm::fma(x[0],std::expm1(sign*shift),x[0]):std::exp(value(add(l.anchor,{sign*shift,0})));
   if(!(power>0 && scale>0 && std::isfinite(power) && std::isfinite(scale) && std::isfinite(c)))return bad;
   const double actual_shift=sign*log_ratio(scale,x[0]);
   Sum ll,ideal;const double constant=std::log(power)+(gumbel?0:std::log(a));

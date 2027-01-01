@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/work_budget.hpp"
 #include "zinb_mle.hpp"
 #include "../../core/stop_detail.hpp"
@@ -149,10 +150,10 @@ inline ZinbCertificateResult zinb_fixed_size_mle(ispan x,double size,
     // evaluate the root equation without subtracting rounded u and v.
     auto local_score=[&](double p) {
       const double q=1-p,t=r*q,sp=S*p;
-      const double forward=std::fma(n,t,-sp),backward=std::fma(-k,t,sp);
+      const double forward=libm::fma(n,t,-sp),backward=libm::fma(-k,t,sp);
       const double logmass=r*(p>.5?std::log1p(-q):std::log(p));
       const double weight=(1-fixed_pi)*std::exp(logmass);
-      const double value=std::fma(weight,forward,-fixed_pi*backward);
+      const double value=libm::fma(weight,forward,-fixed_pi*backward);
       const double noise=16*eps*(weight*(n*t+sp+(1+std::abs(logmass))*std::abs(forward))+
         fixed_pi*(k*t+sp));
       const double slope=weight*(r/p*forward-(n*r+S))-fixed_pi*(k*r+S);

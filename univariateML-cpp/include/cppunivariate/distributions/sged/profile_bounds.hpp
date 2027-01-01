@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 // SGED-local interval arithmetic. Bounds are conditional on computed
 // comparisons with practical floating-point margins, not directed rounding.
 namespace sged_profile {
@@ -77,8 +78,8 @@ struct System {
     const double v=std::exp(special::lgamma(1+3/p)-special::lgamma(1+1/p))/3;
     const double scale=std::max(a,b),d=(b-a)/scale;
     const double sd=scale*std::sqrt((v-k*k)*d*d+v*(a/scale)*(b/scale));
-    const double m=std::fma(k,b-a,c);
-    out.mu=std::fma(unit,m,origin);out.sigma=unit*sd;out.xi=std::exp((std::log(b)-std::log(a))/2);
+    const double m=libm::fma(k,b-a,c);
+    out.mu=libm::fma(unit,m,origin);out.sigma=unit*sd;out.xi=std::exp((std::log(b)-std::log(a))/2);
     if(!(out.sigma>0 && out.xi>0) || !std::isfinite(out.mu+out.sigma+out.xi))return out;
     if(std::abs((out.mu-origin)/unit-m)>2e-8 || std::abs(std::log(out.sigma/unit)-std::log(sd))>2e-8)return out;
     if(256*std::numeric_limits<double>::epsilon()*(std::abs(origin)+std::abs(unit*m))>2e-7*(1+std::abs(out.mu)))return out;
@@ -95,7 +96,7 @@ struct System {
   bool narrow(const PublicBox& box)const {
     if(!box.valid)return false;
     const double mid=box.mean.lo/2+box.mean.hi/2;
-    const double original_mid=std::fma(unit,mid,origin);
+    const double original_mid=libm::fma(unit,mid,origin);
     const double error=256*std::numeric_limits<double>::epsilon()*(std::abs(origin)+std::abs(unit*mid));
     return unit*(box.mean.hi-box.mean.lo)+2*error<=2e-7*(1+std::abs(original_mid)) && box.logsd.hi-box.logsd.lo<=2e-7 && box.logxi.hi-box.logxi.lo<=2e-7;
   }

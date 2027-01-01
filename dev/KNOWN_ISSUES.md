@@ -80,6 +80,10 @@ Windows 11 24H2. [`core/libm.hpp`](../univariateML-cpp/include/cppunivariate/cor
 describes the errors and avoids them. `exp` is replaced only where a search or a
 tail needs the smallest subnormal, so elsewhere a result of 4.9e-324 can still be
 0 on those Windows versions. Boost.Math still calls the library directly.
+MinGW also emulates `fma`, and the emulation is wrong for one product in ten. The
+toolchain of R on Windows links it, while the C++ run there got the exact one from
+Microsoft's library, so only the R tests failed (`betapr` and `gh`). `core/libm.hpp` now has
+a correctly rounded version.
 The [run at `f863dc6ed`](https://github.com/JonasMoss/univariateML/actions/runs/53067026861)
 passes all 210 groups on Windows 2022, macOS and Ubuntu.
 

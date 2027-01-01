@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "mle.hpp"
 #include "../../special/beta_tails.hpp"
 namespace cppunivariate {
@@ -9,7 +10,7 @@ inline double dgb2(double x,double shape1,double shape2,double shape3,
      !(std::isfinite(shape1)&&std::isfinite(shape2)&&std::isfinite(shape3))||!std::isfinite(scale)||std::isnan(x))
     return std::numeric_limits<double>::quiet_NaN();
   if(x==0) {
-    const double power=std::fma(shape2,shape3,-1.0);
+    const double power=libm::fma(shape2,shape3,-1.0);
     const double ld=power<0 ? special::kPosInf : (power>0 ? special::kNegInf :
       std::log(shape2)-std::log(scale)-gb2_detail::logbeta(shape3,shape1));
     return log ? ld : std::exp(ld);

@@ -107,7 +107,7 @@ inline LstResult lst_mle_fixed_df(span x, double df, double tol, int maxit) {
   }
   // One fused subtraction preserves the sign at binary64 held shapes;
   // separately rounding df*(n-k) can manufacture an exact equality.
-  const double exponent=std::fma(df,static_cast<double>(n-largest),-static_cast<double>(largest));
+  const double exponent=libm::fma(df,static_cast<double>(n-largest),-static_cast<double>(largest));
   if(exponent<0) {
     LstResult unbounded{nan,nan,df,INFINITY,0,LstStatus::Unbounded};
     unbounded.stop_detail.loglik_lower=INFINITY;unbounded.stop_detail.loglik_upper=INFINITY;return unbounded;
@@ -467,7 +467,7 @@ inline LstResult conditional(span x,double df,double mu,double sigma,double tol,
   double m=mu,s=sigma;
   if(std::isnan(s)) {
     std::size_t k=0;double log_r=-INFINITY;for(double v:y){k+=v==m;log_r=std::max(log_r,log_distance(v,m));}
-    const double exponent=std::fma(df,static_cast<double>(y.size()-k),-static_cast<double>(k));
+    const double exponent=libm::fma(df,static_cast<double>(y.size()-k),-static_cast<double>(k));
     if(exponent<0){bad.status=LstStatus::Unbounded;bad.stop_detail.loglik_lower=INFINITY;bad.stop_detail.loglik_upper=INFINITY;return bad;}
     // At equality every nonzero residual contributes a strict factor below
     // its collapse limit, so the supremum is never attained at held mu.

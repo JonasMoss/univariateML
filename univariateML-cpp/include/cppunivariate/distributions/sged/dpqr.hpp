@@ -71,7 +71,7 @@ inline double log_scaled_radius(double v,double nu) {
   // relative error of a few eps, which neither tail amplifies there.
   if(!(q>=4*std::numeric_limits<double>::min() && q<=std::numeric_limits<double>::max()/4))
     return std::log(v)-std::log(scale.high)-scale.low/scale.high;
-  const double correction=(std::fma(-q,scale.high,v)-q*scale.low)/scale.high;
+  const double correction=(libm::fma(-q,scale.high,v)-q*scale.low)/scale.high;
   // q-1 is exact on [1/2,2] (Sterbenz).
   if(q>=.5 && q<=2)return std::log1p((q-1)+correction);
   return std::log(q)+correction/q;

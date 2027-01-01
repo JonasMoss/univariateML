@@ -1,6 +1,7 @@
 // Actuar scale is the reciprocal of the paralogistic scale on 1/x.
 // The fixed-scale path preserves the supplied value exactly.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
 #include "../paralogis/mle.hpp"
@@ -95,7 +96,7 @@ inline InvParalogisResult invparalogis_mle(span x, double tol=1e-10, int maxit=1
   InvParalogisResult out{r.shape,physical,ll,r.iterations,r.status,
       invparalogis_stop_detail(r.stop_detail,jacobian),r.certified};
   out.singleton_proved=r.certified && std::all_of(x.begin(),x.end(),
-      [](double v){return std::fma(v,1/v,-1.)==0;});
+      [](double v){return libm::fma(v,1/v,-1.)==0;});
   return invparalogis_checked(out);
 }
 inline InvParalogisResult invparalogis_mle_fixed_scale(span x, double scale,
@@ -131,8 +132,8 @@ inline InvParalogisResult invparalogis_mle_fixed_scale(span x, double scale,
   }
   InvParalogisResult out{r.shape,scale,ll,r.iterations,r.status,
       invparalogis_stop_detail(r.stop_detail,jacobian),r.certified};
-  out.singleton_proved=r.certified && std::fma(scale,1/scale,-1.)==0 &&
-      std::all_of(x.begin(),x.end(),[](double v){return std::fma(v,1/v,-1.)==0;});
+  out.singleton_proved=r.certified && libm::fma(scale,1/scale,-1.)==0 &&
+      std::all_of(x.begin(),x.end(),[](double v){return libm::fma(v,1/v,-1.)==0;});
   return invparalogis_checked(out);
 }
 } // namespace cppunivariate

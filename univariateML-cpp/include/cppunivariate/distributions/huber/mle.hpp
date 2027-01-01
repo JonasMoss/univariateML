@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/likelihood_polish.hpp"
@@ -965,7 +966,7 @@ inline int huber_gap_sign(double a, double b, double c, double s) {
   const double gap_error=small-(gap-large);  // FastTwoSum
   const double product=fc*fs;
   const double cut=std::ldexp(product,shift);
-  const double cut_error=std::ldexp(std::fma(fc,fs,-product),shift);
+  const double cut_error=std::ldexp(libm::fma(fc,fs,-product),shift);
   if (gap != cut) return gap > cut ? 1 : -1;
   // The normalized product has at most 106 bits. A discarded endpoint is
   // smaller than its least possible bit, so it can only break an exact tie.
@@ -977,11 +978,11 @@ inline int huber_gap_sign(double a, double b, double c, double s) {
 
 inline void huber_location_box(HuberResult& r, double a, double b,
                                bool free_scale, bool free_shape, double half_gap=NAN) {
-  const double weight=std::fma(-r.epsilon,r.epsilon,1.);
-  const double lower=std::isnan(half_gap) ? std::fma(r.epsilon,r.sigma,a) :
-      std::fma(-weight,half_gap,r.mu);
-  const double upper=std::isnan(half_gap) ? std::fma(-r.epsilon,r.sigma,b) :
-      std::fma(weight,half_gap,r.mu);
+  const double weight=libm::fma(-r.epsilon,r.epsilon,1.);
+  const double lower=std::isnan(half_gap) ? libm::fma(r.epsilon,r.sigma,a) :
+      libm::fma(-weight,half_gap,r.mu);
+  const double upper=std::isnan(half_gap) ? libm::fma(-r.epsilon,r.sigma,b) :
+      libm::fma(weight,half_gap,r.mu);
   Box box;
   box.axes={interval(lower,upper,true,true),
             fixed(r.sigma),fixed(r.epsilon)};

@@ -8,7 +8,7 @@ inline double dinvburr(double x, double shape1, double shape2, double scale, boo
   if (!(shape1 > 0.0 && std::isfinite(shape1) && shape2 > 0.0 && std::isfinite(shape2) && scale > 0.0 && std::isfinite(scale)) || std::isnan(x)) return special::kNaN;
   if (x < 0.0 || x == special::kPosInf) return log ? special::kNegInf : 0.0;
   if (x == 0.0) {
-    const double power = std::fma(shape1,shape2,-1);
+    const double power = libm::fma(shape1,shape2,-1);
     if (power < 0.0) return special::kPosInf;
     if (power > 0.0) return log ? special::kNegInf : 0.0;
     const double ld = std::log(shape1) + std::log(shape2) - std::log(scale);

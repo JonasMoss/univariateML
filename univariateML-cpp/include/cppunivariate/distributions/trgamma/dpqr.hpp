@@ -64,7 +64,7 @@ inline special::LogTails trgamma_power_tails(double num,double den,double a,doub
   }
   if(a<1 && std::isfinite(lr)) {
     const double normalizer=special::lgamma1p(a);
-    const double lp=std::isfinite(lu)?std::fma(a,lu,-normalizer):(a*c)*lr-normalizer;
+    const double lp=std::isfinite(lu)?libm::fma(a,lu,-normalizer):(a*c)*lr-normalizer;
     if(lp<0 && lu<std::log(1e-12)+std::min(0.0,std::log(-lp)))
       return special::tails_from_log(lp,true);
   }
@@ -108,7 +108,7 @@ inline double dtrgamma(double x, double shape1, double shape2, double scale, boo
   if (std::isnan(x)) return x;
   if (!(x >= 0.0) || !std::isfinite(x)) return log ? -std::numeric_limits<double>::infinity() : 0.0;
   if (x == 0.0) {
-    const double difference = std::fma(shape1,shape2,-1.0);
+    const double difference = libm::fma(shape1,shape2,-1.0);
     if (difference < 0.0) return std::numeric_limits<double>::infinity();
     if (difference > 0.0) return log ? -std::numeric_limits<double>::infinity() : 0.0;
     const double ld = std::log(shape2) - std::log(scale) - libm::lgamma(shape1);

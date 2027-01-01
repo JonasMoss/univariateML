@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 // Included inside cppunivariate, after the proposal fitter. No d/p/q/r changes.
 namespace tlambda_cert_detail {
 inline double margin(double value) {
@@ -28,7 +29,7 @@ inline Inverse inverse(double z,double l,int maxit,double logslack=NAN) {
     return out;
   }
   if(l==1 || l==2) {
-    const double logd=std::isnan(logslack)?std::log(std::fma(-l,z,1.0)):logslack;
+    const double logd=std::isnan(logslack)?std::log(libm::fma(-l,z,1.0)):logslack;
     const double t=std::log(2.0)-logd;
     return {t,t,std::isfinite(t),false};
   }
@@ -43,7 +44,7 @@ inline Inverse inverse(double z,double l,int maxit,double logslack=NAN) {
     a=std::max(log2,tlambda_detail::logadd(az,0)/c);
     b=tlambda_detail::logadd(az,c*log2)/c;
   } else {
-    const double d=std::fma(-l,z,1.0);
+    const double d=libm::fma(-l,z,1.0);
     if(std::isnan(logslack) && !(d>0))return out;
     const double logd=std::isnan(logslack)?std::log(d):logslack;
     if(deficit)goal=logd;
@@ -95,7 +96,7 @@ inline Value value(span x,double a,double b,double l,int maxit,bool scores=false
   Sum gradient_a{out.ga},gradient_b,absolute_a{out.ga},absolute_b;
   double absolute_log=0;
   for(double v:x) {
-    const double z=std::fma(a,v,b),az=std::abs(z);
+    const double z=libm::fma(a,v,b),az=std::abs(z);
     if(l>0 && az>=1/l) {
       if(az>1/l || l<1 || scores)return out;
       // Positive-density contacts are evaluated exactly on their stratum.
@@ -419,7 +420,7 @@ inline TlambdaResult scalar_boxes(span x,double tol,int maxit,double l,double mu
   std::sort(raw.begin(),raw.end());
   if(!hs && raw.front()==raw.back() && (!hm || raw.front()==mu)){out.status=TlambdaStatus::Unbounded;return out;}
   if(l<0 && hm && !hs) {
-    const double k=std::count(raw.begin(),raw.end(),mu),numerator=std::fma(l,k,raw.size()-k);
+    const double k=std::count(raw.begin(),raw.end(),mu),numerator=libm::fma(l,k,raw.size()-k);
     if(numerator<0){out.status=TlambdaStatus::Unbounded;return out;}
     if(numerator==0) {
       const double r=1+1/(-l);
@@ -486,7 +487,7 @@ inline TlambdaResult scalar_boxes(span x,double tol,int maxit,double l,double mu
     if(hm) {
       double k=0,logcoef=0;
       for(double v:y)if(v==0)++k;else logcoef-=r*std::log(std::abs(v));
-      const double numerator=std::fma(-a,k,n-k),e=numerator/a;
+      const double numerator=libm::fma(-a,k,n-k),e=numerator/a;
       if(numerator<0){out.status=TlambdaStatus::Unbounded;return out;}
       logcoef+=k*logM+(n-k)*logC;
       if(numerator==0) {
@@ -575,7 +576,7 @@ inline TlambdaResult collapse_check(span x,double tol,int maxit,double l) {
   double face=-INFINITY,location=NAN;
   for(std::size_t i=0;i<y.size();) {
     std::size_t j=i+1;while(j<y.size() && y[j]==y[i])++j;
-    const double k=j-i,numerator=std::fma(l,k,y.size()-k);
+    const double k=j-i,numerator=libm::fma(l,k,y.size()-k);
     if(numerator<0){out.status=TlambdaStatus::Unbounded;return out;}
     if(numerator==0) {
       const double r=1+1/(-l);
@@ -611,7 +612,7 @@ inline double tilted_mean(double b) {
 // See dev/research/evaluations/2026-12-29-tlambda-shape.md.
 inline double shape_score_upper(double z,double lo,double hi,const Inverse& inv) {
   if(z==0)return std::log(2.);
-  const double slack=std::fma(-hi,z,1.);
+  const double slack=libm::fma(-hi,z,1.);
   if(!(slack>margin(1) && std::isfinite(slack)))return INFINITY;
   const double left=std::max(std::log(2.),inv.lo-margin(inv.lo));
   const double right=(inv.hi+margin(inv.hi))*(1+(hi-lo)*z/slack);

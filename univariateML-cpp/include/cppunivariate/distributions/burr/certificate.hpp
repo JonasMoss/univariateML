@@ -1,5 +1,6 @@
 // TASK-138 practical enclosures. See the Burr dossier for the arithmetic contract.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/stop_detail.hpp"
 #include "../../core/span.hpp"
@@ -89,7 +90,7 @@ struct Data {
   // scale from the standardized log offset q = center - b / c.
   double scale(double q)const{
     if(anchor_low==0)return anchor*std::exp(q);
-    if(std::abs(q)<.5)return anchor+std::fma(anchor,std::expm1(q),anchor_low*std::exp(q));
+    if(std::abs(q)<.5)return anchor+libm::fma(anchor,std::expm1(q),anchor_low*std::exp(q));
     return anchor*std::exp(q+std::log1p(anchor_low/anchor));
   }
 };

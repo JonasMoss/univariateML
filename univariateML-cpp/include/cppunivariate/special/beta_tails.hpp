@@ -211,7 +211,7 @@ inline bool centered_beta_prime_density(double x,double location,double scale,do
  std::array<double,6> expansion{};std::size_t length=0;
  for(std::size_t k=0;k<3;++k) {
   const double product=left[k]*right[k];
-  const std::array<double,2> pieces{{product,std::fma(left[k],right[k],-product)}};
+  const std::array<double,2> pieces{{product,libm::fma(left[k],right[k],-product)}};
   for(double piece:pieces) {
    double carry=piece;
    for(std::size_t j=0;j<length;++j) {
@@ -532,8 +532,8 @@ inline double scaled_root_odds(double scale,double square,const BetaPoint &q) {
  if(q.natural) {
   const Number v=cl::multiply(beta_odds(q),{square,0});
   if(v.high>1e-280 && std::isfinite(v.high)) {
-   const double h=std::sqrt(v.high),low=(std::fma(-h,h,v.high)+v.low)/(2*h);
-   const double result=std::fma(scale,h,scale*low);
+   const double h=std::sqrt(v.high),low=(libm::fma(-h,h,v.high)+v.low)/(2*h);
+   const double result=libm::fma(scale,h,scale*low);
    if(std::isnormal(result) && scale>1e-290) return result;
   }
  }
@@ -544,11 +544,11 @@ inline double scaled_root_odds(double scale,double square,const BetaPoint &q) {
 inline double scaled_root(double scale,Number r,double k) {
  const double inverse=1/k;
  if(k==1) {
-  const double result=std::fma(scale,r.high,scale*r.low);
+  const double result=libm::fma(scale,r.high,scale*r.low);
   if(std::isnormal(result) && scale>1e-290) return result;
  } else if(std::isnormal(inverse)) {
-  const double low=(std::fma(-inverse,k,1.0)/k)*std::log(r.high)+inverse*(r.low/r.high);
-  const double value=libm::pow(r.high,inverse),power=std::fma(value,std::expm1(low),value);
+  const double low=(libm::fma(-inverse,k,1.0)/k)*std::log(r.high)+inverse*(r.low/r.high);
+  const double value=libm::pow(r.high,inverse),power=libm::fma(value,std::expm1(low),value);
   const double result=scale*power;
   if(std::abs(low)<.5 && std::isnormal(power) && std::isnormal(result)) return result;
  }

@@ -1,6 +1,7 @@
 // Monotone normal-quantile transforms. The two families have the same
 // location, scale, skew and tail interface but different Jacobians.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../norm/dpqr.hpp"
 #include <algorithm>
 #include <cmath>
@@ -51,11 +52,11 @@ inline Real edge_residual(Real x,Real mu,Real sigma,Real g) {
     return 2*edge_residual(x/2,mu/2,sigma/2,g);
   }
   const Real low=std::abs(x)>=std::abs(mu) ? (x-y)-mu : x-(y+mu);
-  return std::fma(g,y,sigma)+g*low;
+  return libm::fma(g,y,sigma)+g*low;
 }
 
 inline Real endpoint(Real mu,Real sigma,Real g) {
-  const Real numerator=std::fma(mu,g,-sigma);
+  const Real numerator=libm::fma(mu,g,-sigma);
   return std::isfinite(numerator) ? numerator/g : mu-sigma/g;
 }
 
@@ -171,15 +172,15 @@ inline double forward(Real z,Real mu,Real sigma,Real g,Real tail) {
     if (u < -1 && b<.5) {
       const Real e=endpoint(mu,sigma,g),d=sigma/g;
       if (std::isfinite(e) && std::isfinite(d))
-        return std::fma(d,std::exp(u+b)-std::expm1(b),e);
+        return libm::fma(d,std::exp(u+b)-std::expm1(b),e);
     }
     if (tail==0 && a!=0 && a*r<40) {
-      return std::fma(sigma,z*(u==0 ? Real(1) : std::expm1(u)/u),mu);
+      return libm::fma(sigma,z*(u==0 ? Real(1) : std::expm1(u)/u),mu);
     }
   }
   const Real shift=transform<H>(r,a,tail).log_ratio;
   if (std::abs(shift)<300 && std::abs(z)<1e150)
-    return std::fma(sigma,z*std::exp(shift),mu);
+    return libm::fma(sigma,z*std::exp(shift),mu);
   const Real length=std::exp(std::log(sigma)+std::log(r)+shift);
   return mu+std::copysign(length,z);
 }

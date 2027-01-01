@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/special.hpp"
 #include "../../special/tails.hpp"
 #include "../../special/gamma_inverse.hpp"
@@ -41,7 +42,7 @@ inline double pgamma(double q, double shape, double scale, bool lower_tail,
   if(shape==1) {
     // exp(-h) amplifies the rounding of h=q/scale, so carry its residual.
     const double h=q/scale, e=std::exp(-h);
-    const double E=e>0 ? std::fma(-e,std::fma(-h,scale,q)/scale,e) : e;
+    const double E=e>0 ? libm::fma(-e,libm::fma(-h,scale,q)/scale,e) : e;
     return special::hazard_probability(h,E,special::log_positive_ratio(q,scale),false,lower_tail,log_p);
   }
   special::LogTails tails;
@@ -54,7 +55,7 @@ inline double pgamma(double q, double shape, double scale, bool lower_tail,
   const bool ordinary=std::isfinite(x) && x>=std::numeric_limits<double>::min();
   tails=special::gamma_log_tails(lx,shape,ordinary?x:special::kNaN);
   if(ordinary && tails.valid) {
-    const double residual=std::fma(-x,scale,q)/scale;
+    const double residual=libm::fma(-x,scale,q)/scale;
     if(residual!=0) {
       const bool lower=tails.lower<=tails.upper;
       const double small=lower?tails.lower:tails.upper;

@@ -1,5 +1,6 @@
 // Nakagami(shape, scale): X^2 ~ Gamma(shape, scale/shape).
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/precision.hpp"
 #include "../../special/special.hpp"
 #include "../../special/tails.hpp"
@@ -58,7 +59,7 @@ inline double dnaka(double x,double shape,double scale,bool log=false) {
       const double scaled_scale=std::scalbn(scale,-2*exponent);
       double penalty;
       if(scaled_scale>0 && squared>=scaled_scale*0.5 && squared<=scaled_scale*2) {
-        const double u=std::fma(mantissa,mantissa,-scaled_scale)/scaled_scale;
+        const double u=libm::fma(mantissa,mantissa,-scaled_scale)/scaled_scale;
         penalty=special::scaled_positive_deviance(shape,u);
       } else {
         const double lr=scaled_scale>=std::numeric_limits<double>::min() && std::isfinite(scaled_scale)
@@ -82,7 +83,7 @@ inline double pnaka(double q,double shape,double scale,bool lower_tail=true,bool
     const double scaled_scale=std::scalbn(scale,-2*exponent);
     double lr;
     if(scaled_scale>0 && squared>=scaled_scale*0.5 && squared<=scaled_scale*2)
-      lr=std::log1p(std::fma(mantissa,mantissa,-scaled_scale)/scaled_scale);
+      lr=std::log1p(libm::fma(mantissa,mantissa,-scaled_scale)/scaled_scale);
     else if(scaled_scale>=std::numeric_limits<double>::min() && std::isfinite(scaled_scale))
       lr=std::log(squared)-std::log(scaled_scale);
     else lr=2*std::log(q)-std::log(scale);

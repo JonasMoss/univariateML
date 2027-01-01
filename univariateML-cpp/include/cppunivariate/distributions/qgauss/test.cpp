@@ -216,7 +216,7 @@ TEST_CASE("qgauss: held Student collapse uses the supplied eta before reciprocal
   const auto fit = cppunivariate::qgauss_fixed(mltest::as_span(three), 1./3, 0., NAN, 1e-10, 200);
   // The floating 1/3 lies below 1/3, but its reciprocal rounds to exactly 3.
   REQUIRE(fit.status == cppunivariate::QgaussStatus::Ok);
-  CHECK(fit.sigma == doctest::Approx(std::sqrt(std::fma(-3., 1./3, 1.))/2).epsilon(1e-12));
+  CHECK(fit.sigma == doctest::Approx(std::sqrt(cppunivariate::libm::fma(-3., 1./3, 1.))/2).epsilon(1e-12));
 }
 
 TEST_CASE("qgauss: reflected isolated roots and unrepresentable intervals") {

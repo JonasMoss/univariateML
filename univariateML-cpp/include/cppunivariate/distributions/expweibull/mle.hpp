@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/span.hpp"
 #include "../../core/likelihood_polish.hpp"
@@ -180,7 +181,7 @@ inline double noise_bound(const std::array<double,3>& p,const std::array<bool,3>
 }
 
 inline double restore_scale(double anchor,double shift) {
-  if(std::abs(shift)<.5)return std::fma(anchor,std::expm1(shift),anchor);
+  if(std::abs(shift)<.5)return libm::fma(anchor,std::expm1(shift),anchor);
   const double ratio=std::exp(shift),scale=anchor*ratio;
   return std::isnormal(ratio) && scale>0 && std::isfinite(scale)?scale:
     std::exp(std::log(anchor)+shift);

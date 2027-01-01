@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "../../core/bfgs.hpp"
 #include "../../core/span.hpp"
@@ -188,7 +189,7 @@ struct MomentSearch {
     const double c=q[0], scale=std::exp(q[1]), a=q[2], b=q[3]*q[3];
     std::array<accuracy_detail::ScalarSum,5> sum{};
     for (double value:x) {
-      const double r=(value-c)/scale, p=std::fma(a,r,1.);
+      const double r=(value-c)/scale, p=libm::fma(a,r,1.);
       const double d=std::hypot(p,q[3]*r);
       if (!(d>0) || (b==0 && p<=0)) return {INFINITY,NAN,NAN,NAN,NAN};
       const double e=p>=0?r*r/(d+p):(d-p)/b;
@@ -544,8 +545,8 @@ inline NigResult nig_mle(span data,double tol=1e-10,int maxit=200,
         std::scalbn(value,-exponent)-std::scalbn(left,-exponent);
   };
   const auto location=[&](double value) {
-    if (exponent<=1023) return std::fma(value,std::scalbn(1.,exponent),left);
-    return std::fma(value,std::scalbn(1.,exponent-1),left/2)*2;
+    if (exponent<=1023) return libm::fma(value,std::scalbn(1.,exponent),left);
+    return libm::fma(value,std::scalbn(1.,exponent-1),left/2)*2;
   };
   const double log_unit=exponent*distributions::nig_detail::log_two;
   const double n=static_cast<double>(data.size());
@@ -605,7 +606,7 @@ inline NigResult nig_mle(span data,double tol=1e-10,int maxit=200,
     const double second=std::hypot(sd*(constant?0.:1.),offset);
     const double v=second*(2*second/(1+std::hypot(1.,2*held[1]*second)));
     normal_sd=std::sqrt(v);
-    normal_mean=std::fma(held[1],v,held[3]);
+    normal_mean=libm::fma(held[1],v,held[3]);
     normal_value=-.5*(fit::log_two_pi+std::log(v)+(variance+(mean-normal_mean)*(mean-normal_mean))/v);
   }
   if (normal_reachable && !free_m) {

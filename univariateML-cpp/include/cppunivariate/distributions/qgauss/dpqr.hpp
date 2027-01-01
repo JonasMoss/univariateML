@@ -1,6 +1,7 @@
 // Symmetric q-Gaussian in signed inverse degrees of freedom eta.
 // Scale is the ordinary Student scale on the heavy-tailed side.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../lst/dpqr.hpp"
 #include "../norm/dpqr.hpp"
 #include <cmath>
@@ -135,10 +136,10 @@ inline double qqgauss(double p, double mu, double sigma, double eta, bool lower_
     return eta < 0 ? special::support_endpoint(mu,sigma,-sign*std::sqrt(-eta)) : sign*special::kPosInf;
   if (eta == -1) {
     if (std::abs(offset) <= .25 || !std::isfinite(mu+sign*sigma))
-      return std::fma(2*offset,sigma,mu);
+      return libm::fma(2*offset,sigma,mu);
     const double s = special::smaller_probability(p,offset < 0,lower_tail,log_p);
     const double endpoint = mu+sign*sigma;
-    return std::isnormal(s) ? std::fma(-sign*2*s,sigma,endpoint)
+    return std::isnormal(s) ? libm::fma(-sign*2*s,sigma,endpoint)
                            : endpoint-sign*std::exp(std::log(sigma)+std::log(2.)+lp);
   }
   if (eta > 0) {
@@ -177,7 +178,7 @@ inline double qqgauss(double p, double mu, double sigma, double eta, bool lower_
       if (i == 2 && v > 700) return mu+sign*std::exp(std::log(sigma)+lz);
       D = (c-lz-lp)/(1-eta);
     }
-    return std::fma(sign*sigma,z,mu);
+    return libm::fma(sign*sigma,z,mu);
   }
   // The first correction is O(eta*(1+|log p|)) relative to the normal radius.
   if (std::abs(eta)*(1-lp) < 1e-20)
@@ -195,10 +196,10 @@ inline double qqgauss(double p, double mu, double sigma, double eta, bool lower_
       const double shift = (h*c)*(c/(r*(r+1)));
       return endpoint-sign*shift;
     }
-    return std::fma(sign/(root*r),sigma,mu);
+    return libm::fma(sign/(root*r),sigma,mu);
   }
   const double z = t/std::hypot(std::sqrt(1-eta),root*t);
-  return std::fma(sigma,z,mu);
+  return libm::fma(sigma,z,mu);
 }
 
 template <typename Rng>
@@ -206,9 +207,9 @@ inline double rqgauss(Rng &rng, double mu, double sigma, double eta) {
   if (!qgauss_detail::valid(mu,sigma,eta)) return special::kNaN;
   if (eta == 0 || !std::isfinite(1/eta)) return rnorm(rng,mu,sigma);
   if (eta > 0) return rlst(rng,mu,sigma,1/eta);
-  if (eta == -1) return std::fma(sigma,rng.runif(-1,1),mu);
+  if (eta == -1) return libm::fma(sigma,rng.runif(-1,1),mu);
   const double t = rng.rt(1-1/eta);
-  return std::fma(sigma,t/std::hypot(std::sqrt(1-eta),std::sqrt(-eta)*t),mu);
+  return libm::fma(sigma,t/std::hypot(std::sqrt(1-eta),std::sqrt(-eta)*t),mu);
 }
 
 } // namespace distributions

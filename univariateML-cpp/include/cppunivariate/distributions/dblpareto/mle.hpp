@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "../pareto/dpqr.hpp"
 #include "../power/dpqr.hpp"
@@ -79,7 +80,7 @@ inline int compare_products(double a, double b, double c, double d) {
   a = std::ldexp(a, difference);
   const double first = a * b, second = c * d;
   if (first != second) return first > second ? 1 : -1;
-  const double error = std::fma(a, b, -first) - std::fma(c, d, -second);
+  const double error = libm::fma(a, b, -first) - libm::fma(c, d, -second);
   return (error > 0) - (error < 0);
 }
 

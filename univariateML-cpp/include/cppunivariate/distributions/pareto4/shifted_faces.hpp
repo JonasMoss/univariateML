@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 
 namespace cppunivariate {
 namespace pareto4_detail {
@@ -40,7 +41,7 @@ inline BurrMLE shifted_power_fit(span x,double min,double b,double tol,int maxit
     face=fallback_lomax_face_proved(span{widened.data(),widened.size()},maxit);
   }
   const auto restore=[&](double offset) {
-    return y0+std::fma(y0,std::expm1(offset),residual);
+    return y0+libm::fma(y0,std::expm1(offset),residual);
   };
   if(face) {
     const double mean=total/n;

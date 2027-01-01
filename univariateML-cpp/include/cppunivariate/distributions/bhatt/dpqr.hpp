@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/precision.hpp"
 #include "../../special/special.hpp"
 #include <algorithm>
@@ -54,7 +55,7 @@ inline double mills_ratio(double u,double h) {
 inline double phi(double u,double low) {
   const double square=u*u;
   if (!(square<1500)) return 0;
-  return 0.39894228040143267794*std::exp(-0.5*square)*(1-0.5*std::fma(u,u,-square)-u*low);
+  return 0.39894228040143267794*std::exp(-0.5*square)*(1-0.5*libm::fma(u,u,-square)-u*low);
 }
 // Hermite expansion in the smaller of location x and half-width h, used for
 // h*(1+x)<=1. With g_k=He_{2k-1}(x)*h^(2k-2)/(x*(2k+1)!) and k>=1, a, b and c
@@ -128,8 +129,8 @@ inline Position locate(double x,double mu,double sigma,double a) {
 }
 inline Tail located_tail(const Position &p,double sigma,double a) {
   const double lo=p.edge/sigma, z=p.d/sigma;
-  const double lo_low=std::isfinite(lo)?(std::fma(-lo,sigma,p.edge)+p.edge_low)/sigma:0;
-  const double z_low=std::isfinite(z)?(std::fma(-z,sigma,p.d)+p.d_low)/sigma:0;
+  const double lo_low=std::isfinite(lo)?(libm::fma(-lo,sigma,p.edge)+p.edge_low)/sigma:0;
+  const double z_low=std::isfinite(z)?(libm::fma(-z,sigma,p.d)+p.d_low)/sigma:0;
   const double log_divisor=a>0?std::log(2.0)+std::log(a)-std::log(sigma):0;
   return upper_tail(z,z_low,lo,lo_low,a/sigma,log_divisor);
 }
@@ -236,8 +237,8 @@ inline double qbhatt(double p,double mu=0,double sigma=1,double a=1,bool lower_t
     }
     // Displacements from the edge mu+-a, which itself may round or cancel.
     const double center=mu+sign*a, low=special::addition_residual(mu,sign*a,center);
-    if (target>=9) return small<0.25 && std::isfinite(center) ? center+std::fma(-sign*(2*small),a,low)
-                                                             : std::fma(2*offset,a,mu);
+    if (target>=9) return small<0.25 && std::isfinite(center) ? center+libm::fma(-sign*(2*small),a,low)
+                                                             : libm::fma(2*offset,a,mu);
     const auto evaluate=[](double u) {
       return bhatt_detail::loss_tail(u,0,special::kPosInf,special::kPosInf,1,0);
     };
@@ -248,8 +249,8 @@ inline double qbhatt(double p,double mu=0,double sigma=1,double a=1,bool lower_t
       const double start=std::sqrt(2.0)*std::sqrt(std::max(0.0,excess-std::log1p(bound+excess)));
       u=bhatt_detail::tail_root(evaluate,start,0,bound+1e-3,target,log_target);
     }
-    const double x=center+std::fma(sign*sigma,u,low);
-    return std::isfinite(x) ? x : 2*std::fma(sign,std::fma(sigma/2,u,a/2),mu/2);
+    const double x=center+libm::fma(sign*sigma,u,low);
+    return std::isfinite(x) ? x : 2*libm::fma(sign,libm::fma(sigma/2,u,a/2),mu/2);
   }
   double z;
   if (std::abs(offset)<=0.25) z=bhatt_detail::central_root(std::abs(offset),b);
@@ -257,14 +258,14 @@ inline double qbhatt(double p,double mu=0,double sigma=1,double a=1,bool lower_t
     // Q(z-b) and the sub-Gaussian bound with variance 1+b^2/3 both exceed S.
     const double bound=std::min(b+std::sqrt(2.0)*std::sqrt(-log_small-0.6931471805599453),
                                 std::sqrt(2*(1+b*b/3))*std::sqrt(-log_small));
-    const double b_low=std::isfinite(b)?std::fma(-b,sigma,a)/sigma:0;
+    const double b_low=std::isfinite(b)?libm::fma(-b,sigma,a)/sigma:0;
     z=bhatt_detail::tail_root([&](double x) {
       const double lo=x-b;
       return bhatt_detail::upper_tail(x,0,lo,special::addition_residual(x,-b,lo)-b_low,b,
                                       b>0?std::log(2*b):0);
     },bound,0,bound*1.000001,small,log_small);
   }
-  return std::fma(sign*sigma,z,mu);
+  return libm::fma(sign*sigma,z,mu);
 }
 template <typename Rng> inline double rbhatt(Rng& rng,double mu=0,double sigma=1,double a=1){if(!bhatt_detail::valid(mu,sigma,a))return special::kNaN;return mu+sigma*rng.rnorm()+rng.runif(-a,a);}
 }

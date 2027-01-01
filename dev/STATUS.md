@@ -105,9 +105,10 @@ versions of this page are in its git history.
   tracks the hosted results. All C++ groups pass on macOS arm64, Windows 2022 and
   Ubuntu in the [run at `f863dc6ed`](https://github.com/JonasMoss/univariateML/actions/runs/53067026861).
   The [R check at `46e8c497f`](https://github.com/JonasMoss/univariateML/actions/runs/53069824871)
-  failed on all three. The `mlbnbinom` example, refused with BH 1.93, is fixed
-  since. Still open are `betapr` and `gh` tests on Windows, and on macOS the
-  `nsbeta` golden and 57 test failures.
+  failed on all three. The `mlbnbinom` example, refused with BH 1.93, and the
+  Windows `betapr` and `gh` tests, broken by MinGW's `fma`, are fixed since, but the
+  check has not been rerun. Still open on macOS are the `nsbeta` golden and 57
+  test failures.
 - **Releases.** The last CRAN version is `1.5.0`. The
   [development check](../bindings/r/cran-comments.md) covers
   `1.5.0.9000`. The [package name and reverse dependencies](roadmap/2026-11-23-revdep-and-package-name.md)

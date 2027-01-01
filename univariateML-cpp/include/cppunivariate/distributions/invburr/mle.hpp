@@ -1,5 +1,6 @@
 // Inverse Burr is the reciprocal of a Burr with reciprocal scale.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/stop_detail.hpp"
@@ -231,7 +232,7 @@ inline InvBurrResult invburr_mle(span x, double tol=1e-10, int maxit=1000) {
   InvBurrResult out{r.shape1,r.shape2,scale,logLik,r.iterations,status};
   out.certified=r.certified;
   out.singleton_proved=r.singleton_proved && (reflect ||
-      std::all_of(x.begin(),x.end(),[](double v){return std::fma(v,1/v,-1.)==0;}));
+      std::all_of(x.begin(),x.end(),[](double v){return libm::fma(v,1/v,-1.)==0;}));
   bool accuracy_failed=false;
   if(out.status==InvBurrStatus::Ok&&!out.certified&&!burr_local_accuracy(x,out.shape1,out.shape2,out.scale,{{true,true,true}},tol,maxit,true,0,out.stop_detail)){out.status=InvBurrStatus::NumericalFailure;accuracy_failed=true;}
   if(out.status==InvBurrStatus::Ok&&!out.certified){out.logLik=burr_local_loglik(x,out.shape1,out.shape2,out.scale,true);if(!std::isfinite(out.logLik))out.status=InvBurrStatus::NumericalFailure;}

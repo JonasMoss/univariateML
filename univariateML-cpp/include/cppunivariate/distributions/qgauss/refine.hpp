@@ -1,6 +1,7 @@
 // Joint observed-information correction through eta = 0.
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "result.hpp"
 #include "../st/local_accuracy.hpp"
@@ -70,7 +71,7 @@ inline bool refine(span x, double mu, double sigma, double tol, int maxit, Qgaus
   };
   if (!local_accuracy::subset(p, {{std::isnan(mu), std::isnan(sigma), true, false}},
                               tol, maxit, objective, error, r.stop_detail)) return false;
-  r.mu = std::isnan(mu) ? std::fma(unit, p[0], center) : mu;
+  r.mu = std::isnan(mu) ? libm::fma(unit, p[0], center) : mu;
   r.sigma = std::isnan(sigma) ? unit*std::exp(p[1]) : sigma;
   r.eta = logarithmic ? std::exp(p[2]) : p[2];
   r.logLik = likelihood(x, r);

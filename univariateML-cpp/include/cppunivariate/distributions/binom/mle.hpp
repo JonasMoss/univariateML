@@ -68,7 +68,7 @@ namespace binom_detail {
 inline double constant_tie_size(int x, double p, double limit) {
   if (x <= 0 || !(p > 0 && p < 1)) return NAN;
   const double crossing = std::round(x / p);
-  if (crossing > x && crossing <= limit && std::fma(p, crossing, -double(x)) == 0)
+  if (crossing > x && crossing <= limit && libm::fma(p, crossing, -double(x)) == 0)
     return crossing - 1;
   return NAN;
 }
@@ -148,7 +148,7 @@ inline AdjacentSign held_adjacent_sign(ispan x, double k, double p, bool constan
   if (k > maxset_count) return AdjacentSign::Unresolved;
   const double next = k + 1;
   if (constant) {
-    const double difference = std::fma(-p, next, x[0]);
+    const double difference = libm::fma(-p, next, x[0]);
     if (difference == 0) return AdjacentSign::Zero;
     return difference < 0 ? AdjacentSign::Negative : AdjacentSign::Positive;
   }
@@ -324,7 +324,7 @@ inline ScanHeight profile_bound(ispan values, ispan counts, std::uint64_t n,
   const auto entropy = [&](ExtendedReal size) {
     const ExtendedReal total = ExtendedReal(n) * size;
     const ExtendedReal p = ExtendedReal(sum) / total;
-    const ExtendedReal q = std::fma(ExtendedReal(n), size, -ExtendedReal(sum)) / total;
+    const ExtendedReal q = libm::fma(ExtendedReal(n), size, -ExtendedReal(sum)) / total;
     auto h = entropy_remainder(p, q);
     h.value *= total;
     h.error = h.error * total + 16 * scan_eps * std::abs(h.value);
@@ -467,11 +467,11 @@ struct IncrementData {
 // f(w) = E l2((X-mean)/(w-mean)) - [gap(w-mean-1) - gap(w-1)] for w > s with
 // 2w an integer: a Jensen gap of the sample minus that of the Poisson limit.
 inline ScanHeight point_increment(const IncrementData& d, ExtendedReal w) {
-  const ExtendedReal den = std::fma(d.n, w, -d.sum);
+  const ExtendedReal den = libm::fma(d.n, w, -d.sum);
   ScanHeight jensen;
   for (std::size_t i = 0; i < d.values.size(); ++i) {
     const ExtendedReal x = d.values[i];
-    const auto term = jensen_term(std::fma(d.n, x, -d.sum) / den, d.n * (w - x) / den);
+    const auto term = jensen_term(libm::fma(d.n, x, -d.sum) / den, d.n * (w - x) / den);
     jensen.value += d.counts[i] * term.value;
     jensen.error += d.counts[i] * term.error;
   }
@@ -481,7 +481,7 @@ inline ScanHeight point_increment(const IncrementData& d, ExtendedReal w) {
   const ExtendedReal accumulation = 8 * scan_eps * (d.values.size() + 2);
   jensen.value /= d.n;
   jensen.error = (1 + accumulation) * (jensen.error / d.n) + accumulation * std::abs(jensen.value);
-  const auto high = log_gap(std::fma(d.n, w - 1, -d.sum) / d.n), low = log_gap(w - 1);
+  const auto high = log_gap(libm::fma(d.n, w - 1, -d.sum) / d.n), low = log_gap(w - 1);
   return {jensen.value - (high.value - low.value), jensen.error + high.error + low.error +
       4 * scan_eps * (jensen.value + high.value + low.value)};
 }
@@ -553,7 +553,7 @@ inline NearModel near_model(const IncrementData& d, ExtendedReal a, ExtendedReal
   const auto start = point_increment(d, w0);
   model.c[0] = start.value;
   model.e[0] = start.error;
-  const ExtendedReal den = std::fma(d.n, w0, -d.sum), num = std::fma(d.n, w0 - 1, -d.sum);
+  const ExtendedReal den = libm::fma(d.n, w0, -d.sum), num = libm::fma(d.n, w0 - 1, -d.sum);
   // theta bounds r/(w0 - y) over the support of both measures.
   const ExtendedReal theta = (mean_top ? r * d.n / num : r / (w0 - top)) * (1 + 8 * scan_eps);
   if (!(theta <= 0.34)) return model;
@@ -628,7 +628,7 @@ inline FarModel far_model(const IncrementData& d, std::uint64_t n, std::uint64_t
   std::array<ExtendedReal, top + 1> kappa{}, kabs{};
   ExtendedReal raw = 0;
   for (std::size_t i = 0; i < k; ++i) {
-    const ExtendedReal dev = std::fma(d.n, ExtendedReal(d.values[i]), -d.sum) / ns;
+    const ExtendedReal dev = libm::fma(d.n, ExtendedReal(d.values[i]), -d.sum) / ns;
     ExtendedReal pw = 1;
     for (int j = 0; j <= top; ++j) {
       kappa[j] += d.counts[i] * pw;
