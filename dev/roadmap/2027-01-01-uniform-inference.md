@@ -64,7 +64,7 @@ Guesses, stated so that they can fail. The scouting round on 2027-01-01 already 
 
 ## Order of work
 
-**Stage 0. Foundations.** The proofs have had one agent review. A [first literature search](../research/uniform-wilks/README.md#prior-work) is done, and the closest papers have been read. None has the sharp bound for $m$ faces.
+**Stage 0. Foundations.** The proofs have had one agent review. A [first literature search](../research/uniform-wilks/README.md#prior-work) is done, and the closest papers have been read. None has the sharp bound for $m$ faces. Both halves of the location bound are known, but we have not found them combined.
 
 **Stage 1. First problems**, by value per effort.
 

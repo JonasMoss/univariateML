@@ -82,6 +82,17 @@ Searched 2027-01-01. Papers marked * were not available in full and are known fr
 - Bei and Navjeevan ([2026](https://arxiv.org/abs/2602.07377)): functions with vanishing gradient, without a boundary. We found nothing on a level set tangent to a face.
 - Gleser and Hwang (1987): when a valid set must be unbounded.
 
+*Log-concave locations and vanishing indices*
+
+- Lovász and Vempala ([2003 report](https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/tr-2003-04.pdf), journal version* [2007](https://doi.org/10.1002/rsa.20135)) have the geometric half of [Theorem 7](location.md): $P(f(X)\le c)\le c/\max f$ for a log-concave density on the line (Lemma 3.5a), and in $\mathbb R^d$ a bound proved by comparison with the $\Gamma(d)$ tail (Lemma 3.11). They call most such facts folklore.
+- Fradelizi, Madiman and Wang ([2016](https://arxiv.org/abs/1508.04093)), sharpening Bobkov and Madiman ([2011](https://arxiv.org/abs/1012.5457)), bound the deviation of $\log f(X)$ from its mean, with the same extremal laws. Their bound from the maximum (Corollary 4.7) is the Chernoff form of the $\Gamma(d)$ tail. Nothing is said about likelihoods.
+- Pereyra ([2017](https://arxiv.org/abs/1602.08590), Theorem 3.1) uses such a bound to enclose highest-posterior-density sets for log-concave posteriors. This is the closest statistical use we found. It is Bayesian, and has looser constants that need a large dimension.
+- Hora and Buehler ([1966](https://doi.org/10.1214/aoms/1177699458), read in part) have the exact confidence statement for groups, with location as Example 3.1.
+- Marchand et al. ([2008](https://arxiv.org/abs/0809.1027)): with a symmetric log-concave location bounded below, the flat-prior credible set can fall to coverage near $1-\tfrac32\alpha$. The set with the constant cutoff of Theorem 7 keeps its bound there.
+- Liu, Martin and Syring ([2017](https://arxiv.org/abs/1302.1884)): $-\alpha\log X$ tends to an exponential as the gamma shape $\alpha\to0$, the limit behind the corner law in [gamma](gamma.md). They use it for simulation.
+- Gamma mean with unknown shape: Grice and Bain* ([1980](https://doi.org/10.1080/01621459.1980.10477574)), Fraser, Reid and Wong* ([1997](https://doi.org/10.2307/3315359)), Krishnamoorthy and León-Novelo* ([2014](https://doi.org/10.1002/env.2261)). Known by title or abstract only, so a uniform statement in them is not excluded.
+- We found no uniform cutoff for the gamma scale or mean, no corner law, and nothing on the Lomax scale as the index tends to zero.
+
 *Rare counts and special edges*
 
 - Poor coverage of constant-cutoff Poisson intervals at small means is known: Heinrich* (2003) at the 68 percent level, and Patil and Kulkarni* ([2012](https://doi.org/10.57805/revstat.v10i2.117)). Wang* (2007) gives exact minimum coverage for the binomial.
