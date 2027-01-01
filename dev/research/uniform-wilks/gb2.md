@@ -2,6 +2,9 @@
 
 Part of [Uniform Wilks sets](README.md).
 
+**Status.** The algebra is proved. That the limit experiment in [(R)](criterion.md#setup) holds along drifting truths is assumed, not proved: GB2 is not concave in these coordinates, so localization needs its own argument.
+The simulation supports the limits.
+
 This is a second example of the uniform corner in the [truncated normal](truncated-normal.md). [Simulation](check_gb2.py).
 
 **Coordinates.** Take logs and standardize at the mode. Write $\pi=p/(p+q)$ for the two shapes $p$ (`shape3`) and $q$ (`shape1`), $h=1/\{(p+q)\pi(1-\pi)\}$ and $s=(1-2\pi)\sqrt h$. The third and fourth derivatives of the log density at the mode are $-s$ and $h/2-3s^2/2$. The model is $h\ge s^2$:
@@ -26,5 +29,5 @@ $\tfrac14\chi^2_0+\tfrac12\chi^2_1+\tfrac14\chi^2_2$, the same worst case: $3.84
 
 These are sizes of $3.84$. A separate run of the last cell with 60000 replications gave $5.9\%$.
 
-**In practice this hardly matters.** The excess appears only extremely close to the lognormal. With $\sqrt n\,h=.5$, only $.05$ standard errors from it, the size for $\delta=3$ is already below $5\%$.
+**In practice this hardly matters.** The excess appears only very close to the lognormal. With $\sqrt n\,h=.5$, only $.05$ standard errors from the face and $.31$ from the lognormal, the size for $\delta=3$ is already below $5\%$.
 Convergence is slow and from below, so at $n=1000$ no cell exceeded the nominal level by more than simulation error.

@@ -5,12 +5,12 @@ Part of [Uniform Wilks sets](README.md). The setup is in [the criterion](criteri
 For $N\ge2$ put
 $$\kappa_N(c)=\tfrac14P(\chi^2_{N-2}>c)+\tfrac12P(\chi^2_{N-1}>c)+\tfrac14P(\chi^2_N>c),\qquad\chi^2_0=0.$$
 
-**Theorem A.** Let $G\sim N(0,I_d)$, let $C=\{h:\nu_i\cdot h\ge-\delta_i,\ i\le m\}$ with $m\ge1$ and $\delta_i\ge0$, let $L$ be a linear subspace of codimension $k$ and $C_0=C\cap L$. Then
+**Theorem A.** Let $G\sim N(0,I_d)$, let $C=\{h:\nu_i\cdot h\ge-\delta_i,\ i\le m\}$ with $m\ge1$ and $\delta_i\ge0$, let $L$ be a linear subspace of codimension $k\ge1$ and $C_0=C\cap L$. Then
 $$P\{\operatorname{dist}(G,C_0)^2-\operatorname{dist}(G,C)^2>c\}\le\kappa_{m+k}(c)\qquad\text{for all }c\ge m+k.$$
 For $d\ge m+k$ the constant is sharp: the supremum over such $C$ and $L$ equals $\kappa_{m+k}(c)$.
 
-So if every limit experiment has at most $m$ faces, solving $\kappa_{m+k}(c)=\alpha$ gives a uniformly valid cutoff. The condition $c\ge m+k$ holds
-in every case of the table.
+So suppose every limit experiment has at most $m$ faces and null $C_0=C\cap L$, or is a limit of such pairs $(C_n,C_n\cap L_n)$. Then solving $\kappa_{m+k}(c)=\alpha$ gives a uniformly valid cutoff. The condition on $C_0$ is not
+automatic: it follows from the [independence condition](criterion.md#when-the-null-touches-a-corner). The condition $c\ge m+k$ holds in every case of the table.
 
 | Scalar interest, faces $m$ | 1 | 2 | 3 | 4 | 5 | 10 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -18,7 +18,7 @@ in every case of the table.
 | 95 percent | 4.23 | 6.25 | 8.02 | 9.66 | 11.23 | 18.41 |
 | 99 percent | 7.29 | 9.64 | 11.68 | 13.55 | 15.33 | 23.37 |
 
-**What counts as a face.** Only constraints active at the local scale count. A smooth curved boundary looks flat there, so it is one face. One whose normal is orthogonal, in the information metric, to the interest directions and to all
+**What counts as a face.** Only constraints active at the local scale count. A smooth curved boundary looks flat there, so it is one face, as long as the null does not touch it tangentially. One whose normal is orthogonal, in the information metric, to the interest directions and to all
 the other face normals splits off and cancels. So $m$ is the number of faces that are linked to the interest parameter through correlations. The number of nuisance parameters does not matter.
 
 ## What the worst case looks like
@@ -32,7 +32,7 @@ $$D\approx\chi^2_{m-1}+(Z_1^+)^2+(Z_2^+)^2.$$
 This is the mixture in $\kappa_{m+1}$. Each additional face costs about one degree of freedom, because each can remove one nuisance direction from the null fit while leaving the free fit alone. In statistical terms, the
 nuisance parameters are all near their boundaries, and their efficient estimates are strongly correlated with that of the interest parameter.
 
-The mean of this variable is $m$, so no constant cutoff works for every $m$. With one face the mean is $1$, the same as for $\chi^2_1$, and only the tail is
+Since $D\ge\chi^2_{m-1}$ here, no constant cutoff works for every $m$. The mean of the variable is $m$. With one face the mean is $1$, the same as for $\chi^2_1$, and only the tail is
 slightly heavier. That is why one face is so benign.
 
 ## Proof of Theorem A
@@ -72,7 +72,7 @@ $\frac ks e^{-q^2/2s^2+q\alpha k/s^2}$, and the pieces agree at $\alpha=qk$. The
 decreases first (possibly not at all) and then increases.
 
 Altogether $M$ is continuous, decreasing up to some $a_0\le0$ and increasing after it. With $\phi$ the normal density,
-$$\partial_t\!\int\!\phi(a-t)M(a)\,da=\int\phi(a-t)\,dM(a)=\phi(t-a_0)\int\phi(a-a_0)e^{(a-a_0)(t-a_0)}\,dM(a).$$
+$$\partial_t\!\int\!\phi(a-t)M(a)\,da=\int\phi(a-t)\,dM(a)=\sqrt{2\pi}\,\phi(t-a_0)\int\phi(a-a_0)e^{(a-a_0)(t-a_0)}\,dM(a).$$
 The last integral is nondecreasing in $t$: the exponential falls where $dM\le0$ and rises where $dM\ge0$. So the probability falls and then rises in $t$, and its supremum is at $t=0$ or in the limit $t\to\infty$. In that limit
 $D\to v^2$ and $S+D\sim\chi^2_{N-1}$, which is the value at $\varphi=\pi/2$ for every $t$. So $t=0$ remains. The case $\varphi=0$, $t>0$ is the limit $\varphi\downarrow0$ at fixed $t$.
 

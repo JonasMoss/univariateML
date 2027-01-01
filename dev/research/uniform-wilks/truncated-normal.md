@@ -83,7 +83,7 @@ $\sigma$ is the line through $\theta_n$ parallel to the edge.
 
 - If $x_0$ is interior, $u_2<0$, $\sigma\to0$, and both ends are infinitely many SDs from $\mu$. After standardizing, $\psi_n$ and its derivatives converge to those of the normal law and $D\Rightarrow\chi^2_1$.
 - If $x_0$ is an end, say $a$, put $\delta_n=(\mu_n-a)/\sigma_n\to\delta$ along a subsequence. Rescale about $a$ as in Theorem 1. The other end is at a distance tending to infinity
-  on that scale: this is immediate from $\sigma_n\to0$ when $\delta>-\infty$. When $\delta=-\infty$ the scale is $\sigma_n^2/|\mu_n-a|$, which tends to zero. Otherwise it stays bounded below on a subsequence,
+  on that scale: when $\delta>-\infty$ it follows from $\sigma_n\to0$. (If $u_2<0$ that is clear. If $u_2=0$ then $(\mu_n-a)/\sigma_n^2=\theta_1+2a\theta_2\to-\infty$ while $\delta_n$ is bounded below, which forces $\sigma_n\to0$.) When $\delta=-\infty$ the scale is $\sigma_n^2/|\mu_n-a|$, which tends to zero. Otherwise it stays bounded below on a subsequence,
   which forces $\sigma_n\to\infty$ and keeps $\theta_n$ bounded. So $\psi_n$ converges with its derivatives to the half-line version, on $\theta_2\le0$ near the truth. A ray for $\mu$ stays a ray under this rescaling, and the proof of Theorem 1 applies.
 
 Write $\kappa(c)$ for the value in Proposition 2. Every limit has tail at most $\max\{\kappa(c),P(\chi^2_1>c)\}=\kappa(c)$ for $\mu$ and $P(\chi^2_1>c)$ for $\sigma$, with no atom at $c$. For attainment in the first claim take $|\mu_n|\to\infty$ and

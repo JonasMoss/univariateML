@@ -55,6 +55,7 @@ notes whose reasoning is too long for an issue.
 
 ## Asymptotics and inference
 
+- [Uniform likelihood inference](2027-01-01-uniform-inference.md): proposed subprogram, one uniformly valid cutoff per parameter.
 - [Pointwise asymptotics](2026-11-30-pointwise-asymptotics.md): what the fit does at each point of the closed model.
 - [What to formalize next](2026-12-14-pointwise-lean.md): priorities and reusable upstream Lean code, with its [file hashes](2026-12-14-pointwise-lean.sha256).
 - [Compressing the asymptotics library](2026-12-18-pointwise-compression.md): one shape for every pointwise law in Lean.
