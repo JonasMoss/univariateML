@@ -10,8 +10,8 @@
    one-sided (Chernoff) face. At such a truth a finite MLE exists with probability tending to $1/2$.
 2. On a half-line, the Wilks set for the mean or the SD has at least its nominal level
    asymptotically, **uniformly over the whole model**.
-3. On a bounded window this fails for the mean. Near the uniform law the limiting coverage of the 95 percent
-   set gets as low as $93.84\%$.
+3. On a bounded window this still holds for the SD but fails slightly for the mean. The worst limiting coverage of the
+   95 percent set is exactly $93.84\%$, near the uniform law. The cutoff $4.23$ gives 95 percent uniformly.
 4. Estimating the bounds does not change the limit for the other coefficients.
 
 ## Setup
@@ -121,8 +121,78 @@ $g_1>0$ and $|g|^2$ otherwise. For $g$ outside $H$, $D=0$ if $g_1>0$ and $g_1^2$
 
 At $c=3.84$ this is $0.0616$. Level $0.05$ there needs $c=4.23$. At $\mu=m$ the ray is perpendicular to the edge and $D\Rightarrow\chi^2_1$ exactly.
 
-**Numerical, not proved:** over a grid of ray angles and distances from the corner, this limit was the worst case. So $4.23$ is a candidate uniform 95 percent cutoff over
-compact sets of truths. Sequences that concentrate inside the window, or at one end, are not covered by that statement.
+## The corner is the worst case
+
+Write $q=\sqrt c$, $\bar\Phi=1-\Phi$ and $\kappa(c)=\bar\Phi(q)+\tfrac14e^{-c/2}$, the corner value in Proposition 3. Let the truth be at distance $t\ge0$ along a
+ray $R$ at angle $\varphi$ to the edge of $H$, and $G$ the truth plus $N(0,I_2)$ noise. Put
+$P(\varphi,t)=P\{\operatorname{dist}(G,R)^2-\operatorname{dist}(G,H)^2>c\}$. By reflection take $0\le\varphi\le\pi/2$.
+
+**Proposition 5.** For $c\ge2.7$ and all $\varphi,t$, $P(\varphi,t)\le\kappa(c)=P(0,0)$.
+
+*Step 1: only $t=0$ and $t=\infty$ matter.* Let $0<\varphi<\pi/2$, $s=\sin\varphi$, $k=\cos\varphi$. Let $a$ and $v$ be the coordinates of $G$ along and across the ray, so
+$a\sim N(t,1)$, $v\sim N(0,1)$, $G_2=as+vk$ and
+$$D=v^2+(a^-)^2-(G_2^-)^2.$$
+Let $M(a)=P(D>c\mid a)$.
+
+- For $a\ge0$, $v>0$ contributes $\bar\Phi(q)$. For $v=-w<0$, $D=w^2-((wk-as)^+)^2$ increases in both $w$ and $a$. So $M$ increases on
+  $[0,\infty)$, from $\bar\Phi(q)+\bar\Phi(q/s)$ to $2\bar\Phi(q)$.
+- For $a=-\alpha<0$ and $v=-w<0$, $D=(ws-\alpha k)^2$. For $v>0$, $D=v^2+\alpha^2$ if $vk\ge\alpha s$ and $(\alpha k+vs)^2$ otherwise. Hence
+  $$M(-\alpha)=\begin{cases}\bar\Phi(\sqrt{c-\alpha^2})+\bar\Phi((q+\alpha k)/s),&\alpha\le qk,\\
+  \bar\Phi((q-\alpha k)/s)+\bar\Phi((q+\alpha k)/s),&\alpha>qk.\end{cases}$$
+  The second line increases in $\alpha$, because $|q-\alpha k|<q+\alpha k$. The derivative of the first line has the sign of
+  $$\frac{\alpha e^{\alpha^2/2}}{\sqrt{c-\alpha^2}}-\frac ks\exp\Bigl(\frac{q^2}2-\frac{(q+\alpha k)^2}{2s^2}\Bigr),$$
+  an increasing function minus a decreasing one, negative at $\alpha=0$. So $M(-\alpha)$ first decreases and then increases.
+
+Thus $M$ is continuous, decreasing up to some $a_0\le0$ and increasing after it. With $\phi$ the normal density,
+$$\partial_tP(\varphi,t)=\int\phi(a-t)\,dM(a)=\phi(t-a_0)\int\phi(a-a_0)e^{(a-a_0)(t-a_0)}\,dM(a).$$
+The last integral increases in $t$, since the exponential falls where $dM\le0$ and rises where $dM\ge0$. So $P(\varphi,\cdot)$ has at
+most one turning point, a minimum, and
+$$\sup_{t\ge0}P(\varphi,t)=\max\{P(\varphi,0),\,2\bar\Phi(q)\}.$$
+At $\varphi=\pi/2$, $D=v^2$ and $P=2\bar\Phi(q)$ for every $t$. At $\varphi=0$, $P(\varphi,t)$ is the limit as $\varphi\downarrow0$ at fixed $t$.
+
+*Step 2: $t=0$.* Now $G$ has a uniform angle and $|G|^2/2$ is unit exponential. Integrating $e^{-c/(2h)}$ over the angle, where $D=|G|^2h$, gives with $\gamma=c/2$
+$$2\pi e^{\gamma}\{P(\varphi,0)-\kappa(c)\}=F_\gamma(\varphi):=2\int_0^\varphi e^{-\gamma\cot^2x}dx
++\int_\varphi^{\pi/2}\exp\Bigl\{-\gamma\Bigl(\frac1{\sin\varphi\sin x}-1\Bigr)\Bigr\}dx-\varphi.$$
+The second integral comes from the sector outside $H$ nearest the ray, where $h=\sin\varphi\,\sin(2y+\varphi)$ at angle $y$ below the edge.
+
+**Lemma 6.** $F_\gamma(\varphi)\le0$ for $0\le\varphi\le\pi/2$ and $\gamma\ge1.35$.
+
+*Proof.* Every exponent is nonpositive, so $F_\gamma$ decreases in $\gamma$. Take $\gamma=1.35$. The integrands increase in $x$, which gives
+$$F_\gamma(\varphi)\le2\int_0^\varphi e^{-\gamma\cot^2x}dx+\Bigl(\frac\pi2-\varphi\Bigr)e^{-\gamma(1/\sin\varphi-1)}-\varphi.$$
+For $\varphi\le1/2$, divide by $\varphi$. The bound is at most $2e^{-\gamma\cot^2\varphi}+\frac{\pi}{2\varphi}e^{-\gamma(1/\sin\varphi-1)}-1$. Both exponential terms increase
+on $(0,1/2]$, the second because $\gamma\varphi\cos\varphi\ge\sin^2\varphi$ there. At $1/2$ they sum to less than $0.75$. For $\varphi\ge1/2$ an upper Riemann sum on 400 cells in
+interval arithmetic bounds the right side by $-0.244$ ([check](check_truncation.py)). $\square$
+
+*Step 3.* Step 2 gives $P(\varphi,0)\le\kappa(c)$. At $\varphi=\pi/2$ it reads $2\bar\Phi(q)\le\kappa(c)$, which covers $t=\infty$. $\square$
+
+## Uniform Wilks sets on a bounded window
+
+**Theorem 7.** Let $A=[a,b]$ be bounded and $c\ge2.7$. Then
+$$\lim_{n\to\infty}\ \inf_{\mu,\sigma}P_{\mu,\sigma}\{D(\mu)\le c\}=1-\tfrac12P(\chi^2_1>c)-\tfrac14P(\chi^2_2>c),\qquad
+\lim_{n\to\infty}\ \inf_{\mu,\sigma}P_{\mu,\sigma}\{D(\sigma)\le c\}=P(\chi^2_1\le c).$$
+
+*Proof.* Take truths $\theta_n$ nearly attaining the infimum and pass to subsequences.
+
+*Bounded $\theta_n\to\theta_0$.* All derivatives of $\psi$ are bounded near $\theta_0$, so the expansion is uniform. The null for $\mu$ is the ray from the origin through $\theta_n$, and the null for
+$\sigma$ is the line through $\theta_n$ parallel to the edge.
+
+- If $\theta_0$ is off the edge, both nulls are lines locally and $D\Rightarrow\chi^2_1$.
+- If $\theta_0\ne0$ is on the edge, the ray turns parallel to the edge and $D\Rightarrow D_d$ as in Theorem 2, with $D_d\le\chi^2_1$ in distribution. The same holds for $\sigma$ at any edge point, including $\theta_0=0$.
+- If $\theta_0=0$ and $\sqrt n\,\theta_n$ is bounded, the limit for $\mu$ is the corner experiment with some $(\varphi,t)$, and Proposition 5 applies.
+- If $\theta_0=0$ and $\sqrt n\,|\theta_n|\to\infty$, the endpoint of the ray recedes. The limit is $D_d$ or $\chi^2_1$ according to whether the distance to the edge stays bounded.
+
+*Unbounded $\theta_n$.* Along a subsequence $\theta_n/|\theta_n|\to u$ with $u_2\le0$. The function $u\cdot T$ has a unique maximizer $x_0$ on $[a,b]$, so the law concentrates at $x_0$.
+
+- If $x_0$ is interior, $u_2<0$, $\sigma\to0$, and both ends are infinitely many SDs from $\mu$. After standardizing, $\psi_n$ and its derivatives converge to those of the normal law and $D\Rightarrow\chi^2_1$.
+- If $x_0$ is an end, say $a$, put $\delta_n=(\mu_n-a)/\sigma_n\to\delta$ along a subsequence. Rescale about $a$ as in Theorem 2. The other end is at a distance tending to infinity
+  on that scale: this is immediate from $\sigma_n\to0$ when $\delta>-\infty$. When $\delta=-\infty$ the scale is $\sigma_n^2/|\mu_n-a|$, which tends to zero. Otherwise it stays bounded below on a subsequence,
+  which forces $\sigma_n\to\infty$ and keeps $\theta_n$ bounded. So $\psi_n$ converges with its derivatives to the half-line version, on $\theta_2\le0$ near the truth. A ray for $\mu$ stays a ray under this rescaling, and the proof of Theorem 2 applies.
+
+Every limit has tail at most $\max\{\kappa(c),2\bar\Phi(q)\}=\kappa(c)$ for $\mu$ and $2\bar\Phi(q)$ for $\sigma$, with no atom at $c$. For attainment in the first claim take $|\mu_n|\to\infty$ and
+$\sqrt n\,\theta_n\to0$ on the corresponding rays. Then $(\varphi,t)\to(0,0)$ and $P\to\kappa(c)$. For the second take any fixed truth. $\square$
+
+**Cutoffs.** Solving $\kappa(c)=\alpha$ gives a uniformly valid and asymptotically exact Wilks set for the mean. At $\alpha=0.05$, $c=4.23$. If the best truncated exponential is within $c$, the set
+is unbounded on that side. If the uniform law is within $c$, the set is all of $\mathbb R$, since every ray starts there. Theorem 7 covers $\alpha\le0.1$, and every cutoff there exceeds $2.7$.
 
 ## Estimated bounds
 
@@ -161,5 +231,4 @@ bound the light-tail argument in Theorem 4 applies to the first three families a
 ## Still open
 
 - `binom` and `nbinom` with size free under truncation.
-- Uniform statements for bounded windows over the whole model, and a proof that the corner is the worst case.
 - Uniform statements with estimated bounds.

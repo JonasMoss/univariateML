@@ -56,6 +56,56 @@ print("worst ray (angle, distance):", tuple(map(float, np.round(worst, 3))))
 check("uniform corner, worst ray", grid[worst], corner(C95), .0015)
 print("cutoff giving 95 percent at the corner:", round(brentq(lambda c: corner(c) - .05, 3, 6), 3))
 
+# ---- the corner is the worst case (Proposition 5) ----
+def slice_prob(a, phi, c):
+    """M(a): P(D > c) given the position a along the ray."""
+    q, s, k = np.sqrt(c), np.sin(phi), np.cos(phi)
+    if a < 0:
+        b = -a
+        near = norm.sf(np.sqrt(c - b * b)) if b <= q * k else norm.sf((q - b * k) / s)
+        return near + norm.sf((q + b * k) / s)
+    # w^2 - (wk - as)_+^2 > c holds exactly for w above one root
+    f = lambda w: w * w - max(w * k - a * s, 0)**2 - c
+    w = brentq(f, 0, (q + a + 1) / s + q)
+    return norm.sf(q) + norm.sf(w)
+
+
+node, wt = np.polynomial.legendre.leggauss(60)
+
+
+def exact_gap(phi, t, c):
+    q = np.sqrt(c)
+    cuts = np.unique(np.clip([t - 9, -q / np.cos(phi), -q * np.cos(phi), 0, q / np.tan(phi), t, t + 9], t - 9, t + 9))
+    return sum((h - l) / 2 * sum(w * norm.pdf(x - t) * slice_prob(x, phi, c)
+                                 for x, w in zip((h + l) / 2 + (h - l) / 2 * node, wt))
+               for l, h in zip(cuts, cuts[1:]) if h > l)
+
+
+for p, t in ((.1, .5), (.7, 0), (.7, 1.5), (1.3, .5)):
+    check(f"slice formula against simulation, angle {p}, distance {t}", ray_gap(p, t, C95, z), exact_gap(p, t, C95), .0015)
+for c in (2.7, C95, 6.63):
+    top = max(exact_gap(p, t, c) for p in (.02, .1, .3, .6, .9, 1.2, 1.5) for t in (0, .1, .3, 1, 3))
+    print(f"c={c:.2f}: largest on the grid {top:.5f}, corner {corner(c):.5f}")
+    bad += top > corner(c)
+
+# Certificate for Lemma 6 on [1/2, pi/2] at gamma = 1.35, in interval arithmetic.
+iv = mp.iv
+iv.dps = 20
+N = 400
+half = iv.pi / 2
+pts = [iv.mpf(i) / N * half for i in range(N + 1)]
+gam = iv.mpf('1.35')
+inc = lambda x: iv.exp(-gam * (1 / iv.sin(x)**2 - 1))      # increasing in x
+area, largest = iv.mpf(0), -10.
+for x, y in zip(pts, pts[1:]):
+    top_y = iv.mpf(1) if y is pts[-1] else inc(y)
+    area += (y - x) * top_y                                 # upper sum
+    if y.b >= .5:
+        edge = iv.mpf(1) if y is pts[-1] else iv.exp(-gam * (1 / iv.sin(y) - 1))
+        largest = max(largest, float((2 * area + (half - x) * edge - x).b))
+print(f"certified upper bound for Lemma 6 on [1/2, pi/2]: {largest:.4f} (must be negative)")
+bad += not largest < 0
+
 # ---- half-line [0, Inf): the likelihood is a function of R = mean(x^2)/mean(x)^2 ----
 mp.mp.dps = 40
 deltas = np.concatenate([-np.geomspace(3000, 5, 900), np.linspace(-4.99, 12, 1800)])
@@ -192,4 +242,4 @@ check("estimated bounds, mean of n(min - a) f(a)", lo.mean() * fa, 1, .03)
 check("estimated bounds, mean of n(b - max) f(b)", hi.mean() * fb, 1, .03)
 check("estimated bounds, sd ratio to known bounds, quadratic tilt", E[:, 1].std() / known[:, 1].std(), 1, .03)
 check("estimated bounds, correlation of min with the tilt", np.corrcoef(lo, E[:, 1])[0, 1], 0, .05)
-sys.exit(bad > 0)
+sys.exit(int(bad > 0))
