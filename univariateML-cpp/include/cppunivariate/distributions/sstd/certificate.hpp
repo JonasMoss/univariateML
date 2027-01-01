@@ -213,7 +213,7 @@ inline SstdResult fit(span x,double tol,int maxit,double mean,double sd,double n
    }
    // The finite zero-scale value from the critical density product.
    const double tied_side=shift>0?xi:1/xi;
-   const double tied_log=std::log1p(std::pow((shift/tied_side)/std::sqrt(nu-2),2));
+   const double tied_log=std::log1p(libm::pow((shift/tied_side)/std::sqrt(nu-2),2));
    double ll=n*(std::log(su)+std::log(2/(xi+1/xi))+dens::log_dstd_unit_const(nu))-.5*power*k*tied_log;
    double mag=std::abs(ll)+n*(1+std::abs(std::log(su))+std::abs(std::log(xi))+
      std::abs(dens::log_dstd_unit_const(nu))+.5*power*tied_log);

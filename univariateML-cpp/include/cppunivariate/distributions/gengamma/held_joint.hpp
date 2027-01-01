@@ -1,5 +1,6 @@
 // Fixed-Q joint location/scale profile.
 #pragma once
+#include "../../core/libm.hpp"
 #include "held.hpp"
 
 namespace cppunivariate {
@@ -34,7 +35,7 @@ inline JointResult location_scale(span y, double q, double tol, int maxit) {
   if (q == 0) return {d.mean, d.sd, ConditionalStatus::Ok};
   const double absq = std::abs(q);
   auto score = [&](double logsigma) {
-    const double sigma = std::exp(logsigma);
+    const double sigma = libm::exp(logsigma);
     if (sigma == 0) return std::numeric_limits<double>::infinity();
     if (!std::isfinite(sigma)) return -1.0;
     const double ratio = d.sd / sigma;
@@ -56,14 +57,14 @@ inline JointResult location_scale(span y, double q, double tol, int maxit) {
     const double mid = lo + (hi - lo) / 2;
     if (mid == lo || mid == hi || hi - lo <= tol) {
       if (hi - lo > tol) {
-        const double value=std::exp(mid);const auto m=location(y,value,q);
+        const double value=libm::exp(mid);const auto m=location(y,value,q);
         return {m.value,value,ConditionalStatus::IterationFailure,
           conditional_accuracy(y,m.value,value,q,true,tol,coefficient_spacing(mid,1.))};
       }
-      const double sigma = std::exp(mid);
+      const double sigma = libm::exp(mid);
       const auto center = location(y, sigma, q);
-      const auto left = location(y, std::exp(lo), q);
-      const auto right = location(y, std::exp(hi), q);
+      const auto left = location(y, libm::exp(lo), q);
+      const auto right = location(y, libm::exp(hi), q);
       if (!(sigma > 0) || !std::isfinite(sigma) || center.status != ConditionalStatus::Ok ||
           left.status != ConditionalStatus::Ok || right.status != ConditionalStatus::Ok)
         return {nan, nan, ConditionalStatus::IterationFailure};
@@ -78,7 +79,7 @@ inline JointResult location_scale(span y, double q, double tol, int maxit) {
     else {
       const double a = std::max(lo, mid - tol/4), b = std::min(hi, mid + tol/4);
       if (!(a < mid && mid < b && score(a) > 0 && score(b) < 0)) {
-        const double value=std::exp(mid);const auto m=location(y,value,q);
+        const double value=libm::exp(mid);const auto m=location(y,value,q);
         return {m.value,value,ConditionalStatus::IterationFailure,
           conditional_accuracy(y,m.value,value,q,true,tol,4*coefficient_spacing(mid,1.))};
       }

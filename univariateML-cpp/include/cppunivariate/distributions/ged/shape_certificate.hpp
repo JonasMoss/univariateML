@@ -8,19 +8,19 @@ inline Range mul(Range a,Range b){return {std::min({a.lo*b.lo,a.lo*b.hi,a.hi*b.l
 inline Range square(Range a){return {a.lo<=0 && a.hi>=0?0:std::min(a.lo*a.lo,a.hi*a.hi),std::max(a.lo*a.lo,a.hi*a.hi)};}
 inline Range divide(Range a,Range b){if(!(b.lo>0))return {-INFINITY,INFINITY};return mul(a,{1/b.hi,1/b.lo});}
 inline Range power(double a,double b,double p,double q) {
-  const double lo=a==0?0:std::min(std::pow(a,p),std::pow(a,q));
-  return {lo,std::max(std::pow(b,p),std::pow(b,q))};
+  const double lo=a==0?0:std::min(libm::pow(a,p),libm::pow(a,q));
+  return {lo,std::max(libm::pow(b,p),libm::pow(b,q))};
 }
 // Joint range of r^v log r, including its removable zero at r=0.
 inline Range powerlog(double a,double b,double p,double q) {
-  const auto f=[](double r,double v){return r==0?0:std::pow(r,v)*std::log(r);};
+  const auto f=[](double r,double v){return r==0?0:libm::pow(r,v)*std::log(r);};
   Range out{std::min({f(a,p),f(a,q),f(b,p),f(b,q)}),std::max({f(a,p),f(a,q),f(b,p),f(b,q)})};
   const double c=std::exp(-1/p);
   if(a<=c && c<=b)out.lo=std::min(out.lo,-1/(std::exp(1.)*p));
   return out;
 }
 inline Range powerlog2(double a,double b,double p,double q) {
-  const auto f=[](double r,double v){return r==0?0:std::pow(r,v)*std::log(r)*std::log(r);};
+  const auto f=[](double r,double v){return r==0?0:libm::pow(r,v)*std::log(r)*std::log(r);};
   Range out{std::min({f(a,p),f(a,q),f(b,p),f(b,q)}),std::max({f(a,p),f(a,q),f(b,p),f(b,q)})};
   if(a<=1 && b>=1)out.lo=0;
   const double c=std::exp(-2/p);
@@ -28,8 +28,8 @@ inline Range powerlog2(double a,double b,double p,double q) {
   return out;
 }
 inline Range residual_hessian(double a,double b,double p,double q) {
-  if(a>0)return {std::min({std::pow(a,p-2),std::pow(a,q-2),std::pow(b,p-2),std::pow(b,q-2)}),std::max({std::pow(a,p-2),std::pow(a,q-2),std::pow(b,p-2),std::pow(b,q-2)})};
-  return {q>2?0:(b>0?std::min(std::pow(b,p-2),std::pow(b,q-2)):0),p<2?INFINITY:std::max({1.,std::pow(b,p-2),std::pow(b,q-2)})};
+  if(a>0)return {std::min({libm::pow(a,p-2),libm::pow(a,q-2),libm::pow(b,p-2),libm::pow(b,q-2)}),std::max({libm::pow(a,p-2),libm::pow(a,q-2),libm::pow(b,p-2),libm::pow(b,q-2)})};
+  return {q>2?0:(b>0?std::min(libm::pow(b,p-2),libm::pow(b,q-2)):0),p<2?INFINITY:std::max({1.,libm::pow(b,p-2),libm::pow(b,q-2)})};
 }
 // Endpoint powers/logs shared by the value, score and curvature moments.
 // Keep powers in libm (rather than dividing by residuals) so a zero or an
@@ -38,8 +38,8 @@ struct ResidualPowers {
   double a,b,la,lb,ap,aq,bp,bq;
   ResidualPowers(double lower,double upper,double p,double q):
     a(lower),b(upper),la(a==0?0:std::log(a)),lb(b==a?la:(b==0?0:std::log(b))),
-    ap(a==0?0:std::pow(a,p)),aq(p==q?ap:(a==0?0:std::pow(a,q))),
-    bp(b==a?ap:std::pow(b,p)),bq(b==a?aq:(p==q?bp:std::pow(b,q))) {}
+    ap(a==0?0:libm::pow(a,p)),aq(p==q?ap:(a==0?0:libm::pow(a,q))),
+    bp(b==a?ap:libm::pow(b,p)),bq(b==a?aq:(p==q?bp:libm::pow(b,q))) {}
   Range value() const {return {std::min(ap,aq),std::max(bp,bq)};}
   Range logmoment(double p,int degree) const {
     const double u=ap*la,v=aq*la,w=bp*lb,z=bq*lb;
@@ -96,8 +96,8 @@ inline Range locations(span y,double p,double q,double held,int maxit,Range encl
         const double d=v<a?a-v:(v>b?v-b:0);
         const double e=std::max(std::abs(v-a),std::abs(v-b));
         double lower=0;
-        if(d>0)lower=std::min({std::pow(d,p-2),std::pow(d,q-2),std::pow(e,p-2),std::pow(e,q-2)});
-        else if(q<=2 && e>0)lower=std::min(std::pow(e,p-2),std::pow(e,q-2));
+        if(d>0)lower=std::min({libm::pow(d,p-2),libm::pow(d,q-2),libm::pow(e,p-2),libm::pow(e,q-2)});
+        else if(q<=2 && e>0)lower=std::min(libm::pow(e,p-2),libm::pow(e,q-2));
         derivative.add(lower);
       }
       const double lower=(p-1)*std::max(0.,derivative.value-margin(derivative.value,y.size())*(1+q));
@@ -549,7 +549,7 @@ inline GedResult ged_conditional_certificate(span x,double tol,int maxit,double 
   if(std::isnan(sd)) {
     double radius=0;for(double v:x)radius=std::max(radius,std::abs(v-r.mu));
     ged_shape_detail::Sum powers;
-    for(double v:x)powers.add(std::pow(std::abs(v-r.mu)/radius,nu));
+    for(double v:x)powers.add(libm::pow(std::abs(v-r.mu)/radius,nu));
     const double a=std::log(radius),b=(std::log(nu)+std::log(powers.value)-std::log(double(n)))/nu;
     const double c=dens::ged_logscale(nu);
     const double error=std::abs(std::log(r.sigma)-(a+b-c));
@@ -580,10 +580,10 @@ inline GedResult ged_conditional_certificate(span x,double tol,int maxit,double 
       const double radius=sorted.back()-sorted.front();
       if(!std::isfinite(radius)){r.status=GedStatus::BfgsFailure;return r;}
       ged_shape_detail::Sum optimum;
-      for(double v:x)optimum.add(std::pow(std::abs(v-r.mu)/radius,nu));
+      for(double v:x)optimum.add(libm::pow(std::abs(v-r.mu)/radius,nu));
       for(std::size_t j=0;j<sorted.size();++j)if(sorted[j]!=r.mu && (!j || sorted[j]!=sorted[j-1])) {
         ged_shape_detail::Sum candidate;
-        for(double v:x)candidate.add(std::pow(std::abs(v-sorted[j])/radius,nu));
+        for(double v:x)candidate.add(libm::pow(std::abs(v-sorted[j])/radius,nu));
         if(std::abs(candidate.value-optimum.value)<=ged_shape_detail::margin(candidate.value+optimum.value,x.size())*(1+nu)) {other=sorted[j];break;}
       }
     }
@@ -610,9 +610,9 @@ inline GedResult ged_conditional_certificate(span x,double tol,int maxit,double 
         if(r.proved_tie)for(double c:sorted)if(sum(c,c)==center) {
           ged_shape_detail::Sum central;
           const double radius=sorted.back()-sorted.front();
-          for(double v:x)central.add(std::pow(std::abs(v-c)/radius,nu));
+          for(double v:x)central.add(libm::pow(std::abs(v-c)/radius,nu));
           ged_shape_detail::Sum selected;
-          for(double v:x)selected.add(std::pow(std::abs(v-r.mu)/radius,nu));
+          for(double v:x)selected.add(libm::pow(std::abs(v-r.mu)/radius,nu));
           if(!(central.value>selected.value+ged_shape_detail::margin(central.value+selected.value,x.size())*(1+nu)))r.proved_tie=false;
           break;
         }

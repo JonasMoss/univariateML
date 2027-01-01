@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../beta/mle.hpp"
 
 namespace cppunivariate { namespace nsbeta_detail {
@@ -143,7 +144,7 @@ inline BetaResult joint_fit(span x, double lo, double hi, double tol, int maxit,
       // The first omitted asymptotic term is at most about
       // 0.152*z^-9 of the leading difference for z >= 20.
       const auto rest_error = [&](double z, double h, double value) {
-        if (z>=20) return std::abs(value)*(64*eps+.18*std::pow(1/z,9));
+        if (z>=20) return std::abs(value)*(64*eps+.18*libm::pow(1/z,9));
         if (h<.01*z) return std::abs(value)*8e-13;
         const auto kernel_scale = [](double x) {
           return x>=20 ? 1/x : 1+std::abs(std::log(x))+std::abs(beta_detail::psi_minus_log(x));

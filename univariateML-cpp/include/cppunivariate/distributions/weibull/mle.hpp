@@ -2,6 +2,7 @@
 // shape = 1/sigma, scale = exp(-mu + s) where s = -mean(log_x).
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/stop_detail.hpp"
 #include "../../core/work_budget.hpp"
@@ -71,8 +72,8 @@ inline WeibullResult weibull_mle(span x, double tol, int maxit) {
   GumbelResult g = fit_gumbel_newton(span{log_x.data(), n}, tol, maxit,
       kNaN, true);
   const double shape = 1.0 / g.sigma;
-  const double factor=std::exp(center-g.mu);
-  const double scale=(factor>1e-150 && factor<1e150)?anchor*factor:std::exp(-g.mu+s);
+  const double factor=libm::exp(center-g.mu);
+  const double scale=(factor>1e-150 && factor<1e150)?anchor*factor:libm::exp(-g.mu+s);
   if(g.status==GumbelStatus::Ok && (!(shape>0 && std::isfinite(shape)) ||
      !(scale>0 && std::isfinite(scale)) ||
      (factor>1e-150 && factor<1e150 ? std::abs(scale/anchor-factor)>.25*tol*factor :
@@ -143,7 +144,7 @@ inline WeibullResult weibull_mle(span x,double tol,int maxit,double shape,double
     }
     ideal=top+static_cast<double>(std::log1p(shifted/n)/shape);
     }
-    scale=std::exp(ideal);
+    scale=libm::exp(ideal);
     if(!(scale>0 && std::isfinite(scale)) || std::abs(std::log(scale)-ideal)>.25*tol)
       {WeibullResult out{shape,scale,nan,0,WeibullStatus::AccuracyFailure};if(!std::isfinite(out.logLik)&&shape>0&&scale>0&&std::isfinite(shape+scale)){out.logLik=0;for(double v:x)out.logLik+=distributions::dweibull(v,shape,scale,true);}
       {if(out.shape>0 && out.scale>0)record_accuracy(out,tol,{shape,scale},{free_shape?out.shape:0,free_scale?out.scale:0});else{out.stop_detail.accuracy_stop=AccuracyStop::None;out.stop_detail.attainable_tol=NAN;}}return out;}
@@ -170,22 +171,22 @@ inline WeibullResult weibull_mle(span x,double tol,int maxit,double shape,double
       return g;
     };
     double lo=std::log(std::numeric_limits<double>::denorm_min()),hi=std::log(std::numeric_limits<double>::max());
-    if(!(score(std::exp(lo))>0 && score(std::exp(hi))<0))
+    if(!(score(libm::exp(lo))>0 && score(libm::exp(hi))<0))
       return {nan,scale,nan,0,WeibullStatus::IterationFailure};
     bool accurate=false;
     for(;iterations<maxit && hi-lo>.01*tol;++iterations) {
-      const double mid=lo+(hi-lo)/2;const auto g=score(std::exp(mid));
+      const double mid=lo+(hi-lo)/2;const auto g=score(libm::exp(mid));
       if(g==0) {
         if(maxit-iterations<3)break;
         iterations+=2;
         const double left=std::max(lo,mid-.2*tol),right=std::min(hi,mid+.2*tol);
-        if(score(std::exp(left))>0 && score(std::exp(right))<0) {lo=left;hi=right;accurate=true;}
+        if(score(libm::exp(left))>0 && score(libm::exp(right))<0) {lo=left;hi=right;accurate=true;}
         break;
       }
       if(g>0)lo=mid;else hi=mid;
     }
     if(!accurate && hi-lo>.01*tol)return {nan,scale,nan,iterations,WeibullStatus::IterationFailure};
-    const double selected=lo+(hi-lo)/2;shape=std::exp(selected);
+    const double selected=lo+(hi-lo)/2;shape=libm::exp(selected);
     if(!(shape>0 && std::isfinite(shape)) || std::abs(std::log(shape)-selected)>.25*tol)
       {WeibullResult out{shape,scale,nan,iterations,WeibullStatus::AccuracyFailure};if(!std::isfinite(out.logLik)&&shape>0&&scale>0&&std::isfinite(shape+scale)){out.logLik=0;for(double v:x)out.logLik+=distributions::dweibull(v,shape,scale,true);}
       {if(out.shape>0 && out.scale>0)record_accuracy(out,tol,{shape,scale},{free_shape?out.shape:0,free_scale?out.scale:0});else{out.stop_detail.accuracy_stop=AccuracyStop::None;out.stop_detail.attainable_tol=NAN;}}return out;}
@@ -193,7 +194,7 @@ inline WeibullResult weibull_mle(span x,double tol,int maxit,double shape,double
   CPPUNIV_EXTENDED_REAL ll=0,c=0;
   for(std::size_t i=0;i<x.size();++i) {
     const CPPUNIV_EXTENDED_REAL z=static_cast<CPPUNIV_EXTENDED_REAL>(shape)*ratios[i];
-    const CPPUNIV_EXTENDED_REAL y=std::log(shape)-logs[i]+z-std::exp(z)-c,t=ll+y;
+    const CPPUNIV_EXTENDED_REAL y=std::log(shape)-logs[i]+z-libm::exp(z)-c,t=ll+y;
     c=(t-ll)-y;ll=t;
   }
   // (x/scale)^shape can exceed binary64 at held coefficients (archive case

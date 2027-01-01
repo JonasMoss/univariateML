@@ -9,6 +9,7 @@
 // value, and an exact zero is +0.
 #pragma once
 
+#include "../core/libm.hpp"
 #include "elementary.hpp"
 
 #include <type_traits>
@@ -73,7 +74,7 @@ inline Word integer_power(Word a, Word k) {
 inline Word integer_root(Word a, Word k) {
   if (a==1 || k==1) return a;
   if (k>64) return 0;
-  const double g=std::floor(std::pow(static_cast<double>(a),1.0/static_cast<double>(k))+0.5);
+  const double g=std::floor(libm::pow(static_cast<double>(a),1.0/static_cast<double>(k))+0.5);
   if (!(g>=1 && g<4294967297.0)) return 0;
   const Word u=static_cast<Word>(g);
   for (Word c : {u,u+1,u-1}) if (c && integer_power(c,k)==a) return c;

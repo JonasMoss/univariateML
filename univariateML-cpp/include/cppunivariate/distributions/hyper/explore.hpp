@@ -162,7 +162,7 @@ class Explorer {
     if (free_N && std::isnan(held_s_)) {
       double ll = 0;
       for (std::size_t j = 0; j < c_.value.size(); ++j)
-        ll += c_.count[j] * (c_.value[j] * std::log(mean_) - mean_ - std::lgamma(c_.value[j] + 1));
+        ll += c_.count[j] * (c_.value[j] * std::log(mean_) - mean_ - libm::lgamma(c_.value[j] + 1));
       out_.face = ll;
     }
     // Every design when they fit in the budget, else a geometric subset.

@@ -1,6 +1,7 @@
 // Variance-gamma is the delta=0 face of the GH normal mixture.
 // In the alternative gamma difference, the rates are alpha +/- beta.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../gh/dpqr.hpp"
 #include "../beta/dpqr.hpp"
 
@@ -38,7 +39,7 @@ inline Real central(const gh_detail::Law& law,Real d) {
     Real total=0;
     for (bool left:{false,true}) {
       auto add=[&](Real u,Real weight) {
-        const Real sd=std::exp((law.prior.mode+(left ? -u : u))/2);
+        const Real sd=libm::exp((law.prior.mode+(left ? -u : u))/2);
         total+=weight*std::erf(d/(std::sqrt(Real(2))*sd))/2;
       };
       law.prior.side(left).visit(add,1);
@@ -47,11 +48,11 @@ inline Real central(const gh_detail::Law& law,Real d) {
   }
   const Real cutoff=2*(std::log(d)+law.log_alpha)-std::log(Real(200));
   if (cutoff>5) return .5;
-  const Real l=law.lambda, lng=std::lgamma(l);
-  Real total=std::exp(special::gamma_log_tails(cutoff,l).lower)/2;
+  const Real l=law.lambda, lng=libm::lgamma(l);
+  Real total=libm::exp(special::gamma_log_tails(cutoff,l).lower)/2;
   const auto f=[&](double t) {
-    const Real z=std::sqrt(Real(50))*std::exp((cutoff-t)/2);
-    return double(std::exp(l*t-std::exp(Real(t))-lng)*std::erf(z)/2);
+    const Real z=std::sqrt(Real(50))*libm::exp((cutoff-t)/2);
+    return double(libm::exp(l*t-libm::exp(Real(t))-lng)*std::erf(z)/2);
   };
   for (Real t=cutoff;t<5;t+=1)
     total+=distributions::nig_detail::panel(f,t,std::min(t+1,Real(5)));
@@ -68,7 +69,7 @@ inline double dvg(double x,double lambda,double alpha,double beta,double mu,bool
   const double y=x-mu;
   const auto ld=std::isfinite(y) ? law.log_density(y,special::addition_residual(x,-mu,y))
                                  : law.log_density(ExtendedReal(x)-mu);
-  return log ? ld : std::exp(ld);
+  return log ? ld : libm::exp(ld);
 }
 
 inline double pvg(double q,double lambda,double alpha,double beta,double mu,
@@ -120,7 +121,7 @@ inline double qvg(double p,double lambda,double alpha,double beta,double mu,
   }
   ExtendedReal s=std::clamp(law.prior.mode/2,lo,hi);
   for (int i=0;i<180;++i) {
-    const ExtendedReal d=std::exp(s);
+    const ExtendedReal d=libm::exp(s);
     ExtendedReal f;
     if (d==0) f=1;
     else if (!std::isfinite(d)) f=-1;
@@ -134,10 +135,10 @@ inline double qvg(double p,double lambda,double alpha,double beta,double mu,
     if (f>0) lo=s;
     else hi=s;
     const ExtendedReal mid=(lo+hi)/2;
-    if (mid==lo || mid==hi || hi-lo<1e-14) return mu+dir*std::exp(mid);
+    if (mid==lo || mid==hi || hi-lo<1e-14) return mu+dir*libm::exp(mid);
     ExtendedReal next=mid;
     if (d>0 && std::isfinite(d) && target > -1e8 && std::abs(f)<4) {
-      const auto step=f*std::exp((central ? 0 : target+sense*f)-law.log_density(dir*d)-s);
+      const auto step=f*libm::exp((central ? 0 : target+sense*f)-law.log_density(dir*d)-s);
       if (step!=0 && std::abs(step)<1e-14) return mu+dir*d;
       if (s+step>lo && s+step<hi && s+step!=s && std::abs(step)<8) next=s+step;
     }
@@ -150,7 +151,7 @@ template<typename Rng>
 inline double rvg(Rng& rng,double lambda,double alpha,double beta,double mu) {
   if (!vg_detail::valid(lambda,alpha,beta,mu)) return special::kNaN;
   // Standardize before rescaling so neither squared rate is materialized.
-  const ExtendedReal sd=std::exp(std::log(ExtendedReal(rng.rgamma(lambda,1.)))/2
+  const ExtendedReal sd=libm::exp(std::log(ExtendedReal(rng.rgamma(lambda,1.)))/2
       +gig_detail::log2_value/2-gh_detail::log_gamma(alpha,beta));
   return mu+sd*(rng.rnorm()+beta*sd);
 }

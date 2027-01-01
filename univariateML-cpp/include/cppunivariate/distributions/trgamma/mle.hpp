@@ -25,6 +25,7 @@
 // reciprocal fit passes -log(x) without forming 1/x.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/stop_detail.hpp"
@@ -181,7 +182,7 @@ inline double stirling_remainder(double a) {
                             r2 * (-1.0 / 1680.0 +
                                   r2 * (1.0 / 1188.0 + r2 * (-691.0 / 360360.0))))));
   }
-  return std::lgamma(a) - (a - 0.5) * std::log(a) + a - kHalfLog2Pi;
+  return libm::lgamma(a) - (a - 0.5) * std::log(a) + a - kHalfLog2Pi;
 }
 
 // Gamma shape a > 0 solving log(a) - digamma(a) = s > 0: Newton in log(a)
@@ -600,8 +601,8 @@ inline double normal_seam_upper(const LogData& d,double T) {
   const double c=fourth*std::exp(-h)/12-std::exp(2*h)/4;
   const double Dmin=1-std::abs(d.kappa3)*T/3-std::abs(c)*T*T;
   if(!(Dmin>0) || T*T*std::exp(h)/2>0.5)return INFINITY;
-  const double C=-c/2+std::pow(std::abs(d.kappa3)/3+std::abs(c)*T,2)/(4*Dmin*Dmin)
-    -Dmin/(6*(1+std::sqrt(1+2*T*T*std::exp(h)/3)))+std::pow(T,4)*std::exp(3*h)/360;
+  const double C=-c/2+libm::pow(std::abs(d.kappa3)/3+std::abs(c)*T,2)/(4*Dmin*Dmin)
+    -Dmin/(6*(1+std::sqrt(1+2*T*T*std::exp(h)/3)))+libm::pow(T,4)*std::exp(3*h)/360;
   const double A=-d.kappa3/6;
   double upper=std::max(0.0,A*T+C*T*T);
   if(C<0 && A>0 && -A/(2*C)<T)upper=std::max(upper,-A*A/(4*C));
@@ -652,7 +653,7 @@ inline TrGammaResult fit_free(const LogData &d, double tol, int maxit, std::int6
   std::vector<ProfilePoint> grid;
   for (int j=0; j<=cells; ++j) {
     if(++checked>budget){failure=true;budget_exhausted=true;break;}
-    auto p=profile(d,t_lo*std::pow(t_hi/t_lo,static_cast<double>(j)/cells),evaluations,maxit);
+    auto p=profile(d,t_lo*libm::pow(t_hi/t_lo,static_cast<double>(j)/cells),evaluations,maxit);
     if(!std::isfinite(p.delta) || !std::isfinite(p.slope) || !std::isfinite(p.shape)) {
       if(j==0 || j==cells)failure=true;
       continue;
@@ -1127,7 +1128,7 @@ inline TrGammaResult trgamma_fixed_scale_log(span y,double logscale,double a,dou
   const int cells=std::max(8,static_cast<int>(std::ceil(16*std::log10(high/low))));
   for(int j=0;j<=cells && !numerical && !exhausted;++j) {
     if(!spend())break;
-    auto p=at(low*std::pow(high/low,static_cast<double>(j)/cells));consider(p);
+    auto p=at(low*libm::pow(high/low,static_cast<double>(j)/cells));consider(p);
     if(!grid.empty() && grid.back().score>0 && p.score<0) {
       double l=grid.back().q,r=p.q;
       for(int it=0;it<maxit;++it) {

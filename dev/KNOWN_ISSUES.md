@@ -74,11 +74,16 @@ The [run at `e6c650f63`](https://github.com/JonasMoss/univariateML/actions/runs/
 passes all 209 on macOS and Ubuntu. The macOS failures were the compiler bug
 below, `sged` recovery that relied on a residual rounding to exactly zero, and
 tests that demanded more than rounding or the stopping rule allows.
-Windows fails 13 of 209 in that run: `bbinom`, `ged`, `gengamma`, `ht`,
-`invgamma`, `invtrgamma`, `invweibull`, `lgamma`, `lst`, `nsbeta`, `pgw`,
-`trgamma`, `weibull`. Windows distribution groups that passed before
-`d3993a197` are not evidence: the source filter did not match Windows path
-separators, so they ran no test cases. A successful run of the double-width
+Windows failed 13 of 209 there, because of its maths library: MinGW's `lgamma`
+is wrong near 0, 1 and 2, and Microsoft's `exp` and `pow` have errors before
+Windows 11 24H2. [`core/libm.hpp`](../univariateML-cpp/include/cppunivariate/core/libm.hpp)
+describes the errors and avoids them. `exp` is replaced only where a search or a
+tail needs the smallest subnormal, so elsewhere a result of 4.9e-324 can still be
+0 on those Windows versions. Boost.Math still calls the library directly.
+The [run at `f863dc6ed`](https://github.com/JonasMoss/univariateML/actions/runs/53067026861)
+passes all 210 groups on Windows 2022, macOS and Ubuntu.
+
+A successful run of the double-width
 proxy on x86-64 cannot establish native arm64 results.
 
 Clang 19 for arm64 miscompiles the second derivatives in

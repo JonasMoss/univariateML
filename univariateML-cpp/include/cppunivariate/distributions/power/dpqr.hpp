@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
 
@@ -60,7 +61,7 @@ inline double qpower(double p, double alpha, double beta, bool lower_tail, bool 
 template <typename Rng>
 inline double rpower(Rng &rng, double alpha, double beta) {
   const double u = rng.runif(0.0, 1.0);
-  return alpha * std::pow(u, 1.0 / beta);
+  return alpha * libm::pow(u, 1.0 / beta);
 }
 
 } // namespace distributions

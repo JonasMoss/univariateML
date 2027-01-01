@@ -1,5 +1,6 @@
 // Package-defined, mean/standard-deviation parameterisation.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../snorm/fs.hpp"
 #include "../snorm/dpqr.hpp"
 #include "../../special/skewed_densities.hpp"
@@ -25,7 +26,7 @@ inline LogResidual add(LogResidual a, LogResidual b) {
 inline LogResidual log_shift(double nu, double xi, double mu) {
   if (std::isnormal(mu) || xi==1) return {std::log(std::fabs(mu)),mu<0};
   // The centering moment may itself underflow for very small held shapes.
-  return {std::lgamma(2.0/nu)-0.5*(std::lgamma(1.0/nu)+std::lgamma(3.0/nu))
+  return {libm::lgamma(2.0/nu)-0.5*(libm::lgamma(1.0/nu)+libm::lgamma(3.0/nu))
           +std::log(std::fabs(xi-1.0/xi)),xi<1};
 }
 inline LogResidual residual(double x, double mean, double sd, double sigma, double mu,
@@ -213,7 +214,7 @@ inline double dsged(double x, double mean, double sd, double nu, double xi, bool
     const auto r=sged_detail::residual(x,mean,sd,sigma,mu,nu,xi);
     const double ls=fs::ged_logscale(nu);
     const double lv=r.magnitude+(r.negative ? std::log(xi) : -std::log(xi));
-    ld=std::log(2.0/(xi+1.0/xi))-std::log(2.0)-ls-std::lgamma(1+1/nu)
+    ld=std::log(2.0/(xi+1.0/xi))-std::log(2.0)-ls-libm::lgamma(1+1/nu)
         -std::exp(nu*(lv-ls))-std::log(sd)+std::log(sigma);
   }
   return log ? ld : std::exp(ld);
@@ -325,7 +326,7 @@ inline double rsged(Rng &rng, double mean, double sd, double nu, double xi) {
   const double sigma = fs::sged_sigma(nu, xi, mu);
   const double weight = xi / (xi + 1.0 / xi);
   const double z = rng.runif(-weight, 1.0 - weight);
-  const double Xi = std::pow(xi, cppunivariate::dens::sign1(z));
+  const double Xi = libm::pow(xi, cppunivariate::dens::sign1(z));
   const double base = -std::fabs(cppunivariate::distributions::rged(rng, 0.0, 1.0,
                                                              nu)) /
                       Xi * cppunivariate::dens::sign1(z);

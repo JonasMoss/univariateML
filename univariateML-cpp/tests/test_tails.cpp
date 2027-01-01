@@ -7,7 +7,8 @@ TEST_CASE("tail helpers: log complement extremes and domain") {
   CHECK(cppunivariate::special::log1mexp(-1) == doctest::Approx(-0.4586751453870819).epsilon(2e-15));
   CHECK(cppunivariate::special::log_neg_log1mexp(-1) == doctest::Approx(std::log(-std::log1p(-std::exp(-1.0)))));
   CHECK(cppunivariate::special::log1mexp(-1e-300) == doctest::Approx(-690.7755278982137).epsilon(2e-15));
-  CHECK(cppunivariate::special::log1mexp(-745.0) == -std::exp(-745.0));
+  // exp(-745) rounds to denorm_min; std::exp gives 0 on some Windows versions.
+  CHECK(cppunivariate::special::log1mexp(-745.0) == -std::numeric_limits<double>::denorm_min());
   CHECK(cppunivariate::special::log1mexp(-1e4) == 0.0);
   CHECK(cppunivariate::special::log1mexp(-std::numeric_limits<double>::infinity()) == 0.0);
   CHECK(cppunivariate::special::log1mexp(0.0) == -std::numeric_limits<double>::infinity());

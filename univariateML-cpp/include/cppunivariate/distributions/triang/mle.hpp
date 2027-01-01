@@ -1,5 +1,6 @@
 // Exact finite mode enumeration with concave endpoint solves and interval bounds.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
@@ -452,7 +453,7 @@ inline TriangResult triang_mle(span input, double tol=1e-10, int maxit=100,
           const auto right=triang_detail::profile(x,mid,mid,a,b,tol,maxit,h);
           out.iterations+=left.iterations+right.iterations;
           const double upper=std::max(left.upper,right.upper)+
-            x.size()*h*h/(2*std::pow(std::min(dl,dr),2));
+            x.size()*h*h/(2*libm::pow(std::min(dl,dr),2));
           if(upper<best-tie) {certificate_upper=std::max(certificate_upper,upper);continue;}
         }
       }

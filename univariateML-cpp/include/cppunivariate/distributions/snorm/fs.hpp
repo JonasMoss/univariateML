@@ -1,5 +1,6 @@
 // Shared Fernandez--Steel probability algebra; symmetric callbacks use log tails.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/constants.hpp"
 #include "../../special/skewed_densities.hpp"
 #include <cmath>
@@ -56,7 +57,7 @@ inline double ged_logdensity(double z, double nu) {
   const double ls=ged_logscale(nu);
   const double power=std::exp(nu*ged_log_radius(z,nu,ls));
   return (nu >= 1.0 ? -std::log(2.0)-ls-cppunivariate::special::lgamma1p(1.0/nu)
-      : std::log(nu)-std::log(2.0)-ls-std::lgamma(1.0/nu))-power;
+      : std::log(nu)-std::log(2.0)-ls-libm::lgamma(1.0/nu))-power;
 }
 inline double std_logdensity(double z, double nu) {
   const double square=z*z/(nu-2.0);

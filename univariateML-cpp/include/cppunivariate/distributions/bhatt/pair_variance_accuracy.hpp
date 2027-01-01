@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "cppunivariate/distributions/burr/pair_polish.hpp"
 namespace cppunivariate { namespace bhatt_detail {
 struct PairJet {
@@ -88,7 +89,7 @@ inline bool pair_variance_accuracy(BhattResult& r,span x,double held_mu,double t
       f.likelihood=f.likelihood+term.v;f.likelihood_magnitude+=std::abs(burr_power_one_detail::value(term.v));
       for(int i=0;i<3;++i){f.score[i]=f.score[i]+term.g[i];f.score_magnitude[i]+=std::abs(burr_power_one_detail::value(term.g[i]));
         for(int j=0;j<3;++j){f.information[i][j]=f.information[i][j]-term.h[i][j];f.information_magnitude+=std::abs(burr_power_one_detail::value(term.h[i][j]));}}
-      const double magnitude=4096*std::pow(et*(1+az),sigma_held?2:4);
+      const double magnitude=4096*libm::pow(et*(1+az),sigma_held?2:4);
       f.score_magnitude[2]+=magnitude/coordinate_unit;
       f.information_magnitude+=magnitude/(coordinate_unit*coordinate_unit);
     }
@@ -98,7 +99,7 @@ inline bool pair_variance_accuracy(BhattResult& r,span x,double held_mu,double t
     if(!sigma_held){f.projection[1][1]=burr_power_one_detail::Pair(1);f.projection[1][2]=burr_power_one_detail::Pair(-et*et/((3-et*et)*coordinate_unit));}
     f.projection[2][1]=burr_power_one_detail::Pair(width/std::max(1.,width));f.projection[2][2]=f.projection[2][1]/burr_power_one_detail::Pair(coordinate_unit);
     const double radius=std::min(.25,1/(1+maximum_z)),ratio=et/(3*radius);
-    const double tail=512*std::pow(ratio,66)/(1-ratio)*sample_count;
+    const double tail=512*libm::pow(ratio,66)/(1-ratio)*sample_count;
     for(int i=0;i<3;++i)f.score_tail[i]=tail*128/coordinate_unit;
     f.information_tail=tail*16384/(coordinate_unit*coordinate_unit);
     return f;

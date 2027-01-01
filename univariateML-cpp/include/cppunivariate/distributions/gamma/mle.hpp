@@ -25,6 +25,7 @@
 // tolerance detail, above the range with TransformFailure alone.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/work_budget.hpp"
 #include "cppunivariate/core/constants.hpp"
 #include "../../core/precision.hpp"
@@ -147,7 +148,7 @@ inline GammaResult finish(span x, double shape, double s, double lx_bar, double 
   const double per_obs =
       shape >= 100.0
           ? 0.5 * std::log(shape) - 0.5 * std::log(2.0 * cppunivariate::pi) - stirlerr(shape) - shape * s - lx_bar
-          : shape * std::log(shape) - shape - std::lgamma(shape) - shape * s - lx_bar;
+          : shape * std::log(shape) - shape - libm::lgamma(shape) - shape * s - lx_bar;
   const double logLik = dn * per_obs;
   if (!(shape > 0.0 && std::isfinite(shape)) || !std::isfinite(logLik) || !(mean_hat > 0.0 && std::isfinite(mean_hat)))
     return {nan, nan, nan, iterations, GammaStatus::IterationFailure};
@@ -165,7 +166,7 @@ inline GammaResult finish(span x, double shape, double s, double lx_bar, double 
     // resolution denorm_min/scale at the exact scale. (1, 2, 3)*denorm_min
     // has scale 0.372 denorm_min, which rounds to zero (TASK-214.3).
     const double log_scale = std::log(mantissa) + e * std::log(2.0);
-    const double floor = std::exp(std::log(std::numeric_limits<double>::denorm_min()) - log_scale);
+    const double floor = libm::exp(std::log(std::numeric_limits<double>::denorm_min()) - log_scale);
     if (scale > 0.0 && floor <= std::min(tol, 1e-10)) return {shape, scale, logLik, iterations};
     out.stop_detail.accuracy_stop = AccuracyStop::Tolerance;
     out.stop_detail.attainable_tol = floor;
@@ -230,7 +231,7 @@ inline GammaResult gamma_mle_impl(span x, double tol, int maxit) {
     auto nr = cppunivariate::newton_raphson_1d(init, f_over_df, tol, maxit);
     if (nr.converged && nr.x > 0.0 && std::isfinite(nr.x)) {
       const double rate = nr.x / mean_hat;
-      const double logLik = dn * (nr.x * std::log(rate) - std::lgamma(nr.x) +
+      const double logLik = dn * (nr.x * std::log(rate) - libm::lgamma(nr.x) +
                                   (nr.x - 1.0) * lx_bar - rate * mean_hat);
       if (std::isfinite(logLik) && rate >= std::numeric_limits<double>::min() &&
           rate <= 1.0 / std::numeric_limits<double>::min())
@@ -260,7 +261,7 @@ inline GammaResult gamma_mle_impl(span x, double tol, int maxit) {
       shape >= 100.0
           ? 0.5 * std::log(shape) - 0.5 * std::log(2.0 * cppunivariate::pi) -
                 gamma_detail::stirlerr(shape) - shape * s - lx_bar
-          : shape * std::log(shape) - shape - std::lgamma(shape) - shape * s - lx_bar;
+          : shape * std::log(shape) - shape - libm::lgamma(shape) - shape * s - lx_bar;
   const double logLik = dn * per_obs;
   if (!std::isfinite(shape) || !std::isfinite(logLik)) {
     return {kNaN, kNaN, kNaN, iterations, GammaStatus::IterationFailure};
@@ -296,7 +297,7 @@ inline GammaResult gamma_mle_impl(span x, double tol, int maxit, double shape, d
     double mean=0; for(double v:x) mean+=v/n;
     scale=mean/shape; rate=1/scale;
     double penalty=0; for(double v:x) penalty+=v/scale;
-    const double ll=n*(shape*std::log(rate)-std::lgamma(shape))+(shape-1)*static_cast<double>(logs)-penalty;
+    const double ll=n*(shape*std::log(rate)-libm::lgamma(shape))+(shape-1)*static_cast<double>(logs)-penalty;
     return {shape,scale,ll,0,std::isfinite(ll)?GammaStatus::Ok:GammaStatus::IterationFailure};
   }
   if (std::isnan(scale)) {
@@ -310,13 +311,13 @@ inline GammaResult gamma_mle_impl(span x, double tol, int maxit, double shape, d
     double lo=-745,hi=710;
     for (int j=0;j<maxit && hi-lo>1e-12;++j) {
       const double mid=(lo+hi)/2;
-      if (cppunivariate::special::digamma(std::exp(mid))<target) lo=mid; else hi=mid;
+      if (cppunivariate::special::digamma(libm::exp(mid))<target) lo=mid; else hi=mid;
       ++iterations;
     }
     if(hi-lo>1e-12)return {nan,scale,nan,iterations,GammaStatus::IterationFailure};
-    shape=std::exp((lo+hi)/2);
+    shape=libm::exp((lo+hi)/2);
   }
-  const double ll=static_cast<double>(n*(shape*std::log(rate)-std::lgamma(shape))+(shape-1)*logs-rate*total);
+  const double ll=static_cast<double>(n*(shape*std::log(rate)-libm::lgamma(shape))+(shape-1)*logs-rate*total);
   return {shape,scale,ll,iterations,std::isfinite(ll)?GammaStatus::Ok:GammaStatus::IterationFailure};
 }
 

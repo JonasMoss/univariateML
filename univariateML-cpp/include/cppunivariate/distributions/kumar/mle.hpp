@@ -4,6 +4,7 @@
 // encloses the final root in both public coefficients.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/stop_detail.hpp"
@@ -209,7 +210,7 @@ inline KumarResult kumar_candidate_mle(span x, double tol, int maxit,
 
   double sum_log1p_neg_xa = 0.0, sum_log_x = 0.0;
   for (auto v : x) {
-    sum_log1p_neg_xa += std::log1p(-std::pow(v, a));
+    sum_log1p_neg_xa += std::log1p(-libm::pow(v, a));
     sum_log_x += std::log(v);
   }
   const double dn = static_cast<double>(n);

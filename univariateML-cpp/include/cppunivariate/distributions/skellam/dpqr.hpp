@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/precision.hpp"
 #include "../pois/dpqr.hpp"
 #include "../../special/compensated_log.hpp"
@@ -15,7 +16,7 @@ inline bool valid(double a,double b) {
 inline double poisson_log(double k,double rate) {
   if(rate==0) return k==0 ? 0 : -INFINITY;
   if(k==0) return -rate;
-  if(k<100) return static_cast<double>(-static_cast<CPPUNIV_EXTENDED_REAL>(rate)+k*std::log(static_cast<CPPUNIV_EXTENDED_REAL>(rate))-std::lgamma(static_cast<CPPUNIV_EXTENDED_REAL>(k)+1));
+  if(k<100) return static_cast<double>(-static_cast<CPPUNIV_EXTENDED_REAL>(rate)+k*std::log(static_cast<CPPUNIV_EXTENDED_REAL>(rate))-libm::lgamma(static_cast<CPPUNIV_EXTENDED_REAL>(k)+1));
   const CPPUNIV_EXTENDED_REAL n=k,a=rate,v=(a-n)/n,inv=1/n;
   CPPUNIV_EXTENDED_REAL dev;
   if(std::abs(v)<CPPUNIV_EXTENDED_LITERAL(0.001,0.001L)) {
@@ -23,7 +24,7 @@ inline double poisson_log(double k,double rate) {
     for(int j=3;j<16;++j) {term*=-v*(j-1)/j;dev+=term;}
     dev*=n;
   } else dev=n*std::log(a/n)+n-a;
-  const CPPUNIV_EXTENDED_REAL correction=inv/12-inv*inv*inv/360+std::pow(inv,5)/1260-std::pow(inv,7)/1680;
+  const CPPUNIV_EXTENDED_REAL correction=inv/12-inv*inv*inv/360+libm::pow(inv,5)/1260-libm::pow(inv,7)/1680;
   return static_cast<double>(dev-CPPUNIV_EXTENDED_LITERAL(0.5,0.5L)*std::log(CPPUNIV_EXTENDED_LITERAL(6.283185307179586476925286766559,6.283185307179586476925286766559L)*n)-correction);
 }
 // Uniform Debye expansion for k>=0 and large r=2*half=hypot(k,2*sqrt(a*b)),
@@ -75,7 +76,7 @@ inline double logmass(double k,double a,double b) {
   const CPPUNIV_EXTENDED_REAL product=aa*bb;
   const CPPUNIV_EXTENDED_REAL j=std::floor((z*z)/(2*(r+n)));
   const CPPUNIV_EXTENDED_REAL lp=-aa-bb+(j+n)*std::log(aa)+j*std::log(bb)
-      -std::lgamma(j+n+1)-std::lgamma(j+1);
+      -libm::lgamma(j+n+1)-libm::lgamma(j+1);
   CPPUNIV_EXTENDED_REAL total=1,term=1;
   for(CPPUNIV_EXTENDED_REAL h=j;h>0;--h) {term*=h*(h+n)/product;total+=term;if(term<total*CPPUNIV_EXTENDED_LITERAL(1e-20,1e-20L)) break;}
   term=1;

@@ -38,7 +38,7 @@ inline FrechetResult frechet_fixed_shape_certificate(span g,double a,bool held_s
     if(!(e>0) || !std::isfinite(e))return std::numeric_limits<double>::quiet_NaN();
     double A=0,B=0,C=0;
     for(double v:g) {
-      const double r=e/(v+e),p=std::pow(r,a);
+      const double r=e/(v+e),p=libm::pow(r,a);
       A+=p*r;B+=p;C+=r;
     }
     return (held_scale ? -a*u+std::log(A/C) : std::log(n/C)+std::log(A/B))-

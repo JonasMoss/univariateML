@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../unif/dpqr.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
@@ -333,7 +334,7 @@ inline BhattResult accurate_candidate(span x,double tol=1e-10,int maxit=500,doub
         for(double v:x){const ExtendedReal z=(static_cast<ExtendedReal>(v)-before.mu)/before.sigma-offset.value,z2=z*z;fourth.add(z2*z2-6*z2+3);}
         if(fourth.value<0) {
           // Gaussian + uniform fourth cumulant: kappa4 = -2*a^4/15.
-          const double ratio=std::min(std::sqrt(2.5),std::pow(static_cast<double>(-7.5*fourth.value/x.size()),.25));
+          const double ratio=std::min(std::sqrt(2.5),libm::pow(static_cast<double>(-7.5*fourth.value/x.size()),.25));
           auto finite=before;finite.a=before.sigma*ratio;finite.sigma=before.sigma*std::sqrt(1-ratio*ratio/3);
           if(local_accuracy(finite,x,mu,sigma,a,tol,maxit)) {
             accuracy_detail::ScalarSum sum;for(double v:x)sum.add(distributions::dbhatt(v,finite.mu,finite.sigma,finite.a,true));finite.logLik=static_cast<double>(sum.value);return finite;

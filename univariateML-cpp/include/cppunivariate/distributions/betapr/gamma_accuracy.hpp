@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../burr/pair_polish.hpp"
 #include <vector>
 namespace cppunivariate { namespace burr_power_one_detail {
@@ -64,8 +65,8 @@ inline bool beta_gamma_fit(span x,double& alpha,double& beta,double& scale,
     // Stieltjes first-omitted-term bounds, including differentiated
     // increments and log-coordinate chain factors, are covered by 4096/z^18.
     const double nq=std::max(32.,value(q)),np=std::max(32.,value(p));
-    const double tail=4096*(std::pow(nq,-18)+std::pow(np,-18))*std::max(1.,value(p)*value(p));
-    const double large_shape_tail=4096*std::pow(nq,-18)*std::max(1.,value(p)*value(p));
+    const double tail=4096*(libm::pow(nq,-18)+libm::pow(np,-18))*std::max(1.,value(p)*value(p));
+    const double large_shape_tail=4096*libm::pow(nq,-18)*std::max(1.,value(p)*value(p));
     for(const Pair l:raw){const Pair h=l-z[2],t=h-logarithm(q);
       const bool upper=sign(t)>0;const Pair e=exponential(upper?-t:t),den=Pair(1)+e;
       const Pair B=upper?Pair(1)/den:e/den,complement=upper?e/den:Pair(1)/den;

@@ -14,6 +14,7 @@
 // the law. Exhausted work returns NaN.
 // Derivations: dev/research/evaluations/2026-12-22-count-table-tails.md.
 #pragma once
+#include "../core/libm.hpp"
 #include "compensated_log.hpp"
 #include "special.hpp"
 #include "tails.hpp"
@@ -144,7 +145,7 @@ inline double mixed_log_gamma(double z,double u,double v) {
   const double lz=std::log1p(v/z),lu=std::log1p(v/zu);
   // Mixed difference of y^-n, with the common factor v kept outside.
   const auto power=[&](double n) {
-    return -std::pow(z,-n)*std::expm1(-n*lz)+std::pow(zu,-n)*std::expm1(-n*lu);
+    return -libm::pow(z,-n)*std::expm1(-n*lz)+libm::pow(zu,-n)*std::expm1(-n*lu);
   };
   double rest=first/12;
   if(z<1e5) rest+=-power(3)/360+power(5)/1260-power(7)/1680+power(9)/1188-power(11)*691/360360;

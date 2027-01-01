@@ -1,6 +1,7 @@
 // Lomax profile search on the dimensionless bounded existence interval.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
 #include "../../core/stop_detail.hpp"
@@ -252,16 +253,16 @@ inline LomaxResult lomax_mle(span x,double tol,int maxit,double lambda,double ka
       double high=0,maximum=-INFINITY;
       for(std::size_t i=0;i<x.size();++i) {
         const double z=t+logs[i];if(z>=0)++high;
-        small[i]=logfactor-std::abs(z)-std::log1p(std::exp(-std::abs(z)));
+        small[i]=logfactor-std::abs(z)-std::log1p(libm::exp(-std::abs(z)));
         maximum=std::max(maximum,small[i]);
       }
       // The high observations alone give F <= n-(1+kappa)*high/2.
       if(high>0 && kappa>4*n/high) {error=0;return -1.;}
       const double constant=std::fma(-kappa,high,n-high);
       if(constant!=0)maximum=std::max(maximum,std::log(std::abs(constant)));
-      CPPUNIV_EXTENDED_REAL sum=constant==0?0:std::copysign(std::exp(std::log(std::abs(constant))-maximum),constant),c=0,absolute=std::abs(sum);
+      CPPUNIV_EXTENDED_REAL sum=constant==0?0:std::copysign(libm::exp(std::log(std::abs(constant))-maximum),constant),c=0,absolute=std::abs(sum);
       for(std::size_t i=0;i<x.size();++i) {
-        const double term=std::copysign(std::exp(small[i]-maximum),t+logs[i]>=0?1.:-1.);
+        const double term=std::copysign(libm::exp(small[i]-maximum),t+logs[i]>=0?1.:-1.);
         const CPPUNIV_EXTENDED_REAL y=static_cast<CPPUNIV_EXTENDED_REAL>(term)-c,u=sum+y;
         c=(u-sum)-y;sum=u;absolute+=std::abs(term);
       }
@@ -296,7 +297,7 @@ inline LomaxResult lomax_mle(span x,double tol,int maxit,double lambda,double ka
     }
     if(!accurate && hi-lo<=.5*tol)accurate=true;
     if(!accurate) {
-      const double rate=std::exp(lo+(hi-lo)/2);
+      const double rate=libm::exp(lo+(hi-lo)/2);
       double ll=0;for(double v:x)ll+=std::log(rate)+std::log(kappa)-(kappa+1)*std::log1p(rate*v);
       LomaxResult out{rate,kappa,ll,iterations,rounding?LomaxStatus::AccuracyFailure:LomaxStatus::IterationFailure};
       if(rounding){if(out.lambda>0 && out.kappa>0)record_accuracy(out,tol,{rate,kappa},{rate,0});else{out.stop_detail.accuracy_stop=AccuracyStop::None;out.stop_detail.attainable_tol=NAN;}}
@@ -310,13 +311,13 @@ inline LomaxResult lomax_mle(span x,double tol,int maxit,double lambda,double ka
       if(g==0) {a=mid;b=mid;break;}
       if(g>0)a=mid;else b=mid;
     }
-    const double selected=a+(b-a)/2;lambda=std::exp(selected);
+    const double selected=a+(b-a)/2;lambda=libm::exp(selected);
     if(!(lambda>0 && std::isfinite(lambda)) || std::abs(std::log(lambda)-selected)>.25*tol)
       {double ll=0;for(double v:x)ll+=std::log(lambda)+std::log(kappa)-(kappa+1)*std::log1p(lambda*v);
       LomaxResult out{lambda,kappa,ll,iterations,LomaxStatus::AccuracyFailure};{if(out.lambda>0 && out.kappa>0)record_accuracy(out,tol,{lambda,kappa},{lambda,0});else{out.stop_detail.accuracy_stop=AccuracyStop::None;out.stop_detail.attainable_tol=NAN;}}return out;}
   }
 
-  double s=0;for(double v:x){const double z=std::log(lambda)+std::log(v);s+=std::max(z,0.0)+std::log1p(std::exp(-std::abs(z)));}
+  double s=0;for(double v:x){const double z=std::log(lambda)+std::log(v);s+=std::max(z,0.0)+std::log1p(libm::exp(-std::abs(z)));}
   if(std::isnan(kappa))kappa=n/s;
   const double ll=n*(std::log(lambda)+std::log(kappa))-(kappa+1)*s;
   if(!(lambda>0 && std::isfinite(lambda) && kappa>0 && std::isfinite(kappa) && std::isfinite(ll)))

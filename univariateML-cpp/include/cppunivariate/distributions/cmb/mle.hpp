@@ -1,5 +1,6 @@
 // Full finite exponential family in (logit(prob), nu).
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/work_budget.hpp"
@@ -749,7 +750,7 @@ inline bool truncated_upper(ispan x,int K,double& upper,std::uint64_t& work,
   double correction=0;
   for(int k=0;k<=K;++k) {
     if(N && k>0)correction+=std::log1p(-double(k-1)/N);
-    h[k]=-std::lgamma(k+1.)+correction;
+    h[k]=-libm::lgamma(k+1.)+correction;
   }
   double target_x=0,target_h=0;
   for(int v:x) {target_x+=v;target_h+=h[v];}
@@ -959,7 +960,7 @@ inline CmbSizeResult cmb_size_adjacent_fixed_prob(ispan x,int low,double prob,
     const auto bound=[&](int N) {
       const double limit=C/std::log(double(N-low)/double(low+1));
       double ck=0;for(int j=0;j<K;++j)ck-=std::log1p(-double(j)/N);
-      return trunc+n*limit*(std::lgamma(K+1.)+ck);
+      return trunc+n*limit*(libm::lgamma(K+1.)+ck);
     };
     int left=std::max({K,initial+1,2*low+2}),right=left;
     for(std::int64_t bracket_pass=0; bracket_pass<solver_budget(maxit) && (bound(right)>=B && right<10000000); ++bracket_pass)right=right>5000000?10000000:2*right;
@@ -1059,7 +1060,7 @@ inline CmbSizeResult cmb_size_nonconstant_free_nu(ispan x,int mn,int mx,
     return fail(std::abs(face-best.fit.logLik)<=margin?CmbStatus::FaceTie:CmbStatus::FaceUnresolved);
   const double B=best.fit.logLik-margin;
   const double w=double(mx-mn-1)/double(mx-mn);
-  const double left=w*std::lgamma(mn+1.),right=(1-w)*std::lgamma(mx+1.),middle=std::lgamma(mn+2.);
+  const double left=w*libm::lgamma(mn+1.),right=(1-w)*libm::lgamma(mx+1.),middle=libm::lgamma(mn+2.);
   const double delta=left+right-middle-1e-10*(1+std::abs(left)+std::abs(right)+std::abs(middle));
   if(!(delta>0))return fail(CmbStatus::IterationFailure);
   const double lower_u=cmb_detail::observed_log_lower(x,mn,B,maxit);
@@ -1143,7 +1144,7 @@ inline bool cmb_truncated_fixed_nu_upper(ispan x,int K,int anchor,double nu,int 
   std::vector<double> h(K+1);double correction=0;
   for(int k=0;k<=K;++k) {
     if(anchor && k>0)correction+=std::log1p(-double(k-1)/anchor);
-    h[k]=-std::lgamma(k+1.)+correction;
+    h[k]=-libm::lgamma(k+1.)+correction;
   }
   double sx=0,sh=0;for(int v:x){sx+=v;sh+=h[v];}
   const double n=double(x.size()),mean=sx/n;

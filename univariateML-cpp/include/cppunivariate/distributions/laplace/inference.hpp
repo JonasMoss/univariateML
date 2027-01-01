@@ -1,5 +1,6 @@
 // Median inference; scale is fitted, never treated as known.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/inference.hpp"
 #include "../../special/special.hpp"
 #include "mle.hpp"
@@ -48,7 +49,7 @@ inline MedianSandwichResult median_sandwich(span x) {
   r.median=y[y.size()/2];
   for(auto& v:y) v=std::abs(v-r.median);
   std::sort(y.begin(),y.end());
-  r.bandwidth=1.06*(y[y.size()/2]/std::log(2.0))*std::pow(static_cast<double>(y.size()),-.2);
+  r.bandwidth=1.06*(y[y.size()/2]/std::log(2.0))*libm::pow(static_cast<double>(y.size()),-.2);
   if(!(r.bandwidth>0 && std::isfinite(r.bandwidth))) {r.status=InferenceStatus::NumericalFailure;return r;}
   double total=0;
   for(double v:x) {

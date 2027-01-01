@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "kernel.hpp"
 #include <algorithm>
 #include <vector>
@@ -170,7 +171,7 @@ inline Real inverse_gamma(const std::vector<Real>& y,Real threshold,int side,
     }
   }
   if (a>1e6) return std::log(a/(2*pi4))/2-logs-a*gap-stirling(a);
-  return a*(std::log(a)-1-gap)-std::lgamma(a)-logs;
+  return a*(std::log(a)-1-gap)-libm::lgamma(a)-logs;
 }
 
 } } // namespace cppunivariate::pearson4_detail

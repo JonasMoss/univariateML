@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../sstd/local_accuracy.hpp"
@@ -32,7 +33,7 @@ struct ScaleScore {
       // exp merely to discover that branch. Compare at 4, the old clamp,
       // rather than at log(42), to avoid changing a switch comparison.
       if(logt>=4){g+=1;continue;}
-      const double t=std::exp(logt);
+      const double t=libm::exp(logt);
       g+=t<1e-7?-1+t-t*t/6:(t>=42?1:1-2*t/std::expm1(t));
     }
     return g;
@@ -60,7 +61,7 @@ struct Profile {
       if(!(score(lo)>0 && score(hi)<0))return {m,s,-INFINITY,0,SlashStatus::IterationFailure};
       for(int k=0;k<maxit;++k){const double mid=lo/2+hi/2;if(mid==lo||mid==hi)break;if(score(mid)>0)lo=mid;else hi=mid;}
       if(hi-lo>std::min(tol,1e-10)*.125)return {m,s,-INFINITY,maxit,SlashStatus::IterationFailure};
-      s=std::exp(lo/2+hi/2);
+      s=libm::exp(lo/2+hi/2);
       if(!(s>0 && std::isfinite(s) && std::abs(score(std::log(s)))<1e-3))return {m,s,-INFINITY,0,SlashStatus::IterationFailure};
     }
     const double log_s=std::log(s);
@@ -180,7 +181,7 @@ inline double residual_upper(const std::vector<double>& d,const ScaleScore& scor
   }
   double lo,hi;
   if(!residual_root(score,lo,hi,maxit))return INFINITY;
-  const double z=lo/2+hi/2,s=std::exp(z);
+  const double z=lo/2+hi/2,s=libm::exp(z);
   if(!(s>0&&std::isfinite(s)))return INFINITY;
   double v=0;for(double a:d)v+=distributions::slash_log_density_cached(a,0,s,z);
   return v+n*(hi-lo);
@@ -252,12 +253,12 @@ inline bool certify_free(const Profile& p,const std::vector<double>& grid,const 
         const double zl=near[i]/sh,zu=far[i]/sl,tl=zl*zl/2,tu=zu*zu/2;
         double h=1+zu*zu/4;
         if(tl>0&&std::isfinite(tl)) {
-          const double e=std::exp(-tl),den=-std::expm1(-tl);
+          const double e=libm::exp(-tl),den=-std::expm1(-tl);
           const double peak=std::max(tl,1.0);
-          h=std::min(h,2/(zl*zl)+e/den+2*peak*std::exp(-peak)/(den*den));
+          h=std::min(h,2/(zl*zl)+e/den+2*peak*libm::exp(-peak)/(den*den));
         }
         curv+=h/(sl*sl);cross+=(1.4142135623730951+zu*h)/sl;
-        const double a=tl>=350?0:2*tl*std::exp(-2*tl),b=tu>=350?0:2*tu*std::exp(-2*tu);
+        const double a=tl>=350?0:2*tl*libm::exp(-2*tl),b=tu>=350?0:2*tu*libm::exp(-2*tu);
         info+=std::min(a,b);
       }
       if(info>0&&std::isfinite(info)) {
@@ -344,7 +345,7 @@ inline SlashResult slash_mle(span x,double tol=1e-10,int maxit=500,double sigma=
     for(std::size_t i=0;i<y.size();) {
       std::size_t j=i+1;while(j<y.size()&&y[j]==y[i])++j;
       if(2*(j-i)==y.size()) for(int k=1;k<=12;++k) {
-        const double step=std::pow(10.0,-k);
+        const double step=libm::pow(10.0,-k);
         if(y[i]-step>y.front())grid.push_back(y[i]-step);
         if(y[i]+step<y.back())grid.push_back(y[i]+step);
       }
@@ -434,7 +435,7 @@ inline SlashResult slash_mle(span x,double tol=1e-10,int maxit=500,double sigma=
       return f.value();
     };
     if(!local_accuracy::subset(q,{{true,std::isnan(sigma),false,false}},tol,maxit,objective,[&](const std::array<double,4>& v,const std::array<double,4>& step){auto q=v;q[0]+=(centre/scale+accuracy_center)/accuracy_scale;return local_accuracy::location_error(q,step);},bad.stop_detail)){bad.mu=centre+scale*best.mu;bad.sigma=std::isnan(sigma)?scale*best.sigma:sigma;bad.logLik=best.logLik-n*std::log(scale);bad.status=SlashStatus::IterationFailure;bad.accuracy_failure=true;{if(bad.sigma>0)record_accuracy(bad,tol,{bad.mu,bad.sigma},{std::isnan(mu)?std::max(std::abs(bad.mu),bad.sigma):0,std::isnan(sigma)?bad.sigma:0});else{bad.stop_detail.accuracy_stop=AccuracyStop::None;bad.stop_detail.attainable_tol=NAN;}}return bad;}
-    best.mu=accuracy_center+accuracy_scale*q[0];best.sigma=accuracy_scale*std::exp(q[1]);best.logLik=-objective(local_accuracy::variables(q)).v-y.size()*std::log(accuracy_scale);
+    best.mu=accuracy_center+accuracy_scale*q[0];best.sigma=accuracy_scale*libm::exp(q[1]);best.logLik=-objective(local_accuracy::variables(q)).v-y.size()*std::log(accuracy_scale);
   }
   const auto multiplicity=slash_detail::count_maximizers(x,p,grid,ll,n*std::log(scale),best);
   best.singleton_proved=multiplicity==slash_detail::Multiplicity::Single;

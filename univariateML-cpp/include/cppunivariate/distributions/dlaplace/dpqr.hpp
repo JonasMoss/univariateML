@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
 #include <limits>
@@ -24,7 +25,7 @@ inline double pdlaplace(double q,double location,double scale,bool lower_tail=tr
  // The smaller tail is a power over 1+scale. Its logarithm is needed only
  // once that power leaves the normal range.
  const bool small_lower=z<0;
- const double small=std::isfinite(z)?std::pow(scale,small_lower?-z:z+1)/(1+scale):0;
+ const double small=std::isfinite(z)?libm::pow(scale,small_lower?-z:z+1)/(1+scale):0;
  if(std::isnormal(small))return special::small_tail_probability(small,small_lower,lower_tail,log_p);
  return special::tail_probability(special::tails_from_log(small_lower?l:u,small_lower),lower_tail,log_p);
 }

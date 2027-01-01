@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "phase.hpp"
 #include "../exp/dpqr.hpp"
 #include "../../core/constants.hpp"
@@ -13,7 +14,7 @@ inline double sine(double x) {return std::sin(pi*std::remainder(x,2.));}
 // with w=freq*length. At a trough split this into two positive terms.
 inline special::LogTails tails(double x,double freq) {
   const bool lower=x<log2;
-  const double length=lower ? -std::expm1(-x) : std::exp(-x);
+  const double length=lower ? -std::expm1(-x) : libm::exp(-x);
   const double log_length=lower ? std::log(length) : -x;
   const double logw=std::log(freq)+log_length;
   const double f=std::remainder(freq,2.);
@@ -24,7 +25,7 @@ inline special::LogTails tails(double x,double freq) {
     correction=std::log(2*pi*pi/3)+2*logw;
   } else if (logw<36) {
     const double w=length>=std::numeric_limits<double>::min() ?
-        freq*length : std::exp(logw);
+        freq*length : libm::exp(logw);
     const double t=pi*w;
     if (w<.25) {
       const double a=t*t;
@@ -55,7 +56,7 @@ inline double dsinexp(double x,double freq,bool log) {
     ls=std::log(std::abs(sinexp_detail::sine(phase)));
   }
   const double ld=sinexp_detail::log2-x+2*ls;
-  return log ? ld : std::exp(ld);
+  return log ? ld : libm::exp(ld);
 }
 
 inline double psinexp(double q,double freq,bool lower_tail,bool log_p) {
@@ -91,13 +92,13 @@ inline double qsinexp(double p,double freq,bool lower_tail,bool log_p) {
   for (int i=0;i<86;++i) {
     const double mid=(a+b)*.5;
     if (mid==a || mid==b) break;
-    const double x=lower ? std::exp(mid) : mid;
+    const double x=lower ? libm::exp(mid) : mid;
     if (x==0) {a=mid; continue;}
     const auto l=sinexp_detail::tails(x,freq);
     if (lower ? l.lower<t.lower : l.upper>t.upper) a=mid;
     else b=mid;
   }
-  return lower ? std::exp(b) : b;
+  return lower ? libm::exp(b) : b;
 }
 
 template<typename Rng>

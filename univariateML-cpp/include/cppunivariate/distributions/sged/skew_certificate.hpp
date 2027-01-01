@@ -58,11 +58,11 @@ inline SgedResult subunit(span x,int maxit,double nu) {
     if(out.iterations>=certificate_budget(maxit)){out.stop_detail.budget_exhausted=true;out.stop_detail.candidates=candidates;return out;}
     ++out.iterations;
     const double c=y[i];sged_cert_detail::Sum left,right;
-    for(double z:y){if(z<c)left.add(std::pow(c-z,nu));else right.add(std::pow(z-c,nu));}
+    for(double z:y){if(z<c)left.add(libm::pow(c-z,nu));else right.add(libm::pow(z-c,nu));}
     const double A=left.value,B=right.value;
-    const double ar=std::pow(A,1/(nu+1)),br=std::pow(B,1/(nu+1)),S=ar+br;
+    const double ar=libm::pow(A,1/(nu+1)),br=libm::pow(B,1/(nu+1)),S=ar+br;
     const double t=std::exp(std::log(nu*S/n)/nu),a=t*ar,b=t*br;
-    const double ll=n*(std::log(nu)-std::lgamma(1/nu)-std::log(t*S)-std::log(unit)-1/nu);
+    const double ll=n*(std::log(nu)-libm::lgamma(1/nu)-std::log(t*S)-std::log(unit)-1/nu);
     if(!(S>0 && t>0) || !std::isfinite(ll+a+b) ||
         (A>0 && !(a>0)) || (B>0 && !(b>0)))return out;
     const double pad=4096*std::numeric_limits<double>::epsilon()*(1+n+std::abs(ll))*(1+1/nu);
@@ -75,7 +75,7 @@ inline SgedResult subunit(span x,int maxit,double nu) {
       sged_cert_detail::Sum penalty;
       for(double z:raw)if(z!=raw[i])
         penalty.add(std::exp(nu*(std::log(std::abs(z-raw[i]))-std::log(witness.coef[1]))));
-      const double actual=n*(std::log(nu)-std::lgamma(1/nu)-std::log(witness.coef[1]))-penalty.value;
+      const double actual=n*(std::log(nu)-libm::lgamma(1/nu)-std::log(witness.coef[1]))-penalty.value;
       if(!std::isfinite(actual) || std::abs(actual-ll)>1e-10*(n+std::abs(ll)))return out;
       witness.loglik_lower=std::min(ll,actual)-pad;witness.loglik_upper=std::max(ll,actual)+pad;
     } else {

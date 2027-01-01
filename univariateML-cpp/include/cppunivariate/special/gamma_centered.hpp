@@ -2,6 +2,7 @@
 // Exact-arithmetic Simpson and tangent bounds are documented in
 // dev/research/evaluations/2026-11-10-gg-dpqr-report.md.
 #pragma once
+#include "../core/libm.hpp"
 #include "constants.hpp"
 #include <algorithm>
 #include <cmath>
@@ -28,7 +29,7 @@ inline double remainder(double shape) {
     return s*(1.0/12-s*s/360+s*s*s*s/1260-s*s*s*s*s*s/1680);
   const double a=(1/q)/q;
   if (a==0) return std::log(q)-half_log_two_pi;
-  return std::lgamma(a)-(a-0.5)*std::log(a)+a-half_log_two_pi;
+  return libm::lgamma(a)-(a-0.5)*std::log(a)+a-half_log_two_pi;
 }
 struct TailIntegrand {
   double w, shape, rate, direction, slope, ew;

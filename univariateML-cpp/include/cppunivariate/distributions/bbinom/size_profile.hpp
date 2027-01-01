@@ -1,6 +1,7 @@
 // Free trial count with one shape held. See the size-profile proof in
 // dev/research/evaluations/2026-12-29-bbinom-size.md.
 #pragma once
+#include "../../core/libm.hpp"
 #include "explore.hpp"
 #include "../../core/work_budget.hpp"
 
@@ -238,7 +239,7 @@ class SizeProfile {
     });
     const double loss = std::log1p(v/t);
     const double change = (left.hi-left.lo)/(t+left.lo);
-    const double error = gap*gap*gap/6*(mu_/(u*u*u) + n/std::pow(u+b_,3))
+    const double error = gap*gap*gap/6*(mu_/(u*u*u) + n/libm::pow(u+b_,3))
                        + 128*eps*(gain+loss);
     const double lower = gain-loss + std::max(0.,left.lo-right.hi)/(2*(t+v));
     const double upper = gain-loss + change + gap/(2*(t+left.lo));

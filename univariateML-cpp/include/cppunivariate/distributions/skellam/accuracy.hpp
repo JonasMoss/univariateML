@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/likelihood_polish.hpp"
 namespace cppunivariate {
 namespace skellam_detail {
@@ -19,7 +20,7 @@ inline accuracy_detail::Jet differentiable_mass(double value,accuracy_detail::Je
     if(term.v<total.v*eps){done=true;break;}
   }
   if(!done)return accuracy_detail::Jet(NAN);
-  return -a-b+accuracy_detail::Jet(mode+n)*accuracy_detail::log(a)+accuracy_detail::Jet(mode)*accuracy_detail::log(b)+accuracy_detail::log(total)-accuracy_detail::Jet(std::lgamma(mode+n+1)+std::lgamma(mode+1));
+  return -a-b+accuracy_detail::Jet(mode+n)*accuracy_detail::log(a)+accuracy_detail::Jet(mode)*accuracy_detail::log(b)+accuracy_detail::log(total)-accuracy_detail::Jet(libm::lgamma(mode+n+1)+libm::lgamma(mode+1));
 }
 }
 }

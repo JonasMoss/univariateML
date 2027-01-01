@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/face_compare.hpp"
@@ -65,7 +66,7 @@ inline double mean_certificate_degree(const Counts& data, double logz) {
     if(k>=2) {
       const double first=std::log(2.*k-3)-logz+current_log;
       const double next_log=logadd(first,previous_log);
-      const double weight=std::exp(first-next_log);
+      const double weight=libm::exp(first-next_log);
       const double next_degree=weight*(current_degree+1)+(1-weight)*previous_degree;
       previous_log=current_log;current_log=next_log;
       previous_degree=current_degree;current_degree=next_degree;
@@ -92,7 +93,7 @@ inline PigResult held_shape(const Counts& data, double shape, double tol, int ma
   // INT_MAX. Do not enter it, even when a raised work budget permits it.
   if(data.frequencies.rbegin()->first==std::numeric_limits<int>::max())return out;
   auto finish=[&](double logmean,bool converged) {
-    const double estimate=std::exp(logmean),ll=data.likelihood(estimate,shape);
+    const double estimate=libm::exp(logmean),ll=data.likelihood(estimate,shape);
     if(!std::isfinite(estimate) || !std::isfinite(ll))return out;
     out.mean=estimate;out.logLik=ll;
     if(converged) {out.status=PigStatus::Ok;out.stop_detail={};return out;}
@@ -107,7 +108,7 @@ inline PigResult held_shape(const Counts& data, double shape, double tol, int ma
     const double logq=-.5*logadd(0,logratio);
     const double logz=.5*(std::log(2.)+std::log(shape)+logadd(0,-logratio));
     const double degree=mean_certificate_degree(data,logz);
-    return std::log(degree)-logmean+std::log1p(std::exp(logq))-std::log(2.);
+    return std::log(degree)-logmean+std::log1p(libm::exp(logq))-std::log(2.);
   };
   double lo=std::log(data.average)-std::log(4.),hi=std::log(data.average)+std::log(2.);
   // Exact root lies in (xbar/2, 2*xbar); widen the lower endpoint
@@ -168,7 +169,7 @@ struct ShapeMoments {double degree=0,scaled_degree=0,scaled_difference=0;};
 // coefficients or logarithm differences are needed. Compute z*E[J] as
 // well as E[J], preserving the nonzero Poisson-side limit when E is tiny.
 inline ShapeMoments shape_moments(const Counts& data,double logz) {
-  const double inverse_z=std::exp(-logz);
+  const double inverse_z=libm::exp(-logz);
   double previous=0,current=0,previous_scaled=0,current_scaled=0;
   double ratio_difference=0,previous_difference=0,current_difference=0;
   ShapeMoments out;Sum degree,scaled_degree,difference;
@@ -260,17 +261,17 @@ struct ShapeScore {double value,error;};
 inline ShapeScore shape_score(const Counts& data,double mean,double logshape,
                               double edge,double factorial,bool exact_edge) {
   const double lm=std::log(mean),logratio=std::log(2.)+2*lm-logshape;
-  const double logq=-.5*logadd(0,logratio),q=std::exp(logq);
+  const double logq=-.5*logadd(0,logratio),q=libm::exp(logq);
   const double logz=.5*(std::log(2.)+logshape+logadd(0,-logratio));
   const auto moments=shape_moments(data,logz);
   double first,second,third;
   if(q>=.5) {
     // mu times the normalized w score, avoiding E/(1-q^2) cancellation.
-    first=std::exp(std::log(2.)+2*lm+logq-2*std::log1p(q));
+    first=libm::exp(std::log(2.)+2*lm+logq-2*std::log1p(q));
     second=data.average*mean;
     third=.5*(q+1/q)*moments.scaled_degree;
   } else {
-    first=2*std::exp(lm+logq)/((1+q)*(1+q));
+    first=2*libm::exp(lm+logq)/((1+q)*(1+q));
     second=data.average;
     third=(1+q*q)/(1-q*q)*moments.degree;
   }
@@ -337,7 +338,7 @@ inline PigResult free_shape(const Counts& data,double mean,bool mean_free,double
   };
   if(negative)return poisson_face(data,mean);
   auto witness=[&](double logshape) {
-    const double shape=std::exp(logshape);
+    const double shape=libm::exp(logshape);
     if(!(shape>0)||!std::isfinite(shape))return;
     const double ll=data.likelihood(mean,shape);
     if(!std::isfinite(ll))return;

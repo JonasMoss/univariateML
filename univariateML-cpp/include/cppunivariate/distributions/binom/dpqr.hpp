@@ -6,6 +6,7 @@
 // integer log-tail inversion selects the smallest qualifying support point.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/binomial_tails.hpp"
 #include "../../special/tails.hpp"
 
@@ -60,8 +61,8 @@ inline double dbinom(double x, double size, double prob, bool log) {
   //          + k*log(prob) + (size-k)*log1p(-prob).
   // Handle 0 * log(0) cases manually (R returns 0 contribution).
   const double k = x;
-  const double lc = std::lgamma(size + 1.0) - std::lgamma(k + 1.0) -
-                    std::lgamma(size - k + 1.0);
+  const double lc = libm::lgamma(size + 1.0) - libm::lgamma(k + 1.0) -
+                    libm::lgamma(size - k + 1.0);
   double term1 = (k == 0.0) ? 0.0 : k * std::log(prob);
   double term2 = (k == size) ? 0.0 : (size - k) * std::log1p(-prob);
   if ((k > 0.0 && prob == 0.0) || (k < size && prob == 1.0)) {

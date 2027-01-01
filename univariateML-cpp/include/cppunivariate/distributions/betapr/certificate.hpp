@@ -1,5 +1,6 @@
 // Conditional shape/scale certificate; proof and arithmetic contract in README.md.
 #pragma once
+#include "../../core/libm.hpp"
 #include <queue>
 namespace cppunivariate {
 namespace betapr_cert_detail {
@@ -83,7 +84,7 @@ inline BetaPrimeResult fit(span x,double a,double tol,int maxit) {
     Sum logs_sum;for(double v:y)logs_sum.add(std::log1p(v/p.s)/n);
     const double logs=logs_sum.value;
     const CPPUNIV_EXTENDED_REAL aa=a,bb=b;
-    const double lb=static_cast<double>(std::lgamma(aa)+std::lgamma(bb)-std::lgamma(aa+bb));
+    const double lb=static_cast<double>(libm::lgamma(aa)+libm::lgamma(bb)-libm::lgamma(aa+bb));
     p.ll=(a-1)*lm-a*std::log(p.s)-(a+b)*logs-lb;
     p.d=increment(a,b).value-logs;
     p.error=512*std::numeric_limits<double>::epsilon()*(1+std::abs(p.ll)+std::abs(lb)+a+b);

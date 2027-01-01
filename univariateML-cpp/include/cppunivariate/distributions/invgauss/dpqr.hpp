@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/constants.hpp"
 #include "../../special/special.hpp"
 #include "../../special/normal_mills.hpp"
@@ -29,9 +30,9 @@ inline double dinvgauss(double x, double mean, double shape, bool log) {
   if (!(mean>0 && shape>0 && std::isfinite(mean) && std::isfinite(shape)) || std::isnan(x)) return special::kNaN;
   if (x<=0 || x==special::kPosInf) return log ? special::kNegInf : 0.0;
   const double lr=0.5*(std::log(shape)-std::log(x));
-  const double z=x==mean ? 0.0 : std::copysign(std::exp(std::log(std::abs(x-mean))-std::log(mean)+lr),x-mean);
+  const double z=x==mean ? 0.0 : std::copysign(libm::exp(std::log(std::abs(x-mean))-std::log(mean)+lr),x-mean);
   const double ld=0.5*std::log(shape)-0.91893853320467274178-1.5*std::log(x)-(0.5*z)*z;
-  return log ? ld : std::exp(ld);
+  return log ? ld : libm::exp(ld);
 }
 
 namespace detail {
@@ -53,7 +54,7 @@ inline double invgauss_log(const InvGaussTail &t) {
 }
 // The same tail on its natural scale, or zero where a factor is not normal.
 inline double invgauss_natural(const InvGaussTail &t) {
-  const double square=t.a*t.a,low=std::fma(t.a,t.a,-square),e=std::exp(-0.5*square);
+  const double square=t.a*t.a,low=std::fma(t.a,t.a,-square),e=libm::exp(-0.5*square);
   const double value=0.39894228040143267794*t.mass*std::fma(e,-0.5*low,e);
   return std::isnormal(e) && std::isnormal(value) ? value : 0;
 }
@@ -75,9 +76,9 @@ inline double pinvgauss(double q, double mean, double shape, bool lower_tail,
       return special::small_tail_probability(small,lower,lower_tail,log_p);
     return special::tail_probability(special::tails_from_log(lt,lower),lower_tail,log_p);
   }
-  const double lr=0.5*(std::log(shape)-std::log(q)), root=std::exp(lr);
-  const double a=q==mean ? 0.0 : std::copysign(std::exp(std::log(std::abs(q-mean))-std::log(mean)+lr),q-mean);
-  const double b=std::exp(special::log_sum_exp(std::log(q),std::log(mean))-std::log(mean)+lr);
+  const double lr=0.5*(std::log(shape)-std::log(q)), root=libm::exp(lr);
+  const double a=q==mean ? 0.0 : std::copysign(libm::exp(std::log(std::abs(q-mean))-std::log(mean)+lr),q-mean);
+  const double b=libm::exp(special::log_sum_exp(std::log(q),std::log(mean))-std::log(mean)+lr);
   const double lphi=-(0.5*a)*a-0.91893853320467274178;
   const double lp=special::log_sum_exp(special::normal_log_upper(-a),lphi+special::normal_log_mills(b));
   if (lp < -0.6931471805599453)
@@ -109,7 +110,7 @@ inline double qinvgauss(double p, double mean, double shape, bool lower_tail,
   const double z=std::sqrt(-2*target), c=z*std::sqrt(mean)/std::sqrt(shape);
   const double half=(c+std::hypot(c,2.0))/2;
   double q=left?mean/half/half:mean*half*half;
-  if (!left) q=std::min(q,0.63661977236758134308*shape*std::exp(-2*target));
+  if (!left) q=std::min(q,0.63661977236758134308*shape*libm::exp(-2*target));
   for (int k=0;k<100;++k) {
     const auto v=detail::invgauss_tail(q,mean,shape,left);
     if (!v.valid) break;
@@ -129,10 +130,10 @@ inline double qinvgauss(double p, double mean, double shape, bool lower_tail,
   for (int k=0;k<160;++k) {
     const double mid=lo+(hi-lo)/2;
     if (mid==lo || mid==hi) break;
-    const double v=pinvgauss(std::exp(mid),mean,shape,left,true);
+    const double v=pinvgauss(libm::exp(mid),mean,shape,left,true);
     if (left ? v<target : v>target) lo=mid; else hi=mid;
   }
-  return std::exp(lo+(hi-lo)/2);
+  return libm::exp(lo+(hi-lo)/2);
 }
 
 template <typename Rng>

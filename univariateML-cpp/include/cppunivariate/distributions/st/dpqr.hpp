@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/skew_probability.hpp"
 #include "wedge.hpp"
 #include "../../special/skew_t_angular.hpp"
@@ -59,7 +60,7 @@ struct Wedge {
  double theta,a,square,edge,half,power;
  double operator()(double u) const {
   // power is one from nu=8 on.
-  const double left=power==1?1-u:-std::expm1(power*std::log(u)),w=power==1?u:1-left<.5?std::pow(u,power):1-left;
+  const double left=power==1?1-u:-std::expm1(power*std::log(u)),w=power==1?u:1-left<.5?libm::pow(u,power):1-left;
   const double sine=std::sin(theta*w);
   if(!(sine>0)) return 0;
   const double difference=std::sin(theta*left)/sine/std::sin(theta);

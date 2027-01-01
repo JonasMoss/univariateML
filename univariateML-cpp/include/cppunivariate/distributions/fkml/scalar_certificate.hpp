@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "search.hpp"
 #include <cfenv>
 
@@ -125,8 +126,8 @@ inline int proposal(span x, double mu, double sigma, double a, double b, bool sc
     const long double p=std::exp(inv.log_small);
     const long double u=inv.left ? p : 1-p, v=inv.left ? 1-p : p;
     const long double d=std::exp(-inv.log_density)/sigma;
-    const long double g=((a==1 ? 0 : (1-a)*std::pow(u,a-2))-
-                         (b==1 ? 0 : (1-b)*std::pow(v,b-2)))/(d*d);
+    const long double g=((a==1 ? 0 : (1-a)*libm::pow(u,a-2))-
+                         (b==1 ? 0 : (1-b)*libm::pow(v,b-2)))/(d*d);
     sum-=scale ? 1+(static_cast<long double>(y)-mu)*g/sigma : g;
   }
   return (sum>0)-(sum<0);

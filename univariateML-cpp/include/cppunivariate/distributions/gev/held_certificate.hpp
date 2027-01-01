@@ -90,7 +90,7 @@ inline Jet ratio(Jet x,Jet z,int maxit,bool& ok) {
     for(int j=1;!done&&j<=maxit;++j) {
       p*= -X*Z;l+=Z*p/(j+1);lx-=Z*Z*p*(j+1.)/(j+2.);
       lxx+=Z*Z*Z*p*(j+1.)*(j+2.)/(j+3.);
-      const double R=std::abs(X*Z),power=std::pow(R,j+1);
+      const double R=std::abs(X*Z),power=libm::pow(R,j+1);
       const double e0=std::abs(Z)*power/((j+2)*(1-R));
       const double e1=Z*Z*power/(1-R);
       const double e2=std::abs(Z*Z*Z)*power*((j+3)/(1-R)+R/((1-R)*(1-R)));

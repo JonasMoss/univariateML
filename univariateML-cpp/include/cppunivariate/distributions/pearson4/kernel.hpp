@@ -1,6 +1,7 @@
 // Pearson IV in the PearsonDS coordinates.  The height at the mode and
 // the log density relative to it avoid cancellation on the two limit faces.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/precision.hpp"
 #include "../../special/special.hpp"
 #include <array>
@@ -64,7 +65,7 @@ inline Real logpeak(Real m,Real nu) {
   const Real v=nu/2, r=v/m;
   Real h;
   if (m<16) {
-    h=std::lgamma(m)-std::lgamma(m-Real(.5))-std::log(pi4)/2;
+    h=libm::lgamma(m)-libm::lgamma(m-Real(.5))-std::log(pi4)/2;
   } else {
     h=std::log(m/pi4)/2-(m-1)*std::log1p(-Real(.5)/m)-Real(.5)
         +stirling(m)-stirling(m-Real(.5));

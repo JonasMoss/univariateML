@@ -10,6 +10,7 @@
 // InvalidInput for empty or negative samples and invalid held values.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/work_budget.hpp"
@@ -1082,7 +1083,7 @@ inline BinomResult binom_mle(ispan x, double size_or_nan, double tol=1e-10,
         const double correction = -0.5 * k * q -
             k * q * ((2.0 * k - 1.0) / size) / 12.0 -
             k * k / size * q * q / 12.0;
-        ll += counts[i] * (k * std::log(x_bar) - std::lgamma(k + 1.0) +
+        ll += counts[i] * (k * std::log(x_bar) - libm::lgamma(k + 1.0) +
                           (size - k) * std::log1p(-x_bar / size) + correction);
       }
       return ll;
@@ -1100,7 +1101,7 @@ inline BinomResult binom_mle(ispan x, double size_or_nan, double tol=1e-10,
             std::log1p(-(j - 1) / size);
       for (std::size_t i = 0; i < uniq.size(); ++i) {
         const int k = uniq[i];
-        ll += counts[i] * (k * std::log(x_bar) - std::lgamma(k + 1.0) +
+        ll += counts[i] * (k * std::log(x_bar) - libm::lgamma(k + 1.0) +
                            correction[static_cast<std::size_t>(k)] +
                            (size - k) * std::log1p(-p));
       }
@@ -1129,7 +1130,7 @@ inline BinomResult binom_mle(ispan x, double size_or_nan, double tol=1e-10,
     for (std::size_t i = 0; i < uniq.size(); ++i) {
       const CPPUNIV_EXTENDED_REAL k = static_cast<CPPUNIV_EXTENDED_REAL>(uniq[i]);
       val += static_cast<CPPUNIV_EXTENDED_REAL>(counts[i]) *
-             (std::lgamma(sizeL + CPPUNIV_EXTENDED_LITERAL(1.0,1.0L)) - std::lgamma(k + CPPUNIV_EXTENDED_LITERAL(1.0,1.0L)) - std::lgamma(sizeL - k + CPPUNIV_EXTENDED_LITERAL(1.0,1.0L)));
+             (libm::lgamma(sizeL + CPPUNIV_EXTENDED_LITERAL(1.0,1.0L)) - libm::lgamma(k + CPPUNIV_EXTENDED_LITERAL(1.0,1.0L)) - libm::lgamma(sizeL - k + CPPUNIV_EXTENDED_LITERAL(1.0,1.0L)));
     }
     return static_cast<double>(val);
   };

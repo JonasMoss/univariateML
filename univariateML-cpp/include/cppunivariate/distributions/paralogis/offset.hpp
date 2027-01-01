@@ -14,6 +14,7 @@
 // scale, and logLik is evaluated at the returned coefficients. The bound on the maximizer is
 // numerical (a grid scan and a score root), so the fit is returned uncertified.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/precision.hpp"
 #include "../../core/span.hpp"
 #include "../../core/work_budget.hpp"
@@ -137,7 +138,7 @@ inline Fit fit(span x, bool inverse, double tol, int maxit) {
   std::vector<Grid> grid;
   for (int k = kLow; k <= kHigh; ++k) {
     Grid g;
-    if (!at(std::pow(1.5, k) / range, g)) { g.ll = -INFINITY; g.ga = NAN; }
+    if (!at(libm::pow(1.5, k) / range, g)) { g.ll = -INFINITY; g.ga = NAN; }
     grid.push_back(g);
   }
   std::size_t best = 0;

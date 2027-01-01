@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include <algorithm>
 #include <cmath>
@@ -8,19 +9,19 @@ namespace sgomp_detail {
 inline double nan() { return std::numeric_limits<double>::quiet_NaN(); }
 inline double inf() { return std::numeric_limits<double>::infinity(); }
 inline bool valid(double b,double eta) { return b>0 && std::isfinite(b) && eta>=0 && std::isfinite(eta); }
-inline double softplus(double x) { return std::max(x,0.0)+std::log1p(std::exp(-std::abs(x))); }
+inline double softplus(double x) { return std::max(x,0.0)+std::log1p(libm::exp(-std::abs(x))); }
 inline double logadd(double a,double b) {
   if (a==-inf()) return b;
   if (b==-inf()) return a;
-  return std::max(a,b)+std::log1p(std::exp(-std::abs(a-b)));
+  return std::max(a,b)+std::log1p(libm::exp(-std::abs(a-b)));
 }
 // log(1-exp(-exp(t))), including exp(t) underflow.
 inline double log_event(double t) {
   if (t < -36) return t;
-  return special::log1mexp(-std::exp(t));
+  return special::log1mexp(-libm::exp(t));
 }
 inline double logcdf_z(double z,double logz,double eta) {
-  return log_event(logz)-eta*std::exp(-z);
+  return log_event(logz)-eta*libm::exp(-z);
 }
 inline double logsurv_z(double z,double logz,double eta) {
   if (eta==0) return -z;
@@ -37,7 +38,7 @@ inline LogTail log_tail(double m,double eta,bool lower) {
   const auto z=tw::exp({m,0});
   const auto decay=tw::negative(z);
   const auto w=tw::exp(tw::add(tw::log(eta),decay));
-  const double u=std::exp(-z.high), v=-std::expm1(-z.high);
+  const double u=libm::exp(-z.high), v=-std::expm1(-z.high);
   if (lower) {
     const auto event=m < -80 ? tw::Number{m,0} : tw::log1mexp(decay);
     const double hazard=m < -36 ? 1 : z.high*u/v;
@@ -49,7 +50,7 @@ inline LogTail log_tail(double m,double eta,bool lower) {
   const auto factor=tw::add({1,0},tw::multiply(tw::multiply({eta,0},ratio),
       tw::negative(tw::expm1(decay))));
   return {tw::add(decay,tw::log(factor)),
-          -z.high*std::exp(-w.high)*((1+eta*v)/factor.high)};
+          -z.high*libm::exp(-w.high)*((1+eta*v)/factor.high)};
 }
 }
 namespace distributions {
@@ -59,8 +60,8 @@ inline double dsgomp(double x,double b,double eta,bool log=false) {
   const double z=b*x;
   const double a=-std::expm1(-z);
   const double extra=eta==0 || a==0 ? 0 : sgomp_detail::softplus(std::log(eta)+std::log(a));
-  const double ld=std::log(b)-z-eta*std::exp(-z)+extra;
-  return log ? ld : std::exp(ld);
+  const double ld=std::log(b)-z-eta*libm::exp(-z)+extra;
+  return log ? ld : libm::exp(ld);
 }
 inline double psgomp(double q,double b,double eta,bool lower_tail=true,bool log_p=false) {
   if (!sgomp_detail::valid(b,eta) || std::isnan(q)) return sgomp_detail::nan();
@@ -69,13 +70,13 @@ inline double psgomp(double q,double b,double eta,bool lower_tail=true,bool log_
   else if (std::isinf(q)) lp=lower_tail ? 0 : -sgomp_detail::inf();
   else {
     const double z=b*q;
-    const double cdf=-std::expm1(-z)*std::exp(-eta*std::exp(-z));
+    const double cdf=-std::expm1(-z)*libm::exp(-eta*libm::exp(-z));
     if (std::isnormal(z) && std::isnormal(cdf) && cdf<=0.5)
       return special::small_tail_probability(cdf,true,lower_tail,log_p);
     const double lz=std::log(b)+std::log(q);
     lp=lower_tail ? sgomp_detail::logcdf_z(z,lz,eta) : sgomp_detail::logsurv_z(z,lz,eta);
   }
-  return log_p ? lp : std::exp(lp);
+  return log_p ? lp : libm::exp(lp);
 }
 inline double qsgomp(double p,double b,double eta,bool lower_tail=true,bool log_p=false) {
   if (!sgomp_detail::valid(b,eta) || std::isnan(p) || (log_p ? p>0 : (p<0 || p>1))) return sgomp_detail::nan();
@@ -94,7 +95,7 @@ inline double qsgomp(double p,double b,double eta,bool lower_tail=true,bool log_
   double lo=-1500,hi=std::log(std::numeric_limits<double>::max());
   const auto bisect=[&](double width) {
     for (int i=0;i<220 && hi-lo>=width;++i) {
-      const double m=(lo+hi)/2,z=std::exp(m);
+      const double m=(lo+hi)/2,z=libm::exp(m);
       if (m==lo || m==hi) break;
       const double value=lower_tail ? sgomp_detail::logcdf_z(z,m,eta) : sgomp_detail::logsurv_z(z,m,eta);
       if ((value<lp)==lower_tail) lo=m; else hi=m;
@@ -114,7 +115,7 @@ inline double qsgomp(double p,double b,double eta,bool lower_tail=true,bool log_
     if (!(std::abs(step)<=1e-5)) break;
     m=tw::sum(m.high,step);
     // The log tail bends on the scale of z itself, so its size enters here.
-    settled=std::abs(step)*(1+std::exp(m.high))<1e-9;
+    settled=std::abs(step)*(1+libm::exp(m.high))<1e-9;
     if (!settled) m.low=0;
   }
   if (!settled) {

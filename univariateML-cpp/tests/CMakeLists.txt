@@ -172,6 +172,12 @@ cppuniv_test(cmp_tests test_cmp.cpp)
 add_test(NAME cmp_tests COMMAND cmp_tests
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
 
+cppuniv_test(libm_tests test_libm.cpp)
+target_compile_definitions(libm_tests PRIVATE CPPUNIV_DISTRIBUTIONS_DIR="${DISTRIBUTIONS_DIR}")
+add_test(NAME libm_tests COMMAND libm_tests
+  WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+set_tests_properties(libm_tests PROPERTIES LABELS "cran;dev;full")
+
 cppuniv_test(tails_tests test_tails.cpp)
 add_test(NAME tails_tests COMMAND tails_tests
   WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})

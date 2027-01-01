@@ -1,5 +1,6 @@
 // Poisson counts with lognormal intensity, including sdlog=0.
 #pragma once
+#include "../../core/libm.hpp"
 #include "mixed.hpp"
 
 namespace cppunivariate { namespace poilog_detail {
@@ -100,7 +101,7 @@ inline double dpoilog(double x, double meanlog, double sdlog, bool log) {
     if (std::isnormal(r)) return dpois(x,r,log);
     // A subnormal rate can lose precision in its logarithm. Beyond
     // overflow the log mass can still be finite at very large counts.
-    const double lp=x==0 ? -r : std::isfinite(r) ? x*meanlog-std::lgamma(x+1)
+    const double lp=x==0 ? -r : std::isfinite(r) ? x*meanlog-libm::lgamma(x+1)
         : mixed_count::Joint{0,meanlog-std::log(ExtendedReal(x))}.log_pois(x);
     return log ? lp : std::exp(lp);
   }

@@ -102,7 +102,9 @@ versions of this page are in its git history.
   (`ssqnorm`). Each requires explicit selection in `model_select()`.
 - **CI.** GitHub Actions have required manual dispatch since 2026-11-06
   after the quota was spent. [#127](https://github.com/JonasMoss/univariateML/issues/127)
-  tracks the hosted results, including the remaining Windows failures.
+  tracks the hosted results. All C++ groups pass on macOS arm64, Windows 2022 and
+  Ubuntu in the [run at `f863dc6ed`](https://github.com/JonasMoss/univariateML/actions/runs/53067026861).
+  The R package has not been checked on Windows since those fixes.
 - **Releases.** The last CRAN version is `1.5.0`. The
   [development check](../bindings/r/cran-comments.md) covers
   `1.5.0.9000`. The [package name and reverse dependencies](roadmap/2026-11-23-revdep-and-package-name.md)

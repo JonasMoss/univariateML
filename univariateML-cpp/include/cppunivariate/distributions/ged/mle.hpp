@@ -7,6 +7,7 @@
 // where f_unit is the standardised GED used by dged().
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../norm/dpqr.hpp"
 #include "../unif/dpqr.hpp"
@@ -260,7 +261,7 @@ inline double conditional_loglik(span x,double mean,double sd,double nu) {
   const double lambda=dens::ged_lambda(nu),logg=std::log(dens::ged_g(nu,lambda));
   const double logsd=std::log(sd);
   ged_shape_detail::Sum ll;
-  for(double v:x)ll.add(logg-.5*std::pow(std::abs(((v-mean)/sd)/lambda),nu)-logsd);
+  for(double v:x)ll.add(logg-.5*libm::pow(std::abs(((v-mean)/sd)/lambda),nu)-logsd);
   return ll.value;
 }
 
@@ -283,7 +284,7 @@ inline double convex_location(span sorted,double nu,int maxit,double tol,double 
     CPPUNIV_EXTENDED_REAL score=0;
     for (double v:sorted) {
       const double residual=(v-mid)/unit;
-      const double power=std::pow(std::abs(residual),nu-1);
+      const double power=libm::pow(std::abs(residual),nu-1);
       score+=residual>0 ? power : -power;
     }
     if (score>0) lo=mid;
@@ -305,7 +306,7 @@ inline GedResult conditional(span x,double nu,double mean,double sd,int maxit=20
       const double radius=y.back()-y.front();
       for(double c:y) {
         ged_shape_detail::Sum total;
-        for(double v:y) total.add(std::pow(radius>0 ? std::abs(v-c)/radius : 0,nu));
+        for(double v:y) total.add(libm::pow(radius>0 ? std::abs(v-c)/radius : 0,nu));
         const double value=total.value;
         if(value<best){best=value;m=c;}
       }
@@ -322,7 +323,7 @@ inline GedResult conditional(span x,double nu,double mean,double sd,int maxit=20
   if(std::isnan(s)) {
     double radius=0;for(double v:y)radius=std::max(radius,std::abs(v-m));
     if(!(radius>0))return {m,0,nu,INFINITY,0,GedStatus::InvalidStart};
-    ged_shape_detail::Sum total;for(double v:y)total.add(std::pow(std::abs(v-m)/radius,nu));const double sum=total.value;
+    ged_shape_detail::Sum total;for(double v:y)total.add(libm::pow(std::abs(v-m)/radius,nu));const double sum=total.value;
     s=radius*std::exp(std::log(nu*sum/(2*y.size()))/nu)/dens::ged_lambda(nu);
   }
   return {m,s,nu,conditional_loglik({y.data(),y.size()},m,s,nu),0,GedStatus::Ok};
@@ -552,7 +553,7 @@ inline GedResult ged_uncertified(GedResult certificate,span x,double tol,int max
     ged_shape_detail::Sum location,scale_score;
     for(double v:x) {
       const double d=v-searched.mu;
-      const double W=.5*std::pow(std::abs(d/searched.sigma)/lambda,nu);
+      const double W=.5*libm::pow(std::abs(d/searched.sigma)/lambda,nu);
       if(d!=0)location.add(nu*W*(searched.sigma/d));
       scale_score.add(nu*W-1);
     }

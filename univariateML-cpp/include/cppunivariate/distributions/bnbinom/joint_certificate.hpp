@@ -96,7 +96,7 @@ inline AlphaLikelihood joint_nb_profile_bound(const Data &d,double size) {
   const double ll=static_cast<double>(value),rho=1e-6;
   // Profile curvature: |ell''(r)|/n <= 2*mean/r^2. Taylor about the
   // certified root bounds its height error by n*mean*(rho/(1-rho))^2.
-  const double root_error=static_cast<double>(d.n*mean)*std::pow(rho/(1-rho),2);
+  const double root_error=static_cast<double>(d.n*mean)*libm::pow(rho/(1-rho),2);
   return {ll,joint_error(d,ll,static_cast<double>(mag))+root_error};
 }
 inline JointProof joint_cover(const Data &d,std::vector<double> proposal,

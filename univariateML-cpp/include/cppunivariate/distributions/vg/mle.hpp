@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "../gh/likelihood.hpp"
 #include "../../core/maximizer_set.hpp"
@@ -98,7 +99,7 @@ inline VgResult one_sided(span x,double lambda,double mu,double far,bool reflect
   int e;
   const Real fraction=std::frexp(Real(lambda),&e);
   const Real rate=std::scalbn(fraction*x.size()/sum,e-exponent-int(halve));
-  const Real ll=x.size()*(lambda*(std::log(rate)-1)-std::lgamma(Real(lambda)))+(lambda-1)*logs;
+  const Real ll=x.size()*(lambda*(std::log(rate)-1)-libm::lgamma(Real(lambda)))+(lambda-1)*logs;
   if (lambda==1)
     r.stop_detail=limit_detail({mu,double(rate)},ll,
         reflect ? StopModel::ReflectedExp : StopModel::TranslatedExp);

@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/work_budget.hpp"
 #include "zinb_certificate.hpp"
 #include "../pois/zip_certificate.hpp"
@@ -308,7 +309,7 @@ inline ZinbCertificateResult zinb_joint_certificate(ispan x,double fixed_pi=NAN,
     out.fit=candidate;auto kept=d;kept.pi=candidate.pi;out.fit.logLik=kept.at(std::log(candidate.size),std::log(-candidate.size*std::log(candidate.prob))).ll;out.fit.status=ZinbStatus::Ok;out.fit.iterations=work;
   }
   out.stop_detail.loglik_upper=point.ll+point.error+
-    std::pow(std::hypot(point.ga,point.gb)+2*point.ge,2)/(2*lambda);
+    libm::pow(std::hypot(point.ga,point.gb)+2*point.ge,2)/(2*lambda);
   return out;
 }
 

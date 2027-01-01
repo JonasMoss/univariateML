@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "scalar_certificate.hpp"
 
 namespace cppunivariate {
@@ -22,9 +23,9 @@ struct Proposal {
       const long double u=inv.left ? p : 1-p, v=inv.left ? 1-p : p;
       if (!(u>0 && v>0)) return false;
       const long double d=std::exp(-inv.log_density)/s;
-      const long double g=((1-a)*std::pow(u,a-2)-(1-b)*std::pow(v,b-2))/(d*d);
-      const long double w=((1-a)*(2-a)*std::pow(u,a-3)+
-                           (1-b)*(2-b)*std::pow(v,b-3))/(d*d*d)-2*g*g;
+      const long double g=((1-a)*libm::pow(u,a-2)-(1-b)*libm::pow(v,b-2))/(d*d);
+      const long double w=((1-a)*(2-a)*libm::pow(u,a-3)+
+                           (1-b)*(2-b)*libm::pow(v,b-3))/(d*d*d)-2*g*g;
       const long double z=(static_cast<long double>(y)-m)/s;
       gr+=1+z*g;
       gt+=g;

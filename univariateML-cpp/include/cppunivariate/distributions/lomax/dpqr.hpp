@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
 
@@ -78,7 +79,7 @@ inline double qlomax(double p, double lambda, double kappa, bool lower_tail,
 template <typename Rng>
 inline double rlomax(Rng &rng, double lambda, double kappa) {
   const double u = rng.runif(0.0, 1.0);
-  return (std::pow(1.0 - u, -1.0 / kappa) - 1.0) / lambda;
+  return (libm::pow(1.0 - u, -1.0 / kappa) - 1.0) / lambda;
 }
 
 } // namespace distributions

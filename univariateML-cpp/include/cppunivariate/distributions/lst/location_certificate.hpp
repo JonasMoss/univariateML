@@ -1,5 +1,6 @@
 // Fixed scale and shape: exhaustive scalar stationary-point isolation.
 #pragma once
+#include "../../core/libm.hpp"
 #include "certificate.hpp"
 #include "../../special/special.hpp"
 namespace cppunivariate {
@@ -179,7 +180,7 @@ inline bool joint_inclusion(span x,double df,int maxit,double& mu,double& scale)
   std::array<std::array<double,3>,3> C{};if(!t_cert_detail::inverse(h,2,C))return false;
   // Width trials are certificate evaluations, hence grow with iterlim.
   for(std::int64_t trial=0;trial<certificate_budget(maxit);++trial){
-    const double radius=1e-11*std::pow(2.,static_cast<double>(trial));
+    const double radius=1e-11*libm::pow(2.,static_cast<double>(trial));
     if(radius>1e-7)return false; // accuracy requirement, not a work cap
     const auto box=t_cert_detail::ordinary(d,{{{p[0]-radius,p[0]+radius},{p[1]-radius,p[1]+radius},1}},df);
     bool included=true;

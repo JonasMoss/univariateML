@@ -30,6 +30,7 @@
 // at most 2^53 - 1.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/discrete_stop.hpp"
@@ -345,7 +346,7 @@ constexpr std::uint64_t kSeedPopulations = 128;
 
 // The negative-hypergeometric grid also uses this helper.
 inline CPPUNIV_EXTENDED_REAL grid_choose(CPPUNIV_EXTENDED_REAL n, CPPUNIV_EXTENDED_REAL k) {
-  return std::lgamma(n + 1) - std::lgamma(k + 1) - std::lgamma(n - k + 1);
+  return libm::lgamma(n + 1) - libm::lgamma(k + 1) - libm::lgamma(n - k + 1);
 }
 
 inline bool grid_tied(CPPUNIV_EXTENDED_REAL a, CPPUNIV_EXTENDED_REAL b) {
@@ -496,7 +497,7 @@ inline HyperResult hyper_mle_search(span x, double k, double N, double m) {
     const double mean = c.sum / c.h;
     double poisson = 0;
     for (std::size_t j = 0; j < c.value.size(); ++j)
-      poisson += c.count[j] * (c.value[j] * std::log(mean) - mean - std::lgamma(c.value[j] + 1));
+      poisson += c.count[j] * (c.value[j] * std::log(mean) - mean - libm::lgamma(c.value[j] + 1));
     if (!std::isfinite(poisson)) return r;
     r.stop_detail=discrete_face(StopModel::Pois,{mean},poisson);
     const double margin = 1e-9 * (1 + std::fabs(poisson));
@@ -1030,7 +1031,7 @@ inline StopDetail face_detail(const Counts& c, const hyper_cert::Sample& x,
   double ll = 0;
   for (std::size_t j = 0; j < c.value.size(); ++j)
     ll += c.count[j] * (binomial ? lbinom_raw(c.value[j], size, p, q)
-        : c.value[j] * std::log(mean) - mean - std::lgamma(c.value[j] + 1));
+        : c.value[j] * std::log(mean) - mean - libm::lgamma(c.value[j] + 1));
   return discrete_face(binomial ? StopModel::Binom : StopModel::Pois,
       binomial ? std::vector<double>{size, p} : std::vector<double>{mean}, ll);
 }

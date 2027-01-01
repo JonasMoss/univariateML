@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "mle.hpp"
 #include "../../core/transformed_data.hpp"
 
@@ -89,7 +90,7 @@ inline RawGammaResult gamma_raw(span x,double tol,int maxit,double shape,double 
     if(free_parameter || map==GammaMap::Square) {
       if(!free_parameter) {
         const double offset=reference_finite?value(div(add(yref,neg(modelmean)),modelmean)):std::expm1(log_yref-std::log(parameter));
-        s=0;for(std::size_t i=0;i<delta.size();++i){const double u=offset+(1+offset)*delta[i];s+=gamma_detail::phi(u,std::exp(log_yref-std::log(parameter)+logdelta[i]))/n;}
+        s=0;for(std::size_t i=0;i<delta.size();++i){const double u=offset+(1+offset)*delta[i];s+=gamma_detail::phi(u,libm::exp(log_yref-std::log(parameter)+logdelta[i]))/n;}
       }
       if(!(s>0 && std::isfinite(s)))return constant?RawGammaResult{NAN,NAN,NAN,0,GammaStatus::Degenerate}:bad;
       double lo=.25/s,hi=2/s;
@@ -113,7 +114,7 @@ inline RawGammaResult gamma_raw(span x,double tol,int maxit,double shape,double 
         const double derivative=mid>=100?
             -r*(.5+r*(1./6-r2*(1./30-r2*(1./42-r2/30)))):
             1-mid*special::trigamma(mid);
-        const double proposal=mid*std::exp(-f/derivative);
+        const double proposal=mid*libm::exp(-f/derivative);
         mid=proposal>lo && proposal<hi && std::isfinite(proposal)?proposal:std::sqrt(lo)*std::sqrt(hi);
       }
       if(iterations==maxit)return {NAN,NAN,NAN,iterations,GammaStatus::IterationFailure};
@@ -128,13 +129,13 @@ inline RawGammaResult gamma_raw(span x,double tol,int maxit,double shape,double 
       // Fixed gamma rate: psi(shape) = log(rate) + mean(log Y).
       const double target=std::log(parameter)+meanlog;
       double lo=std::log(std::numeric_limits<double>::denorm_min()),hi=std::log(std::numeric_limits<double>::max());
-      if(!(special::digamma(std::exp(lo))<=target && special::digamma(std::exp(hi))>=target))return bad;
+      if(!(special::digamma(libm::exp(lo))<=target && special::digamma(libm::exp(hi))>=target))return bad;
       for(;iterations<maxit;++iterations){const double m=lo+(hi-lo)/2;
-        if(special::digamma(std::exp(m))<target)lo=m;else hi=m;
+        if(special::digamma(libm::exp(m))<target)lo=m;else hi=m;
         if(hi-lo<=std::min(tol/8,2e-13))break;
       }
       if(iterations==maxit)return {NAN,NAN,NAN,iterations,GammaStatus::IterationFailure};
-      shape=std::exp(lo+(hi-lo)/2);
+      shape=libm::exp(lo+(hi-lo)/2);
     }
   }
   if(free_parameter) {
@@ -164,7 +165,7 @@ inline RawGammaResult gamma_raw(span x,double tol,int maxit,double shape,double 
     penalty.push(phi);
   }
   const double normalizer=shape>=100?.5*std::log(shape)-.91893853320467274178-gamma_detail::stirlerr(shape):
-      shape*std::log(shape)-shape-std::lgamma(shape);
+      shape*std::log(shape)-shape-libm::lgamma(shape);
   const double ll=n*(normalizer-meanlog)-shape*penalty.get()+jac.get();
   const double ideal=n*(normalizer-meanlog-shape*s)+jac.get();
   const bool certified=!free_parameter || restored(ideal,ll,tol,std::abs(ideal)+std::abs(ll));

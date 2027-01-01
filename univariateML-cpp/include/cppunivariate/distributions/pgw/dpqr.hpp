@@ -1,5 +1,6 @@
 // Ordinary PGW: H(x) = (1 + (x/scale)^shape)^exponent - 1.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
 
@@ -50,7 +51,7 @@ inline double pgw_v(double x, double scale, double lr, double shape,
       const int ec=std::ilogb(exponent)+1;
       const double mc=std::scalbn(exponent,-ec), q=mx/ma;
       const PgwRatioError error=pgw_ratio_error(mx,ma,q);
-      const double base=mc*std::pow(q,shape)*
+      const double base=mc*libm::pow(q,shape)*
           std::exp2(std::fma(shape,static_cast<double>(ex-ea),static_cast<double>(ec)));
       if (std::isfinite(base))
         return std::fma(base,std::expm1(shape*std::log1p(error.hi)),base);
@@ -59,14 +60,14 @@ inline double pgw_v(double x, double scale, double lr, double shape,
       if (ratio>=std::numeric_limits<double>::min() && ratio<1) {
         // A half power remains normal when c can rescue t into a
         // significant hazard. Correct its rounded input before squaring.
-        const double half=shape*0.5, power=std::pow(ratio,half);
+        const double half=shape*0.5, power=libm::pow(ratio,half);
         if (power>=std::numeric_limits<double>::min() && std::isfinite(power)) {
           const double q=std::scalbn(ratio,ea-ex);
           const PgwRatioError error=pgw_ratio_error(mx,ma,q);
           const double high=half*error.hi;
           const double low=std::fma(half,error.hi,-high)+
               half*(error.lo-0.5*error.hi*error.hi);
-          const double leading=power*std::exp(high);
+          const double leading=power*libm::exp(high);
           const double corrected=std::fma(leading,std::expm1(low),leading);
           if (corrected>0 && std::isfinite(corrected)) return (exponent*corrected)*corrected;
         }
@@ -76,7 +77,7 @@ inline double pgw_v(double x, double scale, double lr, double shape,
   const double L=special::softplus(z), v=exponent*L;
   // Rescaling a subnormal L would retain its initial rounding error.
   return L>=std::numeric_limits<double>::min() && v>0 && std::isfinite(v)
-      ? v : std::exp(lv);
+      ? v : libm::exp(lv);
 }
 inline double dpgw(double x, double scale, double shape, double exponent, bool log) {
   if (!pgw_parameters(scale,shape,exponent) || std::isnan(x)) return special::kNaN;
@@ -92,7 +93,7 @@ inline double dpgw(double x, double scale, double shape, double exponent, bool l
   const double h=std::expm1(v);
   const double ld=std::isinf(h) ? special::kNegInf :
       std::log(shape)+std::log(exponent)-std::log(x)-special::softplus(-z)+v-h;
-  return log ? ld : std::exp(ld);
+  return log ? ld : libm::exp(ld);
 }
 inline double ppgw(double q, double scale, double shape, double exponent,
                    bool lower_tail, bool log_p) {

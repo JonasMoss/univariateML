@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "ztbinom_face_certificate.hpp"
 namespace cppunivariate {
 namespace tbinom_detail {
@@ -101,7 +102,7 @@ inline double third_order_window_cutoff(const std::vector<std::uint64_t>& count,
     C+=(p-q)*c-q*(h*b+h*h*h/6);
     scale+=(p+q)*std::abs(c)+q*(std::abs(h*b)+std::abs(h*h*h)/6);
     double fourth=0;for(int j=0;j<k;++j)fourth+=double(j)*j*j*j;
-    R+=q*((2./3)*std::pow(hp,4)+hp*std::abs(c)+.75*fourth);H=std::max(H,hp);
+    R+=q*((2./3)*libm::pow(hp,4)+hp*std::abs(c)+.75*fourth);H=std::max(H,hp);
   }
   C+=eps*scale;R=R*(1+eps)+eps;
   if(!(C<0))return INFINITY;
@@ -129,12 +130,12 @@ inline double scaled_third_jensen(const std::vector<std::uint64_t>& count,
     if(std::abs(z)>.5)return INFINITY;
     double entropy=0,power=h*h*h;
     for(int r=3;r<=8;++r){entropy+=(r%2?-1.:1.)*power/(r*(r-1));power*=z;}
-    const double er=std::abs(h*h*h)*std::pow(std::abs(z),6)/(72*(1-std::abs(z)));
+    const double er=std::abs(h*h*h)*libm::pow(std::abs(z),6)/(72*(1-std::abs(z)));
     double logrest=0,lr=0;
     for(int j=1;j<k;++j) {
       const double y=j/N;double term=double(j)*j*j;
       for(int r=3;r<=8;++r){logrest-=term/r;term*=y;}
-      lr+=double(j)*j*j*std::pow(y,6)/(9*(1-y));
+      lr+=double(j)*j*j*libm::pow(y,6)/(9*(1-y));
     }
     const double coefficient=p-q-q*z;
     value+=q*entropy+coefficient*logrest-q*h*b;

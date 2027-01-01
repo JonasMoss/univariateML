@@ -3,6 +3,7 @@
 // so a sign-certified bisection on log shape meets tol. Arguments: the
 // comments below and dev/research/evaluations/2026-11-11-cens-easy-report.md.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../exp/censored_transform.hpp"
 #include "mle.hpp"
 #include "../../core/discrete_stop.hpp"
@@ -72,24 +73,24 @@ inline LogMoment first_moment(CensoredData x,double scale,const std::vector<doub
 template<class Score,class Include>
 inline double decreasing_root(Score score,double tol,int maxit,Include include) {
   double lo=std::log(std::numeric_limits<double>::denorm_min()),hi=std::log(std::numeric_limits<double>::max());
-  if(!(score(std::exp(lo))>0 && score(std::exp(hi))<0))return NAN;
+  if(!(score(libm::exp(lo))>0 && score(libm::exp(hi))<0))return NAN;
   const auto closed=[&]{return hi-lo<=.01*tol && include(lo,hi);};
   for(int it=0;it<maxit && !closed();++it) {
     const double mid=lo+(hi-lo)/2;
     if(mid==lo || mid==hi)break;
-    const auto g=score(std::exp(mid));
+    const auto g=score(libm::exp(mid));
     if(g>0)lo=mid;
     else if(g<0)hi=mid;
     else {
       const double left=lo+(mid-lo)/2,right=mid+(hi-mid)/2;
-      const bool below=score(std::exp(left))>0,above=score(std::exp(right))<0;
+      const bool below=score(libm::exp(left))>0,above=score(libm::exp(right))<0;
       if(!below && !above)break;
       if(below)lo=left;
       if(above)hi=right;
     }
   }
   if(!closed())return NAN;
-  return std::exp(lo+(hi-lo)/2);
+  return libm::exp(lo+(hi-lo)/2);
 }
 template<class Score>
 inline double decreasing_root(Score score,double tol,int maxit) {
@@ -157,7 +158,7 @@ inline WeibullCensoredResult weibull_censored_mle(CensoredData x, double shape=N
     const auto score=[&](double k) {
       CPPUNIV_EXTENDED_REAL w=0,wt=0;
       for(double t:z) {
-        const CPPUNIV_EXTENDED_REAL e=std::exp(static_cast<CPPUNIV_EXTENDED_REAL>(k)*t);
+        const CPPUNIV_EXTENDED_REAL e=libm::exp(static_cast<CPPUNIV_EXTENDED_REAL>(k)*t);
         w+=e;wt+=e*t;
       }
       return static_cast<CPPUNIV_EXTENDED_REAL>(d)/k+sum_exact-d*wt/w;
@@ -167,7 +168,7 @@ inline WeibullCensoredResult weibull_censored_mle(CensoredData x, double shape=N
     // [0, log(number of times)], giving a bound on this whole bracket.
     const double entropy_bound=std::max(std::log(d),std::log(z.size()/d));
     const auto include_scale=[&](double lo,double hi) {
-      return (hi-lo)*entropy_bound<=std::exp(lo)*tol/4;
+      return (hi-lo)*entropy_bound<=libm::exp(lo)*tol/4;
     };
     shape=wd::decreasing_root(score,tol,maxit,include_scale);
     if(std::isnan(shape))return {nan,nan,nan,WeibullCensoredStatus::NumericalFailure};
@@ -223,7 +224,7 @@ inline WeibullCensoredResult weibull_censored_mle(CensoredData x, double shape=N
       }
       for(std::size_t i=0;i<z.size();++i)if(z[i]!=0) {
         const CPPUNIV_EXTENDED_REAL kz=static_cast<CPPUNIV_EXTENDED_REAL>(k)*z[i];
-        const CPPUNIV_EXTENDED_REAL term=-static_cast<CPPUNIV_EXTENDED_REAL>(z[i])*(exact[i]?std::expm1(kz):std::exp(kz));
+        const CPPUNIV_EXTENDED_REAL term=-static_cast<CPPUNIV_EXTENDED_REAL>(z[i])*(exact[i]?std::expm1(kz):libm::exp(kz));
         if(!std::isfinite(term))return -std::numeric_limits<CPPUNIV_EXTENDED_REAL>::infinity();
         g+=term;
       }
@@ -238,7 +239,7 @@ inline WeibullCensoredResult weibull_censored_mle(CensoredData x, double shape=N
     if(!c.exact) {
       CPPUNIV_EXTENDED_REAL curvature=0,magnitude=0;double largest=0;
       for(double t:z) {
-        const CPPUNIV_EXTENDED_REAL kz=static_cast<CPPUNIV_EXTENDED_REAL>(shape)*t,e=std::exp(kz);
+        const CPPUNIV_EXTENDED_REAL kz=static_cast<CPPUNIV_EXTENDED_REAL>(shape)*t,e=libm::exp(kz);
         curvature+=static_cast<CPPUNIV_EXTENDED_REAL>(t)*t*e;
         magnitude+=std::abs(t*e)*(1+std::abs(kz));largest=std::max(largest,std::abs(t));
       }
@@ -250,7 +251,7 @@ inline WeibullCensoredResult weibull_censored_mle(CensoredData x, double shape=N
   // Log likelihood at (shape, scale): exact log k - log x + k z - exp(k z),
   // censored -exp(k z).
   CPPUNIV_EXTENDED_REAL ll=0;
-  for(double t:z)ll-=std::exp(static_cast<CPPUNIV_EXTENDED_REAL>(shape)*t);
+  for(double t:z)ll-=libm::exp(static_cast<CPPUNIV_EXTENDED_REAL>(shape)*t);
   for(std::size_t i=0;i<x.lower.size();++i)if(x.lower[i]==x.upper[i]) {
     const double v=x.lower[i];
     ll+=std::log(shape)-std::log(v)+static_cast<CPPUNIV_EXTENDED_REAL>(shape)*wd::log_ratio(v,scale,log_scale);

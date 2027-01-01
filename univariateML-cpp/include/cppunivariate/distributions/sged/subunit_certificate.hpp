@@ -52,7 +52,7 @@ inline SgedResult subunit_scale_fit(span x,double tol,int maxit,double mean,doub
     Sum p;
     for(const auto& a:terms) {
       const double z=residual(a,r);
-      p.add(z==0?0:weight(z)*std::pow(std::abs(z),nu));
+      p.add(z==0?0:weight(z)*libm::pow(std::abs(z),nu));
     }
     const double cost=p.value-n*std::log(r);
     if(std::isfinite(cost) && cost<best){best=cost;best_r=r;}
@@ -74,7 +74,7 @@ inline SgedResult subunit_scale_fit(span x,double tol,int maxit,double mean,doub
   // ulps, which costs about eps^nu. The loss is one-sided: the cusp is a peak.
   const auto cusp_loss=[&](double r) {
     double loss=0;
-    for(const auto& a:terms)if(a.knot==r)loss+=k*std::exp(std::abs(wx))*std::pow(64*eps,nu);
+    for(const auto& a:terms)if(a.knot==r)loss+=k*std::exp(std::abs(wx))*libm::pow(64*eps,nu);
     return loss;
   };
   const auto finish=[&](bool budget,bool tie) {
@@ -171,7 +171,7 @@ inline SgedResult subunit_scale_fit(span x,double tol,int maxit,double mean,doub
       for(const auto& a:terms)if(a.b!=0) {
         const double z=residual(a,r);
         if(z==0)return Derivative{left_endpoint?INFINITY:-INFINITY,INFINITY};
-        const double v=nu*a.b*(z>0?1:-1)*weight(z)*std::pow(std::abs(z),nu-1);
+        const double v=nu*a.b*(z>0?1:-1)*weight(z)*libm::pow(std::abs(z),nu-1);
         p.add(v);magnitude+=std::abs(v);
       }
       return Derivative{p.value,magnitude};

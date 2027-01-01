@@ -9,6 +9,7 @@
 //   z = (x - mu)/sigma * sigma_u + mu_u.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "width_order.hpp"
 #include "../../core/maximizer_set.hpp"
 #include <string_view>
@@ -410,9 +411,9 @@ inline SgedResult sged_mle_free(span x, double tol, int maxit) {
     auto profile = [&](double t) {
       const double nu = std::exp(t);
       double moment = 0.0;
-      for (double v : z) moment += std::pow(std::abs(v-endpoint)/range, nu) / dn;
+      for (double v : z) moment += libm::pow(std::abs(v-endpoint)/range, nu) / dn;
       const double loga = std::log(range) + (std::log(nu) + std::log(moment))/nu;
-      return dn * (std::log(nu) - std::lgamma(1.0/nu) - loga - 1.0/nu);
+      return dn * (std::log(nu) - libm::lgamma(1.0/nu) - loga - 1.0/nu);
     };
     double ll = profile(0.0), shape = 1.0;
     // Scan log nu, refining every bracket (no unimodality assumption).
@@ -427,7 +428,7 @@ inline SgedResult sged_mle_free(span x, double tol, int maxit) {
     }
     if (ll > std::max(best.logLik,attempted) + tie) {
       best.logLik = ll; best.nu = shape;
-      double moment=0;for(double v:z)moment+=std::pow(std::abs(v-endpoint)/range,shape)/dn;
+      double moment=0;for(double v:z)moment+=libm::pow(std::abs(v-endpoint)/range,shape)/dn;
       const double a=sd_x*range*std::exp((std::log(shape)+std::log(moment))/shape);
       best.stop_detail=limit_detail({mean_x+sd_x*endpoint,a,shape},ll-dn*std::log(sd_x),side==1?StopModel::HalfGed:StopModel::ReflectedHalfGed);
       best.status = side == 1 ? SgedStatus::RightHalfGedBoundary
@@ -531,8 +532,8 @@ inline SgedResult sged_mle_impl(span x, double tol, int maxit,
     double neg=x.size()*(std::log(sd)-std::log(scale));
     for(double v:y) {
       const double z=(v-mean)*scale/sd+shift;
-      const double Xi=std::pow(fixed_xi,dens::sign1(z));
-      neg-=log_g+(normalizer-0.5*std::pow(std::fabs((z/Xi)/kernel_scale),fixed_nu));
+      const double Xi=libm::pow(fixed_xi,dens::sign1(z));
+      neg-=log_g+(normalizer-0.5*libm::pow(std::fabs((z/Xi)/kernel_scale),fixed_nu));
     }
     return neg;
   };
@@ -569,9 +570,9 @@ inline SgedResult centered_reciprocal(span x,double mean,double sd,double tol,in
   // on [0,1], bracketed by .0008 and .001. Reflection preserves the likelihood.
   constexpr double nu=2.25;
   const double g1=std::tgamma(1/nu),g2=std::tgamma(2/nu),g3=std::tgamma(3/nu);
-  const double a=1-g2*g2/(g1*g3),c=std::pow(g2/g1,nu);
+  const double a=1-g2*g2/(g1*g3),c=libm::pow(g2/g1,nu);
   const double k=(4*a-1)/(2*nu*c);
-  const auto h=[&](double u) {return std::pow(u,nu-2)*(2-u)*(1-u+a*u*u);};
+  const auto h=[&](double u) {return libm::pow(u,nu-2)*(2-u)*(1-u+a*u*u);};
   const auto skew=[](double u) {return 1/std::sqrt(1-u);};
   double lo=.0008,hi=.001;
   constexpr double pad=128*std::numeric_limits<double>::epsilon();

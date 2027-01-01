@@ -5,6 +5,7 @@
 // by 1D Newton with hybrid convergence and profile a in closed form.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "../../core/maximizer_set.hpp"
 #include <string_view>
 #include "../../core/outcome.hpp"
@@ -316,7 +317,7 @@ inline GompertzResult gompertz_mle_impl(span x, double tol, int maxit, bool stan
     // 2.5e323 (TASK-214.3): above binary64. Below the normal range the
     // relative spacing is denorm_min/coefficient.
     const double log_tiny = std::log(std::numeric_limits<double>::denorm_min()) + std::log(unit);
-    const double floor = std::exp(log_tiny - std::min(std::log(r.a), std::log(r.b)));
+    const double floor = libm::exp(log_tiny - std::min(std::log(r.a), std::log(r.b)));
     if (!(std::isfinite(out.a) && std::isfinite(out.b) && out.a > 0.0 && out.b > 0.0 &&
           std::isfinite(out.logLik) && floor <= std::min(tol, 1e-10))) {
       const bool tiny = std::isfinite(out.a) && std::isfinite(out.b) && std::isfinite(out.logLik);
@@ -343,7 +344,7 @@ inline GompertzResult gompertz_mle_impl(span x, double tol, int maxit, bool stan
   auto f_over_df = [&](double b) {
     double sum_bx = 0.0, sum_bx_x = 0.0, sum_bx_x2 = 0.0;
     for (auto v : x) {
-      const double e = std::exp(b * v);
+      const double e = libm::exp(b * v);
       sum_bx += e;
       sum_bx_x += v * e;
       sum_bx_x2 += v * v * e;
@@ -378,7 +379,7 @@ inline GompertzResult gompertz_mle_impl(span x, double tol, int maxit, bool stan
   }
 
   double sum_exp_bx = 0.0;
-  for (auto v : x) sum_exp_bx += std::exp(b * v);
+  for (auto v : x) sum_exp_bx += libm::exp(b * v);
   const double a = b * dn / (sum_exp_bx - dn);
   const double logLik =
       dn * std::log(a) + b * sum_x - (a / b) * (sum_exp_bx - dn);
@@ -461,11 +462,11 @@ inline GompertzResult gompertz_mle(span x,double tol,int maxit,double a,double b
       if (!(sumy > (a * big) * (sumy2 / 2))) return exponential_limit(true);
     }
     const double logsx=std::log(big)+std::log(sumy);
-    auto ratio=[&](double t) -> double {double total=0;for(double v:x)if(v>0){const double z=std::exp(t+std::log(v));if(!std::isfinite(z))return INFINITY;double lh;
+    auto ratio=[&](double t) -> double {double total=0;for(double v:x)if(v>0){const double z=libm::exp(t+std::log(v));if(!std::isfinite(z))return INFINITY;double lh;
       if(z<1e-3)lh=std::log(.5+z/3+z*z/8+z*z*z/30+z*z*z*z/144);
       else if(z>50)lh=z+std::log(z-1)-2*std::log(z);
-      else lh=std::log((z*std::exp(z)-std::expm1(z))/(z*z));
-      total+=std::exp(std::log(a)+2*std::log(v)+lh-logsx);
+      else lh=std::log((z*libm::exp(z)-std::expm1(z))/(z*z));
+      total+=libm::exp(std::log(a)+2*std::log(v)+lh-logsx);
     }return total;};
     const double lower=std::log(std::numeric_limits<double>::denorm_min()),upper=std::log(std::numeric_limits<double>::max());
     double lo=std::max(lower,std::min(upper,-std::log(big)-2)),hi=std::min(upper,lo+4),step=32;
@@ -473,16 +474,16 @@ inline GompertzResult gompertz_mle(span x,double tol,int maxit,double a,double b
     step=32;for(std::int64_t bracket_pass=0; bracket_pass<solver_budget(maxit) && (ratio(hi)<=1 && hi<upper); ++bracket_pass){hi=std::min(upper,hi+step);step*=2;}
     if(!(ratio(lo)<1 && ratio(hi)>1))return {a,nan,nan,0,GompertzStatus::IterationFailure};
     for(int j=0;j<maxit && hi-lo>1e-12;++j){const double mid=lo/2+hi/2;if(ratio(mid)<1)lo=mid;else hi=mid;++iterations;}
-    b=std::exp(lo/2+hi/2);
-    if(!(b>0 && std::isfinite(b) && std::abs(1-ratio(std::log(b)))*std::exp(std::log(b)+logsx)<1e-3))return {a,nan,nan,iterations,GompertzStatus::IterationFailure};
+    b=libm::exp(lo/2+hi/2);
+    if(!(b>0 && std::isfinite(b) && std::abs(1-ratio(std::log(b)))*libm::exp(std::log(b)+logsx)<1e-3))return {a,nan,nan,iterations,GompertzStatus::IterationFailure};
   }
   // Sum integrals in log coordinates; multiply by a before exponentiating.
   double log_integral=-INFINITY;
-  for(double v:x)if(v>0){const double z=b*v;const double term=z<1e-8?std::log(v)+std::log1p(z/2+z*z/6):(z>50?z:std::log(std::expm1(z)))-std::log(b);const double high=std::max(log_integral,term);log_integral=high+std::log1p(std::exp(std::min(log_integral,term)-high));}
+  for(double v:x)if(v>0){const double z=b*v;const double term=z<1e-8?std::log(v)+std::log1p(z/2+z*z/6):(z>50?z:std::log(std::expm1(z)))-std::log(b);const double high=std::max(log_integral,term);log_integral=high+std::log1p(libm::exp(std::min(log_integral,term)-high));}
   if(std::isnan(a) && log_integral==-INFINITY)return {nan,b,nan,iterations,GompertzStatus::Unbounded};
-  if(std::isnan(a))a=std::exp(std::log(n)-log_integral);
+  if(std::isnan(a))a=libm::exp(std::log(n)-log_integral);
   CPPUNIV_EXTENDED_REAL sum_bx=0;for(double v:x)sum_bx+=b*v;
-  const double ll=static_cast<double>(n*std::log(a)+sum_bx)-std::exp(std::log(a)+log_integral);
+  const double ll=static_cast<double>(n*std::log(a)+sum_bx)-libm::exp(std::log(a)+log_integral);
   if(!(a>0 && std::isfinite(a) && std::isfinite(ll)))return {a,b,ll,iterations,GompertzStatus::IterationFailure};
   return {a,b,ll,iterations,GompertzStatus::Ok};
 }

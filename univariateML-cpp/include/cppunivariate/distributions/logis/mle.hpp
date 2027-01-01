@@ -10,6 +10,7 @@
 // score comparable to the step target.
 
 #pragma once
+#include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "../../core/outcome.hpp"
 #include "../../core/work_budget.hpp"
@@ -58,7 +59,7 @@ struct LogisticCost {
       const double z = (v - mu) / s;
       // numerically stable: log(1 + e^{-z}) = max(0,-z) + log1p(exp(-|z|))
       const double az = std::fabs(z);
-      const double log1pe = std::log1p(std::exp(-az)) + (z < 0.0 ? -z : 0.0);
+      const double log1pe = std::log1p(libm::exp(-az)) + (z < 0.0 ? -z : 0.0);
       acc += -z - 2.0 * log1pe;
     }
     return n * std::log(s) - acc;
@@ -72,8 +73,8 @@ struct LogisticCost {
       const double z = (v - mu) / s;
       // P = 1/(1+e^{-z}); stable for z in either sign.
       const double P = (z >= 0.0)
-                           ? 1.0 / (1.0 + std::exp(-z))
-                           : std::exp(z) / (1.0 + std::exp(z));
+                           ? 1.0 / (1.0 + libm::exp(-z))
+                           : libm::exp(z) / (1.0 + libm::exp(z));
       // dlogf/dmu = (2P-1)/s; dlogf/ds = -[(1-2P) z + 1]/s.
       dnll_dmu += -(2.0 * P - 1.0) / s;
       dnll_ds += ((1.0 - 2.0 * P) * z + 1.0) / s;
@@ -90,8 +91,8 @@ struct LogisticCost {
     for (auto v : x) {
       const double z = (v - mu) / s;
       const double P = (z >= 0.0)
-                           ? 1.0 / (1.0 + std::exp(-z))
-                           : std::exp(z) / (1.0 + std::exp(z));
+                           ? 1.0 / (1.0 + libm::exp(-z))
+                           : libm::exp(z) / (1.0 + libm::exp(z));
       const double PQ = P * (1.0 - P);
       const double two_Pm1 = 2.0 * P - 1.0;
       H_mm += 2.0 * PQ;
@@ -128,7 +129,7 @@ inline LogisticResult newton(span x, double tol, int maxit) {
 
   int iter = 0;
   for (iter = 0; iter < maxit; ++iter) {
-    const double inv_s = std::exp(-theta);
+    const double inv_s = libm::exp(-theta);
     const double inv_s2 = inv_s * inv_s;
 
     double U1 = 0.0, U2 = 0.0;
@@ -157,11 +158,11 @@ inline LogisticResult newton(span x, double tol, int maxit) {
     bool newton_direction = true;
     if (!(J11 > 0.0 && det > 0.0) || !std::isfinite(dmu + dtheta)) {
       newton_direction = false;
-      dmu = U1 * std::exp(2.0 * theta) / static_cast<double>(n);
+      dmu = U1 * libm::exp(2.0 * theta) / static_cast<double>(n);
       dtheta = U2 / static_cast<double>(n);
     }
     const LogisticCost cost{x};
-    const double current[] = {mu, std::exp(theta)};
+    const double current[] = {mu, libm::exp(theta)};
     const double old = cost(current);
     // Convergence is judged on the undamped Newton step (see below), measured
     // before the line search shortens it.
@@ -174,7 +175,7 @@ inline LogisticResult newton(span x, double tol, int maxit) {
     double step = 1.0;
     bool accepted = false;
     for (int ls = 0; ls < maxit; ++ls) {
-      const double candidate[] = {mu + step * dmu, std::exp(theta + step * dtheta)};
+      const double candidate[] = {mu + step * dmu, libm::exp(theta + step * dtheta)};
       if (std::isfinite(candidate[0]) && std::isfinite(candidate[1]) &&
           candidate[1] > 0.0 && std::isfinite(cost(candidate)) && cost(candidate) <= old + allowance) {
         accepted = true;
@@ -182,7 +183,7 @@ inline LogisticResult newton(span x, double tol, int maxit) {
       }
       step *= 0.5;
     }
-    if (!accepted) return {mu, std::exp(theta), -old, iter, LogisticStatus::IterationFailure};
+    if (!accepted) return {mu, libm::exp(theta), -old, iter, LogisticStatus::IterationFailure};
     dmu *= step;
     dtheta *= step;
     mu += dmu;
@@ -200,7 +201,7 @@ inline LogisticResult newton(span x, double tol, int maxit) {
     if (accepted && step == 1.0 && newton_direction && full <= tol) break;
   }
 
-  const double scale = std::exp(theta);
+  const double scale = libm::exp(theta);
   const double params[] = {mu, scale};
   const double logLik = -LogisticCost{x}(params);
   const bool finite = std::isfinite(mu) && std::isfinite(scale) && scale > 0.0 && std::isfinite(logLik);
@@ -291,8 +292,8 @@ inline LogisticResult logistic_mle(span x,double tol,int maxit,double location,d
   } else if(std::isnan(s)) {
     if(!(radius>0)) {bad.status=LogisticStatus::Unbounded;return bad;}  // collapse at the held location
     lo=std::max(std::log(radius)-350,std::log(std::numeric_limits<double>::denorm_min()));hi=std::log(radius)+2;
-    for(;it<maxit;++it){const double t=lo/2+hi/2;s=std::exp(t);double score=-static_cast<double>(x.size());for(double v:x){const double z=(v-m)/s;score+=z*std::tanh(z/2);}if(score>0)lo=t;else hi=t;if(hi-lo<1e-12)break;}
-    s=std::exp(lo/2+hi/2);
+    for(;it<maxit;++it){const double t=lo/2+hi/2;s=libm::exp(t);double score=-static_cast<double>(x.size());for(double v:x){const double z=(v-m)/s;score+=z*std::tanh(z/2);}if(score>0)lo=t;else hi=t;if(hi-lo<1e-12)break;}
+    s=libm::exp(lo/2+hi/2);
   }
   const double p[]={m,s};return {m,s,-LogisticCost{x}(p),it,it<maxit?LogisticStatus::Ok:LogisticStatus::IterationFailure};
 

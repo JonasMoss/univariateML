@@ -17,22 +17,22 @@ inline Range padded(double lo,double hi,double n,double conditioning=1) {
   return {lo-pad,hi+pad};
 }
 inline Range power(double a,double b,double p,double q) {
-  return {a==0?0:std::min(std::pow(a,p),std::pow(a,q)),std::max(std::pow(b,p),std::pow(b,q))};
+  return {a==0?0:std::min(libm::pow(a,p),libm::pow(a,q)),std::max(libm::pow(b,p),libm::pow(b,q))};
 }
 inline Range powerlog(double a,double b,double p,double q) {
-  const auto f=[](double r,double v){return r==0?0:std::pow(r,v)*std::log(r);};
+  const auto f=[](double r,double v){return r==0?0:libm::pow(r,v)*std::log(r);};
   Range out{std::min({f(a,p),f(a,q),f(b,p),f(b,q)}),std::max({f(a,p),f(a,q),f(b,p),f(b,q)})};
   const double c=std::exp(-1/p);if(a<=c && c<=b)out.lo=std::min(out.lo,-1/(std::exp(1.)*p));return out;
 }
 inline Range powerlog2(double a,double b,double p,double q) {
-  const auto f=[](double r,double v){return r==0?0:std::pow(r,v)*std::log(r)*std::log(r);};
+  const auto f=[](double r,double v){return r==0?0:libm::pow(r,v)*std::log(r)*std::log(r);};
   Range out{std::min({f(a,p),f(a,q),f(b,p),f(b,q)}),std::max({f(a,p),f(a,q),f(b,p),f(b,q)})};
   if(a<=1 && b>=1)out.lo=0;
   const double c=std::exp(-2/p);if(a<=c && c<=b)out.hi=std::max(out.hi,4/(std::exp(2.)*p*p));return out;
 }
 inline Range hessian_power(double a,double b,double p,double q) {
-  if(a>0)return {std::min({std::pow(a,p-2),std::pow(a,q-2),std::pow(b,p-2),std::pow(b,q-2)}),std::max({std::pow(a,p-2),std::pow(a,q-2),std::pow(b,p-2),std::pow(b,q-2)})};
-  return {q>2?0:(b>0?std::min(std::pow(b,p-2),std::pow(b,q-2)):0),p<2?INFINITY:std::max({1.,std::pow(b,p-2),std::pow(b,q-2)})};
+  if(a>0)return {std::min({libm::pow(a,p-2),libm::pow(a,q-2),libm::pow(b,p-2),libm::pow(b,q-2)}),std::max({libm::pow(a,p-2),libm::pow(a,q-2),libm::pow(b,p-2),libm::pow(b,q-2)})};
+  return {q>2?0:(b>0?std::min(libm::pow(b,p-2),libm::pow(b,q-2)):0),p<2?INFINITY:std::max({1.,libm::pow(b,p-2),libm::pow(b,q-2)})};
 }
 // k=G(2/p)/G(1/p), v=G(3/p)/G(1/p). Ratios are NOT monotone
 // over p>=1; a digamma derivative enclosure in t=1/p bounds them.

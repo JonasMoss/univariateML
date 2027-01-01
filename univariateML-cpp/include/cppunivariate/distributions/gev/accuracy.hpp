@@ -9,7 +9,7 @@ inline accuracy_detail::Jet ratio(const accuracy_detail::Jet& xi,const accuracy_
   for(std::int64_t k=1;k<=solver_budget(maxit);++k) {
     term=term*(-v)*accuracy_detail::Jet(static_cast<ExtendedReal>(k)/(k+1));sum=sum+term;
     // Two derivatives lose at most two powers; bound their geometric tail.
-    if(k>=4&&std::pow(r,static_cast<double>(k-2))*(k+1)*(k+1)<std::numeric_limits<ExtendedReal>::epsilon()*.01)return sum;
+    if(k>=4&&libm::pow(r,static_cast<double>(k-2))*(k+1)*(k+1)<std::numeric_limits<ExtendedReal>::epsilon()*.01)return sum;
   }
   return accuracy_detail::Jet(NAN);
 }
@@ -59,7 +59,7 @@ inline bool seam_score(span data,double center,double unit,double shape,const st
       term=term*(-v)*Pair(static_cast<double>(k))/Pair(static_cast<double>(k+1));L=L+term;
       Lx=Lx+derivative;
       derivative=derivative*(-v)*Pair(static_cast<double>((k+1)*(k+1)))/Pair(static_cast<double>(k*(k+2)));
-      if(k>=4&&std::pow(std::abs(v.hi),static_cast<double>(k-2))*(k+1)*(k+1)<1e-33) {done=true;break;}
+      if(k>=4&&libm::pow(std::abs(v.hi),static_cast<double>(k-2))*(k+1)*(k+1)<1e-33) {done=true;break;}
     }
     if(!done)return false;
     const Pair A=Pair(1)+xi-exp_pair(-L,maxit);

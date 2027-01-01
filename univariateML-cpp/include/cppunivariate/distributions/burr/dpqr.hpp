@@ -1,4 +1,5 @@
 #pragma once
+#include "../../core/libm.hpp"
 #include "../llogis/dpqr.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
@@ -48,7 +49,7 @@ template <typename Rng>
 inline double rburr(Rng &rng, double shape1, double shape2, double scale) {
   const double u = rng.runif(0.0, 1.0);
   return scale *
-         std::pow(std::pow(1.0 - u, -1.0 / shape1) - 1.0, 1.0 / shape2);
+         libm::pow(libm::pow(1.0 - u, -1.0 / shape1) - 1.0, 1.0 / shape2);
 }
 
 } }

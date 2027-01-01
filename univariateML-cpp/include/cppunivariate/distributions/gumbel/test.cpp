@@ -67,7 +67,7 @@ TEST_CASE("gumbel: high precision extreme tails") {
   CHECK(cppunivariate::distributions::qgumbel(-1000,3,3,false,true) == 3003);
   CHECK(cppunivariate::distributions::qgumbel(-1e4,3,3,true,true) == doctest::Approx(-24.631021115928548208).epsilon(2e-15));
   CHECK(cppunivariate::distributions::dgumbel(1000,0,1,true) == -1000);
-  CHECK(cppunivariate::distributions::pgumbel(745,0,1,false,false) == std::exp(-745.0));
+  CHECK(cppunivariate::distributions::pgumbel(745,0,1,false,false) == std::numeric_limits<double>::denorm_min());
   CHECK(cppunivariate::distributions::qgumbel(-1e4,3,3,false,true) == 30003);
 }
 

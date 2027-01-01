@@ -7,6 +7,7 @@
 
 #pragma once
 
+#include "../../core/libm.hpp"
 #include "../../special/tails.hpp"
 #include <cmath>
 
@@ -57,7 +58,7 @@ inline double qpareto(double p, double a, double b, bool lower_tail, bool log_p)
 template <typename Rng>
 inline double rpareto(Rng &rng, double a, double b) {
   const double u = rng.runif(0.0, 1.0);
-  return b / std::pow(1.0 - u, 1.0 / a);
+  return b / libm::pow(1.0 - u, 1.0 / a);
 }
 
 } // namespace distributions

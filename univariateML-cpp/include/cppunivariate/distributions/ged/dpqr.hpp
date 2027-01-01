@@ -1,5 +1,6 @@
 // Package-defined, mean/standard-deviation parameterisation.
 #pragma once
+#include "../../core/libm.hpp"
 #include "../snorm/fs.hpp"
 #include <array>
 #include <limits>
@@ -33,17 +34,17 @@ inline Radius radius_precise(special::three_word::Number v,double nu,double inpu
 inline double density_precise(Radius r,double nu,double normalizer,bool log,
                               double natural_budget=1e-11) {
  const double gamma=special::lgamma1p(1/nu);
- const double cost=std::exp(nu*r.value),ld=normalizer-std::log(2.)-r.scale-gamma-cost;
+ const double cost=libm::exp(nu*r.value),ld=normalizer-std::log(2.)-r.scale-gamma-cost;
  if(!std::isfinite(cost)) {
   if(nu*(r.value-r.error)>std::log(std::numeric_limits<double>::max())+2)return log?special::kNegInf:0;
   return special::kNaN;
  }
  const double change=nu*r.error<.5?cost*std::expm1(nu*r.error)
-   :std::max(std::exp(nu*(r.value+r.error))-cost,cost-std::exp(nu*(r.value-r.error)));
+   :std::max(libm::exp(nu*(r.value+r.error))-cost,cost-libm::exp(nu*(r.value-r.error)));
  const double margin=change+16*std::numeric_limits<double>::epsilon()*(1+cost+std::abs(ld)+std::abs(normalizer)+std::abs(r.scale)+std::abs(gamma));
  if(!log && ld+margin<zero_rounding_threshold())return 0;
  if(!(margin>=0) || margin>(log?1e-11*std::max(1.,std::abs(ld)):natural_budget))return special::kNaN;
- return log?ld:std::exp(ld);
+ return log?ld:libm::exp(ld);
 }
 // Compare the selected tail itself at both uncertainty endpoints. A
 // log-error multiplied by the rounded center tail is unsafe after that
@@ -67,7 +68,7 @@ inline double probability_precise(Radius r,double nu,double logweight,bool negat
  if(!probability_interval(selected,a,b,log)) {
   // Natural-scale relative accuracy can be impossible on the subnormal
   // grid. Round the checked log tail there using the usual exp conversion.
-  if(log || !allow_subnormal_rounding || !(std::exp(selected)<std::numeric_limits<double>::min()) ||
+  if(log || !allow_subnormal_rounding || !(libm::exp(selected)<std::numeric_limits<double>::min()) ||
      !probability_interval(selected,a,b,true))return special::kNaN;
  }
  return special::tail_probability(tails,lower,log);
@@ -293,7 +294,7 @@ inline Correction central_correction(double w,Number t,const Shape& constants,do
  const auto probability=log_p?exponential({p}):Number{p};
  auto mass=add(multiply({2},probability),{-1});
  if(mass.high<0)mass=negative(mass);
- const double inverse_exp=std::exp(t.high);
+ const double inverse_exp=libm::exp(t.high);
  const double slope=factor.high/inverse_exp;
  const double step=add(mass,negative(multiply(factor,series))).high/slope;
  const double error=0x1p-83*inverse_exp*inverse_exp +
@@ -367,7 +368,7 @@ inline double quantile_affine(double w,double mean,double sd,double nu,bool nega
                               double p,bool log_p) {
  namespace tw = special::three_word;
  if(nu<1 || !std::isfinite(w)) {
-  const double distance=std::exp(std::log(sd)+distributions::fs::ged_logscale(nu)+w);
+  const double distance=libm::exp(std::log(sd)+distributions::fs::ged_logscale(nu)+w);
   return mean+std::copysign(distance,negative?-1.:1.);
  }
  const double fast=quantile_double::affine(w,mean,sd,nu,negative,p,log_p);
@@ -402,11 +403,11 @@ inline double dged(double x, double mean, double sd, double nu, bool log) {
   const double ls=fs::ged_logscale(nu);
   const double log_distance=scaled_log?special::log_abs_difference(x,mean):std::log(std::abs(z));
   const double w=(scaled_log?log_distance-log_sd:log_distance)-ls;
-  const double cost=std::exp(nu*w);
+  const double cost=libm::exp(nu*w);
   const double constant=-std::log(2.0)-ls;
   const double gamma_constant=nu>=1 ? constant-special::lgamma1p(1/nu)
-      : std::log(nu)-std::log(2.0)-ls-std::lgamma(1/nu);
-  const double ld=scaled_log ? constant-std::lgamma(1+1/nu)-log_sd-cost
+      : std::log(nu)-std::log(2.0)-ls-libm::lgamma(1/nu);
+  const double ld=scaled_log ? constant-libm::lgamma(1+1/nu)-log_sd-cost
       : gamma_constant-cost-log_sd;
   if(nu>=1 && std::isfinite(ld) && x!=mean) {
     // The ordinary density also rounds the standardized difference
@@ -418,7 +419,7 @@ inline double dged(double x, double mean, double sd, double nu, bool log) {
        h*cost>budget*.5)
       return ged_detail::density_precise(ged_detail::physical_radius(x,mean,sd,nu),nu,-log_sd,log,1e-10);
   }
-  return log ? ld : std::exp(ld);
+  return log ? ld : libm::exp(ld);
 }
 inline double pged(double q, double mean, double sd, double nu, bool lower_tail, bool log_p) {
   if (!(fs::valid(mean, sd, nu, 1.0)) || std::isnan(q)) return cppunivariate::special::kNaN;
@@ -433,12 +434,12 @@ inline double pged(double q, double mean, double sd, double nu, bool lower_tail,
     // from log(1+t/x) <= t/x in its shifted integral. The
     // log upper-tail slope in log(x) is therefore <= x+1.
     // Evaluate that bound at the upper end of the radius interval.
-    if(h*(1+std::exp(nu*la+h))>ged_detail::fast_tail_budget)
+    if(h*(1+libm::exp(nu*la+h))>ged_detail::fast_tail_budget)
       return ged_detail::probability_precise(ged_detail::physical_radius(q,mean,sd,nu),nu,-std::log(2.),q<mean,lower_tail,log_p,true);
   }
   const double small = -std::log(2.0) + ged_detail::gamma_power_log(la,nu,false);
   const double result = ((q < mean) == lower_tail) ? small : fs::log1mexp(small);
-  return log_p ? result : std::exp(result);
+  return log_p ? result : libm::exp(result);
 }
 inline double qged(double p, double mean, double sd, double nu, bool lower_tail, bool log_p) {
   if (!(fs::valid(mean, sd, nu, 1.0))) return cppunivariate::special::kNaN;
@@ -478,7 +479,7 @@ inline double rged(Rng &rng, double mean, double sd, double nu) {
     logamplitude=std::log(r)/nu;
   }
   const double sign = cppunivariate::dens::sign1(rng.runif(0.0, 1.0) - 0.5);
-  const double z = std::exp(fs::ged_logscale(nu) + logamplitude) * sign;
+  const double z = libm::exp(fs::ged_logscale(nu) + logamplitude) * sign;
   return z * sd + mean;
 }
 
