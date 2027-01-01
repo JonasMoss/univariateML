@@ -104,10 +104,8 @@ versions of this page are in its git history.
   after the quota was spent. [#127](https://github.com/JonasMoss/univariateML/issues/127)
   tracks the hosted results. All C++ groups pass on macOS arm64, Windows 2022 and
   Ubuntu in the [run at `f863dc6ed`](https://github.com/JonasMoss/univariateML/actions/runs/53067026861).
-  The [R check at `dce9b5d74`](https://github.com/JonasMoss/univariateML/actions/runs/53117295022)
-  passes on Windows 2022 and Ubuntu with R 4.6.2 and BH 1.93. On macOS the
-  `nsbeta` golden and 57 checks failed there. They are [explained and fixed](KNOWN_ISSUES.md#platform-precision-task-125)
-  since, but the check has not been rerun.
+  The [R check at `0c484e0ce`](https://github.com/JonasMoss/univariateML/actions/runs/53162878960)
+  passes on all three. The earlier macOS failures are [explained here](KNOWN_ISSUES.md#platform-precision-task-125).
 - **Releases.** The last CRAN version is `1.5.0`. The
   [development check](../bindings/r/cran-comments.md) covers
   `1.5.0.9000`. The [package name and reverse dependencies](roadmap/2026-11-23-revdep-and-package-name.md)
