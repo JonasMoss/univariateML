@@ -774,6 +774,30 @@ TEST_CASE("bnbinom all-free audit coefficient regression") {
  CHECK(r.beta==doctest::Approx(2.332116275904348).epsilon(1e-10));
 }
 
+// The help-page example. Its optimum lies on size == beta; the final Newton
+// check refused it, or not, depending on the last digit of Boost's digamma.
+// Reference: 40-digit mpmath root of the score.
+TEST_CASE("bnbinom: the accuracy check does not stall on rounding in the objective") {
+ const int value[]={0,1,2,3,4,5,6,7,9,11,12,13,15,16,17,19,21,23,26,41,43,53,87,92,186,29054};
+ const int count[]={105,27,17,12,7,2,3,4,2,2,2,2,1,1,1,1,1,1,1,1,1,1,1,2,1,1};
+ std::vector<int> x;
+ for(int j=0;j<26;++j)x.insert(x.end(),count[j],value[j]);
+ REQUIRE(x.size()==200);
+ const auto r=cppunivariate::bnbinom_mle({x.data(),x.size()});
+ REQUIRE(r.status==cppunivariate::BnbinomStatus::Ok);
+ CHECK(r.certified);
+ CHECK(r.size==doctest::Approx(0.84724505435416918).epsilon(1e-10).scale(0));
+ CHECK(r.alpha==doctest::Approx(0.79505439282864887).epsilon(1e-10).scale(0));
+ CHECK(r.beta==doctest::Approx(0.84724505435416918).epsilon(1e-10).scale(0));
+}
+
+// digamma(z+h)-digamma(z) at 40 digits (mpmath).
+TEST_CASE("bnbinom: scores of huge counts keep their digits") {
+ namespace la=cppunivariate::local_accuracy;
+ const auto f=cppunivariate::bnbinom_detail::accuracy_increment(la::Jet::variable(1.8,0),697575);
+ CHECK(f.g[0]==doctest::Approx(13.170375744082161).epsilon(1e-14).scale(0));
+}
+
 TEST_CASE("bnbinom tighter scalar accuracy retains a checked proposal when its sign margin is inconclusive") {
  const std::vector<int> x{0,0,0,0,1};
  const auto r=cppunivariate::bnbinom_mle({x.data(),x.size()},1e-10,600,1.0672234787479615,NAN,5.36473383510874);
