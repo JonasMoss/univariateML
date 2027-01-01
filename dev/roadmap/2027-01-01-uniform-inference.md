@@ -27,13 +27,14 @@ Usual practice assumes $c^*=3.84$. The program finds out where that is true. The
 | Uniform on $(0,\theta)$, $\theta$ | 5.99 | exact: $D=2n\log(\theta/\max x)\sim\chi^2_2$ |
 | Poisson, mean | 6.19 | [exact sums](../research/uniform-wilks/check_counts.py) |
 | Any one-parameter exponential family | at most 7.38 | [proved, at every $n$](../research/uniform-wilks/rare.md) |
-| Gamma, scale and mean | at least 5.99 | [limit law and simulation](../research/uniform-wilks/rare.md) |
+| Gamma, scale and mean | 5.99 | [written proof](../research/uniform-wilks/gamma.md) |
+| Gamma, shape | 3.84 | same |
 | Three-parameter lognormal, threshold and sdlog | $\infty$ | the likelihood is unbounded, so the set is empty. For meanlog $D$ is undefined |
 
 **The Poisson mean is a warning.** The total count is Poisson with mean $n\mu$, so a small mean with $n\mu$ bounded never becomes normal. At $n\mu$ just above $1.92$ the value is rejected whenever all counts are zero, which has
 probability $e^{-1.92}=.147$. The worst size of $3.84$ is $16\%$ **at every $n$**. This is larger than anything found at the regular edges.
 
-**So is the gamma.** With $n\cdot$shape bounded the scale and the mean have the same trouble without any atom: $3.84$ has worst size at least $14.7\%$.
+**So is the gamma.** With $n\cdot$shape bounded the scale and the mean have the same trouble without any atom: $3.84$ has worst size $14.7\%$, and $5.99$ works.
 
 ## What we expect to learn
 
@@ -65,7 +66,7 @@ Guesses, stated so that they can fail. The scouting round on 2027-01-01 already 
 **Stage 1. First problems**, by value per effort.
 
 1. *Exponential families.* The [7.38 bound](../research/uniform-wilks/rare.md) is proved. Tabulate the smallest valid cutoff for each count family and $n$.
-2. *Gamma over its whole space.* Prove 3.84 for the shape and 5.99 for the scale and the mean. Then the same for the other families whose index may vanish, and a cutoff that uses $n\cdot$(estimated shape), which can be estimated here.
+2. *Gamma over its whole space.* [Written](../research/uniform-wilks/gamma.md): 3.84 for the shape, 5.99 for the scale and the mean, and a cutoff that uses $n\cdot$(estimated shape) and is right everywhere. Next the other families whose index may vanish, starting with Lomax.
 3. *Cusps.* When the interest parameter contains a fractional power of a regular coordinate, the null collapses locally. Expected cutoffs are 3.84, 4.23 or 5.14 by parity. Cases: skew normal, folded normal, EMG.
 
 Next: pivotal families with the lognormal and Weibull means, zero-modified families, the negative binomial mean, functions of two endpoints, and the search for an infinite $c^*$ with a bounded likelihood.
@@ -79,7 +80,7 @@ Next: pivotal families with the lognormal and Weibull means, zero-modified famil
 | truncated normal | uniform corner | written for known bounds |
 | uniform endpoint | moving support | exact |
 | Poisson | rare counts | computed; bounds proved |
-| gamma | tiny shape | lower bound and simulation |
+| gamma | tiny shape | written |
 | three-parameter lognormal | unbounded likelihood | immediate |
 | negative binomial | rare counts and a face together, with a nuisance | open |
 | Student t with free scale, df at least 1 | regular faces at both ends | open |
