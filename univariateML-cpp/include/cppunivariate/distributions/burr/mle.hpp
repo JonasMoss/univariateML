@@ -209,6 +209,10 @@ inline BurrMLE burr_uncertified(BurrMLE certificate, BurrMLE searched, span x, d
   if(!std::isfinite(physical)||std::abs(physical-searched.logLik)>search_margin||certificate.stop_detail.loglik_lower>physical+search_margin)return certificate;
   const std::array<double,3> proposal{{searched.shape1,searched.shape2,searched.scale}};
   if(!burr_local_accuracy(x,searched.shape1,searched.shape2,searched.scale,free,tol,maxit,false,0,searched.stop_detail)) {
+    // Near the Weibull seam the likelihood is flat in shape1, and rounding
+    // decides how far the search drifts. Rejecting its point says nothing
+    // against the certificate's tie.
+    if(certificate.status==BurrStatus::CertificateTie)return certificate;
     certificate.status=BurrStatus::NumericalFailure;certificate.certified=false;
     certificate.shape1=certificate.shape2=certificate.scale=certificate.logLik=NAN;
     certificate.stop_detail.budget_exhausted=false;

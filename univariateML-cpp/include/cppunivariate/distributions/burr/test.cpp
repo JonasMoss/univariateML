@@ -1,5 +1,6 @@
 #include "test_support.hpp"
 #include "cppunivariate/cppunivariate.hpp"
+#include <random>
 #include <vector>
 #include <cmath>
 #include <string>
@@ -414,6 +415,19 @@ TEST_CASE("Burr held-scale sign uncertainty retains its converged search") {
  REQUIRE(r.status==cppunivariate::BurrStatus::Ok);
  CHECK_FALSE(r.certified);
  CHECK(std::isfinite(r.shape1));CHECK(std::isfinite(r.shape2));CHECK(std::isfinite(r.logLik));
+}
+
+TEST_CASE("Burr sign-uncertain seam stays a tie when rounding moves the search") {
+ // Shifting single observations by an ulp moves the search along the flat
+ // shape1 direction by orders of magnitude. The stop must not depend on that.
+ const std::vector<double> x{0.0049057434842350416,0.04250120117845865,0.19481544379842536,0.2986942252238918,0.4038652155955759,0.49096570363940406,0.5326256684997116,0.7220647160119765,0.7410460367160036,0.8268816852871431,0.9865990721050052,1.1056048590023038,1.140076235502067,1.1606952121643113,1.4300263464615877,1.4793399841671804,1.5655241685783525,1.6390163836698108,2.0838622791695847,5.104284624162695};
+ std::mt19937_64 g(1);
+ for(int k=0;k<41;++k) {
+  auto y=x;
+  if(k)for(double& v:y){const auto j=g()%3;if(j)v=std::nextafter(v,j==1?0.:10.);}
+  CAPTURE(k);
+  CHECK(cppunivariate::burr_mle(mltest::as_span(y)).status==cppunivariate::BurrStatus::CertificateTie);
+ }
 }
 
 TEST_CASE("Burr uncertified fallback rejects a refuted or failed search") {
