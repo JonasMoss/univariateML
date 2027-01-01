@@ -235,10 +235,14 @@ gen_doc <- function(model) {
   seealso <- unique(c(
     if (startsWith(model$density, "stats::")) nl(rd_link(model$density), " for the density.") else "[dml()] for density evaluation.",
     unlist(lapply(model$limits, function(l) if (!is.null(l$model)) nl("[ml", l$model, "()] for the limit model."))),
+    "[ml_distributions] for the density, distribution function, quantile function and sampler at chosen parameters.",
     rd_math(s[["see also"]] %||% character())
   ))
   if (is.null(model$examples)) stop("codegen_wrappers: ", model$id, ": missing examples:")
-  examples <- strsplit(sub("\n$", "", model$examples), "\n", fixed = TRUE)[[1]]
+  examples <- c(strsplit(sub("\n$", "", model$examples), "\n", fixed = TRUE)[[1]], "",
+    "# The density itself, without fitting",
+    paste0("ml_distributions$", model$id, "$d(1:3, ",
+           paste(vapply(model$params, function(p) paste0(p$name, " = ", p$simulate), ""), collapse = ", "), ")"))
 
   block <- c(
     nl(model$name, " distribution maximum likelihood estimation"),

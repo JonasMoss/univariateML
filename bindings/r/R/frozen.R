@@ -84,7 +84,9 @@ ml_build_fixed_model <- function(name, supplied, call, frozen, x) {
     bounds <- vapply(ends, function(e) eval(parse(text = e), env), numeric(1))
     valid <- (if (substr(domain, 1, 1) == "[") v >= bounds[1] else v > bounds[1]) &&
       (if (substr(domain, nchar(domain), nchar(domain)) == "]") v <= bounds[2] else v < bounds[2])
-    if (!isTRUE(valid)) stop("`", display_name, "`: held `", p$name, "` must be in ", domain, call. = FALSE)
+    if (!isTRUE(valid)) stop(structure(
+      list(message = paste0("`", display_name, "`: held `", p$name, "` must be in ", domain), call = NULL),
+      class = c("univariateML_domain_error", "simpleError", "error", "condition")))
   }
   coefficients <- unlist(values)
   if (frozen) {
@@ -104,7 +106,7 @@ ml_build_fixed_model <- function(name, supplied, call, frozen, x) {
   if (frozen) {
     attr(obj, "frozen") <- TRUE
   } else {
-    density <- get(meta$density, mode = "function")
+    density <- ml_kernel(name, "d")
     ld <- do.call(density, c(list(x), values, list(log = TRUE)))
     if (anyNA(ld) || any(ld == -Inf))
       stop("`", display_name, "`: observations incompatible with held coefficients", call. = FALSE)
