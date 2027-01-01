@@ -82,7 +82,9 @@ inline local_accuracy::Jet accuracy_increment(local_accuracy::Jet z,double h) {
   if(h==1)return local_accuracy::log(z);
   local_accuracy::Jet correction=0;
   while(z.v<16){correction=correction-local_accuracy::log1p(h/z);z=z+1;}
-  return correction+h*local_accuracy::log(z)+(z+h-.5)*local_accuracy::log1p(h/z)-h+
+  // h log(z)+(z+h-.5)log1p(h/z), regrouped: its score has terms of size h/z
+  // that cancel, which costs every requested digit once counts are huge.
+  return correction+h*local_accuracy::log(z+h)+(z-.5)*local_accuracy::log1p(h/z)-h+
     local_accuracy::stirling(z+h)-local_accuracy::stirling(z);
 }
 inline local_accuracy::Jet accuracy_zero(local_accuracy::Jet r,local_accuracy::Jet a,local_accuracy::Jet b) {
@@ -95,8 +97,8 @@ inline local_accuracy::Jet accuracy_zero(local_accuracy::Jet r,local_accuracy::J
 }
 inline local_accuracy::Jet accuracy_objective(const Data& d,const std::array<local_accuracy::Jet,3>& p){
  auto c=p;if(c[0].v>c[2].v)std::swap(c[0],c[2]);
- auto t=c[0]+c[1]+c[2];local_accuracy::JetSum f(-d.n*accuracy_zero(c[0],c[1],c[2]));
- for(std::size_t j=0;j<d.x.size();++j){double k=d.x[j];f.add(-d.count[j]*(accuracy_increment(c[0],k)+accuracy_increment(c[2],k)-accuracy_increment(t,k)-special::lgamma(k+1)));}return f.value();
+ auto t=c[0]+c[1]+c[2];local_accuracy::JetSum f(local_accuracy::weighted(-d.n,accuracy_zero(c[0],c[1],c[2])));
+ for(std::size_t j=0;j<d.x.size();++j){double k=d.x[j];f.add(local_accuracy::weighted(-d.count[j],accuracy_increment(c[0],k)+accuracy_increment(c[2],k)-accuracy_increment(t,k)-special::lgamma(k+1)));}return f.value();
 }
 struct Cost {
   const Data &d;

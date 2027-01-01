@@ -35,6 +35,9 @@ inline Jet operator-(const Jet& a){Jet c(-a.v);for(int i=0;i<4;++i)c.g[i]=-a.g[i
 inline Jet operator-(const Jet& a,const Jet& b){return a+-b;}
 inline Jet operator*(const Jet& a,const Jet& b){CPPUNIV_JET_UNFUSED Jet c(a.v*b.v);for(int i=0;i<4;++i){c.g[i]=a.g[i]*b.v+a.v*b.g[i];for(int j=0;j<4;++j)c.h[4*i+j]=a.h[4*i+j]*b.v+a.v*b.h[4*i+j]+a.g[i]*b.g[j]+a.g[j]*b.g[i];}return c;}
 inline Jet chain(const Jet& a,double v,double d,double dd){CPPUNIV_JET_UNFUSED Jet c(v);for(int i=0;i<4;++i){c.g[i]=d*a.g[i];for(int j=0;j<4;++j)c.h[4*i+j]=d*a.h[4*i+j]+dd*a.g[i]*a.g[j];}return c;}
+// A product's mass is that of its value. Scaling a sum whose terms cancel must
+// instead keep their mass, which is what its rounding error follows.
+inline Jet weighted(double w,const Jet& a){Jet c=w*a;c.mass=std::abs(w)*a.mass;return c;}
 inline Jet inverse(const Jet& a){return chain(a,1/a.v,-1/(a.v*a.v),2/(a.v*a.v*a.v));}
 inline Jet operator/(const Jet& a,const Jet& b){return a*inverse(b);}
 inline Jet exp(const Jet& a){double v=std::exp(a.v);return chain(a,v,v,v);}

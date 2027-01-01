@@ -157,6 +157,10 @@ information in log shape coordinates, preserving the size/beta exchange conventi
 It differentiates cancellation-resistant gamma increments and zero masses. Pair and
 all-free global covers keep their previous enclosure target; the separate local
 correction supplies the requested coefficient accuracy.
+Its line search allows for rounding in the objective in proportion to the
+summands before they cancel, since steps near the optimum change the objective
+by less than that. The size of the next Newton step and the conditioning
+check decide acceptance, never the objective comparison.
 A scalar certificate whose rounding margin prevents the tighter enclosure retains
 its previous bracket proposal only after a checked local Newton correction,
 marked uncertified. See the
