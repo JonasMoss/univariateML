@@ -96,4 +96,4 @@ Near the exponential the sets are conservative. There the limit law is a half-ha
 
 - The mean is infinite for $a\le1$. That is a different edge and is open.
 - Between the corner and the regular case the limit of $D_\sigma$ is the statistic for the location of a Poisson process with intensity $\lambda p(u)$. It differs from the gamma limit $D_\lambda$, so the gamma table for the adaptive cutoff does not apply. The exact conditional cutoff in [chapter 10](location.md) is the natural replacement. It is exact for a known index; its validity with the estimated index is not proved.
-- The argument used an index that is known in the limit, a log-concave scale and control of the far tails. The first two hold in many families. The third was done by hand, and a general version is what a theorem for all vanishing indices needs.
+- The argument used an index that is known in the limit, a log-concave scale and control of the far tails. The first two hold in many families. The third was done by hand here; [Theorem 9](vanishing-index.md) replaces it with a condition on the family.
