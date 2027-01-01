@@ -22,6 +22,9 @@ For the seven families in [#167](https://github.com/JonasMoss/univariateML/issue
 the [Lean coverage guide](seven-families.md) separates finite-sample
 attainment, consistency and pointwise limits by parameter hold.
 
+[Truncated models](truncation.md) are outside the counts below. That note covers the normal
+and five count families, with a uniform Wilks result on half-lines.
+
 ## What happens to the global fit?
 
 Start with [global.csv](global.csv). It classifies all **1,049 inventoried

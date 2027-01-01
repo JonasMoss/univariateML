@@ -72,7 +72,8 @@ zero modification and truncation with known or estimated bounds. A
 modified regime gets its own verdict. It does not inherit one from the base
 family, because conditioning on a window can add or remove limits. The
 [modifier overview](research/existence-atlas/modifier-overview.md) tracks the
-finite-sample questions. Modifier asymptotics have no inventory yet. See
+finite-sample questions. Modifier asymptotics have no
+inventory yet, only [a first note](research/asymptotics-coverage/truncation.md). See
 [#179](https://github.com/JonasMoss/univariateML/issues/179).
 
 ### Lean and board grades

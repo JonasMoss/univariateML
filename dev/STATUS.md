@@ -17,8 +17,10 @@ versions of this page are in its git history.
 - **Modifiers.** Full coverage of truncation and zero modification is a
   [goal](COMPLETION.md#coverage-goal), not yet reached. The
   [overview](research/existence-atlas/modifier-overview.md) covers the 88
-  atlas families; the 17 later ones and all asymptotics are missing
-  ([#179](https://github.com/JonasMoss/univariateML/issues/179)).
+  atlas families; the 17 later ones are missing. Asymptotics exist for
+  [the normal and five count families](research/asymptotics-coverage/truncation.md)
+  only ([#179](https://github.com/JonasMoss/univariateML/issues/179)).
+  Missing fitters are in [#180](https://github.com/JonasMoss/univariateML/issues/180).
 - **d/p/q.** Every family is checked against its truth table. A hunt away from
   the tables in December 2026 found errors that the tables had missed; see
   [what was wrong and what is still open](validation/silent-failures/README.md).
