@@ -118,4 +118,4 @@ For $n=2$, $\kappa=(1-e^{-2w})^{-1/2}$ and this reads $1/(e^{2k(\alpha)}-1)\le\a
 
 The theorem is about gamma truths. The closure also contains point masses. They have likelihood zero unless all observations are equal, so they do not affect $D$.
 
-Lemma 1 and the split use the gamma likelihood. The mechanism is wider: an index that may vanish, estimated at rate $\sqrt n$, next to a scale whose information is $n$ times that index. The Lomax scale is the next case, and $\chi^2_2$ at the corner is expected there too.
+Lemma 1 and the split use the gamma likelihood. The mechanism is wider: an index that may vanish, estimated at rate $\sqrt n$, next to a scale whose information is $n$ times that index. The [Lomax](lomax.md) has the same corner law, and [Theorem 7](location.md) extends Lemma 1 to all log-concave location models.

@@ -22,7 +22,7 @@ With a tiny shape $a$ the information $na$ about the log scale stays bounded alt
 
 **How much it matters.** The failure needs $na$ of order one, which is rare in real data. Small Poisson totals are common.
 
-The Lomax scale has the same problem as its index tends to zero (a scouting simulation gave size 14.5 percent at $n=200$; its script is not kept). We expect it in every family with a power tail, or a power at zero, whose index may vanish.
+The [Lomax scale](lomax.md) has the same problem as its index tends to zero, and $5.99$ works there too. We expect it in every family with a power tail, or a power at zero, whose index may vanish.
 
 ## Negative binomial mean with free size
 

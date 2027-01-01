@@ -14,7 +14,8 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | At most $m$ flat faces, interest gradient [linearly independent](criterion.md#when-the-null-touches-a-corner) of their normals | quantile of $\tfrac14\chi^2_{m+k-2}+\tfrac12\chi^2_{m+k-1}+\tfrac14\chi^2_{m+k}$, and this is sharp |
 | Any shape, $d$ local coordinates | $\chi^2_d$ |
 | No Gaussian limit, [one-parameter exponential family](rare.md) | 7.38 at every $n$; at least 5.99 if there is an atom at an end |
-| No Gaussian limit otherwise | case by case; 5.99 for the [gamma](gamma.md) scale and mean |
+| [Location model, log-concave in $\theta\in\mathbb R^d$](location.md) | $\chi^2_{2d}$ at every $n$: 5.99 for a location, or for a scale with the other parameters known |
+| An index that may vanish | 5.99 for the [gamma](gamma.md) scale and mean and the [Lomax](lomax.md) scale |
 
 For a scalar parameter at 95 percent the second row gives
 
@@ -36,12 +37,14 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 7. [Survey](survey.md): which of our families need which cutoff. At regular edges $3.84$ is nearly right everywhere.
 8. [Vanishing information](rare.md): rare counts and tiny shapes.
 9. [Gamma](gamma.md) over its whole parameter space, with an adaptive cutoff.
+10. [Log-concave location models](location.md): 5.99 at every sample size.
+11. [Lomax](lomax.md) over its whole parameter space.
 
-Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py) and [gamma](check_gamma.py), each under two minutes.
+Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py) and [Lomax and location models](check_lomax.py), each under two minutes.
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 1 to 6 and 9 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
+The proofs are written and none are in Lean. Chapters 1 to 6 and 9 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapters 8, 10 and 11 are newer and unreviewed.
 The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open
@@ -51,7 +54,7 @@ Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 - Tips that are not made of finitely many flat sides, such as a zero covariance matrix: [Proposition D](faces.md#bounds-in-terms-of-the-dimension) gives $\tfrac12\chi^2_{d-1}+\tfrac12\chi^2_d$ when the truth is on the boundary or the null is unbounded. A bounded null with the truth inside is open.
 - The edges the survey left unclassified.
 - Cutoffs that use the estimated information matrix and distances, compared with the constant above.
-- More families over their whole parameter space. Gompertz and the gamma are done; log-concavity in linear coordinates makes the next ones easiest.
+- More families over their whole parameter space. Gompertz, the gamma and the Lomax are done; log-concavity in linear coordinates makes the next ones easiest.
 - Estimated truncation bounds.
 
 ## Prior work

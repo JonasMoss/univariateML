@@ -29,6 +29,9 @@ Usual practice assumes $c^*=3.84$. The program finds out where that is true. The
 | Any one-parameter exponential family | at most 7.38 | [proved, at every $n$](../research/uniform-wilks/rare.md) |
 | Gamma, scale and mean | 5.99 | [written proof](../research/uniform-wilks/gamma.md) |
 | Gamma, shape | 3.84 | same |
+| Lomax, scale | 5.99 | [written proof](../research/uniform-wilks/lomax.md) |
+| Lomax, index | 3.84 | same |
+| Any scale with log-concave $\log X$, other parameters known | at most 5.99 | [written proof, at every $n$](../research/uniform-wilks/location.md) |
 | Three-parameter lognormal, threshold and sdlog | $\infty$ | the likelihood is unbounded, so the set is empty. For meanlog $D$ is undefined |
 
 **The Poisson mean is a warning.** The total count is Poisson with mean $n\mu$, so a small mean with $n\mu$ bounded never becomes normal. At $n\mu$ just above $1.92$ the value is rejected whenever all counts are zero, which has
@@ -66,7 +69,7 @@ Guesses, stated so that they can fail. The scouting round on 2027-01-01 already 
 **Stage 1. First problems**, by value per effort.
 
 1. *Exponential families.* The [7.38 bound](../research/uniform-wilks/rare.md) is proved. Tabulate the smallest valid cutoff for each count family and $n$.
-2. *Gamma over its whole space.* [Written](../research/uniform-wilks/gamma.md): 3.84 for the shape, 5.99 for the scale and the mean, and a cutoff that uses $n\cdot$(estimated shape) and is right everywhere. Next the other families whose index may vanish, starting with Lomax.
+2. *Gamma over its whole space.* [Written](../research/uniform-wilks/gamma.md): 3.84 for the shape, 5.99 for the scale and the mean, and a cutoff that uses $n\cdot$(estimated shape) and is right everywhere. The [Lomax](../research/uniform-wilks/lomax.md) is written too. Next a theorem for all vanishing indices.
 3. *Cusps.* When the interest parameter contains a fractional power of a regular coordinate, the null collapses locally. Expected cutoffs are 3.84, 4.23 or 5.14 by parity. Cases: skew normal, folded normal, EMG.
 
 Next: pivotal families with the lognormal and Weibull means, zero-modified families, the negative binomial mean, functions of two endpoints, and the search for an infinite $c^*$ with a bounded likelihood.

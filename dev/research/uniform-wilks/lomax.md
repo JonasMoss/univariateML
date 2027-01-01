@@ -1,0 +1,95 @@
+# The Lomax over its whole parameter space
+
+Part of [Uniform Wilks sets](README.md). Uses [Theorem 7](location.md). [Numerical check](check_lomax.py). Written 2027-01-01; not yet reviewed.
+
+Density $\frac a\sigma(1+x/\sigma)^{-a-1}$ on $x>0$, with index $a>0$ and scale $\sigma>0$ both unknown. The model closure adds the exponentials, as $a,\sigma\to\infty$ with $a/\sigma$ fixed.
+
+**Theorem 8.** The smallest 95 percent cutoffs that are valid uniformly over all $(a,\sigma)$ as $n\to\infty$ are
+
+| Parameter | Cutoff | Where it binds |
+|---|---:|---|
+| index $a$ | $3.84$ | every fixed $a$ |
+| scale $\sigma$ | $5.99$ | $na\to0$ |
+
+Coverage depends on $n$ and the true index $a_0$ only, so take $\sigma_0=1$. It is enough to treat sequences with $a_0\to a_*\in[0,\infty]$.
+
+## Notation
+
+Let $z_i=\log x_i$ and $s=\log\sigma$. Put
+$$Y(s)=\sum\log(1+e^{z_i-s}),\qquad M(s)=\sum\frac1{1+e^{z_i-s}},\qquad G(s)=\int_0^sM.$$
+Then $Y(0)-Y(s)=ns-G(s)$. Write $Y_0=Y(0)$; $a_0Y_0\sim\Gamma(n)$. With $\sigma$ held at 1 the fitted index is $\tilde a=n/Y_0$, so $\tilde a/a_0=1+O_P(n^{-1/2})$ uniformly. Relative to the null fit, the profile log-likelihood of $\sigma$ and the log-likelihood with the index known are
+$$L(s)=-n\log\frac{Y(s)}{Y_0}-G(s),\qquad \ell(s)=(a_0+1)\{Y_0-Y(s)\}-ns.$$
+Let $D_\sigma=2\sup L$ and $K=2\sup\ell$. By Theorem 7, $P(K>c)\le e^{-c/2}$ for every $n$ and $a_0$. The statistic for the index is
+$$D_a=2n\,h(a_0Y_0/n)+D_\sigma-K,\qquad h(x)=x-1-\log x,$$
+and its first term tends to $\chi^2_1$ uniformly in $a_0$.
+
+The profile $L$ can have [several peaks](../evaluations/2026-12-13-lomax-three.md), so concavity cannot localize it.
+
+## Case 1: the index tends to zero
+
+Let $\lambda=na_0$, with a limit in $[0,\infty]$.
+
+**Step 1. Localization:** $|\hat s|=O_P(1+1/\lambda)$. Below, $c,C$ are positive constants and statements hold with probability close to one.
+
+*To the left.* Let $s=-r$ and $B=\sum\log(1+1/x_i)$. Then $-G(-r)\le B$, and $EB\le na_0\int_0^\infty\frac{\log(1+u)}{u(1+u)}du=\lambda\pi^2/6$. So
+$$L(-r)\le-n\log\{1+\tilde ar-B/Y_0\}+B,$$
+which is negative unless $r=O_P(1)$.
+
+*To the right, $s\le1/(2\tilde a)$.* Let $N(s)=\#\{z_i\le s\}$. Then $M\ge N/2$ and $EN(s)\ge c\lambda s$. The ratio of an empirical to a true distribution function is close to one outside the first few order statistics (Wellner), so $N(s)\ge c\lambda s$ for all $s\ge T/\lambda$ when $T$ is large.
+Hence $G(s)\ge c\lambda s^2$ for $s\ge2T/\lambda$. Since $1-Y(s)/Y_0\le\tilde as\le\tfrac12$,
+$$L(s)\le n\tilde as+n\tilde a^2s^2-c\lambda s^2\le2\lambda s+(2a_0-c)\lambda s^2,$$
+which is negative for $s>C+2T/\lambda$.
+
+*Further right.* Now $G(s)\ge cns$. Write $E_i=a_0\log(1+x_i)$, unit exponentials, and $z_{\max}$ for the largest $z_i$.
+
+- If $a_0s\le\frac14\log n$, then $Y(s)\ge cY_0e^{-a_0s}$, so $L(s)\le n(a_0s+C)-cns<0$.
+- If $a_0s>\frac14\log n$ and $s\le z_{\max}$, then $Y(s)\ge\log2$, so $L(s)\le n\log(Cn/a_0)-cn\log n/(4a_0)$, which tends to $-\infty$ faster than $n$.
+- If $s>z_{\max}$, put $R=-Y'$. Then $R\le Y$ and $L'=R(1+n/Y)-n\le R$, so $L$ rises by at most $Y(z_{\max})\le n\log2$ and stays negative. This includes the exponential fit at $s=\infty$. $\square$
+
+**Step 2. $\lambda<\infty$.** With $\delta=1-Y(s)/Y_0$ we have $|\delta|\le\tilde a|s|$, and
+$$L(s)-\ell(s)=(\tilde a-a_0)\{Y_0-Y(s)\}+O(n\delta^2).$$
+At $\hat s$ the first term is $O_P(n^{-1/2}\lambda|\hat s|)$ and the second $O_P(\lambda^2\hat s^2/n)$. Both tend to zero. So $D_\sigma\le K+o_P(1)$, and $5.99$ is valid for the scale by Theorem 7. Also $D_a\le2nh(a_0Y_0/n)+o_P(1)$, so $3.84$ is valid for the index.
+
+**Step 3. $\lambda=\infty$.** Now $\hat s=O_P(1)$. On compact sets the difference above is $|s|\,O_P(\sqrt{\lambda a_0})+s^2O_P(\lambda a_0)$, small next to $\sqrt\lambda|s|$ and $\lambda s^2$.
+With $p$ the logistic function, $-\ell''(s)=(a_0+1)\sum p(1-p)(z_i-s)$, and $-\ell''/\lambda$ converges uniformly on compacts to $\int p(u)\,p'(u-s)\,du>0$, which is $\tfrac12$ at $s=0$. The score $\ell'(0)$ is a sum of bounded independent terms with mean zero and variance $na_0/(a_0+2)\sim\lambda/2\to\infty$, so it is asymptotically normal.
+Hence $\hat s=O_P(\lambda^{-1/2})$, $D_\sigma=K+o_P(1)\to\chi^2_1$ and $D_a\to\chi^2_1$.
+
+## Case 2: the index stays away from zero
+
+Use $\eta=a/\sigma$ and $\xi=1/\sigma\ge0$, so that $\xi=0$ is the exponential face. Rescale to $\eta_0=1$; then $\xi_0=1/a_0$ stays in a compact set $[0,\xi_{\max}]$.
+
+*Consistency.* Every Lomax density satisfies $f(x)\le\{a/(a+1)\}^{a+1}/x\le1/(ex)$, and $E|\log X|$ is bounded over the truths. As the parameters leave compact sets of $(0,\infty)\times[0,\infty)$, $f\to0$ pointwise. So Wald's argument gives consistency, uniformly over the truths.
+
+*Expansion.* The log density is smooth in $(\eta,\xi)$ up to $\xi=0$. Near $\xi=0$ its derivatives of order up to three are bounded by powers of $x$ with uniformly bounded moments, since $a_0$ is large there. For $\xi$ away from $0$ they are bounded by powers of $\log(1+x)$. The information is nonsingular: at the exponential the scores are $1-x$ and $x^2/2-x$.
+
+*Nulls.* For $\sigma$ the null is $\xi=\xi_0$, parallel to the face. For $a$ it is $\xi=\xi_0\eta$, whose normal tends to that of the face when $\xi_0\to0$. So projecting onto the null stays in the model, and by [Theorem 1](criterion.md#case-1-no-correction) $D$ is asymptotically at most $\chi^2_1$. Away from the face it is $\chi^2_1$.
+
+## Neither cutoff can be lowered
+
+For the index, take any fixed $a_0$. For the scale, fix $n$ and let $a_0\to0$, so that $a_0z_i$ tend to unit exponentials $E_i$. Put $s=\tau/a_0$. For $0<\tau<\min E_i$, $G\to0$ and $L\to-n\log(1-n\tau/\sum E_i)$. For $\tau>\min E_i$, $G$ grows like $1/a_0$ and the logarithm only like $\log(1/a_0)$, so $L\to-\infty$. For $\tau<0$ the limit is negative. Hence
+$$D_\sigma\to2n\log\Bigl(1+\frac EG\Bigr),\qquad P(D_\sigma>c)\to e^{-c(n-1)/(2n)},$$
+with $E,G$ as in the [gamma corner](gamma.md#finite-samples). It is the same law, and at every $n$ the cutoff must be at least $5.99\,n/(n-1)$. $\square$
+
+## Simulation
+
+Rejection rates in percent, full two-parameter fits with a global search, 4000 samples per entry. The standard error is about $.35$ at 5 percent.
+
+| True index | $n=20$: scale 3.84, 5.99; index 3.84 | $n=100$ | $n=300$ |
+|---|---|---|---|
+| $.001/n$ | 15.8, 5.9; 7.1 | 14.6, 5.0; 5.6 | 15.0, 5.0; 4.7 |
+| $.1/n$ | 12.9, 4.6; 6.1 | 12.0, 4.4; 5.2 | 11.4, 4.0; 5.8 |
+| $.5/n$ | 8.0, 2.9; 4.7 | 8.0, 2.8; 5.1 | 8.0, 2.5; 5.6 |
+| $2/n$ | 5.2, 1.6; 5.3 | 5.4, 1.3; 5.0 | 5.1, 1.8; 5.6 |
+| $10/n$ | 6.3, 1.9; 6.7 | 4.7, 1.4; 4.8 | 5.4, 1.7; 5.2 |
+| 1 | 7.3, 2.3; 6.9 | 5.1, 1.6; 5.4 | 4.9, 1.5; 4.9 |
+| 5 | 1.3, .4; 1.1 | 5.1, 1.0; 5.1 | 5.6, 1.7; 5.6 |
+| 50 | 1.0, .3; 1.0 | 1.7, .5; 1.7 | 1.8, .5; 1.8 |
+| corner formula | 16.1, 5.8 | 14.9, 5.2 | 14.7, 5.1 |
+
+Near the exponential the sets are conservative. There the limit law is a half-half mixture of $0$ and $\chi^2_1$, which gives 2.5 percent, and it is approached slowly.
+
+## What is left
+
+- The mean is infinite for $a\le1$. That is a different edge and is open.
+- Between the corner and the regular case the limit of $D_\sigma$ is the statistic for the location of a Poisson process with intensity $\lambda p(u)$. It differs from the gamma limit $D_\lambda$, so the gamma table for the adaptive cutoff does not apply. The exact conditional cutoff in [chapter 10](location.md) is the natural replacement.
+- The argument used an index that is known in the limit, a log-concave scale and control of the far tails. The first two are general. The third was done by hand, and a general version is what a theorem for all vanishing indices needs.
