@@ -69,6 +69,11 @@ for (adapter in list.files("modifier-adapters",full.names=TRUE))
 for (test in list.files("modifier-tests",full.names=TRUE))
   file.copy(test,file.path(PKG_DIR,"tests","testthat",paste0("test-modifier-kernel-",basename(test))))
 
+# Test data must have the intended bits on every platform.
+source(file.path("scripts", "exact_literals.R"))
+for (test in list.files(file.path(PKG_DIR, "tests", "testthat"), pattern = "\\.R$", full.names = TRUE))
+  exact_literals(test)
+
 # Test-only generated configuration inventory, for modifier refusal conformance.
 dir.create(file.path(PKG_DIR,"tests","testthat","fixtures"), recursive=TRUE, showWarnings=FALSE)
 file.copy("../../dev/validation/capabilities.csv",file.path(PKG_DIR,"tests","testthat","fixtures","capabilities.csv"),overwrite=TRUE)

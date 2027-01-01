@@ -94,7 +94,7 @@ GOLDEN_TOLERANCE <- c(
   hyperbolic = 1e-10,
   nig = 1e-10,
   norm = 2e-14,
-  nsbeta = 2e-15,
+  nsbeta = 1e-14, # summed logLik rounding, as for beta: 1.9e-15 on Linux, 4.3e-15 on macOS
   paralogis = 2e-15,
   pareto = 5e-16,
   pareto2 = 2e-15,
