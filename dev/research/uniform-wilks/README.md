@@ -15,7 +15,7 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | Any shape, $d$ local coordinates | $\chi^2_d$ |
 | No Gaussian limit, [one-parameter exponential family](rare.md) | 7.38 at every $n$; at least 5.99 if there is an atom at an end |
 | [Location model, log-concave in $\theta\in\mathbb R^d$](location.md) | $\chi^2_{2d}$ at every $n$: 5.99 for a location, or for a scale with the other parameters known |
-| An index that may vanish | 5.99 for the [gamma](gamma.md) scale and mean and the [Lomax](lomax.md) scale |
+| An index that may vanish, as $n\to\infty$ | 5.99 for the [gamma](gamma.md) scale and mean and the [Lomax](lomax.md) scale |
 
 For a scalar parameter at 95 percent the second row gives
 
@@ -44,7 +44,7 @@ Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), 
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 1 to 6 and 9 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapters 8, 10 and 11 are newer and unreviewed.
+The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 11 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
 The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open
