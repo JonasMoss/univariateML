@@ -45,6 +45,49 @@ variable {g : ℝ → ℝ≥0∞}
 theorem measurable (hg : LogConcave g) : Measurable g :=
   measurable_of_Ioi fun r ↦ (hg.convex_gt r).ordConnected.measurableSet
 
+/-- The supremum is attained along the rationals if the support contains `0` and another
+rational. Otherwise the function may live on a single irrational point. -/
+theorem iSup_le_iSup_rat (hg : LogConcave g) {q : ℚ} (hq : q ≠ 0) (h0 : g 0 ≠ 0)
+    (hgq : g q ≠ 0) : ⨆ x, g x ≤ ⨆ r : ℚ, g r := by
+  refine iSup_le fun u ↦ le_of_forall_lt fun c hc ↦ ?_
+  obtain ⟨d, hcd, hdu⟩ := exists_between hc
+  -- A second point where `g` is above `c`.
+  obtain ⟨v, hvu, hv⟩ : ∃ v ≠ u, c < g v := by
+    obtain ⟨v, hvu, hv⟩ : ∃ v ≠ u, g v ≠ 0 := by
+      by_cases hu : u = 0
+      · exact ⟨q, by simpa [hu] using hq, hgq⟩
+      · exact ⟨0, Ne.symm hu, h0⟩
+    obtain ⟨e, he0, hev⟩ := exists_between (pos_iff_ne_zero.mpr hv)
+    have hd0 : 0 < d.toReal := ENNReal.toReal_pos (bot_le.trans_lt hcd).ne' (ne_top_of_lt hdu)
+    have hep : 0 < e.toReal := ENNReal.toReal_pos he0.ne' (ne_top_of_lt hev)
+    have ht : Filter.Tendsto (fun ε : ℝ ↦ d.toReal ^ (1 - ε) * e.toReal ^ ε)
+        (nhdsWithin 0 (Ioi 0)) (nhds d.toReal) := by
+      have hcont : Continuous fun ε : ℝ ↦ d.toReal ^ (1 - ε) * e.toReal ^ ε :=
+        ((Real.continuous_const_rpow hd0.ne').comp (continuous_const.sub continuous_id)).mul
+          (Real.continuous_const_rpow hep.ne')
+      simpa using (hcont.tendsto 0).mono_left nhdsWithin_le_nhds
+    have hlt : c.toReal < d.toReal := ENNReal.toReal_strict_mono (ne_top_of_lt hdu) hcd
+    obtain ⟨ε, hε, hε0, hε1⟩ := ((ht.eventually_const_lt hlt).and
+      (Ioo_mem_nhdsGT one_pos)).exists
+    refine ⟨(1 - ε) • u + ε • v, fun h ↦ hvu ?_, ?_⟩
+    · have : ε * (v - u) = 0 := by simp only [smul_eq_mul] at h; linarith
+      exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_left hε0.ne')
+    · calc c = ENNReal.ofReal c.toReal := (ENNReal.ofReal_toReal (ne_top_of_lt hcd)).symm
+        _ < ENNReal.ofReal (d.toReal ^ (1 - ε) * e.toReal ^ ε) :=
+          (ENNReal.ofReal_lt_ofReal_iff (by positivity)).mpr hε
+        _ = d ^ (1 - ε) * e ^ ε := by
+          rw [ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_rpow_of_pos hd0,
+            ← ENNReal.ofReal_rpow_of_pos hep, ENNReal.ofReal_toReal (ne_top_of_lt hdu),
+            ENNReal.ofReal_toReal (ne_top_of_lt hev)]
+        _ ≤ g u ^ (1 - ε) * g v ^ ε := by gcongr
+        _ ≤ _ := hg.rpow_mul_rpow_le (sub_nonneg.mpr hε1.le) hε0.le (by ring)
+  have ho := (hg.convex_gt c).ordConnected
+  rcases lt_or_gt_of_ne hvu with h | h
+  · obtain ⟨r, h1, h2⟩ := exists_rat_btwn h
+    exact lt_iSup_iff.mpr ⟨r, ho.out hv hc ⟨h1.le, h2.le⟩⟩
+  · obtain ⟨r, h1, h2⟩ := exists_rat_btwn h
+    exact lt_iSup_iff.mpr ⟨r, ho.out hc hv ⟨h1.le, h2.le⟩⟩
+
 /-- Increments of the logarithm decrease. -/
 theorem four_point (hg : LogConcave g) {a b x : ℝ} (hab : a ≤ b) (hx : 0 ≤ x) :
     g a * g (b + x) ≤ g b * g (a + x) := by
