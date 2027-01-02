@@ -153,6 +153,25 @@ With $z_1-z_2=2\theta$, $\theta>0$, we have $e^W=\cosh\theta$ and $K\propto\thet
 $$6(1+\cosh x)(\sinh x-x)-x\sinh x(\sinh x+x)=\sum_{i\ge0}c_i\frac{x^{2i+1}}{(2i+1)!},\qquad c_i=4^i\Bigl(6-\frac{2i+1}2\Bigr)+6-6(2i+1)-2i(2i+1)\quad(i\ge1),\quad c_0=0.$$
 Here $c_1=0$, $c_2,\dots,c_5=12,82,264,342$, and $c_i<0$ for $i\ge6$. Dividing by $x^{11}$, the terms with $i\le5$ are nonincreasing in $x$ and the others strictly decreasing, so the sum changes sign once, from plus to minus. So $f$ rises and then falls, and on $[0,3.57]$ it is at least $\min\{f(0),f(3.57)\}$. Here $f(0)=0$. At $3.57$, $p\le3.57$ gives $f\ge3.57-\log2-1.785-1.0621>0.029$. $\square$
 
+## Exact coverage at every truth
+
+Added 2027-01-02, not reviewed. The constant $c_n^*$ covers too often when $n\alpha_0$ is large, about $98$ percent. For the mean this can be avoided. Given $\mu=\mu_0$ the gamma is an exponential family in $\alpha$ with sufficient statistic $V=W+H$. By Step 2 the law of $W$ given $V=v$ has density proportional to $\kappa(w)\omega(v-w)$ on $(0,v)$, without $\alpha_0$, and $D$ decreases in $W$. So
+$$p(\mu_0)=P(W\le W_{obs}\mid V=V_{obs})$$
+is exactly uniform at every truth and every $n$, and $\{\mu:p(\mu)>.05\}$ covers with probability exactly $95$ percent.
+
+Since $p$ depends on $\mu$ only through $H$, this is again a Wilks set: $D\le c_n(\hat\alpha)$, with a cutoff that depends only on $n$ and the fitted shape. This assumes that $p$ decreases in $H$, which we have not proved. By [quadrature](check_gamma_finite.py):
+
+| $n$ | $c_n^*$ | $n\hat\alpha=.001$ | $.1$ | $1$ | $10$ | $100$ |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 11.98 | 11.97 | 11.41 | 10.40 | 10.18 | 10.14 |
+| 5 | 7.49 | 7.47 | 6.93 | 5.71 | 5.35 | 5.37 |
+| 10 | 6.66 | 6.64 | 6.12 | 4.93 | 4.49 | 4.50 |
+| 20 | 6.31 | 6.29 | 5.78 | 4.64 | 4.15 | 4.15 |
+
+In simulations with $n=2,5,20$ and shapes from $.01/n$ to $20$ the coverage is $95$ percent within the error.
+
+**How general is it?** Exactness needs a null model with a sufficient statistic that is not the whole sample, for a *fixed value* of the function. That is rare: exponential families with the right function, and, by invariance instead, location-scale families. The Lomax has neither. What does generalize is the form: a cutoff that depends on the estimated local parameter, here $n\hat\alpha$, as in [gamma](gamma.md).
+
 ## Independent checks
 
 The exact tail, by quadrature over $W$ with $\kappa$ from numerical inversion of its Laplace transform, divided by $e^{-c(n-1)/(2n)}$. It uses none of the bounds above. Entries are for the mean and the scale.

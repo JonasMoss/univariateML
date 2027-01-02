@@ -187,9 +187,28 @@ It tends to $\chi^2_2$ as $c\to0$ and to $\chi^2_1$ as $c\to\infty$. In between 
 
 A fixed quantile and a tail probability at a fixed $x_0$ have the same level set at one truth, but not the same cutoff, because with $x_0$ fixed the level $p$ drifts to one. Full fits at $n=400$, $n\alpha_0=.01$ give 95 percent points $3.90$ for the median, $5.96$ for $P(X>x_0)$ with $c=1$ and $7.78$ for both parameters ([check](check_interest.py)). At this $\lambda$ the limit for the second is $5.97$.
 
+### The engine
+
+[engine.py](engine.py) computes $c^*(\varphi)$ from a list of limit experiments and the function $\varphi$. A limit is a Gaussian part with flat faces, plus walls or the knee of [Theorem 28](vanishing-index.md#every-function-of-the-parameters). A null is a point or a linear space through the truth, cut off by the faces. At 95 percent, to two decimals:
+
+| Family | $3.84$ | Larger |
+|---|---|---|
+| normal, Weibull | mean, scale, 99% quantile, $P(X>x_0)$ | both parameters $5.99$ |
+| gamma | shape, median, 99% quantile | scale, mean, variance $5.99$; $P(X>x_0)$ $6.06$; both $7.81$ |
+| Lomax | index, mean, median | 99% quantile $3.86$; scale $5.99$; $P(X>x_0)$ $6.06$; both $7.81$ |
+| Gompertz | $b$, mean, median | $a$ $3.85$; 99% quantile $3.86$; $P(X>x_0)$ $4.23$; both $5.99$ |
+| uniform, both ends unknown | | each end, mean, quantiles $5.99$; width and both ends $9.49$ |
+
+- *Uniform.* With the ends at $a_0+x_1w_0/n$ and $b_0-x_2w_0/n$ the limit is $\ell=x_1+x_2$ for $x_i\le E_i$, with independent exponentials. On the line $a_1x_1+a_2x_2=0$ the law is $\chi^2_2$ if $a_1a_2\le0$. Otherwise $D=2(E_2+rE_1)$, where $r\le1$ is the ratio of the smaller to the larger $|a_i|$. The width has $r=1$ and $\chi^2_4$.
+- *The slanted line.* For $x=-c\,\delta$ and $t\ge c^2$ the tail has a closed form, with $\bar\Phi=1-\Phi$:
+$$P(D>t)=\bar\Phi(\sqrt t)-e^{c\sqrt t+c^2/2}\,\bar\Phi(\sqrt t+c)+\bar\Phi\Bigl(\frac{t+c^2}{2c}\Bigr)+e^{-t/2}\,\Phi\Bigl(\frac{t-c^2}{2c}\Bigr).$$
+- *Proved and numerical.* Theorems 27 and 28 and the chapters give the limits, and most single laws are exact or one-dimensional integrals. The other laws are simulated and come with a standard error. The maximum over $\lambda$, $\tau$, the place on a face and the truths is a search over a grid with some refinement, not a proof. Truths outside the grid are not looked at.
+- *Refusals.* The engine stops when a gradient vanishes, when a level set touches a face, when an index can vanish and the function declares no slope there, and when a declared slope disagrees with the function.
+- *A new family* is one record: a map to its parameters, the information at a face, and for a vanishing index the name of its $r_0$. That these are all its limits must be proved first.
+
 ### What it needs
 
-- (H1) to (H3) for each limit of the family. We checked them for the gamma. For a [regular limit](#uniform-coverage-for-a-smooth-function) they are its conditions 1 to 3, so there, along a subsequence with $F_n\to F$ and $T_n\to T$, any function has $D\Rightarrow\operatorname{dist}(Z,F)^2-\operatorname{dist}(Z,T)^2$ in the coordinates where the information is the identity. This assumes a likelihood that is upper semicontinuous in the parameters. [Theorem 28](vanishing-index.md#every-function-of-the-parameters) has them for seven families whose index tends to zero, and the [Lomax](lomax.md#every-function) is done over its whole parameter space. The other chapters contain most of what is needed, but we have not gone through them.
+- (H1) to (H3) for each limit of the family. We checked them for the gamma. For a [regular limit](#uniform-coverage-for-a-smooth-function) they are its conditions 1 to 3, so there, along a subsequence with $F_n\to F$ and $T_n\to T$, any function has $D\Rightarrow\operatorname{dist}(Z,F)^2-\operatorname{dist}(Z,T)^2$ in the coordinates where the information is the identity. This assumes a likelihood that is upper semicontinuous in the parameters. [Theorem 28](vanishing-index.md#every-function-of-the-parameters) has them for seven families whose index tends to zero, and the [Lomax](lomax.md#every-function) is done over its whole parameter space. [The recipe](recipe.md) gives conditions that are easier to check, and the families that satisfy them.
 - A limit with finitely many coordinates, or at least compact balls. If (H3) fails, as for the [Student t](student-t.md) without a bound, nothing is claimed.
 
 Compared with [Theorem 26](limits.md#the-theorem), condition (S) for each null is replaced by conditions on the family alone. The tools are standard: convergence of closed sets, and hypo-convergence in law as in Knight's manuscript, see [prior work](limits.md#prior-work).

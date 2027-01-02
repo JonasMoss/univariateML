@@ -1,0 +1,272 @@
+# A recipe for any function of any family
+
+Part of [Uniform Wilks sets](README.md). [Simulation](check_recipe.py). Written 2027-01-02. Reviewed once by an independent AI agent, corrections included.
+
+**Answer.** [Theorem 27](interest.md#any-function-one-limit-per-family) turns the cutoff of any function into geometry, once conditions (H1) to (H3) hold for the family. This chapter gives conditions that are easy to check and imply them. The recipe:
+
+1. Transform the data so that the family is simple, usually by a logarithm.
+2. Use the group of the family to normalize the truths. List the limits of the normalized truths, the edges included.
+3. Put each limit under a type: [regular](#the-regular-type), [endpoint](#the-endpoint-type), [one count](#the-one-count-type) or [vanishing index](vanishing-index.md#every-function-of-the-parameters).
+4. For a function, find the limits $F$ of its level sets in each type. The cutoff is the largest 95 percent quantile of $D(F)$.
+
+Steps 1 to 3 are done once per family. They are complete for the families [below](#families). The full-vector cutoff is valid for every function.
+
+**Status.** Theorems 29 to 32 have written proofs. Theorem 29 is a short corollary. Theorem 30 is standard in substance: van der Vaart (*Asymptotic Statistics*, 1998), Theorems 5.39 and 16.7, made uniform over truths and with edges. The limit in Theorem 31 is that of Chernozhukov and Hong, see [prior work](limits.md#prior-work). The constants $6.06$ and $5.14$ and the Poisson value $6.185$ are computed. (The Poisson law has atoms, so in use round $6.185$ up to $6.19$.)
+
+## Gluing
+
+A **type** is a limit process $\ell$ on a space $H$ for which every closed set is [visible](interest.md#visibility-is-automatic-for-walls).
+
+**Theorem 29 (gluing).** Let $\mathcal T$ be a set of types, each of which arises. Suppose every sequence of truths $p_n\in M$ has a subsequence and one-to-one bimeasurable maps $\tau_n$ of the data such that $\tau_nM$ with the truths $\tau_np_n$ satisfies (H1) to (H3) with a limit $\ell\in\mathcal T$.
+
+1. For every function $\varphi$ on $M$, $c^*(\varphi)=\sup_{\ell\in\mathcal T}c_\ell(\varphi)$. Here $c_\ell(\varphi)$ is the supremum of the 95 percent quantiles of $D(F)$ over the limits $F$ of the level sets along sequences with limit $\ell$. With finitely many types the supremum over them is a maximum.
+2. $c^*(\varphi)\le\sup_{\ell}q(D_\ell(\{o\}))$, with equality if $\varphi$ is one-to-one. This is the **full-vector cutoff**.
+3. Let $M'\subset M$, for example with some parameters held or bounded, and let the truths lie in $M'$. If $M'$ has the limit $T'$ in the local coordinates, the statistic within $M'$ tends to $2\{\sup_{T'}\ell-\sup_F\ell\}$, with $F$ the limit of the level sets within $M'$.
+4. If $\tau$ is a fixed one-to-one map, $\tau M$ has the same types as $M$.
+
+*Proof.* A one-to-one map leaves all likelihood ratios unchanged, if the versions of the densities are mapped along. So $D_\varphi$ is the same in $\tau_nM$, for the function $\varphi\circ\tau_n^{-1}$, and Theorem 27 allows functions that change with $n$. This gives 1 and 4. In 2 a one-to-one $\varphi$ has $F_n=\{o_n\}$. For 3, the proof of Theorem 27 finds the limit of the supremum over any sets $F_n\ni o_n$ with a visible limit. Use it for $M'$ and $F_n$ jointly. $\square$
+
+**The group moves the function.** A group with $gM=M$ normalizes the truths, and $\ell$ is then the same for all of them. But the function becomes $\varphi\circ g_n^{-1}$, so its level sets must be followed over the whole group. The power family shows that this matters. It has one truth up to the group. At every fixed truth its mean has the limit $\chi^2_1$, and yet the mean needs $6.06$ ([below](#endpoint-families)).
+
+**Lemma 1 (level curves).** Let the local coordinates be Euclidean with $T_n$ convex, and let $\varphi_n(t)=\varphi(p_{n,t})$ be $C^1$ with nonzero gradient. Suppose the angle between $\nabla\varphi_n(t)$ and $\nabla\varphi_n(o_n)$ tends to zero uniformly on compact sets, and let $a$ be the limit of the directions of $\nabla\varphi_n(o_n)$. If $T_n\to\mathbb R^d$ and $o=0$, then $F=a^\perp$. If $T$ is a half-space with a normal not parallel to $a$, then $F=T\cap(o+a^\perp)$.
+
+*Proof.* Let $w\perp a$. On a fixed ball the gradient stays within a small angle $\epsilon_n$ of $a$. So $\varphi_n$ increases from $o_n$ in directions $w+ca$ and decreases in directions $w-ca$ when $c>2\epsilon_n|w|$. By continuity the level set has a point between, and no point of the ball farther than $O(\epsilon_n)$ from the hyperplane. In a half-space do this at inner points, along segments in $T_n$, and take closures. $\square$
+
+In a regular Gaussian type this gives $\chi^2_1$ and $3.84$ without an edge, and the [one-face cutoff](criterion.md#case-2-one-smooth-face) $c(\rho)\le4.23$ with one. Scaling $\varphi_n$ is not needed, and the gradient may tend to zero or infinity as long as its direction settles.
+
+## The regular type
+
+Write $s=\sqrt f$, and $\|\cdot\|$ for the norm of $L^2(\nu)$. The models $M_n$ may depend on $n$, as they do after a transformation that is not a symmetry. Near the truth $M_n$ consists of densities $f_{n,\theta}$ with $\theta\in\Theta_n$, and it may have any other members. The truths $\theta_n$ converge to $\theta_*\in\mathbb R^d$. Let $B$ be a closed ball around $\theta_*$ with $\Theta_n\cap B$ closed, convex and with interior points, and let $\sqrt n(\Theta_n-\theta_n)\to T$. A subsequence always has such a limit.
+
+- **(A1) Smooth roots.** $|s_{n,\theta}(x)-s_{n,\theta'}(x)|\le|\theta-\theta'|\,G(x)$ on $\Theta_n\cap B$, with $\int G^2<\infty$. At each $\theta$ the root is differentiable in $\theta$ for almost every $x$, with gradient $\dot s_{n,\theta}$. If $\theta_n'\to\theta_*$, then $s_{n,\theta_n'}\to s_*$ and $\dot s_{n,\theta'_n}\to\dot s_*$ almost everywhere.
+- **(A2) Positive limit, information.** $s_*>0$ almost everywhere, and $I=4\int\dot s_*\dot s_*^\top$ is nonsingular.
+- **(A3) Far fits lose.** For each $\varepsilon>0$, $P(\ell_n\ge0$ for some member of $M_n$ other than the $f_{n,\theta}$ with $|\theta-\theta_n|<\varepsilon)\to0$.
+
+Here $2\dot s$ is the score times $s$. So (A1) asks for scores that are continuous in the parameters, with $\text{score}^2f$ locally dominated by an integrable function. A kink at one point of $x$ is allowed.
+
+**Theorem 30 (regular type).** (A1) to (A3) imply (H1) to (H3) in the coordinates $h=\sqrt n(\theta-\theta_n)$, with
+$$\ell(h)=\Delta\cdot h-\tfrac12h^\top Ih\ \text{ on }T,\quad-\infty\text{ elsewhere},\qquad\Delta\sim N(0,I).$$
+Every closed set is visible. If the edges of $\Theta_n$ are flat in $\theta$, $T=\{h:b_j\cdot h\ge-\delta_j\}$ with $\delta_j=\lim\sqrt n\operatorname{dist}_j\in[0,\infty]$, where $\operatorname{dist}_j=b_j\cdot\theta_n-\beta_j$ for the edge $b_j\cdot\theta\ge\beta_j$.
+
+*Proof.* Write $s_n=s_{n,\theta_n}$, $u=\theta-\theta_n$ and $Y_i(\theta)=2\{s_{n,\theta}/s_n-1\}(X_i)$. The gradient is bounded by a multiple of $G$, since the admissible directions contain a ball. So almost sure convergence gives convergence in $L^2$.
+
+*Expansion.* On a segment the root is Lipschitz, so it is the integral of its derivative, and $|u\cdot\dot s|\le|u|G$. By Fubini $s_{n,\theta}-s_n=\int_0^1u\cdot\dot s_{n,\theta_n+vu}dv$ almost everywhere. Hence, uniformly in $\theta\to\theta_*$,
+$$\|s_{n,\theta}-s_n-u\cdot\dot s_n\|=o(|u|),\qquad E\,Y_i(\theta)=-\|s_{n,\theta}-s_n\|^2=-\tfrac14u^\top Iu+o(|u|^2).\tag{1}$$
+The second identity uses that both masses are one. It also shows $\int\dot s_ns_n=0$, as the admissible $u$ span $\mathbb R^d$.
+
+*Integrability.* Let $g_i=G(X_i)/s_n(X_i)$. Then $E\,g_i^21\{g_i^2>K\}\le\int G^21\{G^2>Kf_n>0\}$. Since $f_n\to f_*>0$, this is small for large $K$, uniformly in large $n$. So $\max_ig_i=o_P(\sqrt n)$ and $n^{-1}\sum g_i^2=O_P(1)$.
+
+*Fluctuations.* The functions $2s_{n,\theta}/s_n$ with $|\theta-\theta_n|\le\delta$ are Lipschitz in $\theta$ with the constant $2g$. By van der Vaart (1998), Example 19.7 and Corollary 19.35,
+$$E\sup_{|u|\le\delta}\Bigl|\sum_i\{Y_i(\theta)-EY_i(\theta)\}\Bigr|\le C\sqrt n\,\delta.\tag{2}$$
+The constant depends on $d$ and $\int G^2$ only. For pairs $\theta,\theta'$ with $\sqrt n|u|,\sqrt n|u'|\le R$ and $\sqrt n|\theta-\theta'|\le\eta$ the same results give at most $J(\eta)$ for the difference, with $J(\eta)\to0$ as $\eta\to0$.
+
+*(H1), (H2).* Let $|h|\le R$. Since $\max_i|Y_i|\le2Rn^{-1/2}\max g_i\to0$, $\ell_n=\sum Y_i-\frac14(1+o_P(1))\sum Y_i^2$. By (1), $\sum Y_i-\sum EY_i-\Delta_n\cdot h\to0$ in $L^2$ at each $h$, where $\Delta_n=n^{-1/2}\sum2\dot s_n/s_n(X_i)$. The bound $J$ makes this uniform in $h$. By (1) also $\sum EY_i\to-\frac14h^\top Ih$, and $\sum Y_i^2\to h^\top Ih$ by the law of large numbers, uniformly since its increments are at most $C_R|h-h'|n^{-1}\sum g_i^2$. So $\ell_n=\Delta_n\cdot h-\frac12h^\top Ih+o_P(1)$ uniformly on bounded sets of $T_n$, and $\Delta_n\Rightarrow N(0,I)$ by Lindeberg's theorem. This implies (H1) and (H2), because $T_n\to T$.
+
+*(H3).* Since $\log y\le2(\sqrt y-1)$, $\ell_n\le\sum Y_i$. By (1) and (A2) $nEY_i\le-cn|u|^2$ for $|u|\le\varepsilon$. By (2) and Markov's inequality the probability of $\ell_n\ge0$ somewhere with $2^jR\le\sqrt n|u|\le2^{j+1}R$ is at most $C2^{j+1}R/(cR^24^j)$. The sum over $j$ is at most $C'/R$. Fits with $|u|\ge\varepsilon$ are excluded by (A3). The limit is continuous on $T$, so all closed sets are visible. $\square$
+
+**None of the conditions can be dropped.**
+
+- *The envelope in (A1).* Let $f_\theta=(1-\theta^4)\{1+\theta(2x-1)\}$ on $[0,1]$ plus a spike of mass $\theta^4$ on $[\theta,\theta+w]$, $w=e^{-1/\theta^2}$, for $0\le\theta\le\frac12$. At $\theta=0$ the model is differentiable in quadratic mean with information $\frac13$. Put $\theta$ at the smallest observation, which is of order $1/n$. The spike gains $\theta^{-2}$, of order $n^2$, and $D\to\infty$.
+- *$s_*>0$.* For a Bernoulli variable with success probability $\theta^2$ the roots $(\sqrt{1-\theta^2},\theta)$ are smooth, and $I=4$ at $\theta=0$. But truths with $n\theta_n^2\to\kappa$ have Poisson limits. This is the [one-count type](#the-one-count-type).
+- *Nonsingular $I$.* The folded normal at $\mu=0$ in the coordinates $(\mu,\sigma)$. Other coordinates repair it [below](#regular-families).
+- *(A3).* The [Student t](student-t.md) without a lower bound on $\nu$. Each truth satisfies (A1) and (A2), and the cutoff is infinite.
+
+**Lemma 2 (far fits).** Given (A1) and (A2), suppose the $f_{n,\theta}$ contain every member near the limit: if $g_n\in M_n$ tends to $f_*$ in $L^1$ along a subsequence, then there $g_n=f_{n,\theta'_n}$ with $\theta'_n\to\theta_*$. Then (A3) holds if one of these does.
+
+1. *Concavity.* In some coordinates $M_n$ is convex and $\ell_n$ concave, and $\theta\mapsto f_{n,\theta}$ is a homeomorphism from $\Theta_n\cap B$ that maps $\{|\theta-\theta_n|<\varepsilon\}$ to an open part of $M_n$ for small $\varepsilon$.
+2. *Log-concave densities.* All members of all $M_n$ are log-concave densities on the line.
+3. *Power tails.* $M$ is a location-scale family, or part of one, with a compact set of shapes, $(\eta',x')\mapsto g_{\eta'}(x')$ continuous at $(\eta,x)$ for every $\eta$ and almost every $x$, and $g_\eta(x)\le C(1+|x|)^{-1-\gamma}$, $\gamma>0$. Different parameters give different laws.
+
+*Proof.* (1) If $\ell_n\ge0$ at a far member, then $\ell_n\ge0$ on the segment to the truth. It crosses $|\theta-\theta_n|=\varepsilon$, which the proof of (H3) excludes. (2) and (3) If the far members are covered by sets with upper brackets $U_i$, all $\int U_i^\lambda f_n^{1-\lambda}\le1-\eta$ and $\sum_i(\int U_i^\lambda f_n^{1-\lambda})^{n_1}\le A$, then the probability in (A3) is at most $A(1-\eta)^{n-n_1}$. Lemmas 1 and 2 of [finiteness](finiteness.md#checking-the-two-conditions) give such covers. Identifiability and compactness keep the far members at a positive Hellinger distance from the truth, uniformly in $n$. In (3) the compact part is covered by suprema over small boxes, by dominated convergence. $\square$
+
+So identifiability has to hold on the closure: no other member may come close to the limit law. Two examples show what the conditions do. For $N(\mu,1)$ with $\mu\in\mathbb R$ and truth $0$, the patch $\Theta_n=[0,\infty)$ satisfies (A1) and (A2) but misses the fits with $\mu<0$. In (3) continuity in $\eta$ alone is not enough: a shape whose density jumps up on a dense open set of small mass can be shifted to put every observation there.
+
+**Corollary 1 (location-scale families).** Let $f>0$ be a density on $\mathbb R$ whose root $s$ is locally absolutely continuous, with $s'$ continuous except at finitely many points, and let $\sup_{|m|\le\epsilon,\,|a-1|\le\epsilon}(1+|x|)|s'(ax+m)|$ and the same supremum of $s$ be square integrable. Let $f$ be log-concave or $f\le C(1+|x|)^{-1-\gamma}$. Then the location-scale family of $f$ has one type: $\ell=\Delta\cdot h-\frac12h^\top Ih$ on $\mathbb R^2$.
+
+*Proof.* The group leaves one truth, $(0,1)$. (A1) is clear. If $I$ were singular, $af'+b(f+xf')=0$ with constants $(a,b)\ne0$, so $(a+bx)f$ would be constant, and $f$ would not be integrable. Use Lemma 2. $\square$
+
+**Functions in such a family.** The full vector needs $\chi^2_2$, hence $5.99$. Let $\varphi$ be an increasing function of $\mu+\kappa(\sigma)$ with $\kappa$ of class $C^2$. In units of the truth the normal to its level curve has the direction $(1,\kappa'(\sigma))$. It turns by at most $\sigma|\kappa''|/(1+\kappa'^2)$ per relative change of $\sigma$. So by Lemma 1, over **all** truths at once,
+$$\sigma|\kappa''(\sigma)|\le C\{1+\kappa'(\sigma)^2\}\quad\Longrightarrow\quad c^*=3.84.\tag{3}$$
+
+- *Quantiles* have $\kappa=z\sigma$. So does the mean of the data on this scale.
+- *$P(X>x_0)$ at a fixed $x_0$.* Its level sets are the exact lines $\mu+z\sigma=x_0$. So $3.84$ is right for every $x_0$, however far out. This is the difference from families with a vanishing index or an endpoint.
+- *The SD* and $\mu/\sigma$ have exact lines too.
+- *Means after a logarithm.* If $\log X$ is in the family, $\log EX=\mu+\kappa(\sigma)$ with $\kappa$ the cumulant function of $f$.
+
+## The endpoint type
+
+Let $M_n$ near the truth consist of $f_\theta=q_\theta1_{[\alpha,\beta]}$ with $\theta=(\alpha,\beta,\eta)$. Here $(\alpha,\beta)$ is free in a neighborhood of its limit, and $\eta\in\Theta_n\subset\mathbb R^d$ as in the regular type. Only one endpoint, or no $\eta$, is allowed.
+
+- **(B1)** $q_\theta>0$ is defined on a fixed interval that contains all $[\alpha,\beta]$ near the limit in its interior, and satisfies (A1) there in all coordinates of $\theta$, with $q_*>0$ almost everywhere. Near the endpoints $q_\theta(x)$ is jointly continuous in $(\theta,x)$, uniformly in $n$ if it depends on $n$, with $q_*(\alpha_*)>0$ and $q_*(\beta_*)>0$.
+- **(B2)** The information $I$ for $\eta$ alone is nonsingular at $\theta_*$.
+- **(B3)** Far fits lose, as in (A3). Lemma 2, parts 2 and 3, apply unchanged.
+
+**Theorem 31 (endpoint type).** (B1) to (B3) imply (H1) to (H3) in the coordinates $x_1=nq_n(\alpha_n)(\alpha-\alpha_n)$, $x_2=nq_n(\beta_n)(\beta_n-\beta)$ and $h=\sqrt n(\eta-\eta_n)$, with
+$$\ell=\sum_{j=1,2}\bigl(x_j\text{ if }x_j\le E_j,\text{ else }-\infty\bigr)+\Delta\cdot h-\tfrac12h^\top Ih\ \text{ on }T.$$
+$E_1,E_2$ are standard exponential, $\Delta\sim N(0,I)$, and all are independent. Every closed set is visible.
+
+*Proof.* Let $S_n=[\alpha_n,\beta_n]$ and $Y_i(\theta)=2\{\sqrt{q_\theta}/s_n-1\}(X_i)$. If the fitted support contains the data, $\ell_n=\sum2\log(1+Y_i/2)$, and otherwise $\ell_n=-\infty$. The integrability and fluctuation bounds in the proof of Theorem 30 hold for $Y_i$ on $S_n$. For the means,
+$$n\,E\,Y_i(\theta)=n\Bigl\{\int_{S_n}q_\theta-1\Bigr\}-n\int_{S_n}(\sqrt{q_\theta}-s_n)^2 .\tag{4}$$
+*(H1), (H2).* Let $x_1,x_2,h$ be bounded. As $f_\theta$ has mass one, $\int_{S_n}q_\theta-1$ is the mass of $q_\theta$ on $S_n$ outside $[\alpha,\beta]$ minus the mass of $f_\theta$ outside $S_n$. By continuity, $n$ times this tends to $x_1+x_2$. In the last term of (4) the endpoints change the root by $O(1/n)G$, so it tends to $\frac14h^\top Ih$. They also change $\sum Y_i^2$ and the centred sums by $o_P(1)$. So $\ell_n=x_1+x_2+\Delta_n\cdot h-\frac12h^\top Ih+o_P(1)$ uniformly, as long as $x_1\le E_{1n}=nq_n(\alpha_n)(X_{(1)}-\alpha_n)$ and $x_2\le E_{2n}$, defined in the same way. These tend to independent exponentials. Given them, the other observations are independent from $f_n$ cut to a slightly shorter interval. By Cauchy–Schwarz this moves the mean of $\Delta_n$ by at most $\sqrt n\,\{O_P(1/n)\,o(1)\}^{1/2}\to0$, so $\Delta_n$ is independent of them in the limit. The $E_j$ have no atoms, which gives (H2).
+
+*(H3).* A competitor has $\alpha\le X_{(1)}$ and $\beta\ge X_{(n)}$. So an endpoint moves inwards by at most $K/n$ with high probability. Let $\theta'$ have that endpoint moved back to the truth. This changes $nEY_i$ by $O(K)$. For $\theta'$ the support contains $S_n$, and
+$$-EY_i(\theta')=\int_{S_n}(\sqrt{q_{\theta'}}-s_n)^2+\int_{S_n^c}f_{\theta'}\ge c\,|\eta-\eta_n|^2+c\,|\alpha'-\alpha_n|+c\,|\beta'-\beta_n| .$$
+The mass outside is at least $c$ times the shift. If $|\eta-\eta_n|$ is large compared with the shifts, the first integral gives the rest by (B2), and otherwise $|\eta-\eta_n|^2$ is negligible. Let $\delta^2$ be the sum $|\eta-\eta_n|^2+|\alpha-\alpha_n|+|\beta-\beta_n|$. On the shell $\sqrt n\,\delta\in[2^jR,2^{j+1}R]$ the mean of $\sum Y_i$ is at most $-cR^24^j+CK$, and its fluctuation is $O_P(2^jR)$ as in (2). Sum over $j$. Visibility is [Lemma 2 of chapter 3](interest.md#visibility-is-automatic-for-walls). $\square$
+
+**Corollary 2.** Let $f$ be a density on $(0,\infty)$ with $0<f(0+)<\infty$ that satisfies the conditions of Corollary 1 there. Then the family with free lower endpoint and scale has one type: $\ell=(x$ if $x\le E$, else $-\infty)+\Delta h-\frac12Ih^2$.
+
+*Proof.* The group leaves one truth. Extend $s$ to $x<0$ near $0$ by reflection. The envelope condition makes $s'$ bounded near $0$, so (B1) holds. If $I=0$, then $f+xf'=0$, so $xf$ is constant and $f$ is not integrable. Use Lemma 2. $\square$
+
+*Where it stops.* If the density vanishes at the endpoint, other rates appear. If it is infinite there, the likelihood is unbounded. The [generalized Pareto](generalized-pareto.md) at $\xi=-1$ fails the joint continuity, since $q_\theta$ vanishes at the endpoint for every $\xi>-1$. Its limit is nevertheless of this form, with $T$ a half-line, but that needs the longer proof there.
+
+**Level sets with one endpoint and one $\eta$.** Scale $h$ so that $I=1$. The endpoint is learned at rate $1/n$ and $\eta$ at rate $n^{-1/2}$. So a fixed function that moves with $\eta$ has $F=\{h=0\}$ at a fixed truth.
+
+| Limit null | Law | Cutoff |
+|---|---|---:|
+| $x=0$ | $\chi^2_2$ | $5.99$ |
+| $x=c\,h$, $0<|c|<\infty$ | that of the [gamma tail probability](interest.md#the-gamma) | at most $6.06$, reached at $|c|\approx1.06$ |
+| $h=0$ | $\chi^2_1$ | $3.84$ |
+| $\{o\}$ | $\chi^2_3$ | $7.81$ |
+
+**Two endpoints, no $\eta$.** The full vector has $D=2(E_1+E_2)\sim\chi^2_4$, so $9.49$. If $x_1+x_2=0$ on the null, as for a held width, the null gains nothing and the law is again $\chi^2_4$. If the null is $(1-p)x_1=px_2$ with $0\le p\le1$, then
+$$D=2\Bigl\{E_1+E_2-\min\Bigl(\frac{E_1}p,\frac{E_2}{1-p}\Bigr)\Bigr\}\sim\chi^2_2\quad\text{for every }p.$$
+Indeed $P(D>c)=e^{-c/2}\{p+(1-p)\}$: when $E_2/(1-p)$ is the larger term, $\frac12D=E_2-E_1(1-p)/p$, and $E\,e^{-E_1(1-p)/p}=p$.
+
+## The one-count type
+
+**Theorem 32 (one count).** Consider a one-parameter exponential family with statistic $t(X)$, an open natural interval, and cumulant function $K(\eta)$ that is infinite at finite ends of it. Suppose
+
+- **(C1)** $|K'''|\le C\,K''(1+\sqrt{K''})$ everywhere, and
+- **(C2)** if $K''(\eta_n)\to0$, the law tends to an atom $t_0$ at an end of the support of $t(X)$. Given $t(X)\ne t_0$, it tends to a second atom $t_1$, and $K''/P(t(X)\ne t_0)$ stays in a compact subset of $(0,\infty)$.
+
+Include the point masses at $t_0$. Let $p=P(t(X)\ne t_0)$ and $np_n\to\kappa\in[0,\infty)$, in the situation of (C2). Then (H1) to (H3) hold with $m=np\ge0$ and $\ell(m)=J\log(m/\kappa)-(m-\kappa)$, where $J$ is Poisson with mean $\kappa$. For $\kappa=0$ this is $-m$. If $nK''(\eta_n)\to\infty$, they hold with $x=\sqrt{nK''(\eta_n)}(\eta-\eta_n)$ and $\ell(x)=Zx-\frac12x^2$.
+
+*Proof.* By (C2) $nK''$ is bounded if and only if $np$ is, so the two cases cover all sequences, along subsequences. *Few counts.* All members with $np\le M$ have $p\to0$, so (C2) applies to them too. With probability tending to one $J$ observations have $t(X)=t_1$, and the rest $t_0$. The likelihood is then $(1-p)^{n-J}\{p(1+o(1))\}^J$ uniformly for $m$ bounded, which gives the limit. At $m=M$ large it is below the truth's with probability near one. It is concave in $\eta$, and $p$ is monotone in $\eta$, so this holds for all $m\ge M$.
+*Many counts.* As a function of $x$ the log-likelihood is $Zx$ minus a convex function with second derivative $K''(\eta)/K''(\eta_n)$. By (C1) $\log K''$ changes by at most $C(1+2\sqrt{K''(\eta_n)})R/\sqrt{nK''(\eta_n)}\to0$ for $|x|\le R$. The same bound keeps $\eta$ inside the natural interval. So the ratio tends to one, the moment generating function of $Z$ tends to that of $N(0,1)$, and concavity gives (H3). $\square$
+
+So $c^*$ for a one-to-one function is the largest 95 percent quantile of the Poisson statistic, $6.185$ by [the computation for the Poisson mean](counts.md#one-parameter-families). It is valid for every other function.
+
+| Family | $K''$ | $K'''/K''$ | $t_0,t_1$ |
+|---|---|---|---|
+| Poisson | $\mu$ | $1$ | $0,1$ |
+| binomial, known size $m$ | $m\pi(1-\pi)$ | $1-2\pi$ | $0,1$ and $m,m-1$ |
+| geometric, negative binomial with known size $r$ | $\mu(1+\mu/r)$ | $1+2\mu/r$ | $0,1$ |
+| zeta with exponent $s$ | order $2^{-s}$ at $\infty$, $(s-1)^{-2}$ at $1$ | bounded, and order $(s-1)^{-1}$ at $1$ | $\log1,\log2$ |
+
+This settles the limit $n\to\infty$ that [the chapter on counts](counts.md#one-parameter-families) left open for these families. The logarithmic family fails (C1) as $q\to1$: with $L=-\log(1-q)$ the ratio $K'''/K''$ is of order $\sqrt{L\,K''}$. Truths with $L$ of order $n$ have another limit, close to that of a vanishing index.
+
+## Families
+
+In each row all sequences of truths are covered, including those that approach an edge after normalization. Point masses as truths are left out for continuous data, since $D$ is not defined there. All other families are not claimed.
+
+### Regular families
+
+| Family | Normal form | Types: $T$ | Any function |
+|---|---|---|---:|
+| `norm`, `logis`, `gumbel`, `laplace`, `cauchy`, `slash` | Corollary 1 | $\mathbb R^2$ | $5.99$ |
+| `lnorm`, `llogis`, `weibull`, `invweibull`, `logitnorm` | the same for $\log X$, or $\log\{X/(1-X)\}$ | $\mathbb R^2$ | $5.99$ |
+| `exp`, `rayleigh`, `invexp` | `weibull`, `invweibull` with the shape held | $\mathbb R$ | $3.84$ |
+| `gompertz` | [Theorem 6](gompertz.md) | $\mathbb R^2$; half-plane at $b=0$ | $5.99$ |
+| `lst` with $\nu\ge\nu_*$, `std` with $\nu\ge2$ | [Theorem 18](student-t.md) | $\mathbb R^3$; half-space at $1/\nu=0$ and at the bound | $7.81$ |
+| `foldnorm` | below | $\mathbb R^2$; half-plane at $\mu=0$ | $5.99$ |
+
+**What was checked.** For Corollary 1: all are log-concave except `cauchy` and `slash`, whose tails are of order $x^{-2}$. For `laplace` $\sqrt f$ is Lipschitz with a kink at one point, the scores are $\operatorname{sign}z$ and $|z|-1$, and nothing else is needed. For `gompertz` and `lst` the cited proofs establish conditions 1 to 3 of a [regular limit](interest.md#uniform-coverage-for-a-smooth-function), which are (H1) to (H3).
+
+| Function | Cutoff | Why |
+|---|---:|---|
+| location, scale, shape, fixed quantile, $P(X>x_0)$ in the first two rows | $3.84$ | straight lines, by (3) |
+| mean of `norm`, `logis`, `gumbel`, `laplace` | $3.84$ | a straight line |
+| mean of `lnorm`, `weibull`, `invweibull`, `llogis` | $3.84$ | (3), see below |
+| `gompertz`: $b$, mean | $3.84$ | Theorem 6 |
+| `gompertz`: $a$; fixed quantile | $3.85$; $c(\rho_p)\le4.23$ | Theorem 6 |
+| `gompertz`: $P(X>x_0)$ | $4.23$ | below |
+| `lst`, $\nu\ge1$: $\mu,\nu$; $\sigma$; 99% quantile | $3.84$; $3.85$; $4.02$ | Theorem 18 |
+| `foldnorm`: $\mu$, $EX^2$; $\sigma$; fixed quantile | $3.84$; $4.23$; at most $4.23$ | below |
+
+- *Means after a logarithm.* $\kappa(\sigma)$ is $\frac12\sigma^2$ for `lnorm`, $\log\Gamma(1+\sigma)$ for `weibull`, $\log\Gamma(1-\sigma)$ for `invweibull` and $\log\{\pi\sigma/\sin\pi\sigma\}$ for `llogis`. For the first two $\sigma|\kappa''|\le1+\kappa'^2$. The last two are smooth at $0$ and have a logarithmic pole at $\sigma=1$, where $\kappa''$ and $\kappa'^2$ are both of order $(1-\sigma)^{-2}$. Close to the pole the level curve has one $\sigma<1$ for every $\mu$, so its limit is still a full line. The mean is infinite for $\sigma\ge1$. Truths there have the null $\{\sigma\ge1\}$, in the limit the plane or a half-plane that contains the truth, and $D$ is at most $\chi^2_1$.
+- *`gompertz`, $P(X>x_0)$.* The level sets are those of $\lambda+\log\int_0^{x_0}e^{bu}du$ with $\lambda=\log a$. The normal is $(1,r)$, where $r$ is the mean of the density proportional to $e^{bu}$ on $(0,x_0)$, and $\partial_br$ is its variance. In units of $1/a_0$, for bounded $b$, the variance is at most $r^2/3$. In the normalization for $b/a\to\infty$ the variable is shifted and the variance is bounded. So Lemma 1 applies for all $x_0$ at once. At $b=0$ the limit is a line or a ray that starts on the face. For $x_0\to\infty$ the normal becomes parallel to that of the face, which Lemma 1 leaves out. But the log-integral is convex in $b$ with slope at least $x_0/2$ on $b\ge0$, so the level curve collapses to $b=b_0$ or to the ray $b=0$, $\lambda\le\lambda_0+\kappa/\sqrt n$. By [Proposition B](faces.md#reduction-to-one-ray) $4.23$ is enough, and it is needed since $|\rho|\to1$ for large $ax_0$.
+- *`foldnorm`.* Use $t=\sigma^2+\mu^2$ and $b=\mu^4\ge0$. With $w=\mu^2$ and $F(t,w)$ the density, $\partial_wF=0$ at $w=0$. So $\partial_bF=(2w)^{-1}\partial_wF$ is an average of $\frac12\partial_w^2F$, continuous up to $b=0$ and bounded by a polynomial times a normal density. That is (A1). At $b=0$ the scores are orthogonal Hermite polynomials of degree 2 and 4, and for $\mu>0$ the scores contain $x^2$ and $x\tanh(\mu x/\sigma^2)$, so $I$ is nonsingular. As $\mu/\sigma\to\infty$ use $(X-\mu_0)/\sigma_0$: the limit is the normal family. For far fits, the family is part of the location-scale family of $g_\eta(z)=\{\varphi(z)+\varphi(z+2\eta)\}1\{z\ge-\eta\}$ with $\eta=\mu/\sigma\in[0,\infty]$ and $g_\infty=\varphi$, the normal density. The shapes are compact, $g_\eta\le2\varphi$, and the parameters are identified. So Lemma 2(3) holds for all truths. The null for $\sigma$ flattens to a ray in the face as in the [survey](survey.md#new-arguments). The null for $\mu$ is parallel to the face, and $EX^2=t$ has $\rho=0$ there.
+
+### Inverse Gaussian
+
+This family needs no theorem. Let $W=\sqrt{n\lambda_0}(\bar x-\mu_0)/(\mu_0\sqrt{\bar x})$. The log-likelihood splits into a regular term for $\lambda$, based on $n\lambda_0V\sim\chi^2_{n-1}$, and a term for $\mu$, based on the independent $\bar x$. Use $\delta=\sqrt{n/2}\log(\lambda/\lambda_0)$ and $y=n\lambda_0/\mu\ge0$, with true value $\kappa_n=n\lambda_0/\mu_0\to\kappa$, and $r=\bar x/(n\lambda_0)$. For $\kappa<\infty$
+$$\ell=G\delta-\tfrac12\delta^2-\tfrac r2\Bigl(y-\frac1r\Bigr)^2+\tfrac12W^2,\qquad W=\frac{1-\kappa r}{\sqrt r}\text{ up to sign},\quad y\ge0,$$
+where $r$ is inverse Gaussian with mean $1/\kappa$ and shape $1$, independent of $G$. For $\kappa=\infty$ the second part is $W'x-\frac12x^2$ on $\mathbb R$, with $x=(\kappa_n-y)/\sqrt{\kappa_n}$ and $W'\sim N(0,1)$. (H1) and (H2) hold since the convergence is uniform on compact sets. (H3) holds since the second part is at most $\frac12W^2$, the first is concave, and $r$ is tight in $(0,\infty)$.
+
+In every limit, and for every $n$, $W^2\sim\chi^2_1$ exactly.
+
+| Function | Cutoff | Why |
+|---|---:|---|
+| any function | $5.99$ | $D(\{o\})=G^2+W^2\sim\chi^2_2$ for every $\kappa$ |
+| mean, $\lambda$ | $3.84$ | $y=\kappa$, $\delta=0$ |
+| fixed quantile | $3.84$ | $\delta=0$ if $\kappa<\infty$, else a line |
+| $P(X>x_0)$ | at least $5.14$, by computation | $\delta=b(y-\kappa)$ with any $b\in[0,\infty]$ |
+
+- *Quantile.* $\log q_p=\log\lambda+g(\phi)$ with $\phi=\lambda/\mu$ and $g$ smooth up to $\phi=0$, the Lévy law. For $\kappa<\infty$, $\phi=y/n$ changes by $O(1/n)$, which is negligible against $\delta/\sqrt n$. For $\kappa=\infty$ the normal in $(\delta,x)$ has the direction $(\sqrt2(1+\phi g'),-\sqrt\phi g')$. It is never zero, and it is continuous in $\log\phi$ with limits at both ends: $(1,0)$ at $\phi=0$ and that of the normal quantile at $\infty$. Since $\log\phi$ changes by $o(1)$, Lemma 1 applies.
+- *Tail probability.* For $x_0/\lambda\to\infty$ and $v=x_0/(n^2\lambda)\to0$, $P(X>x_0)\approx\sqrt{2\lambda/(\pi x_0)}\{1-y\sqrt{\pi v/2}\}$. So the null is $\delta=b(y-\kappa)$ with $b=\lim\sqrt{\pi nv}$. As $\kappa\to0$ and $b\to\infty$ it is the ray $y=0$, $\delta\ge0$, and $D=W^2+(G^-)^2\sim\frac12\chi^2_1+\frac12\chi^2_2$, with cutoff $5.14$. On a grid of $(\kappa,b)$ no other null of this form needs more. So both coefficients are harmless here, and a tail probability is not.
+
+### Endpoint families
+
+| Family | Normal form | Type | Endpoint | Fixed quantile | Mean | $P(X>x_0)$ | Any function |
+|---|---|---|---:|---:|---:|---:|---:|
+| `pareto` | $\log X$, shifted exponential | one wall, $T=\mathbb R$ | $5.99$ | $3.84$ | $3.84$ | $6.06$ | $7.81$ |
+| `power` | $-\log X$, shifted exponential | the same | $5.99$ | $3.84$ | $6.06$ | $6.06$ | $7.81$ |
+| `hnorm`, `hcauchy` | Corollary 2 | the same | $5.99$ | $3.84$ | $3.84$ for `hnorm` | $6.06$ | $7.81$ |
+| `ht`, $\nu\ge1$ | shape $1/\nu\in[0,1]$ | one wall, $T=\mathbb R^2$ or a half-plane | $5.99$ | at most $4.23$ | | | $9.49$ |
+| `unif` | $(0,1)$ | two walls | $5.99$ | $5.99$ | $5.99$ | $5.99$ | $9.49$ |
+
+The scale or index needs $3.84$ in the first three rows. The width and the SD of `unif` need $9.49$. Empty cells are not worked out.
+
+- *`pareto`, `power`.* Let $Z$ have endpoint $a$ and rate $\beta$, with $x=n\beta_0(a-a_0)$ and $h=\sqrt n\log(\beta/\beta_0)$. The $p$-quantile $a+\tau/\beta$, with $\tau>0$ fixed, gives $x=\sqrt n\,\tau h\,(1+o(1))$, so $h=0$. For a tail probability at a fixed $x_0$, $\tau$ may tend to zero with $\sqrt n\,\tau\to c$. Every slanted null occurs, and no others. So $6.06$ is the exact constant here, up to quadrature. If $x_0$ is below the support, the null gives up nothing and $D\to0$.
+- *Means.* For `power`, $-\log EX=a-\log\beta+\log(\beta+1)$. This gives $x=ch$ with $c=\lim\sqrt n\,\beta_0/(\beta_0+1)$, which takes every value as $\beta_0\to0$. For `pareto`, $\log EX=a+\log\beta-\log(\beta-1)$ and $c=\lim\sqrt n\,\beta_0/(\beta_0-1)=\infty$ always. Near $\beta_0=1$ the curve is steeper still, and infinite means give a half-plane.
+- *`hnorm`, `hcauchy`.* A quantile $\mu+z\sigma$ behaves as above. The density is flat near the endpoint, so small $z$ give the slanted nulls.
+- *`ht`.* The information for $(\log\sigma,1/\nu)$ and the envelopes are those of the [Student t](student-t.md) with known location, and Lemma 2(3) holds. Holding $\sigma$ gives $3.85$.
+- *`unif`.* The $p$-quantile gives the nulls $(1-p)x_1=px_2$. A tail probability has the same local nulls with $p$ allowed to drift to $0$ or $1$. If $x_0$ is outside the support, $D\to0$.
+
+### By transformation
+
+By part 4 of Theorem 29 the [gamma](interest.md#the-gamma) gives `invgamma` ($1/X$), `naka` ($X^2$) and `lgamma` ($\log X$). The [Lomax](lomax.md#every-function) gives `invpareto` ($1/X$). Any function needs $7.81$. The scale or rate needs $5.99$, the index and a fixed quantile need the same as in the parent at level $p$ or $1-p$, and $P(X>x_0)$ needs at least $6.06$.
+
+A mean is another function after a transformation. For `invgamma` with index $\alpha$ it is $3.84$: its logarithm is $-\log\mu_g+\log\{\alpha/(\alpha-1)\}$, with $\mu_g$ the mean of $1/X$. A finite mean has $\alpha>1$, so only the regular limits matter, and the normal turns slowly as in (3). If the true mean is infinite the null is $\{\alpha\le1\}$, and $D$ is at most $\chi^2_1$ in the limit.
+
+**Counts.** `pois`, `geom`, `binom` and `nbinom` with known size, and `zeta` need $6.185$ for every one-to-one function as $n\to\infty$, by Theorem 32. At small $n$ [some need more](counts.md#one-parameter-families).
+
+### Not claimed
+
+| Family | What is missing |
+|---|---|
+| `gamma`, `lomax` and relatives, $P(X>x_0)$ | a proof that $6.06$ is enough. The types are complete |
+| `logitnorm` mean | the turning of the normal when $\mu$ and $\sigma$ are both large |
+| `frechet`, `gev`, `sgomp`, `tlambda`, `ged` | (A1) at the fitted bounds, and at the uniform for the last two |
+| `gpd` with known threshold | [Theorem 12](generalized-pareto.md) has the limits but is not written as (H1) to (H3) |
+| `lgser` | the limit as $q\to1$ with $-\log(1-q)$ of order $n$ |
+| `sn`, `gb2`, `burr`, `emg`, `gengamma` and others with a lost knee | a type with a free knee width |
+| `nbinom` with both coefficients free | rare counts with a second parameter |
+
+## Simulation
+
+Full fits with $n=200$, 95 percent points of $D$. The standard error is about $.05$, $.08$ for the width and $.15$ for `laplace` and `weibull`. At $50$ SDs the grid for the null adds up to about $.1$.
+
+| Function | Simulated | Limit |
+|---|---|---:|
+| `norm`: $P(X>x_0)$ with $x_0$ at $0$, $5$, $50$ SDs | 3.92, 3.91, 3.94 | 3.84 |
+| `lnorm`: mean, $\sigma_0=.05,1,20$ | 3.93, 3.95, 3.90 | 3.84 |
+| `laplace`: median, a far quantile | 3.95, 3.70 | 3.84 |
+| `weibull`: mean, shape $20$, $1$, $.1$ | 3.85, 3.76, 4.12 | 3.84 |
+| `power`: mean, shape $20$, $1$ | 3.85, 3.94 | 3.84 |
+| the same, shape $.075$ | 5.83 | 6.06 |
+| `pareto`: $P(X>x_0)=.14$ | 3.84 | 3.84 |
+| the same, $P(X>x_0)=.93$ | 5.91 | 6.06 |
+| `unif`: quantile at $.5$, $.2$, $.01$ | 6.02, 6.03, 6.07 | 5.99 |
+| `unif`: width | 9.57 | 9.49 |
+| `invgauss`: $P(X>x_0)$, $\kappa=.01$, $b=1$ | 4.84 | 4.89 |
+
+**Slow convergence.** For `gompertz` and $P(X>x_0)$ the cutoff $4.23$ is right only in the limit. With the truth exponential and the null at its limit for large $x_0$, its simulated size is $7.9$ percent at $n=50$, $6.4$ at $n=200$ and $5.2$ at $n=3000$, with standard error $.2$ to $.3$.
+
+## Open
+
+Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
+
+- `invgauss`, $P(X>x_0)$ when $\kappa=\infty$ and $x_0$ is extreme: that the level sets become lines for all $x_0$ at once. Then $5.14$ would be enough, up to the grid. Until then $5.99$ is safe.
+- Types for an endpoint where the density vanishes, and for the lost knee, which by the survey covers the largest remaining group.
+- A proof of $6.06$ for slanted nulls, in place of quadrature.

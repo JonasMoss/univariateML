@@ -108,7 +108,7 @@ Next: pivotal families with the lognormal and Weibull means, zero-modified famil
 
 **Stage 3. Functions and accuracy.**
 
-- *Functions of the parameters:* means, variances, quantiles and survival probabilities. The [theory](../research/uniform-wilks/interest.md) for regular edges is written.
+- *Functions of the parameters:* means, variances, quantiles and survival probabilities. The [theory](../research/uniform-wilks/interest.md) for regular edges is written. [A recipe](../research/uniform-wilks/recipe.md) covers every function in about 35 families, and an [engine](../research/uniform-wilks/engine.py) computes the cutoffs from the limits.
 - *Bartlett correction.* It improves accuracy away from edges, but assumes an expansion that fails near them. The questions are whether the factor stays bounded up to an edge, whether correcting can make the worst case worse, and what replaces it there.
   At $n=200$ the Gompertz error from the normal approximation is already larger than the error from the edge, so this is where the practical gains are. Counts cannot be corrected this way because of their lattice.
 - *Simulated cutoffs.* Whether simulating $D$ under each null value (a test-inversion bootstrap) has uniform coverage. It can fail where a nuisance parameter is near an edge.
