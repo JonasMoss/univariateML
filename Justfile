@@ -82,7 +82,8 @@ test-full: truth-check test-runner-check
 # Truth-generator tests, including the spot regeneration that guards the
 # fingerprint policy (dev/validation/README.md#truth-table-fingerprint-policy).
 truth-check:
-	PYTHONPATH={{repo_root}}/dev/validation UMVL_TRUTH_REGEN=1 python3 -m unittest quality.test_truth_metadata quality.test_truth
+	PYTHONPATH={{repo_root}}/dev/validation UMVL_TRUTH_REGEN=1 python3 -m unittest quality.test_truth_metadata quality.test_truth \
+	  quality.test_truth_extreme quality.test_truth_gaps quality.test_truth_reference
 
 check: regen
 	cd univariateML-r && R CMD build --no-build-vignettes . && \
