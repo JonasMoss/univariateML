@@ -2,7 +2,7 @@
 
 Part of [Uniform Wilks sets](README.md). [Checks](check_knee_cutoffs.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
 
-**Status.** Lemmas 1 to 3, Theorem 22 and the modulus are proved, given [Theorems 10 and 11](lost-knee.md#a-finite-cutoff). The table of cutoffs is simulated. It holds estimates with standard errors, not bounds.
+**Status.** Lemmas 1 to 3, Theorem 22 and the modulus are proved, given [Theorems 10 and 11](lost-knee.md#a-finite-cutoff). The table of cutoffs is simulated. It holds estimates with standard errors, not bounds. So does the [table for all functions](#every-function-of-the-parameters).
 
 [Theorem 11](lost-knee.md#the-limit-model-is-right) reduces the smallest valid cutoff $\bar c$ near this edge to the largest 95 percent quantile of an explicit Poisson functional over $\mu\in[0,\infty]$. This chapter asks what can be said about that number.
 
@@ -124,6 +124,27 @@ The sizes, in percent, have standard errors between $.05$ and $.2$.
 `check_knee_cutoffs.py --estimate` repeats the table in about six core minutes. Without the flag it checks the constants, the lemmas on random samples and a few quantiles, in a few seconds.
 
 **From recall**, not looked up: the arcsine form of the information inequality is standard. We do not know of earlier work on this limit.
+
+## Every function of the parameters
+
+Written 2027-01-02, not yet reviewed. [Theorem 33](lost-knee.md#every-function-of-the-parameters) adds the index $\delta$ to the experiment and lists the limit nulls. These are their 95 percent cutoffs at the worst $\mu$, simulated, with standard errors. The place is in brackets.
+
+| Null | transformed gamma | Burr | ex-Gaussian |
+|---|---:|---:|---:|
+| all three parameters: valid for every function | 9.90 (.02) [7.2] | 9.97 (.02) [4.3] | 9.97 (.02) [7.5] |
+| slanted, worst $c$ | 6.17 (.04) [below 1] | 6.47 (.02) [1.9] | 6.47 (.02) [3.3] |
+| mean, worst $t$; for the inverse Burr in the second column | 6.85 (.02) [7.4] | 6.95 (.03) [4.5] | none |
+| tail, worst $\zeta$ | 6.80 (.02) [7.6] | 6.95 (.03) [4.7] | 6.94 (.02) [8] |
+| tail, $\zeta=0$ | 6.67 (.03) [5.3] | 6.82 (.03) [3.0] | 6.77 (.02) [5.1] |
+| walls below, worst $d$, only $\mu=0$ | 6.12 (.01) | 6.10 (.01) | 6.11 (.01) |
+
+- *All three.* The law is $\Lambda^{sw}_\mu+\chi^2_1$, and the $\chi^2_1$ is integrated out exactly. The value $7.81$ has size $11.6$ to $11.8$ percent there. Full Burr fits with $n=300$, $na_0w_0=4.25$ and 12000 samples give $9.93$ $(.10)$, and $9.97$ has size $4.9$ $(.2)$ percent.
+- *Slanted.* For the Burr and the ex-Gaussian $c=0$ is the location null and is the worst. Small $c>0$ changes the quantile by less than the error. At $\mu=0$ a positive $c$ adds up to about $.05$, as for [one wall](interest.md#the-gamma).
+- *Tail.* The worst case is the end $\zeta\to-\infty$, which is the width null. Curved nulls in the middle peak at a smaller $\mu$ and stay below it.
+- *Mean.* For the inverse Burr the worst case is $t\to\mu$, again the width. For the transformed gamma it is a small $t$, about $.01\mu$. On the same samples its quantile is $.045$ $(.01)$ above that of the width.
+- *Walls below.* The law $2\Gamma+2(U_{(1)}-d)^+$ decreases in $d$, so $d=0$ is the worst, and the law is that of the pair at $\mu=0$.
+- *Generic lines.* A line in $(S,W)$ is not the null of a mean or a tail probability. Over 11 directions the worst is $6.86$, $6.96$ and $6.96$, about the width. Mixing $S$ or $W$ with $\delta$ gives nothing beyond the error.
+- *Method.* Grids in $\mu$ with step $.5$, separate random numbers for each $\mu$, a cubic through the top, and fresh samples at the maximum. The grids in $c$, $t$ and $\zeta$ are coarse. `check_knee_cutoffs.py --functions` repeats this.
 
 ## Open
 

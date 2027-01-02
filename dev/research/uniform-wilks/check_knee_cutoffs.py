@@ -263,7 +263,8 @@ def mean_curve(f, mu, t, step=0.02):
         return w, t * (gammaln(1 + w / t) - gammaln(1 + mu / t))
     u = np.arange(-14, 45, step)       # W / t = 1 / (1 + e^-u), since S has a pole at W = t
     v, rest = np.append(0, expit(u)), np.append(1, expit(-u))
-    return t * v, t * (-np.log(np.sinc(np.minimum(v, rest))) + np.log(np.maximum(v / rest, 1)) + np.log(np.sinc(mu / t)))
+    s = t * (-np.log(np.sinc(np.minimum(v, rest))) + np.log(np.maximum(v / rest, 1)) + np.log(np.sinc(mu / t)))
+    return t * v, np.where(s < 60 + 5 * mu, s, 1e300)       # U_(1) is of order one, so a larger S has no chance
 
 
 def tail_curve(f, mu, zeta, step=0.02):

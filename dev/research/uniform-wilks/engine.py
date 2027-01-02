@@ -600,8 +600,8 @@ def checks():
             check(f"Lomax at n a = {lam}, {name}: size of {c:.2f}", size(knee("lomax", lam), null, c), p, 4 * np.sqrt(p * (1 - p) / 8000))
 
     # knee-cutoffs.md: s, w and both held, where each is worst, and the cutoff for every function
-    for name, *cells in (("transformed gamma", (4.2, 6.85), (7.6, 6.80), (7.4, 8.37), (7, 9.91)), ("Burr", (2, 6.44), (4.7, 6.95), (4.4, 8.49), (4.2, 9.97)),
-                         ("ex-Gaussian", (3.6, 6.47), (8.1, 6.94), (7.8, 8.50), (7.4, 9.98))):
+    for name, *cells in (("transformed gamma", (4.2, 6.85), (7.6, 6.80), (7.4, 8.37), (7, 9.90)), ("Burr", (2, 6.44), (4.7, 6.95), (4.4, 8.49), (4.2, 9.97)),
+                         ("ex-Gaussian", (3.6, 6.47), (8.1, 6.94), (7.8, 8.50), (7.4, 9.97))):
         for (mu, want), what, null in zip(cells, ("S held", "W held", "both held", "a point"), ([[0, 1, 0]], [[0, 0, 1]], np.eye(3)[1:], "point")):
             check(f"lost knee, {name}, n a w = {mu}, {what}", quantile(Limit(one, lost=(name, mu)), null), want, .02)
     for what, null, want in (("S held", [[0, 1, 0]], 3.84), ("a point", "point", 7.81)):
