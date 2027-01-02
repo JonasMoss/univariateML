@@ -1070,6 +1070,8 @@ public import Asymptotics.Uniform.GammaShape
 public import Asymptotics.Uniform.GammaModel
 public import Asymptotics.Uniform.GammaMoments
 public import Asymptotics.Uniform.GammaMean
+public import Asymptotics.Uniform.GammaNormal
+public import Asymptotics.Uniform.GammaLocal
 public import Asymptotics.Uniform.ExpMoments
 public import Asymptotics.Uniform.ExpFamily
 public import Asymptotics.Uniform.ExpWald
