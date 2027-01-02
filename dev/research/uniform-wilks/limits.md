@@ -77,7 +77,7 @@ with the maximum over the net for $F_n$. So $\log L'\le B$ almost surely. The sa
 
 **How much (S) assumes.** Given (T), (S) is equivalent, along subsequences, to convergence in law of each supremum to the one in the limit experiment. For if the maximum over the nets and the supremum above it have the same limit law, their difference tends to zero. So (S) cannot be weakened, only made easier to check.
 
-The limit of the null is a set of limits of points of the null. This is the continuity problem of the earlier chapters, and (S) for $F_n$ is all that is left of it. Nets must lie **in the null**.
+The limit of the null is a set of limits of points of the null. This is the continuity problem of the earlier chapters, and (S) for $F_n$ is all that is left of it. Nets must lie **in the null**. [Theorem 27](interest.md#any-function-one-limit-per-family) removes it: conditions on the family alone give the limit for every $\varphi$, as long as the limit has no isolated random peaks.
 
 **Corollary (Gaussian limits).** If the limit is Gaussian, $T$ and $F$ correspond to sets $K\supset K_F$ in a Hilbert space and
 $$D_n\Rightarrow\sup_{v\in K}\{2\langle Z,v\rangle-|v|^2\}-\sup_{v\in K_F}\{2\langle Z,v\rangle-|v|^2\}.$$

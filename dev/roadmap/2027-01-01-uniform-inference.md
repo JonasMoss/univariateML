@@ -114,6 +114,66 @@ Next: pivotal families with the lognormal and Weibull means, zero-modified famil
 - *Simulated cutoffs.* Whether simulating $D$ under each null value (a test-inversion bootstrap) has uniform coverage. It can fail where a nuisance parameter is near an edge.
 - *Cutoffs that depend on the data*, such as $c(\hat\rho)$.
 
+## Lean
+
+Scoped 2027-01-02 by reading the statements in our library, the vendored libraries and Mathlib at our pin. Stages 1 and 2 of the order below are done. Of the modules named under *Reuse*, none has been built here yet.
+
+**The main gap.** `Asymptotics` proves limits at a *fixed* truth. Uniform coverage needs truths that move with $n$. `IIDSample P ν` is fine, since $P$ and $\nu$ may differ for each $n$, but the local theorems fix one pair.
+Outside the families only 13 files work with rows, mostly in [Uniform](../lean/Asymptotics/Uniform). They give a [row central limit theorem](../lean/Asymptotics/Uniform/CLT.lean), [coverage over compact parameter sets](../lean/Asymptotics/Uniform/Coverage.lean)
+and likelihood ratio limits for regular exponential families and the Poisson with its mean in a compact subset of $(0,\infty)$. They stop short of every edge in this programme.
+
+**What is there and what is missing**
+
+| Needed | Have | Missing |
+|---|---|---|
+| Cutoff as a supremum over limit laws (Lemma 1) | probability laws on a compact space are compact (Mathlib); portmanteau | done, in [Cutoff](../lean/Asymptotics/Uniform/Cutoff.lean) |
+| Limits are limit experiments (Theorem 26) | finite-dimensional convergence tools | converging together in $[0,\infty]$; the nets. With convergence on the nets assumed this is short |
+| Proposition 1, the Gaussian and Poisson form | Lindeberg for rows; rare cells with moving probabilities; joint laws of edges and scores at a fixed truth | mostly available, see *Reuse*. Still to prove: every subsequential limit has this form, and the mass lost at infinity |
+| Flat faces (Theorems 1, 2, A) | projections on convex sets; the one-face law for a point null; Gaussian measure of planar sectors | the law with a linear null, the angular integral, monotonicity in the distance, $\kappa_N$ |
+| Regular edges, uniformly (Theorems 4, 6) | expansions, localization and cones at a fixed truth; concave maxima on random domains | the same for rows. The concave case is the cheapest |
+| Location models (Theorem 7) | one-dimensional log-concave bounds | $d=1$ is done, in [Location](../lean/Asymptotics/Uniform/Location.lean), as the tail bound. For $d>1$ Prékopa–Leindler, see *Reuse* |
+| Gamma (chapter 9) | bounds for digamma and trigamma; uniqueness of Laplace transforms | the moments of $W$ and a uniform normal limit for the shape. The tail bound of Lemma 1 and the independence of the mean and $W$ are [done](../lean/Asymptotics/Uniform/GammaCorner.lean) |
+| Knees and walls (Theorems 9 to 12) | Poisson windows at a fixed edge law | edge laws that change with $n$, and the knee likelihood as their limit |
+| Finiteness (Theorem 13) | covering numbers, chaining; bracketing, see *Reuse* | the floor argument, and brackets for likelihood ratios in Hellinger distance |
+| Numbers such as 6.85 | interval certificates for deterministic functions | certified bounds on quantiles of suprema of Poisson functionals. Leave these simulated |
+
+**Reuse.** Our two vendored libraries contain much of the general theory at the commits we already pin, so these modules need copying but no porting ([how to add them](../lean/Vendor/README.md)). I read the statements of the modules marked with a star, and only the module descriptions of the others.
+
+| Module | Gives | New files |
+|---|---|---|
+| `PaperLib.Probability.CentralLimitTheorem.TriangularArrayCLT`* | i.i.d. rows in $\mathbb R^d$ converge to a given infinitely divisible law if and only if jump measure, truncated covariance and drift do. Each row has its own probability space | 49 |
+| `PaperLib.Probability.CentralLimitTheorem.BerryEsseen.Rate`* | Berry–Esseen with constant 27 | 31 |
+| `PaperLib.Statistics.Asymptotic.CompositeWilks`* | Wilks with nuisance parameters, for rows, given the quadratic expansions | 20 |
+| `PaperLib.Statistics.Asymptotic.Contiguity.LeCamThird` | contiguity and Le Cam's third lemma | 8 |
+| `PaperLib.Statistics.Sufficiency.Basu`* | Basu's theorem | 3 |
+| `PaperLib.Probability.EmpiricalProcess.{L2Bracketing, SieveMLE}` | $L^2$ and uniform brackets; Shen and Wong's rate for sieve maximum likelihood | 2 and 18 |
+| `TauCeti.MeasureTheory.Integral.PrekopaLeindler.Basic`* | Prékopa–Leindler in $\mathbb R^d$ | 8 |
+| `TauCeti.Probability.Distributions.ChiSquared.Quantile` | the chi-square law and its quantiles | 7 |
+
+Newer TauCeti commits also have Poisson random measures on general spaces and the one-dimensional Lévy–Khintchine theorem, but they use Lean 4.37 or later. The [asymptotic statistics library](https://github.com/junwei-lu/Lean-Asymptotic-Statistical-Theory) of Wei, Zheng, Fang and Lu has contiguity, local asymptotic normality and Donsker theorems under Lean 4.29, so using it means porting. We found no formalized theorem on uniform validity of likelihood ratio sets.
+
+**Technical choices to settle first**
+
+1. *The statistic.* Define $D$ in `ℝ≥0∞` from suprema in `EReal` over the closed model, and require the free supremum to be finite. Otherwise $\infty-\infty$ gets a junk value and a theorem can be true for the wrong reason.
+2. *Measurability.* State size with the measure of the event, which Lean reads as outer measure. Lemma 1 as proved needs measurable $D$, so show that for each model, by a countable dense subset or by lower semicontinuity.
+3. *Uniformity.* State results as $\limsup_n\sup_\theta P_\theta(D>c)\le\alpha$ over the whole parameter space, and reduce to sequences once, in general. No compactness is needed.
+4. *Rows.* Add a row version of the local theorems with the fixed truth as a special case. Do not copy the fixed-truth files.
+5. *Subsequences instead of rates.* The written gamma proof uses Berry–Esseen. The row central limit theorem along subsequences gives the same conclusion with less to import.
+6. *Independence in the gamma.* Basu's theorem is available but needs completeness and sufficiency first. A direct argument is shorter. $W$ is scale invariant, and changing the rate tilts the density by a function of the sum. So $E\{f(W)e^{-sS}\}=Ef(W)\,Ee^{-sS}$ for $s\ge0$, and uniqueness of Laplace transforms gives independence.
+
+**Order**
+
+1. *Foundations, done:* the [definitions and Lemma 1](../lean/Asymptotics/Uniform/Cutoff.lean) and the [statistic](../lean/Asymptotics/Uniform/LikelihoodRatio.lean). An undefined statistic counts as $\infty$, so as a rejection.
+2. *Finite-sample results, done:* the [7.38 bound](../lean/Asymptotics/Uniform/ExpTail.lean) for closed one-parameter exponential families, and [Theorem 7 for $d=1$](../lean/Asymptotics/Uniform/Location.lean). Both hold at every $n$. A point mass at an end of the range is included as a truth; an end without an atom has no density and is not.
+   *Theorem 27, done up to one step:* [any function of the parameters](../lean/Asymptotics/Uniform/AnyFunctionCutoff.lean), [Lemma 2](../lean/Asymptotics/Uniform/Visible.lean) and [Proposition 6](../lean/Asymptotics/Uniform/LevelSet.lean). (H1) is assumed as a coupling. It is constructed when the likelihood depends on the data through a [statistic that converges in law](../lean/Asymptotics/Uniform/AnyFunctionStatistic.lean). Deriving it from hypo-convergence in law in general is open. No family has been put in yet.
+3. *The first whole family, done:* the gamma with both parameters unknown, over every shape and scale. The smallest uniformly valid 95 percent cutoff is $2\log20$ for the [mean](../lean/Asymptotics/Uniform/GammaMean.lean) and the [scale](../lean/Asymptotics/Uniform/GammaScale.lean), and the $\chi^2_1$ quantile for the [shape](../lean/Asymptotics/Uniform/GammaShapeCutoff.lean). The limit laws between the corner and the regular case are not identified in Lean; the cutoffs need only tail bounds.
+4. *Theorem 26* with convergence on nets as a hypothesis, then Theorems 1 and 2 for the geometry.
+5. *Rows for concave likelihoods,* then Gompertz.
+6. *Moving edge laws,* then Theorem 9. Most of the survey's entries at $5.99$ rest on it or on rare counts.
+7. Later: Theorems A, 10 to 13 and 15 to 21.
+
+The [survey](../research/uniform-wilks/survey.md) as a whole is not a target. It is a table of separate claims, many of them guesses, and only rows with a written proof can be formalized.
+
 ## Out of scope for now
 
 Misspecification, dependence, regression, model selection before inference, and sets that are not based on the likelihood. Shortest or optimal sets belong to the [geometry program](../research/geometry/README.md) and [#81](https://github.com/JonasMoss/univariateML/issues/81).
