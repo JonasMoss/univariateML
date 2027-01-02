@@ -67,6 +67,27 @@ contract's default of `1e-10` and choose the work budget for the family's
 search. The fitter derives any starting values from the data and held
 coefficients.
 
+## Aliases
+
+An alias must name the same laws on the same observations, with the same free
+parameters up to a bijection. Names for a shifted, reflected, restricted or extended
+version do not qualify. Ambiguous names were settled as follows, and a name that
+no source settles is left out.
+
+- **Burr:** SciPy's `burr` is type III (Dagum), our `invburr`. Its `burr12` is our `burr`.
+- **Pareto II:** belongs to `pareto2`, which has a free lower endpoint. `lomax` takes only
+  names that say the threshold is zero.
+- **Fréchet:** `frechet` has a free location. The two-parameter law is `invweibull`.
+- **Zipf:** infinite support is `zeta`. The finite version is `zeta` truncated to `[1, N]`.
+- **Generalized Pareto:** actuar uses the name for a beta-prime law. Ours is the
+  extreme-value `gpd`.
+- **Pearson VI:** belongs to `betapr`, not `gb2`, which has an extra power.
+- **Gumbel:** ours is the law of maxima. Wolfram's `GumbelDistribution` is for minima.
+- **Yule:** our `yulesimon` starts at 1. Wolfram's Waring-Yule law starts at 0.
+- **Skew normal and t:** two-piece names belong to `snorm` and `sstd`, Azzalini's to `sn` and
+  `st`. `std` and `sstd` need degrees of freedom above two, so they take no
+  unrestricted Student name.
+
 ## Per-fit certification (`fit`)
 
 The dossier's `fit.certified` describes the method's scope. A C++ result that

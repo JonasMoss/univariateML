@@ -147,6 +147,12 @@ Leave helper coverage blank. The generator checks the qualified theorem
 name and recorded Lean signature against the source and checks that
 each graded key has a corresponding proof row. A full grade promotes
 the written claim to `lean` and supplies its theorem names as evidence.
+In `lean-trunc2.csv` and `lean-trunc4.csv` the failure grades are mostly partial for one
+reason. The theorems classify nonattainment and give the limiting coefficients and law, but
+do not state that the sample likelihood along the path converges to the supremum over the
+joint candidate set, nor convergence in total variation. `regular_window_fit` is also
+partial because it does not cover a lower bound of minus infinity.
+
 Partial evidence is recorded in the `*_lean_partial` fields or the
 `lean_partial` field of a named case. The overview counts full and
 partial-only evidence for the three main questions.

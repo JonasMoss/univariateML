@@ -123,7 +123,7 @@ theorem forces efficiency.
   convolution/LAM theorems. It works with measurable classes and measurable
   selection rather than outer measure; our classes $\{\log p_\theta:\theta\in K\}$,
   continuous in $\theta$, are pointwise-measurable, so we never need outer
-  expectations. Paper: arXiv 2609.04481.
+  expectations.
 - [statopia/statlean4](https://github.com/statopia/statlean4) (no licence):
   bracketing entropy, Donsker, stochastic argmax and Skorokhod argmax, LAN, Le Cam's
   third lemma. Completeness not checked.

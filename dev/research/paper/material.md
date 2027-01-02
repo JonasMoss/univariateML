@@ -318,6 +318,49 @@ results that the paper might present as new. Search logs are in the
 | Student escape to the normal | Lean criterion | Partly known. Hasannasab et al. (2021), Section 3, prove existence with location fixed |
 | Several Cauchy location roots | Classical | Reeds (1985), abstract |
 
+### Prior classifications
+
+A search on 29 November 2026 (70 web searches) found no source that classifies
+attainment, escapes and the full maximizing set by family and by which
+parameters are held. NIST Dataplot is the closest catalogue.
+
+| Family | Prior work | How it compares |
+|---|---|---|
+| GEV, all free | [Zhang and Shaby](https://arxiv.org/abs/2008.06400), Theorem 1.1 and Remark 1 | For true shape above $-1/2$, the local maximum is almost surely the unique global maximum on $-1/2<\xi<n-1$ once $n$ is large. The sample $(0,t^*,1,2-t^*)$ has two global fits on our domain $[-1,1]$. There is no contradiction: one of them is at $-1$. |
+| Skew normal, location and scale held | [Martínez et al.](https://www.idescat.cat/sort/sort321/32.1.3.martinez-etal.pdf), Proposition 3 | Agrees: unique with residuals of both signs, escape in the skew with one sign |
+| Lomax, all free | [Hołyński (2024)](https://repositum.tuwien.at/bitstream/20.500.12708/199484/1/Holynski%20Tomasz%20-%202024%20-%20Statistical%20inference%20based%20on%20empirical%20integral...pdf), section 4.5.5; [Nombebe et al.](https://www.mdpi.com/2079-3197/11/3/44) | Gives the profile and compares methods. The exact existence test and the sample with two global fits were not found. |
+| Generalized gamma, all free | [Lawless (1980)](https://stat.cmu.edu/technometrics/80-89/VOL-22-03/v2203409.pdf), section 2 | Profiles at fixed shape and includes the normal limit. Joint ties were not found. |
+| CMP | [Conditional CMP estimation](https://www.jstage.jst.go.jp/article/tqs/7/3/7_137/_pdf) | Proves uniqueness for another criterion, the conditional likelihood |
+| Ex-Gaussian | [ExGUtils](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2018.00612/full) | Fitting methods only |
+| Hypergeometric, sizes free | [Hodgson et al. (2024)](https://arxiv.org/abs/2402.14220) | Uses a prior and the marginal likelihood |
+| Triangular, endpoints held | [Triangular and polygonal likelihood](https://arxiv.org/abs/1602.03692), section 1; [Hjort (2026)](https://arxiv.org/abs/2611.01030), section 2 | Agrees that the mode can be taken at an observation |
+| Unknown shift | [Cheng and Iles (1983)](https://doi.org/10.1111/j.2517-6161.1983.tb01268.x), abstract | Early account of failed likelihood with a free threshold |
+
+### Machine-checked prior work
+
+A search on 29 November 2026 (Lean, Isabelle, Rocq, HOL Light, Metamath) found no
+machine-checked classification like ours. Individual results exist. Only
+public text and source were read; nothing was rebuilt.
+
+- [Lumenary Scientia](https://scientia.lumenary.academy/en/math/lessons/statistics/):
+  `bernoulli_mle`, the interior case of `binom` with size held. The page calls itself
+  AI-drafted and awaiting human review.
+- [Coretto (2026)](https://arxiv.org/abs/2609.04481): `normalLogLik_unbounded_above`
+  for one observation, the constant-sample failure of `norm`, and consistency of the normal fit.
+- [StatLean](https://github.com/StatLean/Stat-Lean): consistency and asymptotic
+  normality, given a sample maximizer.
+- [LMLExplore](https://github.com/LeanMachineLearning/LMLExplore): exponential-family
+  lemmas that would imply several one-parameter fits.
+- For comparison of methods: [KAPPA](https://arxiv.org/abs/2610.35596),
+  [Statopia](https://arxiv.org/abs/2611.11110),
+  [AutoformBot](https://arxiv.org/abs/2605.29955), the
+  [Isabelle density compiler](https://isa-afp.org/entries/Density_Compiler.html) and
+  [concentration inequalities in Rocq](https://drops.dagstuhl.de/entities/document/10.4230/LIPIcs.ITP.2025.21).
+
+Recheck before a priority claim: Statopia's compiled `MLE` module, whose source was not
+found; Lean Zulip and GitHub code search, which needed a login; and full
+source searches of AFP, Rocq, HOL Light and Metamath.
+
 ### References not carried by a dossier
 
 - Azzalini and Arellano-Valle (2013). *Journal of Statistical Planning and Inference* 143, 419–433.

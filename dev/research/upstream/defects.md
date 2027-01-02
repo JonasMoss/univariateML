@@ -60,5 +60,22 @@ dropped on 2026-10-29.
 | extraDistr 1.10.0.5 | `dslash` cancels near its centre and overflows in the far tails; `pslash` has twice the right slope near the centre and loses both tails; no `qslash` | `extraDistr::pslash(1e-10) - .5` is about 3.99e-11, should be 1.99e-11 |
 | extraDistr 1.10.0.5 | `dbhatt`/`pbhatt` subtract rounded normal CDFs (log density `-Inf`, tails lost); no `qbhatt`; the help shows a CDF that is zero at `mu` | `extraDistr::dbhatt(10, log = TRUE)` is `-Inf`, should be -44.3213 |
 | nakagami 1.1.0 | `pnaka` is positive below the support | `nakagami::pnaka(-1, 2, 3)` is 0.144, should be 0 |
+| extraDistr 1.10.0.5 | `qnsbeta` rounds extreme lower log probabilities to zero | `extraDistr::qnsbeta(-800, 20, 20, log.p = TRUE)` is 0, should be positive |
+| actuar 3.3-7 | `ppoisinvgauss` upper-tail log CDF is `-Inf` | `actuar::ppoisinvgauss(99, 2, 3, lower.tail = FALSE, log.p = TRUE)` is `-Inf`, should be -36.2189 |
 
 nakagami is maintained by the univariateML author.
+
+## Found by reading, not run
+
+These come from source or documentation read in October and November 2026. The packages
+were not installed, so run a reproducer before reporting any of them.
+
+- **tolerance 3.0.0**, `zipfman`: `dzipfman(log = TRUE)` takes the log of an
+  underflowed mass, and `qzipfman` with at least $10^6$ categories can stay at its
+  starting value 1, as for `N = 1e6, s = 1, p = .5`.
+- **RTMBdist**, `pcombinom`: a fractional argument is rounded up in the mask, so
+  `q = .75` includes the mass at 1.
+- **EnvStats**, `ehyper` help: it says that the previous integer is also an
+  estimate whenever the floored ratio is an integer, which always holds. The
+  unfloored ratio $(N+1)x/k$ must be one. With `x = 1`, $N=6$ and $k=2$ the
+  maximum $9/15$ at $m=3$ is unique, against $8/15$ at $m=2$.

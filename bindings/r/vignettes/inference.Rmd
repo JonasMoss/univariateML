@@ -65,6 +65,23 @@ empty matrix; data-free frozen distributions cannot supply covariance.
 Older saved fits without retained observations must be refitted. Keep the
 original fit's coefficients, order and inference attributes intact.
 
+## Influence of single observations
+
+`dfbeta()` gives the change in the estimates when one observation is left out,
+with one row per observation. The default uses the scores and the observed
+information from a single fit. Its cross-product is the sandwich covariance.
+
+```{r influence}
+influence <- dfbeta(fit)
+head(influence, 3)
+all.equal(crossprod(influence), vcov(fit), check.attributes = FALSE)
+```
+
+This is a first-order approximation. It can be poor in small samples and near
+singular members, such as a skew normal close to symmetry.
+`dfbeta(fit, type = "exact")` refits without each observation instead. It also
+covers some fits without a regular covariance, such as the uniform.
+
 ## Errors and conditioning
 
 Availability depends on the family, parameter regime and free subset. For

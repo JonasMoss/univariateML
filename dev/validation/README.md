@@ -877,6 +877,11 @@ python3 dev/validation/cert-replay.py NATIVE DOUBLE --jobs 4 --no-cache
 python3 dev/validation/strict-seam.py native double --jobs 4 --no-cache
 ```
 
+The covers in `cert_replay_covers.py` have negative controls: false claims that
+each replay must reject. Run them after changing that file:
+[gpd, burr, dgamma, ht](../research/evaluations/2026-11-15-replay-covers-2-data/negative-controls.py) and
+[paralogis, invparalogis, slash](../research/evaluations/2026-11-15-replay-covers-3-data/negative-controls.py).
+
 The two SQLite files in `build/strict/` can be removed to reclaim their space.
 The entries of these checks were seeded on the stored baselines of `c167a975`; the
 [report](../research/evaluations/2026-11-13-strict-2-report.md) gives the
