@@ -1,9 +1,9 @@
 # Student t with location, scale and degrees of freedom free
 
-Part of [Uniform Wilks sets](README.md). [Check](check_student_t.py). Written 2027-01-02. Not reviewed.
+Part of [Uniform Wilks sets](README.md). [Check](check_student_t.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
 
-**Status.** Proved: the theorems for $\nu\ge\nu_*$ with a fixed $\nu_*>0$, the same when only the truth is bounded below, the infinite cutoff without a lower bound, and the whole model with known location (which uses [Theorem 9](vanishing-index.md)). The correlations at the edges are computed numerically, so the constants $3.852$ and $4.02$ are numerical.
-Simulated, with a limit law that is derived but not proved: what happens when a lower bound $b/n$ is used and the truth is near it.
+**Status.** Proved: the theorems for $\nu\ge\nu_*$ with a fixed $\nu_*>0$, the same when only the truth is bounded below, the infinite cutoff without a lower bound, and the whole model with known location (which uses [Theorem 9](vanishing-index.md)). The correlations at the edges are computed numerically, so the constants $3.852$, $3.868$ and $4.02$ are numerical.
+Simulated, with a limit law that is derived but not proved: what happens when a lower bound $b/(n-1)$ is used and the truth is near it.
 
 **Answer.** With the density $\frac{c_\nu}\sigma\bigl(1+\frac{(x-\mu)^2}{\nu\sigma^2}\bigr)^{-(\nu+1)/2}$ and the normal law added at $\nu=\infty$:
 
@@ -14,13 +14,13 @@ Simulated, with a limit law that is derived but not proved: what happens when a 
 | $\nu>0$, location free | $\infty$ | $\infty$ | $\infty$ | $\infty$ | undefined | undefined |
 | $\nu\ge1/(n-1)$, truth near the bound | about 8.6 | about 6.9 | 3.84 | | | |
 
-The last row is from simulation and heuristics, the others are theorems. The package restricts $\nu\ge1$ whenever $\mu$ and $\nu$ are both estimated, and drops the restriction when $\mu$ is held. So the first two rows are its two models.
+The last row is from simulation and heuristics, the others are theorems. The package restricts $\nu\ge1$ whenever $\mu$ and $\nu$ are both estimated, and drops the restriction when $\mu$ is held. So the first two rows are its two models. Note that the package's fit with $\mu$ held is therefore not the null fit of the first row, which must keep $\nu\ge1$.
 
 ## Degrees of freedom bounded below
 
 Use $\tau=1/\nu$, and $\theta=(\mu,\log\sigma,\tau)$ with $0\le\tau\le\tau_{\max}=1/\nu_*$. Let $q_p(\tau)$ be the standard quantile. The SD is $\sigma(1-2\tau)^{-1/2}$ for $\tau<\frac12$ and $\infty$ otherwise.
 
-**Theorem (Student, bounded below).** Fix $\nu_*>0$ and let the model be $\nu\in[\nu_*,\infty]$. Uniformly over **all** truths, as $n\to\infty$:
+**Theorem 18 (Student, bounded below).** Fix $\nu_*>0$ and let the model be $\nu\in[\nu_*,\infty]$. Uniformly over **all** truths, as $n\to\infty$:
 
 1. $c^*=3.84$ for $\mu$ and for $\nu$.
 2. For $\sigma$, $c^*=\max\{c(\rho_0),c(\rho_{\max})\}$. Here $c(\rho)$ is the [one-face cutoff](criterion.md#case-2-one-smooth-face), and $\rho_0,\rho_{\max}$ are the correlations of the estimates of $\log\sigma$ and $\tau$ at $\tau=0$ and $\tau=\tau_{\max}$. At the normal law $\rho_0=-2/\sqrt7=-.756$ and $c(\rho_0)=3.852$.
@@ -88,7 +88,7 @@ At truths away from the edges $D\Rightarrow\chi^2_1$ (for an SD, where it is fin
 
 ## No lower bound: the cutoff is infinite
 
-**Theorem (Student, unrestricted).** Let $n\ge3$ and let all $\nu\in(0,\infty]$ be allowed. For **every** truth and every $n$, with probability one the likelihood is unbounded, and $D=\infty$
+**Theorem 19 (Student, unrestricted).** Let $n\ge3$ and let all $\nu\in(0,\infty]$ be allowed. For **every** truth and every $n$, with probability one the likelihood is unbounded, and $D=\infty$
 
 - for $\mu$ and for $\sigma$ at their true values,
 - for $\nu$ if the true value is at least $1/(n-1)$, and for the SD if it is finite.
@@ -109,9 +109,9 @@ This is the three-parameter lognormal again, not a new kind of failure: the infi
 
 ## How low may the bound be?
 
-The proof shows that $1/(n-1)$ is the exact threshold: for untied samples the supremum over $\nu\ge\nu_n$ is finite if $\nu_n\ge1/(n-1)$ and infinite if $\nu_n$ is smaller. A bound that low already repairs everything except truths near it.
+The proof shows that $1/(n-1)$ is the exact threshold: for untied samples the supremum over $\nu\ge\nu_n$ is finite if $\nu_n\ge1/(n-1)$ and infinite if $\nu_n$ is smaller. A bound that low already repairs every truth with $\nu_0$ bounded below. Truths with $\nu_0\to0$ are the subject of the next section.
 
-**Theorem (Student, moving bound).** Fit over $\nu\ge\nu_n$, where $\nu_n\ge1/(n-1)$ and $\nu_n\to0$. Uniformly over truths with $\nu_0\ge\nu_*$, for any fixed $\nu_*>0$, the smallest valid cutoffs are $3.84$ for $\mu$, $\nu$ and the SD, $3.852$ for $\sigma$, and the normal-edge values for quantiles.
+**Theorem 20 (Student, moving bound).** Fit over $\nu\ge\nu_n$, where $\nu_n\ge1/(n-1)$ and $\nu_n\to0$. Uniformly over truths with $\nu_0\ge\nu_*$, for any fixed $\nu_*>0$, the smallest valid cutoffs are $3.84$ for $\mu$, $\nu$ and the SD, $3.852$ for $\sigma$, and the normal-edge values for quantiles.
 
 *Proof.* Only Step 1 needs an addition: fits with $\nu<\nu_1$ lose by order $n$ if the constant $\nu_1$ is small. Since $B(\frac12,y)\ge1/y$, $k_\nu\le\nu/2$. Let $d_i=|x_i-\mu|$. By (2)
 $$\sum\log f(x_i)\le n\log\frac{\nu_1}2+G,\qquad G=n\nu\log w-(1+\nu)\sum\log\max(w,d_i).$$
@@ -123,12 +123,12 @@ Hence $\sum\log f(x_i)\le n(\log\nu_1+C')$, which is below the truth's $-Cn$ for
 
 ## Truths near the bound
 
-This section is a derivation without proof, checked by simulation. Let $n\nu_0\to\lambda$ and $\nu_n=b/n$ with $b\ge1$, $\lambda\ge b$. Measure in units of $\sigma\sqrt{\nu_0}$. By (2), $n$ times the density is about $\lambda/(2\sqrt{1+u^2})$. So near the centre the observations look like $u_i=\sinh v_i$, where the $v_i$ are a Poisson process on the line with **constant** rate $\lambda/2$. The index is learned from all $n$ observations at rate $\sqrt n$, as in Theorem 9, and the rest of the likelihood tends to
+This section is a derivation without proof, checked by simulation. Let $n\nu_0\to\lambda$ and $\nu_n=b/(n-1)$ with $b\ge1$, $\lambda\ge b$. A bound of $1/n$ would be too low. Measure in units of $\sigma\sqrt{\nu_0}$. By (2), $n$ times the density is about $\lambda/(2\sqrt{1+u^2})$. So near the centre the observations look like $u_i=\sinh v_i$, where the $v_i$ are a Poisson process on the line with **constant** rate $\lambda/2$. The index is learned from all $n$ observations at rate $\sqrt n$, as in Theorem 9, and the rest of the likelihood tends to
 $$L_\lambda(m,w)=\lambda\log w-\frac12\sum_i\log\frac{w^2+(u_i-m)^2}{1+u_i^2}.$$
 $D_\mu$ and $D_\sigma$ tend to twice the difference of the supremum of $L_\lambda$ and its supremum at $m=0$ or at $w=1$.
 
 - At $m=u_i$ and $w\to0$, $L_\lambda$ behaves like $(\lambda-1)\log w$. So the supremum is infinite for $\lambda<1$, **even with $\nu$ known**, and finite for $\lambda\ge1$. Two points at a small distance $d$ give a gain $(2-\lambda)\log(1/d)$ when $\lambda<2$, which has an exponential tail.
-- So the cutoff does not grow to infinity as the bound falls. It stays finite down to the threshold and then jumps.
+- This suggests that the cutoff does not grow to infinity as the bound falls, but stays finite down to the threshold and then jumps.
 
 Limit law, 40000 samples per row; percent rejected and 95 percent quantile. The standard error is about $.1$ for a size of 5 percent and $.05$ for a quantile. These numbers come from a faster version of the search than the one in the check, which reproduces them with fewer samples.
 
@@ -143,7 +143,7 @@ Limit law, 40000 samples per row; percent rejected and 95 percent quantile. The 
 | 12 | 6.1 | 1.9 | 4.22 | 5.3 | 1.5 | 3.92 |
 | 40 | 5.4 | 1.6 | 3.95 | 5.2 | 1.4 | 3.91 |
 
-So with the bound $\nu\ge b/n$ the cutoff for $\mu$ should be the quantile at $\lambda=b$: about $8.6$ for $b=1$, $6.2$ for $b=2$, and close to $3.84$ when $b$ is large. The value $5.99$ is **not** enough at small $b$. Here the **location** is the hard parameter.
+So with the bound $\nu\ge b/(n-1)$ the cutoff for $\mu$ should be the quantile at $\lambda=b$: about $8.6$ for $b=1$, $6.2$ for $b=2$, and close to $3.84$ when $b$ is large. The value $5.99$ is **not** enough at small $b$. Here the **location** is the hard parameter.
 
 **Full fits** of all three parameters with $\nu\ge1/(n-1)$, $n=100$, 1200 samples per row (standard error about $.6$ at 5 percent, $.3$ for a quantile). Starts are at every observation and midpoint, with widths set by the distances to other observations.
 
@@ -156,7 +156,7 @@ So with the bound $\nu\ge b/n$ the cutoff for $\mu$ should be the quantile at $\
 
 ## Location known
 
-**Theorem (Student, known location).** Let $\mu$ be known and $\nu\in(0,\infty]$ free. Over the whole model the smallest valid cutoffs are $5.99$ for $\sigma$ and $3.84$ for $\nu$ and the SD. For a quantile with fixed $p\ne\frac12$ it is the one-face cutoff at the normal law, with the location held.
+**Theorem 21 (Student, known location).** Let $\mu$ be known and $\nu\in(0,\infty]$ free. Over the whole model the smallest valid cutoffs are $5.99$ for $\sigma$ and $3.84$ for $\nu$ and the SD. For a quantile with fixed $p\ne\frac12$ it is the one-face cutoff at the normal law, with the location held.
 
 *Proof.* Take $\mu=0$ and $Z=\log|X|$. By (2), with $s=\log(\sigma\sqrt\nu)$ and $a=\nu$, $Z-s$ has density
 $$2k_a\,e^{-ay-r_a(y)},\qquad r_a(y)=\frac{a+1}2\log(1+e^{-2y}).$$
@@ -178,7 +178,7 @@ The same bounds at the maximizer of $\ell_{a_0}$, with $a$ solved from the null 
 *$\nu_0\to\nu^*>0$.* Repeat the proof above without the location. In Step 1 fits with $\nu<\nu_1$ now need no lower bound: with $\mu=0$ fixed, $G$ increases in $w$ up to $d_{(1)}=\min|x_i|$, which exceeds $n^{-3}$ with probability tending to one, and the bound follows with $d_{(1)}$ in place of $d_{(2)}$. The only edge is $\tau=0$. The gradient of $\log\{\sigma q_p(\tau)\}$ is $(1,q_p'/q_p)$, independent of the edge normal.
 For $\sigma$ the cutoff needed here is $3.852<5.99$. $\square$
 
-At the normal law the 95% and 99% quantiles have $\rho=-.09$ and $.57$, hence $3.841$ and $3.842$; the 99.9% quantile has $.88$ and needs $3.90$.
+At the normal law the 95% and 99% quantiles have $\rho=-.08$ and $.57$, hence $3.841$ and $3.842$; the 99.9% quantile has $.88$ and needs $3.90$.
 
 ## Simulation
 
@@ -191,13 +191,12 @@ Full fits over $\nu\ge1$ at $n=200$, 2000 samples per row, two starts that alway
 | 5 | 5.1 | 5.9 | 6.0 | 6.3 | 5.9 | 6.2 |
 | 1 | 5.0 | 5.2 | 1.9 | | 6.5 | 6.6 |
 
-On an edge the limit for $\nu$ is $2.5$. The remaining excess over the limits, about one point at most, is a finite-sample effect that the theorem does not control.
+On an edge the limit for $\nu$ is $2.5$. The remaining differences from the limits, up to about $1.5$ points either way, are finite-sample effects that the theorem does not control.
 With known location, $n=20$ and $n\nu_0=.5$, the scale is rejected $9.9$ percent of the time by $3.84$ and $3.7$ percent by $5.99$.
 
 ## Open
 
-- A proof of the limit law $L_\lambda$, and of a finite uniform cutoff for $\nu\ge b/n$. The hard part is compactness: with a free location the likelihood has a peak at every cluster of points, and the counting in [Theorem 10](lost-knee.md#a-finite-cutoff) has to include them.
+- A proof of the limit law $L_\lambda$, and of a finite uniform cutoff for $\nu\ge b/(n-1)$. The hard part is compactness: with a free location the likelihood has a peak at every cluster of points, and the counting in [Theorem 10](lost-knee.md#a-finite-cutoff) has to include them.
 - Truths with $\nu_0\to0$ and $n\nu_0\to\infty$. The table suggests that they are regular.
-- Explicit error bounds for the correlations at the Cauchy law, which are computed by quadrature.
 - Finite-$n$ worst coverage for $\nu\ge1$.
 - Skew t, where the normal edge is singular at zero slant.

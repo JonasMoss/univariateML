@@ -5,8 +5,10 @@
 3. Limit law for n*nu0 -> lam: log-uniform points, a location and a width.
 4. Full fits with nu >= 1/(n-1) at small nu0, fits with known location, and the collapse without a floor.
 Parts 3 and 4 share the search routine and nothing else.
+--limit prints the large table of the limit law instead (about six core minutes).
 """
 import os
+import sys
 from multiprocessing import Pool
 
 for name in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
@@ -56,6 +58,14 @@ def info(tau):
     w = np.exp(c - .5 * (1 + tau) * g) * np.cosh(v) * h
     s = scores(x, tau)
     return (s * w) @ s.T
+
+
+def faces_known():
+    print("location known, normal law: correlation and 95% cutoff")
+    for p in (.95, .99, .999):
+        J, g = np.linalg.inv(info(0)[1:, 1:]), np.array([quantile(p, 0), dquantile(p, 0)])
+        r = g @ J[:, 1] / np.sqrt(g @ J @ g * J[1, 1])
+        print(f"  q{100 * p:g} rho {r:.3f} cutoff {brentq(lambda c: one_face(r, c) - .05, 3, 5):.3f}")
 
 
 def quantile(p, tau):
@@ -230,11 +240,11 @@ def logk(nu):
 class Full:
     """Log-likelihood of n observations, nu >= floor maximized out or tied to w."""
 
-    def __init__(self, x, floor):
-        self.x, self.n, self.floor = x, len(x), floor
+    def __init__(self, x, floor, far=0):
+        self.x, self.n, self.floor, self.far = x, len(x), floor, far  # far: sum of log|x| beyond the cap
 
     def A(self, m, lw):
-        return .5 * np.log(np.exp(2 * lw)[..., None] + (self.x - m[..., None])**2).sum(-1)
+        return self.far + .5 * np.log(np.exp(2 * lw)[..., None] + (self.x - m[..., None])**2).sum(-1)
 
     def free(self, m, lw):
         A = self.A(m, lw)
@@ -301,16 +311,17 @@ def statistics(x, model, nu=None, cut=1e4, centred=False):
     zero = climb(model.free, np.stack([0 * g, g], 1), w_of, (0, .3))
     full = zero if centred else climb(model.free, starts(x, cut), w_of, (.5, .5))
     m = np.sinh(np.arange(-5, 5.01, .1))
+    obs = x[np.abs(x) < cut]  # with the width held there can be a peak of that width at any observation
     if nu is None:
-        p = np.stack([m, 0 * m], 1)
-        unit = climb(model.free, p, lambda p: .1 * np.sqrt(1 + p[:, 0]**2), (1, 0))
+        m = np.concatenate([m, obs, obs - .7, obs + .7])
+        unit = climb(model.free, np.stack([m, 0 * m], 1), lambda p: np.minimum(.1 * np.sqrt(1 + p[:, 0]**2), .5), (1, 0), keep=12)
         one = float(model.free(np.zeros(1), np.zeros(1))[0])
     else:
         l0 = np.log(nu)
-        m2, l2 = np.meshgrid(m * np.sqrt(np.exp(l0)), l0 + np.arange(-3, 3.1, .5) / np.sqrt(len(x)) * 1.2)
         s = np.sqrt(np.exp(l0))
-        sc = lambda p: .1 * np.sqrt(s * s + p[:, 0]**2)
-        unit = climb(model.unit, np.stack([m2.ravel(), l2.ravel()], 1), sc, (1, .5 / np.sqrt(len(x))))
+        m2, l2 = np.meshgrid(np.concatenate([m * s, obs, obs - .7 * s, obs + .7 * s]), l0 + np.arange(-3, 3.1, .5) / np.sqrt(len(x)) * 1.2)
+        sc = lambda p: np.minimum(.1 * np.sqrt(s * s + p[:, 0]**2), .5 * s)
+        unit = climb(model.unit, np.stack([m2.ravel(), l2.ravel()], 1), sc, (1, .5 / np.sqrt(len(x))), keep=12)
         z = l0 + np.linspace(-4, 4, 33) / np.sqrt(len(x)) * 1.2
         one = climb(model.unit, np.stack([0 * z, z], 1), sc, (0, .25 / np.sqrt(len(x))))
     full = max(full, zero, unit)
@@ -338,7 +349,7 @@ def small(job):
         z = rng.standard_normal(n)
         lx = np.log(np.abs(z)) + .5 * (np.log(nu) - lc)
         x = np.sign(z) * np.exp(np.minimum(lx, 300))
-        out.append(statistics(x, Full(x, 1e-5 if centred else 1 / (n - 1)), nu, centred=centred))
+        out.append(statistics(x, Full(x, 1e-5 if centred else 1 / (n - 1), np.maximum(lx - 300, 0).sum()), nu, centred=centred))
     return np.array(out)
 
 
@@ -357,7 +368,14 @@ def line(d):
 
 
 if __name__ == "__main__":
+    if "--limit" in sys.argv:
+        with Pool(4) as pool:
+            for lam in (1.0001, 1.2, 1.5, 2, 3, 5, 12, 40):
+                d = np.concatenate(pool.map(limit, [(lam, 500, (7, int(100 * lam), s)) for s in range(20 if lam < 10 else 4)], 1))
+                print(f"lam={lam}:", line(d[:, :2]), f"(min {d.min():.0e})", flush=True)
+        sys.exit()
     faces()
+    faces_known()
     collapse()
     IT = np.array([info(t) for t in GRID])
     a = [(n, t, 2000, 1, IT) for n, t in ((200, 0), (200, .05), (200, .2), (200, 1))]
