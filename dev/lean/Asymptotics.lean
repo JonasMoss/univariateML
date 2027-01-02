@@ -1071,6 +1071,7 @@ public import Asymptotics.Uniform.GammaModel
 public import Asymptotics.Uniform.GammaMoments
 public import Asymptotics.Uniform.GammaMean
 public import Asymptotics.Uniform.GammaNormal
+public import Asymptotics.Uniform.GammaScale
 public import Asymptotics.Uniform.GammaLocal
 public import Asymptotics.Uniform.GammaShapeCutoff
 public import Asymptotics.Uniform.ExpMoments

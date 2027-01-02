@@ -185,28 +185,16 @@ theorem valid_mean : Valid sampleLaw (stat fun q ↦ q.1 * q.2) 20⁻¹
 
 /-! ## The corner `n α → 0` -/
 
-/-- A lower bound for the tail of the known-shape statistic. The factor tends to one with `l`. -/
+/-- A lower bound for the lower tail of `r`. The factor tends to one with `l`. -/
 private theorem le_gamma_tail {l c : ℝ} (hl : 0 < l) (hc : 0 ≤ c) :
     ENNReal.ofReal (Real.exp (l * Real.log l - 2 * l) / Real.Gamma (l + 1) *
-      Real.exp (-c / 2)) ≤ gammaMeasure l l {r | c < 2 * l * h r} := by
+      Real.exp (-c / 2)) ≤ gammaMeasure l l (Ioc 0 (Real.exp (-1 - c / (2 * l)))) := by
   set s := Real.exp (-1 - c / (2 * l)) with hs
   have hs0 : 0 < s := Real.exp_pos _
   have hs1 : s ≤ 1 := Real.exp_le_one_iff.mpr (by
     have : 0 ≤ c / (2 * l) := by positivity
     linarith)
   have hG := Real.Gamma_pos_of_pos hl
-  have hsub : Ioc 0 s ⊆ {r | c < 2 * l * h r} := by
-    intro r hr
-    have h1 := Real.log_le_log hr.1 hr.2
-    rw [hs, Real.log_exp] at h1
-    have h2 : c / (2 * l) < h r := by
-      have := hr.1
-      unfold h
-      linarith
-    rw [div_lt_iff₀ (by positivity)] at h2
-    change c < 2 * l * h r
-    linarith
-  refine le_trans ?_ (measure_mono hsub)
   rw [gammaMeasure, withDensity_apply _ measurableSet_Ioc]
   have hi : IntegrableOn (fun r : ℝ ↦ r ^ (l - 1)) (Ioc 0 s) := by
     rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le hs0.le]
@@ -260,13 +248,14 @@ private theorem tendsto_corner_factor :
   rw [div_one] at h3
   exact h3
 
-/-- **The corner.** Along truths with `n α → 0` the known-shape statistic exceeds `c` with
-probability at least `exp (-c / 2)` in the limit, while the fitted shape is relatively
-consistent. -/
-theorem eventually_lt_corner {p : ℕ → Truth}
+/-- **The corner.** Along truths with `n α → 0` the sample mean over the true mean is below
+`exp (-1 - c / (2 n α))` with probability at least `exp (-c / 2)` in the limit, while the fitted
+shape is relatively consistent. -/
+theorem eventually_lt_corner_ratio {p : ℕ → Truth}
     (hp : Tendsto (fun n : ℕ ↦ n * (p n).1.1) atTop (𝓝 0)) {c η : ℝ} (hc : 0 ≤ c) (hη : 0 < η)
     {b : ℝ≥0∞} (hb : b < ENNReal.ofReal (Real.exp (-c / 2))) :
-    ∀ᶠ n in atTop, b < sampleLaw n (p n) {x | c < 2 * (n * (p n).1.1) * h (ratio (p n) x) ∧
+    ∀ᶠ n in atTop, b < sampleLaw n (p n)
+      {x | ratio (p n) x ∈ Ioc 0 (Real.exp (-1 - c / (2 * (n * (p n).1.1)))) ∧
       |(p n).1.1 / shape (logRatio x) - 1| < η} := by
   have h1 : Tendsto (fun n : ℕ ↦ ENNReal.ofReal
       (Real.exp (n * (p n).1.1 * Real.log (n * (p n).1.1) - 2 * (n * (p n).1.1)) /
@@ -283,13 +272,30 @@ theorem eventually_lt_corner {p : ℕ → Truth}
   refine h2.trans_le ?_
   have hn' : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
   have hl : 0 < n * (p n).1.1 := mul_pos hn' (p n).shape_pos
-  have hm : MeasurableSet {r | c < 2 * (n * (p n).1.1) * h r} :=
-    measurableSet_lt measurable_const (by fun_prop)
   have h3 := le_gamma_tail hl hc
-  rw [← map_ratio (p n) (show 0 < n by omega), Measure.map_apply (by fun_prop) hm] at h3
+  rw [← map_ratio (p n) (show 0 < n by omega),
+    Measure.map_apply (by fun_prop) measurableSet_Ioc] at h3
   refine (tsub_le_tsub h3 (measure_inv_shape_le (p n) hn hη)).trans ?_
   refine (le_measure_sdiff).trans (measure_mono fun x hx ↦ ?_)
   exact ⟨hx.1, not_le.mp hx.2⟩
+
+/-- On the same event the known-shape statistic exceeds `c`. -/
+theorem eventually_lt_corner {p : ℕ → Truth}
+    (hp : Tendsto (fun n : ℕ ↦ n * (p n).1.1) atTop (𝓝 0)) {c η : ℝ} (hc : 0 ≤ c) (hη : 0 < η)
+    {b : ℝ≥0∞} (hb : b < ENNReal.ofReal (Real.exp (-c / 2))) :
+    ∀ᶠ n in atTop, b < sampleLaw n (p n) {x | c < 2 * (n * (p n).1.1) * h (ratio (p n) x) ∧
+      |(p n).1.1 / shape (logRatio x) - 1| < η} := by
+  filter_upwards [eventually_lt_corner_ratio hp hc hη hb, eventually_gt_atTop 0] with n h1 hn
+  refine h1.trans_le (measure_mono fun x ⟨hx, h2⟩ ↦ ⟨?_, h2⟩)
+  have hl : 0 < n * (p n).1.1 := mul_pos (by exact_mod_cast hn) (p n).shape_pos
+  have h3 := Real.log_le_log hx.1 hx.2
+  rw [Real.log_exp] at h3
+  have h4 : c / (2 * (n * (p n).1.1)) < h (ratio (p n) x) := by
+    have := hx.1
+    unfold h
+    linarith
+  rw [div_lt_iff₀ (by positivity)] at h4
+  linarith
 
 /-- Truths in the corner. -/
 @[expose] noncomputable def cornerTruth (n : ℕ) : Truth :=
