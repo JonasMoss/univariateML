@@ -2,6 +2,7 @@
 #include "../../core/libm.hpp"
 #include "dpqr.hpp"
 #include "../gh/likelihood.hpp"
+#include "limits.hpp"
 #include "../../core/maximizer_set.hpp"
 #include "../../core/stop_detail.hpp"
 #include "../../core/work_budget.hpp"
@@ -10,7 +11,7 @@ namespace cppunivariate {
 
 enum class VgStatus {
   Ok, Unbounded, InvalidInput, InvalidArgument, Unresolved,
-  IterationFailure, NumericalFailure, Budget, GammaLimit, ExponentialLimit
+  IterationFailure, NumericalFailure, Budget, GammaLimit, ExponentialLimit, NormalLimit
 };
 
 struct VgResult {
@@ -254,6 +255,11 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
         return fail(VgStatus::Budget,OutcomeReason::None);
     } else locations.push_back(mu);
 
+    // Finite fits compete with the limits listed in the dossier. Beside a
+    // limit that finite laws improve, start one more search.
+    const auto limit=vg_detail::best_limit(x,lambda,alpha,beta,mu);
+    const g::Real limit_value=limit.ll/n+std::log(unit);   // per observation
+
     g::Search search;
     g::Real witness=-INFINITY;
     double knot=NAN;
@@ -293,7 +299,26 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
       }
       if (knots && search.value>before) knot=location;
     }
+    if (limit.improvable) {
+      const g::Real l=limit.coef[1],rate=limit.coef[2]*unit;
+      const int side=limit.model==StopModel::TranslatedGamma ? 1 : -1;
+      for (g::Real ratio:{4,32}) {
+        const g::Real a=rate*(1+ratio)/2,b=side*rate*(ratio-1)/2;
+        const g::Real m=(limit.coef[0]-center)/unit+(active[4] ? side*l/(ratio*rate) : 0);
+        const g::Point p{{l,a,b,0,m}};
+        if (g::interior(p,true)) search.run(y,p,active,std::max(tol,1e-12),cap);
+      }
+    }
     r.iterations=search.iterations;
+    const auto reached=std::max(search.value,search.witness);
+    if (!limit.coef.empty() && limit_value>reached+1e-12*(1+std::abs(reached))) {
+      if (limit.improvable) return fail(VgStatus::Unresolved,OutcomeReason::Unresolved);
+      r.stop_detail=limit_detail(limit.coef,limit.ll,limit.model);
+      if (r.stop_detail.candidates.empty()) return r;
+      r.status=limit.model==StopModel::Norm ? VgStatus::NormalLimit : VgStatus::GammaLimit;
+      r.decision=FitOutcome::limit(false);
+      return r;
+    }
     if (!std::isfinite(search.value)) {
       if (search.exhausted) return fail(VgStatus::IterationFailure,OutcomeReason::NoConvergence);
       return fail(VgStatus::Unresolved,OutcomeReason::Unresolved);
