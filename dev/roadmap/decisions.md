@@ -18,6 +18,10 @@ Finished roadmap notes were removed on 2026-12-31; entries that cite one as "in 
 - **`model_select` leaves out families that cannot fit with the given holds.**
   `select: {default: false}` is now only for the three teaching examples, and no
   longer for g-and-k and g-and-h, which are tried once a hold allows a fit.
+- **Influence is a method for `stats::dfbeta`, and scores stay internal** (Jonas,
+  [#183](https://github.com/JonasMoss/univariateML/issues/183)). The default is the infinitesimal jackknife, which shares its
+  checks with `vcov()`. It never falls back to refits; `type = "exact"` asks for
+  them. This adds no public name. An `estfun` waits for a use.
 
 ## 2027-01-01
 

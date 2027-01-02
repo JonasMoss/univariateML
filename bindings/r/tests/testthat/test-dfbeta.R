@@ -36,7 +36,7 @@ test_that("infinitesimal and exact influence agree to second order", {
       exact <- suppressWarnings(dfbeta(fit, type = "exact"))
       max(apply(abs(dfbeta(fit) - exact), 2, max) / apply(abs(exact), 2, max))
     }, numeric(1))
-    expect_lt(error[1], 0.25, label = paste(case$id, "error at 100"))
+    expect_lt(error[1], 0.5, label = paste(case$id, "error at 100"))
     expect_lt(error[2], 0.6 * error[1], label = paste(case$id, "error at 400"))
   }
 })

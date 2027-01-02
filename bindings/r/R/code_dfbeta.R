@@ -8,9 +8,14 @@
 #' \eqn{s_i} is the score of observation \eqn{i} and \eqn{H} is the observed
 #' information of the sample. This is the infinitesimal jackknife. Its error is
 #' of order \eqn{n^{-2}}, while the change itself is of order \eqn{n^{-1}}. In small
-#' samples the error can be a large part of the change, above all for extreme
-#' observations. It is available for the same fits as [vcov()][vcov.univariateML]
-#' and stops otherwise. Its cross-product is the sandwich covariance.
+#' samples the error can be as large as the change, above all for extreme
+#' observations and heavy tails. Near a singular member, such as [mlsn()] near
+#' symmetry, it can stay large with thousands of observations. Compare with
+#' the exact type when the individual values matter.
+#'
+#' The infinitesimal type is available for the same fits as
+#' [vcov()][vcov.univariateML] and stops otherwise. Its cross-product is the
+#' sandwich covariance.
 #'
 #' The exact type refits the model once for each distinct observation, with the
 #' same coefficients held and the same modification or truncation. It needs

@@ -17,6 +17,9 @@ zero = "inflated", pi = 0.3)` a zero-inflated Poisson probability. Each
 entry also says which fits can exist for given holds (`can_fit`) and which
 parameters move the support (`support_parameters`). See `?ml_distributions`.
 
+`dfbeta()` gives the influence of each observation on the estimates, from one
+fit or, with `type = "exact"`, from refits without each observation.
+
 ## Migrating from CRAN 1.5.0
 
 * Building the package now requires C++17, Rcpp and BH. R must be at
