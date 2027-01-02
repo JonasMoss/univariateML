@@ -123,6 +123,44 @@ inline SasResult sas_mle(span x,double mu=NAN,double sigma=NAN,double epsilon=NA
       search.run(y,{{m,std::log(b),e,d}},free,std::max(tol,1e-12),cap);
       if (shapes && std::isfinite(search.value)) break;
     }
+    if (!constant && free[0] && free[1] && free[2] && !free[3]) {
+      // Compare with the limits at a location outside the data. Before one
+      // wins, search from finite points beside it and probe nearer ones.
+      const auto reached=[&] { return std::max(search.value,search.witness); };
+      // Without a finite fit, a search that drifted into the limit may equal it
+      // to rounding.
+      const auto above=[&](double ll) {
+        const s::Real slack=1e-12*(1+std::abs(reached()));
+        return ll/x.size()>reached()+(std::isfinite(search.value) ? slack : -slack);
+      };
+      const bool exhausted=search.exhausted;
+      std::array<s::LocationLimit,2> sides{{s::location_limit(y,delta,1),s::location_limit(y,delta,-1)}};
+      for (const auto& side:sides) if (above(side.ll)) {
+        for (s::Real ratio:{.3L,.03L})
+          search.run(y,side.finite(ratio,delta),free,std::max(tol,1e-12),std::min(cap,40));
+        for (s::Real ratio:{1e-2L,1e-3L}) {
+          const s::Real value=s::evaluate(y,side.finite(ratio,delta),false).value;
+          if (std::isfinite(value)) search.witness=std::max(search.witness,value);
+        }
+      }
+      search.exhausted=exhausted;
+      const auto& best=sides[sides[1].ll>sides[0].ll];
+      if (above(best.ll)) {
+        r.iterations=search.iterations;
+        const s::Real edge=best.sign>0 ? y.front() : y.back();
+        const double threshold=center+unit*best.threshold;
+        const double datum=center+unit*edge;
+        if (!(std::abs(std::abs(s::Real(datum)-threshold)-unit*best.gap)<=1e-6*unit*best.gap))
+          return fail(SasStatus::NumericalFailure,OutcomeReason::Conditioning);
+        r.stop_detail=limit_detail({threshold,double(best.offset+std::log(s::Real(unit))),1/delta},
+            double(best.ll-x.size()*std::log(s::Real(unit))),
+            best.sign>0 ? StopModel::TranslatedExpAsinh : StopModel::ReflectedExpAsinh);
+        if (r.stop_detail.candidates.empty()) return r;
+        r.status=SasStatus::LogAsinhLimit;
+        r.decision=FitOutcome::limit(false);
+        return r;
+      }
+    }
     r.iterations=search.iterations;
     if (!std::isfinite(search.value)) {
       if (search.exhausted) return fail(SasStatus::IterationFailure,OutcomeReason::NoConvergence);

@@ -141,4 +141,76 @@ struct Boundary {
   }
 };
 
+// The log-distance limits with a free location strictly outside the data. They
+// need a free scale and epsilon; delta is held. In units of standardized data.
+struct LocationLimit {
+  double ll=-INFINITY;       // log likelihood in sample units
+  Real threshold=NAN, gap=NAN, offset=NAN;
+  int sign=1;
+
+  // Finite parameters approaching the limit as ratio tends to zero.
+  std::array<Real,4> finite(Real ratio,Real delta) const {
+    const Real scale=gap*ratio;
+    return {{threshold,std::log(scale),sign*delta*(std::log(2/scale)+offset),delta}};
+  }
+};
+
+inline LocationLimit location_limit(const std::vector<Real>& y,Real delta,int sign) {
+  LocationLimit r;
+  r.sign=sign;
+  const std::size_t n=y.size();
+  Real edge=INFINITY,far=-INFINITY;
+  for (auto v:y) {edge=std::min(edge,sign*v); far=std::max(far,sign*v);}
+  const Real range=far-edge;
+  if (!(range>0)) return r;
+  std::vector<Real> d(n),logs(n);
+  for (std::size_t i=0;i<n;++i) d[i]=(sign*y[i]-edge)/range;
+  Real offset=0,slope=0;
+  // Profile value at log gap s. The slope is that of the value in the gap.
+  const auto profile=[&](Real s) {
+    const Real gap=std::exp(s);
+    for (std::size_t i=0;i<n;++i) logs[i]=std::log1p(d[i]/gap);
+    Real lo=0,hi=std::log1p(1/gap);
+    for (int i=0;i<80 && hi-lo>Real(1e-15)*hi;++i) {
+      const Real mid=(lo+hi)/2;
+      Real total=0;
+      for (auto v:logs) total+=kernel_slope((v-mid)*delta);
+      if (total>0) lo=mid;
+      else hi=mid;
+    }
+    offset=(lo+hi)/2;
+    Real value=0;
+    slope=0;
+    for (std::size_t i=0;i<n;++i) {
+      const Real u=(logs[i]-offset)*delta;
+      value+=log_kernel(std::sinh(u))-half_log_tau+std::log(delta)-logs[i]-s;
+      slope-=(1+delta*kernel_slope(u))/(d[i]+gap);
+    }
+    return std::isfinite(value) ? value : Real(-INFINITY);
+  };
+  Real best=-INFINITY,at=0;
+  const Real step=.25;
+  const int low=-80,high=48;
+  int found=low;
+  for (int i=low;i<=high;++i) {
+    const Real v=profile(i*step);
+    if (v>best) {best=v; found=i;}
+  }
+  if (!std::isfinite(best) || found==low || found==high) return r;
+  Real lo=(found-1)*step,hi=(found+1)*step;
+  for (int i=0;i<70;++i) {
+    const Real mid=(lo+hi)/2;
+    profile(mid);
+    if (slope>0) lo=mid;
+    else hi=mid;
+  }
+  at=(lo+hi)/2;
+  best=profile(at);
+  r.ll=double(best-n*std::log(range));
+  r.gap=std::exp(at)*range;
+  r.threshold=sign*(edge-r.gap);
+  r.offset=offset+at+std::log(range);
+  return r;
+}
+
 } } // namespace cppunivariate::sas_detail

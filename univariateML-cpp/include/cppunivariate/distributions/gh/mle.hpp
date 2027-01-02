@@ -222,16 +222,31 @@ inline GhResult gh_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
       // again from finite points beside it.
       const auto rivals=g::rivals(x,y,center,unit,lambda,alpha,beta,delta,mu);
       const auto level=[&](const g::Rival& v) { return v.law.ll/n+std::log(unit); };
+      // Without a finite fit, a search that drifted into the limit may equal it
+      // to rounding.
+      const auto above=[&](const g::Rival& v) {
+        const g::Real slack=1e-12*(1+std::abs(reached()));
+        return level(v)>reached()+(std::isfinite(search.value) ? slack : -slack);
+      };
       const g::Rival* best=nullptr;
+      // A converging search takes a few steps from here. Others drift to a limit.
+      const int restart_cap=std::min(cap,40);
+      const bool exhausted=search.exhausted;
       for (const auto& v:rivals) {
-        if (!(level(v)>reached()+1e-12*(1+std::abs(reached())))) continue;
+        if (!above(v)) continue;
         for (auto start:v.starts) {
           if (!free[4]) start[4]=(mu-center)/unit;
-          if (g::interior(start)) search.run(y,start,free,std::max(tol,1e-12),cap);
+          if (g::interior(start)) search.run(y,start,free,std::max(tol,1e-12),restart_cap);
+        }
+        for (auto probe:v.probes) {
+          if (!free[4]) probe[4]=(mu-center)/unit;
+          const auto value=g::loglik(y,probe);
+          if (std::isfinite(value)) search.witness=std::max(search.witness,value);
         }
       }
+      search.exhausted=exhausted;
       for (const auto& v:rivals)
-        if (level(v)>reached()+1e-12*(1+std::abs(reached())) && (!best || v.law.ll>best->law.ll)) best=&v;
+        if (above(v) && (!best || v.law.ll>best->law.ll)) best=&v;
       if (best) {
         r.iterations=search.iterations;
         if (best->law.improvable) return fail(GhStatus::Unresolved,OutcomeReason::Unresolved);

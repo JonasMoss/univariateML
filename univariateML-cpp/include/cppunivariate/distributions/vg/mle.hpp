@@ -309,7 +309,11 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
     }
     r.iterations=search.iterations;
     const auto reached=std::max(search.value,search.witness);
-    if (!limit.coef.empty() && limit_value>reached+1e-12*(1+std::abs(reached))) {
+    // Without a finite fit, a search that drifted into the limit may equal it
+    // to rounding.
+    const auto slack=1e-12*(1+std::abs(reached));
+    if (!limit.coef.empty() &&
+        limit_value>reached+(std::isfinite(search.value) ? slack : -slack)) {
       if (limit.improvable) return fail(VgStatus::Unresolved,OutcomeReason::Unresolved);
       if (limit.unresolved_threshold)
         return fail(VgStatus::NumericalFailure,OutcomeReason::Conditioning);

@@ -11,7 +11,10 @@ namespace gh_detail {
 
 struct Rival {
   vg_detail::LimitLaw law;
-  std::vector<Point> starts;   // finite points near the limit, in sample units
+  // Finite points approaching the limit, in sample units. A search runs from
+  // the starts. The probes lie nearer and are only evaluated. One above the
+  // limit shows that the limit is not the supremum.
+  std::vector<Point> starts, probes;
 };
 
 // The best GIG law on one side of a threshold, held or profiled. y holds
@@ -62,9 +65,9 @@ inline Rival gig_side(const std::vector<Real>& y,double lambda,Real m,int sign,
   law.model=sign>0 ? StopModel::TranslatedGig : StopModel::ReflectedGig;
   law.coef={double(center+unit*threshold),fit.lambda,double(fit.chi*unit),double(fit.psi/unit)};
   law.check_threshold(double(center+unit*sign*edge),unit*gap);
-  for (Real big:{10,100})
-    r.starts.push_back({{fit.lambda,std::sqrt(big*(big+fit.psi)),sign*big,
-                         std::sqrt(fit.chi/big),threshold}});
+  for (Real big:{10,100,1000,10000})
+    (big<=100 ? r.starts : r.probes).push_back(
+        {{fit.lambda,std::sqrt(big*(big+fit.psi)),sign*big,std::sqrt(fit.chi/big),threshold}});
   return r;
 }
 
@@ -74,7 +77,24 @@ inline std::vector<Rival> rivals(span x,const std::vector<Real>& y,Real center,R
   std::vector<Rival> all;
   if (!std::isnan(delta)) return all;
   const Real m=std::isnan(mu) ? Real(NAN) : (mu-center)/unit;
-  if (std::isnan(alpha)) all.push_back({vg_detail::normal_limit(x,beta,mu),{}});
+  if (std::isnan(alpha)) {
+    Rival r;
+    r.law=vg_detail::normal_limit(x,beta,mu);
+    if (!r.law.coef.empty() && std::isnan(beta) && std::isnan(mu)) {
+      // A mixing law with squared coefficient of variation e and drift c gives
+      // a normal law with a skewness of order sqrt(e) to either side.
+      Real third=0;
+      for (auto v:y) third+=v*v*v;
+      const int sign=third<0 ? -1 : 1;
+      for (Real omega:{100.L,10000.L}) {
+        const Real w=.5,drift=sign*std::sqrt(omega*w)/w;   // half the variance
+        const Real gamma=std::sqrt(omega/w),delta0=std::sqrt(omega*w);
+        r.probes.push_back({{std::isnan(lambda) ? Real(1) : Real(lambda),
+                             std::hypot(gamma,drift),drift,delta0,-drift*w}});
+      }
+    }
+    all.push_back(r);
+  }
   if (std::isnan(lambda) || lambda>.5 || (lambda>0 && !std::isnan(mu))) {
     const auto fit=vg_mle(x,lambda,alpha,beta,mu);
     if (fit.status==VgStatus::Ok) {
