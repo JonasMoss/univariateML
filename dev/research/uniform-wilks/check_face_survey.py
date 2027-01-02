@@ -1,4 +1,5 @@
-"""Checks for the predictions in survey.md and the tallies of faces.csv. About half a minute.
+"""Checks for the predictions in survey.md and the tallies of faces.csv. About a minute.
+With the argument gev it runs only the slower check of the generalized extreme value family, about two minutes.
 
 Each block simulates a prediction that the survey makes without a full proof.
 """
@@ -8,10 +9,11 @@ from multiprocessing import Pool
 from pathlib import Path
 import os
 import re
+import sys
 os.environ.setdefault('OPENBLAS_NUM_THREADS', '1')
 import numpy as np
 from scipy.optimize import minimize_scalar
-from scipy.special import digamma
+from scipy.special import digamma, gammaln
 from scipy.stats import norm
 
 rng = np.random.default_rng(20270102)
@@ -19,10 +21,10 @@ q95 = lambda d: np.quantile(d, .95)
 show = lambda name, d: print(f"{name:42s} 95% {q95(d):5.2f}   size of 3.84 {np.mean(d > 3.841):.3f}   5.99 {np.mean(d > 5.992):.3f}")
 
 
-def golden(f, a, b):
+def golden(f, a, b, steps=90):
     """Vectorized golden section for concave f, one problem per entry of a."""
     g = (5**.5 - 1) / 2
-    for _ in range(90):
+    for _ in range(steps):
         c, d = b - g * (b - a), a + g * (b - a)
         left = f(c) > f(d)
         a, b = np.where(left, a, c), np.where(left, d, b)
@@ -85,7 +87,7 @@ def double_pareto(w, reps=20000, span=60.):
         Ds.append(2 * (top + 2 * np.sqrt(A0)))
         Dw.append(2 * (top - (np.max(u - w - A / w) if w > 0 else u[0])))
     show(f"double Pareto scale, left width {w:g}", np.array(Ds))
-    show(f"double Pareto left rate, left width {w:g}", np.array(Dw))
+    show(f"double Pareto minor-side rate, left width {w:g}", np.array(Dw))
 
 
 def folded_normal(n=100000, reps=2000):
@@ -110,12 +112,65 @@ def folded_normal(n=100000, reps=2000):
     show(f"folded normal sigma at mu=0, n={n}", 2 * (best - L0))
 
 
+def uniform_width(n=400, reps=600):
+    """q-Gaussian sigma at the uniform law. Density proportional to ((x-L)(U-x))^m on (L, U), m >= 0.
+
+    With sigma held the density is at most 1/(2 sigma), so the null supremum is the uniform log-likelihood.
+    """
+    off = np.concatenate([[0], np.geomspace(1e-3 / n, 2, 70)])
+    D, W = [], []
+    for _ in range(reps):
+        x = rng.uniform(-1, 1, n)
+        lo, hi = x.min() - off, x.max() + off
+        with np.errstate(divide='ignore'):
+            A, B = np.log(x - lo[:, None]).sum(1), np.log(hi[:, None] - x).sum(1)
+        h = (hi[None] - lo[:, None]) / 2
+        T = A[:, None] + B[None] - 2 * n * np.log(h)
+        T[0], T[:, 0] = -1e9, -1e9                      # an observation at an endpoint allows m = 0 only
+        f = lambda t: -n * np.log(h) + np.exp(t) * T - n * (gammaln(.5) + gammaln(np.exp(t) + 1) - gammaln(np.exp(t) + 1.5))
+        best = max(golden(f, np.full(h.shape, -12.), np.full(h.shape, 5.)).max(), -n * np.log(2 * h[0, 0]))
+        D.append(2 * (best + n * np.log(2)))
+        W.append(-2 * n * np.log(h[0, 0]))
+    show(f"q-Gaussian sigma at the uniform, n={n}", np.array(D))
+    show("   lower bound 2n log(2 sigma / range)", np.array(W))
+
+
+def beta_unequal(lam, reps=1000000):
+    """p << q -> 0, n p / q = lam: the number of observations near 1 is Poisson."""
+    J = rng.poisson(lam, reps)
+    G = np.where(J > 0, rng.gamma(np.maximum(J, 1)), 0.)
+    show(f"beta slower shape, n p/q={lam:g}", np.where(J > 0, 2 * (lam**.5 - G**.5)**2, 2 * (lam + rng.exponential(size=reps))))
+
+
+def gev_bound(job, n=200, reps=225):
+    """GEV at xi = -1: theta - x is Weibull(a, b) with a = -1/xi >= 1, mu = theta - b, sigma = b / a. Truth a = b = 1."""
+    rng = np.random.default_rng([20270102, job])
+    off = np.geomspace(1e-3 / n, 1, 120)
+    D = []
+    for _ in range(reps):
+        y = rng.exponential(size=n)
+        th = off - y.min()
+        L = np.log(y + th[:, None])
+        S = L.sum(1)
+        def fit(logb):                                  # log b as a function of a, or profiled
+            def f(a):
+                aL = a[:, None] * L
+                P = np.exp(aL).sum(1)
+                lb = np.log(P / n) / a if logb is None else logb(a)
+                return n * np.log(a) - n * a * lb + (a - 1) * S - P * np.exp(-a * lb)
+            one = np.ones(len(off))
+            return max(golden(f, one, 4 * one, 28).max(), f(one).max())
+        full = fit(None)
+        D.append([2 * (full - fit(lambda a: np.log(th + 1))), 2 * (full - fit(np.log))])
+    return np.array(D)
+
+
 HERE = Path(__file__).resolve().parent
 
 
 # The cutoff each mechanism should give, from the chapters. Smaller is possible for a coefficient that the edge spares.
 RULE = {'none': (3.84, 3.84), 'pivot': (3.84, 3.84), 'regular': (3.84, 3.84), 'flat': (3.84, 4.23), 'singular': (4.23, 5.14),
-        'wall': (5.99, 5.99), 'vanishing index': (5.99, 7.38), 'rare counts': (5.99, 7.38), 'lost knee': (5.99, 7.0)}
+        'wall': (5.99, 5.99), 'two walls': (9.49, 10.4), 'vanishing index': (5.99, 7.38), 'rare counts': (5.99, 7.38), 'lost knee': (5.99, 7.1)}
 
 
 def tally():
@@ -157,6 +212,7 @@ def tally():
 JOBS = ([(folded_normal, ()), (inverse_gaussian, ())]
         + [(kumaraswamy, (m,)) for m in (.1, 1, 5)]
         + [(beta_second_shape, a) for a in ((.1, 1), (.5, 1), (2, 1), (5, 1), (3, .3), (.1, 100), (3, 100))]
+        + [(uniform_width, ())] + [(beta_unequal, (v,)) for v in (.5, 2.5, 4)]
         + [(double_pareto, (w,)) for w in (0., 1, 4, 6, 8, 12, 20)])
 
 
@@ -168,6 +224,12 @@ def run(job):
 
 
 if __name__ == '__main__':
+    if sys.argv[1:] == ['gev']:
+        with Pool(min(4, os.cpu_count())) as p:
+            D = np.concatenate(p.map(gev_bound, range(4)))
+        show("GEV mu at xi=-1, n=200", D[:, 0])
+        show("GEV sigma at xi=-1, n=200", D[:, 1])
+        sys.exit()
     tally()
     with Pool(min(4, os.cpu_count())) as p:
         p.map(run, range(len(JOBS)), chunksize=1)

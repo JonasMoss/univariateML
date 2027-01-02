@@ -45,7 +45,7 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 4. [Gompertz](gompertz.md): uniform coverage over a whole base family.
 5. [Truncated normal](truncated-normal.md) over its whole parameter space.
 6. [GB2](gb2.md) near the lognormal.
-7. [Survey](survey.md): all 105 families sorted by edge and cutoff, each with its basis. $3.84$ is enough for 18, a larger cutoff is needed for 51, none exists for 16 and 20 are undecided.
+7. [Survey](survey.md): all 105 families sorted by edge and cutoff, each with its basis. $3.84$ is enough for 18, clearly more is needed for 52, at most $4.23$ for 4, none exists for 16 and 15 are undecided.
 8. [Vanishing information](rare.md): rare counts and tiny shapes.
 9. [Gamma](gamma.md) over its whole parameter space, with an adaptive cutoff.
 10. [Log-concave location models](location.md): 5.99 at every sample size.
@@ -74,7 +74,7 @@ Chapter 6 on GB2 assumes its limit experiment. The numbers are checked by quadra
 Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 
 - Tips that are not made of finitely many flat sides, such as a zero covariance matrix: [Proposition D](faces.md#bounds-in-terms-of-the-dimension) gives $\tfrac12\chi^2_{d-1}+\tfrac12\chi^2_d$ when the truth is on the boundary or the null is unbounded. A bounded null with the truth inside is open.
-- The 20 families the [survey](survey.md) leaves undecided, and the 12 it places by analogy only.
+- The 15 families the [survey](survey.md) leaves undecided, and the 7 it places by analogy only.
 - Cutoffs that use the estimated information matrix and distances, compared with the constant above.
 - More families over their whole parameter space. Gompertz, the gamma, the Lomax, the generalized Pareto, the skew normal and the Student t with at least one degree of freedom are done; log-concavity in linear coordinates makes the next ones easiest.
 - Estimated truncation bounds.
