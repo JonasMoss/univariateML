@@ -1,13 +1,10 @@
-"""Checks for gamma-finite.md. The part called `lemma` is used in the proof; the rest is independent evidence.
+"""Evidence for gamma-finite.md. Nothing here is part of the proof.
 
-python3 check_gamma_finite.py          everything, pool of 4
-python3 check_gamma_finite.py lemma    only the inequalities used in the proof
+Steps 6, 8 and 9 of the proof of Lemma 1, the lemma itself, and the exact tails by quadrature. Pool of 3.
 """
-import sys
-from fractions import Fraction as Q
-from math import comb
 from multiprocessing import Pool
 
+import mpmath as mp
 import numpy as np
 from scipy.special import digamma, gammainc, gammaincc, gammaln, loggamma, polygamma
 
@@ -28,153 +25,52 @@ def N(a):
 
 
 m = lambda a: a*a*polygamma(1, a) - a
-mu = lambda a: -(2*a*a*polygamma(1, a) + a**3*polygamma(2, a) - a)  # -a m'(a)
 
 
-def q(t):
-    u = np.maximum(t, .05)
-    return np.where(t < .05, .5 + t/12 - t**3/720 + t**5/30240, -1/np.expm1(-u) - 1/u)
+# ---------- the steps of the proof of Lemma 1 ----------
 
 
-# ---------- the inequalities of the proof ----------
+def step6(n, a):
+    """Right minus left side of (C'), and the same with the lower bound of Step 6, where alpha(w) = a."""
+    c, w, M = n - 1, float(k(a)), float(m(a))
+    qp = lambda t: np.where(t < .02, 1/12 - t*t/240, (4/np.maximum(t, .02)**2 - np.sinh(np.clip(t, .02, 600)/2)**-2.)/4)
+    rho1 = lambda x: n*n*qp(n*x) - qp(x)
+    x, g = np.polynomial.legendre.leggauss(1500)
+    x, g = (x + 1)/2, g/2
+    y = 40*x**2                                            # alpha(w - x) = a e^y
+    b = a*np.exp(y)
+    jac = np.exp(c*(N(a) - N(b)))*m(b)/a*80*x*g            # j(w-x)/j(w) dx, as dx = m(b)/b dy
+    exact = np.sum(rho1(w - k(b))*jac)
+    e = 60*x**2
+    bound = np.sum(rho1(M/a*-np.expm1(-e/(c*M)))*np.exp(-e)*120*x*g)/(c*a)
+    left = 1 - w*a/M + c*(w*a - .5)
+    return exact - left, bound - left
 
 
-def theta(n):
-    """Upper bound for sup_y {1 - e^y (1-y/c)_+^c} / y^2 with c = (n-1)/2."""
-    c = (n - 1)/2
-    t = np.concatenate([np.linspace(0, 1, 200001)[1:-1], [1.0]])
-    with np.errstate(divide="ignore"):
-        Y = -c*(np.log1p(-t) + t)
-    num = -np.expm1(-Y)  # increasing in t
-    t0 = .001
-    small = (-(np.log1p(-t0) + t0))/t0**2/c  # Y/y^2 increases in t
-    i = np.searchsorted(t, t0)
-    return max(small, np.max(num[i:]/(c*t[i-1:-1])**2))
+def sign_pattern(n, b, t):
+    """Step 8: B is positive, then negative."""
+    r = (n - 1)/b - 1
+    B = n*np.maximum(1 - b*t/n, 0)**r - np.maximum(1 - b*t, 0)**r - np.exp(-t)*(n - 1 + b*t)
+    s = np.sign(B[np.abs(B) > 1e-9])
+    return s[0] > 0 > s[-1] and np.sum(np.diff(s) != 0) == 1
 
 
-def small_shape(n, top):
-    """Largest a_L <= top such that (L) holds for all a <= a_L."""
-    T = theta(n)
-    a0 = np.exp(-np.euler_gamma - 2*T - 1/(n - 1))/n*.99  # below this (L) is proved by hand
-    a = np.exp(np.linspace(np.log(a0), np.log(top), int(np.log(top/a0)/4e-4) + 2))
-    r, lo, hi, s = a[1]/a[0], a[:-1], a[1:], n/(n - 1)
-    left = n*T*mu(lo)*r*r*m(lo)
-    right = s*hi*k(s*hi)*(m(s*hi) - n*lo*k(n*lo))
-    bad = np.flatnonzero(left > right*(1 - 1e-9))
-    return a[bad[0]] if len(bad) else a[-1]
+def two_observations():
+    """Step 9: the series for f' and the two numerical facts."""
+    c = lambda i: 4**i*(6 - mp.mpf(2*i + 1)/2) + 6 - 6*(2*i + 1) - 2*i*(2*i + 1)
+    assert [int(c(i)) for i in range(1, 6)] == [0, 12, 82, 264, 342] and all(c(i) < 0 for i in range(6, 200))
+    f = lambda t: mp.log(mp.cosh(t)) - t*mp.tanh(t)/2 - (t*mp.tanh(t))**2/12
+    for t in (.3, 1, 2, 3.5):
+        series = sum(c(i)*mp.mpf(2*t)**(2*i + 1)/mp.factorial(2*i + 1) for i in range(1, 60))
+        assert abs(48*mp.cosh(t)**4*mp.diff(f, t) - series) < 1e-6*abs(series)
+    assert f(3.57) > .029 and mp.log(3.57) > mp.euler + mp.log(2)
 
 
-def large_shape_box(lo=.5, hi=1/1.3, vmax=1/60, s=.14):
-    """Minimum over boxes of the slack in (S), p = 1/a in [lo, hi], v = 1/n in [0, vmax]."""
-    p = np.linspace(lo, hi, 6001)
-    p0, p1 = p[:-1], p[1:]
-    kh = lambda x: k(1/x)
-    worst = np.inf
-    vs = np.linspace(0, vmax, 401)
-    for v0, v1 in zip(vs[:-1], vs[1:]):
-        sig = (1 - v1**2)/(3*(1 + 3*v1))
-        w = kh(p0) - kh(v1*p0)  # k(p) - k(vp) increases in p, decreases in v
-        La = (1 - v0)*p1**2/(6*(1 + sig*p0/(1 + s*p0))*w)
-        pt = p0*(1 - v1)
-        worst = min(worst, np.min((1 - La)/(1 - v0*La)*m(1/pt) - .5 - v1*p1/12))
-    return worst
-
-
-def knee_slack(s=.14):
-    """Slack in m(a) - 1/2 >= {1 + s/(n^2 a)}/{6(a+s)} for n >= 60: a in [1.3, 2] on boxes."""
-    a = np.linspace(1.3, 2, 20001)
-    return np.min(m(a[1:]) - .5 - (1 + s/3600/a[:-1])/(6*(a[:-1] + s)))
-
-
-def mul(A, B):
-    C = {}
-    for (i, j), x in A.items():
-        for (l, r), y in B.items():
-            C[i+l, j+r] = C.get((i+l, j+r), 0) + x*y
-    return C
-
-
-def add(*terms):
-    C = {}
-    for c, A in terms:
-        for e, x in A.items():
-            C[e] = C.get(e, 0) + Q(c)*x
-    return C
-
-
-def bernstein_min(A, P, V):
-    """Smallest Bernstein coefficient of a polynomial on [0,P]x[0,V]; exact."""
-    M, L = max(i for i, _ in A), max(j for _, j in A)
-    A = {(i, j): x*P**i*V**j for (i, j), x in A.items()}
-    return min(sum(A.get((i, j), 0)*Q(comb(I, i), comb(M, i))*Q(comb(J, j), comb(L, j))
-                   for i in range(I+1) for j in range(J+1)) for I in range(M+1) for J in range(L+1))
-
-
-def large_shape_polynomial(s=Q(14, 100)):
-    """(S) for p <= 1/2, v <= 1/60: exact rational arithmetic. Returns two minima that must be positive."""
-    one, p, v = {(0, 0): Q(1)}, {(1, 0): Q(1)}, {(0, 1): Q(1)}
-    S1 = add((1, one), (s, p))
-    B = mul(add((3, one), (9, v)), S1)                     # 1 + sigma-hat = A/B
-    A = add((1, B), (1, p), (-1, mul(p, mul(v, v))))
-    Om = add((3, one), (Q(1, 2), p), (Q(1, 2), mul(p, v)), (Q(-3, 59), mul(p, mul(p, p))))
-    AO = mul(A, Om)
-    D = add((1, AO), (-1, mul(mul(v, p), B)))
-    U = add((1, mul(p, AO)), (-1, mul(mul(v, p), AO)))      # p-tilde = U/D
-    D2, U2 = mul(D, D), mul(U, U)
-    p2, v2 = mul(p, p), mul(v, v)
-    left = add((Q(1, 2), p), (Q(1, 12), p2), (Q(-1, 120), mul(p2, p2)), (Q(-1, 2), mul(v, p)), (Q(-1, 12), mul(v2, p2)))
-    F = add((1, mul(left, mul(D2, D2))), (Q(-1, 2), mul(U, mul(D, D2))), (Q(-1, 12), mul(U2, D2)), (Q(1, 120), mul(U2, U2)))
-    F = {e: x for e, x in F.items() if x}
-    assert all(i >= 3 and j >= 1 for i, j in F)             # divisible by v p^3
-    G = {(i-3, j-1): x for (i, j), x in F.items()}
-    return float(bernstein_min(G, Q(1, 2), Q(1, 60))), float(bernstein_min(D, Q(1, 2), Q(1, 60)))
-
-
-def middle(n):
-    """Lemma 1 between the small-w bound and (L), for one n. Returns (w_n, a_L, W, points, smallest slack)."""
-    wn = 2/(9*(n + 3))/(1/27 + n**4/(15*(n*n - 1)*(n + 3)*(n + 5)))
-    aL = small_shape(n, 1.3)
-    w_of = lambda a: k(a) - k(n*a)
-    lo, hi = 1e-3, 1e4
-    for _ in range(200):
-        mid = np.sqrt(lo*hi)
-        lo, hi = (mid, hi) if w_of(mid) > wn*.999 else (lo, mid)
-    amax = hi
-    step = lambda w: np.minimum(np.minimum(.1*w*w, .02), .3/w)/(n - 1)  # in log a
-    J = 60
-    E_goal = 20*np.linspace(0, 1, J + 1)**3
-    span = E_goal[-1]/((n - 1)/2) + .1
-    d = min(step(wn)/2, 1e-4, step(w_of(aL))/2)
-    size = int((np.log(amax/aL) + span)/d) + 3
-    la = np.log(aL) + d*np.arange(size)
-    a = np.exp(la)
-    W, phi = w_of(a), N(n*a) - n*N(a)
-    idx, i, last = [0], 0, int(np.log(amax/aL)/d) + 1
-    while i < last:
-        i += max(1, int(step(W[i])/d))
-        idx.append(i)
-    idx = np.array(idx)
-    # nodes: offsets with roughly equal steps in E = -log P, chosen per block
-    H = np.empty(len(idx))
-    b = 0
-    while b < len(idx):
-        I = idx[b:b+4000]
-        I = I[la[I] - la[I[0]] < .05]
-        i0 = I[0]
-        off = np.unique(np.searchsorted(-(phi[i0:] - phi[i0]), E_goal))
-        off = off[off + I[-1] < size]
-        K = I[:, None] + off[None]
-        x = W[I][:, None] - W[K]
-        f = n*q(n*x) - q(x)
-        e = phi[I][:, None] - phi[K]
-        ee = np.exp(-e)
-        H[b:b+len(I)] = f[:, 0] + np.sum(np.diff(f, axis=1)*(ee[:, :-1] - ee[:, 1:])/np.diff(e, axis=1), axis=1)
-        b += len(I)
-    # h(w) >= H/w at the grid points; h and alpha decrease, so compare neighbours
-    wg = W[idx]                                             # decreasing
-    slack = 1 - k(H[:-1]/wg[:-1]/(n - 1))/wg[1:]
-    assert wg[-1] < wn
-    return n, wn, aL, wg[0], len(idx), slack.min()
+def growth(n, a):
+    """h(w) / ((n-1) alpha(w)) at alpha(w) = a, by inverting the Laplace transforms of kappa and K."""
+    w = mp.log(a) - mp.psi(0, a)
+    F = lambda s: mp.exp(s*mp.log(n) + n*mp.loggamma(s/n) - mp.loggamma(s))
+    return float(mp.invertlaplace(F, w)/mp.invertlaplace(lambda s: F(s)/s, w)/((n - 1)*a))
 
 
 # ---------- independent evidence: exact tails by quadrature ----------
@@ -264,21 +160,18 @@ def direct(n, a, reps=8000):
 
 
 def main():
-    only = "lemma" in sys.argv
-    print("(S) boxes, slack:", large_shape_box(), " comparison function, slack:", knee_slack())
-    poly = large_shape_polynomial()
-    print("(S) polynomial, smallest Bernstein coefficients:", poly)
-    a60 = small_shape(60, 1.31)
-    print("(L) at n = 60 holds up to a =", a60)
-    assert large_shape_box() > 0 and knee_slack() > 0 and min(poly) > 0 and a60 >= 1.3
-    with Pool(4) as pool:
-        for n, wn, aL, W, pts, slack in pool.imap(middle, range(59, 1, -1)):
-            if n in (2, 3, 5, 10, 20, 40, 59):
-                print(f"n={n}: w from {wn:.4f} to {W:.2f} (a_L={aL:.4f}), {pts} points, smallest relative slack {slack:.2e}")
-            assert slack > 1e-9, n
-        print("Lemma 1 checked for n = 2..59")
-        if only:
-            return
+    for n in (3, 4, 10, 100):
+        v = np.array([step6(n, a) for a in (.05, .5, 2., 20.)])
+        print(f"Step 6, n={n}: smallest slack {v[:, 0].min():.2e}, of the bound {v[:, 1].min():.2e}")
+        assert v.min() > 0 and np.all(v[:, 0] >= v[:, 1]*(1 - 1e-4))
+    t = np.concatenate([np.linspace(1e-3, 3, 30000), np.linspace(3, 60, 30000)])
+    assert all(sign_pattern(n, b, t) for n in (3, 4, 5, 6, 8, 12, 20, 60, 1000) for b in np.linspace(1.001, 1.999, 40))
+    two_observations()
+    R = np.array([[growth(n, a) for a in map(mp.mpf, ("0.02", "0.2", "1", "5"))] for n in (2, 3, 5, 12)])
+    print("h / ((n-1) alpha), rows n = 2, 3, 5, 12, columns alpha = .02, .2, 1, 5:")
+    print(np.round(R, 4))
+    assert R.min() > 1
+    with Pool(3) as pool:
         print("exact P(D>c) / exp(-c(n-1)/2n); columns c = .5, 5.99n/(n-1), 25; mean then scale")
         for n, cs, shapes, P in pool.imap(table, (2, 5, 20)):
             R = P/np.exp(-cs*(n - 1)/2/n)[None, :, None]

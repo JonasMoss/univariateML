@@ -59,7 +59,7 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 16. [Skew normal](skew-normal.md) over its whole parameter space. The singular point matters only for $\omega$; the half-normal end is a lost knee.
 17. [Count families](counts.md): exact cutoffs for one-parameter families at each $n$, and the negative binomial.
 18. [Student t](student-t.md): harmless when the degrees of freedom are bounded below, no finite cutoff when they are not.
-19. [The gamma at every sample size](gamma-finite.md): the exact cutoff $5.99\,n/(n-1)$, with a computer-assisted proof.
+19. [The gamma at every sample size](gamma-finite.md): the exact cutoff $5.99\,n/(n-1)$, for every shape and every level.
 20. [The cutoffs near the lost knee](knee-cutoffs.md): accurate values, and a proof that 5.99 is too small.
 21. [GB2 with a vanishing tail](gb2-knee.md): four lost parameters, a finite cutoff, and a nuisance parameter that makes the others easier.
 22. [The cutoff is a supremum over limit experiments](limits.md): the general statement behind the chapters, the condition it needs, and a model where it fails.

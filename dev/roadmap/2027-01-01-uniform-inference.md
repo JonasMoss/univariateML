@@ -38,7 +38,7 @@ Usual practice assumes $c^*=3.84$. The program finds out where that is true. The
 | Transformed gamma, Burr, ex-Gaussian, every parameter | finite | [written proof](../research/uniform-wilks/finiteness.md) |
 | Negative binomial with a free extra zero mass: size, success probability, parent mean | $\infty$ | same; the likelihood is bounded |
 | Student t with $\nu\ge1$ | 3.84 to 3.85, up to 4.02 for the 99% quantile | [written proof](../research/uniform-wilks/student-t.md) |
-| Gamma scale and mean at every $n$ | $5.99\,n/(n-1)$ | [computer-assisted proof](../research/uniform-wilks/gamma-finite.md) |
+| Gamma scale and mean at every $n$ | $5.99\,n/(n-1)$ | [written proof](../research/uniform-wilks/gamma-finite.md) |
 | Skew normal, mean and SD | 3.84 | [written proof](../research/uniform-wilks/skew-normal.md) |
 | Same, $\omega$ | 5.14 | same |
 | Same, $\xi$ and the slant | about 6.5 and 7.0 | same; the limits are proved, their quantiles simulated |

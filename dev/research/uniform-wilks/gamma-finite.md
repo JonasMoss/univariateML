@@ -1,6 +1,6 @@
 # The gamma at every sample size
 
-Part of [Uniform Wilks sets](README.md). [Checks](check_gamma_finite.py). [Interval version](check_gamma_finite_intervals.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
+Part of [Uniform Wilks sets](README.md). [Checks](check_gamma_finite.py). Written 2027-01-02. Steps 1 to 4 were reviewed once by an independent AI agent, whose corrections are included. Steps 5 to 9, found by another agent on the same day, replace a computer-assisted proof and have been checked line by line once.
 
 Take $n\ge2$ independent gamma observations, shape and scale both unknown.
 
@@ -15,23 +15,17 @@ $$c_n^*=2\log20\cdot\frac n{n-1}=5.99\,\frac n{n-1}.$$
 
 It settles a conjecture from an earlier version of [gamma](gamma.md#finite-samples). It also covers the scale of the inverse gamma and the mean square of the Nakagami with all shapes allowed, by taking reciprocals and squares.
 
-**Status.** Steps 1 to 3 are proved by hand for every $n$. With the upper bound (2), also proved by hand, they reduce the theorem to Lemma 1. Lemma 1 has a computer-assisted proof:
-
-- For $n\ge60$ it is reduced by hand to two inequalities in one variable, one on a compact rectangle, and a polynomial one. The polynomial is checked in exact rational arithmetic, the others on grids with monotone bounds between the points.
-- For $2\le n\le59$ both ends of the range are done by hand, apart from the one-variable inequality. In between a finite grid is checked, again with monotone bounds.
-
-The grid checks cover every point between the grid points, but the main script uses ordinary floating point. The referee repeated all of them with separate code and outward-rounded intervals, and they pass, with a relative slack of at least $2.4\cdot10^{-6}$ in the middle range and $2.6\cdot10^{-7}$ in (L). That code is kept. Its only numerical assumption is that the elementary functions of numpy are within 8 units in the last place. The scale of the Lomax is only simulated.
+**Status.** Proved by hand for every $n$. The first proof of Lemma 1 needed a computer: grids of up to 230,000 points for each $n\le59$, which a referee repeated with [interval arithmetic](check_gamma_finite_intervals.py). That proof is in the git history at `33294016e`. The scale of the Lomax is only simulated.
 
 ## Notation
 
 As in [gamma](gamma.md#step-2-the-likelihood-splits): $W=\log\bar x-\overline{\log x}$, $k(\alpha)=\log\alpha-\psi(\alpha)$, $m(\alpha)=-\alpha^2k'(\alpha)=\alpha^2\psi'(\alpha)-\alpha$ and $N(\alpha)=\alpha\psi(\alpha)-\alpha-\log\Gamma(\alpha)$, so that $dN=-\alpha\,dk$. For $w>0$ let $\alpha(w)$ solve $k(\alpha)=w$; then $\hat\alpha=\alpha(W)$. Put $s(w)=-N(\alpha(w))$. Then
 $$s'(w)=\alpha(w),\qquad \alpha'(w)=-\alpha^2/m .$$
 
-Put $q(t)=\frac1{1-e^{-t}}-\frac1t$. Then $k(\alpha)=\int_0^\infty e^{-\alpha t}q(t)\,dt$. Three facts about $q$, with $u=t/2$:
+Put $q(t)=\frac1{1-e^{-t}}-\frac1t$. Then $k(\alpha)=\int_0^\infty e^{-\alpha t}q(t)\,dt$. Two facts about $q$, with $u=t/2$:
 
 - $q'(t)=\frac14(u^{-2}-\sinh^{-2}u)$ is positive and decreasing from $\frac1{12}$, the second because $(\sinh u/u)^3\ge\cosh u$.
 - $t^2q'(t)=1-(u/\sinh u)^2$ increases to $1$.
-- $q'(t)\ge\frac1{12}-\frac{t^2}{240}$. Indeed $q'=\sum_j\frac{2(x_j-t^2)}{(x_j+t^2)^2}$ with $x_j=4\pi^2j^2$, and $\frac{1-y}{(1+y)^2}\ge1-3y$.
 
 Since $q$ increases from $\frac12$ to $1$, both $\alpha k(\alpha)=\int e^{-t}q(t/\alpha)dt$ and $m(\alpha)=\int te^{-t}q(t/\alpha)dt$ decrease from $1$ to $\frac12$.
 
@@ -43,7 +37,7 @@ The density of $W$ is proportional to $\kappa(w)e^{-n\alpha_0w}$ with $\kappa$ f
 
 **Lemma 1.** $h(w)\ge(n-1)\,\alpha(w)$ for all $w>0$ and $n\ge2$. Equivalently, $K(w)\,e^{-(n-1)s(w)}$ is nondecreasing.
 
-Steps 2 and 3 derive the theorem from it. Steps 4 to 7 prove it.
+Steps 2 and 3 derive the theorem from it, where Step 3 also uses (2) from Step 4. Steps 4 to 9 prove it.
 
 ## Step 2. The mean
 
@@ -68,7 +62,7 @@ So $(\xi-I)e^{-\Psi}$ is nondecreasing. It tends to $0$ as $w\to0$, hence $I\le\
 $$\frac{\kappa'}\kappa\le(n-1)\alpha+x+\frac{x+\alpha^2/m}{x-\alpha}.$$
 As $h$ is nonincreasing, $\kappa'/\kappa\le h$, and $h\le(n-1)\alpha+\tfrac12\alpha$ by (2) below. Here $x>\alpha$. $\square$
 
-## Step 4. Two bounds for $h$
+## Step 4. The renewal equation and a bound from above
 
 The Laplace transform of $\kappa$ is $n^s\Gamma(s/n)^n/\Gamma(s)$ up to a constant, by the moments of $W$. Its logarithmic derivative is $-\{k(s/n)-k(s)\}$. Hence
 $$w\kappa(w)=\int_0^w\rho(x)\kappa(w-x)dx,\qquad\rho(x)=nq(nx)-q(x),$$
@@ -76,54 +70,88 @@ and by parts
 $$w\,h(w)=\rho(0)+\int_0^w\rho'(x)P(x)\,dx,\qquad P(x)=\frac{K(w-x)}{K(w)}=\exp\Bigl(-\int_{w-x}^wh\Bigr).\tag{1}$$
 Here $\rho(0)=\frac{n-1}2$ and $0\le\rho'(x)\le\rho'(0)=\frac{n^2-1}{12}$, by the first two facts about $q$.
 
-**From above.** $h$ is nonincreasing, so $P(x)\le e^{-h(w)x}$, and (1) gives $wh\le h\{k(h/n)-k(h)\}$. Parametrize $w$ by $a>0$ through
+$h$ is nonincreasing, so $P(x)\le e^{-h(w)x}$, and (1) gives $wh\le h\{k(h/n)-k(h)\}$. Parametrize $w$ by $a>0$ through
 $$w=k(a)-k(na).$$
-The right side decreases in $a$, so $h(w)\le na=:\beta(w)$. Write $p=1/a$, $\tilde p=1/\alpha(w)$ and $\hat k(p)=k(1/p)$. The function $\hat k$ has derivative $m(1/p)\in(\frac12,1)$, which increases, so it is convex with $\hat k(0)=0$, and $\hat k(\tilde p)=\hat k(p)-\hat k(p/n)$. Superadditivity gives $(1-\frac1n)p\le\tilde p\le p$. Also $p-\tilde p\ge\hat k(p/n)\ge p/(2n)$, which gives
-$$(n-1)\alpha\le\beta\le(n-\tfrac12)\alpha .\tag{2}$$
+The right side decreases in $a$, so $h(w)\le na$. Write $p=1/a$, $\tilde p=1/\alpha(w)$ and $\hat k(p)=k(1/p)$. The function $\hat k$ has derivative $m(1/p)\in(\frac12,1)$, which increases, so it is convex with $\hat k(0)=0$, and $\hat k(\tilde p)=\hat k(p)-\hat k(p/n)$. Superadditivity gives $(1-\frac1n)p\le\tilde p\le p$. Also $p-\tilde p\ge\hat k(p/n)\ge p/(2n)$, which gives
+$$(n-1)\alpha\le na\le(n-\tfrac12)\alpha .\tag{2}$$
 
-**From below.** Insert $h\le\beta$ in (1). Let $\bar P(x)=\exp(-\int_{w-x}^w\beta)$ for $x<w$ and $0$ after that. As $\int_0^\infty\rho(x)\beta e^{-\beta x}dx=\beta w$ with $\beta=\beta(w)$,
-$$w\,h(w)\ge\beta w-\int_0^\infty\rho'(x)\,\{e^{-\beta x}-\bar P(x)\}\,dx .$$
-So Lemma 1 holds at $w$ if
-$$\int_0^\infty\rho'(x)\,\{e^{-\beta x}-\bar P(x)\}\,dx\le w\{na-(n-1)\alpha(w)\}.\tag{3}$$
-This no longer involves $\kappa$. Everything is explicit, since $\int\beta\,dw=N(na)-nN(a)$. Put $M(a)=n\,m(a)-m(na)$. Then $d(1/\beta)/dw=1/M$, and $M\ge\frac{n-1}2$ because $m$ decreases.
+From here on $c=n-1$, not a cutoff. Put $J=e^{cs}$, $j=J'=c\alpha J$ and $b=j/J=c\alpha$. Lemma 1 says $\kappa/K\ge j/J$.
 
-## Step 5. Small $w$, for each $n$
+The case $n=2$ is explicit (Step 9). For $n\ge3$ the plan is this. $\kappa$ solves a renewal equation. Step 6 shows that $j$ is a strict subsolution of the differentiated equation. Step 5 shows that this is enough, by looking at the first point where $h$ would touch $b$. Step 6 needs one fact about the gamma function, that $q'$ is positive and decreasing. The rest is a sign pattern of an elementary function (Steps 7 and 8).
 
-Let $c=\frac{n-1}2$. By (1) $h\ge c/w$, so $P(x)\le(1-x/w)^c$, and (1) again gives $h\le c/w+\frac{n-1}6$. Hence $P(x)\ge(1-x/w)^c(1-\frac{n-1}6x)$. With $\rho'(x)\ge\rho'(0)-\frac{n^4x^2}{240}$,
-$$\frac{wh}{n-1}\ge\frac12+\frac w6-\frac{(n-1)w^2}{18(n+3)}-\frac{n^4w^3}{15(n^2-1)(n+3)(n+5)} .$$
-On the other side $\hat k(p)\le\frac p2+\frac{p^2}{12}$ gives $w\alpha(w)\le\frac14\{1+\sqrt{1+4w/3}\}\le\frac12+\frac w6-\frac{w^2}{18}+\frac{w^3}{27}$. So Lemma 1 holds for
-$$w\le w_n:=\frac{2}{9(n+3)}\Big/\Bigl\{\frac1{27}+\frac{n^4}{15(n^2-1)(n+3)(n+5)}\Bigr\}.$$
+**Facts used.**
 
-## Step 6. Small $a$, that is large $w$, for all $n$
+1. The renewal equation of Step 4, with $\rho(x)=nq(nx)-q(x)$ and $\rho(0)=c/2$.
+2. $0<q'\le\frac1{12}$ and $q'$ is strictly decreasing. Also $\rho'\ge0$ and $\rho''\le0$.
+   All follow from: $t^2q'(t)$ increases and $t^3q''(t)=-2+2u^3\cosh u/\sinh^3u$ (with $u=t/2$) decreases from $0$. The second says $3(u\coth u-1)\ge u\tanh u$. With $v=2u$ this is $v(2+\cosh v)\ge3\sinh v$, true for each power of $v$ since $2k+1\ge3$ for $k\ge1$. Then $\rho''(x)=x^{-3}\{(nx)^3q''(nx)-x^3q''(x)\}\le0$.
+3. $m(\alpha)$ is decreasing with $\frac12<m<1$, and $\frac{d}{dw}\frac1{\alpha(w)}=\frac1{m(\alpha(w))}$.
+4. $\alpha k(\alpha)=\frac12+\int_0^\infty q'(y)e^{-\alpha y}dy$ and $m(\alpha)-\alpha k(\alpha)=\alpha\int_0^\infty y\,q'(y)e^{-\alpha y}dy$. The first is an integration by parts. The second follows from it, as $m-\alpha k=-\alpha(\alpha k)'$.
+5. As $w\to0$, $\alpha(w)\sim\frac1{2w}$. So $s\to-\infty$ and $J\to0$.
 
-As $d(1/\beta)/dw\le1/c$, $\bar P(x)\ge(1-\beta x/c)_+^c$. Let $\Theta_n=\sup_{y>0}y^{-2}\{1-e^y(1-y/c)_+^c\}$ and $\mu(a)=-a\,m'(a)=a^2\int_0^\infty q'(t)t^2e^{-at}dt$. Since $\rho'(x)\le n^2q'(nx)$, the left side of (3) is at most $n\Theta_n\mu(a)$.
+By 1, $\kappa$ is continuous on $(0,\infty)$, then $C^1$, and
+$$w\kappa'(w)=(\rho(0)-1)\kappa(w)+\int_0^w\rho'(x)\kappa(w-x)dx. \tag{3}$$
+Integrating 1 by parts gives $wh(w)\ge\rho(0)$, so $h\to\infty$ as $w\to0$.
 
-For the right side let $a^+=\frac{n}{n-1}a$ and $b=na$. By (2) $a\le\alpha\le a^+$, so $w\alpha\ge a^+k(a^+)$. By convexity of $\hat k$,
-$$m(a)\{\tilde p-(1-\tfrac1n)p\}\ge\hat k(p)-\hat k(\tfrac pn)-\hat k(p-\tfrac pn)\ge\tfrac pn\{m(a^+)-b\,k(b)\}.$$
-So (3) follows from
-$$n\Theta_n\,\mu(a)\,m(a)\le a^+k(a^+)\{m(a^+)-b\,k(b)\}.\tag{L}$$
+## Step 5. A strict subsolution is enough ($n\ge3$)
 
-- *Very small $a$.* Here $\mu(a)\le a$, $m(a)\le 1$, $m(a^+)\ge1-a^+$ and $bk(b)\le1-b\{\log(1/b)-\gamma\}$, with $\gamma$ Euler's constant. So (L) holds if $\log\frac1{na}\ge\gamma+2\Theta_n+\frac1{n-1}$.
-- *Monotone in $n$.* With $y=ct$, $2c\,y^{-2}\{1-e^y(1-y/c)^c\}$ has the form $g(t)(1-e^{-cG(t)})/(cG(t))$ for $t<1$, with $g,G\ge0$, and $2/(ct^2)$ for $t\ge1$, so $2c\Theta_n$ and $n\Theta_n$ decrease in $n$. At fixed $a$ the right side of (L) increases in $n$. So (L) at $n=60$ gives (L) for every $n\ge60$.
-- *The rest.* For one $n$, (L) is an inequality in one variable on a compact interval. All factors are monotone except $\mu$, and $\mu(a)/a^2$ decreases, so a grid check covers every $a$. At $n=60$ (L) holds for $a\le1.3$. For smaller $n$ it holds for $a\le a_L(n)$, from $a_L=.0018$ at $n=2$ to $1.3$ at $n=59$.
+Suppose that for all $v>0$
+$$v\,j'(v)<(\rho(0)-1)j(v)+\int_0^v\rho'(x)j(v-x)dx. \tag{C}$$
+Then $h\ge b$.
 
-## Step 7. The remaining range
+*Proof.* We have $j'/j=c\alpha-\alpha/m=\alpha(c-1/m)>0$, because $c\ge2>1/m$. Fix $\varepsilon>0$. The function $b(w+\varepsilon)$ is bounded near $w=0$, where $h\to\infty$. Suppose $h(w)>b(w+\varepsilon)$ fails somewhere, let $w_0$ be the first such point, and put $v=w_0+\varepsilon$. Then $K(w)/J(w+\varepsilon)$ increases on $(0,w_0]$. Scale $K$ so that the ratio is $1$ at $w_0$. Then $K(w_0-x)\le J(v-x)$ for $0\le x\le w_0$, $K(w_0)=J(v)$ and $\kappa(w_0)=j(v)$. Since $K(0)=J(0)=0$, integration by parts and $\rho''\le0$ give
+$$\int_0^{w_0}\rho'(x)\kappa(w_0-x)dx=\rho'(0)K(w_0)+\int_0^{w_0}\rho''(x)K(w_0-x)dx\ge\rho'(0)J(v)+\int_0^v\rho''(x)J(v-x)dx=\int_0^v\rho'(x)j(v-x)dx .$$
+By (3) and (C), $w_0\kappa'(w_0)>vj'(v)\ge w_0j'(v)$. So $\kappa'(w_0)>j'(v)$, and
+$$h'(w_0)=\frac{\kappa'}{K}-h^2>\frac{j'(v)}{J(v)}-b(v)^2=b'(v).$$
+But $h(w)-b(w+\varepsilon)$ is positive before $w_0$ and zero there, so its derivative at $w_0$ is at most $0$. Contradiction. Let $\varepsilon\to0$. $\square$
 
-**$n\ge60$ and $a\ge1.3$.** The integrand in (3) is nonnegative and $\rho'\le\rho'(0)$. So the left side is at most $\rho'(0)\,\varepsilon(w)$ with $\varepsilon=\frac1\beta-\int_0^w\bar P$. Differentiation gives $\varepsilon'=\frac1M-\beta\varepsilon$. Let
-$$G(a)=\frac{n-1}2+\frac{(n^2-1)(n+1)}{6n(n+3)\,(a+s)},\qquad s=.14 .$$
-Then $E=\frac1{\beta(G+1)}$ satisfies $E'\ge\frac1M-\beta E$ if $M-G\ge\frac{-aG'(a)}{G+1}$, and then $\varepsilon\le E$. This condition is needed at all larger $a$ too. It follows from $G+1\ge\frac{n+1}2$, $m(na)\le\frac12+\frac1{6na}$ and
-$$m(a)-\frac12\ge\frac{1+s/(n^2a)}{6(a+s)} .$$
-For $a\ge2$ the last line follows from $m(a)\ge\frac12+\frac1{6a}-\frac1{30a^3}$. On $[1.3,2]$ it is checked on a grid.
+## Step 6. Reduction of (C) to an elementary function
 
-With $v=\frac1n$ and $\Lambda=\frac{(1-v)p^2}{6w}\Big/\Bigl\{1+\frac{(1-v^2)}{3(1+3v)}\,\frac{p}{1+sp}\Bigr\}$, inequality (3) now follows from
-$$\hat k(p_0)\le w=\hat k(p)-\hat k(vp),\qquad p_0=\frac{p(1-v)}{1-v\Lambda}.\tag{S}$$
+Fix $w$ and write $a=\alpha(w)$, $m=m(a)$, $\beta=1/m\in(1,2)$. Dividing by $j(w)$ and using $wj'/j=cwa-wa/m$, (C) reads
+$$1-\frac{wa}m+c\Bigl(wa-\frac12\Bigr)<\int_0^w\rho'(x)\frac{j(w-x)}{j(w)}dx. \tag{C'}$$
 
-- *$1.3\le a\le2$.* By convexity (S) follows from $\frac{1-\Lambda}{1-v\Lambda}\,m(1/p_0)\ge\frac12+\frac{vp}{12}$. It is checked on boxes covering $p\in[.5,1/1.3]$, $v\in[0,1/60]$. The smallest slack is $7\cdot10^{-4}$.
-- *$a\ge2$.* Put $\pi(p)=\frac p2+\frac{p^2}{12}-\frac{p^4}{120}$. Since $\hat k'\ge\pi'$, it is enough that $\pi(p)-\pi(p_0)\ge\frac{vp}2+\frac{v^2p^2}{12}$, with $w$ in $\Lambda$ replaced by a polynomial lower bound. After clearing denominators this is $vp^3$ times a polynomial in $(p,v)$. All its Bernstein coefficients on $[0,\frac12]\times[0,\frac1{60}]$ are positive, in exact arithmetic.
+*Right side.* Let $e=c\int_{w-x}^w\alpha$, which runs from $0$ to $\infty$ as $x$ runs from $0$ to $w$. As $j(w-x)/j(w)\,dx=\frac1{ca}e^{-e}de$, the right side is $\frac1{ca}\int_0^\infty\rho'(x(e))e^{-e}de$. By fact 3, $1/\alpha(w-x)\le\frac1a-\frac xm$, since $1/m(\alpha(\cdot))$ is larger to the left of $w$. So $\alpha(w-x)\ge a/(1-ax/m)$ and $e\ge-cm\log(1-ax/m)$, that is, $x(e)\le\frac ma(1-e^{-e/(cm)})$. Since $\rho'$ decreases, changing variable back gives
+$$\int_0^w\rho'(x)\frac{j(w-x)}{j(w)}dx\ge\int_0^\infty\rho'(x)F(ax)dx,\qquad F(t)=(1-\beta t)_+^{r},\quad r=\frac c\beta-1>0 .$$
+Inserting $\rho'(x)=n^2q'(nx)-q'(x)$, the lower bound is $\int_0^\infty q'(y)\{nF(ay/n)-F(ay)\}dy$.
 
-**$2\le n\le59$, $w_n\le w\le W_n$**, where $W_n$ belongs to $a_L(n)$. Put $\bar P(x)=e^{-e}$. Then $x$ is a concave function of $e$, because $dx/de=1/\beta(w-x)$ falls. And $\rho$ is concave: $t^3q''(t)=-2+2u^3\cosh u/\sinh^3u$ decreases, since $3(u\coth u-1)\ge u\tanh u$. So
-$$\rho(0)+\int\rho'\bar P=\int_0^\infty\rho(x(e))\,e^{-e}de$$
-has a concave integrand factor, and replacing it by chords gives a lower bound $H(w)$ for $wh(w)$ as a finite sum. Both $h$ and $\alpha$ are nonincreasing. So if $H(w_{j+1})/w_{j+1}\ge(n-1)\alpha(w_j)$ at neighbours $w_j<w_{j+1}$, Lemma 1 holds between them. The script verifies this on grids of 230 to 230,000 points. $\square$
+*Left side.* By fact 4 it equals $\int_0^\infty q'(y)\{c+\beta ay\}e^{-ay}dy$.
+
+So (C') follows from $\int_0^\infty q'(y)B(ay)dy>0$ with
+$$B(t)=n\Bigl(1-\frac{\beta t}n\Bigr)_+^r-(1-\beta t)_+^r-e^{-t}(c+\beta t).$$
+
+## Step 7. The integral of $B$ is positive
+
+As $\int_0^\infty F=\frac1{\beta(r+1)}=\frac1c$,
+$$\int_0^\infty B(t)dt=\frac{n^2-1}c-c-\beta=2-\beta>0 .$$
+
+Suppose $B$ is positive on $(0,t_0)$ and negative after $t_0$ (Step 8). With $y_0=t_0/a$, $\{q'(y)-q'(y_0)\}B(ay)\ge0$ for every $y$, because $q'$ decreases. Hence
+$$\int_0^\infty q'(y)B(ay)dy\ge q'(y_0)\int_0^\infty B(ay)dy=q'(y_0)\frac{2-\beta}a>0 .$$
+
+## Step 8. $B$ changes sign once, from plus to minus ($n\ge3$, $1<\beta<2$)
+
+**$t\ge n/\beta$.** Only the last term is left, so $B<0$.
+
+**$1/\beta\le t<n/\beta$.** The middle term is zero and $B$ has the sign of
+$$L(t)=\log n+r\log(1-\tfrac{\beta t}n)+t-\log(c+\beta t),\qquad L'=1-\frac{c-\beta}{n-\beta t}-\frac\beta{c+\beta t}.$$
+Consider $L$ on all of $[0,n/\beta)$. There $L(0)=\log\frac nc>0$ and $L'(0)=\frac{c-\beta}{nc}>0$. The sign of $L''$ is that of $\bigl(\frac{n-\beta t}{c+\beta t}\bigr)^2-\frac{c-\beta}\beta$, which decreases in $t$. So $L'$ first increases (possibly not at all) and then decreases, to $-\infty$. Starting positive, it changes sign once. So $L$ rises from a positive value and then falls to $-\infty$: it is positive, then negative.
+
+**$0<t<1/\beta$.** Here $B>0$. Put $z=\beta t\in(0,1)$.
+
+- *$n=3$.* Then $0<r<1$, so $v\mapsto(1-vz)^r$ is concave on $[0,1]$, and $3(1-\frac z3)^r\ge(1-z)^r+2$. So $B\ge2-e^{-t}(2+\beta t)>0$, as $\beta t<2t<2(e^t-1)$.
+- *$n\ge4$.* Let $y=(1-z/n)^r\in(0,1)$. By Bernoulli $1-z\le(1-z/n)^n$, so $B\ge ny-y^n-e^{-t}(c+\beta t)$. Also $\log y\ge-\frac{rz}{n-z}\ge-\frac{rz}{c}=-\theta t$ with $\theta=1-\frac\beta c$. Since $ny-y^n$ increases on $[0,1]$,
+$$e^tB\ge n\,e^{\beta t/c}-e^{(1-n\theta)t}-c-\beta t\ge1+\frac{\beta t}c-e^{(1-n\theta)t},$$
+by $n e^{\beta t/c}\ge n+\beta t+\frac{\beta t}c$. Finally $1-n\theta=\frac{\beta(c+1)-c^2}c<0$, because $c^2-2c-2>0$ for $c\ge3$. So $e^tB>0$.
+
+This proves (C), and with Step 5 the lemma for $n\ge3$. $\square$
+
+## Step 9. $n=2$
+
+With $z_1-z_2=2\theta$, $\theta>0$, we have $e^W=\cosh\theta$ and $K\propto\theta$. So $h=\frac1p$ with $p=\theta\tanh\theta$. As $k$ decreases, $h\ge\alpha(w)$ says $k(1/p)\le\log\cosh\theta$.
+
+**$\theta\ge3.57$.** From $\psi(1+a)\ge-\gamma$, $k(a)=\frac1a+\log a-\psi(1+a)\le\frac1a+\log a+\gamma$. Since $1\le p\le\theta$ and $x-\log x$ increases on $[1,\infty)$, $k(1/p)\le\theta-\log\theta+\gamma$. This is at most $\theta-\log2<\log\cosh\theta$ because $\log3.57>1.272>\gamma+\log2$ ($=1.2703\ldots$).
+
+**$\theta\le3.57$.** By fact 4 and $q'\le\frac1{12}$, $k(1/p)\le\frac p2+\frac{p^2}{12}$. Let $f(\theta)=\log\cosh\theta-\frac p2-\frac{p^2}{12}$. With $x=2\theta$, $f'$ has the sign of
+$$6(1+\cosh x)(\sinh x-x)-x\sinh x(\sinh x+x)=\sum_{i\ge0}c_i\frac{x^{2i+1}}{(2i+1)!},\qquad c_i=4^i\Bigl(6-\frac{2i+1}2\Bigr)+6-6(2i+1)-2i(2i+1)\quad(i\ge1),\quad c_0=0.$$
+Here $c_1=0$, $c_2,\dots,c_5=12,82,264,342$, and $c_i<0$ for $i\ge6$. Dividing by $x^{11}$, the terms with $i\le5$ are nonincreasing in $x$ and the others strictly decreasing, so the sum changes sign once, from plus to minus. So $f$ rises and then falls, and on $[0,3.57]$ it is at least $\min\{f(0),f(3.57)\}$. Here $f(0)=0$. At $3.57$, $p\le3.57$ gives $f\ge3.57-\log2-1.785-1.0621>0.029$. $\square$
 
 ## Independent checks
 
@@ -148,5 +176,5 @@ The proof does not carry over. It rests on a split of the likelihood special to 
 
 ## Open
 
-- A proof of Lemma 1 without a computer. Numerically $h_n/(n-1)$ also decreases in $n$, with limit $\alpha(w)$. In words: the logarithmic growth rate per dimension of the volume of $\{W\le w\}$ falls with the dimension. That would prove Lemma 1 at once.
+- Numerically $h_n/(n-1)$ decreases in $n$, with limit $\alpha(w)$: the logarithmic growth rate per dimension of the volume of $\{W\le w\}$ falls with the dimension. That would give Lemma 1 at once. Not proved.
 - The Lomax scale and the other vanishing-index families at finite $n$.
