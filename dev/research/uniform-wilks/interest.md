@@ -89,7 +89,7 @@ The [check](check_interest.py) shows $\rho\to1$ as the rate approaches the criti
 
 ## Any function: one limit per family
 
-Written 2027-01-02. Reviewed once by an independent AI agent, corrections included. It uses the notation of [limits](limits.md).
+Written 2027-01-02. Reviewed once by an independent AI agent, corrections included. It uses the notation of [limits](limits.md). Theorem 27, Lemma 2 and Proposition 6 are [proved in Lean](../../lean/Asymptotics/Uniform/AnyFunctionCutoff.lean), with (H1) stated as almost sure convergence on a common probability space.
 
 **Answer.** The probability is done once per family. After that every function of the parameters, smooth or not, has limit laws that are read off from the limits of its level sets. Closed sets always have convergent subsequences, so no condition on the function is needed, provided the limit likelihood has no isolated random peaks. Continuous limits and walls have none ([Lemma 2](#visibility-is-automatic-for-walls)). With such peaks the claim is [false](#visibility-is-automatic-for-walls).
 
@@ -113,7 +113,7 @@ over all pairs $(\ell,F)$ that arise. And $D(F)\le D(\{o\})$, so a cutoff for th
 
 *Proof.* Let $F'=\{t^1,t^2,\dots\}$ and choose $t_n^j\in F_n$ with $t^j_n\to t^j$.
 
-*One probability space.* By (H3) we may replace $D_\varphi$ by the same statistic over $T_n\cap K$ and $F_n\cap K$, for a compact $K$ that contains all $o_n$, at the cost of probability $\delta$ in the limit. It is a function of $\ell_n$. The upper semicontinuous functions with the hypo-topology form a compact metrizable space. So along a further subsequence $(\ell_n,\ell_n(t_n^1),\ell_n(t_n^2),\dots)$ converges jointly in law to some $(\ell,x_1,x_2,\dots)$, and by Skorokhod's theorem we may take almost sure convergence, with maps that preserve outer probabilities (van der Vaart and Wellner, 1996, Theorem 1.10.4). Then $x_j\le\ell(t^j)$ by hypo-convergence. By (H2) the two have the same law, so they are equal almost surely. The same argument for $o_n$ gives $\ell(o)=0$, and $o\in F$ because $o_n\in F_n$.
+*One probability space.* By (H3) we may replace $D_\varphi$ by the same statistic over $T_n\cap K$ and $F_n\cap K$, for a compact $K$ that contains all $o_n$, at the cost of probability $\delta$ in the limit. It is a function of $\ell_n$. The upper semicontinuous functions with the hypo-topology form a compact metrizable space. So along a further subsequence $(\ell_n,\ell_n(t_n^1),\ell_n(t_n^2),\dots)$ converges jointly in law to some $(\ell,x_1,x_2,\dots)$, and by Skorokhod's theorem we may take almost sure convergence, with maps that preserve outer probabilities (van der Vaart and Wellner, 1996, Theorem 1.10.4). Then $x_j\le\ell(t^j)$ by hypo-convergence. By (H2) the two have the same law, so they are equal almost surely. ((H2) speaks of full sequences. If $t^j$ is a limit of points of $T_n$ along the subsequence only, then (H1) forces $\ell(t^j)=-\infty$ and equality is immediate.) The same argument for $o_n$ gives $\ell(o)=0$, and $o\in F$ because $o_n\in F_n$.
 
 *The null, from above.* Take $s_n\in F_n\cap K$ with $\ell_n(s_n)$ within $1/n$ of the supremum there, or below $-n$ if that is $-\infty$. Limit points $s$ of $s_n$ lie in $F$, and $\limsup\ell_n(s_n)\le\sup_F\ell$. By (H3) and $\ell_n(o_n)=0$, the original null supremum is the one over $F_n\cap K$, with probability at least $1-2\delta$ for large $n$.
 
