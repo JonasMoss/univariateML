@@ -3,7 +3,8 @@
 Part 1 tests the two analytic inputs of the proofs, part 2 simulates the limit laws, part 3 maximizes
 the full likelihood over the closure at finite n. Under a minute on four idle cores.
 --long prints the larger table of limit quantiles instead. --two-piece simulates the edge of the two-piece
-families, and --any the full-vector cutoff of the skew normal and its nulls for P(X > x0) (one core, a minute each).
+families, --any the full-vector cutoff of the skew normal, and --fits makes full fits for snorm and for P(X > x0) in
+the skew normal (one core, about a minute each).
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -252,7 +253,8 @@ def quantile(d, rng):
 
 def two_piece(kind, nu, mu, reps, seed):
     """Edge of a two-piece family: l = S - k W - sum over U < S of r((S - U) / W), in units of the edge density.
-    r(y) = y^nu for "ged" (the normal is nu = 2) and that of Student t for "t". Statistics: mode, xi, both."""
+    r(y) = y^nu for "ged" and that of Student t for "t". The normal is nu = 2 with mu and W times sqrt(2).
+    Statistics: mode, xi, both."""
     rng, rows = np.random.default_rng(seed), np.arange(reps)
     if kind == "ged":
         k, r, left = gamma(1 + 1 / nu), lambda y: y**nu, lambda size: rng.gamma(1 / nu, size=size) ** (1 / nu)
@@ -331,16 +333,13 @@ def snorm_fit(n, mu, reps, rng):
 
 def two_piece_table():
     rng = np.random.default_rng(7)
-    for kind, nu, mus, reps in (("ged", 2, (0, 4, 8, 12, 14, 16, 18, 24, 60), 24000), ("ged", 1, (5, 6, 7, 8), 16000),
-                                ("t", 2, (5, 6, 7), 2000), ("t", 5, (7, 8, 9), 2000)):
+    for kind, nu, mus, reps in (("normal", 2, (0, 2, 4, 6, 8, 9, 10, 11, 12, 16, 40), 24000), ("ged", 1, (5, 6, 7, 8), 16000),
+                                ("t", 2, (5, 6, 7), 2500), ("t", 5, (7, 8, 9), 2500)):
         for mu in mus:
-            d = two_piece(kind, nu, mu, reps, (5, mu))
+            d = two_piece(*(("ged", nu, mu * 2**0.5) if kind == "normal" else (kind, nu, mu)), reps, (5, mu))
             more = [(d[2] + rng.chisquare(f, (8, reps))).ravel() for f in (1, 2)]
             print(f"{kind} {nu}  mu {mu:3d}  mode, xi, both:", *(quantile(v, rng) for v in d),
                   "  any function, 3 and 4 parameters:", *(f"{np.quantile(v, .95):.2f}" for v in more), flush=True)
-    for mu in (0, 5, 16):
-        d = np.concatenate([snorm_fit(200, mu, 100, rng) for _ in range(15)], 1)
-        print(f"full snorm fits, n = 200, mu {mu}: mode, xi:", *(quantile(v, rng) for v in d), flush=True)
 
 
 def log_tail(z, a):
@@ -376,10 +375,17 @@ def tail_held(x, w, n, x0):
 
 def any_function():
     rng = np.random.default_rng(8)
-    for mu in (0.0, 2.0, 4.0, 5.0, 6.0, 7.0, 8.0, 10.0):
-        d = np.concatenate([limit((mu, 1000, (4, int(2 * mu), s)))[1] for s in range(4)], 1)[2]
+    for mu in (0.0, 5.0, 6.0, 7.0):
+        d = np.concatenate([limit((mu, 1000, (4, int(2 * mu), s)))[1] for s in range(3)], 1)[2]
         print(f"skew normal, mu {mu:4.1f}: location and slant {quantile(d, rng)},  any function "
               f"{np.quantile(d + rng.chisquare(1, (8, len(d))), .95):.2f}", flush=True)
+
+
+def fits():
+    rng = np.random.default_rng(9)
+    for mu in (0, 4, 10):
+        d = np.concatenate([snorm_fit(200, mu, 100, rng) for _ in range(30)], 1)
+        print(f"full snorm fits, n = 200, mu {mu}: mode, xi:", *(quantile(v, rng) for v in d), flush=True)
     for y in (4.0, 6.0, 9.0):  # slope of log P(Y > y) in t at mean 0 and SD 1, against y u^2 / (1 + |u|), u = t y
         g = lambda t: log_tail((y + t) / np.sqrt(1 + t * t), t / np.sqrt(B * B - (1 - B * B) * t * t))
         t = np.array([-0.3, -0.1, -0.03, 0.03, 0.1, 0.3])
@@ -395,7 +401,7 @@ def any_function():
 
 
 if __name__ == "__main__":
-    for option, run in (("--two-piece", two_piece_table), ("--any", any_function)):
+    for option, run in (("--two-piece", two_piece_table), ("--any", any_function), ("--fits", fits)):
         if option in sys.argv:
             run()
             sys.exit()
