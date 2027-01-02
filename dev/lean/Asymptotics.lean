@@ -1066,6 +1066,7 @@ public import Asymptotics.Uniform.ExpTailModel
 public import Asymptotics.Uniform.LogConcaveTail
 public import Asymptotics.Uniform.Location
 public import Asymptotics.Uniform.GammaCorner
+public import Asymptotics.Uniform.GammaShape
 public import Asymptotics.Uniform.ExpMoments
 public import Asymptotics.Uniform.ExpFamily
 public import Asymptotics.Uniform.ExpWald
