@@ -116,7 +116,7 @@ Next: pivotal families with the lognormal and Weibull means, zero-modified famil
 
 ## Lean
 
-Scoped 2027-01-02 by reading the statements in our library, the vendored libraries and Mathlib at our pin. None of the library modules named under *Reuse* has been built here yet.
+Scoped 2027-01-02 by reading the statements in our library, the vendored libraries and Mathlib at our pin. Stages 1 and 2 of the order below are done. Of the modules named under *Reuse*, none has been built here yet.
 
 **The main gap.** `Asymptotics` proves limits at a *fixed* truth. Uniform coverage needs truths that move with $n$. `IIDSample P ν` is fine, since $P$ and $\nu$ may differ for each $n$, but the local theorems fix one pair.
 Outside the families only 13 files work with rows, mostly in [Uniform](../lean/Asymptotics/Uniform). They give a [row central limit theorem](../lean/Asymptotics/Uniform/CLT.lean), [coverage over compact parameter sets](../lean/Asymptotics/Uniform/Coverage.lean)
@@ -126,13 +126,13 @@ and likelihood ratio limits for regular exponential families and the Poisson wit
 
 | Needed | Have | Missing |
 |---|---|---|
-| Cutoff as a supremum over limit laws (Lemma 1) | probability laws on a compact space are compact (Mathlib); portmanteau | definitions of size, validity and $c^*$, with $D\in[0,\infty]$; the lemma |
+| Cutoff as a supremum over limit laws (Lemma 1) | probability laws on a compact space are compact (Mathlib); portmanteau | done, in [Cutoff](../lean/Asymptotics/Uniform/Cutoff.lean) |
 | Limits are limit experiments (Theorem 26) | finite-dimensional convergence tools | converging together in $[0,\infty]$; the nets. With convergence on the nets assumed this is short |
 | Proposition 1, the Gaussian and Poisson form | Lindeberg for rows; rare cells with moving probabilities; joint laws of edges and scores at a fixed truth | mostly available, see *Reuse*. Still to prove: every subsequential limit has this form, and the mass lost at infinity |
 | Flat faces (Theorems 1, 2, A) | projections on convex sets; the one-face law for a point null; Gaussian measure of planar sectors | the law with a linear null, the angular integral, monotonicity in the distance, $\kappa_N$ |
 | Regular edges, uniformly (Theorems 4, 6) | expansions, localization and cones at a fixed truth; concave maxima on random domains | the same for rows. The concave case is the cheapest |
-| Location models (Theorem 7) | one-dimensional log-concave bounds | for $d=1$ a short integral inequality and a shear of $\mathbb R^n$. For $d>1$ Prékopa–Leindler, see *Reuse* |
-| Gamma (chapter 9) | bounds for digamma and trigamma; uniqueness of Laplace transforms | independence of the mean and $W$; a uniform normal limit for the shape |
+| Location models (Theorem 7) | one-dimensional log-concave bounds | $d=1$ is done, in [Location](../lean/Asymptotics/Uniform/Location.lean), as the tail bound. For $d>1$ Prékopa–Leindler, see *Reuse* |
+| Gamma (chapter 9) | bounds for digamma and trigamma; uniqueness of Laplace transforms | the moments of $W$ and a uniform normal limit for the shape. The tail bound of Lemma 1 and the independence of the mean and $W$ are [done](../lean/Asymptotics/Uniform/GammaCorner.lean) |
 | Knees and walls (Theorems 9 to 12) | Poisson windows at a fixed edge law | edge laws that change with $n$, and the knee likelihood as their limit |
 | Finiteness (Theorem 13) | covering numbers, chaining; bracketing, see *Reuse* | the floor argument, and brackets for likelihood ratios in Hellinger distance |
 | Numbers such as 6.85 | interval certificates for deterministic functions | certified bounds on quantiles of suprema of Poisson functionals. Leave these simulated |
@@ -163,9 +163,9 @@ Newer TauCeti commits also have Poisson random measures on general spaces and th
 
 **Order**
 
-1. *Foundations:* the definitions and Lemma 1.
-2. *Finite-sample results that need no limit theory:* the 7.38 bound for one-parameter exponential families (a Chernoff bound), and Theorem 7 for $d=1$.
-3. *The first whole family:* the gamma. It needs items 5 and 6 above and Lemmas 1 and 2 of its chapter, but no local theory. This is the first theorem of the kind we want: a sharp cutoff over an entire parameter space, edges included.
+1. *Foundations, done:* the [definitions and Lemma 1](../lean/Asymptotics/Uniform/Cutoff.lean) and the [statistic](../lean/Asymptotics/Uniform/LikelihoodRatio.lean). An undefined statistic counts as $\infty$, so as a rejection.
+2. *Finite-sample results, done:* the [7.38 bound](../lean/Asymptotics/Uniform/ExpTail.lean) for closed one-parameter exponential families, and [Theorem 7 for $d=1$](../lean/Asymptotics/Uniform/Location.lean). Both hold at every $n$. A point mass at an end of the range is included as a truth; an end without an atom has no density and is not.
+3. *The first whole family:* the gamma. Lemma 1 (its tail bound, which is all the chapter uses) and the independence are done. It still needs Lemma 2, item 5 above and the last steps of its chapter, but no local theory. This is the first theorem of the kind we want: a sharp cutoff over an entire parameter space, edges included.
 4. *Theorem 26* with convergence on nets as a hypothesis, then Theorems 1 and 2 for the geometry.
 5. *Rows for concave likelihoods,* then Gompertz.
 6. *Moving edge laws,* then Theorem 9. Most of the survey's entries at $5.99$ rest on it or on rare counts.
