@@ -1,15 +1,15 @@
 # GB2 with a vanishing tail and every other coefficient free
 
-Part of [Uniform Wilks sets](README.md). Extends [scale and knee width lost together](lost-knee.md). [Checks](check_gb2_knee.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included. [Every function of the parameters](#every-function-of-the-parameters) is not yet reviewed.
+Part of [Uniform Wilks sets](README.md). Extends [scale and knee width lost together](lost-knee.md). [Checks](check_gb2_knee.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included. [Both shapes small](#both-shapes-small) is not yet reviewed.
 
-**Status.** Proved: the closure of the knees, a finite cutoff near this edge while the other shape stays away from zero, and the limit laws there. Simulated from the limit law, with small runs: the sizes and quantiles. Not proved: the case where both shapes vanish, and any numerical value of the cutoff.
+**Status.** Proved: the closure of the knees, a finite cutoff near this edge while the other shape stays away from zero, and the limit laws there. With written proofs, not yet reviewed: a finite cutoff over the whole GB2, and the limit laws when both shapes vanish and when both are large. Simulated from the limit laws, with small runs: the sizes and quantiles. Not proved: any numerical value of the cutoff.
 
 The log of a GB2 variable has an exponential tail whose rate is power times shape. When that shape $k$ tends to zero with $nk$ bounded, only $O_P(1)$ observations lie near the knee. They must inform about the scale, the power and the other shape $q$ at once.
 
-**Answer.** A finite cutoff exists for the whole parameter, hence for every function of it, uniformly for $q\in[q_*,\infty]$ and any $q_*>0$. The Burr and the transformed gamma are special cases.
+**Answer.** A finite cutoff exists for the whole parameter, hence for every function of it, uniformly for $q\in[q_*,\infty]$ and any $q_*>0$. [Theorem 36](#both-shapes-small) extends this to all truths. The Burr and the transformed gamma are special cases.
 
 - *All three knee coefficients together* need at least $7.81$, the $\chi^2_3$ value. The largest quantile in our runs is about $8.6$.
-- *One coefficient at a time* can be easier than when $q$ is known, because the extra freedom helps the null fit too. The largest quantiles in our few cells are about $5.5$ for the scale at $q_0=.1$, $6.8$ for the power at $q_0=50$ and below $3$ for $q$. These cells have $nk_0\le12$; as $nk_0\to\infty$ every one of them returns to $3.84$. So $5.99$ is not enough for the power. The grid is too coarse to call these cutoffs.
+- *One coefficient at a time* can be easier than when $q$ is known, because the extra freedom helps the null fit too. The largest quantiles in our few cells are about $5.5$ for the scale at $q_0=.1$ and $6.3$ as $q_0\to0$, $6.8$ for the power at $q_0=50$ and below $3$ for $q$. These cells have $nk_0\le12$; as $nk_0\to\infty$ every one of them returns to $3.84$. So $5.99$ is not enough for the power. The grid is too coarse to call these cutoffs.
 - *The corner $nk\to0$*, which forces $5.99$ in [Theorem 9](vanishing-index.md), is harmless here. A null fit with the scale, the power or $q$ held can still place a sharp wall at the smallest observation.
 
 ## The knee and its closure
@@ -75,7 +75,7 @@ So "near this edge" means $k_0(1+1/q_0)\to0$, and this is exactly the set of tru
 $$\limsup P(D>c)\le Ce^{-\lambda c/2}\quad\text{for all }c,$$
 as $n\to\infty$ and $k_0\to0$ at any relative rates, for $q_0\in[q_*,\infty]$ that may vary with $n$. Every $D_\varphi$ is at most $D$.
 
-At $q_0=\infty$ the truth is a transformed gamma. So $q_0\to\infty$ at any rate is included, and only $q_0\to0$ is not.
+At $q_0=\infty$ the truth is a transformed gamma. So $q_0\to\infty$ at any rate is included, and only $q_0\to0$ is not. That case is in [Theorem 36](#both-shapes-small).
 
 **Special cases.** The transformed gamma (the face $v=0$) and the Burr ($q$ held at 1) are submodels of the closed GB2. If the truth lies in a submodel, its statistic is at most $D$. So Theorem 10 for these two families follows, and so does a finite cutoff for GB2 with $q$ held at any value.
 
@@ -121,9 +121,9 @@ with $\theta_B\in B$ fixed and $v_-$ the smallest $v$ in $B$. By Lemma 2, part 4
 $$\sum_{b\in\mathbb Z}\sum_{j\ge0}(j+1)^2(2+|b|+j)e^{-c(b^2+j)}$$
 is finite. Markov's inequality finishes the proof. A truth with $\sigma_0=0$ is a limit at fixed $n$, as in Theorem 10. $\square$
 
-**The conditions named at the end of Theorem 10's proof.** Inequality (1) there is (2) here. It holds uniformly for $q_0\ge q_*$ and fails at $q_0\to0$, see [Open](#open). Condition 3 is Lemma 3, with no restriction on $q$. The moment bound needs $q_0\ge q_*$. The bracketing bound holds for all $q$.
+**The conditions named at the end of Theorem 10's proof.** Inequality (1) there is (2) here. It holds uniformly for $q_0\ge q_*$ and fails at $q_0\to0$, where [(8)](#both-shapes-small) replaces it. Condition 3 is Lemma 3, with no restriction on $q$. The moment bound needs $q_0\ge q_*$. The bracketing bound holds for all $q$.
 
-**A shorter route.** The referee notes that [Theorem 13](finiteness.md#the-theorem) gives more: a bound for all $n\ge n_1$ instead of a limit superior. Its condition (F$_\lambda$) holds for the whole GB2 because the densities are log-concave. Condition (N) should follow from (3) and the cell bounds in Step 5, by the two cases in the last part of [Corollary 1](finiteness.md#three-families-over-their-whole-space). That is a sketch, not written out here.
+**A shorter route.** The referee notes that [Theorem 13](finiteness.md#the-theorem) gives more: a bound for all $n\ge n_1$ instead of a limit superior. Its condition (F$_\lambda$) holds for the whole GB2 because the densities are log-concave. Condition (N) should follow from (3) and the cell bounds in Step 5, by the two cases in the last part of [Corollary 1](finiteness.md#three-families-over-their-whole-space). [Theorem 36](#both-shapes-small) carries this out, for all truths.
 
 ## The limit law
 
@@ -179,6 +179,117 @@ Written 2027-01-02. Reviewed once by an independent AI agent, corrections includ
 - *Quantiles and tail probabilities.* A fixed quantile gives $\delta=0$ and $\chi^2_1$ for every $\mu$. For $P(X>x_0)$ with $\zeta=\lim na_0(z_0-m_0)$ in $\mathbb R$ and $\mu<\infty$ the null is $\int_{-\infty}^\zeta H_\vartheta=\int_{-\infty}^\zeta H_{\vartheta_o}$, if this is positive. For $\zeta=\infty$ it is $\vartheta_1=c\,\delta$ with $c=\lim\sqrt n\,a_0(z_0-m_0)$, since $H$ has mean $m$. For $\mu=0$ and $\zeta\in(-\infty,0]$ it is the set of walls $w=v=0$, $\vartheta_1\ge\zeta$, as in Theorem 33. The nulls for $\zeta\to-\infty$ are not worked out.
 - *All four coefficients* have the law $\Lambda^{\{\theta_0\}}_\mu+\chi^2_1$, whose cutoff is valid for every function near this edge.
 
+## Both shapes small
+
+Written 2027-01-02. Not yet reviewed. Simulations: `check_gb2_knee.py --both`.
+
+**Answer.** All truths of the GB2 are now covered. The full statistic has a finite cutoff over the whole family, and (H1) to (H3) of [Theorem 27](interest.md#any-function-one-limit-per-family) hold along a subsequence of every sequence of truths. When both shapes vanish, $\log X$ looks like an asymmetric Laplace variable whose kink is rounded on the width $w$. The width is learned at the rate $n^{-1/3}$, and $w=0$ is not an ordinary face. The limit there is a Gaussian shift along a curve. It costs little: the largest quantile for the width is about $3.94$.
+
+**Notation.** Let $a=k/w$ and $b=q/w=1/v$ be the two rates of $Z$ and $x=z-s$. With $g(u)=\log(1+e^{-u})$ and $\Phi_w(x)=w\,g(|x|/w)$, $\Phi_0=0$, the density is exactly
+$$\log f=\log\frac{ab}{a+b}+B-ax_+-bx_--(a+b)\Phi_w(x),\qquad B=\log\frac{\Gamma(1+k+q)}{\Gamma(1+k)\Gamma(1+q)}.\tag{5}$$
+Here $0\le B\le\frac{\pi^2}6kq$, since $\partial_k\partial_qB=\psi'(1+k+q)$. So $f$ is a Laplace density with rates $a,b$, times a rounding of its kink. By reflection let $k_0\le q_0$, and choose units with $b_0=1$, $s_0=0$. Then $a_0=k_0/q_0\in(0,1]$ and $w_0=q_0$. Put
+$$\nu_n=na_0(1+a_0),\qquad\tau_n=\nu_nw_0^3=n\,k_0q_0(k_0+q_0).$$
+Up to constants, $\nu_n$ is the expected number of observations on the lighter side of the kink, $\nu_nw_0$ the number in the kink itself, and $\tau_n$ the information about its width.
+
+**The curve.** $\Phi_{\alpha w}(\alpha x)=\alpha\Phi_w(x)$, so $\|\Phi_w\|^2=c_0w^3$ and $\|\partial_w\Phi_w\|^2=c_1w$ in $L^2(\mathbb R)$, with $c_0=\frac12\zeta(3)=.601$ and $c_1=1.518$. Moreover
+$$c\,(w^{3/2}-w'^{3/2})^2\le\|\Phi_w-\Phi_{w'}\|^2\le C(w^{3/2}-w'^{3/2})^2 .\tag{6}$$
+The quotient depends on $w/w'$ only. It is continuous and positive, with the limits $c_0$ at $0$ and $\infty$ and $\frac49c_1$ at $1$.
+
+**Lemma 4 (geometry).** Let $\theta=(m,w,v)$ and $\delta=|m-m_0|+|w-w_0|+|v-1|$. For a small $\delta_0$ let $d^2=(m-m_0)^2+(v-1)^2+(w^{3/2}-w_0^{3/2})^2$ if $\delta\le\delta_0$, and $d^2=\delta$ otherwise. There are $\varepsilon,\eta,c>0$ such that for all truths with $k_0\le q_0\le\varepsilon$ and all members $p$ with $h(p,p_0)\le\eta$
+$$h(p,p_0)^2\ge c\,\{\log^2(a/a_0)+a_0d^2\}.\tag{7}$$
+
+*Proof.* Otherwise there are truths with $w_0\to0$, $a_0\to a_*\in[0,1]$, and members with $h\to0$ for which the quotient of the two sides tends to $0$. For small $\delta$ one may replace $m$ by $s$. Indeed $m+v-s=O(w^2)$, and its change is at most $C(|w^2-w_0^2|+w_0^2|v-1|)=o(d)$.
+
+*$a_*>0$.* All members are log-concave in $Z$, so $p$ tends to the Laplace law with rates $(a_*,1)$. Limits with a shape bounded away from $0$ are smooth or exponential. So both shapes of $p$ tend to $0$, and $(a,b,s,w)\to(a_*,1,0,0)$. Let $e$ be the change in $(a,b,s)$. By (5), $\log(p/p_0)$ is the change of a Laplace density, which is differentiable in quadratic mean with nonsingular information, minus $(a+b)(\Phi_w-\Phi_{w_0})(x)$, plus a rest with $L^2(p_0)$ norm $o(d)+o(|e|)$. For the rest use $\|\Phi_{w_0}(\cdot-s)-\Phi_{w_0}\|^2\le Cs^2(w_0+|s|)$ and $|w^2-w_0^2|\le C(w+w_0)^{1/2}|w^{3/2}-w_0^{3/2}|$. The kink term has the norm in (6) and lives on a stretch of length of order $w+w_0\to0$. So its correlation with the other scores tends to $0$, and $h^2\ge c(|e|^2+d^2)$.
+
+*$a_*=0$.* By Lemma 3 and Step 1 of Theorem 24 $a/a_0\to1$ and $a_0\delta\to0$. The same argument for the knees alone, where $\log H_\theta=-\{x_-+\Phi_w(x)\}/v$, gives
+$$\int_{|z|\le A(1+\delta)}(\sqrt{H_\theta}-\sqrt{H_{\theta_0}})^2dz\ge c\,d^2\tag{8}$$
+as $\delta\to0$. The scores $1\{x<0\}$ and $x_-$ of $s$ and $v$ are independent. For $\delta$ bounded below, (8) follows as in Step 2 of Theorem 24, by Lemma 1. Now repeat Step 3 there with $d^2$ in place of $\min(\delta,\delta^2)$. For $\delta\le\delta_0$ the errors have to be small against $d$ and not only against $\delta$, which is larger. They are: the far part of the knee changes with $w$ by at most $Ce^{-c/a_0}|w-w_0|(w+w_0)^{1/2}$, $N$ by $Ca_0^2|w^2-w_0^2|$, and $H^{av/2}$ by $Ca_0d$ in $L^2$, by (6). $\square$
+
+**Theorem 35 (large shapes are regular).** Let $Z$ have its mode at $m$ and $-(\log f)''=\sigma^{-2}$ there, and put $y=(z-m)/\sigma$, $Q=-\log f+\text{const}$ with $Q=0$ at the mode. Then
+$$Q''=1+\varsigma\,Q'-\varkappa\,Q'^2,\quad Q'(0)=0,\qquad\varsigma=\frac{k-q}{\sqrt{kq(k+q)}},\quad\varkappa=\frac1{k+q}.\tag{9}$$
+The map $(k,q)\mapsto(\varsigma,\varkappa)$ is a homeomorphism of $(0,\infty]^2$ onto $\mathbb R\times[0,\infty)$, with the gamma edges and the lognormal on $\varkappa=0$. Along truths whose shapes converge in $(0,\infty]^2$, (A1) to (A3) of [Theorem 30](recipe.md#the-regular-type) hold in $(m,\sigma,\varsigma,\varkappa)$. The type is $\mathbb R^4$, or a half-space at $\varkappa=0$.
+
+*Proof.* With $\pi=q/(k+q)$, $Q$ is a multiple of $\log(1-\pi+\pi e^t)-\pi t$. Its derivative $M$ satisfies $M'=\pi(1-\pi)+(1-2\pi)M-M^2$, which gives (9) after scaling. For the inverse, $\pi(1-\pi)=\varkappa/(\varsigma^2+4\varkappa)$.
+
+*(A1).* Let $E=Q'$ and $y>0$; $y<0$ is the same with $-\varsigma$. By (9) $E''=(\varsigma-2\varkappa E)E'$. So $\log E'$ is concave and $E'\ge\min\{1,E'(y)\}$ on $[0,y]$. Differentiate (9) in $\varsigma$ and $\varkappa$ and use $E'$ as the integrating factor:
+$$\partial_\varsigma E=E'\int_0^y\frac E{E'},\qquad\partial_\varkappa E=-E'\int_0^y\frac{E^2}{E'}.$$
+Both are at most $Cy(1+E)^3$, as $E'\le1+|\varsigma|E$. This also gives $E\le1+(1+|\varsigma|)Q$. Since $E$ increases and $E(1)$ is bounded below on compact sets, $Q\ge c|y|-C$. So the scores are at most $C(1+|y|)^2(1+Q)^3$, and times $e^{-Q/2}$ they have a common square integrable envelope near each parameter, $\varkappa=0$ included.
+
+*(A2).* Near $y=0$ the derivatives of $Q$ in $m,\sigma,\varsigma,\varkappa$ start with the powers $y,y^2,y^3,y^4$, the last two with $y^3/6$ and $-y^4/12$. So they and the constant are independent at every $(\varsigma,\varkappa)$.
+
+*(A3).* All members are log-concave. By (9) the Taylor coefficients of $Q$ identify $(\varsigma,\varkappa)$. If a shape tends to $0$ the limits are exponential or Laplace laws, which are not in this set. Use [Lemma 2](recipe.md#the-regular-type). $\square$
+
+This proves the limit experiment that [the lognormal chapter](gb2.md) assumes. There $h=\varsigma^2+4\varkappa$.
+
+**Theorem 36 (finite cutoff for the whole GB2).** For every $\lambda<1$ there are $C,n_1$ with $P(D>c)\le Ce^{-\lambda c/2}$ for all $c$, all $n\ge n_1$ and **all** truths. So every function of the four parameters has a finite uniform cutoff. The same holds for every submodel, such as the beta prime, the Burr, the Lomax and the transformed gamma.
+
+*Proof.* Use [Theorem 13](finiteness.md#the-theorem). (F$_\lambda$) is Lemma 1 there. For (N) let $k_0\le q_0$ and take $\varepsilon$ from Lemma 4, then $k_1$ small given $\varepsilon$.
+
+*$q_0>\varepsilon$, $k_0>k_1$.* The shapes are compact, so Theorem 35 gives the conditions of Lemma 3 of that chapter.
+
+*The other truths.* If $q_0>\varepsilon$ and $k_0\le k_1$, then (7) holds with $d^2=\min(\delta,\delta^2)$ and $\sigma_0=1$, by (3). So it holds for all truths that are left. Consider $B(p_0,\varrho)$ and brackets of size $u\le\varrho$. Cut $\log a$ in intervals of length $cu$; by (7) there are at most $C\varrho/u$.
+
+- *$\varrho^2\le c'a_0$.* Then $\delta\le\delta_0$ in the ball. Cut $s$, $v$ and $w^{3/2}$ in intervals of length $cu/\sqrt{a_0}$. This makes at most $C(\varrho/u)^3$ cells. By (5) $f$ depends on $w$ only through $B$ and the factor $e^{-(a+b)\Phi_w}$, which decreases in $w$. So the smallest $w$ gives a bound, and by (6) it costs $Ca_0u^2/a_0$ in $h^2$. The other coordinates have square integrable scores, of norm $C\sqrt{a_0}$ for $s$ and $v$. For $q_0>\varepsilon$ use Lemma 2 and cut $(m,w,v)$.
+- *$\varrho^2>c'a_0$.* Then $1+\delta\le C\varrho^2/a_0$. Cut as in Step 5 of Theorem 24 with $\epsilon=cu^2/a_0$ in place of $1/\mu$: $(m,\sigma)$ in squares of side $\epsilon$, and $\rho$ in intervals of length $\epsilon a_0/\varrho^2$. Lemma 2 holds for all $\rho\in(0,1)$, so the bound there costs $Ca_0\epsilon\le Cu^2$. There are at most $C(\varrho/u)^6$ cells.
+
+So (N) holds with $d=7$. Truths in the closure, and then submodels, follow as in [Corollary 1](finiteness.md#three-families-over-their-whole-space). $\square$
+
+**Lemma 5 ((H3) from brackets).** Under (N) and (F$_\lambda$), for every $\epsilon>0$ there is $J$ with $\limsup_n\sup_{p_0}P_0(\ell_n\ge0\text{ for some }p\text{ with }\sqrt n\,h(p,p_0)>J)\le\epsilon$, if the integrals in (F$_\lambda$) stay below some $1-\eta'$.
+*Proof.* In the proof of Theorem 13 the near fits with $j\le\sqrt n\,h<j+1$ add at most $C(j+1)^Ce^{-cj^2}$ to the bound on $E\sup(p/p_0)^\lambda$, and the far ones at most $A(1-\eta')^{n-n_1}$. Sum over $j\ge J$ and use Markov's inequality. In Lemma 1 there the integrals can be kept below $1-\eta'$ by taking the compact set larger. $\square$
+
+**Theorem 37 (both shapes small).** Let $n\to\infty$, $k_0\le q_0\to0$, $k_0/q_0\to r\in[0,1]$, $\nu_n\to\nu$ and $\tau_n\to\tau$. Then (H1) to (H3) hold and every closed set is visible. The limits are:
+
+1. *$\nu<\infty$* (so $r=\tau=0$). That of Theorem 34, part 1, with $\mu=\nu$ and $\rho=0$: the true knee is a one-sided exponential.
+2. *$\nu=\infty$, $\tau<\infty$.* Use $h=(\sqrt n\log(a/a_0),\sqrt{\nu_n}\,s,\sqrt{\nu_n}\log b)\in\mathbb R^3$ and $t=\nu_n^{1/3}w\ge0$, with true value $t_0=\tau^{1/3}$. Then
+$$\ell(h,t)=\Delta\cdot h-\tfrac12h^\top J_rh+W(\Phi_t-\Phi_{t_0})-\tfrac12\|\Phi_t-\Phi_{t_0}\|^2 .\tag{10}$$
+Here $W$ is Gaussian white noise on $\mathbb R$, independent of $\Delta\sim N(0,J_r)$, and $J_r$ is nonsingular.
+3. *$\tau=\infty$.* With $h$ and $y=\sqrt{\tau_n}\,(w/w_0-1)$: $\ell=\Delta\cdot h-\frac12h^\top J_rh+\Delta'y-\frac12c_1y^2$ on $\mathbb R^4$, with independent $\Delta'\sim N(0,c_1)$.
+
+*Proof.* *(H3).* By Lemma 5 and Theorem 36 it is enough that $\sqrt n\,h(p,p_0)\le J$ confines $p$ to a compact set. By (7) $n\log^2(a/a_0)$ and $na_0d^2$ are bounded. If $\nu<\infty$ then $na_0\delta$ is bounded. If $\nu=\infty$ then $\delta\to0$, so $h$ and $\nu_n^{1/2}(w^{3/2}-w_0^{3/2})=t^{3/2}-t_0^{3/2}$ are bounded. In part 3 the latter is $\sqrt{\tau_n}\{(w/w_0)^{3/2}-1\}$.
+
+*Part 1.* The proof of Theorem 34 for $\mu<\infty$ uses $q_0\ge q_*$ only for (H3). The coupling, Lemma 2 and the bound on $N$ hold for all $\rho$, and $r_\theta(u)$ is continuous at $w=0<v$.
+
+*Parts 2 and 3.* Let $D=\log(f/f_0)$ for one observation, and let the coordinates be bounded. By (5)
+$$D=\{\text{linear in }h\}-(1+a_0)\{\Phi_w(z)-\Phi_{w_0}(z)\}+R,\qquad nE_0R^2\to0 .$$
+The parts of $nE_0R^2$ are: $\nu_ns^2(w+w_0+|s|)$ from moving the kink, $w^3+w_0^3$ from changing $a+b$ in front of $\Phi_w$, and $na_0^2(w^2-w_0^2)^2$ from $B$. Each tends to $0$, since $w=O(\nu_n^{-1/3})$ in part 2, and $|w-w_0|=O(w_0\tau_n^{-1/2})$ with $w_0\to0$ in part 3.
+The density near the kink is $a_0/(1+a_0)$ up to a factor $1+o(1)$. So $n(1+a_0)^2E_0$ of the product of two kink terms tends to $\langle\Phi_t-\Phi_{t_0},\Phi_{t'}-\Phi_{t_0}\rangle$, respectively $c_1yy'$. A kink term and a linear one have a product of order $\nu_n\cdot\nu_n^{-1/2}\cdot w^2\to0$, respectively $\sqrt{\nu_n}\,w_0^2/\sqrt{\tau_n}=\sqrt{w_0}\to0$.
+Also $nE_0|D|^3e^{|D|}\to0$. As $E_0e^D=1$, this gives $nE_0D=-\frac n2E_0D^2+o(1)$, and the central limit theorem gives the finite-dimensional laws. By Rosenthal's inequality the sixth moment of an increment of the centred sum is at most $C|\Delta(h,t)|^6$. Six exceeds the dimension four, so the convergence is uniform on compact sets by Kolmogorov's criterion. The limit is continuous. $\square$
+
+- *What the curve means.* The guess that $w^{3/2}$ is the right coordinate is correct for distances, by (6). But the limit is not Gaussian in it. $\Phi_t$ turns as $t$ grows, so near $\tau=0$ the model is a curve that starts at the truth and not a half-line. It straightens as $\tau\to\infty$.
+- *Coefficients for $\nu=\infty$.* Holding the power, $k$ or $q$ gives $t=t_0$, as $a$ and $b$ are learned faster than $w$. So $D_w\Rightarrow\Lambda_\tau=2\sup_t\{W(\Phi_t-\Phi_{t_0})-\frac12\|\Phi_t-\Phi_{t_0}\|^2\}$. Holding the scale, the index or a fixed quantile gives a plane that contains all $t$, hence $\chi^2_1$: the width moves a quantile by $O(w^2+w_0|w-w_0|)=o(n^{-1/2})$. All four give $\chi^2_3+\Lambda_\tau$, with independent terms.
+- *Coefficients for $\nu<\infty$.* The power, $k$ and $q$ give $w=0$, an exact Laplace kink. The scale gives $s=0$.
+
+**Theorem 38 (the GB2 is complete).** Every sequence of GB2 truths has a subsequence under one of these types, after reflection if needed. So [Theorem 29](recipe.md#gluing) gives $c^*(\varphi)$ for every function $\varphi$.
+
+| $k_0\le q_0$ | Near law of $\log X$ | Type |
+|---|---|---|
+| both in $(0,\infty)$ | GB2 | regular, $\mathbb R^4$: Theorem 35 |
+| $k_0\to k_*\in(0,\infty)$, $q_0\to\infty$ | transformed gamma, or inverse | regular, half-space $\varkappa\ge0$: Theorem 35 |
+| both to $\infty$ | normal | the same |
+| $k_0\to0$, $q_0\to q_*\in(0,\infty]$ | exponential | Theorem 34, $\mu\in[0,\infty]$, $\rho>0$ |
+| both to $0$, $k_0/q_0\to0$, $nk_0/q_0$ bounded | exponential | Theorem 37, part 1 |
+| both to $0$, $nk_0/q_0\to\infty$ | Laplace, or exponential if $k_0/q_0\to0$ | Theorem 37, part 2 or 3 |
+
+*Proof.* $[0,\infty]^2$, $r$, $\nu$, $\tau$ and $\mu$ range over compact sets. Truths with $w_0=0$ or $\sigma_0=0$ are limits at fixed $n$ and belong to $\tau=0$ or $\mu=0$. $\square$
+
+With the power known, as in the beta prime, part 3 of Theorem 29 applies with $t=t_0$, or $w=0$ if $\nu<\infty$. That is the double Pareto limit of the [survey](survey.md).
+
+**Numbers.** The 95 percent quantiles, with standard errors about $.02$ for the first table and $.05$ to $.25$ for the second.
+
+| $\tau$ | 0 | 1 | 2 | 4 | 6 | 8 | 11 | 16 | 40 | $\infty$ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| width, power, $k$, $q$ | 2.81 | 3.08 | 3.43 | 3.79 | 3.93 | 3.94 | 3.92 | 3.88 | 3.86 | 3.84 |
+| all four | 8.83 | 9.15 | 9.26 | 9.40 | 9.49 | 9.51 | 9.50 | 9.53 | 9.50 | 9.49 |
+
+| $\nu=\lim nk_0/q_0$ | .3 | 1 | 2 | 3 | 4 | 6 | 8 | 12 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| scale | 1.7 | 3.2 | 4.4 | 5.4 | 5.9 | 5.9 | 6.3 | 4.8 |
+| power, $k$, $q$ | .0 | .0 | .4 | .7 | 1.0 | 1.5 | 1.8 | 2.5 |
+| all four | 8.2 | 9.1 | 9.6 | 9.7 | 9.9 | 10.2 | 10.5 | 9.9 |
+
+So $3.84$ is not quite enough for the power and the shapes near this edge. Its largest size is about $5.3$ percent, at $\tau\approx8$. The scale is the hard one, when $k_0/q_0\to0$ with a handful of observations left of the kink. Full fits with 2000 samples give for the width and all four $3.5$ (.14) and $9.6$ (.2) at $n=250$, $k_0=q_0=.2$, and $3.7$ (.10) and $9.4$ (.2) at $n=2000$, $k_0=q_0=.1$. Both have $\tau=4$, where the limits are $3.79$ and $9.40$. Only the worst value on each grid was looked for, so none of these numbers is a proved cutoff.
+
 ## Simulation
 
 Small runs of the limit law, maximized over the whole closure: 2000 samples per cell. Size in percent of $3.84$ and the 95 percent quantile. The standard error is about $.5$ for a size of 5 percent and $.2$ for a quantile. The theorem's $\mu$ is $nk_0(1+1/q_0)$. The referee's separate optimizer confirms the cells it ran. With 6000 samples it gives $3.99$, $4.51$, $1.77$ and $8.48$ at $nk_0=4$, $q_0=1$, and its full fits at $n=1000$ give $3.94$, $4.55$, $1.81$ and $8.67$.
@@ -214,6 +325,6 @@ The gap shrinks as $n$ grows. The median of $|D_{\rm fit}-D_{\rm limit}|$ over t
 
 Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 
-- **Both shapes small, $q_0\to0$ with $k_0/q_0\to0$.** Then the true knee tends to the one-sided exponential and (2) fails. Near $w=0$ changing $w$ moves $\sqrt H$ by order $w^{3/2}$ only, because it rounds a kink on a stretch of length $w$. We expect the theorem to survive with the coordinate $w^{3/2}$ in Step 4, in the chart $(s,w,v)$. At $\mu=\infty$ the limit is then no longer $\chi^2$. Not proved. Numerically the squared Hellinger distance of the knees stays between $.019$ and $.74$ times the squared distance in these coordinates, for $w_0$ down to $10^{-4}$.
-- **$k_0$ and $q_0$ small at the same rate.** The truth is near an asymmetric Laplace law for $Z$. That is another edge, where only $w$ is poorly known.
+- **Every cutoff of a coefficient over the whole GB2.** The types are complete. Still missing are the limits of the level sets along all truths with large shapes, for the scale, the power and the shapes. The [lognormal chapter](gb2.md) and the [survey](survey.md) give them at the edges. For the mean and $P(X>x_0)$ they are missing everywhere except near the [lost knee](#every-function-of-the-parameters).
+- **Uniform numbers when $q_0\to0$.** The scale needs about $6.3$ on a coarse grid of $\nu$, with standard error $.2$. Small positive $q_0$ were tried in two cells only.
 - A proved number. Our grid of truths is too coarse to call the largest value in the table the cutoff.
