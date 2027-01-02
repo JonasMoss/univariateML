@@ -1073,6 +1073,7 @@ public import Asymptotics.Uniform.GammaMean
 public import Asymptotics.Uniform.GammaFiniteGrowth
 public import Asymptotics.Uniform.GammaFiniteLaw
 public import Asymptotics.Uniform.GammaFiniteMean
+public import Asymptotics.Uniform.GammaFiniteSharp
 public import Asymptotics.Uniform.GammaNormal
 public import Asymptotics.Uniform.GammaScale
 public import Asymptotics.Uniform.GammaLocal
