@@ -89,6 +89,17 @@ existence:
     group: affine
     map: {location: 'A+B*location', scale: 'B*scale'}
     evidence: Positive affine transformations preserve the standardized observations.
+  collapse:
+    at: any
+    exponent: "(2*m - 1)*(n - k) - k"
+    infimum: "n - 2*k"
+    attained: true
+    evidence: >-
+      Row 15 of the free-subset table (2026-11-08-pearson4-theory-data/subsets.md):
+      at fixed $m$ and $\nu$ the density has tails of order $|x|^{-2m}$, so
+      collapse at a value of multiplicity $k$ has likelihood of order
+      $\alpha^{(2m-1)(n-k)-k}$. The fit domain $m \ge 1$ puts the infimum at
+      the attained member $m = 1$.
 examples: |
   x <- c(-3, -1, 0, 0.25, 1, 2, 6)
   mlpearson4(x, location = 0, scale = 1)

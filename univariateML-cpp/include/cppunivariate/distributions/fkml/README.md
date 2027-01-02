@@ -56,6 +56,17 @@ existence:
     has exponent $n-2k$. Holding a shape can make one tail decay faster.
     For uniqueness the dimension bound for distinct nonuniform competitors
     is $2d$. Feasible uniforms at held scale all reach the density bound.
+  collapse:
+    at: any
+    exponent: "(n - k)/(-a) - k"
+    infimum: "n - 2*k"
+    attained: true
+    evidence: >-
+      Proved in Lean for the all-free fit (majority_unbounded in
+      dev/research/fkml/subsets.md): a value of multiplicity $k$ bounds the
+      likelihood by order $\sigma^{n-2k}$, attained with both shapes at $-1$.
+      The exponent is stated for equal shapes $a = b < 0$. With unequal
+      shapes each observation uses the shape on its side of the value.
 support:
   type: real
   lower: "if (a > 0) mu - sigma/a else -Inf"
