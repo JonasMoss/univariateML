@@ -98,6 +98,9 @@ references:
   35(2), 185–191. doi:10.1080/00401706.1993.10485040.
 - 'Wolodzko, T. and Klinke, S. (2026). extraDistr: Additional Univariate and Multivariate Distributions. R package
   reference manual, version 1.10.0.5. https://cran.r-project.org/web/packages/extraDistr/extraDistr.pdf.'
+holds:
+- {held: [], status: no-mle, reason: 'The likelihood is unbounded with threshold, scale and shape all free.'}
+- {held: [xi], status: not-implemented, reason: 'Estimating mu with only xi held is not implemented. Supply mu.'}
 fit_args:
   mu: 0.0
 examples: |

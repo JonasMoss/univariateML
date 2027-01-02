@@ -164,6 +164,18 @@ ml_distribution_support <- function(name, values, zero = "none", truncate = NULL
     suppressWarnings(do.call(ml_kernel(name, "d"), c(list(x), values, list(log = TRUE)))))
 }
 
+# Is the base fit with exactly these parameters held implemented, and can it
+# exist for some sample? The dossier lists the exceptions. The other
+# parameters, required ones included, are estimated.
+ml_can_fit <- function(name, hold = character()) {
+  meta <- ml_law_metadata(name)
+  if (!is.character(hold) || anyNA(hold))
+    stop("`hold` must be a character vector of parameter names", call. = FALSE)
+  unknown <- setdiff(hold, meta$names)
+  if (length(unknown)) stop("Unknown parameter `", unknown[1L], "`", call. = FALSE)
+  !any(vapply(meta$holds, function(h) setequal(unlist(h$held), hold), logical(1)))
+}
+
 # Build the public functions with ordinary formals, such as
 # function(x, shape, scale, log = FALSE, truncate = NULL).
 ml_distribution_entry <- function(name) {
@@ -194,15 +206,19 @@ ml_distribution_entry <- function(name) {
           as.call(c(quote(ml_distribution_evaluate), name, type, as.name(first), values, flag_call, modifier_args)))
   }
   none <- Reduce(function(a, b) call("&&", a, b), lapply(unname(symbols), function(s) call("missing", s)))
+  ends <- meta$support$expressions
+  moving <- unlist(lapply(ends, function(e) if (is.character(e)) all.vars(parse(text = e))))
   structure(list(
     name = meta$model,
     type = if (meta$support$type == "Z") "discrete" else "continuous",
     parameters = coefficients,
     required = as.character(meta$required),
+    default = meta$select_default,
+    can_fit = build(alist(hold = character()), call("ml_can_fit", name, quote(hold))),
     d = evaluate("d"), p = evaluate("p"), q = evaluate("q"), r = evaluate("r"),
     support = build(c(blank, modifier_formals),
       as.call(c(quote(ml_distribution_support), name, call("if", none, NULL, values), modifier_args))),
-    support_varies = any(vapply(meta$support$expressions, is.character, logical(1)))
+    support_parameters = intersect(coefficients, moving)
   ), class = "ml_distribution")
 }
 
@@ -221,7 +237,16 @@ ml_distribution_entry <- function(name) {
 #' * `type`: `"continuous"` or `"discrete"`.
 #' * `parameters`: The parameter names, in the order that the functions take them.
 #' * `required`: The parameters that the `ml***` function must be given when it
-#'   fits data, as a value to hold or as `NULL`. Some families have no fit with `NULL`.
+#'   fits data, as a value to hold or as `NULL`. Use `can_fit` to see which
+#'   of them can be estimated.
+#' * `default`: Does [model_select()] try the family unless told otherwise? It is
+#'   `FALSE` for the teaching counterexamples.
+#' * `can_fit(hold = character())`: Can the `ml***` function find a maximum
+#'   likelihood estimate when exactly the parameters named in `hold` are held?
+#'   All others are estimated. `FALSE` means that no sample has one, or that
+#'   the fit is not implemented. `TRUE` is no promise for your data: a sample
+#'   or a held value can still rule out an estimate. It does not cover
+#'   modified, truncated or censored fits.
 #' * `d(x, ..., log = FALSE)`: The density or probability mass function.
 #' * `p(q, ..., lower.tail = TRUE, log.p = FALSE)`: The distribution function.
 #' * `q(p, ..., lower.tail = TRUE, log.p = FALSE)`: The quantile function.
@@ -229,7 +254,8 @@ ml_distribution_entry <- function(name) {
 #' * `support(...)`: The lower and upper end of the smallest closed interval that
 #'   holds the distribution. It takes one value per parameter. Without parameters
 #'   it gives the usual support, if that does not depend on them.
-#' * `support_varies`: Does the support depend on the parameters?
+#' * `support_parameters`: The names of the parameters that move an end of the
+#'   support. When they are all held, the support is the same for every sample.
 #'
 #' The dots stand for the parameters. They have no defaults. As in the
 #' [stats][stats::Distributions] functions, the arguments are recycled and
@@ -259,8 +285,15 @@ ml_distribution_entry <- function(name) {
 #' ml_distributions$pois$d(0:3, lambda = 2, zero = "inflated", pi = 0.3)
 #' ml_distributions$norm$q(0.9, mean = 0, sd = 1, truncate = c(-2, 2))
 #'
-#' # All discrete families
-#' names(Filter(function(d) d$type == "discrete", ml_distributions))
+#' # The g-and-k likelihood is unbounded with nothing held
+#' ml_distributions$gk$can_fit()
+#' ml_distributions$gk$can_fit("k")
+#'
+#' # Continuous families that can be fitted on a fixed support, holding nothing
+#' names(Filter(function(d) {
+#'   d$type == "continuous" && d$default && d$can_fit() &&
+#'     length(d$support_parameters) == 0
+#' }, ml_distributions))
 #' @export
 ml_distributions <- structure(
   stats::setNames(lapply(names(univariateML_metadata), ml_distribution_entry),
@@ -293,7 +326,8 @@ print.ml_distributions <- function(x, ...) {
 print.ml_distribution <- function(x, ...) {
   cat(x$name, " (", x$type, ")\n", sep = "")
   cat("  Parameters: ", paste(x$parameters, collapse = ", "), "\n", sep = "")
-  support <- if (x$support_varies) "depends on the parameters" else
+  support <- if (length(x$support_parameters))
+    paste("depends on", paste(x$support_parameters, collapse = ", ")) else
     paste0("[", paste(format(x$support(), trim = TRUE), collapse = ", "), "]")
   cat("  Support:    ", support, "\n", sep = "")
   for (type in c("d", "p", "q", "r"))

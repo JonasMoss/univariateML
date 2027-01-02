@@ -540,6 +540,29 @@ TEST_CASE("fpareto: free threshold routes distinguish fixed lower power from a f
   CHECK(cppunivariate::outcome(spike).reason==cppunivariate::OutcomeReason::Unbounded);
 }
 
+TEST_CASE("fpareto: a free threshold and upper shape fit at lower powers other than one") {
+  // The digamma guard used to stop the inner shape bracket for every shape3 != 1.
+  const std::vector<double> x{.3,.5,.55,.8,1.1,1.3,1.9,2.4,3.6,7};
+  const double smallest=.3;
+  for(const auto& held:std::vector<std::vector<double>>{{1,2},{2,1.5},{3,.5},{1.5,4}}) {
+    const double c=held[0],p=held[1];
+    const auto fit=cppunivariate::fpareto_mle(mltest::as_span(x),NAN,1e-10,300,NAN,c,p,1);
+    INFO("shape2 ",c," shape3 ",p);
+    REQUIRE(fit.status==cppunivariate::FparetoStatus::Ok);
+    CHECK_FALSE(cppunivariate::outcome(fit).certified);
+    CHECK(fit.min<smallest);
+    double best=-INFINITY;
+    for(int i=0;i<=200;++i)for(int j=0;j<=100;++j) {
+      const double min=smallest-std::exp(-12+.07*i),q=std::exp(-3+.07*j);
+      double ll=x.size()*(std::log(c)+std::lgamma(p+q)-std::lgamma(p)-std::lgamma(q));
+      for(double v:x)ll+=(c*p-1)*std::log(v-min)-(p+q)*std::log1p(std::pow(v-min,c));
+      best=std::max(best,ll);
+    }
+    CHECK(fit.logLik>=best-1e-9);
+    CHECK(fit.logLik<=best+.05);
+  }
+}
+
 TEST_CASE("fpareto: excesses merged by a remote threshold are not a constant sample") {
   const double free=NAN;
   const std::vector<double> x{.1,.2,.3},constant{.1,.1,.1};

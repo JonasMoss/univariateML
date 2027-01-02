@@ -87,7 +87,14 @@ limits:
     proof: ["dev/research/evaluations/2026-11-25-thresh-math-report.md#beta-with-one-endpoint-held", "dev/research/evaluations/2026-11-25-thresh-math-report.md#beta-with-both-endpoints-free"]
     detect_proof: ["dev/research/evaluations/2026-11-25-thresh-math-report.md#beta-with-one-endpoint-held", "dev/research/evaluations/2026-11-25-thresh-math-report.md#beta-with-both-endpoints-free"]
 log_density: (shape1-1)*log(((x-min)/(max-min))) + (shape2-1)*log(1-((x-min)/(max-min))) - loggamma(shape1) - loggamma(shape2) + loggamma(shape1+shape2)-log(max-min)
-holds: []
+holds:
+- {held: [], status: no-mle, reason: 'An endpoint and its own shape are both free, so the likelihood is unbounded.'}
+- {held: [min], status: no-mle, reason: 'An endpoint and its own shape are both free, so the likelihood is unbounded.'}
+- {held: [max], status: no-mle, reason: 'An endpoint and its own shape are both free, so the likelihood is unbounded.'}
+- {held: [shape1], status: no-mle, reason: 'An endpoint and its own shape are both free, so the likelihood is unbounded.'}
+- {held: [shape2], status: no-mle, reason: 'An endpoint and its own shape are both free, so the likelihood is unbounded.'}
+- {held: [shape1, min], status: no-mle, reason: 'An endpoint and its own shape are both free, so the likelihood is unbounded.'}
+- {held: [shape2, max], status: no-mle, reason: 'An endpoint and its own shape are both free, so the likelihood is unbounded.'}
 fit_args:
   min: 0
   max: 1

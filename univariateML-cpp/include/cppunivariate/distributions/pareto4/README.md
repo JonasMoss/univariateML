@@ -122,6 +122,12 @@ limits:
   detect_firmness: proved
   proof: ["dev/research/evaluations/2026-11-25-thresh-math-report.md#fixed-shapes-and-free-scale", "dev/research/evaluations/2026-11-25-thresh-math-report.md#structural-spikes", "dev/research/evaluations/2026-11-25-thresh-math-report.md#fixed-scale-and-free-upper-tail-shape"]
   detect_proof: ["dev/research/evaluations/2026-11-25-thresh-math-report.md#fixed-shapes-and-free-scale", "dev/research/evaluations/2026-11-25-thresh-math-report.md#structural-spikes", "dev/research/evaluations/2026-11-25-thresh-math-report.md#fixed-scale-and-free-upper-tail-shape"]
+holds:
+- {held: [], status: no-mle, reason: 'With these holds, a free endpoint spike or scale collapse makes the likelihood unbounded.'}
+- {held: [shape1], status: no-mle, reason: 'With these holds, a free endpoint spike or scale collapse makes the likelihood unbounded.'}
+- {held: [shape2], status: no-mle, reason: 'With these holds, a free endpoint spike or scale collapse makes the likelihood unbounded.'}
+- {held: [scale], status: no-mle, reason: 'With these holds, a free endpoint spike or scale collapse makes the likelihood unbounded.'}
+- {held: [shape1, scale], status: no-mle, reason: 'With these holds, a free endpoint spike or scale collapse makes the likelihood unbounded.'}
 fit_args:
   min: 0
 examples: |

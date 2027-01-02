@@ -36,9 +36,10 @@ test_that("gandh recovers the normal and preserves log tails", {
   }
 })
 
-test_that("gandh needs explicit selection and holds for a finite fit", {
+test_that("gandh needs holds for a finite fit", {
   x <- c(-3, -1, 0, .25, 1, 2, 6)
-  expect_false(univariateML_metadata$mlgandh$select_default)
+  expect_false(ml_distributions$gandh$can_fit())
+  expect_true(ml_distributions$gandh$can_fit(c("g", "h")))
   best <- model_select(x, c("gandh", "norm"))
   expect_match(attr(best, "skipped")[["mlgandh"]], "unbounded")
   held <- model_select(x, "gandh", g = .35, h = .2)

@@ -162,7 +162,9 @@ inline Result fit(span x,double p,double q,double c,double scale,double tol,int 
     double lo=std::min(0.,std::log(p)-std::log(target)),hi=lo;
     for(int it=0;it<maxit && lo>log_min && score(lo)<=0;++it)lo=std::max(log_min,lo-2);
     for(int it=0;it<maxit && hi<log_max && score(hi)>=0;++it)hi=std::min(log_max,hi+2);
-    return solve(lo,hi,precision,maxit,score);
+    // The digamma rounding guard can exceed the requested width. Keep the
+    // signed bracket then: callers use its two ends and check its width.
+    return solve(lo,hi,precision,maxit,score,true);
   };
   const auto threshold_score=[&](double t,double log_s,double tail) {
     transformed_detail::Sum total;

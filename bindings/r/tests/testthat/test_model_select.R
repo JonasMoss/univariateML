@@ -75,6 +75,19 @@ test_that("model selection keeps holds and modifier-specific controls", {
                "invalid modifier controls")
 })
 
+test_that("the default candidates follow the held coefficients", {
+  x <- c(-3, -1, 0, 0.25, 1, 2, 6)
+  free <- model_select(x, type = "continuous", return = "all")
+  held <- model_select(x, type = "continuous", return = "all", mu = 0)
+  expect_false(any(c("gk", "sas", "vg") %in% free$ml))
+  expect_true(all(c("gk", "sas", "vg") %in% held$ml))
+  expect_false(any(c("ferguson", "ssqnorm") %in% held$ml))
+  # Required coefficients that are missing are still reported.
+  expect_match(attr(free, "skipped")[["mlgpd"]], "Missing required `mu`", fixed = TRUE)
+  # NULL frees a coefficient, as in the fitters.
+  expect_false("gpd" %in% model_select(x, type = "continuous", return = "all", mu = NULL)$ml)
+})
+
 test_that("all failed fits retain their original conditions", {
   x <- rep(2, 8)
   err <- tryCatch(

@@ -4,10 +4,11 @@
 #'
 #' @param x a (non-empty) numeric vector of data values.
 #' @param models a character vector containing the distribution models to
-#'   select from; see `print(univariateML_models)`. The default excludes teaching
-#'   counterexamples and the g-and-k and Tukey g-and-h families, whose
-#'   unrestricted likelihoods are unbounded. To compare a conditional fit,
-#'   name the family in `models` and supply the held coefficients in `...`.
+#'   select from; see `print(univariateML_models)`. The default is every family
+#'   except the teaching counterexamples and those that can never be fitted with
+#'   the coefficients held in `...`. For example, the g-and-k likelihood is
+#'   unbounded with nothing held, but the family is tried when you hold `k`. See `default` and `can_fit` in
+#'   [ml_distributions]. Families that you name are always tried.
 #' @param criterion the model selection criterion. Must be one of `"AIC"`,
 #'   `"BIC"`, and `"logLik"`, ignoring case. Defaults to `"AIC"`.
 #' @param na.rm logical. Should missing values be removed?
@@ -77,11 +78,24 @@ model_select <- function(
   criterion <- match.arg(tolower(criterion[1]), choices = c("aic", "bic", "loglik"))
   criterion <- toupper(criterion)
 
-  if (missing(models)) {
-    models <- Filter(function(id) !identical(
-      univariateML_metadata[[paste0("ml", id)]]$select_default, FALSE
-    ), univariateML_models)
+  dots <- list(...)
+  supplied <- names(dots)
+  held <- names(Filter(Negate(is.null), dots))
+  # The declared exceptions concern exact, unmodified samples.
+  zero <- if ("zero" %in% supplied) dots[["zero"]] else "none"
+  window <- !is.null(dots[["truncate"]])
+  base <- !window && identical(zero, "none") && !is.matrix(x) && !inherits(x, "Surv")
+  never <- function(name) {
+    meta <- univariateML_metadata[[name]]
+    # A missing required coefficient is reported below instead.
+    base && !length(setdiff(meta$required, supplied)) &&
+      !ml_can_fit(name, as.character(intersect(held, meta$names)))
   }
+  default <- function(name) !identical(univariateML_metadata[[name]]$select_default, FALSE)
+  if (missing(models)) models <- Filter(function(id) {
+    name <- paste0("ml", id)
+    default(name) && !never(name)
+  }, univariateML_models)
   check_models(models)
   models <- filter_models(models, type)
 
@@ -89,8 +103,6 @@ model_select <- function(
     x <- ml_interval_data(x,na.rm)
     if(all(x[,1]==x[,2]))x<-x[,1]
   }
-  dots <- list(...)
-  supplied <- names(dots)
   reasons <- lapply(models, function(id) {
     meta <- univariateML_metadata[[paste0("ml", id)]]
     if ((is.matrix(x) || inherits(x,"Surv")) &&
@@ -120,8 +132,6 @@ model_select <- function(
   fit_names <- names(reasons)[eligible]
   arg_names <- if (is.null(supplied)) rep.int("", length(dots)) else supplied
   controls <- arg_names %in% c(ml_fit_controls, ml_legacy_fit_controls)
-  zero <- if ("zero" %in% supplied) dots[["zero"]] else "none"
-  window <- !is.null(dots[["truncate"]])
   censored <- is.matrix(x) || inherits(x, "Surv")
   fits <- lapply(stats::setNames(fit_names, fit_names), function(name) {
     f <- get(name, mode = "function")
@@ -149,7 +159,7 @@ model_select <- function(
 
   reported <- error_inds & vapply(names(fits), function(name)
     is.matrix(x) || inherits(x, "Surv") ||
-      identical(univariateML_metadata[[name]]$select_default, FALSE), logical(1))
+      !default(name) || never(name), logical(1))
   if (any(reported)) skipped <- c(skipped, vapply(fits[reported], as.character, ""))
   fits <- fits[!error_inds]
 

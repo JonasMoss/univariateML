@@ -18,7 +18,6 @@ r:
     k: Optional held nonnegative tail parameter.
     tol: Requested relative coefficient accuracy.
     iterlim: Maximum Newton updates per start, capped at 100000.
-select: {default: false, reason: 'The unrestricted likelihood is unbounded for every sample.'}
 fit_args: {k: 0.2}
 log_density: '-log(sigma)-log(2*pi)/2-z**2/2-k*log(1+z**2)-log((1+4*tanh(g*z/2)/5)*(1+2*k*z**2/(1+z**2))+2*g*z*(1-tanh(g*z/2)**2)/5)'
 inference_numeric:
