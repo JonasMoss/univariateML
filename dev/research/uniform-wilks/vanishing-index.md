@@ -103,6 +103,41 @@ Let $\rho$ depend on $n$, or be steep at $a=0$, so that $\sqrt n\,a_0|\rho'|\to\
 $$\tfrac12D_\varphi\to T-\max_{\tau w\le T}\{\tau w-\tfrac12(w-u)^2\}.$$
 For $\tau=0$ this is $\chi^2_2$. The size of $5.99$ is $5.17$ percent near $\tau=1$ and falls to $2.1$ percent at $\tau=4$ (simulation of the limit, $2\cdot10^7$ draws). So $5.99$ fails slightly. Moving the knee has the same effect: $Y=N(0,1)+\mathrm{Exp}(a)+\tfrac43a^{-3/4}$ is log-concave with the index as the only other parameter, but violates conditions 2 and 3.
 
+## Every function of the parameters
+
+**Theorem 28.** Under conditions 1 to 3 let $a_0\to0$ and $\lambda=na_0\to\lambda_*\in[0,\infty]$. Then (H1) to (H3) of [Theorem 27](interest.md#any-function-one-limit-per-family) hold with the coordinates $\delta=\sqrt n\log(a/a_0)$ and $x$ below, and every closed set is visible. With $G$ standard normal and independent of the rest, the limits are $\ell(\delta,x)=G\delta-\frac12\delta^2+\ell_*(x)$ with
+
+| $\lambda_*$ | $x$ | $\ell_*(x)$ |
+|---|---|---|
+| $0$ | $\lambda s$ | $x$ if $x\le E$, else $-\infty$, with $E$ standard exponential |
+| $(0,\infty)$ | $s$ | $\lambda_*x-\sum_{z\in N}\{r_0(z-x)-r_0(z)\}$, with $N$ a Poisson process of intensity $\lambda_*e^{-r_0(z)}dz$ |
+| $\infty$ | $\sqrt\lambda\,s$ | $G'x-\frac12Ix^2$, with $I=\int r_0''e^{-r_0}$ and $G'\sim N(0,I)$ |
+
+So for truths with $a_0\to0$ every function of $(s,a)$ has the limit laws $D(F)$ of its level sets, and $7.81$ is valid for all functions at once. This does not need the Lipschitz condition.
+
+*Proof.* Relative to the truth the log-likelihood is $\{N(a)-N(a_0)\}+\ell_a(s)$. Step 2 gives $N(a)-N(a_0)\to G\delta-\frac12\delta^2$ uniformly on bounded sets of $\delta$.
+
+*$\lambda\to0$.* Write $\ell_a(s)=\beta x-\sum r_a(Z_i-s)+\sum r_a(Z_i)$ with $\beta=a/a_0\to1$. The last sum is at most $\sum g(Z_i)$, whose mean is at most $C\lambda$. Since $r_a\ge0$, $\ell_n(\delta,x)\le G\delta-\frac12\delta^2+x+o_P(1)$, uniformly on bounded sets. Here $E_n=\lambda Z_{(1)}\Rightarrow E$.
+Let $\epsilon>0$. At $x=E_n-\epsilon$ the smallest observation is at distance $\epsilon/\lambda\to\infty$ from the knee, so the first sum is $o_P(1)$ by the bound in Step 7. It is nondecreasing in $x$, so this holds uniformly for $x\le E_n-\epsilon$. For $x\ge E_n+\epsilon$ it is at least $\delta_0(\epsilon/\lambda-y_0)\to\infty$ by (0), with $\delta_0$ for the constant called $\delta$ there. This gives (H1), and (H2) since $E$ has no atoms. Given $Z_{(1)}$ the other observations are independent from a law that changes by $o(1)$, so $G$ and $E$ are independent.
+
+*$0<\lambda_*<\infty$.* The observations in a bounded interval converge to $N$. Those beyond $K$ contribute at most a sum with mean $C\int_{K-R}^\infty g$ for $|x|\le R$, and by (0) the number far to the left is small. Each $r_a$ tends to $r_0$ locally uniformly, and by (1) replacing $a$ by $a_0$ costs $O_P(n^{-1/2})$. So the convergence is locally uniform, to a continuous limit. The normal part comes from all $n$ observations and $N$ from a bounded number, so they are independent.
+
+*$\lambda_*=\infty$.* Step 4 has the quadratic expansion with score $\ell_{a_0}'(0)/\sqrt\lambda$, and by the same uniform bounds $-\ell_{a_0}''/\lambda\to I$ near $0$. The covariance of this score with the one for $\delta$ is $O(\sqrt{a_0})$, and (1) bounds the cross term by $O_P(\sqrt{a_0})$.
+
+*(H3).* By Step 1 competitive fits have $\beta\in I$. By Step 3 with $M$ large, $\ell_a(\pm R)$ is below any given constant, so by concavity $|s|\le M(1+1/\lambda)$. Then Step 4 bounds $\sqrt n(\beta-1)$, and for $\lambda=\infty$ also $\sqrt\lambda s$.
+
+*Visibility and the constant.* The first row has one wall and the others are continuous, so [Lemma 2](interest.md#visibility-is-automatic-for-walls) applies. Finally $D(\{o\})=G^2+2\sup\ell_*$. The second term is independent of $G$, and it is the limit of $K$, which is at most $\chi^2_2$ by Theorem 7. So $D(\{o\})$ is at most $\chi^2_3$. $\square$
+
+**Reading off a function.** Suppose its level set through the truth is a curve along which $s$ has slope $b$ with respect to $\log a$ near the truth, uniformly at the local scale. Put $\tau=\lim\sqrt n\,a_0|b|$. As $\lambda\to0$ the limit null is the line $x=\pm\tau\delta$.
+
+| $\tau$ | Limit null | Limit law as $\lambda\to0$ |
+|---|---|---|
+| $0$, for example bounded $b$ | $x=0$ | $\chi^2_2$, cutoff $5.99$ |
+| $(0,\infty)$ | a slanted line | the same in every family, [cutoff at most $6.06$](interest.md#the-gamma) by quadrature |
+| $\infty$, for example $b$ of order $1/a$ | $\delta=0$ | $\chi^2_1$, cutoff $3.84$ |
+
+The second row explains the failure of $5.99$ [above](#the-lipschitz-condition).
+
 ## Simulation
 
 The ex-Gaussian with $\sigma=1$ known, which neither earlier chapter covers. Rejection rates in percent, with 2000 samples for $n=20$ and 1000 for $n=200$; the standard error at 5 percent is $.5$ and $.7$.
