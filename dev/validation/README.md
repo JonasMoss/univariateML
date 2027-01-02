@@ -19,6 +19,7 @@ are different kinds of evidence.
 | [d/p/q ulp distance to the truth tables](dpqr-ulp/README.md) (2026-12-22, before and after the accuracy pass) | see its README | independent numerical, tabulated points only | manual |
 | [Beta tails and quantiles with two large shapes](beta-large/references.py) | references: see the script; test: `just cpp-test` | independent numerical, 24 points | ordinary |
 | [Silent failures found and fixed in December 2026](silent-failures/README.md) | references: the scripts there; tests: `just cpp-test` | independent numerical, regression points and sweeps | ordinary |
+| [Suprema for two and three observations](small-sample-suprema.py) behind the limit comparisons of vg, gh, sas and gk | `python3 dev/validation/small-sample-suprema.py`; tests: `just cpp-test` | independent numerical, one closed form | explicit |
 | [Slash uniqueness derivative bounds](../research/evaluations/2026-12-29-slash-curvature.md) | `python3 dev/research/evaluations/2026-12-29-slash-curvature.py` | exact integer comparisons for the finite part of the proof | explicit |
 | [Random d/p/q sweep](dpqr-sweep/README.md) of every base family; a clean run is not proof of accuracy | `just dpqr-sweep [--seed S --budget SECONDS] [family ...]` | random contradictions judged by a high-precision referee | ordinary, five minutes on one core |
 | [Correctly rounded d/p/q of exp, weibull and logis](../research/evaluations/2026-12-22-rounded-dpqr.md), usable as an oracle | `just cpp-test` | written proofs; independent numerical | ordinary |
@@ -698,7 +699,8 @@ snapshots: no case hits the CPU guard or crashes; an estimate has finite
 coefficients and log likelihood (an infinite coefficient only where the caller
 held it there) and returns held coefficients unchanged; empty, NaN and
 infinite samples end in a plain error; the native and double-only builds end
-in the same kind; and, on the same archive data, a fit with fewer held
+in the same kind, except that the double-only build may refuse for conditioning
+when its candidate agrees with the native estimate to `1e-8`; and, on the same archive data, a fit with fewer held
 coefficients has a log likelihood at least that of a fit that holds more. The
 last check is evidence against a claimed maximizer and needs no oracle. It
 skips fits on a restriction boundary, whose parameter space is smaller, and
