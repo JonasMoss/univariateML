@@ -168,7 +168,7 @@ $$E\sup e^{\lambda\ell}\le C\sum_{b\in\mathbb Z}\sum_{j\ge0}(j+1)(2+|b|+j)e^{-c(
 
 Steps 4 and 5 give $P(2\sup\ell>c)\le Ce^{-\lambda c/2}$ over the near fits, and Step 1 removes the far ones. $\square$
 
-**Where the log-concavity went.** Theorem 9 used concavity in $s$ to compare with a one-parameter problem. Here it only enters Step 1, and convexity of $r$ the growth to the left. The near fits are handled by counting: the number of distinguishable knees grows like $j$, while each is excluded at rate $e^{-cj}$. The same would work with more knee parameters, as long as (1), condition 3 and the moment and bracketing bounds of Steps 4 and 5 hold for them.
+**Where the log-concavity went.** Theorem 9 used concavity in $s$ to compare with a one-parameter problem. Here it only enters Step 1, and convexity of $r$ the growth to the left. The near fits are handled by counting: the number of distinguishable knees grows like $j$, while each is excluded at rate $e^{-cj}$. The same would work with more knee parameters, as long as (1), condition 3 and the moment and bracketing bounds of Steps 4 and 5 hold for them. [Theorem 13](finiteness.md) carries this out for general models, and covers these three families over their whole parameter space.
 
 ## The limit model is right
 

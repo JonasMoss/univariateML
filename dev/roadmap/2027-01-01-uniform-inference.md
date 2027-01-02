@@ -35,6 +35,8 @@ Usual practice assumes $c^*=3.84$. The program finds out where that is true. The
 | Generalized Pareto with known threshold, shape | 3.84 | [written proof](../research/uniform-wilks/generalized-pareto.md) |
 | Same, endpoint | 5.99 | same |
 | Same, scale, mean and a fixed quantile | 7.05 | same |
+| Transformed gamma, Burr, ex-Gaussian, every parameter | finite | [written proof](../research/uniform-wilks/finiteness.md) |
+| Negative binomial with a free extra zero mass: size, success probability, parent mean | $\infty$ | same; the likelihood is bounded |
 | Three-parameter lognormal, threshold and sdlog | $\infty$ | the likelihood is unbounded, so the set is empty. For meanlog $D$ is undefined |
 
 **The Poisson mean is a warning.** The total count is Poisson with mean $n\mu$, so a small mean with $n\mu$ bounded never becomes normal. At $n\mu$ just above $1.92$ the value is rejected whenever all counts are zero, which has
@@ -50,7 +52,7 @@ Guesses, stated so that they can fail. The scouting round on 2027-01-01 already 
 2. **Vanishing information matters most.** Where the total information about a parameter can stay bounded, $c^*$ is at least $5.99$. *First version: every count mean needs at least 6.2. Wrong for the negative binomial with free size, where an all-zero sample rejects nothing.*
 3. **Moving endpoints are tractable.** Finite $c^*$, $5.99$ for one endpoint, more for functions of two. The width of a uniform appears to need $9.49$.
 4. **Singular information is harmless for some parameters and not for others.** At zero slant the skew normal location and slant look fine, but $\omega$ appears to need $5.14$.
-5. **Lost identifiability is the real enemy.** Where a parameter disappears at an edge, $c^*$ is large or infinite, and another statistic is needed. Untested: we have no example yet with a bounded likelihood and infinite $c^*$.
+5. **Lost identifiability is the real enemy.** Where a parameter disappears at an edge, $c^*$ is large or infinite, and another statistic is needed. *Half right. Losing a parameter is not enough: the transformed gamma keeps a finite cutoff. But with a bounded likelihood $c^*$ can be infinite, as for the [negative binomial with a free zero mass](../research/uniform-wilks/finiteness.md#too-few-informative-observations).*
 6. **Means are easier than native coefficients at regular edges only.** For the gamma the mean is hard and the shape is easy.
 
 ## Win conditions
@@ -75,7 +77,7 @@ Guesses, stated so that they can fail. The scouting round on 2027-01-01 already 
 2. *Gamma over its whole space.* [Written](../research/uniform-wilks/gamma.md): 3.84 for the shape, 5.99 for the scale and the mean, and a cutoff that uses $n\cdot$(estimated shape) and is right everywhere. The [Lomax](../research/uniform-wilks/lomax.md) is written too. A [general theorem](../research/uniform-wilks/vanishing-index.md) covers an index next to one scale. With a knee width that is lost too, as in the transformed gamma and the Burr, [simulation](../research/uniform-wilks/lost-knee.md) gives cutoffs of 6.4 to 7.1, and a finite cutoff is proved to exist near that edge. The limit law behind the numbers is proved too. Next: a fourth lost parameter as in GB2.
 3. *Cusps.* When the interest parameter contains a fractional power of a regular coordinate, the null collapses locally. Expected cutoffs are 3.84, 4.23 or 5.14 by parity. Cases: skew normal, folded normal, EMG.
 
-Next: pivotal families with the lognormal and Weibull means, zero-modified families, the negative binomial mean, functions of two endpoints, and the search for an infinite $c^*$ with a bounded likelihood.
+Next: pivotal families with the lognormal and Weibull means, zero-modified families, the negative binomial mean, and functions of two endpoints.
 
 **Pilot: eleven models, one per difficulty.**
 

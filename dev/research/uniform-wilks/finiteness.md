@@ -1,15 +1,15 @@
 # When is the cutoff finite?
 
-Part of [Uniform Wilks sets](README.md). [Checks](check_finiteness.py). Written 2027-01-02. Not reviewed.
+Part of [Uniform Wilks sets](README.md). [Checks](check_finiteness.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
 
-**Status.** The finiteness theorem, its two corollaries and the two converse propositions have written proofs. The information bounds the corollaries use are argued from linear independence and checked numerically. Three infinite cutoffs in package families are proved; the same failure for the success probability is only simulated. The list of plausible families is a guess.
+**Status.** The finiteness theorem, its two corollaries and the two converse propositions have written proofs. The information bounds the corollaries use are argued from linear independence and checked numerically. Infinite cutoffs in three kinds of package family are proved. The list of plausible families is a guess.
 
 **Answer.** Call a model *locally finite-dimensional* if a Hellinger ball of radius $s$ around any member is covered by $A(s/u)^d$ upper brackets of Hellinger size $u$, with the same $A,d$ everywhere. Then, if far fits are also under control, every parameter has a finite cutoff, with tail $C_\lambda e^{-\lambda c/2}$ for every $\lambda<1$.
 
 The cutoff is infinite in two ways that we found with a bounded likelihood:
 
 - **Too many directions.** Infinitely many nearly orthogonal alternatives leave one truth. Normal mixtures with unbounded means do this. So does `sinexp`, more brutally.
-- **Too few informative observations.** All but one or two observations can be explained at no cost, and the rest of the model then fits those one or two perfectly. **The zero-modified and zero-inflated negative binomial do this.** No cutoff has coverage above $1-e^{-1}=63$ percent for the size.
+- **Too few informative observations.** All but one or two observations can be explained at no cost, and the rest of the model then fits those one or two perfectly. **The zero-modified and zero-inflated negative binomial do this.** No cutoff has coverage above $1-e^{-1}=63$ percent for the size, the success probability or the mean of the parent.
 
 This settles guess 5 of the [plan](../../roadmap/2027-01-01-uniform-inference.md): there are package families with a bounded likelihood and $c^*=\infty$. Losing a parameter is not enough by itself.
 
@@ -20,7 +20,7 @@ Let $M$ be a set of densities on any space, and $h(f,g)^2=\int(\sqrt f-\sqrt g)^
 - **(N), near.** $N_+(u,B(p_0,s))\le A(s/u)^d$ for all $p_0\in M$ and $0<u\le s\le 2s_1$.
 - **(F$_\lambda$), far.** For every $p_0\in M$ the set $\{p\in M:h(p,p_0)>s_1\}$ is covered by brackets $p\le U_i$ with $\sum_i\bigl(\int U_i^\lambda p_0^{1-\lambda}\bigr)^{n_1}\le A$ and every integral at most $1$.
 
-**Theorem (finiteness).** Let $0<\lambda<1$, and let (N) and (F$_\lambda$) hold. Then there is $C$, depending only on $A,d,s_1,\lambda$, with
+**Theorem 13 (finiteness).** Let $0<\lambda<1$, and let (N) and (F$_\lambda$) hold. Then there is $C$, depending only on $A,d,s_1,\lambda$, with
 $$\sup_{n\ge \max(n_1,s_1^{-2})}\ \sup_{p_0\in M}P_0(D>c)\le Ce^{-\lambda c/2}\quad\text{for all }c,\qquad D=2\sup_{p\in M}\sum_i\log\frac{p(X_i)}{p_0(X_i)}.$$
 For every function $\varphi$ of $p$, $D_\varphi\le D$. So every parameter has a finite uniform cutoff, also at finite $n$.
 
@@ -48,9 +48,11 @@ $$E_0\sup_p\prod_i\Bigl(\frac p{p_0}\Bigr)^\lambda\le\sup_p\bigl(Ze^{-\lambda\su
 $$Ze^{-\lambda\sum m_k}\le\int V_K^\lambda p_0^{1-\lambda}.\tag{A}$$
 The first-order cost $u_0$ of the coarse bracket has cancelled. What is left is the cost of the finest one and of the floors.
 
-- Where the maximum is $e^{-T}p_0$, or where $p_0>e^TU_K$, the excess is at most $e^{-\lambda T}p_0$ and $p\le e^{-T}p_0$. Altogether this costs at most $2e^{-\lambda T}(1-e^{-T/2})^{-2}h(p,p_0)^2$.
-- Where $p<e^{-1}U_0$ and $p_0\le e^TU_0$, the floor costs at most $e^T(1-e^{-1/2})^{-2}h(U_0,p)^2\le C/n$.
-- Elsewhere $(U_K^\lambda-p^\lambda)p_0^{1-\lambda}\le U_K^{\lambda-1}(U_K-p)p_0^{1-\lambda}\le e^T(U_K-p)$, and $\int(U_K-p)\le u_K(2+u_K)\le3/n$.
+Split the space by the term that attains the maximum in $V_K$.
+
+- *$e^{-T}p_0$.* The excess is at most $e^{-\lambda T}p_0$ and $p\le e^{-T}p_0$. This costs at most $e^{-\lambda T}(1-e^{-T/2})^{-2}h(p,p_0)^2$.
+- *$e^{-1}U_0$.* Here $p\le e^{-1}U_0$ and $p_0\le e^TU_0$, so the floor costs at most $e^T(1-e^{-1/2})^{-2}h(U_0,p)^2\le C/n$.
+- *$U_K$.* Here $p_0\le e^TU_K$, so $(U_K^\lambda-p^\lambda)p_0^{1-\lambda}\le U_K^{\lambda-1}(U_K-p)p_0^{1-\lambda}\le e^T(U_K-p)$, and $\int(U_K-p)\le u_K(2+u_K)\le3/n$.
 
 With $T$ large enough the first line is at most $\frac12c_\lambda h(p,p_0)^2$. So
 $$\int V_K^\lambda p_0^{1-\lambda}\le1-\tfrac12c_\lambda h(p,p_0)^2+C/n,\tag{C}$$
@@ -85,7 +87,7 @@ For $\sigma>1$ this is the case $\sigma<1$ with the two densities exchanged. At 
 $$|\sqrt{p_\theta}-\sqrt{p_{\theta'}}|\le|\theta-\theta'|\,G,\quad\int G^2\le C,\qquad h(p_\theta,p_{\theta_0})\ge c|\theta-\theta_0|,$$
 with $G$ common to a neighbourhood and $c,C$ uniform, and that $h(p_\theta,p_{\theta_0})\to0$ forces $\theta-\theta_0\to0$ uniformly. Then (N) holds.
 
-*Proof.* The ball $B(p_0,s)$ lies in $|\theta-\theta_0|\le s/c$. Cover it by balls of radius $u/\sqrt C$ and use $U=(\sqrt{p_{\theta'}}+uG/\sqrt C)^2$. $\square$ This lemma is standard (Gassiat and van Handel, Remark 2.4). Faces of the parameter set do no harm.
+*Proof.* The ball $B(p_0,s)$ lies in $|\theta-\theta_0|\le s/c$. Cover it by balls of radius $u/(2\sqrt C)$ and use $U=(\sqrt{p_{\theta'}}+uG/(2\sqrt C))^2$. $\square$ This lemma is standard (Gassiat and van Handel, Remark 2.4). Faces of the parameter set do no harm.
 
 ## Three families over their whole space
 
@@ -93,23 +95,25 @@ with $G$ common to a neighbourhood and $c,C$ uniform, and that $h(p_\theta,p_{\t
 
 Theorem 10 had this only near the edge $k_0\to0$ and as $n\to\infty$.
 
-*Proof.* On the log scale for the first two, all densities are log-concave, so Lemma 1 gives (F). For (N) split the truths at a small $k_1$.
+*Proof.* On the log scale for the first two, all densities are log-concave, so Lemma 1 gives (F). For (N) split the truths at a small $k_1$. It is chosen in the second part, and the first part then applies to that $k_1$.
 
 *Truths with $k_0\ge k_1$.* Up to location and scale the shapes are compact, ending in the normal, the log of a Weibull and the normal. Regular coordinates at that end are $k^{-1/2}$, $1/k$, and for the ex-Gaussian with exponential mean $t$ the mean, the variance $v$ and $t^3$. In the last case
 $$\frac{\partial p}{\partial(t^3)}=-\tfrac13\,p'''*\mathrm{Exp}(t)\quad\text{at fixed mean and variance},$$
-which is at most $C(1+|x|)^5p$ for $v=1$ and $t$ bounded away from $1$. In the other two cases the scores are at most $C(1+|x|^3)(1+e^{|x|})$-type functions against tails that are as light as needed near the end, and regular elsewhere. So $G$ exists.
+which is at most $C(1+|x|)^5p$ for $v=1$ and $t$ bounded away from $1$. In the other two cases the scores are at most $C(1+|x|^3)(1+e^{2|x|})$-type functions against tails that are as light as needed near the end, and regular elsewhere. So $G$ exists.
 The three scores are linearly independent: in the normal limits they are Hermite polynomials of degree 1, 2, 3, in the Weibull limit $1-e^y$, $1+y(1-e^y)$ and $\frac12e^{2y}-e^y$, and inside the families they are also different elementary functions. By continuity and compactness the information is bounded below; numerically its smallest eigenvalue on a grid up to $k=\frac19$ and $\frac13$ is at least $.010$ and for the ex-Gaussian up to $t^3/v^{3/2}=.8$ at least $.27$. Identifiability and condition 3 of Theorem 10 exclude a sequence of other members converging to the truth. Lemma 3 applies.
 
-*Truths with $k_0<k_1$.* Use the notation of Theorem 10: $s_0=0$, $w_0=1$, $a_0=k_0$, $q=a/a_0-1$, $\delta=|s|+|w-1|$. For radii $\rho\le2s_1$ with $s_1$ small the argument at the end of its Step 1 gives $|q|+a_0\delta\le\eta$, and (2) there gives
+*Truths with $0<k_0<k_1$.* Use the notation of Theorem 10: $s_0=0$, $w_0=1$, $a_0=k_0$, $q=a/a_0-1$, $\delta=|s|+|w-1|$. Fix $\eta$ so small that (2) there holds. For $k_1$ and $s_1$ small and radii $\rho\le2s_1$ the argument at the end of its Step 1 gives $|q|+a_0\delta\le\eta$, since otherwise there would be a sequence with $k_1,s_1\to0$ that contradicts it. Then (2) gives
 $$B(p_0,\rho)\subset\{|q|\le C\rho,\ a_0\min(\delta,\delta^2)\le C\rho^2\}.$$
 Cut $q$ in intervals of length $cu$ and $(s,w)$ in squares of side $\epsilon$. The bracket is the product of the cell suprema of $aC(k)$, of $e^{-a(z-s)}$ and of $H_\theta^{1+\tau k}$. The first two change the density by a factor $\exp\{O(u+a_0\epsilon)(1+a_0|z|)\}$, which costs $C(u^2+a_0^2\epsilon^2)$ in $h^2$. For the third there are two cases.
 
 - If $C\rho^2$ is small against $a_0$, all $\delta\le\delta_0/2$ and $w$ stays near $1$. By condition 2 the gradient of $\sqrt{H_\theta}$ has an envelope in $L^2$, so the cost is $Ca_0\epsilon^2$. Take $\epsilon=cu/\sqrt{a_0}$. Since $\delta\le C\rho/\sqrt{a_0}$, there are at most $C(\rho/u)^2$ squares.
 - Otherwise $\delta\le C\rho^2/a_0$. For any square $\int|\sup H_\theta-H_\theta|\le C\epsilon$, because $H$ is monotone (Theorem 10, Step 5), and $(\sqrt x-\sqrt y)^2\le|x-y|$ makes the cost $Ca_0\epsilon$. Take $\epsilon=cu^2/a_0$. There are at most $C(\rho/u)^4$ squares.
 
-In both cases $a_0\epsilon\le Cu$. The change of the exponent $1+\tau k$ costs at most $Ca_0(1+\delta)(u+a_0\epsilon)^2\le Cu^2$. So (N) holds with $d=5$. $\square$
+In both cases $a_0\epsilon\le Cu$. The change of the exponent $1+\tau k$ costs at most $Ca_0(1+\delta)(u+a_0\epsilon)^2\le Cu^2$. So (N) holds with $d=5$.
 
-(N) and (F) pass to subsets of a model. The corollary therefore covers every family that is a restriction of these three, and reflections on the log scale.
+*Truths with $k_0=0$*, such as the Pareto, are limits in Hellinger distance of members $p_j$ with $k_{0j}>0$. If $h(p_j,p_0)\le s$ then $B(p_0,s)\subset B(p_j,2s)$. So (N) holds at $p_0$ with $2^dA$ in place of $A$ and half the $s_1$. $\square$
+
+(N) and (F) pass to subsets of a model. They also pass to finite unions: if $B(p_0,s)$ meets another part of the union in $p_1$, that part of the ball lies in $B(p_1,2s)$. The corollary therefore covers every restriction of these three families, reflections on the log scale, and the generalized gamma with both signs of its shape, which is a transformed gamma joined to its reflection.
 
 **Corollary 2.** The same holds for the location-scale Student t with $\nu\in[1,\infty]$.
 
@@ -160,12 +164,21 @@ So a zero-modified family inherits all the small-sample behaviour of its positiv
 - **Good case.** If $Q$ is a one-parameter exponential family, as for the Poisson, geometric and binomial with known size, the cutoff $7.38$ is valid for its parameter at every $n$, by the [proposition on exponential families](rare.md). The zero mass itself is a binomial parameter, so $7.38$ serves it too.
 - **Bad case.** If $Q$ can put a large share of its mass near any one value while some members spread widely, a single positive observation is fitted far too well.
 
-**Theorem (negative binomial with extra zeros).** Let all three parameters be free. For the size parameter, every cutoff $c$ has limiting size at least $e^{-1}$, both with zero modification and with zero inflation. So $c^*=\infty$, although the likelihood is at most $1$.
+**Theorem 14 (negative binomial with extra zeros).** Let all three parameters be free. For the size parameter, the success probability and the mean of the parent, every cutoff $c$ has limiting size at least $e^{-1}$, both with zero modification and with zero inflation. So $c^*=\infty$, although the likelihood is at most $1$.
 
-*Proof.* Let the truth have size $1$ and parent mean $m$, and let $P(X>0)=1/n$. With probability tending to $e^{-1}$ there is exactly one positive observation $x$. It is geometric on $1,2,\dots$ with mean $1+m$. Under the null the positive part is geometric, and its largest probability at $x\ge2$ is $\frac1x(1-\frac1x)^{x-1}\le\frac1{2x}$. Without the null the size may tend to infinity, which gives the zero-truncated Poisson with parent mean $x$. By Stirling its probability at $x$ is at least $e^{-1/(12x)}/\sqrt{2\pi x}$. So
+*Proof for the size.* Let the truth have size $1$ and parent mean $m$, and let $P(X>0)=1/n$. With probability tending to $e^{-1}$ there is exactly one positive observation $x$. It is geometric on $1,2,\dots$ with mean $1+m$. Under the null the positive part is geometric, and its largest probability at $x\ge2$ is $\frac1x(1-\frac1x)^{x-1}\le\frac1{2x}$. Without the null the size may tend to infinity, which gives the zero-truncated Poisson with parent mean $x$. By Stirling its probability at $x$ is at least $e^{-1/(12x)}/\sqrt{2\pi x}$. So
 $$D_{\text{size}}\ge\log\frac{2x}\pi-\frac1{6x}.$$
 Let $n\to\infty$ and then $m\to\infty$. Since $x\to\infty$ in probability, $\liminf P(D_{\text{size}}>c)\ge e^{-1}$.
-With zero inflation the total zero mass must be at least that of the parent. The truth satisfies this for $n\ge2$ and $m\ge1$, and so does the alternative, whose zero mass is $1-1/n\ge e^{-x}$. The null only gets smaller. $\square$
+With zero inflation the total zero mass must be at least that of the parent. The truth satisfies this for $n\ge2$ and $m\ge1$, and so does the alternative, whose zero mass is $1-1/n\ge e^{-x}$. The null only gets smaller.
+
+*The other two parameters.* Keep the truth and the alternative, whose probability at $x$ is at least $cx^{-1/2}$. It remains to bound the null probability of $x$ for every size $r$. Given that it is positive, a negative binomial variable with $r\le1$ has decreasing probabilities, so its probability at $x$ is at most $1/x$. For $r\ge1$ the law is log-concave, so its largest probability is at most $C$ divided by its SD, and conditioning on a positive value at most doubles it, as $P(X=0)\le1/(1+m)$.
+
+- *Success probability held at $1/(1+m)$.* For $r\ge1$ the variance is $rm(1+m)\ge m^2$. So the null probability is at most $C/\min(x,m)$.
+- *Parent mean held at $m$.* Let $B>1$. For $1<r\le B$ the SD is at least $m/\sqrt B$. For $r>B$, the Poisson included, the mode is within $m/B+1$ of $m$ and the probabilities are monotone on each side of it. So the probability at $x$ is at most $C/|x-m|$ if $|x-m|\ge2m/B+2$. That holds with probability $1-O(1/B)$ for large $m$.
+
+Since $x$ is of order $m$, $D\to\infty$ in probability given one positive count, as $m\to\infty$ and then $B\to\infty$. $\square$
+
+The mean of the whole distribution, zero mass included, is a different parameter. There the free zero mass can compensate, and the argument does not apply.
 
 Size in percent of three cutoffs, 800 samples per cell, $n\,P(X>0)=1$:
 
@@ -180,9 +193,9 @@ Size in percent of three cutoffs, 800 samples per cell, $n\,P(X>0)=1$:
 The direct optimizer over all three parameters agrees with the profile to $.004$, the resolution of its grid, in log-likelihood.
 
 - The failure needs about one positive count and a large mean. Once many positive counts are expected, the statistic is an ordinary one for the positive part.
-- The mechanism is not special to this family. It applies to every zero-modified count family whose positive part has both wide and concentrated members: the same argument works whenever the negative binomial with size at least $1$ is contained in it.
+- The mechanism is not special to this family. Whenever the positive part contains the negative binomial with size at least $1$, the full statistic $D$ has no finite uniform cutoff. For a single parameter it is also needed that every member of its null has probability $O(1/x)$ at $x$.
 - A **continuous** positive part with free location or scale and shape has an unbounded likelihood outright as soon as there is one positive value.
-- **Without** the extra zero mass nothing happens in this corner. A tiny size makes zeros cheap but also forces the positive counts to be spread out like $1/x$. At $n\,$size$\,\log(1/p)=1$ and $5$, $p=10^{-2}$ and $10^{-6}$, $n=3000$, the 95 percent quantile for the mean was between $3.0$ and $4.3$.
+- **Without** the extra zero mass we saw nothing in this corner, in a small simulation for the mean only. A tiny size makes zeros cheap but also forces the positive counts to be spread out like $1/x$. At $n\,$size$\,\log(1/p)=1$ and $5$, $p=10^{-2}$ and $10^{-6}$, $n=3000$, the 95 percent quantile for the mean was between $3.0$ and $4.3$.
 
 ## Which families
 
@@ -196,8 +209,6 @@ The direct optimizer over all three parameters agrees with the profile to $.004$
 | **Infinite, likelihood finite on each sample** | `ferguson` | proved above |
 | **Empty set** | every family whose unrestricted likelihood is unbounded | immediate |
 
-`gengamma` has both signs of its shape, which changes nothing: near zero the coordinate $Q=\pm k^{-1/2}$ is regular from both sides.
-
 Among the ordinary two- to four-parameter base families we found no infinite cutoff with a bounded likelihood. The search was by reading, with one reason in mind: many of them are log-concave, at least after taking logarithms. A log-concave law cannot keep a distant spike next to its bulk, which the mixture and the negative binomial example rely on. This is a heuristic, and the question stays open.
 
 ## Open
@@ -205,5 +216,5 @@ Among the ordinary two- to four-parameter base families we found no infinite cut
 - (N) for GB2, where four parameters are lost together, and for the skew normal at zero slant and at the half-normal.
 - Is (N) close to necessary? Proposition 1 answers this only for Gaussian limits that are cones.
 - What to report for zero-modified families with two free parameters. A cutoff that depends on the number of positive counts is the obvious candidate, since Proposition 2 reduces the problem to the positive part given that number.
-- The same failure for the success probability and the mean, where we have simulation for the first and nothing for the second. Other parents, such as `bbinom`, `bnbinom`, `pig` and `poilog`.
+- The mean of the whole distribution under zero modification. Other parents, such as `bbinom`, `bnbinom`, `pig` and `poilog`.
 - Explicit constants.

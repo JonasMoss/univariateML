@@ -17,6 +17,8 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | [Location model, log-concave in $\theta\in\mathbb R^d$](location.md) | $\chi^2_{2d}$ at every $n$: 5.99 for a location, or for a scale with the other parameters known |
 | An index that may vanish, as $n\to\infty$ | 5.99 for the scale, if the density of its logarithm is log-concave, the index is the only other parameter and the part of the density that locates the scale keeps its shape ([general theorem](vanishing-index.md); [gamma](gamma.md), [Lomax](lomax.md)) |
 | [Generalized Pareto](generalized-pareto.md) with known threshold, shape at least $-1$ | 3.84 for the shape, 5.99 for the endpoint, 7.05 for the scale, the mean and a fixed quantile. The worst truth is the uniform |
+| Hellinger balls with [uniformly polynomial bracketing numbers](finiteness.md), far fits under control | finite, for every parameter. Proved for the whole transformed gamma, Burr and ex-Gaussian and for the Student t with $\nu\ge1$ |
+| [Negative binomial with a free extra zero mass](finiteness.md#too-few-informative-observations) | $\infty$ for the size, the success probability and the parent mean, although the likelihood is bounded |
 | The vanishing index with an unknown knee width | finite near that edge, [proved](lost-knee.md#a-finite-cutoff) for three families; about 6.4 to 7.1 by simulation |
 
 For a scalar parameter at 95 percent the second row gives
@@ -44,12 +46,13 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 12. [Vanishing index](vanishing-index.md): one theorem behind chapters 9 and 11, near that edge.
 13. [Scale and knee width lost together](lost-knee.md): transformed gamma, Burr and ex-Gaussian. A proof that a finite cutoff exists near the edge, the limit law that determines it, and its size by simulation.
 14. [Generalized Pareto](generalized-pareto.md) with known threshold over its whole parameter space: an endpoint and a shape that meet a boundary at the uniform.
+15. [When is the cutoff finite?](finiteness.md) A general theorem, and families with a bounded likelihood and no finite cutoff.
 
-Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py) and [generalized Pareto](check_generalized_pareto.py), each under two minutes by default.
+Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py) and [finiteness](check_finiteness.py), each under two minutes by default.
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 14 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
+The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 15 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
 The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open
