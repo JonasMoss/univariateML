@@ -223,3 +223,21 @@ TEST_CASE("vg: symmetric index one recovers the Laplace reference median and sca
   CHECK(1/f.alpha==doctest::Approx(laplace.estimates.at("sigma")).epsilon(1e-14));
   CHECK(f.logLik==doctest::Approx(laplace.logLik).epsilon(1e-13));
 }
+
+TEST_CASE("vg: a held index above one competes with the gamma limits") {
+  namespace c=cppunivariate;
+  // For shape two and points at distance d the optimal threshold gives
+  // distances with sum sqrt(2)*d and product d^2/4.
+  for (double d:{1.,1e300,1e-300}) {
+    const std::vector<double> x{0,d};
+    const auto r=c::vg_mle(mltest::as_span(x),2);
+    REQUIRE(r.status==c::VgStatus::GammaLimit);
+    CHECK_FALSE(c::outcome(r).certified);
+    CHECK(r.stop_detail.limit_loglik==doctest::Approx(4*std::log(2)-4-2*std::log(d)).epsilon(1e-12));
+    CHECK(r.stop_detail.limit_coef[1]==2);
+  }
+  const double mid=.48380569384209093;
+  const std::vector<double> near{mid,mid,std::nextafter(mid,1)};
+  const auto r=c::vg_mle(mltest::as_span(near),2);
+  CHECK(c::outcome(r).reason==c::OutcomeReason::Conditioning);
+}

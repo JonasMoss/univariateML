@@ -243,3 +243,14 @@ TEST_CASE("gh: concentrated drift and extreme log quantiles from sweep 145") {
     CHECK(q==doctest::Approx(lower ? -1. : 1.).epsilon(1e-12));
   }
 }
+
+TEST_CASE("gh: a held index above one competes with the gamma limits") {
+  namespace c=cppunivariate;
+  for (double d:{1.,1e200}) {
+    const std::vector<double> x{0,d};
+    const auto r=c::gh_mle(mltest::as_span(x),2);
+    REQUIRE(r.status==c::GhStatus::Limit);
+    CHECK_FALSE(c::outcome(r).certified);
+    CHECK(r.stop_detail.limit_loglik==doctest::Approx(4*std::log(2)-4-2*std::log(d)).epsilon(1e-12));
+  }
+}

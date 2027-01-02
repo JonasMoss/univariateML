@@ -110,3 +110,20 @@ TEST_CASE("gk: compressed shoulder improves on the median-based local peak") {
   CHECK(a.logLik> -45.923);
   CHECK_FALSE(cppunivariate::outcome(a).certified);
 }
+
+TEST_CASE("gk: small samples with the maximum at a large skew") {
+  namespace c=cppunivariate;
+  // Independent maximization over the two normal coordinates and the skew.
+  const std::vector<double> two{0,1},tie{0,0,1};
+  const auto a=c::gk_mle(mltest::as_span(two),NAN,NAN,NAN,.2);
+  REQUIRE(a.status==c::GkStatus::Ok);
+  CHECK(a.logLik==doctest::Approx(1.6434950483102).epsilon(1e-9));
+  const auto b=c::gk_mle(mltest::as_span(tie),NAN,NAN,NAN,.2);
+  REQUIRE(b.status==c::GkStatus::Ok);
+  CHECK(b.logLik==doctest::Approx(5.3051127322203).epsilon(1e-9));
+  // Here the likelihood keeps rising with the skew.
+  const std::vector<double> rising{-1.9,-.4,-.1,.2,.3,.9,1.2};
+  const auto r=c::gk_mle(mltest::as_span(rising),NAN,NAN,NAN,.2);
+  const auto far=c::g_transform::shoulder({-1.9,-.4,-.1,.2,.3,.9,1.2},{{NAN,NAN,NAN,.2}},true,1e6);
+  if (r.status==c::GkStatus::Ok) CHECK(r.logLik>=7*double(far.value)-1e-9);
+}

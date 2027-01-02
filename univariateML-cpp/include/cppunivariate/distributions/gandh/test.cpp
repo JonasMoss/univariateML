@@ -108,3 +108,11 @@ TEST_CASE("gandh: conditional reference, reflection, stops and controls") {
   const std::vector<double> tied{1,1,2,3};
   CHECK(c::gandh_mle(mltest::as_span(tied),NAN,1,NAN,.2).status==c::GandhStatus::Unbounded);
 }
+
+TEST_CASE("gandh: data a few spacings wide end in conditioning") {
+  namespace c=cppunivariate;
+  const double v=-.022180805843925868;
+  const std::vector<double> x{v,v,std::nextafter(v,0)};
+  const auto r=c::gandh_mle(mltest::as_span(x),NAN,NAN,.35,.2);
+  CHECK(c::outcome(r).reason==c::OutcomeReason::Conditioning);
+}

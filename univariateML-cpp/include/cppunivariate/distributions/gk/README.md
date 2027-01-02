@@ -102,7 +102,11 @@ Both shapes zero give the normal family. Otherwise the solver compares
 fits from sample quantiles and the symmetric shape, including the
 zero-tail boundary when available. For pronounced skew it also matches
 the narrow shoulder of the zero-tail transformation to the sample
-octile on the compressed side. It differentiates the inverse
+octile on the compressed side. With the tail weight held, a small
+sample can have its maximum at a skew of order one hundred, where one
+observation sits in the narrow interval of high density. The solver
+therefore also starts from the best such placement. If the likelihood at a
+skew of a million is higher still, the fit is unresolved. It differentiates the inverse
 transformation implicitly. A successful numerical estimate has passed
 local accuracy checks. The global optimum and its uniqueness can
 remain unknown. An unresolved comparison or unsuccessful solve stops

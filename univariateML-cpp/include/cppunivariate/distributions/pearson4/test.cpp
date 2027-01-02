@@ -72,3 +72,9 @@ TEST_CASE("pearson4: Student subfamily, reflection and concentration") {
     }
   }
 }
+
+TEST_CASE("pearson4: the free fit refuses two distinct observations") {
+  namespace c=cppunivariate;
+  const std::vector<double> x{0,1};
+  CHECK(c::outcome(c::pearson4_mle(mltest::as_span(x))).reason==c::OutcomeReason::Unsupported);
+}

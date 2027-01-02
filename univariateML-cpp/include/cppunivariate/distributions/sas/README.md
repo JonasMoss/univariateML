@@ -139,6 +139,12 @@ with coefficients log_median and log_scale. The orientation specifies
 the side of the location. The fitter reports the limiting coefficients
 and log likelihood for the cases covered by its direct tests.
 
+With only the tail parameter held, a free location can settle strictly
+outside the data while the scale shrinks to zero. The fitter finds the
+best such log-distance limit on each side and compares it with its finite
+fits. It searches again beside a limit that is ahead, and reports one that
+stays ahead without a certificate.
+
 ## Probability calculations
 
 For standard normal $Z$, use

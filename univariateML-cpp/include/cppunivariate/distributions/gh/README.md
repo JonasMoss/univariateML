@@ -146,6 +146,15 @@ without a global certificate. A small Newton correction and positive
 definite observed information check local accuracy. Some samples lead
 to unresolved boundary comparisons or iteration failures.
 
+With a free scale the fitter compares its result with limiting laws that
+the holds allow: normal, variance gamma (scale zero), gamma, and generalized
+inverse Gaussian with a threshold outside the data. If one of them has a
+higher likelihood, it searches again from finite points beside it and
+evaluates points still closer. A limit that stays ahead is reported
+without a certificate. The threshold search for the generalized inverse
+Gaussian limit is numerical, and the list is not proved complete for every
+set of holds.
+
 ## Probability calculations
 
 Let $W$ have the generalized inverse Gaussian law with parameters

@@ -53,6 +53,17 @@ class SnapshotTests(unittest.TestCase):
         (good / "stale.jsonl").write_text("")
         self.assertIn("stale.jsonl", self.judge(good))
 
+    def test_double_only_may_refuse_but_not_disagree(self):
+        row = lambda **r: dict(CASE, case="tie3", n=3, result=r)
+        native = self.write("native", row(kind="ok", reason="none", estimates={"rate": (2.0).hex()}, logLik=(-1.0).hex()))
+        for rate, status in [(2.0+1e-10, 0), (2.1, 1)]:
+            candidate = dict(estimates={"rate": rate.hex()}, loglik_lower=(-1.0).hex(),
+                             loglik_upper=(-1.0).hex(), model="")
+            double = self.write(f"double{status}", row(kind="conditioning", reason="conditioning",
+                                                       estimates={}, candidates=[candidate]), mode="double")
+            output = self.judge(native, double, status=status)
+            self.assertEqual("mode|both" in output, bool(status), output)
+
     def test_duplicate_within_and_across_parts(self):
         for args in [self.write("dupe.jsonl.gz", CASE, CASE),
                      f'{self.write("base", CASE)},{self.write("more.jsonl.gz", CASE)}']:

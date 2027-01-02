@@ -211,3 +211,17 @@ TEST_CASE("sas: score and observed information agree with central differences") 
       CHECK(std::abs((u.score[j]-v.score[j])/(2*h)-f.info[i][j])<1e-8);
   }
 }
+
+TEST_CASE("sas: a free location competes with the log-distance limits") {
+  namespace c=cppunivariate;
+  // Independent maximization of the limiting density at delta = 0.8.
+  const std::vector<double> two{0,1},tie{0,0,1};
+  const auto a=c::sas_mle(mltest::as_span(two),NAN,NAN,NAN,.8);
+  REQUIRE(a.status==c::SasStatus::LogAsinhLimit);
+  CHECK_FALSE(c::outcome(a).certified);
+  CHECK(a.stop_detail.limit_loglik==doctest::Approx(-.42636).epsilon(1e-5));
+  const auto b=c::sas_mle(mltest::as_span(tie),NAN,NAN,NAN,.8);
+  REQUIRE(b.status==c::SasStatus::LogAsinhLimit);
+  CHECK(b.stop_detail.limit_model==c::StopModel::TranslatedExpAsinh);
+  CHECK(b.stop_detail.limit_loglik==doctest::Approx(.90157).epsilon(1e-5));
+}

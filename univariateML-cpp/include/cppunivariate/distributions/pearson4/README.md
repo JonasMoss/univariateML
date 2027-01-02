@@ -100,6 +100,19 @@ existence:
       collapse at a value of multiplicity $k$ has likelihood of order
       $\alpha^{(2m-1)(n-k)-k}$. The fit domain $m \ge 1$ puts the infimum at
       the attained member $m = 1$.
+  min_n:
+    value: 3
+    reason: >-
+      Attainment of the fully free fit for two distinct observations is settled
+      only with the shape held at one. Numerically the supremum is approached
+      as the scale collapses at one point while the skew diverges.
+  strict_exceptions:
+  - class: two
+    outcome: failure(unsupported)
+    argument: >-
+      The distinct pair falls below the fully free fitter's minimum sample
+      size. Its zero collapse exponent describes the limit along that path
+      and leaves the global attainment question open.
 examples: |
   x <- c(-3, -1, 0, 0.25, 1, 2, 6)
   mlpearson4(x, location = 0, scale = 1)
@@ -121,7 +134,8 @@ When location and scale are free, a free m is restricted to at least
 one. A sample atom containing more than half the data still gives an
 unbounded likelihood. Fixing location or scale removes the restriction.
 With fixed location, a data point at that location gives unbounded
-likelihood when scale and m are free.
+likelihood when scale and m are free. The fully free fit needs at least
+three observations unless the data are constant.
 
 ## Probability calculations
 

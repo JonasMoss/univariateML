@@ -142,6 +142,24 @@ location at this index, a sample extreme that is a median gives the same
 limit on nonconstant data. The limiting rate equals the index divided by
 the mean absolute distance from the threshold.
 
+## Comparison with limits
+
+With both rate coefficients free and the index held above one, letting one
+rate tend to infinity gives a gamma law with the same index as its shape and
+a free threshold outside the data. This limit often wins in small samples. On
+each side its threshold solves
+$\bar y\,\overline{1/y}=\lambda/(\lambda-1)$ for the distances $y$ to the
+threshold. The left side decreases strictly in the offset, so the root is
+unique. With a free index and a held location the limits are an ordinary
+gamma law on one side and a normal law. The
+[closure of the model](../../../../../dev/research/evaluations/2026-12-29-vg-location.md#fixed-index-closure-and-attainment)
+proves that this list is complete.
+
+A finite fit must reach the best of these limits. If it does not, the fitter
+searches again beside the limit when nearby finite laws improve it, and
+otherwise reports the limit without a certificate. The uncertified part is
+the search for a better finite fit.
+
 ## Probability calculations
 
 For positive index $\lambda$ let $W$ be gamma with shape $\lambda$ and
