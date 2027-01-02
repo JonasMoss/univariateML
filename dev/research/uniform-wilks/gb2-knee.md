@@ -142,7 +142,7 @@ with the suprema over the closure in Lemma 1.
 
 **Consequences.**
 
-- Near this edge, with $q_0$ in a compact subset of $(0,\infty)$, any cutoff above the supremum over $(\mu,q_0)$ of the 95 percent quantiles of $\Lambda_\mu^F$ is valid, and none below it is. The argument is that of the corollary to Theorem 11. By the first theorem this supremum is finite.
+- Near this edge, with $q_0$ in a compact subset of $(0,\infty)$, any cutoff above the supremum over $(\mu,q_0)$ of the 95 percent quantiles of $\Lambda_\mu^F$ is valid, and none below it is. The argument is that of the corollary to Theorem 11. By Theorem 24 this supremum is finite.
 - The cutoff is at least $3.84$ for each coefficient, at least $7.81$ for the three together and at least $9.49$ for all four parameters, from part 3.
 
 ### Proof
