@@ -246,5 +246,4 @@ $J_0$ is nonsingular because $(\sigma+\omega u)r'(u)$ is not identically zero. A
 - Turn the simulated quantiles into proved bounds: computation with error bounds, and control in $\mu$ between grid points.
 - An explicit bound. $C_\lambda$ could be computed for one family from the constants in (1) to (3), but would be far from sharp.
 - An adaptive cutoff from the estimated $\mu$. The width is not estimated consistently when $\mu$ is bounded, so the [gamma construction](gamma.md#a-cutoff-that-adapts) does not carry over.
-- GB2 with its second shape free: a fourth parameter changes the shape of the knee as well. The counting argument may extend, see the end of the proof.
 - Combinations such as the mean.

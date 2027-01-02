@@ -1,6 +1,6 @@
 # GB2 with a vanishing tail and every other coefficient free
 
-Part of [Uniform Wilks sets](README.md). Extends [scale and knee width lost together](lost-knee.md). [Checks](check_gb2_knee.py). Written 2027-01-02. Not reviewed.
+Part of [Uniform Wilks sets](README.md). Extends [scale and knee width lost together](lost-knee.md). [Checks](check_gb2_knee.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
 
 **Status.** Proved: the closure of the knees, a finite cutoff near this edge while the other shape stays away from zero, and the limit laws there. Simulated from the limit law, with small runs: the sizes and quantiles. Not proved: the case where both shapes vanish, and any numerical value of the cutoff.
 
@@ -9,7 +9,7 @@ The log of a GB2 variable has an exponential tail whose rate is power times shap
 **Answer.** A finite cutoff exists for the whole parameter, hence for every function of it, uniformly for $q\in[q_*,\infty]$ and any $q_*>0$. The Burr and the transformed gamma are special cases.
 
 - *All three knee coefficients together* need at least $7.81$, the $\chi^2_3$ value. The largest quantile in our runs is about $8.6$.
-- *One coefficient at a time* can be easier than when $q$ is known, because the extra freedom helps the null fit too. The largest quantiles in our few cells are about $5.5$ for the scale at $q_0=.1$, $6.8$ for the power at $q_0=50$ and below $3$ for $q$ at finite $nk_0$. So $5.99$ is not enough for the power. The grid is too coarse to call these cutoffs.
+- *One coefficient at a time* can be easier than when $q$ is known, because the extra freedom helps the null fit too. The largest quantiles in our few cells are about $5.5$ for the scale at $q_0=.1$, $6.8$ for the power at $q_0=50$ and below $3$ for $q$. These cells have $nk_0\le12$; as $nk_0\to\infty$ every one of them returns to $3.84$. So $5.99$ is not enough for the power. The grid is too coarse to call these cutoffs.
 - *The corner $nk\to0$*, which forces $5.99$ in [Theorem 9](vanishing-index.md), is harmless here. A null fit with the scale, the power or $q$ held can still place a sharp wall at the smallest observation.
 
 ## The knee and its closure
@@ -71,7 +71,7 @@ So "near this edge" means $k_0(1+1/q_0)\to0$, and this is exactly the set of tru
 
 ## A finite cutoff
 
-**Theorem (GB2 knee, finite cutoff).** Let $D$ be the likelihood ratio statistic for all four parameters, with the supremum over the closed model. For every $\lambda<1$ and $q_*>0$ there is $C=C(\lambda,q_*)$ with
+**Theorem 24 (GB2 knee, finite cutoff).** Let $D$ be the likelihood ratio statistic for all four parameters, with the supremum over the closed model. For every $\lambda<1$ and $q_*>0$ there is $C=C(\lambda,q_*)$ with
 $$\limsup P(D>c)\le Ce^{-\lambda c/2}\quad\text{for all }c,$$
 as $n\to\infty$ and $k_0\to0$ at any relative rates, for $q_0\in[q_*,\infty]$ that may vary with $n$. Every $D_\varphi$ is at most $D$.
 
@@ -98,7 +98,7 @@ Suppose not, along sequences $\theta_0\to\theta_0^*$ and $\theta$.
 
 **Step 3. Hellinger distance.** For small $\eta$ and $k_0$
 $$\mathcal H^2\ge c\{b^2/n+a_0\min(\delta,\delta^2)\}.\tag{3}$$
-The proof of Theorem 10 applies with (1) in place of its density. For the index, $r_\theta(x/a_0)$ with $x\in[1,2]$ is exponentially small in $1/\{a_0(1+\delta)\}$ by Lemma 2, part 3. For the knee, the factor in front of $\sqrt{H_\theta}$ is $e^{\{am+N-az\}/2}$, and the exponent is $1+av$ with $av\le Ca_0(1+\delta)$.
+The proof of Theorem 10 applies with (1) in place of its density. For the index, $r_\theta(x/a_0)$ with $x\in[1,2]$ is at most $Ce^{-c/\{a_0(1+\delta)\}}$ by Lemma 2, part 3. What enters is the difference $(1+av)r_\theta-(1+a_0v_0)r_{\theta_0}$. For $\delta\le\delta_0$ the derivative bounds of Lemma 2 make it at most that factor times $C(\delta+|b|/\sqrt n)$. For $\delta>\delta_0$ its size alone is enough, as $e^{-c/t}$ is small against $t=a_0(1+\delta)$. For the knee, the factor in front of $\sqrt{H_\theta}$ is $e^{\{am+N-az\}/2}$, and the exponent is $1+av$ with $av\le Ca_0(1+\delta)$.
 For $\delta\le\delta_0:=\rho_*/4$ the gradient in $\theta$ of $H^{(1+av)/2}-H^{1/2}$ is $O(a_0)$ times $(1+r)|\partial_\theta r|e^{-r/2}$, whose $L^2$ norm is bounded by Lemma 2.
 By the inequality before (3) in Theorem 10, $(\int f^\lambda f_0^{1-\lambda})^n\le\exp[-c\{b^2+\mu\min(\delta,\delta^2)\}]$.
 
@@ -117,11 +117,13 @@ with $\theta_B\in B$ fixed and $v_-$ the smallest $v$ in $B$. By Lemma 2, part 4
   Next $\sigma\int|G_I^\varepsilon-G_\rho^\varepsilon|dy\le\sigma|I|\int\sup_\rho\varepsilon|\partial_\rho r_\rho|e^{-\varepsilon r_\rho}dy\le C_\varepsilon/\mu$, by Lemma 2. Uniformity over all $\rho\in(0,1)$ matters here, since the fitted $q$ may be anywhere. The variation of $v$ over $B$ is $O(1/\mu)$ and changes the exponent by $O(1/n)$.
   So the $n$-th power of $\int(\cdot)^\lambda f_0^{1-\lambda}$ is at most $C\exp[-c\{b^2+\mu\min(\delta,\delta^2)\}]$.
 - *The index* is handled as before. The new terms in the derivative, from $\partial_aN$ and $v_-\log U_B$, are at most $C\sqrt n\,a_0(1+\delta)$.
-- *Counting.* The cells with $j\le\mu\delta<j+1$ number at most $C(j+1)\{1+\mu+j\}$. If $\mu\ge\mu_1$ then $\delta>\delta_0/2$, and $\mu\le C(j+1)$. If $\mu<\mu_1$ then $\mu$ is bounded. So there are at most $C(j+1)^2$, while $\mu\min(\delta,\delta^2)\ge cj$ for $j\ge1$. The sum
+- *Counting.* In the cells with $j\le\mu\delta<j+1$ there are at most $C(1+\mu+j)$ choices of $\sigma$ and as many of $\rho$. Given both, $|m|$ is fixed up to $C/\mu$, which leaves boundedly many $m$. So these cells number at most $C(1+\mu+j)^2$. If $\mu\ge\mu_1$ then $\delta>\delta_0/2$, and $\mu\le C(j+1)$. If $\mu<\mu_1$ then $\mu$ is bounded. So there are at most $C(j+1)^2$, while $\mu\min(\delta,\delta^2)\ge cj$ for $j\ge1$. The sum
 $$\sum_{b\in\mathbb Z}\sum_{j\ge0}(j+1)^2(2+|b|+j)e^{-c(b^2+j)}$$
 is finite. Markov's inequality finishes the proof. A truth with $\sigma_0=0$ is a limit at fixed $n$, as in Theorem 10. $\square$
 
 **The conditions named at the end of Theorem 10's proof.** Inequality (1) there is (2) here. It holds uniformly for $q_0\ge q_*$ and fails at $q_0\to0$, see [Open](#open). Condition 3 is Lemma 3, with no restriction on $q$. The moment bound needs $q_0\ge q_*$. The bracketing bound holds for all $q$.
+
+**A shorter route.** The referee notes that [Theorem 13](finiteness.md#the-theorem) gives more: a bound for all $n\ge n_1$ instead of a limit superior. Its condition (F$_\lambda$) holds for the whole GB2 because the densities are log-concave. Condition (N) should follow from (3) and the cell bounds in Step 5, by the two cases in the last part of [Corollary 1](finiteness.md#three-families-over-their-whole-space). That is a sketch, not written out here.
 
 ## The limit law
 
@@ -131,10 +133,10 @@ In the original coordinates this is $\mu\{s+\kappa(q)w\}-q\sum_i\log(1+e^{-(u_i-
 $$\Lambda^F_\mu=2\{\sup L_\mu-\sup_FL_\mu\},$$
 with the suprema over the closure in Lemma 1.
 
-**Theorem (GB2 knee, limit law).** Let $n\to\infty$, $k_0\to0$ and $q_0\to\bar q\in(0,\infty]$, and let $n a_0\sigma_0=nk_0(1+1/q_0)\to\mu$.
+**Theorem 25 (GB2 knee, limit law).** Let $n\to\infty$, $k_0\to0$ and $q_0\to\bar q\in(0,\infty]$, and let $n a_0\sigma_0=nk_0(1+1/q_0)\to\mu$.
 
 1. *$0<\mu<\infty$.* The statistics for the scale, the power, $q$, and all three together tend jointly to $\Lambda^F_\mu$ for the closed nulls $s=s_0$, $w=w_0$, $w=q_0v$ and $\theta=\theta_0$. For the scale let $\bar q<\infty$. The statistic for $k$ has the same limit as the one for the power.
-2. *$\mu=0$.* The same holds with $L_0$ and the nulls $s=0$, $w=0$, $w=\bar qv$ and $\theta=0$. In each of the first three $\Lambda^F_0\le2(\sup L_0-U_{(1)})$.
+2. *$\mu=0$.* The same holds with $L_0$ and the nulls $s=0$, $w=0$, $w=\bar qv$ and $\theta=0$, again with $\bar q<\infty$ for the scale. Each of the first three statistics is at most $2(\sup L_0-U_{(1)})$ in the limit, for the scale also when $\bar q=\infty$.
 3. *$\mu=\infty$ and $\bar q<\infty$.* The limits are $\chi^2_1$ for each of scale, power, $q$ and $k$, and $\chi^2_3$ for the three together.
 4. For all $\mu$ (with $\bar q<\infty$ if $\mu=\infty$) the statistic for the index $a$ tends to $\chi^2_1$ and the one for all four parameters to $\Lambda^{\{\theta_0\}}_\mu+\chi^2_1$, with independent terms.
 
@@ -156,13 +158,14 @@ If $k$ is held then $w=k_0/a=w_0/(1+b/\sqrt n)$, which tends to $w_0>0$ uniforml
 
 *$\mu=0$.* Use the scale of the smallest observation, $U=\mu_nu$. The truth is then a knee of size $\mu_n\to0$ and tends to a wall at $0$. The nulls for the scale and for $q$ do not change under a change of scale. The null for the power becomes $w=\mu_nw_0\to0$. The function $L_0$ is upper semicontinuous on the closure, since $\theta\mapsto r_\theta(u)$ is continuous except at the wall with $m=u$, where its value $0$ is the smallest possible.
 This bounds the null supremum above. Below, approximate a one-sided exponential knee directly and a wall at $U_{(1)}$ by one at $U_{(1)}-\varepsilon$. Each of the three nulls contains all walls at $m\ge0$, and the wall at $U_{(1)}$ has $L_0=U_{(1)}$.
+If $q_0\to\infty$ the true wall lies $\mu_n\rho_0\kappa(q_0)$ above the scale. This can have any limit, so the scale null need not be $s=0$. But it still contains all walls at $m\ge0$, which gives the bound.
 
 *$\mu=\infty$.* Step 5 excludes $\delta>\delta_0/2$ and Step 4 gives $\xi=O_P(1)$ for all maximizers. By Lemma 2 the map $\theta\mapsto\sqrt{H_\theta}$ is $C^1$ in $L^2$ near the truth, so Le Cam's expansion holds as in Theorem 11, with information $1$ for $b$ and $J_0=\int\partial_\theta r\,\partial_\theta r^\top e^{-r}du$ for $\sqrt\mu(\theta-\theta_0)$, and no cross term. The Sobolev bound in $W^{1,6}$ makes it uniform on compacts.
 $J_0$ is nonsingular by Step 2. For $\bar q<\infty$ the truth is inside the closure and $s$, $w$ and $q$ are smooth functions of $\theta$ with nonzero gradients. So the local nulls are hyperplanes. For $k=aw$ the term from $a$ is of lower order on this scale. $\square$
 
 ## Simulation
 
-Small runs of the limit law, maximized over the whole closure: 2000 samples per cell. Size in percent of $3.84$ and the 95 percent quantile. The standard error is about $.5$ for a size of 5 percent and $.2$ for a quantile. The theorem's $\mu$ is $nk_0(1+1/q_0)$.
+Small runs of the limit law, maximized over the whole closure: 2000 samples per cell. Size in percent of $3.84$ and the 95 percent quantile. The standard error is about $.5$ for a size of 5 percent and $.2$ for a quantile. The theorem's $\mu$ is $nk_0(1+1/q_0)$. The referee's separate optimizer confirms the cells it ran. With 6000 samples it gives $3.99$, $4.51$, $1.77$ and $8.48$ at $nk_0=4$, $q_0=1$, and its full fits at $n=1000$ give $3.94$, $4.55$, $1.81$ and $8.67$.
 
 | $nk_0$ | $q_0$ | Scale: 3.84 | quantile | Power: 3.84 | quantile | Shape $q$: 3.84 | quantile | All three: quantile |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -186,14 +189,14 @@ The gap shrinks as $n$ grows. The median of $|D_{\rm fit}-D_{\rm limit}|$ over t
 
 ## What it shows
 
-- **A free shape makes single coefficients easier here.** With $q=1$ known, the Burr scale has quantile $6.1$ and its width $7.1$ at $nk_0=4$ ([table](lost-knee.md#simulation)). With $q$ free they are $3.7$ and $4.4$. So the cutoff of a coefficient need not grow with the number of nuisance parameters that are lost.
+- **A free shape makes single coefficients easier here.** With $q=1$ known, the Burr scale has quantile $6.1$ and its width $7.1$ at $nk_0=4$ ([table](lost-knee.md#simulation)). With $q$ free they are about $4.0$ and $4.5$. So the cutoff of a coefficient need not grow with the number of nuisance parameters that are lost.
 - **Which coefficient is hard depends on $q_0$.** The scale is hard for small $q_0$, where the truth is close to a one-sided exponential with its kink at the scale. The power is hard for large $q_0$. At $q_0=50$ the cutoff $5.99$ has size about 7 percent, nearly as in the transformed gamma. The shape $q$ itself is never rejected too often in these cells.
-- **The corner is empty.** At $nk_0\to0$ the full fit beats the wall at the smallest observation in about 4 percent of samples. In all others the statistics for the scale, the power and $q$ tend to $0$.
-- **Regularity returns slowly.** At $nk_0=12$ the shape $q$ is still far from $\chi^2_1$.
+- **The corner is empty.** At $nk_0\to0$ the full fit beats the wall at the smallest observation in about 4 percent of samples. In all others the statistics for the scale, the power and $q$ tend to $0$. The approach is slow: at $n=300$ and $nk_0=.1$ the referee's quantiles for the scale and the power are still about $.6$ and $.7$.
+- **Regularity returns slowly.** At $nk_0=12$ the shape $q$ is still far from $\chi^2_1$. At $nk_0=30$ its quantile is $3.9$ in the referee's run of 1000 samples. We have not checked whether it overshoots $3.84$ further out.
 
 ## Open
 
-- **Both shapes small, $q_0\to0$ with $k_0/q_0\to0$.** Then the true knee tends to the one-sided exponential and (2) fails. Near $w=0$ changing $w$ moves $\sqrt H$ by order $w^{3/2}$ only, because it rounds a kink on a stretch of length $w$. We expect the theorem to survive with the coordinate $w^{3/2}$ in Step 4, in the chart $(s,w,v)$. At $\mu=\infty$ the limit is then no longer $\chi^2$. Not proved.
+- **Both shapes small, $q_0\to0$ with $k_0/q_0\to0$.** Then the true knee tends to the one-sided exponential and (2) fails. Near $w=0$ changing $w$ moves $\sqrt H$ by order $w^{3/2}$ only, because it rounds a kink on a stretch of length $w$. We expect the theorem to survive with the coordinate $w^{3/2}$ in Step 4, in the chart $(s,w,v)$. At $\mu=\infty$ the limit is then no longer $\chi^2$. Not proved. Numerically the squared Hellinger distance of the knees stays between $.019$ and $.74$ times the squared distance in these coordinates, for $w_0$ down to $10^{-4}$.
 - **$q_0\to\infty$ with $\mu=\infty$.** The cutoff is finite by the theorem, but the limit has a face at $v=0$ and is not worked out. The scale runs off to $-\infty$ there.
 - **$k_0$ and $q_0$ small at the same rate.** The truth is near an asymmetric Laplace law for $Z$. That is another edge, where only $w$ is poorly known.
 - A proved number. Our grid of truths is too coarse to call the largest value in the table the cutoff.

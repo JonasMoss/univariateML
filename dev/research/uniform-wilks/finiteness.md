@@ -213,7 +213,7 @@ Among the ordinary two- to four-parameter base families we found no infinite cut
 
 ## Open
 
-- (N) for GB2, where four parameters are lost together, and for the skew normal at zero slant and at the half-normal.
+- (N) for the whole GB2. [Theorem 24](gb2-knee.md#a-finite-cutoff) covers the edge where one shape vanishes and the other does not. And (N) for the skew normal at zero slant and at the half-normal.
 - Is (N) close to necessary? Proposition 1 answers this only for Gaussian limits that are cones.
 - What to report for zero-modified families with two free parameters. A cutoff that depends on the number of positive counts is the obvious candidate, since Proposition 2 reduces the problem to the positive part given that number.
 - The mean of the whole distribution under zero modification. Other parents, such as `bbinom`, `bnbinom`, `pig` and `poilog`.

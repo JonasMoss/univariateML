@@ -25,6 +25,7 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | Same, no lower bound on the degrees of freedom | infinite for every parameter if the location is free; $\nu\ge1/(n-1)$ is the exact threshold |
 | Gamma scale and mean at sample size $n$ | [exactly](gamma-finite.md) $5.99\,n/(n-1)$ |
 | The vanishing index with an unknown knee width | finite near that edge, [proved](lost-knee.md#a-finite-cutoff) for three families; 6.4 to 7.0 for one parameter and 8.4 to 8.5 for the scale and the width together, [by simulation](knee-cutoffs.md) |
+| [GB2 with a vanishing tail](gb2-knee.md), all four parameters free, the other shape bounded below | finite near that edge; at least 7.81 for the scale, the power and that shape together, and 9.49 for all four |
 
 For a scalar parameter at 95 percent the second row gives
 
@@ -57,13 +58,14 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 18. [Student t](student-t.md): harmless when the degrees of freedom are bounded below, no finite cutoff when they are not.
 19. [The gamma at every sample size](gamma-finite.md): the exact cutoff $5.99\,n/(n-1)$, with a computer-assisted proof.
 20. [The cutoffs near the lost knee](knee-cutoffs.md): accurate values, and a proof that 5.99 is too small.
+21. [GB2 with a vanishing tail](gb2-knee.md): four lost parameters, a finite cutoff, and a nuisance parameter that makes the others easier.
 
-Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py), [finiteness](check_finiteness.py), [skew normal](check_skew_normal.py), [count families](check_count_cutoffs.py), [Student t](check_student_t.py), [gamma at every n](check_gamma_finite.py) and [knee cutoffs](check_knee_cutoffs.py), each under about two minutes by default. The [interval check](check_gamma_finite_intervals.py) for the gamma takes about 30 core minutes.
+Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py), [finiteness](check_finiteness.py), [skew normal](check_skew_normal.py), [count families](check_count_cutoffs.py), [Student t](check_student_t.py), [gamma at every n](check_gamma_finite.py), [knee cutoffs](check_knee_cutoffs.py) and [GB2 with a vanishing tail](check_gb2_knee.py), each under about two minutes by default. The [interval check](check_gamma_finite_intervals.py) for the gamma takes about 30 core minutes.
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 20 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
-The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
+The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 21 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
+Chapter 6 on GB2 assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open
 
