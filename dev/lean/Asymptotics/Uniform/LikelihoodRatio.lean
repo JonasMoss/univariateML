@@ -103,6 +103,11 @@ theorem lrStat_image {Θ' : Type*} (e : Θ' → Θ) (M F : Set Θ') :
     lrStat ℓ (e '' M) (e '' F) = lrStat (ℓ ∘ e) M F := by
   simp only [lrStat, iSup_image, Function.comp_apply]
 
+/-- Only the values on the model and on the null matter. -/
+theorem lrStat_congr {ℓ' : Θ → EReal} (hM : ∀ θ ∈ M, ℓ θ = ℓ' θ) (hF : ∀ θ ∈ F, ℓ θ = ℓ' θ) :
+    lrStat ℓ M F = lrStat ℓ' M F := by
+  simp only [lrStat, biSup_congr hM, biSup_congr hF]
+
 /-- With a null inside the model, the statistic vanishes exactly if the null attains
 the finite supremum over the model. -/
 theorem lrStat_eq_zero_iff (hF : F ⊆ M) : lrStat ℓ M F = 0 ↔
