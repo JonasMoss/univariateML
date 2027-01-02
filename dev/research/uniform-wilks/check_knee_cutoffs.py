@@ -1,17 +1,20 @@
 """Checks for knee-cutoffs.md: the constants, the inequalities behind the certified maximization,
 and a small simulation. --estimate reproduces the table of estimates (about six core minutes). Needs gcc.
 """
+import atexit
 import ctypes
+import shutil
 import subprocess
 import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 from scipy.integrate import quad
 from scipy.optimize import brentq, minimize_scalar
-from scipy.special import expit, log_ndtr
+from scipy.special import exp1, expit, gammaln, log_ndtr, ndtr
 
 FAMILIES = ("transformed gamma", "Burr", "ex-Gaussian")
 KAPPA = (np.euler_gamma, 0.0, 0.0)
@@ -29,7 +32,8 @@ static const double KAP[3]={0.57721566490153286,0,0};
 static const double MARGIN[3]={0.1996,0.4427,0.2481};  /* min_y {y+(1-EPS)R(y)} - kappa, rounded down */
 static const double WMIN[3]={1.52620511159586,1.0,1.7959};  /* widths in (0,WMIN) lose to the wall */
 static const double YCUT[3]={23,23,6.6};
-typedef struct {u64 s[4]; double U[MAXN]; double b[1024]; int nb; int n; double T,a,mu; int fam; } St;
+static const double REACH[3]={116.4,54.1,29.0};  /* max_x (x+YCUT)/-(x+kappa-(1-EPS)R(-x)), rounded up */
+typedef struct {u64 s[4]; double U[MAXN]; double b[1024]; int nb; int n; double T,a,mu; int fam; double A,g,Wx,bx; } St;
 static inline u64 rotl(u64 x,int k){return (x<<k)|(x>>(64-k));}
 static inline u64 nxt(u64*s){u64 r=rotl(s[0]+s[3],23)+s[0],t=s[1]<<17;s[2]^=s[0];s[3]^=s[1];s[1]^=s[2];s[0]^=s[3];s[2]^=t;s[3]=rotl(s[3],45);return r;}
 static inline double un(St*q){return ((nxt(q->s)>>11)+0.5)*0x1p-53;}
@@ -69,41 +73,93 @@ static double prof(St*q,double W,double*b,double*Kc){
     if(fabs(g)<1e-9*W||hi-lo<1e-13)break;
     double st=C>1e-12?g/C:(g>0?1:-1); if(st>2)st=2;if(st<-2)st=-2; double y=x+st; if(y<=lo||y>=hi)y=0.5*(lo+hi); x=y;}
   *b=x;*Kc=D;return W*(x+KAP[q->fam])-A;}
+/* l on the line S=A-g W through the half plane, and its slope in c=1/W apart from the term linear in W; concave in c */
+static double on(St*q,double W,double*Kc){double A,B,C,D,b=q->A/W-q->g;sums(q,1/W,b,&A,&B,&C,&D);*Kc=D-q->A*B;return q->A+(KAP[q->fam]-q->g)*W-A;}
 typedef struct {double W,v,K,b;} Kn;
 /* certified bracket of max over the knots' range; best on entry = value known to be attained */
 static void refine(St*q,Kn*k,int m,int null,double tol,double*best,double*ub){
-  double B=*best;for(int i=0;i<m;i++)if(k[i].v>B)B=k[i].v;
+  double B=*best;for(int i=0;i<m;i++)if(k[i].v>B){B=k[i].v;q->Wx=k[i].W;q->bx=k[i].b;}
   double top=B; static __thread Kn st[400]; 
   for(int i=0;i+1<m;i++){ int s=0; st[s++]=k[i+1]; Kn L=k[i];
     while(s){Kn H=st[s-1];double d=log(H.W/L.W);double g=H.K/H.W-L.K/L.W; /* H wider */
       double u=fmax(L.v,H.v)+(g>0?tanh(d/4)*g:0);
       if(u<=B+tol||s>390||d<1e-7){ if(u>top)top=u; L=H;s--; continue;}
-      Kn M;M.W=sqrt(L.W*H.W); M.b=null?0:0.5*(L.b*L.W+H.b*H.W)/M.W; M.v=null?at(q,M.W,0,&M.K):prof(q,M.W,&M.b,&M.K); if(M.v>B)B=M.v; st[s++]=M;}}
+      Kn M;M.W=sqrt(L.W*H.W); M.b=null?0:0.5*(L.b*L.W+H.b*H.W)/M.W; M.v=null?on(q,M.W,&M.K):prof(q,M.W,&M.b,&M.K); if(M.v>B){B=M.v;q->Wx=M.W;q->bx=M.b;} st[s++]=M;}}
   if(B>top)top=B; *best=B;*ub=top;}
 static __thread St qq;
 long last(double*x,long m){long n=qq.n<m?qq.n:m;for(long i=0;i<n;i++)x[i]=qq.U[i];return n;}
+static void start(St*q,int fam,double mu,u64 seed){u64 z=seed;
+  for(int i=0;i<4;i++){z+=0x9e3779b97f4a7c15ULL;u64 x=z;x=(x^(x>>30))*0xbf58476d1ce4e5b9ULL;x=(x^(x>>27))*0x94d049bb133111ebULL;q->s[i]=x^(x>>31);}
+  q->nb=0;q->fam=fam;q->mu=mu;}
+/* draw the points, then bracket the global maximum; returns the widest width that matters for values above b0-drop */
+static double top(St*q,double drop,double tol,double*M,double*Mu){
+  static __thread Kn k[4000]; int fam=q->fam,m=0; double mu=q->mu,K,b0,t0,Wm,Wn,T=150+(fam==2?8:25)*mu;
+  q->n=0;q->T=0;q->a=0;
+  for(int g=0;g<200;g++){ grow(q,T); b0=q->U[0]>0?0:-1e300; t0=q->a/(1-EPS);
+    for(int i=0;i<4;i++){double v=at(q,(mu>1?mu:1)*(0.6+0.6*i),0,&K);if(v>b0)b0=v;}
+    if(drop>0)b0=fmax(q->U[0],mu>0?at(q,mu,0,&K):0)-drop;
+    Wm=fmax((t0-q->U[0])/MARGIN[fam],WMIN[fam]); Wn=fmax((t0-b0)/MARGIN[fam],Wm);
+    double need=drop>0?t0+REACH[fam]*(t0-b0)+10:1.02*YCUT[fam]*Wn+10; if(q->n-(1-EPS)*T+q->a<35&&need<T+40)need=T+40;
+    if(need<=T)break; T=need*1.05;}
+  *M=q->U[0];q->Wx=0;
+  for(double W=WMIN[fam];;W*=exp(.25)){ if(W>Wm)W=Wm; k[m].W=W; k[m].b=m?k[m-1].b*k[m-1].W/W:q->U[0]/W; k[m].v=prof(q,W,&k[m].b,&k[m].K); m++; if(W>=Wm)break;}
+  refine(q,k,m,0,tol,M,Mu); return Wn;}
+/* bracket of the maximum on the line S=A-g W over widths up to Wn; on entry *N0 is a value below which nothing matters */
+static void line(St*q,double A,double g,double Wn,double tol,double*N0,double*Nu){
+  static __thread Kn r[4000]; int m=0; double h=KAP[q->fam]-g,cap=*N0;
+  int wall=A<=q->U[0]+1e-12*(1+fabs(A));                     /* width 0 is allowed */
+  q->A=A;q->g=g; if(wall&&A>*N0)*N0=A;
+  for(double W=Wn;;W/=exp(.25)){ r[m].W=W;r[m].b=0;r[m].v=on(q,W,&r[m].K); if(r[m].v>*N0)*N0=r[m].v; m++;
+    if(wall){ if(h*W<=0.25*tol){cap=A+fmax(h,0)*W;break;} }
+    else if(r[m-1].K<=0){ cap=r[m-1].v+fmax(-h,0)*W; if(-h*W<=0.25*tol||cap<=*N0)break; }
+    if(m>3990){cap=1e300;break;} }
+  for(int i=0;i<m/2;i++){Kn t=r[i];r[i]=r[m-1-i];r[m-1-i]=t;}
+  refine(q,r,m,1,tol,N0,Nu); if(cap>*Nu)*Nu=cap;}
 /* per sample: lower and upper value of D for scale, width, both */
 void knee(int fam,double mu,long N,u64 seed,double*out){
-  St*q=&qq;u64 z=seed;const double tol=0.002;
-  for(int i=0;i<4;i++){z+=0x9e3779b97f4a7c15ULL;u64 x=z;x=(x^(x>>30))*0xbf58476d1ce4e5b9ULL;x=(x^(x>>27))*0x94d049bb133111ebULL;q->s[i]=x^(x>>31);}
-  q->nb=0;q->fam=fam;q->mu=mu;double kap=KAP[fam],f=exp(0.25);
-  static __thread Kn k[4000],r[4000];
-  for(long s=0;s<N;s++){ q->n=0;q->T=0;q->a=0; double K,b0,Wm,Wn,T=150+(fam==2?8:25)*mu;
-    for(int g=0;g<200;g++){ grow(q,T); b0=q->U[0]>0?0:-1e300;
-      for(int i=0;i<4;i++){double v=at(q,(mu>1?mu:1)*(0.6+0.6*i),0,&K);if(v>b0)b0=v;}
-      Wm=fmax((q->a/(1-EPS)-q->U[0])/MARGIN[fam],WMIN[fam]); Wn=fmax((q->a/(1-EPS)-b0)/MARGIN[fam],Wm);
-      double need=1.02*YCUT[fam]*Wn+10; if(q->n-(1-EPS)*T+q->a<35&&need<T+40)need=T+40;
-      if(need<=T)break; T=need*1.05;}
-    double u1=q->U[0],M=u1,Mu,Nu,N0=u1>0?0:-1e300,cap; int m=0;
-    for(double W=WMIN[fam];;W*=f){ if(W>Wm)W=Wm; k[m].W=W; k[m].b=m?k[m-1].b*k[m-1].W/W:u1/W; k[m].v=prof(q,W,&k[m].b,&k[m].K); m++; if(W>=Wm)break;}
-    refine(q,k,m,0,tol,&M,&Mu);
-    m=0; for(double W=Wn;;W/=f){ r[m].W=W;r[m].b=0;r[m].v=at(q,W,0,&r[m].K); if(r[m].v>N0)N0=r[m].v; m++;
-      if(u1>0){ if(kap*W<=0.25*tol){cap=kap*W;break;} } else if(r[m-1].K<=0){cap=r[m-1].v;break;}  /* concave in 1/W */
-      if(m>3990){cap=1e300;break;} }
-    for(int i=0;i<m/2;i++){Kn t=r[i];r[i]=r[m-1-i];r[m-1-i]=t;}
-    refine(q,r,m,1,tol,&N0,&Nu); if(cap>Nu)Nu=cap;
+  St*q=&qq;const double tol=0.002; start(q,fam,mu,seed);
+  for(long s=0;s<N;s++){ double M,Mu,K,Wn=top(q,0,tol,&M,&Mu),u1=q->U[0],N0=-1e300,Nu;
+    line(q,0,0,Wn,tol,&N0,&Nu);
     double b=mu>0?u1/mu:0,w=mu>0?prof(q,mu,&b,&K):u1,j=mu>0?at(q,mu,0,&K):0,*o=out+6*s;
     o[0]=2*(M-Nu);o[1]=2*(Mu-N0);o[2]=2*(M-w);o[3]=2*(Mu-w);o[4]=2*(M-j);o[5]=2*(Mu-j);}}
+/* sup of l over the part of the half plane where eS S+eW (W-mu)=t, or F if that is larger */
+static double slice(St*q,double eS,double eW,double t,double F,double Wn,double tol){
+  double K,v=F,u;
+  if(fabs(eS)<1e-12){ double W=q->mu+t/eW,b=q->U[0]/fmax(W,1e-9); if(W>Wn||W<-1e-9)return F; return fmax(F,W<1e-9?q->U[0]:prof(q,W,&b,&K)); }
+  double A=(t+eW*q->mu)/eS,g=eW/eS,Y=YCUT[q->fam]; if(A>=q->T)return F;
+  if(Y>g)Wn=fmin(Wn,(q->T-A)/(Y-g));                       /* beyond that the points do not reach, and l<F */
+  line(q,A,g,Wn,tol,&v,&u); return v;}
+/* D for the point null, and for the nulls eS S+eW (W-mu)=0 in e */
+void held(int fam,double mu,long N,u64 seed,int ne,double*e,double*out){
+  St*q=&qq; start(q,fam,mu,seed);
+  for(long s=0;s<N;s++){ double M,Mu,K,Wn=top(q,9,.002,&M,&Mu),j=mu>0?at(q,mu,0,&K):0,*o=out+(ne+1)*s;
+    o[0]=2*(Mu-j); for(int i=0;i<ne;i++)o[i+1]=fmax(0,2*(Mu-slice(q,e[2*i],e[2*i+1],0,fmax(j,M-9),Wn,.002)));}}
+/* D for the point null and for curves S_c(W), given at nw widths each. S0 is S_c(0), here S at the
+   first width, near 0. A coarse pass over every
+   eighth width, a fine pass near each peak within 1 of the best, and a parabola at the top. S=1e300 means no point. */
+void curves(int fam,double mu,long N,u64 seed,int nc,int nw,double*w,double*S,double*S0,double*out){
+  St*q=&qq; start(q,fam,mu,seed); static __thread double v[16000];
+  for(long s=0;s<N;s++){ double M,Mu,K,j; top(q,9,.002,&M,&Mu); j=mu>0?at(q,mu,0,&K):0; double*o=out+(nc+1)*s; o[0]=2*(Mu-j);
+    for(int c=0;c<nc;c++){ double*Sc=S+nw*c,B=S0[c]<=q->U[0]&&S0[c]>j?S0[c]:j,C=B; int bi=-1;
+      for(int i=0;i<nw;i++)v[i]=-1e301;
+      for(int fine=0;fine<2;fine++)for(int i=0;i<nw;i+=8){ int lo=i,hi=i;
+        if(fine){ double a=i>=8?v[i-8]:-1e301,b=i+8<nw?v[i+8]:-1e301; if(v[i]<C-1||v[i]<a||v[i]<b)continue; lo=i>7?i-7:0;hi=i+7<nw?i+7:nw-1; }
+        for(int k=lo;k<=hi;k++){ if(fine&&k%8==0)continue; double W=w[nw*c+k],s=Sc[k]; if(s+YCUT[fam]*W>q->T){v[k]=-1e300;continue;}
+          v[k]=at(q,W,s/W,&K); if(v[k]>B){B=v[k];bi=k;} if(!fine&&v[k]>C)C=v[k]; } }
+      if(bi>0&&bi<nw-1&&v[bi-1]>-1e299&&v[bi+1]>-1e299){ double a=v[bi-1],b=v[bi],d=v[bi+1],h=a-2*b+d; if(h<0)B=b-(a-d)*(a-d)/(8*h); }
+      o[c+1]=fmax(0,2*(Mu-B)); } } }
+/* D for the nulls eS S+eW (W-mu)=t at 2H+1 values of t, close enough that sqrt(D) moves by less than .25, up to D=18 */
+void profile(int fam,double mu,long N,u64 seed,double eS,double eW,int H,double*ts,double*out){
+  St*q=&qq; start(q,fam,mu,seed);
+  for(long s=0;s<N;s++){ double M,Mu,Wn=top(q,9,.002,&M,&Mu),Wx=q->Wx,Sx=Wx>0?q->bx*Wx:q->U[0],tx=eS*Sx+eW*(Wx-mu),tw=fabs(eS)<1e-12?1e300:eS*q->U[0]-eW*mu,e=1e-6*(1+fabs(tw)),*t=ts+(2*H+1)*s+H,*o=out+(2*H+1)*s+H;
+    t[0]=tx;o[0]=fmax(0,2*(M-slice(q,eS,eW,tx,M-9,Wn,.002)));
+    for(int side=-1;side<2;side+=2){ int i=0,end=0; double at=tx,x=sqrt(o[0]),step=1;
+      while(i<H){ if(!end&&x<4.2){ double y=at+side*step; int last=fabs(eS)<1e-12&&(y/eW<=-mu); if(last)y=-mu*eW;
+          if((y-tw)*side>-e&&(at-tw)*side<.9*e){y=(at-tw)*side<-1.1*e?tw-side*e:tw+side*e;step=.1;} /* D jumps where the line leaves the wall */
+          double z=sqrt(fmax(0,2*(M-slice(q,eS,eW,y,M-9,Wn,.002)))),move=fabs(z-x);
+          if(move>.25&&fabs(y-at)>1e-4*(1+fabs(at))){step=.5*fabs(y-at);continue;}
+          at=y;x=z;end=last; if(move<.12)step*=2; i++; t[side*i]=at;o[side*i]=x*x; }
+        else { i++; t[side*i]=at;o[side*i]=1e9; } } } } }
 """
 
 
@@ -140,15 +196,90 @@ def constants(f):
     return j, k, w0
 
 
+array = np.ctypeslib.ndpointer(float)
+
+
+@lru_cache
+def library():
+    """Compile the code above; returns the path."""
+    folder = tempfile.mkdtemp()
+    atexit.register(shutil.rmtree, folder, True)
+    source, path = Path(folder) / "knee.c", str(Path(folder) / "knee.so")
+    source.write_text(C_CODE)
+    subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-shared", "-fPIC", str(source), "-o", path, "-lmvec", "-lm"], check=True)
+    return path
+
+
 def simulate(job):
     f, mu, n, seed, path = job
     lib = ctypes.CDLL(path)
-    array = np.ctypeslib.ndpointer(float)
     lib.knee.argtypes = [ctypes.c_int, ctypes.c_double, ctypes.c_long, ctypes.c_uint64, array]
     lib.knee.restype = None
     out = np.empty((n, 6))
     lib.knee(f, mu, n, seed, out)
     return f, mu, out
+
+
+def nulls(f, mu, n, seed, e):
+    """D in units of the points for the point null and for the nulls e . (S, W - mu) = 0, one row of e each."""
+    lib, e = ctypes.CDLL(library()), np.array(e, float).reshape(-1, 2)
+    lib.held.argtypes = [ctypes.c_int, ctypes.c_double, ctypes.c_long, ctypes.c_uint64, ctypes.c_int, array, array]
+    lib.held.restype = None
+    out = np.empty((n, len(e) + 1))
+    lib.held(f, mu, n, seed, len(e), e, out)
+    return out
+
+
+def profiles(f, mu, n, seed, e, half=80):
+    """For each sample a grid of t and D for the null e . (S, W - mu) = t; D is 1e9 past the ends."""
+    lib = ctypes.CDLL(library())
+    lib.profile.argtypes = [ctypes.c_int, ctypes.c_double, ctypes.c_long, ctypes.c_uint64, ctypes.c_double, ctypes.c_double, ctypes.c_int, array, array]
+    lib.profile.restype = None
+    t, out = np.empty((n, 2 * half + 1)), np.empty((n, 2 * half + 1))
+    lib.profile(f, mu, n, seed, *e, half, t, out)
+    used = (out < 1e8).any(0)
+    used[1:-1] |= used[2:] | used[:-2]
+    return t[:, used], out[:, used]
+
+
+def big_psi(f, y):
+    """Integral of exp(-r) from -infinity to y."""
+    if f == 0:
+        return np.where(y > 30, y - KAPPA[0], exp1(np.exp(-np.minimum(y, 30))))
+    return np.logaddexp(0, y) if f == 1 else y * ndtr(y) + np.exp(-y * y / 2) / np.sqrt(2 * np.pi)
+
+
+def mean_curve(f, mu, t, step=0.02):
+    """Widths W and S = t {g(W/t) - g(mu/t)}, the null of the mean for n a -> t: transformed gamma, or inverse Burr with W < t."""
+    if f == 0:
+        w = np.exp(np.arange(np.log(1e-3), np.log(300), step))
+        return w, t * (gammaln(1 + w / t) - gammaln(1 + mu / t))
+    u = np.arange(-14, 45, step)       # W / t = 1 / (1 + e^-u), since S has a pole at W = t
+    v, rest = expit(u), expit(-u)
+    return t * v, t * (np.log(np.pi * v) - np.log(np.sin(np.pi * np.minimum(v, rest))) + np.log(np.sinc(mu / t)))
+
+
+def tail_curve(f, mu, zeta, step=0.02):
+    """The null W Psi((zeta - S) / W) = mu Psi(zeta / mu) of a tail probability."""
+    w = np.exp(np.arange(np.log(1e-3), np.log(300), step))
+    x = (mu * big_psi(f, zeta / mu) if mu else zeta) / w
+    lo, hi = np.full(w.shape, (-6.5, -700.0, -35.0)[f]), x + 3
+    for _ in range(60):
+        y = (lo + hi) / 2
+        up = big_psi(f, y) < x
+        lo, hi = np.where(up, y, lo), np.where(up, hi, y)
+    return w, zeta - w * hi
+
+
+def curves(f, mu, n, seed, null, values, step=0.02):
+    """D for the point null and for the curve null(f, mu, value) at each value."""
+    w, s = np.array([null(f, mu, v, step) for v in values]).transpose(1, 0, 2).copy()
+    lib = ctypes.CDLL(library())
+    lib.curves.argtypes = [ctypes.c_int, ctypes.c_double, ctypes.c_long, ctypes.c_uint64, ctypes.c_int, ctypes.c_int, array, array, array, array]
+    lib.curves.restype = None
+    out = np.empty((n, len(values) + 1))
+    lib.curves(f, mu, n, seed, len(values), w.shape[1], w, s, s[:, 0].copy(), out)
+    return out
 
 
 def points(f, mu, rng, top=400.0):
@@ -256,10 +387,8 @@ def estimate(pool, path):
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as folder, ProcessPoolExecutor(4) as pool:
-        source, path = Path(folder) / "knee.c", str(Path(folder) / "knee.so")
-        source.write_text(C_CODE)
-        subprocess.run(["gcc", "-O3", "-march=native", "-ffast-math", "-shared", "-fPIC", str(source), "-o", path, "-lmvec", "-lm"], check=True)
+    path = library()
+    with ProcessPoolExecutor(4) as pool:
         if "--estimate" in sys.argv:
             estimate(pool, path)
             sys.exit()

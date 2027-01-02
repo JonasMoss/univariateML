@@ -24,10 +24,14 @@ from scipy.optimize import brentq, minimize, minimize_scalar
 from scipy.special import expit, gammaincinv, gammaln, log_ndtr, ndtr
 from scipy.stats import chi2, gamma, norm
 
+import check_knee_cutoffs as lost_knee
+
 # Coordinates are ordered (t, x). t is Gaussian with l = t'G - t'info t/2, G ~ N(0, info), on normals @ t >= -delta.
 # x has one entry per wall, l = x for x <= E with E standard exponential, or one entry for a knee (name, lam), the
 # middle row of Theorem 28. All parts are independent. A null is "point" or a matrix A, meaning A @ (t, x) = 0.
-Limit = namedtuple("Limit", "info normals delta walls knee", defaults=(np.zeros((0, 0)), (), (), 0, None))
+# lost = (family, mu) is part 1 of Theorem 33 (lost-knee.md), with t = delta and x = (S, W - mu). A third entry picks
+# other random numbers. Its part 2, mu = infinity, is Limit(np.eye(3)).
+Limit = namedtuple("Limit", "info normals delta walls knee lost", defaults=(np.zeros((0, 0)), (), (), 0, None, None))
 Result = namedtuple("Result", "value method error worst note", defaults=("", ""))
 Law = namedtuple("Law", "method tail")                     # tail(c) = (P(D > c), its error)
 
@@ -35,7 +39,7 @@ Law = namedtuple("Law", "method tail")                     # tail(c) = (P(D > c)
 KNEES = {"gamma": (lambda y: np.exp(np.minimum(-y, 600)), lambda y: -np.exp(np.minimum(-y, 600))),
          "lomax": (lambda y: np.logaddexp(0, -y), lambda y: -expit(-y)),
          "exgauss": (lambda y: -log_ndtr(y), lambda y: -np.exp(-y * y / 2 - log_ndtr(y)) / np.sqrt(2 * np.pi))}
-DRAWS = {"knee": 20000, "polyhedron": 200000}
+DRAWS = {"knee": 20000, "polyhedron": 200000, "lost": 10000}
 node, weight = np.polynomial.legendre.leggauss(48)
 
 
@@ -170,7 +174,7 @@ def gamma_knee(lam, g, j):
 def knee_table(name, lam, m=40):
     """For draws of the Poisson process of Theorem 28: x, q and q' on a grid either side of the maximizer, and q(0)."""
     r, dr = KNEES[name]
-    n, rng, top = DRAWS["knee"], np.random.default_rng(11), 14 + 16 / lam
+    n, rng, top = DRAWS["knee"], np.random.default_rng([11, list(KNEES).index(name), round(1e6 * lam)]), 14 + 16 / lam
     count = rng.poisson(lam * (top + 14), n)               # thinning on [-14, top]; beyond top no point matters
     z = rng.uniform(-14, top, (n, count.max()))
     live = (np.arange(z.shape[1]) < count[:, None]) & (rng.random(z.shape) < np.exp(-r(z)))
@@ -217,11 +221,62 @@ def poisson_knee(name, lam, g, j):
     return law if g == 0 else plus_chi2(law, j)
 
 
+@lru_cache(maxsize=4)
+def lost_table(lost, e, free):
+    """D for the point null and for e . x = 0, or if free D on a grid of t = e . x, from samples of the Poisson process."""
+    name, mu, stream = (*lost, 0)[:3]
+    f = lost_knee.FAMILIES.index(name)
+    seed = int(np.random.SeedSequence([f, round(1e6 * mu), stream]).generate_state(1, np.uint64)[0])
+    return (lost_knee.profiles if free else lost_knee.nulls)(f, mu, DRAWS["lost"], seed, e)
+
+
+def slanted(t, D, g, c):
+    """P(min_t {D(t) + (Z + g t)^2} > c) for each row. Each t with D(t) <= c covers an interval of Z. Neighbours overlap, so
+    a run of them covers one interval, and two runs leave a gap if they do not meet. sqrt(D) is linear between the nodes."""
+    fine = lambda v: np.stack([v[:, :-1] + k / 3 * np.diff(v) for k in range(3)], 2).reshape(len(v), -1)
+    x, z = fine(np.sqrt(np.minimum(D, 400))), -g * fine(t)
+    ok, half = x * x <= c, np.sqrt(np.maximum(c - x * x, 0))
+    lo, hi = np.where(ok, z - half, np.inf), np.where(ok, z + half, -np.inf)
+    i, k = np.nonzero(ok[:, 1:] != ok[:, :-1])             # where D crosses c
+    end = z[i, k] + (np.sqrt(c) - x[i, k]) / (x[i, k + 1] - x[i, k]) * (z[i, k + 1] - z[i, k])
+    for at in (k, k + 1):
+        lo[i, at], hi[i, at] = np.where(ok[i, at], np.minimum(lo[i, at], end), np.inf), np.where(ok[i, at], np.maximum(hi[i, at], end), -np.inf)
+    left, right = np.minimum.accumulate(lo, 1), np.maximum.accumulate(hi[:, ::-1], 1)[:, ::-1]
+    p = 1 - ndtr(right[:, 0]) + ndtr(left[:, -1])
+    gap = ok[i, k] & np.isfinite(right[i, k + 1])          # z decreases in t, so later runs lie lower
+    np.add.at(p, i[gap], np.maximum(ndtr(left[i, k]) - ndtr(right[i, k + 1]), 0)[gap])
+    return p
+
+
+def lost(limit, G, X):
+    """The null G t + X x = 0 in the limit of Theorem 33. The Gaussian part is integrated out exactly."""
+    k, j, e, g = len(X), 0, (1., 0.), None
+    if k == 2:                                             # the null is a line: (s, w) held, or in the plane delta = 0
+        v = null_space(np.c_[G, X])[:, 0]
+        if np.linalg.norm(v[1:]) > 1e-9:
+            if abs(v[0]) > 1e-9:
+                raise Refuse("two conditions that tie the index to the knee")
+            k, j, e = 1, 1, (-v[2], v[1])
+    elif k == 1:
+        e, g = X[0], np.linalg.norm(X[0]) / abs(G[0, 0]) if abs(G[0, 0]) > 1e-9 * np.abs(X).max() else None
+    e = np.array(e) / np.linalg.norm(e)
+    e = tuple(float(v) for v in np.where(np.abs(e) < 1e-9, 0, e))
+    table = lost_table(limit.lost, e, g is not None)
+    def tail(c):
+        if g is not None:
+            p = slanted(*table, g, c)
+        else:
+            D = table[:, int(k == 1)]
+            p = chi2.sf(c - D, j + (k == 3)) if j + (k == 3) else (D > c) * 1.
+        return p.mean(), max(p.std(), 1 / np.sqrt(len(p))) / np.sqrt(len(p))
+    return Law("simulation", tail)
+
+
 def law(limit, null):
     """Reduce (limit, null) to a law above. Parts that the null does not touch cancel."""
-    if limit.walls and limit.knee:
-        raise Refuse("walls and a knee in one limit")
-    d, w = len(limit.info), limit.walls + bool(limit.knee)
+    if bool(limit.walls) + bool(limit.knee) + bool(limit.lost) > 1:
+        raise Refuse("walls and a knee, or two knees, in one limit")
+    d, w = len(limit.info), limit.walls + bool(limit.knee) + 2 * bool(limit.lost)
     if isinstance(null, str) and null != "point":
         raise Refuse(f"unknown null {null!r}")
     A = np.eye(d + w) if isinstance(null, str) else np.atleast_2d(np.asarray(null, float))
@@ -239,6 +294,10 @@ def law(limit, null):
     faces, delta = faces / scale[:, None], np.asarray(limit.delta, float)[near] / scale if len(faces) else np.zeros(0)
     if len(faces) == 0 and not X.any():
         return exact(lambda c: chi2.sf(c, k))              # Wilks
+    if limit.lost:
+        if d != 1 or len(faces):
+            raise Refuse("a lost knee needs one Gaussian coordinate and no faces")
+        return lost(limit, G, X)
     if len(faces) == 1 and not X.any():                    # Theorem 2, and the same reduction for k > 1
         W = np.linalg.qr(G.T)[0]
         phi = np.arctan2(np.linalg.norm(faces[0] - W @ (W.T @ faces[0])), np.linalg.norm(W.T @ faces[0]))
@@ -268,7 +327,7 @@ def solve(lw, level):
     f = lambda c: lw.tail(c)[0] - (1 - level)
     if f(1e-9) <= 0:
         return 0.0, 0.0
-    c = brentq(f, 1e-9, 100, xtol=1e-9)
+    c = brentq(f, 1e-9, 100, xtol=1e-5 if lw.method == "simulation" else 1e-9)
     slope = (lw.tail(c - .1)[0] - lw.tail(c + .1)[0]) / .2
     return float(c), float(lw.tail(c)[1] / slope)
 
