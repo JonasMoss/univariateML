@@ -36,7 +36,7 @@ At $m$ just above this value a total of zero is rejected together with totals of
 - The binomial with $m$ trials each and the negative binomial with size $r$ each depend only on the total $nm$ or $nr$, so one row covers every known size.
 - The worst truth is nearly always the one where the end atom has probability $e^{-c/2}$: no successes, all counts equal to one. The mean number of events is then about $3$ for large $n$. For one observation it is far out: mean $20$ for the geometric and about $3\cdot10^7$ for the logarithmic.
 - *Few trials.* With $n$ trials and success probability $\tfrac12$, the samples "no success" and "all successes" both have $D=2n\log2$ and together have probability $2^{1-n}$. That is above $5$ percent for $n\le5$. So five trials need $10\log2=6.93$, not far below the general bound $7.38$. The effect fades slowly: seven trials need $6.63$ and twelve $6.45$. It also gives $3.84$ a size of $25\%$ at $n=3$.
-- As $n\to\infty$ each row tends to at least $6.185$, since rare events give a Poisson limit. We expect equality but have not proved it for each row. The approach is not monotone.
+- As $n\to\infty$ each row tends to at least $6.185$, since rare events give a Poisson limit. Equality holds for the Poisson, the binomial, the negative binomial with known size, the geometric and the zeta, by [Theorem 32](recipe.md#the-one-count-type). For the logarithmic family it is open. The approach is not monotone.
 
 The Yule–Simon law is not an exponential family, so the bound $7.38$ does not apply to it. Rare events again give the Poisson limit, so $c^*\ge6.185$. It was not tabulated.
 

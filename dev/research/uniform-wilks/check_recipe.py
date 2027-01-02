@@ -138,6 +138,35 @@ def inverse_gaussian():
         print(f'  full fits, n shape/mean {kappa}, b {b}: {q95(2 * (full - over(loglik, (eta[ok], lam[ok]), REPS))):.2f} (limit {ig_limit(kappa, b):.2f})')
 
 
+# ---- Gompertz, slow convergence ----
+def gompertz_far(n, reps):
+    """Size of 4.23 for P(X > x0) with truth Exp(1) and x0 -> infinity, where the null is b = 0, a <= 1. Full fits."""
+    over = []
+    for _ in range(reps // 500):
+        x = rng.exponential(size=(500, n))
+        s = x.mean(1)
+
+        def parts(b):                                     # profile log-likelihood / n + 1, and its derivative in b
+            e = np.exp(b[:, None] * x)
+            A = (e - 1).mean(1) / b
+            return b * s - np.log(A), s + 1 / b - (x * e).mean(1) / (b * A)
+
+        lo, hi = np.full(500, 1e-6), np.full(500, 1 + 20 / np.sqrt(n))
+        inner = parts(lo)[1] > 0
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            up = parts(mid)[1] > 0
+            lo, hi = np.where(up, mid, lo), np.where(up, hi, mid)
+        a = np.minimum(1, 1 / s)
+        over.append(2 * n * (np.where(inner, parts(lo)[0], -np.log(s)) - np.log(a) + a * s - 1) > 4.2306)
+    return np.mean(over)
+
+
+def gompertz():
+    sizes = [gompertz_far(50, 20000), gompertz_far(200, 20000), gompertz_far(3000, 6000)]
+    print('gompertz, P(X > x0) with x0 large: size of 4.23 at n = 50, 200, 3000:', np.round(sizes, 4))
+
+
 if __name__ == '__main__':
     print(f'n = {N}; standard error about .05, and .15 for Laplace and Weibull')
     normal()
@@ -145,3 +174,4 @@ if __name__ == '__main__':
     one_wall()
     two_walls()
     inverse_gaussian()
+    gompertz()

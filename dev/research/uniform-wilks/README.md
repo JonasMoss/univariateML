@@ -65,7 +65,7 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 22. [The cutoff is a supremum over limit experiments](limits.md): the general statement behind the chapters, the condition it needs, and a model where it fails.
 23. [A recipe for any function of any family](recipe.md): easy conditions that put each limit of a family under one of a few types, and the families this completes. [Check](check_recipe.py).
 
-Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](check_face_survey.py) and its [correlations](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py), [finiteness](check_finiteness.py), [skew normal](check_skew_normal.py), [count families](check_count_cutoffs.py), [Student t](check_student_t.py), [gamma at every n](check_gamma_finite.py), [knee cutoffs](check_knee_cutoffs.py), [GB2 with a vanishing tail](check_gb2_knee.py) [limit experiments](check_limits.py) and [the engine](engine.py), which computes cutoffs from limit experiments, each under about two minutes by default.
+Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](check_face_survey.py) and its [correlations](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py), [finiteness](check_finiteness.py), [skew normal](check_skew_normal.py), [count families](check_count_cutoffs.py), [Student t](check_student_t.py), [gamma at every n](check_gamma_finite.py), [knee cutoffs](check_knee_cutoffs.py), [GB2 with a vanishing tail](check_gb2_knee.py), [limit experiments](check_limits.py) and [the engine](engine.py), which computes cutoffs from limit experiments, each under about two minutes by default.
 
 ## Status
 
@@ -80,7 +80,7 @@ Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 - The 15 families the [survey](survey.md) leaves undecided, and the 7 it places by analogy only.
 - Cutoffs that use the estimated information matrix and distances, compared with the constant above.
 - More families over their whole parameter space. Gompertz, the gamma, the Lomax, the generalized Pareto, the skew normal and the Student t with at least one degree of freedom are done; log-concavity in linear coordinates makes the next ones easiest.
-- The conditions of [Theorem 27](interest.md#any-function-one-limit-per-family) for families other than the gamma and the Lomax, and a proof that 6.06 is enough for a tail probability of the gamma.
+- The conditions of [Theorem 27](interest.md#any-function-one-limit-per-family) for the families not yet in [the recipe](recipe.md#not-claimed), and a proof that 6.06 is enough for a tail probability of the gamma.
 - Estimated truncation bounds.
 
 ## Prior work

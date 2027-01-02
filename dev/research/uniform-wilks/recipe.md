@@ -1,6 +1,6 @@
 # A recipe for any function of any family
 
-Part of [Uniform Wilks sets](README.md). [Simulation](check_recipe.py). Written 2027-01-02, not yet reviewed.
+Part of [Uniform Wilks sets](README.md). [Simulation](check_recipe.py). Written 2027-01-02. Reviewed once by an independent AI agent, corrections included.
 
 **Answer.** [Theorem 27](interest.md#any-function-one-limit-per-family) turns the cutoff of any function into geometry, once conditions (H1) to (H3) hold for the family. This chapter gives conditions that are easy to check and imply them. The recipe:
 
@@ -11,17 +11,17 @@ Part of [Uniform Wilks sets](README.md). [Simulation](check_recipe.py). Written 
 
 Steps 1 to 3 are done once per family. They are complete for the families [below](#families). The full-vector cutoff is valid for every function.
 
-**Status.** Theorems 29 to 32 have written proofs. Theorem 29 is a short corollary. Theorem 30 is standard in substance: van der Vaart (*Asymptotic Statistics*, 1998), Theorems 5.39 and 16.7, made uniform over truths and with edges. The limit in Theorem 31 is that of Chernozhukov and Hong, see [prior work](limits.md#prior-work). The constants $6.06$ and $5.14$ and the Poisson value $6.185$ are computed.
+**Status.** Theorems 29 to 32 have written proofs. Theorem 29 is a short corollary. Theorem 30 is standard in substance: van der Vaart (*Asymptotic Statistics*, 1998), Theorems 5.39 and 16.7, made uniform over truths and with edges. The limit in Theorem 31 is that of Chernozhukov and Hong, see [prior work](limits.md#prior-work). The constants $6.06$ and $5.14$ and the Poisson value $6.185$ are computed. (The Poisson law has atoms, so in use round $6.185$ up to $6.19$.)
 
 ## Gluing
 
 A **type** is a limit process $\ell$ on a space $H$ for which every closed set is [visible](interest.md#visibility-is-automatic-for-walls).
 
-**Theorem 29 (gluing).** Let $\mathcal T$ be a set of types. Suppose every sequence of truths $p_n\in M$ has a subsequence and one-to-one bimeasurable maps $\tau_n$ of the data such that $\tau_nM$ with the truths $\tau_np_n$ satisfies (H1) to (H3) with a limit $\ell\in\mathcal T$.
+**Theorem 29 (gluing).** Let $\mathcal T$ be a set of types, each of which arises. Suppose every sequence of truths $p_n\in M$ has a subsequence and one-to-one bimeasurable maps $\tau_n$ of the data such that $\tau_nM$ with the truths $\tau_np_n$ satisfies (H1) to (H3) with a limit $\ell\in\mathcal T$.
 
-1. For every function $\varphi$ on $M$, $c^*(\varphi)=\sup_{\ell\in\mathcal T}c_\ell(\varphi)$. Here $c_\ell(\varphi)$ is the largest 95 percent quantile of $D(F)$ over the limits $F$ of the level sets along sequences with limit $\ell$. With finitely many types the supremum over them is a maximum.
+1. For every function $\varphi$ on $M$, $c^*(\varphi)=\sup_{\ell\in\mathcal T}c_\ell(\varphi)$. Here $c_\ell(\varphi)$ is the supremum of the 95 percent quantiles of $D(F)$ over the limits $F$ of the level sets along sequences with limit $\ell$. With finitely many types the supremum over them is a maximum.
 2. $c^*(\varphi)\le\sup_{\ell}q(D_\ell(\{o\}))$, with equality if $\varphi$ is one-to-one. This is the **full-vector cutoff**.
-3. Let $M'\subset M$, for example with some parameters held or bounded, and let the truths lie in $M'$. If $M'$ has the limit $T'$ in the local coordinates, the statistic within $M'$ tends to $2\{\sup_{T'}\ell-\sup_F\ell\}$.
+3. Let $M'\subset M$, for example with some parameters held or bounded, and let the truths lie in $M'$. If $M'$ has the limit $T'$ in the local coordinates, the statistic within $M'$ tends to $2\{\sup_{T'}\ell-\sup_F\ell\}$, with $F$ the limit of the level sets within $M'$.
 4. If $\tau$ is a fixed one-to-one map, $\tau M$ has the same types as $M$.
 
 *Proof.* A one-to-one map leaves all likelihood ratios unchanged, if the versions of the densities are mapped along. So $D_\varphi$ is the same in $\tau_nM$, for the function $\varphi\circ\tau_n^{-1}$, and Theorem 27 allows functions that change with $n$. This gives 1 and 4. In 2 a one-to-one $\varphi$ has $F_n=\{o_n\}$. For 3, the proof of Theorem 27 finds the limit of the supremum over any sets $F_n\ni o_n$ with a visible limit. Use it for $M'$ and $F_n$ jointly. $\square$
@@ -30,7 +30,7 @@ A **type** is a limit process $\ell$ on a space $H$ for which every closed set i
 
 **Lemma 1 (level curves).** Let the local coordinates be Euclidean with $T_n$ convex, and let $\varphi_n(t)=\varphi(p_{n,t})$ be $C^1$ with nonzero gradient. Suppose the angle between $\nabla\varphi_n(t)$ and $\nabla\varphi_n(o_n)$ tends to zero uniformly on compact sets, and let $a$ be the limit of the directions of $\nabla\varphi_n(o_n)$. If $T_n\to\mathbb R^d$ and $o=0$, then $F=a^\perp$. If $T$ is a half-space with a normal not parallel to $a$, then $F=T\cap(o+a^\perp)$.
 
-*Proof.* Let $w\perp a$. On a fixed ball the gradient stays within a small angle $\epsilon_n$ of $a$. So $\varphi_n$ increases from $o_n$ in directions $w+ca$ and decreases in directions $w-ca$ when $c>2\epsilon_n$. By continuity the level set has a point between, and no point of the ball farther than $O(\epsilon_n)$ from the hyperplane. In a half-space do this at inner points, along segments in $T_n$, and take closures. $\square$
+*Proof.* Let $w\perp a$. On a fixed ball the gradient stays within a small angle $\epsilon_n$ of $a$. So $\varphi_n$ increases from $o_n$ in directions $w+ca$ and decreases in directions $w-ca$ when $c>2\epsilon_n|w|$. By continuity the level set has a point between, and no point of the ball farther than $O(\epsilon_n)$ from the hyperplane. In a half-space do this at inner points, along segments in $T_n$, and take closures. $\square$
 
 In a regular Gaussian type this gives $\chi^2_1$ and $3.84$ without an edge, and the [one-face cutoff](criterion.md#case-2-one-smooth-face) $c(\rho)\le4.23$ with one. Scaling $\varphi_n$ is not needed, and the gradient may tend to zero or infinity as long as its direction settles.
 
@@ -48,9 +48,9 @@ Here $2\dot s$ is the score times $s$. So (A1) asks for scores that are continuo
 $$\ell(h)=\Delta\cdot h-\tfrac12h^\top Ih\ \text{ on }T,\quad-\infty\text{ elsewhere},\qquad\Delta\sim N(0,I).$$
 Every closed set is visible. If the edges of $\Theta_n$ are flat in $\theta$, $T=\{h:b_j\cdot h\ge-\delta_j\}$ with $\delta_j=\lim\sqrt n\operatorname{dist}_j\in[0,\infty]$, where $\operatorname{dist}_j=b_j\cdot\theta_n-\beta_j$ for the edge $b_j\cdot\theta\ge\beta_j$.
 
-*Proof.* Write $s_n=s_{n,\theta_n}$, $u=\theta-\theta_n$ and $Y_i(\theta)=2\{s_{n,\theta}/s_n-1\}(X_i)$. Almost sure convergence and the envelope $G$ give convergence in $L^2$.
+*Proof.* Write $s_n=s_{n,\theta_n}$, $u=\theta-\theta_n$ and $Y_i(\theta)=2\{s_{n,\theta}/s_n-1\}(X_i)$. The gradient is bounded by a multiple of $G$, since the admissible directions contain a ball. So almost sure convergence gives convergence in $L^2$.
 
-*Expansion.* On a segment the root is Lipschitz, so it is the integral of its derivative, and by Fubini $s_{n,\theta}-s_n=\int_0^1u\cdot\dot s_{n,\theta_n+vu}dv$ almost everywhere. Hence, uniformly in $\theta\to\theta_*$,
+*Expansion.* On a segment the root is Lipschitz, so it is the integral of its derivative, and $|u\cdot\dot s|\le|u|G$. By Fubini $s_{n,\theta}-s_n=\int_0^1u\cdot\dot s_{n,\theta_n+vu}dv$ almost everywhere. Hence, uniformly in $\theta\to\theta_*$,
 $$\|s_{n,\theta}-s_n-u\cdot\dot s_n\|=o(|u|),\qquad E\,Y_i(\theta)=-\|s_{n,\theta}-s_n\|^2=-\tfrac14u^\top Iu+o(|u|^2).\tag{1}$$
 The second identity uses that both masses are one. It also shows $\int\dot s_ns_n=0$, as the admissible $u$ span $\mathbb R^d$.
 
@@ -71,15 +71,15 @@ The constant depends on $d$ and $\int G^2$ only. For pairs $\theta,\theta'$ with
 - *Nonsingular $I$.* The folded normal at $\mu=0$ in the coordinates $(\mu,\sigma)$. Other coordinates repair it [below](#regular-families).
 - *(A3).* The [Student t](student-t.md) without a lower bound on $\nu$. Each truth satisfies (A1) and (A2), and the cutoff is infinite.
 
-**Lemma 2 (far fits).** Given (A1) and (A2), (A3) holds if one of these does.
+**Lemma 2 (far fits).** Given (A1) and (A2), suppose the $f_{n,\theta}$ contain every member near the limit: if $g_n\in M_n$ tends to $f_*$ in $L^1$ along a subsequence, then there $g_n=f_{n,\theta'_n}$ with $\theta'_n\to\theta_*$. Then (A3) holds if one of these does.
 
-1. *Concavity.* In some coordinates that are continuous in $\theta$ and back, $M_n$ is convex and $\ell_n$ concave.
-2. *Log-concave densities.* All members of all $M_n$ are log-concave densities on the line, and no sequence of members tends to $f_*$ in $L^1$ unless it is of the form $f_{n,\theta_n'}$ with $\theta'_n\to\theta_*$.
-3. *Power tails.* $M$ is a location-scale family, or part of one, with a compact set of shapes, $g_\eta(x)$ continuous in $\eta$ for almost every $x$ and $g_\eta(x)\le C(1+|x|)^{-1-\gamma}$, $\gamma>0$. Different parameters give different laws.
+1. *Concavity.* In some coordinates $M_n$ is convex and $\ell_n$ concave, and $\theta\mapsto f_{n,\theta}$ is a homeomorphism from $\Theta_n\cap B$ that maps $\{|\theta-\theta_n|<\varepsilon\}$ to an open part of $M_n$ for small $\varepsilon$.
+2. *Log-concave densities.* All members of all $M_n$ are log-concave densities on the line.
+3. *Power tails.* $M$ is a location-scale family, or part of one, with a compact set of shapes, $(\eta',x')\mapsto g_{\eta'}(x')$ continuous at $(\eta,x)$ for every $\eta$ and almost every $x$, and $g_\eta(x)\le C(1+|x|)^{-1-\gamma}$, $\gamma>0$. Different parameters give different laws.
 
 *Proof.* (1) If $\ell_n\ge0$ at a far member, then $\ell_n\ge0$ on the segment to the truth. It crosses $|\theta-\theta_n|=\varepsilon$, which the proof of (H3) excludes. (2) and (3) If the far members are covered by sets with upper brackets $U_i$, all $\int U_i^\lambda f_n^{1-\lambda}\le1-\eta$ and $\sum_i(\int U_i^\lambda f_n^{1-\lambda})^{n_1}\le A$, then the probability in (A3) is at most $A(1-\eta)^{n-n_1}$. Lemmas 1 and 2 of [finiteness](finiteness.md#checking-the-two-conditions) give such covers. Identifiability and compactness keep the far members at a positive Hellinger distance from the truth, uniformly in $n$. In (3) the compact part is covered by suprema over small boxes, by dominated convergence. $\square$
 
-So identifiability has to hold on the closure: no other member may come close to the limit law.
+So identifiability has to hold on the closure: no other member may come close to the limit law. Two examples show what the conditions do. For $N(\mu,1)$ with $\mu\in\mathbb R$ and truth $0$, the patch $\Theta_n=[0,\infty)$ satisfies (A1) and (A2) but misses the fits with $\mu<0$. In (3) continuity in $\eta$ alone is not enough: a shape whose density jumps up on a dense open set of small mass can be shifted to put every observation there.
 
 **Corollary 1 (location-scale families).** Let $f>0$ be a density on $\mathbb R$ whose root $s$ is locally absolutely continuous, with $s'$ continuous except at finitely many points, and let $\sup_{|m|\le\epsilon,\,|a-1|\le\epsilon}(1+|x|)|s'(ax+m)|$ and the same supremum of $s$ be square integrable. Let $f$ be log-concave or $f\le C(1+|x|)^{-1-\gamma}$. Then the location-scale family of $f$ has one type: $\ell=\Delta\cdot h-\frac12h^\top Ih$ on $\mathbb R^2$.
 
@@ -97,7 +97,7 @@ $$\sigma|\kappa''(\sigma)|\le C\{1+\kappa'(\sigma)^2\}\quad\Longrightarrow\quad 
 
 Let $M_n$ near the truth consist of $f_\theta=q_\theta1_{[\alpha,\beta]}$ with $\theta=(\alpha,\beta,\eta)$. Here $(\alpha,\beta)$ is free in a neighborhood of its limit, and $\eta\in\Theta_n\subset\mathbb R^d$ as in the regular type. Only one endpoint, or no $\eta$, is allowed.
 
-- **(B1)** $q_\theta>0$ is defined on a fixed interval that contains all $[\alpha,\beta]$ near the limit in its interior, and satisfies (A1) there in all coordinates of $\theta$, with $q_*>0$ almost everywhere. Near the endpoints $q_\theta(x)$ is jointly continuous in $(\theta,x)$, with $q_*(\alpha_*)>0$ and $q_*(\beta_*)>0$.
+- **(B1)** $q_\theta>0$ is defined on a fixed interval that contains all $[\alpha,\beta]$ near the limit in its interior, and satisfies (A1) there in all coordinates of $\theta$, with $q_*>0$ almost everywhere. Near the endpoints $q_\theta(x)$ is jointly continuous in $(\theta,x)$, uniformly in $n$ if it depends on $n$, with $q_*(\alpha_*)>0$ and $q_*(\beta_*)>0$.
 - **(B2)** The information $I$ for $\eta$ alone is nonsingular at $\theta_*$.
 - **(B3)** Far fits lose, as in (A3). Lemma 2, parts 2 and 3, apply unchanged.
 
@@ -114,6 +114,8 @@ $$-EY_i(\theta')=\int_{S_n}(\sqrt{q_{\theta'}}-s_n)^2+\int_{S_n^c}f_{\theta'}\ge
 The mass outside is at least $c$ times the shift. If $|\eta-\eta_n|$ is large compared with the shifts, the first integral gives the rest by (B2), and otherwise $|\eta-\eta_n|^2$ is negligible. Let $\delta^2$ be the sum $|\eta-\eta_n|^2+|\alpha-\alpha_n|+|\beta-\beta_n|$. On the shell $\sqrt n\,\delta\in[2^jR,2^{j+1}R]$ the mean of $\sum Y_i$ is at most $-cR^24^j+CK$, and its fluctuation is $O_P(2^jR)$ as in (2). Sum over $j$. Visibility is [Lemma 2 of chapter 3](interest.md#visibility-is-automatic-for-walls). $\square$
 
 **Corollary 2.** Let $f$ be a density on $(0,\infty)$ with $0<f(0+)<\infty$ that satisfies the conditions of Corollary 1 there. Then the family with free lower endpoint and scale has one type: $\ell=(x$ if $x\le E$, else $-\infty)+\Delta h-\frac12Ih^2$.
+
+*Proof.* The group leaves one truth. Extend $s$ to $x<0$ near $0$ by reflection. The envelope condition makes $s'$ bounded near $0$, so (B1) holds. If $I=0$, then $f+xf'=0$, so $xf$ is constant and $f$ is not integrable. Use Lemma 2. $\square$
 
 *Where it stops.* If the density vanishes at the endpoint, other rates appear. If it is infinite there, the likelihood is unbounded. The [generalized Pareto](generalized-pareto.md) at $\xi=-1$ fails the joint continuity, since $q_\theta$ vanishes at the endpoint for every $\xi>-1$. Its limit is nevertheless of this form, with $T$ a half-line, but that needs the longer proof there.
 
@@ -139,7 +141,7 @@ Indeed $P(D>c)=e^{-c/2}\{p+(1-p)\}$: when $E_2/(1-p)$ is the larger term, $\frac
 
 Include the point masses at $t_0$. Let $p=P(t(X)\ne t_0)$ and $np_n\to\kappa\in[0,\infty)$, in the situation of (C2). Then (H1) to (H3) hold with $m=np\ge0$ and $\ell(m)=J\log(m/\kappa)-(m-\kappa)$, where $J$ is Poisson with mean $\kappa$. For $\kappa=0$ this is $-m$. If $nK''(\eta_n)\to\infty$, they hold with $x=\sqrt{nK''(\eta_n)}(\eta-\eta_n)$ and $\ell(x)=Zx-\frac12x^2$.
 
-*Proof.* *Few counts.* With probability tending to one $J$ observations have $t(X)=t_1$, and the rest $t_0$. The likelihood is then $(1-p)^{n-J}\{p(1+o(1))\}^J$ uniformly for $m$ bounded, which gives the limit. At $m=M$ large it is below the truth's with probability near one. It is concave in $\eta$, and $p$ is monotone in $\eta$, so this holds for all $m\ge M$.
+*Proof.* By (C2) $nK''$ is bounded if and only if $np$ is, so the two cases cover all sequences, along subsequences. *Few counts.* All members with $np\le M$ have $p\to0$, so (C2) applies to them too. With probability tending to one $J$ observations have $t(X)=t_1$, and the rest $t_0$. The likelihood is then $(1-p)^{n-J}\{p(1+o(1))\}^J$ uniformly for $m$ bounded, which gives the limit. At $m=M$ large it is below the truth's with probability near one. It is concave in $\eta$, and $p$ is monotone in $\eta$, so this holds for all $m\ge M$.
 *Many counts.* As a function of $x$ the log-likelihood is $Zx$ minus a convex function with second derivative $K''(\eta)/K''(\eta_n)$. By (C1) $\log K''$ changes by at most $C(1+2\sqrt{K''(\eta_n)})R/\sqrt{nK''(\eta_n)}\to0$ for $|x|\le R$. The same bound keeps $\eta$ inside the natural interval. So the ratio tends to one, the moment generating function of $Z$ tends to that of $N(0,1)$, and concavity gives (H3). $\square$
 
 So $c^*$ for a one-to-one function is the largest 95 percent quantile of the Poisson statistic, $6.185$ by [the computation for the Poisson mean](counts.md#one-parameter-families). It is valid for every other function.
@@ -155,7 +157,7 @@ This settles the limit $n\to\infty$ that [the chapter on counts](counts.md#one-p
 
 ## Families
 
-In each row all sequences of truths are covered, edges of the closure included. All other families are not claimed.
+In each row all sequences of truths are covered, including those that approach an edge after normalization. Point masses as truths are left out for continuous data, since $D$ is not defined there. All other families are not claimed.
 
 ### Regular families
 
@@ -182,8 +184,8 @@ In each row all sequences of truths are covered, edges of the closure included. 
 | `foldnorm`: $\mu$, $EX^2$; $\sigma$; fixed quantile | $3.84$; $4.23$; at most $4.23$ | below |
 
 - *Means after a logarithm.* $\kappa(\sigma)$ is $\frac12\sigma^2$ for `lnorm`, $\log\Gamma(1+\sigma)$ for `weibull`, $\log\Gamma(1-\sigma)$ for `invweibull` and $\log\{\pi\sigma/\sin\pi\sigma\}$ for `llogis`. For the first two $\sigma|\kappa''|\le1+\kappa'^2$. The last two are smooth at $0$ and have a logarithmic pole at $\sigma=1$, where $\kappa''$ and $\kappa'^2$ are both of order $(1-\sigma)^{-2}$. Close to the pole the level curve has one $\sigma<1$ for every $\mu$, so its limit is still a full line. The mean is infinite for $\sigma\ge1$. Truths there have the null $\{\sigma\ge1\}$, in the limit the plane or a half-plane that contains the truth, and $D$ is at most $\chi^2_1$.
-- *`gompertz`, $P(X>x_0)$.* The level sets are those of $\lambda+\log\int_0^{x_0}e^{bu}du$ with $\lambda=\log a$. The normal is $(1,r)$, where $r$ is the mean of the density proportional to $e^{bu}$ on $(0,x_0)$, and $\partial_br$ is its variance. In units of $1/a_0$, for bounded $b$, the variance is at most $r^2/3$. In the normalization for $b/a\to\infty$ the variable is shifted and the variance is bounded. So Lemma 1 applies for all $x_0$ at once. At $b=0$ the limit is a line or a ray that starts on the face. By [Proposition B](faces.md#reduction-to-one-ray) $4.23$ is enough, and it is needed since $|\rho|\to1$ for large $ax_0$.
-- *`foldnorm`.* Use $t=\sigma^2+\mu^2$ and $b=\mu^4\ge0$. With $w=\mu^2$ and $F(t,w)$ the density, $\partial_wF=0$ at $w=0$. So $\partial_bF=(2w)^{-1}\partial_wF$ is an average of $\frac12\partial_w^2F$, continuous up to $b=0$ and bounded by a polynomial times a normal density. That is (A1). At $b=0$ the scores are orthogonal Hermite polynomials of degree 2 and 4, and for $\mu>0$ the scores contain $x^2$ and $x\tanh(\mu x/\sigma^2)$, so $I$ is nonsingular. For bounded $\mu/\sigma$ Lemma 2(3) holds. As $\mu/\sigma\to\infty$ use $(X-\mu_0)/\sigma_0$: the limit is the normal family, and far fits are bounded by brackets for $N(\mu,\sigma^2)$ plus their reflections. The null for $\sigma$ flattens to a ray in the face as in the [survey](survey.md#new-arguments). The null for $\mu$ is parallel to the face, and $EX^2=t$ has $\rho=0$ there.
+- *`gompertz`, $P(X>x_0)$.* The level sets are those of $\lambda+\log\int_0^{x_0}e^{bu}du$ with $\lambda=\log a$. The normal is $(1,r)$, where $r$ is the mean of the density proportional to $e^{bu}$ on $(0,x_0)$, and $\partial_br$ is its variance. In units of $1/a_0$, for bounded $b$, the variance is at most $r^2/3$. In the normalization for $b/a\to\infty$ the variable is shifted and the variance is bounded. So Lemma 1 applies for all $x_0$ at once. At $b=0$ the limit is a line or a ray that starts on the face. For $x_0\to\infty$ the normal becomes parallel to that of the face, which Lemma 1 leaves out. But the log-integral is convex in $b$ with slope at least $x_0/2$ on $b\ge0$, so the level curve collapses to $b=b_0$ or to the ray $b=0$, $\lambda\le\lambda_0+\kappa/\sqrt n$. By [Proposition B](faces.md#reduction-to-one-ray) $4.23$ is enough, and it is needed since $|\rho|\to1$ for large $ax_0$.
+- *`foldnorm`.* Use $t=\sigma^2+\mu^2$ and $b=\mu^4\ge0$. With $w=\mu^2$ and $F(t,w)$ the density, $\partial_wF=0$ at $w=0$. So $\partial_bF=(2w)^{-1}\partial_wF$ is an average of $\frac12\partial_w^2F$, continuous up to $b=0$ and bounded by a polynomial times a normal density. That is (A1). At $b=0$ the scores are orthogonal Hermite polynomials of degree 2 and 4, and for $\mu>0$ the scores contain $x^2$ and $x\tanh(\mu x/\sigma^2)$, so $I$ is nonsingular. As $\mu/\sigma\to\infty$ use $(X-\mu_0)/\sigma_0$: the limit is the normal family. For far fits, the family is part of the location-scale family of $g_\eta(z)=\{\varphi(z)+\varphi(z+2\eta)\}1\{z\ge-\eta\}$ with $\eta=\mu/\sigma\in[0,\infty]$ and $g_\infty=\varphi$, the normal density. The shapes are compact, $g_\eta\le2\varphi$, and the parameters are identified. So Lemma 2(3) holds for all truths. The null for $\sigma$ flattens to a ray in the face as in the [survey](survey.md#new-arguments). The null for $\mu$ is parallel to the face, and $EX^2=t$ has $\rho=0$ there.
 
 ### Inverse Gaussian
 
@@ -243,7 +245,7 @@ A mean is another function after a transformation. For `invgamma` with index $\a
 
 ## Simulation
 
-Full fits with $n=200$, 95 percent points of $D$. The standard error is about $.05$, and $.15$ for `laplace` and `weibull`.
+Full fits with $n=200$, 95 percent points of $D$. The standard error is about $.05$, $.08$ for the width and $.15$ for `laplace` and `weibull`. At $50$ SDs the grid for the null adds up to about $.1$.
 
 | Function | Simulated | Limit |
 |---|---|---:|
@@ -258,6 +260,8 @@ Full fits with $n=200$, 95 percent points of $D$. The standard error is about $.
 | `unif`: quantile at $.5$, $.2$, $.01$ | 6.02, 6.03, 6.07 | 5.99 |
 | `unif`: width | 9.57 | 9.49 |
 | `invgauss`: $P(X>x_0)$, $\kappa=.01$, $b=1$ | 4.84 | 4.89 |
+
+**Slow convergence.** For `gompertz` and $P(X>x_0)$ the cutoff $4.23$ is right only in the limit. With the truth exponential and the null at its limit for large $x_0$, its simulated size is $7.9$ percent at $n=50$, $6.4$ at $n=200$ and $5.2$ at $n=3000$, with standard error $.2$ to $.3$.
 
 ## Open
 
