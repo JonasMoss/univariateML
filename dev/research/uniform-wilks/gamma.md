@@ -1,6 +1,6 @@
 # The gamma over its whole parameter space
 
-Part of [Uniform Wilks sets](README.md). [Numerical checks](check_gamma.py). Written 2027-01-01; reviewed once by an independent AI agent, corrections included.
+Part of [Uniform Wilks sets](README.md). [Numerical checks](check_gamma.py). Written 2027-01-01; reviewed once by an independent AI agent, corrections included. The cutoffs for the mean, the scale and the shape are [proved in Lean](../../roadmap/2027-01-01-uniform-inference.md#lean).
 
 Take $n\ge2$ independent observations from the gamma with shape $\alpha_0>0$, scale $\theta_0>0$ and mean $\mu_0=\alpha_0\theta_0$, all unknown.
 
