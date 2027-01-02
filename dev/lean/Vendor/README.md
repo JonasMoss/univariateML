@@ -21,7 +21,9 @@ Its import closure contains 35 TauCeti modules, three shared with the PaperLib c
 The five pointwise roots below add six PaperLib and 21 TauCeti files.
 `TauCeti.Analysis.Convex.LogConcave` is one file without TauCeti imports. It supplies the
 definition of log-concavity for [the location bound](../Asymptotics/Uniform/LogConcaveTail.lean).
-The combined list in [modules.txt](modules.txt) contains 62 PaperLib and 238 TauCeti modules. No file in the closure declares an `axiom` or a `megatheorem`.
+`TauCeti.Probability.Distributions.Dirichlet.Factorization` adds five files. It supplies the
+independence of the sum and the normalized vector for [gamma samples](../Asymptotics/Uniform/GammaCorner.lean).
+The combined list in [modules.txt](modules.txt) contains 62 PaperLib and 243 TauCeti modules. No file in the closure declares an `axiom` or a `megatheorem`.
 
 **Build options.** TauCeti relies on Lean's default auto-bound implicits, so its lean_lib sets `autoImplicit = true, relaxedAutoImplicit = true` (this package turns them off by default). PaperLib uses `autoImplicit = false`, as upstream.
 
@@ -61,6 +63,10 @@ LEAN_NUM_THREADS=1 nice -n 10 lake --packages=/workspace/lean-cloud/packages.jso
 upstream file byte for byte (SHA-256 `1167b3c177a2780929eea7a99daf14c8dc179fa8c3ecf18435218ab51e528673`).
 It builds here. All 15 theorems of the module, private and generated ones included, depend only on
 `propext`, `Classical.choice` and `Quot.sound`.
+
+**Dirichlet audit (2027-01-02).** The five files of this closure match the pinned upstream files
+byte for byte and build here. All 156 theorems in them depend only on `propext`,
+`Classical.choice` and `Quot.sound`.
 
 **Trust.** Both libraries are AI-generated and kernel-checked; statements can still misstate the
 intended mathematics. Check `#print axioms` and read the statement of every vendored theorem

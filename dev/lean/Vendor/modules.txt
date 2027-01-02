@@ -187,6 +187,7 @@ TauCeti.MeasureTheory.Measure.Restrict
 TauCeti.MeasureTheory.Measure.Tail
 TauCeti.MeasureTheory.Measure.Tight.ContinuousMap
 TauCeti.MeasureTheory.Measure.Typeclasses.Finite
+TauCeti.MeasureTheory.Measure.Typeclasses.Probability
 TauCeti.MeasureTheory.Measure.Weighted
 TauCeti.MeasureTheory.Measure.WithDensity
 TauCeti.MeasureTheory.Measure.ZeroOne
@@ -214,11 +215,15 @@ TauCeti.Probability.Density
 TauCeti.Probability.Distributions.Bernoulli.Basic
 TauCeti.Probability.Distributions.Bernoulli.Cdf
 TauCeti.Probability.Distributions.Dirac
+TauCeti.Probability.Distributions.Dirichlet.Basic
+TauCeti.Probability.Distributions.Dirichlet.Density
+TauCeti.Probability.Distributions.Dirichlet.Factorization
 TauCeti.Probability.Distributions.Exponential.Basic
 TauCeti.Probability.Distributions.Gamma.Basic
 TauCeti.Probability.Distributions.Gamma.Cdf
 TauCeti.Probability.Distributions.Gamma.CharFun
 TauCeti.Probability.Distributions.Gamma.PDF
+TauCeti.Probability.Distributions.Gamma.Pi
 TauCeti.Probability.Distributions.Gamma.Sum
 TauCeti.Probability.Distributions.Gaussian.Affine
 TauCeti.Probability.Distributions.Gaussian.Basic
