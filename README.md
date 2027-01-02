@@ -23,4 +23,28 @@ install.packages("univariateML")
 
 [CRAN release](https://cran.r-project.org/package=univariateML) · [R examples](bindings/r/README.md#usage) · [Development version](dev/README.md) · [License](LICENSE.md)
 
+## Why not just `fitdistr`?
+
+On ordinary data it works well. On these two samples it returns a wrong answer without a warning.
+
+**There is no estimate.** These counts vary less than a Poisson, so the negative
+binomial likelihood keeps rising as `size` grows.
+
+```r
+x <- rep(2:9, c(2, 13, 12, 11, 5, 5, 1, 1))
+MASS::fitdistr(x, "negative binomial")  # size = 287
+mlnbinom(x)  # Error: the estimate does not exist. Use `mlpois` instead.
+```
+
+**There is one, but the search misses it.** The best Student t here has about 1.3 degrees of freedom.
+
+```r
+y <- c(-18.8, -18.4, -4:-1, 1:4, 18.4, 18.8)
+MASS::fitdistr(y, "t")  # df = 48,  log likelihood -45.78
+mllst(y)                # df = 1.3, log likelihood -45.59
+```
+
+`fitdistrplus` goes wrong on both too, with a warning only for the counts. These
+fits use the development version of univariateML. [More samples, and SciPy](dev/research/software-comparison/README.md).
+
 univariateML began as an R package for maximum likelihood estimation, without a general guarantee that its numerical routines found the global maximum.
