@@ -99,6 +99,7 @@ TauCeti.Analysis.Contour.Residue.LogDeriv
 TauCeti.Analysis.Contour.Residue.SimplePole
 TauCeti.Analysis.Contour.Residue.Theorem
 TauCeti.Analysis.Contour.Winding.Number.Basic
+TauCeti.Analysis.Convex.LogConcave
 TauCeti.Analysis.Meromorphic.Order
 TauCeti.Analysis.Normed.Group.Cover
 TauCeti.Analysis.Normed.Lp.AscoliCounterexample
