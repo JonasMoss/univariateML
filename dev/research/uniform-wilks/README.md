@@ -11,6 +11,7 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | Local geometry | Uniformly valid cutoff |
 |---|---|
 | Projecting onto the null never leaves the model | $\chi^2_k$, the usual one |
+| Any model where far fits lose and suprema are nearly attained on finite nets | the largest 95 percent quantile over the [limit experiments](limits.md), each a Gaussian part times a Poisson part |
 | At most $m$ flat faces, interest gradient [linearly independent](criterion.md#when-the-null-touches-a-corner) of their normals | quantile of $\tfrac14\chi^2_{m+k-2}+\tfrac12\chi^2_{m+k-1}+\tfrac14\chi^2_{m+k}$, and this is sharp |
 | Any shape, $d$ local coordinates | $\chi^2_d$ |
 | No Gaussian limit, [one-parameter exponential family](rare.md) | 7.38 at every $n$; at least 5.99 if there is an atom at an end |
@@ -59,8 +60,9 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 19. [The gamma at every sample size](gamma-finite.md): the exact cutoff $5.99\,n/(n-1)$, with a computer-assisted proof.
 20. [The cutoffs near the lost knee](knee-cutoffs.md): accurate values, and a proof that 5.99 is too small.
 21. [GB2 with a vanishing tail](gb2-knee.md): four lost parameters, a finite cutoff, and a nuisance parameter that makes the others easier.
+22. [The cutoff is a supremum over limit experiments](limits.md): the general statement behind the chapters, the condition it needs, and a model where it fails.
 
-Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py), [finiteness](check_finiteness.py), [skew normal](check_skew_normal.py), [count families](check_count_cutoffs.py), [Student t](check_student_t.py), [gamma at every n](check_gamma_finite.py), [knee cutoffs](check_knee_cutoffs.py) and [GB2 with a vanishing tail](check_gb2_knee.py), each under about two minutes by default. The [interval check](check_gamma_finite_intervals.py) for the gamma takes about 30 core minutes.
+Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py), [finiteness](check_finiteness.py), [skew normal](check_skew_normal.py), [count families](check_count_cutoffs.py), [Student t](check_student_t.py), [gamma at every n](check_gamma_finite.py), [knee cutoffs](check_knee_cutoffs.py), [GB2 with a vanishing tail](check_gb2_knee.py) and [limit experiments](check_limits.py), each under about two minutes by default. The [interval check](check_gamma_finite_intervals.py) for the gamma takes about 30 core minutes.
 
 ## Status
 
