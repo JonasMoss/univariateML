@@ -1,12 +1,12 @@
 # A recipe for any function of any family
 
-Part of [Uniform Wilks sets](README.md). [Simulation](check_recipe.py). Written 2027-01-02. Reviewed once by an independent AI agent, corrections included.
+Part of [Uniform Wilks sets](README.md). [Simulation](check_recipe.py). Written 2027-01-02. Reviewed once by an independent AI agent, corrections included. [Families with a lost knee](#families-with-a-lost-knee) is not yet reviewed.
 
 **Answer.** [Theorem 27](interest.md#any-function-one-limit-per-family) turns the cutoff of any function into geometry, once conditions (H1) to (H3) hold for the family. This chapter gives conditions that are easy to check and imply them. The recipe:
 
 1. Transform the data so that the family is simple, usually by a logarithm.
 2. Use the group of the family to normalize the truths. List the limits of the normalized truths, the edges included.
-3. Put each limit under a type: [regular](#the-regular-type), [endpoint](#the-endpoint-type), [one count](#the-one-count-type) or [vanishing index](vanishing-index.md#every-function-of-the-parameters).
+3. Put each limit under a type: [regular](#the-regular-type), [endpoint](#the-endpoint-type), [one count](#the-one-count-type), [vanishing index](vanishing-index.md#every-function-of-the-parameters) or [lost knee](lost-knee.md#every-function-of-the-parameters).
 4. For a function, find the limits $F$ of its level sets in each type. The cutoff is the largest 95 percent quantile of $D(F)$.
 
 Steps 1 to 3 are done once per family. They are complete for the families [below](#families). The full-vector cutoff is valid for every function.
@@ -223,6 +223,43 @@ The scale or index needs $3.84$ in the first three rows. The width and the SD of
 - *`ht`.* The information for $(\log\sigma,1/\nu)$ and the envelopes are those of the [Student t](student-t.md) with known location, and Lemma 2(3) holds. Holding $\sigma$ gives $3.85$.
 - *`unif`.* The $p$-quantile gives the nulls $(1-p)x_1=px_2$. A tail probability has the same local nulls with $p$ allowed to drift to $0$ or $1$. If $x_0$ is outside the support, $D\to0$.
 
+### Families with a lost knee
+
+Not yet reviewed. The near-exponential edge is the [lost knee type](lost-knee.md#every-function-of-the-parameters), Theorem 33. The other limits are regular.
+
+**Corollary 3.** For `trgamma`, `invtrgamma`, `gengamma`, `burr`, `invburr` and `emg` with all three coefficients free, every sequence of truths has a subsequence under one of these types. Here $k=aw$ is the shape of [lost-knee.md](lost-knee.md#a-finite-cutoff), which is $1/Q^2$ for `gengamma`.
+
+| Edge, with its law | Family | Type |
+|---|---|---|
+| $k\to0$: power or Pareto, shifted exponential for `emg` | all six, both signs of $Q$ | Theorem 33, $\mu\in[0,\infty]$ |
+| $0<k<\infty$ | all six | regular, $\mathbb R^3$ |
+| $k\to\infty$: lognormal | `trgamma`, `invtrgamma` | regular, half-space in $\varepsilon=k^{-1/2}$ |
+| $Q\to0$: lognormal | `gengamma` | regular, $\mathbb R^3$ |
+| $k\to\infty$: Weibull, inverse Weibull | `burr`, `invburr` | regular, half-space in $\eta=1/k$ |
+| $k\to\infty$: normal | `emg` | regular, half-space in $b=\lambda^{-3}$ at fixed mean and variance |
+
+*Proof.* The [law closures](../law-closure/README.md) have no other edges except point masses. By Theorem 29 take logarithms and reflections, except for `emg`, and normalize by location and scale. If $k_0\to0$ use Theorem 33. For `gengamma` the members with the other sign of $Q$ are log-concave and stay at a positive distance from the shifted exponential, so Step 1 of Theorem 10 excludes them. If $k_0\to k_*\in(0,\infty]$ use Theorem 30.
+
+- *(A1), transformed gamma.* $Y=\varepsilon^{-1}\log(G_k/k)$ has $\log g_\varepsilon(y)=-y^2\psi(\varepsilon y)+\text{const}(\varepsilon)$ with $\psi(u)=(e^u-1-u)/u^2$. This is smooth through $\varepsilon=0$, and $\varepsilon=Q$ for `gengamma`. Here $|\psi'|\le C\psi$, and $y^2\psi(\varepsilon y)\ge c|y|-C$ locally uniformly. So the scores are at most $C(1+|y|)^4\{1+\psi(\varepsilon y)\}$, and times $\sqrt{g_\varepsilon}$ they are at most $Ce^{-c|y|}$, uniformly near each parameter.
+- *(A1), Burr.* With $y=e^t$ the density of $t$ is $y(1+\eta y)^{-1/\eta-1}$. The score for $\eta$ is at most $\frac12y^2+y$. For $\eta\le\eta_1$ the density is at most $y(1+\eta_1y)^{-1/\eta_1}$, which is enough if $\eta_1$ is small. For $\eta$ away from $0$ the scores are at most $C(1+|t|)$ against exponential tails.
+- *(A1), ex-Gaussian.* Near $b=0$ use the bound in [Corollary 1 of finiteness](finiteness.md#three-families-over-their-whole-space). Elsewhere the scores are at most quadratic.
+- *(A2).* The scores are combinations of $1,e^t,t,te^t$ for a log gamma, and Hermite polynomials of degree 1, 2, 3 at both normal limits. At the Weibull limit they are $1-y$, $1+t(1-y)$ and $\frac12y^2-y$. For finite $\eta$ let $t\to\pm\infty$ in a vanishing combination. For `emg` the derivatives of the log characteristic function are multiples of $u$, $u^2$ and $u/(1-iu/\lambda)$. All are linearly independent.
+- *(A3).* All members are log-concave, and the limit laws for different $k\in[0,\infty]$, and for different signs of $Q$, are not related by location and scale. So members that approach the limit law have converging $k$, location and scale. Use Lemma 2(2). $\square$
+
+| Family | Scale or location | Width coefficients | Fixed quantile | Mean |
+|---|---:|---:|---:|---|
+| `trgamma`, `invtrgamma` | scale $6.85$ | power, $k$: $6.80$ | at most $4.23$ | knee only |
+| `gengamma` | $\mu$: $6.80$ | $\sigma$, $Q$: $6.80$ | $3.84$ | knee only |
+| `burr`, `invburr` | scale $6.44$ | power, $k$: $6.95$ | at most $4.23$ | knee only |
+| `emg` | $\mu$: $6.47$ | $\sigma$: $6.94$ | at most $4.23$ | $3.84$ |
+
+These hold over the whole family. Numbers above $4.23$ are [simulated](knee-cutoffs.md). The `emg` rate needs $3.84$. Any function needs at most the largest quantile of $\Lambda^{sw}_\mu+\chi^2_1$, which is not computed here and is above $7.81$.
+
+- *Why, in the regular types.* Native coefficients and quantiles are equivariant under the group, so only the shape matters, and they are smooth with nonzero gradient for $0<k<\infty$, and for `gengamma` at $Q=0$. This gives $\chi^2_1$. At the half-spaces $k$, the scale of all four and the power of the transformed gammas have gradients dominated by the edge coordinate. Their nulls are parallel to the face, which gives at most $\chi^2_1$. The Burr power varies along the face, so at most $4.23$. For `emg`, holding $\mu$ or $\sigma$ gives a ray in the face or a parallel plane, as in the [survey](survey.md#new-arguments), so $4.23$.
+- *Quantiles.* At the knee the null is $\delta=0$. At a half-space $c(\rho)\le4.23$. At the normal limits, with $z$ the normal quantile, the scores are Hermite polynomials and
+$$|\rho|=\frac{|z^2-1|}{\sqrt{6+3z^2+(z^2-1)^2}}.$$
+- *The `emg` mean* has $\rho=0$ at the normal limit by [Proposition 5](interest.md#means-need-no-correction), and $\delta=0$ at the knee.
+
 ### By transformation
 
 By part 4 of Theorem 29 the [gamma](interest.md#the-gamma) gives `invgamma` ($1/X$), `naka` ($X^2$) and `lgamma` ($\log X$). The [Lomax](lomax.md#every-function) gives `invpareto` ($1/X$). Any function needs $7.81$. The scale or rate needs $5.99$, the index and a fixed quantile need the same as in the parent at level $p$ or $1-p$, and $P(X>x_0)$ needs at least $6.06$.
@@ -240,7 +277,9 @@ A mean is another function after a transformation. For `invgamma` with index $\a
 | `frechet`, `gev`, `sgomp`, `tlambda`, `ged` | (A1) at the fitted bounds, and at the uniform for the last two |
 | `gpd` with known threshold | [Theorem 12](generalized-pareto.md) has the limits but is not written as (H1) to (H3) |
 | `lgser` | the limit as $q\to1$ with $-\log(1-q)$ of order $n$ |
-| `sn`, `gb2`, `burr`, `emg`, `gengamma` and others with a lost knee | a type with a free knee width |
+| `trgamma`, `invtrgamma`, `gengamma`, `burr`, `invburr`: mean and $P(X>x_0)$; `emg`: $P(X>x_0)$ | the turning of the level sets in the regular types, over the whole group. At the knee their nulls are [known](lost-knee.md#the-limit-nulls), not their cutoffs |
+| `gb2` | both shapes to zero. One shape to zero is [done](gb2-knee.md#every-function-of-the-parameters), the lognormal and gamma edges are not checked |
+| `sn` and others with a lost knee | their knees do not have the form of Theorem 10 |
 | `nbinom` with both coefficients free | rare counts with a second parameter |
 
 ## Simulation
@@ -268,5 +307,6 @@ Full fits with $n=200$, 95 percent points of $D$. The standard error is about $.
 Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 
 - `invgauss`, $P(X>x_0)$ when $\kappa=\infty$ and $x_0$ is extreme: that the level sets become lines for all $x_0$ at once. Then $5.14$ would be enough, up to the grid. Until then $5.99$ is safe.
-- Types for an endpoint where the density vanishes, and for the lost knee, which by the survey covers the largest remaining group.
+- Types for an endpoint where the density vanishes, and for the lost knees of two-piece and slant families.
+- The mean and $P(X>x_0)$ of the families with a lost knee, in their regular types.
 - A proof of $6.06$ for slanted nulls, in place of quadrature.

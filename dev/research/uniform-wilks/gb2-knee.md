@@ -1,6 +1,6 @@
 # GB2 with a vanishing tail and every other coefficient free
 
-Part of [Uniform Wilks sets](README.md). Extends [scale and knee width lost together](lost-knee.md). [Checks](check_gb2_knee.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
+Part of [Uniform Wilks sets](README.md). Extends [scale and knee width lost together](lost-knee.md). [Checks](check_gb2_knee.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included. [Every function of the parameters](#every-function-of-the-parameters) is not yet reviewed.
 
 **Status.** Proved: the closure of the knees, a finite cutoff near this edge while the other shape stays away from zero, and the limit laws there. Simulated from the limit law, with small runs: the sizes and quantiles. Not proved: the case where both shapes vanish, and any numerical value of the cutoff.
 
@@ -163,6 +163,22 @@ If $q_0\to\infty$ the true wall lies $\mu_n\rho_0\kappa(q_0)$ above the scale. T
 *$\mu=\infty$.* Step 5 excludes $\delta>\delta_0/2$ and Step 4 gives $\xi=O_P(1)$ for all maximizers. By Lemma 2 the map $\theta\mapsto\sqrt{H_\theta}$ is $C^1$ in $L^2$ near the truth, so Le Cam's expansion holds as in Theorem 11, with information $1$ for $b$ and $J_0=\int\partial_\theta r\,\partial_\theta r^\top e^{-r}du$ for $\sqrt\mu(\theta-\theta_0)$, and no cross term. The Sobolev bound in $W^{1,6}$ makes it uniform on compacts.
 $J_0$ is nonsingular by Step 2. For $\bar q<\infty$ the truth is inside the closure and $s$, $w$ and $q$ are smooth functions of $\theta$ with nonzero gradients. So the local nulls are hyperplanes. For $k=aw$ the term from $a$ is of lower order on this scale. $\square$
 
+## Every function of the parameters
+
+Written 2027-01-02, not yet reviewed. The argument of [Theorem 33](lost-knee.md#every-function-of-the-parameters) carries over. Write $\theta=(m,w,v)$ and let $na_0\sigma_0=nk_0(1+1/q_0)\to\mu$.
+
+**Theorem 34 (GB2 knee type).** Let $n\to\infty$, $k_0\to0$ and $q_0\in[q_*,\infty]$ with $w_0/\sigma_0\to\rho$. Truths with $\sigma_0=0$ are allowed and have $\mu=0$. Then (H1) to (H3) of [Theorem 27](interest.md#any-function-one-limit-per-family) hold with $\delta=\sqrt n\log(a/a_0)$, and every closed set is visible. The limits are $G\delta-\frac12\delta^2$ plus an independent term:
+
+1. *$\mu<\infty$.* In $\vartheta=na_0(m-m_0,w,v)\in\mathbb R\times[0,\infty)^2$ it is $L(\vartheta)-L(\vartheta_o)$. Here $L(\vartheta)=\vartheta_1-\sum_ir_\vartheta(U_i)$ and $\vartheta_o=\mu(0,\rho,1-\rho)$, with Poisson points of intensity $e^{-r_{\vartheta_o}}$.
+2. *$\mu=\infty$.* In $h=\sqrt{na_0\sigma_0}\,(\theta-\theta_0)/\sigma_0$ it is $\Delta\cdot h-\frac12h^\top J_0h$, on $\mathbb R^3$ if $\sqrt{na_0\sigma_0}\,v_0/\sigma_0\to\infty$, and otherwise on $\{h_3\ge-d\}$ with $d$ the limit.
+
+*Proof.* *$\mu<\infty$.* The expansion (4) holds with any constant $-K$ in place of $-1$. So the truncated functions converge uniformly on compact sets, as in (5) of Theorem 33. By the proof of Theorem 25, $\theta\mapsto r_\theta(u)$ is continuous except at the wall with $m=u$, where its value $0$ is the smallest. So the limit is upper semicontinuous and jumps only at $(\delta,U_{(1)},0,0)$, and $U_{(1)}$ has a density. This gives (H1) and (H2) at every fixed point, those with $w=0$, $v=0$ or both included. (H3) is Steps 1 and 5 of Theorem 24. For visibility split into $w+v>0$, where $\ell$ is continuous by Lemma 2, and $w=v=0$, with one wall. Truths with $\sigma_0=0$ are limits at fixed $n$ as before.
+*$\mu=\infty$.* Step 2 of Theorem 24 shows that $\theta\mapsto\sqrt{H_\theta}$ is $C^1$ into $L^2$ up to $v=0$, on a convex set, and that $J_0$ is nonsingular there. The Sobolev bound uses cubes that do not cross $v=0$. So the expansion in Theorem 25 holds on the half-space as well. $\square$
+
+- *A face at infinity.* So the case $\mu=\infty$, $q_0\to\infty$ is settled. Holding the scale, $m-\kappa(q)w$ is constant with $\kappa(q)=\log(w/v)+O(1)$. So $v$ changes by a factor $1+O(\log q_0/\sqrt{na_0\sigma_0})$, and $h_3$ by $O(q_0^{-1}\log q_0)\to0$. Holding $q$ gives $h_3=0$ too. These nulls are parallel to the face, so $3.84$ is enough there. Holding the power or $k$ gives the plane $h_2=0$, and at most $4.23$.
+- *Quantiles and tail probabilities.* A fixed quantile gives $\delta=0$ and $\chi^2_1$ for every $\mu$. For $P(X>x_0)$ with $\zeta=\lim na_0(z_0-m_0)$ in $\mathbb R$ and $\mu<\infty$ the null is $\int_{-\infty}^\zeta H_\vartheta=\int_{-\infty}^\zeta H_{\vartheta_o}$, if this is positive. For $\zeta=\infty$ it is $\vartheta_1=c\,\delta$ with $c=\lim\sqrt n\,a_0(z_0-m_0)$, since $H$ has mean $m$. The nulls for $\zeta\to-\infty$ are not worked out.
+- *All four coefficients* have the law $\Lambda^{\{\theta_0\}}_\mu+\chi^2_1$, whose cutoff is valid for every function near this edge.
+
 ## Simulation
 
 Small runs of the limit law, maximized over the whole closure: 2000 samples per cell. Size in percent of $3.84$ and the 95 percent quantile. The standard error is about $.5$ for a size of 5 percent and $.2$ for a quantile. The theorem's $\mu$ is $nk_0(1+1/q_0)$. The referee's separate optimizer confirms the cells it ran. With 6000 samples it gives $3.99$, $4.51$, $1.77$ and $8.48$ at $nk_0=4$, $q_0=1$, and its full fits at $n=1000$ give $3.94$, $4.55$, $1.81$ and $8.67$.
@@ -196,7 +212,8 @@ The gap shrinks as $n$ grows. The median of $|D_{\rm fit}-D_{\rm limit}|$ over t
 
 ## Open
 
+Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
+
 - **Both shapes small, $q_0\to0$ with $k_0/q_0\to0$.** Then the true knee tends to the one-sided exponential and (2) fails. Near $w=0$ changing $w$ moves $\sqrt H$ by order $w^{3/2}$ only, because it rounds a kink on a stretch of length $w$. We expect the theorem to survive with the coordinate $w^{3/2}$ in Step 4, in the chart $(s,w,v)$. At $\mu=\infty$ the limit is then no longer $\chi^2$. Not proved. Numerically the squared Hellinger distance of the knees stays between $.019$ and $.74$ times the squared distance in these coordinates, for $w_0$ down to $10^{-4}$.
-- **$q_0\to\infty$ with $\mu=\infty$.** The cutoff is finite by the theorem, but the limit has a face at $v=0$ and is not worked out. The scale runs off to $-\infty$ there.
 - **$k_0$ and $q_0$ small at the same rate.** The truth is near an asymmetric Laplace law for $Z$. That is another edge, where only $w$ is poorly known.
 - A proved number. Our grid of truths is too coarse to call the largest value in the table the cutoff.

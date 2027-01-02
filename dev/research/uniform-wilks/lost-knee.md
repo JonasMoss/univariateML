@@ -1,6 +1,6 @@
 # Scale and knee width lost together
 
-Part of [Uniform Wilks sets](README.md). [Simulation](check_knee.py). Written 2027-01-01. Theorems 10 and 11 reviewed once by independent AI agents, corrections included.
+Part of [Uniform Wilks sets](README.md). [Simulation](check_knee.py). Written 2027-01-01. Theorems 10 and 11 reviewed once by independent AI agents, corrections included. [Every function of the parameters](#every-function-of-the-parameters) is not yet reviewed.
 
 **Status.** [Theorem 10](#a-finite-cutoff) proves that a finite cutoff exists. [Theorem 11](#the-limit-model-is-right) proves the limit model. The numbers are simulated from that model and agree with full fits for all three families.
 
@@ -241,9 +241,107 @@ $$\ell=\xi^\top\Delta_n-\tfrac12\xi^\top J\xi+o_P(1),\qquad \Delta_n\to N(0,J),\
 
 $J_0$ is nonsingular because $(\sigma+\omega u)r'(u)$ is not identically zero. All the null hypotheses are linear in $\xi$, which gives the $\chi^2$ laws and the independence. In part 3 the null set is $\sqrt{\mu_n}\,s=O(a_0|\xi|)$, which tends to the linear one. $\square$
 
+## Every function of the parameters
+
+Written 2027-01-02, not yet reviewed. This section checks conditions (H1) to (H3) of [Theorem 27](interest.md#any-function-one-limit-per-family) near the edge $k_0\to0$. So the limit law of every function is read off from the limit of its level sets.
+
+Let $\mu_n=na_0w_0=nk_0$. For bounded $\mu_n$ use the units of [one experiment](knee-cutoffs.md#one-experiment): $U_i=na_0(Z_i-s_0)$ and
+$$\delta=\sqrt n\log\frac a{a_0},\qquad S=na_0(s-s_0),\qquad W=na_0w\ge0.$$
+The truth is $(0,0,\mu_n)$. With Poisson points $U_i$ of intensity $e^{-r(u/\mu)}$, which is $1\{u>0\}$ for $\mu=0$, let
+$$\ell_*(S,W)=S+\kappa W-\sum_ir\Bigl(\frac{U_i-S}W\Bigr),\qquad \ell_*(S,0)=S\text{ if }S\le U_{(1)},\text{ else }-\infty.$$
+
+**Theorem 33 (lost knee type).** Assume conditions 1 to 3 of Theorem 10. Let $n\to\infty$, $k_0\to0$ and $\mu_n\to\mu\in[0,\infty]$. Truths with $w_0=0$ are allowed and have $\mu=0$. Then (H1) to (H3) hold, every closed set is visible, and the limits are as follows. In both $G$ is standard normal and independent of the rest.
+
+1. *$0\le\mu<\infty$.* On $H=\mathbb R\times\mathbb R\times[0,\infty)$ with $o=(0,0,\mu)$,
+$$\ell(\delta,S,W)=G\delta-\tfrac12\delta^2+\ell_*(S,W)-\ell_*(0,\mu).$$
+2. *$\mu=\infty$.* In the coordinates $\delta$ and $v=\sqrt{\mu_n}\,\bigl((s-s_0)/w_0,\,w/w_0-1\bigr)$, on $H=\mathbb R^3$ with $o=0$,
+$$\ell(\delta,v)=G\delta-\tfrac12\delta^2+\Delta\cdot v-\tfrac12v^\top J_0v,\qquad\Delta\sim N(0,J_0).$$
+
+So near this edge $D_\varphi\Rightarrow D(F)$ for every function $\varphi$, and the cutoff for all three parameters is valid for every function.
+
+*Proof for $\mu<\infty$.* Let first $w_0>0$.
+
+*Points.* By Step 2 of Theorem 11 and the remarks for $\mu=0$, the observations can be coupled with the $U_i$ so that they agree on $(-\infty,T]$ with probability tending to one. Beyond $T$ the sums of $r$ have mean at most $C_B/T$, uniformly for $(S,W)$ in a compact set $B$. By Step 4 there $G_n\to G$ jointly, with $G$ independent of the points. By Skorokhod's theorem we may take $G_n\to G$ almost surely.
+
+*Convergence, including the wall.* On a compact set write $\ell_n=A_n-R_n$ with $R_n=(1+\tau aw)\sum_ir\{(U_i-S)/W\}\ge0$. The other terms $A_n$ converge uniformly: $n\log(a/a_0)-(a-a_0)\sum(Z_i-s_0)\to G\delta-\frac12\delta^2$, $na(s-s_0)=S+O(n^{-1/2})$, and $n\log C(aw)=\kappa W+o(1)$ since $aw=W\{1+O(n^{-1/2})\}/n$. At the truth the sum tends to $\sum r(U_i/\mu)$, or to $0$ if $\mu=0$. Fix $K$. Where $\ell_n\ge-K$ or $\ell\ge-K$ the sum over the points below $T$ is bounded, and these points are the same. So the factor $1+\tau aw$ changes it by $O_P(1/n)$. Hence for every $K$ and compact $B$
+$$\sup_B\bigl|\max(\ell_n,-K)-\max(\ell,-K)\bigr|\to0\quad\text{in probability}.\tag{5}$$
+
+*(H1).* The function $\ell$ is upper semicontinuous, since $r(y/w)$ is lower semicontinuous with the value $0$ at $y=w=0$. Let $t_n\to t$. By (5) $\limsup\max(\ell_n(t_n),-K)\le\max(\ell(t),-K)$ for every $K$, and the constant sequence $t$ attains $\ell(t)$. This is hypo-convergence.
+
+*(H2).* Outside the points $(\delta,U_{(1)},0)$ the limit is continuous, with values in $[-\infty,\infty)$. Indeed for $S<U_{(1)}$ all terms of the sum vanish as $(S',W)\to(S,0)$, and for $S>U_{(1)}$ one of them tends to $\infty$. At $(U_{(1)},0)$ the limits along different paths do differ. But $U_{(1)}$ has a density, so a fixed $t$ is almost surely not such a point. Then $\ell(t_n)\to\ell(t)$, and (5) gives $\ell_n(t_n)\to\ell(t)$ in probability. So (H2) holds at **every** fixed point and along every $t_n\to t$, also with $w_n\to0$ at any rate.
+
+*(H3).* By Step 1 of Theorem 11 the probability of $\ell_n\ge0$ outside $\{|b|\le K,|S|+|W-\mu_n|\le K\}$ is at most $\varepsilon(K)$ in the limit. That step covers all members. Limits of members with $k\to\infty$ are log-concave and at positive distance by condition 3, so Step 1 of Theorem 10 excludes them as well.
+
+*Truths with $w_0=0$.* For each $n$ take a truth with the same $s_0,a_0$ and with $w_0>0$ so small that the two laws of the sample differ by at most $1/n$ in total variation and the log-likelihoods at the two truths by at most $1/n$, except with probability $1/n$. Then $\mu_n\to0$, and $\ell_n$ changes by at most $1/n$ everywhere. Markov's bound in Step 1 works with $\ell_n\ge-1/n$ as well.
+
+*Visibility.* Use [Lemma 2](interest.md#visibility-is-automatic-for-walls) with two sets. On $\{W>0\}$ the sum converges locally uniformly, because $r\le C/y^2$, so $\ell$ is continuous. On $\{W=0\}$ it is $G\delta-\frac12\delta^2+S-\ell_*(0,\mu)$ with the one wall $S\le U_{(1)}$. Both sets are $\sigma$-compact. So a closed $F$ that lies in the face, crosses it or only touches it is visible.
+
+*Proof for $\mu=\infty$.* The last part of the proof of Theorem 11 shows that the expansion holds uniformly on compact sets, and that fits outside a large ball have $\ell_n<0$ up to a small probability. The limit is continuous. $\square$
+
+**What the conditions do.** (H2) at the wall rests on one fact: the smallest observation has no atom in these units. For data rounded to a grid of this mesh it fails. A tail $r\sim1/y$ would make $\kappa$ infinite, so some decay as in condition 1 is needed. Condition 3 is needed for (H3).
+
+### The limit nulls
+
+Let $\bar F$ be the null in $(S,W)$ when $\delta$ is free. $\Gamma=\sup\ell_*-U_{(1)}$ is the gain over the wall of [Theorem 22](knee-cutoffs.md#the-corner), and $\Psi(y)=\int_{-\infty}^ye^{-r}$. For $\mu<\infty$ the following nulls occur.
+
+| Name | Limit null $F$ | Law of $D(F)$ |
+|---|---|---|
+| index | $\delta=0$ | $\chi^2_1$, $3.84$ |
+| location | $S=0$ | $\Lambda^s_\mu$: at most $6.85$, $6.44$, $6.47$ |
+| width | $W=\mu$ | $\Lambda^w_\mu$: at most $6.80$, $6.95$, $6.94$; $2\Gamma$ if $\mu=0$ |
+| walls above | $\mu=0$: $W=0$, $S\ge-d$, $d\in[0,\infty]$ | $2\Gamma$ |
+| walls below | $\mu=0$: $W=0$, $S\le d$, $d\in[0,\infty]$ | $2\Gamma+2(U_{(1)}-d)^+$ |
+| slanted, $c\in[0,\infty)$ | $S+\kappa(W-\mu)=c\,\delta$ | not computed here |
+| mean, $0<t<\infty$ | $S=t\{g(W/t)-g(\mu/t)\}$ | not computed here |
+| tail, $\zeta\in\mathbb R$, $\zeta>0$ if $\mu=0$ | $W\Psi\{(\zeta-S)/W\}=\mu\Psi(\zeta/\mu)$ | not computed here |
+| point | $\{o\}$ | $\Lambda^{sw}_\mu+\chi^2_1$, independent |
+
+The numbers are simulated values from [the cutoffs near the lost knee](knee-cutoffs.md), for the transformed gamma, the Burr and the ex-Gaussian. At $W=0$ read $W\Psi(x/W)$ as $x^+$. All nulls but the index, the slanted ones with $c>0$ and the point contain every $\delta$, so their laws are below $\Lambda^{sw}_\mu$ with the simulated maxima $8.37$, $8.49$, $8.50$.
+
+Which function gives which null? The limits $c,d,t,\zeta$ are taken along subsequences, and each value occurs.
+
+| Function | Nulls for $\mu<\infty$ | Sequences |
+|---|---|---|
+| scale; `emg` $\mu$ | location | |
+| power, shape $k$; `emg` $\sigma$; `gengamma` $\sigma,Q$ | width | |
+| `emg` $\lambda$ | index | |
+| `gengamma` $\mu$ | width if $\mu_n\to\mu>0$; walls below if $\mu=0$ | $d=\lim\mu_n\log n$ |
+| fixed quantile, all families | index | |
+| mean of `invtrgamma`, `burr`, `emg`, `gengamma` with $Q<0$ | index | |
+| mean of `trgamma`, `gengamma` with $Q>0$; $g(w)=\log\Gamma(1+w)$ | slanted or index | $na_0\to\infty$, $c=\lim\sqrt n\,a_0/(1+a_0)$ |
+| | mean | $t=\lim na_0$, so $w_0\to\mu/t$ |
+| | width; walls above if $\mu=0$ | $na_0\to0$, $d=\lim na_0\,g(w_0)$ |
+| mean of `invburr`, if finite; $g(w)=\log(\pi w/\sin\pi w)$ | the same, with $W<t$ | the same with $t>\mu$; width if $w_0\to1$ |
+| $P(X>x_0)$, all families | slanted or index | $\zeta_n\to\infty$, $c=\lim\sqrt n\,a_0(z_0-s_0)$ |
+| | tail | $\zeta=\lim\zeta_n$ |
+| | width | $\mu>0$, $\zeta_n\to-\infty$ |
+| | walls above | $\mu=0$, $d=-\lim\zeta_n\in[0,\infty]$ |
+
+Here $z_0=\pm\log x_0$, or $x_0$ for `emg`, and $\zeta_n=na_0(z_0-s_0)$. The slanted null with $c=\infty$ is the index null. Infinite means at the truth give half-spaces: $\delta\le d$ for `invtrgamma` and `burr`, with $D\le\chi^2_1$, and $W\ge\mu/w_0$ for `invburr`, whose law is below that of the width. For $\mu=\infty$ every function in the table has a plane through $o$ as its null, or a half-space containing $o$, and $D$ is $\chi^2_1$ or smaller.
+
+*Proof.* Use [Proposition 6](interest.md#finding-the-level-sets-in-the-limit) unless stated. All functions below change sign near each zero.
+
+- *Quantiles.* For small $k$ the quantile of $Z$ with upper probability $e^{-u}$ is $s+\{\log C(k)+u\}/a$ plus an error $o(w)$. Times $na_0$ its change is $S+\kappa(W-\mu)-\sqrt n\,u\,\delta+o(1)+o(\delta\sqrt n)$. Divide by $\sqrt n$.
+- *Means.* With $k=aw$ put $B(w)=\log\{\Gamma(1+k+w)/\Gamma(1+k)\}$. Then for `trgamma` and for `invburr`
+$$-\log EX=s+\log(1+1/a)-B(w),\qquad s+\log(1+1/a)-B(w)-\log\Gamma(1-w),$$
+  and for `invtrgamma` and `burr` $\log EX=s-\log(1-1/a)+B(-w)$, plus $\log\Gamma(1+w)$ for the latter. For `emg` $EX=s-aw^2+1/a$. So in the first two cases
+$$S=t_n\{g(W/t_n)-g(\mu_n/t_n)\}+\frac{\sqrt n\,a_0}{1+a_0}\,\delta+o(1+|\delta|\sqrt n\,a_0/(1+a_0)),\qquad t_n=na_0 .$$
+  For $t_n\to\infty$ the first part tends to $g'(0)(W-\mu)=-\kappa(W-\mu)$. For $t_n\to0$ its slope in $W$ is unbounded. So $W=\mu$ if $\mu>0$. If $\mu=0$, $S$ bounded forces $W\to0$ and $S\ge-d$, and every such $S$ is reached by continuity in $W$. In the other cases a finite mean has $a_0>1$, so $w_0<k_0\to0$, and the coefficient of $\delta$ is $\sqrt n\,a_0/(a_0-1)\to\infty$. When $a_0\to1$ solve for $\delta$ directly: $\log(1-1/a)$ changes by $O(1/n)$, so $\delta\to0$.
+- *`gengamma` $\mu$.* Up to sign it is $s-w\log(aw)$. So $S=W\log(W/n)-\mu_n\log(\mu_n/n)+o(1)$. If $\mu>0$ divide by $\log n$. If $\mu=0$, then $W\to0$ and $S\le d$.
+- *Tail probabilities.* Here $nP(Z<z_0)\to W\Psi\{(\zeta-S)/W\}$, continuous and decreasing in $S$, which gives the tail null. Since $\int_0^\infty(1-e^{-r})-\int_{-\infty}^0e^{-r}=\kappa$, it is $\zeta-S-\kappa W+o(1)$ for large $\zeta$. Together with $\log P(Z>z_0)=-a(z_0-s)+\log C(aw)+o(1/n)$ this gives the slanted null.
+  If $\mu=0$ and $\zeta_n\to\zeta\in(-\infty,0]$, the value at the truth tends to $0$. On compact sets the function is bounded below away from $\{W=0,S\ge\zeta\}$, so $F$ lies in this set. For $S>\zeta$ it is $0$ at $W=0$ and positive at $W>0$, so the level is taken at some $W_n\to0$. (If $w_0=0$ and $z_0<s_0$, the null is this set of walls exactly.)
+  If $\mu>0$ and $\zeta_n\to-\infty$, put $y=(z_0-s_0)/w_0$, $y'=(z_0-s)/w$ and $P(Z<z_0)=k\Psi_k(y')$. Each $\Psi_k$ is log-concave with $-\log\Psi_k\ge r-C$ on $y\le0$. So a bounded change of $\log k$ changes $\log\Psi_k$ by at most $C+o(1)|\log\Psi_k|$, and by concavity $y'/y\to1$. As $S$ is bounded, $W\to\mu$. Every $(\delta,S)$ is reached between $W=\mu(1\pm\eta)$. If $\mu=0$ and $\zeta_n\to-\infty$, the same argument gives $W/\mu_n\to1$, so $W\to0$ with $S$ free.
+- *$\mu=\infty$.* By [Lemma 1 of the recipe](recipe.md#gluing) it is enough that the normal turns by $o(1)$. Quantiles and the `emg` mean have $\delta=0$, `gengamma` $\mu$ has $v_2=0$. For means the curve is $(s-s_0)/w_0=\{g(w)-g(w_0)\}/w_0$ plus a multiple of $\delta$. Its slope changes by $O(1+g'^2)/\sqrt{\mu_n}$, for `invburr` by the computation at the pole in [the recipe](recipe.md#regular-families). For tail probabilities and bounded $y$ the normal is $(\Psi',y\Psi'-\Psi)(y)$ in $v$, with no $\delta$ because $k_0\to0$. For $y\to\infty$ it is $v_1+\kappa v_2=\lim(y\sqrt{k_0})\,\delta$. For $y\to-\infty$ the change $y'-y$ is $o(|y|\mu_n^{-1/2})$, as $(\log\Psi_k)'$ is bounded below. Since $(s-s_0)/w_0=y-y'w/w_0$, $v_2\to0$. $\square$
+
+**Consequences.**
+
+- **$5.99$ is not valid for the mean of the transformed gamma, for $\mu$ of the generalized gamma, nor for $P(X>x_0)$ in any of the six families.** Take $\mu=0$ with $c=0$ or $d=0$. On $S=-\kappa W$ the function $\ell_*$ is at most $0$, its value at the wall. So $D(F)=2U_{(1)}+2\Gamma$ in all three cases, which exceeds $5.99$ with probability above $.05$ by Theorem 22.
+- *`gengamma` $\mu$ does not always hold the width.* When $\mu_n\log n$ is bounded, the null contains only some of the walls. The corner quantile is then up to about $6.1$ instead of $0$. The largest value is still that of the width, $6.80$.
+- *Curved nulls.* The mean and tail nulls stay curved in the limit, so a linear approximation is not valid there.
+
 ## Open
 
 - Turn the simulated quantiles into proved bounds: computation with error bounds, and control in $\mu$ between grid points.
 - An explicit bound. $C_\lambda$ could be computed for one family from the constants in (1) to (3), but would be far from sharp.
 - An adaptive cutoff from the estimated $\mu$. The width is not estimated consistently when $\mu$ is bounded, so the [gamma construction](gamma.md#a-cutoff-that-adapts) does not carry over.
-- Combinations such as the mean.
+- Quantiles of $D(F)$ for the slanted, mean and tail nulls. See [#181](https://github.com/JonasMoss/univariateML/issues/181).
