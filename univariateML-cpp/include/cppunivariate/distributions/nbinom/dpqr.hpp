@@ -3,7 +3,7 @@
 // `size` successes, prob = success probability per trial; support x in
 // {0, 1, 2, ...}. `size` may be non-integer (NB extends naturally).
 //
-// d closed-form (already in cppunivariate::special::dnbinom).
+// d forms the gamma ratio directly, so large sizes keep full precision.
 // p is the package's beta tail at prob with shapes size and x+1.
 // q uses integer inversion of log tails. Sampling draws lambda
 // ~ Gamma(size, (1-prob)/prob), then K ~ Poisson(lambda).

@@ -51,7 +51,7 @@ TEST_CASE("bnbinom: independent gamma formula and exact mirror") {
     }
   for (int x:{0,1,10}) {
     CHECK(cppunivariate::bnbinom_detail::logpmf(x,2,4e14,1e14)==
-      doctest::Approx(cppunivariate::special::dnbinom(x,2,.8,true)).epsilon(1e-11));
+      doctest::Approx(cppunivariate::distributions::dnbinom(x,2,.8,true)).epsilon(1e-11));
     CHECK(cppunivariate::bnbinom_detail::logpmf(x,1,2,1)==
       doctest::Approx(std::log(2.)+cppunivariate::special::lbeta(x+1.,3)).epsilon(1e-12));
   }
@@ -724,7 +724,7 @@ TEST_CASE("bnbinom: signed concentration bounds enclose the NB likelihood differ
     for(double u:{.99,1.,1.01})for(double v:{.99,1.,1.01})for(double s:{10.,100.,1000.}) {
       const double rr=r*u,pp=p*v;
       double nb=0;
-      for(std::size_t i=0;i<d.x.size();++i)nb+=d.count[i]*cppunivariate::special::dnbinom(d.x[i],rr,pp,true);
+      for(std::size_t i=0;i<d.x.size();++i)nb+=d.count[i]*cppunivariate::distributions::dnbinom(d.x[i],rr,pp,true);
       const double bnb=cppunivariate::bnbinom_detail::likelihood(d,{rr,s*pp,s*(1-pp)});
       CHECK(bnb-nb<=bound.coefficient/s+bound.remainder/(s*s)+1e-8);
     }
