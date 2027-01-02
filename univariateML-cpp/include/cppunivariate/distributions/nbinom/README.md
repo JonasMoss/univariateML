@@ -512,6 +512,11 @@ claim is changed here.
 
 At fixed mean and large size, subtracting `logGamma(size)` from `logGamma(size+x)` loses the finite rising-factorial correction. The PMF uses the shared shifted gamma-ratio expansion; the exact size and count enter before the nearly equal gamma terms are combined.
 
+Every fit reports the sum of this PMF at the returned coefficients, with a held
+size as well. Summing log-gamma differences instead is wrong by 0.42 for the
+counts 0, 1, 5 at size $10^{14}$. Tests compare held sizes from $10^6$ to
+$10^{14}$ with 50-digit references (#184).
+
 ### Concentrated count density
 
 The identity mass(k;r,p) = p*beta_density(p;r,k+1)/(r+k) retains the beta mean displacement without subtracting a large gamma normalizer. The branch requires an exact k+1 and a finite r+k; the zero-count mass is evaluated directly as p^r.

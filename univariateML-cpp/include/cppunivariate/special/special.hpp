@@ -267,24 +267,6 @@ inline double dgeom(double x, double prob, bool log) {
   return log ? log_density : libm::exp(log_density);
 }
 
-inline double dnbinom(double x, double size, double prob, bool log) {
-  if (!(size >= 0.0) || !std::isfinite(size) || !(prob > 0.0) || prob > 1.0) {
-    return kNaN;
-  }
-  if (!std::isfinite(x) || x < 0.0) {
-    return log ? kNegInf : 0.0;
-  }
-  const double k = std::floor(x + 0.5);
-  if (std::fabs(k - x) > 1e-7) {
-    return log ? kNegInf : 0.0;
-  }
-  if (size == 0.0 || prob == 1.0) return k == 0.0 ? (log ? 0.0 : 1.0) : (log ? kNegInf : 0.0);
-  const double log_density = libm::lgamma(k + size) - libm::lgamma(size) -
-                             libm::lgamma(k + 1.0) + size * std::log(prob) +
-                             k * std::log1p(-prob);
-  return log ? log_density : libm::exp(log_density);
-}
-
 // --- normal cdf / quantile -------------------------------------------------
 
 inline double pnorm(double x, double mean, double sd, bool lower_tail,

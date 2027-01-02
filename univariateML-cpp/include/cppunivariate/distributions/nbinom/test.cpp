@@ -31,15 +31,14 @@ TEST_CASE("nbinom all zeros") {
   CHECK(r.size == 0.0);
   CHECK(r.prob == .5);
   CHECK(r.logLik == 0.0);
-  // Shared special/dpqr size-zero support belongs to TASK-78. Preserve
-  // density coverage on the equally valid held-positive-size member.
+  // Density coverage on the equally valid held-positive-size member.
   const auto held=cppunivariate::nbinom_mle(as_ispan(v),mltest::kFitTol,mltest::kFitMaxit,1);
-  CHECK(cppunivariate::special::dnbinom(0.0, held.size, held.prob, true) == 0.0);
-  CHECK(cppunivariate::special::dnbinom(1.0, held.size, held.prob, true) ==
+  CHECK(cppunivariate::distributions::dnbinom(0.0, held.size, held.prob, true) == 0.0);
+  CHECK(cppunivariate::distributions::dnbinom(1.0, held.size, held.prob, true) ==
         -std::numeric_limits<double>::infinity());
 }
 
-TEST_CASE("nbinom dpqr: matches dnbinom from special::") {
+TEST_CASE("nbinom dpqr: quantiles invert the distribution function") {
   CHECK(dist::dnbinom(0.0, 5.0, 0.5, false) > 0.0);
   // CDF round-trip.
   const double k = dist::qnbinom(0.6, 5.0, 0.5, true, false);
@@ -156,7 +155,6 @@ TEST_CASE("nbinom size zero is delta zero") {
   // (prob/(1-(1-prob)*z))^size -> 1: point mass at zero.
   cppunivariate::distributions::StdRng<> rng(42);
   for (bool log : {false,true}) {
-    CHECK(cppunivariate::special::dnbinom(0,0,.4,log)==(log?0:1));
     for (double x : {-1.,0.,1.,cppunivariate::special::kPosInf}) {
       CHECK(dist::dnbinom(x,0,.4,log)==(log?(x==0?0:-INFINITY):(x==0?1:0)));
       for (bool lower : {false,true}) {
@@ -255,6 +253,40 @@ TEST_CASE("nbinom: held probability large-count logLik evaluates the public size
   for(int v:x)ll+=cppunivariate::distributions::dnbinom(v,r.size,r.prob,true);
   CHECK(std::abs(r.logLik-ll)<=1e-10*std::max(1.,std::abs(ll)));
   CHECK(r.logLik==doctest::Approx(-42.09308040331988).epsilon(1e-12));
+}
+
+// References: mpmath at 50 digits, at the binary64 prob the fit returns (#184).
+TEST_CASE("nbinom: held large sizes keep the log likelihood") {
+  struct Case { std::vector<int> x; double size, ll; };
+  const std::vector<Case> cases{
+    {{0,1,5},1e06,-6.6286046594333741},
+    {{0,1,5},1e09,-6.6286086554223762},
+    {{0,1,5},1e12,-6.628608660886507},
+    {{0,1,5},1e14,-6.6286105769793599},
+    {{2,2,4,1,2,4,3},1e06,-11.227004855323763},
+    {{2,2,4,1,2,4,3},1e09,-11.226999717611318},
+    {{2,2,4,1,2,4,3},1e12,-11.226999714764341},
+    {{2,2,4,1,2,4,3},1e14,-11.22702472121111},
+    {{900,1000,1050,1100},1e06,-28.437263146434809},
+    {{900,1000,1050,1100},1e09,-28.446156817481638},
+    {{900,1000,1050,1100},1e12,-28.44616572106057},
+    {{900,1000,1050,1100},1e14,-28.446165732698693}};
+  for(const auto& c:cases) {
+    CAPTURE(c.size);
+    const auto r=cppunivariate::nbinom_mle(as_ispan(c.x),1e-10,200,c.size);
+    REQUIRE(r.status==cppunivariate::NbinomStatus::Ok);
+    CHECK(std::abs(r.logLik/c.ll-1)<1e-13);
+  }
+}
+
+// Reference: 50-digit maximization of the profile likelihood (#184).
+TEST_CASE("nbinom: an unverified free fit reports an accurate candidate log likelihood") {
+  const std::vector<int> x{998950,1001050};
+  const auto r=cppunivariate::nbinom_mle(as_ispan(x),1e-10,200);
+  REQUIRE(r.status==cppunivariate::NbinomStatus::PrecisionFailure);
+  REQUIRE(r.stop_detail.candidates.size()==1);
+  const auto& c=r.stop_detail.candidates[0];
+  CHECK(std::abs((c.loglik_lower+c.loglik_upper)/2-(-16.750967767374204))<1e-10);
 }
 
 TEST_CASE("nbinom: diffuse geometric survival needs no positive tail sum") {
