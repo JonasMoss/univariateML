@@ -131,8 +131,10 @@ class Fam:
 
 
 def one(a):
-    F = Fam(a[0](a[1])); c = F.cstar(); s = F.size(CHI1)
-    return f'{a[0].__name__:12s} n={a[1]:<4d} cutoff {c:.3f} (worst mean of T {F.size(c - 2e-4)[1]:.3g}); 3.84 has worst size {s[0]:.4f}'
+    F = Fam(a[0](a[1])); c = F.cstar(); s = F.size(CHI1); more = ''
+    if a[0] is Zeta:
+        F.J = 2000; more = f'; with 2000 atoms the cutoff has size {F.size(c)[0]:.4f}'; F.J = 250
+    return f'{a[0].__name__:12s} n={a[1]:<4d} cutoff {c:.3f} (worst mean of T {F.size(c - 2e-4)[1]:.3g}); 3.84 has worst size {s[0]:.4f}' + more
 
 
 # ---- 2. the rare-count experiment: K ~ Poisson(R log 1/p) positive counts, each logarithmic, with sum T
@@ -175,30 +177,34 @@ def D_mean(K, T, F, lam):
 
 
 def rare(which):
-    E = Rare(); Rs = np.geomspace(.02, 1000, 45); best = {c: 0 for c in (CHI1, CHI2, 6.185)}
+    E = Rare(); Rs = np.geomspace(.02, 1000, 45); best = {c: 0 for c in (CHI1, CHI2, 6.185)}; total = left = 0
     ps = np.r_[np.geomspace(3e-4, .5, 30), 1 - np.geomspace(.45, .01, 30)]
     for a in {'size': Rs, 'prob': ps, 'mean': np.geomspace(.02, 2000, 45)}[which]:
         D = {'size': D_size, 'prob': D_prob, 'mean': D_mean}[which](E.K, E.T, E.F, a)
         for b in ps if which == 'size' else Rs:
             R, p = (a, b) if which == 'size' else (b, a) if which == 'prob' else (b, b / (a + b))
             P = E.prob(R, p)
+            total += 1; left += abs(P.sum() - 1) >= 1e-3
             if abs(P.sum() - 1) < 1e-3:
                 for c in best: best[c] = max(best[c], P[D > c].sum())
-    return f'rare counts, {which}: worst size on the grid ' + ', '.join(f'{c:.3f}: {100 * v:.1f}%' for c, v in best.items())
+    return f'rare counts, {which}: worst size on the grid ' + ', '.join(f'{c:.3f}: {100 * v:.1f}%' for c, v in best.items()) + f' ({left} of {total} points left out)'
 
 
 def corner():
-    rng = np.random.default_rng(3); out = []
-    def sup(K, a):  # sup over R of K log R - R log(1 + exp(a) / R)
-        lo, hi = np.full(len(K), -60.), np.full(len(K), 20.); g = lambda z: K * z - np.exp(z) * np.logaddexp(0, a - z)
-        for _ in range(80):
+    rng = np.random.default_rng(3); out = []; N = 200000
+    def sup(K, a, t):  # sup over R of K log R - R log(1 + exp(a) / R) - R T / exp(a), with t = log T
+        mid = np.log(K / np.maximum(a, 1)); lo, hi = mid - 8, mid + 8; g = lambda z: K * z - np.exp(z) * (np.logaddexp(0, a - z) + np.exp(np.minimum(t - a, 600)))
+        for _ in range(40):
             c, d = lo + .382 * (hi - lo), lo + .618 * (hi - lo); q = g(c) > g(d); lo, hi = np.where(q, lo, c), np.where(q, d, hi)
         return g((lo + hi) / 2)
-    for L in (32, 300, 3000):  # the mean with p = exp(-L), kappa = 5, in logs; log x is uniform on (0, L)
-        K = rng.poisson(5, 40000); K = K[K > 0]; a = np.full(len(K), -np.inf)
-        for i in range(K.max()): m = K > i; a[m] = np.logaddexp(a[m], L * rng.random(m.sum()))
-        D = 2 * (sup(K, a) - sup(K, np.full(len(K), np.log(5 / L) + L)))
-        out.append(f'log(1/p)={L}: {100 * (D > CHI2).sum() / 40000:.1f}%')
+    for R, kap in ((.03, 20), (.01, 7), (.01, 40), (.001, 15)):  # the mean; a positive count is geometric with probability p^U
+        L = kap / R; K = rng.poisson(kap, N); K = K[K > 0]; t = np.full(len(K), -np.inf); V = np.zeros(len(K))
+        for i in range(K.max()):
+            m = np.flatnonzero(K > i); U = rng.random(len(m)); V[m] = np.maximum(V[m], U)
+            t[m] = np.logaddexp(t[m], np.maximum(U * L + np.log(rng.exponential(size=len(m))), 0))
+        D = 2 * (sup(K, t, t) - sup(K, np.full(len(K), np.log(R) + L), t))
+        d = (D > CHI2).astype(float) - (-2 * K * np.log(V) > CHI2); lim = .05 * (1 - np.exp(-kap))  # its limit as control variate
+        out.append(f'R={R} kappa={kap}: {100 * (lim + d.sum() / N):.2f}% (error {100 * np.sqrt((d * d).sum()) / N:.2f}, heuristic {100 * lim * (1 + R * np.log(R)):.2f})')
     k = np.arange(1, 90.)
     def sup_size(c, N=8001):  # size parameter at the corner: K - 1 ~ Poisson(M), kappa - M ~ Exp(1)
         m = np.linspace(0, 20, N)[1:]; Q = np.r_[1, (poisson.pmf(k[:, None] - 1, m) * (h(k[:, None], m) > c)).sum(0)]
@@ -207,7 +213,7 @@ def corner():
         return S.max()
     lo, hi = 4., 7.
     for _ in range(12): m = (lo + hi) / 2; lo, hi = (m, hi) if sup_size(m) > .05 else (lo, m)
-    return 'corner, mean, size of 5.99 (limit 5.0%): ' + '; '.join(out) + f'\ncorner, size parameter: cutoff {hi:.2f}'
+    return 'corner, mean, size of 5.99: ' + '; '.join(out) + f'\ncorner, size parameter: cutoff {hi:.2f}'
 
 
 def twos():

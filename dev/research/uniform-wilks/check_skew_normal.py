@@ -2,7 +2,9 @@
 
 Part 1 tests the two analytic inputs of the proofs, part 2 simulates the limit laws, part 3 maximizes
 the full likelihood over the closure at finite n. Under a minute on four idle cores.
+--long prints the larger table of limit quantiles instead.
 """
+import sys
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -233,7 +235,19 @@ def analytic():
     print(f"omega at a normal truth: size of 3.84 is {100*tail(chi2.isf(.05, 1)):.2f}%, cutoff {brentq(lambda c: tail(c) - .05, 3, 7):.3f}")
 
 
+def long_table():
+    """95 percent quantiles of the limit laws for xi and alpha, 15000 samples per mu."""
+    mus = (0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0)
+    with ProcessPoolExecutor(4) as pool:
+        for mu in mus:
+            d = np.concatenate([v for _, v in pool.map(limit, [(mu, 1000, (4, int(2 * mu), s)) for s in range(15)])], 1)
+            print(f"mu {mu:4.1f}  xi {np.quantile(d[0], .95):5.2f}  alpha {np.quantile(d[1], .95):5.2f}", flush=True)
+
+
 if __name__ == "__main__":
+    if "--long" in sys.argv:
+        long_table()
+        sys.exit()
     analytic()
     jobs = [(limit, (m, 1000, (1, int(m), s))) for m in (0.0, 2.0, 5.0, 8.0) for s in range(2)]
     jobs += [(finite, (n, a, 500, (2, n, i, s))) for i, (n, a) in enumerate(

@@ -1,23 +1,23 @@
 # Count families
 
-Part of [Uniform Wilks sets](README.md). [Exact sums and simulation](check_count_cutoffs.py). Written 2027-01-02. Not reviewed.
+Part of [Uniform Wilks sets](README.md). [Exact sums and simulation](check_count_cutoffs.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
 
-**Answer.** For the negative binomial with both coefficients free, the mean needs $5.99$, while the size and the success probability need at least $6.19$.
+**Answer.** For the negative binomial with both coefficients free, the mean needs $5.99$, and computation says that this is enough. The size and the success probability need at least $6.19$.
 The Poisson problem leaves the mean and returns in the other two. Their information can sit in a few observations equal to two, and the number of those is Poisson.
-One-parameter count families need between $5.99$ and $6.33$ at each $n$ we computed, except a binomial with very few trials, which needs up to $6.93$.
+One-parameter count families need between $5.99$ and $6.33$ at each $n$ we computed, except a binomial with few trials, which needs up to $6.93$.
 
 **Status.**
 
 - *Proved:* no cutoff below $5.99$ is valid for the mean, and none below $6.185$ for the size or the probability. For the mean, $5.99$ is valid along every sequence of truths except those where $n\cdot$size and $n\cdot$mean both have positive finite limits, or $n\cdot$mean does and $n\cdot$size tends to infinity. The limit law in the excepted cases.
-- *Computed:* in the excepted cases the worst size of $5.99$ on a grid of exact sums is $2.3\%$. So $c^*=5.99$ for the mean rests on a proof plus a two-parameter table. The one-parameter table is also computed.
-- *Expected, not proved:* $c^*=6.185$ for the size and the probability. What is missing is the Gaussian regime and the corner for the probability, see [Open](#open).
+- *Computed:* in the excepted cases the worst size of $5.99$ for the mean on a grid of exact sums is $2.3\%$. The grid leaves out a corner where the size tends to exactly $5\%$, and there simulation finds it approached [from below](#numbers). So $c^*=5.99$ for the mean is not proved. The one-parameter table is also computed.
+- *Expected, not proved:* $c^*=6.185$ for the size and the probability. What is missing is listed under [Open](#open).
 
 ## One-parameter families
 
 Let $T$ be the sufficient statistic of an exponential family. [Chapter 8](rare.md) gives $5.99\le c\le7.38$ when there is an atom at an end.
 
 **Where the supremum sits.** The accepted values form an interval $l\le T\le u$, because $D$ grows on both sides of the mean. While $l$ and $u$ stay fixed, $P_\theta(l\le T\le u)$ rises and then falls in $\theta$, by total positivity. So its infimum is at an end of the piece.
-Hence the worst coverage is a one-sided limit at a truth where some atom has $D=c$ exactly, or at an end of the parameter space. The script solves for those truths and adds up the probabilities. It uses no grid over $\theta$. It takes the first 250 atoms, so truths with a much larger mean are not checked. There the information is large or, near a heavy tail, $T$ has nearly a gamma law, and the cutoff should be smaller.
+Hence the worst coverage is a one-sided limit at a truth where some atom has $D=c$ exactly, or at an end of the parameter space. The script solves for those truths and adds up the probabilities. It uses no grid over $\theta$. It takes the first 250 atoms, so truths with a much larger mean are not checked. There the information is large or, near a heavy tail, $T$ has nearly a gamma law, and the cutoff should be smaller. For the zeta 250 atoms reach only $T=\log250$, so the cutoff is checked again with 2000.
 
 **The Poisson value.** The total is Poisson with mean $m=n\mu$, so the answer does not depend on $n$. It is
 $$c_{\mathrm{Poi}}=2m=6.185,\qquad e^{-m}+P(\mathrm{Poi}(m)\ge9)=.05,\quad m=3.09.$$
@@ -35,7 +35,7 @@ At $m$ just above this value a total of zero is rejected together with totals of
 
 - The binomial with $m$ trials each and the negative binomial with size $r$ each depend only on the total $nm$ or $nr$, so one row covers every known size.
 - The worst truth is nearly always the one where the end atom has probability $e^{-c/2}$: no successes, all counts equal to one. The mean number of events is then about $3$ for large $n$. For one observation it is far out: mean $20$ for the geometric and about $3\cdot10^7$ for the logarithmic.
-- *Few trials.* With $n$ trials and success probability $\tfrac12$, the samples "no success" and "all successes" both have $D=2n\log2$ and together have probability $2^{1-n}$. That is above $5$ percent for $n\le5$. So five trials need $10\log2=6.93$, not far below the general bound $7.38$. The same effect gives $3.84$ a size of $25\%$ at $n=3$.
+- *Few trials.* With $n$ trials and success probability $\tfrac12$, the samples "no success" and "all successes" both have $D=2n\log2$ and together have probability $2^{1-n}$. That is above $5$ percent for $n\le5$. So five trials need $10\log2=6.93$, not far below the general bound $7.38$. The effect fades slowly: seven trials need $6.63$ and twelve $6.45$. It also gives $3.84$ a size of $25\%$ at $n=3$.
 - As $n\to\infty$ each row tends to at least $6.185$, since rare events give a Poisson limit. We expect equality but have not proved it for each row. The approach is not monotone.
 
 The Yule–Simon law is not an exponential family, so the bound $7.38$ does not apply to it. Rare events again give the Poisson limit, so $c^*\ge6.185$. It was not tabulated.
@@ -64,7 +64,7 @@ Along any sequence of truths, a subsequence falls in one of these.
 | Regime | Limit | Mean | Size | Probability |
 |---|---|---|---|---|
 | $\kappa\to0$ | all counts zero | $0$ | $0$ | $0$ |
-| $\kappa\to\kappa_\infty\in(0,\infty)$ | [rare counts](#rare-counts) | size of 5.99 at most 5% (corner proved, rest computed) | cutoff 5.19 at the corner, less than 6.19 elsewhere (computed) | at most 7.38 |
+| $\kappa\to\kappa_\infty\in(0,\infty)$ | [rare counts](#rare-counts) | size of 5.99 at most 5% (corner proved, rest computed) | cutoff 5.19 at the corner, less than 6.19 elsewhere on the grid | at most 7.38 |
 | $\kappa\to\infty$, $n\mu^2(1+1/r)$ bounded | [rare twos](#rare-twos) | at most 3.84 | Poisson, 6.185 (proved for one sequence) | the same |
 | $\kappa\to\infty$, $n\mu^2(1+1/r)\to\infty$ | size estimated well | 5.99 valid, and 3.84 if $R\to\infty$ | 3.84 expected | 3.84 expected if $R\to\infty$, else up to 5.99 |
 
@@ -83,7 +83,7 @@ So every maximum converges for each sample. The data are discrete and tight. In 
 
 Two consequences for the limit model:
 
-- **The probability.** Maximizing over $R$ given $K=k\ge1$ leaves the statistic of $k$ logarithmic observations. So $P(D_p>c)=\sum_kP(K=k)\,s_k(c,q)$, where $s_k$ is the size in the logarithmic row of the table. By [chapter 8](rare.md) this is at most $2e^{-c/2}$, and $7.38$ is valid here.
+- **The probability.** Maximizing over $R$ given $K=k\ge1$ leaves the statistic of $k$ logarithmic observations. So $P(D_p>c)=\sum_kP(K=k)\,s_k(c,q)$, where $s_k$ is the size in the logarithmic row of the table. By [chapter 8](rare.md) this is at most $2e^{-c/2}$, and $7.38$ is valid here. It is also valid if $R\to0$ and $p\to0$ with $n$: as $\rho_n\ge0$ only raises the null maximum, and the full one converges because the profile has one peak, $D_p$ is at most its value in the limit model plus $o(1)$.
 - **The corner.** Let $R\to0$ and $p\to0$ with $\kappa$ fixed, and let $L=\log(1/p)$. Given $K=k$, the $\log x_i/L$ tend to independent uniform variables, and $\log T/L$ to their maximum $V$.
   Up to the same constant, the profile over the mean and the log-likelihood with the mean held are
   $$k\log R'-R'\log(1+a/R')-T\log(1+R'/a),\qquad a=T\text{ or }a=\lambda.$$
@@ -113,7 +113,7 @@ If $n\mu^2\to2b>0$ the Poisson law itself produces twos. Then $J$ has mean $b(1+
 
 ## The mean needs 5.99
 
-**Theorem (negative binomial mean).** Both coefficients are free and $n\to\infty$.
+**Theorem 17 (negative binomial mean).** Both coefficients are free and $n\to\infty$.
 
 1. Every $c<5.99$ has worst asymptotic size above 5 percent for the mean.
 2. Let the truths vary with $n$ so that neither $\lambda$ and $R$ both tend to limits in $(0,\infty)$, nor $\lambda$ does while $R\to\infty$, along any subsequence. Then $\limsup P(D_\mu>c)\le e^{-c/2}$ for every $c>0$, so $5.99$ is valid.
@@ -140,7 +140,7 @@ Let $\varepsilon\to0$. Since $P(\chi^2_1>c)\le e^{-c/2}$ for all $c>0$, part 2 f
 
 *Proof of Lemma 2.* Let $r_1=(1+\varepsilon)r$ and let $H^2=\sum_x(\sqrt{f_0}-\sqrt{f_1})^2$ for one observation, with $f_0$ the truth and $f_1$ having size $r_1$ and any probability $p_1$.
 
-*Claim:* $H^2\ge c_{\varepsilon,\delta}\min\{1,r\log(1/p)\}$ for all $r>0$, $p\le1-\delta$ and all $p_1$. Otherwise the ratio tends to $0$ along a sequence. Pass to subsequences and put $k=r\log(1/p)$.
+*Claim:* $H^2\ge c_{\varepsilon,\delta}\min\{1,r\log(1/p)\}$ for all $r>0$, $p\le1-\delta$ and all $p_1$. Otherwise the ratio tends to $0$ along a sequence. Pass to subsequences and put $k=r\log(1/p)$. Below we compare limits of $x$ or of a function of it. That is enough, because mapping can only reduce the Hellinger distance, and it is lower semicontinuous under weak convergence, also for measures divided by $k$.
 
 - *$r\to\infty$.* $f_0$ is asymptotically normal with mean $\mu$ and variance $\mu(1+\mu/r)\to\infty$, of smaller order than $\mu^2$. So $f_1$ must have mean $\mu_1\sim\mu$ and the same variance to first order. But its variance is $\mu_1\{1+\mu_1/(r(1+\varepsilon))\}$ and $\mu/r\ge\delta$, a contradiction.
 - *$r\to r_\infty\in(0,\infty)$.* The limits, of $x$ or of $px$, are negative binomial or gamma laws with different sizes, hence different.
@@ -156,7 +156,7 @@ If $R\ge1$, $\log(T/\lambda)$ is $O_P(R^{-1/2})$, because $\lambda\ge\delta R$. 
 
 ## Numbers
 
-**Exact sums for the rare limit.** The largest sizes on a grid with $.02\le R\le1000$, $p\ge3\cdot10^{-4}$ and at most 90 positive counts:
+**Exact sums for the rare limit.** The largest sizes on a grid with $.02\le R\le1000$, $p\ge3\cdot10^{-4}$ and at most 90 positive counts. Points where the sums miss more than $10^{-3}$ of the mass are left out, among them all with $\kappa$ above about $64$: 211 of 2025 points for the mean and 586 of 2700 for the other two.
 
 | Cutoff | mean | size | probability |
 |---:|---:|---:|---:|
@@ -164,8 +164,18 @@ If $R\ge1$, $\log(T/\lambda)$ is $O_P(R^{-1/2})$, because $\lambda\ge\delta R$. 
 | 5.99 | 2.3% | 2.6% | 2.8% |
 | 6.185 | 2.2% | 2.0% | 2.5% |
 
-These are smaller than the limits because convergence to the bad cases is slow: like $1/\log(1/p)$ at the corner, and like $\lambda^{-1/2}$ for the rare twos. At the corner with $\kappa=5$ the size of $5.99$ for the mean is $3.5\%$ at $\log(1/p)=32$, $4.3\%$ at $300$ and $4.8\%$ at $3000$ (limit $5.0\%$).
-So on this grid $5.99$ has room to spare for all three parameters.
+These are smaller than the limits because convergence to the bad cases is slow: like $1/\log(1/p)$ at the corner, and like $\lambda^{-1/2}$ for the rare twos. So the room that $5.99$ has on this grid says nothing about the limits, which lie outside it.
+
+**The corner that the grid leaves out.** For the mean the size of $5.99$ tends to $5(1-e^{-\kappa})$ percent as $R\to0$. With $\kappa$ large too this is exactly $5$, and nothing proved here excludes that it is approached from above. Simulation of the limit model, 200 000 samples per cell, standard error at most $.02$:
+
+| $R$ | $\kappa$ | size of $5.99$ | $5(1-e^{-\kappa})(1-R\log\frac1R)$ |
+|---:|---:|---:|---:|
+| .03 | 20 | 4.40 | 4.47 |
+| .01 | 7 | 4.67 | 4.77 |
+| .01 | 40 | 4.74 | 4.77 |
+| .001 | 15 | 4.96 | 4.97 |
+
+It is approached from below. The last column is a heuristic. In the profile $\log(1+T/R')/L$ is $V+\log(L/s)/L$ rather than $V$, which lowers $D_\mu$ by a relative order $R\log(1/R)$.
 
 **Rare twos.** Simulated with $n=10^{13}$ and $n\mu=10^6$, cutoff $6$: at $m=3.05$ it is $5.3\%$ for the size and for the probability, and $5.2\%$ for the Poisson.
 
@@ -185,7 +195,7 @@ From recall, not checked for this chapter: that coverage of a lattice family is 
 
 ## Open
 
-- A proof that the size of $5.99$ for the mean stays below 5 percent in the rare limit, instead of the table. Near $p=0$ and near $R=\infty$ with $\lambda\to\infty$ part 2 applies, so a compact set of truths remains.
-- The Gaussian regime for the size and the probability: a uniform quadratic expansion of the one-dimensional profile $f(\theta)$ when $n\mu^2(1+1/r)\to\infty$, with a face at $\theta=0$. Then $c^*=6.185$ would follow, given the table.
+- A proof that the size of $5.99$ for the mean stays below 5 percent in the rare limit, instead of the tables. Near $R=\infty$ with $\lambda\to\infty$, and near $p=0$ with $R$ bounded below, the limits leave strict room. As $R\to0$ and $\kappa\to\infty$ they do not. There the loss $R\log(1/R)$ must be proved with an error $O(R)$ uniform in $\kappa$. Only then does a compact set of truths remain.
+- The Gaussian regime for the size and the probability: a uniform quadratic expansion of the one-dimensional profile $f(\theta)$ when $n\mu^2(1+1/r)\to\infty$, with a face at $\theta=0$. Rare twos must also be treated along general sequences, including $n\mu^2$ with a positive limit, and so must rare counts with $\kappa$ large, where the size of $6.185$ tends to 5 percent. Together with the corner below this would give $c^*=6.185$.
 - The corner with $\kappa\to\infty$ and $R$ bounded for the probability. We expect the gamma scale law with known shape, hence $5.99$.
 - The limit of each row of the one-parameter table, and Yule–Simon and Zipf–Mandelbrot.

@@ -19,6 +19,8 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | [Generalized Pareto](generalized-pareto.md) with known threshold, shape at least $-1$ | 3.84 for the shape, 5.99 for the endpoint, 7.05 for the scale, the mean and a fixed quantile. The worst truth is the uniform |
 | Hellinger balls with [uniformly polynomial bracketing numbers](finiteness.md), far fits under control | finite, for every parameter. Proved for the whole transformed gamma, Burr and ex-Gaussian and for the Student t with $\nu\ge1$ |
 | [Negative binomial with a free extra zero mass](finiteness.md#too-few-informative-observations) | $\infty$ for the size, the success probability and the parent mean, although the likelihood is bounded |
+| [Skew normal](skew-normal.md), all three parameters free | 3.84 for the mean and the SD, 5.14 for $\omega$, about 6.5 for $\xi$ and 7.0 for the slant (simulated values of proved limits) |
+| [Negative binomial](counts.md), both parameters free | mean: at least 5.99, and enough by proof plus computation. Size and success probability: at least 6.185 |
 | The vanishing index with an unknown knee width | finite near that edge, [proved](lost-knee.md#a-finite-cutoff) for three families; about 6.4 to 7.1 by simulation |
 
 For a scalar parameter at 95 percent the second row gives
@@ -47,12 +49,14 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 13. [Scale and knee width lost together](lost-knee.md): transformed gamma, Burr and ex-Gaussian. A proof that a finite cutoff exists near the edge, the limit law that determines it, and its size by simulation.
 14. [Generalized Pareto](generalized-pareto.md) with known threshold over its whole parameter space: an endpoint and a shape that meet a boundary at the uniform.
 15. [When is the cutoff finite?](finiteness.md) A general theorem, and families with a bounded likelihood and no finite cutoff.
+16. [Skew normal](skew-normal.md) over its whole parameter space. The singular point matters only for $\omega$; the half-normal end is a lost knee.
+17. [Count families](counts.md): exact cutoffs for one-parameter families at each $n$, and the negative binomial.
 
-Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py) and [finiteness](check_finiteness.py), each under two minutes by default.
+Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py), [finiteness](check_finiteness.py), [skew normal](check_skew_normal.py) and [count families](check_count_cutoffs.py), each under two minutes by default.
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 15 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
+The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 17 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
 The GB2 chapter assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open
@@ -62,7 +66,7 @@ Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 - Tips that are not made of finitely many flat sides, such as a zero covariance matrix: [Proposition D](faces.md#bounds-in-terms-of-the-dimension) gives $\tfrac12\chi^2_{d-1}+\tfrac12\chi^2_d$ when the truth is on the boundary or the null is unbounded. A bounded null with the truth inside is open.
 - The edges the survey left unclassified.
 - Cutoffs that use the estimated information matrix and distances, compared with the constant above.
-- More families over their whole parameter space. Gompertz, the gamma, the Lomax and the generalized Pareto are done; log-concavity in linear coordinates makes the next ones easiest.
+- More families over their whole parameter space. Gompertz, the gamma, the Lomax, the generalized Pareto and the skew normal are done; log-concavity in linear coordinates makes the next ones easiest.
 - Estimated truncation bounds.
 
 ## Prior work

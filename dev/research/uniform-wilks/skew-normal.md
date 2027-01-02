@@ -1,6 +1,6 @@
 # Skew normal
 
-Part of [Uniform Wilks sets](README.md). [Check](check_skew_normal.py). Written 2027-01-02. Not reviewed.
+Part of [Uniform Wilks sets](README.md). [Check](check_skew_normal.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
 
 **Status.** All limit laws below, and the cutoffs for the scale, the mean and the SD, are proved for the whole closed parameter space. The cutoffs for the location and the slant are proved to equal the worst quantile of an explicit Poisson limit.
 Their numerical values are simulated. That the location needs more than $5.99$ is proved. That the slant needs more than $3.84$ is simulated.
@@ -22,7 +22,7 @@ Notation: $b=\sqrt{2/\pi}$, $k=(4-\pi)/2$, $\psi=-\log\Phi$, $\lambda=\phi/\Phi=
 
 ## Results
 
-**Theorem (slant bounded).** Let the true slants tend to a finite $\alpha_*$, at any rate.
+**Theorem 15 (slant bounded).** Let the true slants tend to a finite $\alpha_*$, at any rate.
 
 1. For $\xi$, $\alpha$, the mean, the SD and the skewness, $D\to\chi^2_1$.
 2. For $\omega$, pass to a subsequence along which $\sqrt n\,b^2\alpha_n^2/2\to\tau\in[0,\infty]$. If $\tau<\infty$, then
@@ -32,7 +32,7 @@ If $\tau=\infty$, the limit is $\chi^2_1$, or $\min\{Z^2,(Z+\ell)^2\}$ for some 
 
 The critical rate is $\alpha_n\sim n^{-1/4}$. At $n^{-1/6}$, where the slant itself becomes detectable, all is $\chi^2_1$ or smaller.
 
-**Theorem (slant to infinity).** Let $|\alpha_n|\to\infty$, possibly $\alpha_n=\pm\infty$, and $\mu_n=nb/|\alpha_n|\to\mu\in[0,\infty]$.
+**Theorem 16 (slant to infinity).** Let $|\alpha_n|\to\infty$, possibly $\alpha_n=\pm\infty$, and $\mu_n=nb/|\alpha_n|\to\mu\in[0,\infty]$.
 
 1. For $\omega$, the mean and the SD, $D\to\chi^2_1$.
 2. For finite $\mu$ let $V_i$ be a Poisson process with intensity $\Phi(v/\mu)$ on the line, or $1\{v>0\}$ if $\mu=0$, and
@@ -43,7 +43,7 @@ $$D_\xi\to2\{\sup M-\sup_WM(0,W)\},\qquad D_\alpha\to2\{\sup M-\sup_SM(S,\mu)\}.
 
 With $v=\mu u$ these are the laws $\Lambda^s_\mu$ and $\Lambda^w_\mu$ of the [lost knee](lost-knee.md#the-limit-model-is-right) with $r=-\log\Phi$, its ex-Gaussian row. The transition at the edge of a half-normal has width $\omega/\alpha$, and $\mu$ is about the number of observations in it.
 
-**Corollary (cutoffs).** Let $q_\xi$ and $q_\alpha$ be the suprema over $\mu\in[0,\infty]$ of the 95 percent quantiles of the two laws. Both are finite. Over the whole closed model the smallest uniformly valid cutoffs are $5.138$ for $\omega$, $3.84$ for the mean and the SD, $q_\xi$ for $\xi$ and $q_\alpha$ for $\alpha$. Moreover $q_\xi>5.99$.
+**Corollary (cutoffs).** Let $q_\xi$ and $q_\alpha$ be the suprema over $\mu\in[0,\infty]$ of the 95 percent quantiles of the two laws. Both are finite. Over the whole closed model the smallest uniformly valid cutoffs are $5.138$ for $\omega$ and $3.84$ for the mean and the SD. For $\xi$ every cutoff above $q_\xi$ is valid and none below it, and the same holds for $\alpha$ with $q_\alpha$. Moreover $q_\xi>5.99$.
 
 *Proof.* $D$ is invariant under affine maps, including reflection, so only $\alpha_n$ matters. Every sequence of slants has a subsequence covered by one of the two theorems. This gives $5.138$ and $3.84$, as the limit laws have no atom at positive values there.
 
@@ -115,14 +115,14 @@ uniformly over competitors. The bracket has maximum $\frac12G_n^2+o_P(1)$ with $
 
 **Step 1. Competitors stay at the edge.** Let $v=\max\{w_0,1/(nb)\}$ and $\rho=nbv=\max\{\mu_n,1\}$. Then $|\xi|+w=O_P(v)$ for all competitors.
 
-Write $|\xi|+w=vh$, $\xi=vhq$ and $w=vhp$, so $|q|+p=1$. Suppose $h\to\infty$ along competitors, with probability bounded below. By the lemma $vh\to0$.
+Write $|\xi|+w=vh$, $\xi=vhr$ and $w=vhp$, so $|r|+p=1$. Suppose $h\to\infty$ along competitors, with probability bounded below. By the lemma $vh\to0$.
 
 - *Counts.* Let $F(x)=P(0<X\le x)=bx\{1+O(x^2)+O(w_0/x)\}$, with $F_n$ its empirical version. Then $F_n/F$ is a reverse martingale in $x$, so $P(\sup_{x\ge x_0}|F_n/F-1|>\eta)\le\{\eta^2nF(x_0)\}^{-1}$ by Doob. Hence for fixed $0\le x_1<x_2$ the number of $X_i/(vh)$ in $(x_1,x_2]$ is $\rho h(x_2-x_1)(1+o_P(1))$, whatever the random $h$.
-- *Loss.* $\psi$ is decreasing. Lower Riemann sums of $\min(\psi,A)$ over a fine grid on $[0,A]$, with $A$ large, therefore bound the first sum in $\mathcal K$ from below by $\rho h\{J_A(q)-o_P(1)\}$, uniformly in $q$. Here $J_A$ is continuous and increases to $J(q)=\int_0^\infty\psi((x-q)/p)dx$ as $A\to\infty$. The second sum has mean $n\int2\phi(x)\,(\Phi\psi)(x/w_0)dx\le C\mu_n\le C\rho$.
-- *Balance.* With (4) the log-likelihood ratio is at most $\rho h\{q-J_A(q)+o_P(1)\}+O_P(\rho)$.
-- *$J(q)>q$ on $|q|\le1$.* This is clear for $q\le0$: $J>0$ if $q>-1$ and $J(-1)=0$. At $q=1$, $J=\infty$. For $0<q<1$ use $\psi=-\log\Phi>1-\Phi$: $J(q)>E(q+pZ)_+\ge q$.
+- *Loss.* $\psi$ is decreasing. Lower Riemann sums of $\min(\psi,A)$ over a fine grid on $[0,A]$, with $A$ large, therefore bound the first sum in $\mathcal K$ from below by $\rho h\{J_A(r)-o_P(1)\}$, uniformly in $r$. Here $J_A$ is continuous and increases to $J(r)=\int_0^\infty\psi((x-r)/p)dx$ as $A\to\infty$. The second sum has mean $n\int2\phi(x)\,(\Phi\psi)(x/w_0)dx\le C\mu_n\le C\rho$.
+- *Balance.* With (4) the log-likelihood ratio is at most $\rho h\{r-J_A(r)+o_P(1)\}+O_P(\rho)$.
+- *$J(r)>r$ on $|r|\le1$.* This is clear for $r\le0$: $J>0$ if $r>-1$ and $J(-1)=0$. At $r=1$, $J=\infty$. For $0<r<1$ use $\psi=-\log\Phi>1-\Phi$: $J(r)>E(r+pZ)_+\ge r$.
 
-By compactness and Dini's theorem $\max_q(q-J_A)<0$ for large $A$. So the ratio is negative, a contradiction.
+By compactness and Dini's theorem $\max_r(r-J_A)<0$ for large $A$. So the ratio is negative, a contradiction.
 
 **Step 2. Finite $\mu$.** Use units $1/(nb)$: $V_i=nbX_i$, $S=nb\,\xi$, $W=nb\,w$. The true width is $\mu_n$. By Step 1 and (4) it is enough to take $|S|+W\le K$ and $|q|\le K$.
 
