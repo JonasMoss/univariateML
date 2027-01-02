@@ -15,7 +15,7 @@ $$c_n^*=2\log20\cdot\frac n{n-1}=5.99\,\frac n{n-1}.$$
 
 It settles a conjecture from an earlier version of [gamma](gamma.md#finite-samples). It also covers the scale of the inverse gamma and the mean square of the Nakagami with all shapes allowed, by taking reciprocals and squares.
 
-**Status.** Proved in Lean for every $n\ge2$, with no assumptions beyond the model: the bound, the coverage of at least 95 percent and the exact cutoff, for the [mean](../../lean/Asymptotics/Uniform/GammaFiniteLemma.lean) and the [scale](../../lean/Asymptotics/Uniform/GammaFiniteScale.lean). The Lean proof follows the one below, with a shorter Step 3 that needs neither Brunn–Minkowski nor (2). The first proof of Lemma 1 needed a computer: grids of up to 230,000 points for each $n\le59$, which a referee repeated with [interval arithmetic](check_gamma_finite_intervals.py). That proof is in the git history at `33294016e`. The scale of the Lomax is only simulated.
+**Status.** Proved in Lean for every $n\ge2$, with no assumptions beyond the model: the bound, the coverage of at least 95 percent and the exact cutoff, for the [mean](../../lean/Asymptotics/Uniform/GammaFiniteLemma.lean) and the [scale](../../lean/Asymptotics/Uniform/GammaFiniteScale.lean). The Lean proof follows the one below, with a shorter Step 3 that needs neither Brunn–Minkowski nor (2). The first proof of Lemma 1 needed a computer: grids of up to 230,000 points for each $n\le59$, which a referee repeated with interval arithmetic. That proof and its scripts are in the git history at `33294016e`. The scale of the Lomax is only simulated.
 
 ## Notation
 
