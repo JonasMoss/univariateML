@@ -1071,6 +1071,7 @@ public import Asymptotics.Uniform.GammaModel
 public import Asymptotics.Uniform.GammaMoments
 public import Asymptotics.Uniform.GammaMean
 public import Asymptotics.Uniform.GammaFiniteGrowth
+public import Asymptotics.Uniform.GammaFiniteKernel
 public import Asymptotics.Uniform.GammaFiniteLaw
 public import Asymptotics.Uniform.GammaFiniteMean
 public import Asymptotics.Uniform.GammaFiniteSharp
