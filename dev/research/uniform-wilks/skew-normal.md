@@ -163,12 +163,12 @@ Each entry gives the size in percent of $3.84$ and of $5.99$, and the 95 percent
 | $n=1000$, normal | 4.8, 1.2, 3.72 | | 8.6, 2.3, 4.75 | | |
 | limit, normal | 5.0, 1.4, 3.84 | 5.0, 1.4, 3.84 | 9.8, 3.2, 5.14 | 5.0, 1.4, 3.84 | 5.0, 1.4, 3.84 |
 
-A longer run of the same Poisson simulation (function `limit`), with 15000 samples per value of $\mu$, gives the quantiles
+A longer run of the same Poisson simulation (`check_skew_normal.py --long`, about 20 core minutes), with 15000 samples per value of $\mu$, gives the quantiles
 
-| $\mu$ | 0 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| location | 5.96 | 6.49 | 6.41 | 6.41 | 6.53 | 6.37 | 6.33 | 6.21 | 5.66 |
-| slant | 0 | 4.28 | 5.33 | 5.93 | 6.44 | 6.73 | 6.90 | 6.96 | 6.73 |
+| $\mu$ | 0 | 0.5 | 1 | 1.5 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| location | 6.04 | 6.20 | 6.14 | 6.36 | 6.32 | 6.45 | 6.33 | 6.51 | 6.31 | 6.15 | 6.17 | 6.08 | 5.83 |
+| slant | 0 | 1.72 | 2.82 | 3.63 | 4.29 | 5.29 | 5.98 | 6.54 | 6.83 | 6.88 | 6.92 | 6.87 | 6.78 |
 
 with a 95 percent error of about $\pm.15$. At $\mu=0$ the proof gives a value above $5.99$. This is where the values $6.5$ and $7.0$ in the first table come from. They agree with [the ex-Gaussian rows](lost-knee.md#simulation), which were computed by different code.
 
