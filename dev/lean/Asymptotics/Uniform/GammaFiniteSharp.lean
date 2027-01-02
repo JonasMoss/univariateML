@@ -21,8 +21,8 @@ chapter.
 
 * `mean_tail_corner`, `scale_tail_corner`: along truths with shape tending to zero, the limit
   inferior of `P (D > c)` is at least `exp (-c (n - 1) / (2 n))`, for the mean and for the scale.
-* `mean_cutoff_ge`, `scale_cutoff_ge`: at sample size `n`, a cutoff whose rejection probability is at
-  most `1 / 20` for every truth is at least `2 log 20 n / (n - 1)`.
+* `mean_cutoff_ge`, `scale_cutoff_ge`: at sample size `n`, a cutoff whose rejection probability is
+  at most `1 / 20` for every truth is at least `2 log 20 n / (n - 1)`.
 * `isLeast_cutoff_mean_of_growth`: under `LogRatioGrowth n`, Lemma 1 of the chapter, this is the
   smallest such cutoff for the mean.
 
@@ -34,8 +34,8 @@ This is the section Finite samples of `dev/research/uniform-wilks/gamma.md`.
 
 ## Deviations
 
-* The chapter identifies the limit law of `D` by Rényi's representation. Here Fatou's lemma gives the
-  lower bound for the tail, which is all that the sharpness needs, and a linear change of
+* The chapter identifies the limit law of `D` by Rényi's representation. Here Fatou's lemma gives
+  the lower bound for the tail, which is all that the sharpness needs, and a linear change of
   variables gives the probability of the cone.
 -/
 
