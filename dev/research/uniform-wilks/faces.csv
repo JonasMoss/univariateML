@@ -1,0 +1,148 @@
+family,edge,mechanism,cutoff,parameter,basis,source
+bbinom,Poisson corner and point masses,mixed,?,all,open,survey.md#the-table
+bbinom,negative binomial limit,flat,<=4.23,NB size,expected,survey.md#coefficients-that-vary-along-the-edge
+beta,both shapes to 0 or to infinity,regular,3.84,all,expected,survey.md#the-table
+beta,one shape to 0,vanishing index,5.99..7.38,the other shape,argument,survey.md#new-arguments
+betapr,gamma limits,flat,<=4.23,surviving shape,expected,survey.md#coefficients-that-vary-along-the-edge
+betapr,one shape to 0,lost knee,>=5.99,scale and the other shape,expected,gb2-knee.md
+bhatt,normal member,singular,4.23,sigma,argument,survey.md#new-arguments
+bhatt,uniform limit,two knees,?,a sigma,open,survey.md#the-table
+binom,Poisson limit,flat,3.84,all,argument,survey.md#single-value-on-the-edge
+binom,prob to 1,rare counts,>=6.19,prob,argument,survey.md#new-arguments
+bnbinom,Poisson corner and point masses,mixed,?,all,open,survey.md#the-table
+bnbinom,negative binomial limit,flat,<=4.23,NB size,expected,survey.md#coefficients-that-vary-along-the-edge
+burr,Weibull limit,flat,<=4.23,power,expected,survey.md#coefficients-that-vary-along-the-edge
+burr,index to 0,lost knee,6.95,power,simulated,lost-knee.md
+cauchy,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+cmb,pairs and point masses,rare counts,?,all,open,survey.md#the-table
+cmp,geometric limit,flat,<=4.23,lambda,expected,survey.md#coefficients-that-vary-along-the-edge
+cmp,lambda to 0,rare counts,>=5.99,lambda,argument,survey.md#new-arguments
+cmp,nu to infinity,rare counts,>=5.99,nu,argument,survey.md#new-arguments
+dblpareto,Pareto and power limits,lost knee,~7.0,the vanishing rate; scale ~6.5,simulated,survey.md#new-arguments
+dgamma,shape to infinity at a point mass,rare counts,>=5.99,shape,argument,survey.md#new-arguments
+dlaplace,scale to 0,rare counts,>=5.99,scale,argument,survey.md#new-arguments
+dnorm,sd to 0,rare counts,>=5.99,sd,argument,survey.md#new-arguments
+dunif,width of order n and more,wall,5.99,min max,expected,survey.md#one-truth
+dweibull,shape1 to 0,rare counts,>=5.99,shape1,argument,survey.md#new-arguments
+emg,exponential limit,lost knee,6.94,sigma,simulated,lost-knee.md
+emg,normal limit,singular,4.23,mu sigma,argument,survey.md#new-arguments
+exp,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+expweibull,exponent to 0,lost knee,>=6,scale shape,expected,lost-knee.md
+expweibull,inverse Weibull limit,flat,3.84,all,argument,survey.md#single-value-on-the-edge
+fatigue,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+ferguson,any truth,too flexible,inf,all,theorem,finiteness.md
+fkml,corner a = b = -1,two flat faces,~4.4,sigma,simulated,survey.md#two-faces-fkml
+fkml,shapes above 1/2,walls and bound,?,mu sigma,open,survey.md#the-table
+foldnorm,mu = 0,singular,4.23,sigma,argument,survey.md#new-arguments
+foldnorm,mu/sigma to infinity,regular,3.84,all,expected,survey.md#the-table
+fpareto,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+frechet,Gumbel limit,flat,3.84,all,argument,survey.md#single-value-on-the-edge
+frechet,fitted bound lambda = 1,flat,<=4.23,mu sigma,expected,survey.md#the-table
+gamma,index to 0,vanishing index,5.99,scale or rate,theorem,vanishing-index.md
+gandh,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+gb2,both shapes to 0,lost knees,?,all,open,gb2-knee.md
+gb2,lognormal limit,"flat, curved null",4.23,scale and large shapes,expected,gb2.md
+gb2,one shape to 0,lost knee,6.8,power,simulated,gb2-knee.md
+gb2,transformed gamma limits,flat,<=4.23,surviving shape and power,expected,survey.md#coefficients-that-vary-along-the-edge
+ged,fitted bound nu = 1,flat,<=4.23,sd,expected,survey.md#the-table
+ged,uniform limit,walls and bound,?,mean sd,open,survey.md#the-table
+genbeta,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+gengamma,Q to plus or minus infinity,lost knee,?,mu sigma,open,lost-knee.md
+geom,point mass,rare counts,6.19..7.38,all,theorem,counts.md#one-parameter-families
+gev,lower fitted bound xi = -1 and -1 < xi < -1/2,wall and bound,>=5.99,mu sigma,expected,generalized-pareto.md
+gev,upper fitted bound xi = 1,flat,<=4.23,mu sigma,expected,survey.md#the-table
+gh,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+gig,"gamma limits, shape above 2",flat,<=4.23,lambda psi,expected,survey.md#coefficients-that-vary-along-the-edge
+gig,index to 0,lost knee,?,chi psi,open,survey.md#the-table
+gk,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+gompertz,exponential limit,flat,3.85,a,theorem,gompertz.md
+gpd,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+gumbel,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+hcauchy,none: all truths equivalent,wall,5.99,mu,argument,survey.md#one-truth
+hnorm,none: all truths equivalent,wall,5.99,mu,argument,survey.md#one-truth
+ht,half-normal limit and nu = 1,flat,<=4.23,sigma,expected,survey.md#the-table
+ht,none: location,wall,5.99,mu,argument,survey.md#one-truth
+huber,normal and Laplace limits,singular,?,sigma epsilon,open,survey.md#the-table
+hyper,integer designs and binomial limits,lattice,?,all,open,survey.md#the-table
+hyperbolic,"Laplace, normal and one-sided limits",mixed,?,all,open,survey.md#the-table
+invburr,Weibull limit,flat,<=4.23,power,expected,survey.md#coefficients-that-vary-along-the-edge
+invburr,index to 0,lost knee,6.95,power,simulated,lost-knee.md
+invexp,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+invgamma,index to 0,vanishing index,5.99,scale or rate,theorem,vanishing-index.md
+invgauss,"all truths, Levy end included",pivot,3.84,all,argument,survey.md#new-arguments
+invparalogis,shape to 0,vanishing index,5.99,scale,expected,vanishing-index.md#which-families
+invpareto,exponential limit,flat,3.84,all,argument,survey.md#single-value-on-the-edge
+invpareto,index to 0,vanishing index,5.99,scale or rate,theorem,vanishing-index.md
+invtrgamma,lognormal limit,flat,3.84,all,argument,survey.md#single-value-on-the-edge
+invtrgamma,shape1 to 0,lost knee,6.85,scale,simulated,lost-knee.md
+invweibull,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+kumar,b to 0,vanishing index,5.99,a,argument,survey.md#new-arguments
+kumar,b to infinity,regular,3.84,all,expected,survey.md#the-table
+laplace,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+lgamma,index to 0,vanishing index,5.99,scale or rate,theorem,vanishing-index.md
+lgser,point mass,rare counts,6.19..7.38,all,theorem,counts.md#one-parameter-families
+llogis,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+lnorm,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+logis,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+logitnorm,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+lomax,exponential limit,flat,3.84,all,argument,survey.md#single-value-on-the-edge
+lomax,index to 0,vanishing index,5.99,scale or rate,theorem,vanishing-index.md
+lst,normal and Cauchy limits,flat,3.85,sigma,theorem,student-t.md
+naka,index to 0,vanishing index,5.99,scale or rate,theorem,vanishing-index.md
+nbinom,Poisson limit,flat,3.84,all,argument,survey.md#single-value-on-the-edge
+nbinom,rare counts and rare twos,rare counts,>=6.19,size prob; mean 5.99,theorem,counts.md
+nhyper,integer designs and binomial limits,lattice,?,all,open,survey.md#the-table
+nig,Cauchy and Levy edges,Poisson,?,alpha beta,open,survey.md#the-table
+nig,inverse Gaussian limits,flat,<=4.23,threshold,expected,survey.md#coefficients-that-vary-along-the-edge
+nig,normal limit,singular,?,delta alpha,open,survey.md#the-table
+norm,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+nsbeta,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+paralogis,shape to 0,vanishing index,5.99,scale,expected,vanishing-index.md#which-families
+pareto,none: all truths equivalent,wall,5.99,b,argument,limits.md#use
+pareto2,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+pareto3,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+pareto4,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+pearson4,fitted bound m = 1,flat,<=4.23,scale nu,expected,survey.md#the-table
+pearson4,limits without a worked-out experiment,unknown,?,all,open,survey.md#the-table
+pgw,two limits with moving support,unknown,?,all,open,survey.md#the-table
+pig,Poisson limit,flat,3.84,all,argument,survey.md#single-value-on-the-edge
+pig,few positive counts,rare counts,?,mean shape,open,survey.md#the-table
+poilog,Poisson limit,flat,<=4.23,meanlog,expected,survey.md#coefficients-that-vary-along-the-edge
+poilog,meanlog to minus infinity,rare counts,>=5.99,meanlog,argument,survey.md#new-arguments
+pois,mean to 0,rare counts,6.19,lambda,theorem,counts.md#one-parameter-families
+powbend,adjacent pairs and point mass,rare counts,?,all,open,survey.md#the-table
+powbend,zeta limit,flat,<=4.23,s,expected,survey.md#coefficients-that-vary-along-the-edge
+power,none: all truths equivalent,wall,5.99,alpha,argument,limits.md#use
+qgauss,Cauchy bound,flat,<=4.23,sigma,expected,survey.md#the-table
+qgauss,uniform end and eta < -1/2,walls and bound,>=5.99,mu sigma,expected,generalized-pareto.md
+rayleigh,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+sas,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+sged,half laws,lost knee,~7,xi,expected,skew-normal.md
+sged,uniform limit,walls and bound,?,mean sd,open,survey.md#the-table
+sgomp,exponential limit,flat,<=4.23,b,expected,survey.md#coefficients-that-vary-along-the-edge
+sichel,Poisson limit and few positive counts,mixed,?,all,open,survey.md#the-table
+sichel,negative binomial limit,flat,<=4.23,lambda,expected,survey.md#coefficients-that-vary-along-the-edge
+sinexp,any truth,too flexible,inf,all,theorem,finiteness.md
+skellam,both rates to 0,rare counts,>=5.99,mu1 mu2,argument,survey.md#new-arguments
+slash,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+sn,half-normal limits,lost knee,~7.0,alpha; xi ~6.5,simulated,skew-normal.md
+sn,slant 0,singular,5.14,omega,theorem,skew-normal.md
+snorm,half-normal limits,lost knee,~7,xi,expected,skew-normal.md
+ssqnorm,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+sstd,half-t and half-normal limits,lost knee,~7,xi,expected,skew-normal.md
+sstd,skew two-piece normal limit,flat,<=4.23,sd,expected,survey.md#the-table
+st,half-t and half-normal limits,lost knee,~7,alpha; xi >=5.99,expected,skew-normal.md
+st,normal truth,singular corner,?,omega,open,survey.md#the-table
+st,skew normal limit,flat,<=4.23,xi omega alpha,expected,survey.md#coefficients-that-vary-along-the-edge
+std,normal limit and df to 2,flat,3.84,all,theorem,student-t.md
+tlambda,lower fitted bound lambda = -1,flat,<=4.23,sigma,expected,survey.md#the-table
+tlambda,uniform at lambda = 1 and lambda > 1/2,walls and bound,>=5.99,mu sigma,expected,generalized-pareto.md
+trgamma,lognormal limit,flat,3.84,all,argument,survey.md#single-value-on-the-edge
+trgamma,shape1 to 0,lost knee,6.85,scale,simulated,lost-knee.md
+triang,mode at an end,colliding walls,?,that end and the mode,open,survey.md#the-table
+unif,none: all truths equivalent,wall,5.99,min max,argument,survey.md#one-truth
+vg,any truth,unbounded likelihood,inf,see text,argument,finiteness.md
+weibull,none: all truths equivalent,none,3.84,all,argument,survey.md#one-truth
+yulesimon,point mass,rare counts,>=6.19,rho,argument,counts.md#one-parameter-families
+zeta,point mass,rare counts,6.19..7.38,all,theorem,counts.md#one-parameter-families
+zipfmand,geometric and first-rank limits,unknown,?,all,open,survey.md#the-table

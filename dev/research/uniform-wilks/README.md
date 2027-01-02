@@ -45,7 +45,7 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 4. [Gompertz](gompertz.md): uniform coverage over a whole base family.
 5. [Truncated normal](truncated-normal.md) over its whole parameter space.
 6. [GB2](gb2.md) near the lognormal.
-7. [Survey](survey.md): which of our families need which cutoff. At regular edges $3.84$ is nearly right everywhere.
+7. [Survey](survey.md): all 105 families sorted by edge and cutoff, each with its basis. $3.84$ is enough for 18, a larger cutoff is needed for 51, none exists for 16 and 20 are undecided.
 8. [Vanishing information](rare.md): rare counts and tiny shapes.
 9. [Gamma](gamma.md) over its whole parameter space, with an adaptive cutoff.
 10. [Log-concave location models](location.md): 5.99 at every sample size.
@@ -62,11 +62,11 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 21. [GB2 with a vanishing tail](gb2-knee.md): four lost parameters, a finite cutoff, and a nuisance parameter that makes the others easier.
 22. [The cutoff is a supremum over limit experiments](limits.md): the general statement behind the chapters, the condition it needs, and a model where it fails.
 
-Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py), [finiteness](check_finiteness.py), [skew normal](check_skew_normal.py), [count families](check_count_cutoffs.py), [Student t](check_student_t.py), [gamma at every n](check_gamma_finite.py), [knee cutoffs](check_knee_cutoffs.py), [GB2 with a vanishing tail](check_gb2_knee.py) and [limit experiments](check_limits.py), each under about two minutes by default. The [interval check](check_gamma_finite_intervals.py) for the gamma takes about 30 core minutes.
+Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](check_face_survey.py) and its [correlations](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py), [finiteness](check_finiteness.py), [skew normal](check_skew_normal.py), [count families](check_count_cutoffs.py), [Student t](check_student_t.py), [gamma at every n](check_gamma_finite.py), [knee cutoffs](check_knee_cutoffs.py), [GB2 with a vanishing tail](check_gb2_knee.py) and [limit experiments](check_limits.py), each under about two minutes by default. The [interval check](check_gamma_finite_intervals.py) for the gamma takes about 30 core minutes.
 
 ## Status
 
-The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 21 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Chapter 22 has too; its review found two false side statements, now corrected. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
+The proofs are written and none are in Lean. Chapters 1 to 6 and 9 to 21 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Chapter 22 has too; its review found two false side statements, now corrected. Proposition D in chapter 2, chapter 8 and the sorting in chapter 7 are newer and unreviewed.
 Chapter 6 on GB2 assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open
@@ -74,7 +74,7 @@ Chapter 6 on GB2 assumes its limit experiment. The numbers are checked by quadra
 Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 
 - Tips that are not made of finitely many flat sides, such as a zero covariance matrix: [Proposition D](faces.md#bounds-in-terms-of-the-dimension) gives $\tfrac12\chi^2_{d-1}+\tfrac12\chi^2_d$ when the truth is on the boundary or the null is unbounded. A bounded null with the truth inside is open.
-- The edges the survey left unclassified.
+- The 20 families the [survey](survey.md) leaves undecided, and the 12 it places by analogy only.
 - Cutoffs that use the estimated information matrix and distances, compared with the constant above.
 - More families over their whole parameter space. Gompertz, the gamma, the Lomax, the generalized Pareto, the skew normal and the Student t with at least one degree of freedom are done; log-concavity in linear coordinates makes the next ones easiest.
 - Estimated truncation bounds.
