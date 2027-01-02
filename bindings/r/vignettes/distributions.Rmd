@@ -23,8 +23,15 @@ univariateML_models
 ```
 
 Each `ml***` function documents its family and fitting parameters. Evaluation
-uses `dml`, `pml`, `qml` and `rml` with a fitted object; the underlying
-family-specific d/p/q/r functions are internal. For log-gamma documentation:
+uses `dml`, `pml`, `qml` and `rml` with a fitted object. To evaluate a
+distribution at parameters you choose, use `ml_distributions`:
+
+```{r distributions}
+ml_distributions$lgser
+ml_distributions$lgser$d(1:3, theta = 0.5)
+```
+
+For log-gamma documentation:
 
 ```{r docs, eval = FALSE}
 ?mllgamma
@@ -39,7 +46,7 @@ From the metadata you can read that
 
 * `mllgser` estimates the parameter `theta`.
 * Its a discrete distribution on $1,2,3,...$,
-* Its internal density function is `dlgser`; use `dml(x, fit)` for evaluation.
+* Its density function is `ml_distributions$lgser$d`; use `dml(x, fit)` for a fitted object.
 
 ## Problematic Distributions
 Some estimation procedures will fail under certain circumstances. Sometimes due to numerical problems,

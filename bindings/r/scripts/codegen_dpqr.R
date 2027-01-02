@@ -72,12 +72,15 @@ for (m in models) {
                   p=, q=c("as.logical(lower.tail)[1L]", "as.logical(log.p)[1L]"), r=character()))
     if (kind == "r") {
       r_out <- c(r_out, paste0("  ", first, " <- univariateML_rng_length(", first, ")"),
-        paste0("  if (!", first, " || any(lengths(list(", paste(pn, collapse=", "), ")) == 0L)) return(numeric())"),
+        paste0("  if (!", first, ") return(numeric())"),
+        paste0("  if (any(lengths(list(", paste(pn, collapse=", "), ")) == 0L)) {"),
+        '    warning("NAs produced", call. = FALSE)',
+        paste0("    return(rep(NA_real_, ", first, "))"), "  }",
         paste0("  ", pn, " <- rep_len(", pn, ", ", first, ")"))
     }
-    if (startsWith(m$density, "core_")) {
-      # R's Math2/3/4 shells copy attributes from the first longest numeric
-      # argument. Retain names, dimensions and classes on the former stats API.
+    if (kind != "r") {
+      # As in stats, copy attributes (names, dimensions, class) from the first
+      # longest numeric argument.
       r_out <- c(r_out,
         paste0("  values <- list(", paste(c(first, pn), collapse=", "), ")"),
         '  if (!all(vapply(values, function(v) typeof(v) %in% c("logical", "integer", "double") && !is.factor(v), logical(1))))',

@@ -9,6 +9,13 @@ For example, `rml(100, mlnorm())` draws 100 standard normal observations.
 With data and every coefficient held, the fit evaluates the likelihood
 with zero estimated parameters.
 
+`ml_distributions` holds the density, distribution function, quantile
+function, sampler and support of every family, for parameters you choose
+and without fitting. For example, `ml_distributions$gumbel$d(1, mu = 0,
+sigma = 1)` is a Gumbel density, and `ml_distributions$pois$d(0:3, lambda = 2,
+zero = "inflated", pi = 0.3)` a zero-inflated Poisson probability. See
+`?ml_distributions`.
+
 ## Migrating from CRAN 1.5.0
 
 * Building the package now requires C++17, Rcpp and BH. R must be at
@@ -28,8 +35,10 @@ with zero estimated parameters.
   Check each fitter's help for required design parameters. With a
   coefficient held fixed, the fit includes it in the `fixed` attribute
   and excludes it from the parameter count for AIC and BIC.
-* For downstream code, density labels can be internal names.
-  Use the `ml` column of `model_select(x, return = "all")` for the short
+* For downstream code, `univariateML_metadata[[id]]$density` and the
+  `density` attribute of a fit name the density in `ml_distributions`, as in
+  `"univariateML::ml_distributions$norm$d"`. They can be parsed and
+  evaluated, but are no longer short labels. Use the `ml` column of `model_select(x, return = "all")` for the short
   model identifier. Read the support type and bounds from
   `univariateML_metadata[[id]]$support$type` and
   `univariateML_metadata[[id]]$support$bounds`, where `id` is the

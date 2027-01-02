@@ -61,7 +61,7 @@ test_that("generated d/p/q/r agree with independent truth tables", {
     # Staged families (dossier `stage: dpqr`) have generated d/p/q/r and no
     # fit metadata; their dispatch checks are skipped below (has_fit).
     model <- metadata[[paste0("ml", id)]]
-    prefix <- if (!is.null(model) && startsWith(model$density, "core_")) "core_" else ""
+    prefix <- if (!is.null(model) && startsWith(ml_kernel_name(paste0("ml", id)), "core_")) "core_" else ""
     if (!exists(paste0(prefix, "d", id), ns, inherits = FALSE)) next
     checked <- checked + 1L
     truth <- umvl_truth(id, directory)
@@ -206,7 +206,9 @@ test_that("generated wrappers recycle and preserve missing values and warnings",
   expect_warning(q(2, 1, 2), "NaNs produced")
   expect_warning(getFromNamespace("dbbinom", "univariateML")(1.5, 5, 2, 3), "non-integer x")
   expect_identical(r(0, 1, 2), numeric())
-  expect_identical(r(4, numeric(), 2), numeric())
+  # As in stats, missing parameter values give missing draws.
+  expect_warning(draws <- r(4, numeric(), 2), "NAs produced")
+  expect_identical(draws, rep(NA_real_, 4))
   expect_length(r(c(2, 9, 4), 1, 2), 3L)
   expect_length(r(2.9, 1, 2), 2L)
   expect_error(r(NA, 1, 2), "invalid arguments")

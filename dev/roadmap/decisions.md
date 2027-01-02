@@ -9,6 +9,16 @@ Finished roadmap notes were removed on 2026-12-31; entries that cite one as "in 
 
 ## 2027-01-01
 
+- **The distributions are exported in one list, `ml_distributions`** (Jonas,
+  [#182](https://github.com/JonasMoss/univariateML/issues/182)). Each family has `d`, `p`, `q`, `r`, `support` and basic facts, also for
+  zero-modified and truncated versions. One list gives users and downstream
+  packages the functions without about 420 exported names. Ids, field names,
+  coefficient names, their order and the parameterizations are now public
+  commitments. Supersedes the 2026-10-30 decision "No densities are exported".
+- **`univariateML_metadata` stays, and its `density` field names the public
+  function** (#182), so that the released kdensity can evaluate it. Internal code
+  uses `univariateML_kernels`.
+
 - **The package keeps the name `univariateML` for 2.0.** Jonas: "we keep name".
   The breaking changes ship as a major version, and the affected packages get
   patches instead of a second package with the old interface. The
@@ -598,7 +608,7 @@ Finished roadmap notes were removed on 2026-12-31; entries that cite one as "in 
   code branches, truth-table sampler checks also run at the golden-fit
   point, a generic interior point. Named simulation scenarios can be added
   later as a README list if needed.
-- **No densities are exported.** The package exports fitters,
+- **No densities are exported.** (Superseded 2027-01-01 by `ml_distributions`.) The package exports fitters,
   `dml`/`pml`/`qml`/`rml`, model selection, bootstrap and plots. Every
   d/p/q/r is internal, including the 18 families that had exported d/p/q/r
   before any release (v1.5.0 exported none). A companion density package

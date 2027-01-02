@@ -206,7 +206,7 @@ univariateML_name <- function(obj) {
 
 univariateML_dpqr_args <- function(estimates, name, type = "r") {
   map <- if (is.null(name)) NULL else univariateML_args[[name]]
-  density <- if (is.null(name)) NULL else ml_law_metadata(name)$density
+  density <- if (is.null(name)) NULL else ml_kernel_name(name)
   if (type != "r" && !is.null(density) && startsWith(density, "core_")) map <- NULL
   values <- stats::setNames(as.list(as.numeric(estimates)), names(estimates))
   if (is.null(map)) {
@@ -233,7 +233,7 @@ univariateML_to_string <- function(obj, type = c("d", "p", "q", "r", "ml")) {
     if (!is.null(sampler) && !is.na(sampler)) return(sampler)
   }
   name <- univariateML_name(obj)
-  density <- if (is.null(name)) NULL else ml_law_metadata(name)$density
+  density <- if (is.null(name)) NULL else ml_kernel_name(name)
   if (is.null(density)) density <- attr(obj, "density")
   parts <- strsplit(density, "::", fixed = TRUE)[[1]]
   # Density may be either "pkg::dfoo" (external function) or just "dfoo"
@@ -368,108 +368,136 @@ univariateML_support <- function(obj) {
   s
 }
 
-# Close only coefficient-dependent continuous endpoints. Discrete support
+# Internal density of a law, such as "dgumbel" or "core_dgamma". The public
+# metadata field `density` holds the exported expression instead.
+ml_kernel_name <- function(name) {
+  if (startsWith(name, ".modifier_")) return(ml_law_metadata(name)$density)
+  if (name %in% names(univariateML_kernels)) univariateML_kernels[[name]]
+}
+ml_kernel <- function(name, type) {
+  kernel <- ml_kernel_name(name)
+  at <- if (startsWith(kernel, "core_")) 6L else 1L
+  substring(kernel, at, at) <- type
+  get(kernel, mode = "function")
+}
+
+# Close only coefficient-dependent endpoints. Discrete support
 # expressions already describe actual included lattice points (count-window kernels: a+1).
+ml_support_varies <- function(name)
+  any(vapply(ml_law_metadata(name)$support$expressions, is.character, logical(1)))
+
 univariateML_close_function <- function(fun, obj, type) {
   force(fun)
-  s <- univariateML_support(obj)
-  if (is.null(s) || !any(vapply(s$expressions, is.character, logical(1)))) return(fun)
-  wrapper <- function() univariateML_closed_call(fun, obj, type, as.list(environment()))
+  name <- univariateML_name(obj)
+  if (is.null(name) || !ml_support_varies(name) ||
+      !all(ml_law_metadata(name)$names %in% names(obj))) return(fun)
+  wrapper <- function() {
+    args <- as.list(environment())
+    values <- stats::setNames(as.list(as.numeric(obj)), names(obj))
+    for (p in intersect(names(values), names(args))) values[[p]] <- args[[p]]
+    ml_closed_evaluate(fun, name, type, args, values)
+  }
   formals(wrapper) <- formals(fun)
   wrapper
 }
 
-univariateML_closed_call <- function(fun, obj, type, args) {
-  # Preserve the reference function's argument order and explicit overrides.
-  # Vector coefficients retain the reference's recycling semantics.
-  name <- univariateML_name(obj)
-  map <- univariateML_args[[name]]
-  coefficients <- intersect(names(obj), names(args))
-  for (coefficient in coefficients) {
-    if (length(args[[coefficient]]) != 1L) return(do.call(fun, args))
-    obj[[coefficient]] <- args[[coefficient]]
+# Group the recycled rows that share every coefficient. `id` has length n and
+# `rows` gives one representative coefficient list per group.
+ml_coefficient_groups <- function(values, n) {
+  values <- lapply(values, as.numeric)
+  if (all(lengths(values) == 1L)) return(list(id = rep.int(1L, n), rows = list(values)))
+  values <- lapply(values, rep_len, n)
+  key <- do.call(paste, lapply(values, function(v) sprintf("%a", v)))
+  first <- which(!duplicated(key))
+  list(id = match(key, key[first]),
+       rows = lapply(first, function(i) lapply(values, `[`, i)))
+}
+
+ml_law_bounds <- function(expressions, values) {
+  vapply(expressions, function(e) as.numeric(if (is.language(e)) eval(e, values) else e), numeric(1))
+}
+
+# Evaluate d, p or q with exact behaviour at and beyond moving endpoints.
+# Shared by dml/pml/qml and `ml_distributions`. Coefficients recycle.
+ml_closed_evaluate <- function(fun, name, type, args, values) {
+  ans <- do.call(fun, args)
+  n <- length(ans)
+  s <- ml_law_metadata(name)$support
+  if (!n || !ml_support_varies(name)) return(ans)
+  x <- rep_len(as.numeric(args[[1L]]), n)
+  flag <- function(v) isTRUE(as.logical(v)[1L])
+  groups <- ml_coefficient_groups(values, n)
+  id <- groups$id
+  expressions <- lapply(s$expressions, function(e) if (is.character(e)) parse(text = e)[[1L]] else e)
+  # Invalid coefficients keep the reference's NaN.
+  valid <- rep(TRUE, length(groups$rows))
+  for (g in unique(id[is.nan(ans) & !is.na(x)])) {
+    middle <- suppressWarnings(do.call(ml_kernel(name, "q"), c(list(0.5), groups$rows[[g]])))
+    valid[g] <- !is.nan(middle)
   }
-  if (!is.null(map)) for (arg in intersect(names(map), names(args))) {
-    coefficient <- map[[arg]]
-    if (coefficient %in% names(obj)) {
-      if (length(args[[arg]]) != 1L) return(do.call(fun, args))
-      obj[[coefficient]] <- args[[arg]]
-    }
-  }
-  # Reference overrides are still in (m,n), while support is expressed in
-  # (m,N). Reconstruct the C6 population size after either count changes.
-  if (!is.null(map) && identical(unname(map["n"]), "N - m") &&
-      all(c("m", "N") %in% names(obj)) && !is.null(args$n)) {
-    if (length(args$n) != 1L) return(do.call(fun, args))
-    obj[["N"]] <- obj[["m"]] + args$n
-  }
-  s <- univariateML_support(obj)
-  dynamic <- vapply(s$expressions, is.character, logical(1))
-  at <- function(x) {
-    call_args <- args
-    call_args[[1L]] <- x
-    call_args$log <- TRUE
-    do.call(fun, call_args)
-  }
-  bounds <- s$bounds
-  values <- stats::setNames(as.list(as.numeric(obj)), names(obj))
+  bounds <- vapply(groups$rows, function(v) ml_law_bounds(expressions, v), numeric(2))
+  bounds[, !valid] <- NA_real_
+  lower <- bounds[1L, id]
+  upper <- bounds[2L, id]
   if (type == "d") {
-    x <- args[[1L]]; log <- isTRUE(args$log)
-    ans <- do.call(fun, args)
-    outside <- which(!is.na(x) & (x < bounds[1] | x > bounds[2]))
-    ans[outside] <- if (log) -Inf else 0
+    log <- flag(args$log)
+    ans[which(x < lower | x > upper)] <- if (log) -Inf else 0
     if (s$type != "R") return(ans)
-    for (i in which(dynamic & s$closed & is.finite(bounds))) {
-      hit <- which(!is.na(x) & x == bounds[i])
-      if (!length(hit)) next
-      expr <- s$endpoint_log_density[[c("lower", "upper")[i]]]
-      if (!is.null(expr)) {
-        env <- c(values, list(x = bounds[i]))
-        ld <- if (is.character(expr)) eval(parse(text = expr), env) else expr
-      } else {
-        ld <- at(bounds[i])
-        if (is.finite(ld)) {
-          ans[hit] <- if (log) ld else exp(ld)
-          next
-        }
-        # Smooth undeclared limits: extrapolate two nearby reference log
-        # densities to remove the first-order displacement error.
-        scale <- min(abs(bounds[2]-bounds[1]),
-                     max(1, abs(unlist(values[names(values) %in% c("sd", "sigma", "scale")]))))
-        step <- max(scale * 1e-7, abs(bounds[i]) * .Machine$double.eps * 2,
-                    .Machine$double.xmin)
-        direction <- if (i == 1L) 1 else -1
-        z <- bounds[i] + direction * step
-        zz <- bounds[i] + direction * step * 2
-        if (!(z > bounds[1] && z < bounds[2] && zz > bounds[1] && zz < bounds[2]))
-          stop("Cannot resolve the endpoint density within double precision.")
-        l1 <- at(z); l2 <- at(zz)
-        ld <- if (is.finite(l1) && is.finite(l2)) 2*l1-l2 else l1
+    dynamic <- vapply(expressions, is.language, logical(1))
+    for (i in which(dynamic & s$endpoint_closed)) {
+      end <- bounds[i, id]
+      hits <- which(x == end & is.finite(end))
+      for (g in unique(id[hits])) {
+        ld <- ml_endpoint_log_density(name, i, bounds[, g], groups$rows[[g]], function(at) {
+          call_args <- args
+          call_args[[1L]] <- at
+          for (p in intersect(names(values), names(args))) call_args[[p]] <- groups$rows[[g]][[p]]
+          call_args$log <- TRUE
+          as.numeric(do.call(fun, call_args))
+        })
+        ans[hits[id[hits] == g]] <- if (log) ld else exp(ld)
       }
-      ans[hit] <- if (log) ld else exp(ld)
     }
     return(ans)
   }
+  lower.tail <- flag(args$lower.tail)
+  log.p <- flag(args$log.p)
   if (type == "p") {
-    q <- args[[1L]]; lower.tail <- args$lower.tail; log.p <- args$log.p
-    ans <- do.call(fun, args)
     # Equality at the upper endpoint always includes all mass; equality at
     # a continuous lower endpoint has zero mass.
-    low <- which(!is.na(q) & (q < bounds[1] | (s$type == "R" & q == bounds[1])))
-    high <- which(!is.na(q) & q >= bounds[2])
+    low <- which(x < lower | (s$type == "R" & x == lower))
+    high <- which(x >= upper)
     ans[low] <- if (log.p) { if (lower.tail) -Inf else 0 } else as.numeric(!lower.tail)
     ans[high] <- if (log.p) { if (lower.tail) 0 else -Inf } else as.numeric(lower.tail)
     return(ans)
   }
-  {
-    p <- args[[1L]]; lower.tail <- args$lower.tail; log.p <- args$log.p
-    ans <- do.call(fun, args)
-    low <- which(!is.na(p) & p == if (log.p) -Inf else 0)
-    high <- which(!is.na(p) & p == if (log.p) 0 else 1)
-    ans[low] <- bounds[if (lower.tail) 1L else 2L]
-    ans[high] <- bounds[if (lower.tail) 2L else 1L]
-    ans
-  }
+  low <- which(x == (if (log.p) -Inf else 0) & valid[id])
+  high <- which(x == (if (log.p) 0 else 1) & valid[id])
+  ans[low] <- (if (lower.tail) lower else upper)[low]
+  ans[high] <- (if (lower.tail) upper else lower)[high]
+  ans
+}
+
+# Log density at an attained moving endpoint (`side` 1 or 2) of a continuous law.
+ml_endpoint_log_density <- function(name, side, bounds, values, at) {
+  end <- bounds[side]
+  expr <- ml_law_metadata(name)$support$endpoint_log_density[[c("lower", "upper")[side]]]
+  if (!is.null(expr))
+    return(if (is.character(expr)) eval(parse(text = expr), c(values, list(x = end))) else expr)
+  ld <- at(end)
+  if (is.finite(ld)) return(ld)
+  # Smooth undeclared limits: extrapolate two nearby reference log
+  # densities to remove the first-order displacement error.
+  scale <- min(abs(bounds[2]-bounds[1]),
+               max(1, abs(unlist(values[names(values) %in% c("sd", "sigma", "scale")]))))
+  step <- max(scale * 1e-7, abs(end) * .Machine$double.eps * 2, .Machine$double.xmin)
+  direction <- if (side == 1L) 1 else -1
+  z <- end + direction * step
+  zz <- end + direction * step * 2
+  if (!(z > bounds[1] && z < bounds[2] && zz > bounds[1] && zz < bounds[2]))
+    stop("Cannot resolve the endpoint density within double precision.")
+  l1 <- at(z); l2 <- at(zz)
+  if (is.finite(l1) && is.finite(l2)) 2*l1-l2 else l1
 }
 
 # Inference requires an identified maximizer.

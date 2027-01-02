@@ -27,7 +27,7 @@ test_that("all 105 families build, evaluate, simulate and hold coefficients", {
       expect_equal(actual, expected, info = name)
       held <- stats::setNames(as.list(as.numeric(obj)), names(obj))
       fit <- do.call(fn, c(list(x = x), held))
-      density <- get(meta$density, mode = "function")
+      density <- ml_kernel(name, "d")
       ll <- sum(do.call(density, c(list(x), held, list(log = TRUE))))
       expect_equal(as.numeric(logLik(fit)), ll, info = name)
       expect_equal(attr(logLik(fit), "df"), 0L, info = name)
