@@ -38,7 +38,7 @@ Usual practice assumes $c^*=3.84$. The program finds out where that is true. The
 | Transformed gamma, Burr, ex-Gaussian, every parameter | finite | [written proof](../research/uniform-wilks/finiteness.md) |
 | Negative binomial with a free extra zero mass: size, success probability, parent mean | $\infty$ | same; the likelihood is bounded |
 | Student t with $\nu\ge1$ | 3.84 to 3.85, up to 4.02 for the 99% quantile | [written proof](../research/uniform-wilks/student-t.md) |
-| Gamma scale and mean at every $n$ | $5.99\,n/(n-1)$ | [written proof](../research/uniform-wilks/gamma-finite.md) |
+| Gamma scale and mean at every $n$ | $5.99\,n/(n-1)$ | [proved in Lean](../research/uniform-wilks/gamma-finite.md) |
 | Skew normal, mean and SD | 3.84 | [written proof](../research/uniform-wilks/skew-normal.md) |
 | Same, $\omega$ | 5.14 | same |
 | Same, $\xi$ and the slant | about 6.5 and 7.0 | same; the limits are proved, their quantiles simulated |
@@ -167,6 +167,7 @@ Newer TauCeti commits also have Poisson random measures on general spaces and th
 2. *Finite-sample results, done:* the [7.38 bound](../lean/Asymptotics/Uniform/ExpTail.lean) for closed one-parameter exponential families, and [Theorem 7 for $d=1$](../lean/Asymptotics/Uniform/Location.lean). Both hold at every $n$. A point mass at an end of the range is included as a truth; an end without an atom has no density and is not.
    *Theorem 27, done up to one step:* [any function of the parameters](../lean/Asymptotics/Uniform/AnyFunctionCutoff.lean), [Lemma 2](../lean/Asymptotics/Uniform/Visible.lean) and [Proposition 6](../lean/Asymptotics/Uniform/LevelSet.lean). (H1) is assumed as a coupling. It is constructed when the likelihood depends on the data through a [statistic that converges in law](../lean/Asymptotics/Uniform/AnyFunctionStatistic.lean). Deriving it from hypo-convergence in law in general is open. No family has been put in yet.
 3. *The first whole family, done:* the gamma with both parameters unknown, over every shape and scale. The smallest uniformly valid 95 percent cutoff is $2\log20$ for the [mean](../lean/Asymptotics/Uniform/GammaMean.lean) and the [scale](../lean/Asymptotics/Uniform/GammaScale.lean), and the $\chi^2_1$ quantile for the [shape](../lean/Asymptotics/Uniform/GammaShapeCutoff.lean). The limit laws between the corner and the regular case are not identified in Lean; the cutoffs need only tail bounds.
+   *At every sample size, done:* for $n\ge2$ the exact 95 percent cutoff is $2\log20\cdot n/(n-1)$, for the [mean](../lean/Asymptotics/Uniform/GammaFiniteLemma.lean) and the [scale](../lean/Asymptotics/Uniform/GammaFiniteScale.lean).
 4. *Theorem 26* with convergence on nets as a hypothesis, then Theorems 1 and 2 for the geometry.
 5. *Rows for concave likelihoods,* then Gompertz.
 6. *Moving edge laws,* then Theorem 9. Most of the survey's entries at $5.99$ rest on it or on rare counts.
