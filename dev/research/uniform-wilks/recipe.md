@@ -1,6 +1,6 @@
 # A recipe for any function of any family
 
-Part of [Uniform Wilks sets](README.md). [Simulation](check_recipe.py). Written 2027-01-02. Reviewed once by an independent AI agent, corrections included. [Families with a lost knee](#families-with-a-lost-knee) is not yet reviewed.
+Part of [Uniform Wilks sets](README.md). [Simulation](check_recipe.py). Written 2027-01-02. Reviewed once by an independent AI agent, corrections included.
 
 **Answer.** [Theorem 27](interest.md#any-function-one-limit-per-family) turns the cutoff of any function into geometry, once conditions (H1) to (H3) hold for the family. This chapter gives conditions that are easy to check and imply them. The recipe:
 
@@ -36,7 +36,7 @@ In a regular Gaussian type this gives $\chi^2_1$ and $3.84$ without an edge, and
 
 ## The regular type
 
-Write $s=\sqrt f$, and $\|\cdot\|$ for the norm of $L^2(\nu)$. The models $M_n$ may depend on $n$, as they do after a transformation that is not a symmetry. Near the truth $M_n$ consists of densities $f_{n,\theta}$ with $\theta\in\Theta_n$, and it may have any other members. The truths $\theta_n$ converge to $\theta_*\in\mathbb R^d$. Let $B$ be a closed ball around $\theta_*$ with $\Theta_n\cap B$ closed, convex and with interior points, and let $\sqrt n(\Theta_n-\theta_n)\to T$. A subsequence always has such a limit.
+Write $s=\sqrt f$, and $\|\cdot\|$ for the norm of $L^2(\nu)$. The models $M_n$ may depend on $n$, as they do after a transformation that is not a symmetry. Near the truth $M_n$ consists of densities $f_{n,\theta}$ with $\theta\in\Theta_n$, and it may have any other members. The truths $\theta_n$ converge to $\theta_*\in\mathbb R^d$. Let $B$ be a closed ball around $\theta_*$ with $\Theta_n\cap B$ closed, convex and containing a ball of a fixed radius, and let $\sqrt n(\Theta_n-\theta_n)\to T$. A subsequence always has such a limit.
 
 - **(A1) Smooth roots.** $|s_{n,\theta}(x)-s_{n,\theta'}(x)|\le|\theta-\theta'|\,G(x)$ on $\Theta_n\cap B$, with $\int G^2<\infty$. At each $\theta$ the root is differentiable in $\theta$ for almost every $x$, with gradient $\dot s_{n,\theta}$. If $\theta_n'\to\theta_*$, then $s_{n,\theta_n'}\to s_*$ and $\dot s_{n,\theta'_n}\to\dot s_*$ almost everywhere.
 - **(A2) Positive limit, information.** $s_*>0$ almost everywhere, and $I=4\int\dot s_*\dot s_*^\top$ is nonsingular.
@@ -141,7 +141,7 @@ Indeed $P(D>c)=e^{-c/2}\{p+(1-p)\}$: when $E_2/(1-p)$ is the larger term, $\frac
 
 Include the point masses at $t_0$. Let $p=P(t(X)\ne t_0)$ and $np_n\to\kappa\in[0,\infty)$, in the situation of (C2). Then (H1) to (H3) hold with $m=np\ge0$ and $\ell(m)=J\log(m/\kappa)-(m-\kappa)$, where $J$ is Poisson with mean $\kappa$. For $\kappa=0$ this is $-m$. If $nK''(\eta_n)\to\infty$, they hold with $x=\sqrt{nK''(\eta_n)}(\eta-\eta_n)$ and $\ell(x)=Zx-\frac12x^2$.
 
-*Proof.* By (C2) $nK''$ is bounded if and only if $np$ is, so the two cases cover all sequences, along subsequences. *Few counts.* All members with $np\le M$ have $p\to0$, so (C2) applies to them too. With probability tending to one $J$ observations have $t(X)=t_1$, and the rest $t_0$. The likelihood is then $(1-p)^{n-J}\{p(1+o(1))\}^J$ uniformly for $m$ bounded, which gives the limit. At $m=M$ large it is below the truth's with probability near one. It is concave in $\eta$, and $p$ is monotone in $\eta$, so this holds for all $m\ge M$.
+*Proof.* By (C2) $nK''$ is bounded if and only if $np$ is, so the two cases cover all sequences, along subsequences. *Few counts.* All members with $np\le M$ have $p\to0$. So $\eta$ tends to the same end, where $K''\to0$ as well, and (C2) applies to them too. With probability tending to one $J$ observations have $t(X)=t_1$, and the rest $t_0$. The likelihood is then $(1-p)^{n-J}\{p(1+o(1))\}^J$ uniformly for $m$ bounded, which gives the limit. At $m=M$ large it is below the truth's with probability near one. It is concave in $\eta$, and $p$ is monotone in $\eta$, so this holds for all $m\ge M$.
 *Many counts.* As a function of $x$ the log-likelihood is $Zx$ minus a convex function with second derivative $K''(\eta)/K''(\eta_n)$. By (C1) $\log K''$ changes by at most $C(1+2\sqrt{K''(\eta_n)})R/\sqrt{nK''(\eta_n)}\to0$ for $|x|\le R$. The same bound keeps $\eta$ inside the natural interval. So the ratio tends to one, the moment generating function of $Z$ tends to that of $N(0,1)$, and concavity gives (H3). $\square$
 
 So $c^*$ for a one-to-one function is the largest 95 percent quantile of the Poisson statistic, $6.185$ by [the computation for the Poisson mean](counts.md#one-parameter-families). It is valid for every other function.
@@ -225,7 +225,7 @@ The scale or index needs $3.84$ in the first three rows. The width and the SD of
 
 ### Families with a lost knee
 
-Not yet reviewed. The near-exponential edge is the [lost knee type](lost-knee.md#every-function-of-the-parameters), Theorem 33. The other limits are regular.
+The near-exponential edge is the [lost knee type](lost-knee.md#every-function-of-the-parameters), Theorem 33. The other limits are regular.
 
 **Corollary 3.** For `trgamma`, `invtrgamma`, `gengamma`, `burr`, `invburr` and `emg` with all three coefficients free, every sequence of truths has a subsequence under one of these types. Here $k=aw$ is the shape of [lost-knee.md](lost-knee.md#a-finite-cutoff), which is $1/Q^2$ for `gengamma`.
 
@@ -238,7 +238,7 @@ Not yet reviewed. The near-exponential edge is the [lost knee type](lost-knee.md
 | $k\to\infty$: Weibull, inverse Weibull | `burr`, `invburr` | regular, half-space in $\eta=1/k$ |
 | $k\to\infty$: normal | `emg` | regular, half-space in $b=\lambda^{-3}$ at fixed mean and variance |
 
-*Proof.* The [law closures](../law-closure/README.md) have no other edges except point masses. By Theorem 29 take logarithms and reflections, except for `emg`, and normalize by location and scale. If $k_0\to0$ use Theorem 33. For `gengamma` the members with the other sign of $Q$ are log-concave and stay at a positive distance from the shifted exponential, so Step 1 of Theorem 10 excludes them. If $k_0\to k_*\in(0,\infty]$ use Theorem 30.
+*Proof.* After location and scale only $k_0\in[0,\infty]$ is left, which is compact. So there are no other edges except point masses, in agreement with the [law closures](../law-closure/README.md). By Theorem 29 take logarithms and reflections, except for `emg`, and normalize by location and scale. If $k_0\to0$ use Theorem 33. For `gengamma` the members with the other sign of $Q$ are log-concave and stay at a positive distance from the shifted exponential, so Step 1 of Theorem 10 excludes them. If $k_0\to k_*\in(0,\infty]$ use Theorem 30.
 
 - *(A1), transformed gamma.* $Y=\varepsilon^{-1}\log(G_k/k)$ has $\log g_\varepsilon(y)=-y^2\psi(\varepsilon y)+\text{const}(\varepsilon)$ with $\psi(u)=(e^u-1-u)/u^2$. This is smooth through $\varepsilon=0$, and $\varepsilon=Q$ for `gengamma`. Here $|\psi'|\le C\psi$, and $y^2\psi(\varepsilon y)\ge c|y|-C$ locally uniformly. So the scores are at most $C(1+|y|)^4\{1+\psi(\varepsilon y)\}$, and times $\sqrt{g_\varepsilon}$ they are at most $Ce^{-c|y|}$, uniformly near each parameter.
 - *(A1), Burr.* With $y=e^t$ the density of $t$ is $y(1+\eta y)^{-1/\eta-1}$. The score for $\eta$ is at most $\frac12y^2+y$. For $\eta\le\eta_1$ the density is at most $y(1+\eta_1y)^{-1/\eta_1}$, which is enough if $\eta_1$ is small. For $\eta$ away from $0$ the scores are at most $C(1+|t|)$ against exponential tails.
@@ -255,7 +255,7 @@ Not yet reviewed. The near-exponential edge is the [lost knee type](lost-knee.md
 
 These hold over the whole family. Numbers above $4.23$ are [simulated](knee-cutoffs.md). The `emg` rate needs $3.84$. Any function needs at most the largest quantile of $\Lambda^{sw}_\mu+\chi^2_1$, which is not computed here and is above $7.81$.
 
-- *Why, in the regular types.* Native coefficients and quantiles are equivariant under the group, so only the shape matters, and they are smooth with nonzero gradient for $0<k<\infty$, and for `gengamma` at $Q=0$. This gives $\chi^2_1$. At the half-spaces $k$, the scale of all four and the power of the transformed gammas have gradients dominated by the edge coordinate. Their nulls are parallel to the face, which gives at most $\chi^2_1$. The Burr power varies along the face, so at most $4.23$. For `emg`, holding $\mu$ or $\sigma$ gives a ray in the face or a parallel plane, as in the [survey](survey.md#new-arguments), so $4.23$.
+- *Why, in the regular types.* Native coefficients and quantiles are equivariant under the group, so only the shape matters, and they are smooth with nonzero gradient for $0<k<\infty$, and for `gengamma` at $Q=0$. This gives $\chi^2_1$. At the half-spaces $k$, the scale of all four and the power of the transformed gammas have gradients dominated by the edge coordinate. For the transformed gammas the power is $1/w$ with $w=\sigma/\varepsilon$, where $\sigma$ is the limiting SD, and the log scale is $m-w\log k=m+2(\sigma/\varepsilon)\log\varepsilon$. Their nulls are parallel to the face, which gives at most $\chi^2_1$. The Burr power varies along the face, so at most $4.23$. For `emg`, holding $\mu$ or $\sigma$ gives a ray in the face or a parallel plane, as in the [survey](survey.md#new-arguments), so $4.23$.
 - *Quantiles.* At the knee the null is $\delta=0$. At a half-space $c(\rho)\le4.23$. At the normal limits, with $z$ the normal quantile, the scores are Hermite polynomials and
 $$|\rho|=\frac{|z^2-1|}{\sqrt{6+3z^2+(z^2-1)^2}}.$$
 - *The `emg` mean* has $\rho=0$ at the normal limit by [Proposition 5](interest.md#means-need-no-correction), and $\delta=0$ at the knee.
