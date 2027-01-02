@@ -63,6 +63,7 @@ The cutoffs are proved for all $m$. In the last row the values for $m\ge3$ are p
 20. [The cutoffs near the lost knee](knee-cutoffs.md): accurate values, and a proof that 5.99 is too small.
 21. [GB2 with a vanishing tail](gb2-knee.md): four lost parameters, a finite cutoff, and a nuisance parameter that makes the others easier.
 22. [The cutoff is a supremum over limit experiments](limits.md): the general statement behind the chapters, the condition it needs, and a model where it fails.
+23. [A recipe for any function of any family](recipe.md): easy conditions that put each limit of a family under one of a few types, and the families this completes. [Check](check_recipe.py).
 
 Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), [interest parameters and Gompertz](check_interest.py), [survey](check_face_survey.py) and its [correlations](survey.py), [GB2](check_gb2.py), [counts](check_counts.py), [gamma](check_gamma.py), [Lomax and location models](check_lomax.py), [vanishing index](check_index.py), [knee width](check_knee.py), [generalized Pareto](check_generalized_pareto.py), [finiteness](check_finiteness.py), [skew normal](check_skew_normal.py), [count families](check_count_cutoffs.py), [Student t](check_student_t.py), [gamma at every n](check_gamma_finite.py), [knee cutoffs](check_knee_cutoffs.py), [GB2 with a vanishing tail](check_gb2_knee.py) and [limit experiments](check_limits.py), each under about two minutes by default.
 
