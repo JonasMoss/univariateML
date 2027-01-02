@@ -28,7 +28,7 @@ This is Step 2 of `dev/research/uniform-wilks/gamma-finite.md`.
 ## Deviations
 
 * `mean_tail_of_growth` and `mean_coverage_of_growth` are conditional on Lemma 1 of the chapter.
-  `mean_tail` and `mean_coverage` in `GammaFiniteLemma` remove the condition.
+  `finite_mean_tail` and `finite_mean_coverage` in `GammaFiniteLemma` remove the condition.
 * The density of `H` is not computed. `lintegral_ratio` shows that it is a nonincreasing function
   times `exp (-n a x)`, by splitting at `mean x = μ` and changing variables on each side.
 -/

@@ -15,8 +15,8 @@ Let `K = refVolume n` and let `s = cost` be the negative maximal profile, with d
 
 * `logRatioGrowth`: for `n ≥ 2`, `K w exp (- (n - 1) s w)` is nondecreasing. This is Lemma 1 of the
   chapter.
-* `mean_tail`, `mean_coverage`, `isLeast_cutoff_mean`: the consequences for the mean, for every
-  sample size `n ≥ 2` and every truth, without any hypothesis.
+* `finite_mean_tail`, `finite_mean_coverage`, `isLeast_finiteCutoff_mean`: the consequences for
+  the mean, for every sample size `n ≥ 2` and every truth, without any hypothesis.
 
 For `n ≥ 3` it is enough that `h = K' / K` exceeds `(n - 1) shape`. Suppose that `h w` first meets
 `(n - 1) shape (w + ε)` at `w₀`. Up to `w₀` the ratio of `K` to `exp ((n - 1) s (· + ε))` increases,
@@ -562,20 +562,20 @@ theorem logRatioGrowth (hn : 2 ≤ n) : LogRatioGrowth n := by
 
 /-- **The mean at every sample size.** For `n ≥ 2` gamma observations, every truth and every
 `c ≥ 0`, `P (D > c) ≤ exp (-c (n - 1) / (2 n))`. -/
-theorem mean_tail (hn : 2 ≤ n) (p : Truth) {c : ℝ} (hc : 0 ≤ c) :
+theorem finite_mean_tail (hn : 2 ≤ n) (p : Truth) {c : ℝ} (hc : 0 ≤ c) :
     sampleLaw n p {x | ENNReal.ofReal c < stat (fun q ↦ q.1 * q.2) n p x} ≤
       ENNReal.ofReal (Real.exp (-c * (n - 1) / (2 * n))) :=
   mean_tail_of_growth (logRatioGrowth hn) hn p hc
 
 /-- **Coverage for the mean.** The likelihood ratio set with cutoff `2 log 20 n / (n - 1)` covers
 the mean with probability at least `0.95`, for every truth and every `n ≥ 2`. -/
-theorem mean_coverage (hn : 2 ≤ n) (p : Truth) : 0.95 ≤ (sampleLaw n p).real
+theorem finite_mean_coverage (hn : 2 ≤ n) (p : Truth) : 0.95 ≤ (sampleLaw n p).real
     {x | p.1.1 * p.1.2 ∈ wilksSet (fun q ↦ q.1 * q.2) (finiteCutoff n) x} :=
   mean_coverage_of_growth (logRatioGrowth hn) hn p
 
 /-- **The exact cutoff for the mean.** At sample size `n ≥ 2` the smallest cutoff whose rejection
 probability is at most `1 / 20` for every truth is `2 log 20 n / (n - 1)`. -/
-theorem isLeast_cutoff_mean (hn : 2 ≤ n) :
+theorem isLeast_finiteCutoff_mean (hn : 2 ≤ n) :
     IsLeast (validCutoffs (fun q ↦ q.1 * q.2) n) (ENNReal.ofReal (finiteCutoff n)) :=
   isLeast_cutoff_mean_of_growth (logRatioGrowth hn) hn
 
