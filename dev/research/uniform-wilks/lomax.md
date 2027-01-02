@@ -94,39 +94,39 @@ Near the exponential the sets are conservative. There the limit law is a half-ha
 
 ## Every function
 
-Added 2027-01-02, not reviewed. By [Theorem 28](vanishing-index.md#every-function-of-the-parameters), with $s=\log\sigma$, and by Case 2, the conditions of [Theorem 27](interest.md#any-function-one-limit-per-family) hold for every sequence of truths. In Case 2 the limits are regular with at most one face. So the cutoff of any function follows from its level sets.
+Added and reviewed 2027-01-02. By [Theorem 28](vanishing-index.md#every-function-of-the-parameters), with $s=\log\sigma$, and by Case 2, the conditions of [Theorem 27](interest.md#any-function-one-limit-per-family) hold for every sequence of truths. In Case 2 the limits are regular with at most one face. So the cutoff of any function follows from its level sets.
 
 | Function | Cutoff | Where it binds |
 |---|---:|---|
-| index, and the mean | $3.84$ | every fixed $a$ |
+| index, and the mean | $3.84$ | every fixed $a$; for the mean every fixed $a>1$ |
 | scale | $5.99$ | $na\to0$ |
 | $p$-quantile, $p$ fixed | $c(\rho_p)$: $3.84$ for the median, $3.86$ at 99%, $3.95$ at 99.9% | the exponential face |
 | $P(X>x_0)$ at a fixed $x_0$ | at least $6.06$, by quadrature | $na\to0$ |
 | any function, or both parameters | $7.81$ | $na\to0$ |
 
-- *Quantiles.* Put $t=-\log(1-p)$. Then $\log q_p=s+t/a+\log(1-e^{-t/a})$, so $s$ has slope about $t/a$ in $\log a$ as $a\to0$. Hence $\tau=\infty$, the null is $\delta=0$, and $D\to\chi^2_1$. At a fixed index the limit is regular and again $\chi^2_1$. At the exponential face $\log P(X>x)=-\eta x+\eta\xi x^2/2+\dots$ gives the gradient $(-t,t^2/2)$ in $(\eta,\xi)$, and the information is $\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$. So
+- *Quantiles.* Put $t=-\log(1-p)$. Then $\log q_p=s+t/a+\log(1-e^{-t/a})$, so $s$ has slope about $t/a$ in $\log a$ as $a\to0$. Hence $\tau=\kappa=\infty$, the null is $\delta=0$ whatever the limit of $na$, and $D\to\chi^2_1$. At a fixed index the limit is regular and again $\chi^2_1$. At the exponential face $\log P(X>x)=-\eta x+\eta\xi x^2/2+\dots$ gives the gradient $(-t,t^2/2)$ in $(\eta,\xi)$, and the information is $\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$. So
 $$\rho_p=\frac{t/2-1}{\sqrt{1+(1-t/2)^2}},$$
 which up to sign is the value for the [Gompertz](interest.md#quantiles). By [Theorem 2](criterion.md#case-2-one-smooth-face) the cutoff is $c(\rho_p)$, below $4.23$.
 - *The mean* is $\sigma/(a-1)$ for $a>1$ and infinite otherwise. This edge is harmless. Let $a_0>1$, $\epsilon=a_0-1$, and use $h=\sqrt n(a-a_0)$ and $y=\sqrt n\,s$. The level set is $h=\epsilon\sqrt n(e^{y/\sqrt n}-1)=\epsilon y\,(1+o(1))$ on bounded sets, a line in the limit even when $\epsilon\to0$. So $D\to\chi^2_1$.
   As $a_0\to\infty$ the mean is $1/(\eta-\xi)$ with gradient proportional to $(-1,1)$, and $\rho=0$. So $D$ is at most $\chi^2_1$ by [Theorem 1](criterion.md#case-1-no-correction).
   If the true mean is infinite, the null is $\{a\le1\}$. In the limit it is the whole plane, or a half-plane that contains the truth, and $D$ is again at most $\chi^2_1$.
-- *Tail probabilities.* $P(X>x_0)=(1+x_0/\sigma)^{-a}$. With $u=\log(x_0/\sigma_0)\to\infty$ the slope is $u$, so $\tau=\lim\sqrt n\,a_0u$ can be any number. The worst line has the cutoff $6.06$. We have not searched the limits with $0<\lambda_*<\infty$, which here are not the gamma's. At most $7.81$ is needed.
-- *Everything.* Away from the corner both parameters together need at most $\chi^2_2$.
+- *Tail probabilities.* $P(X>x_0)=(1+x_0/\sigma)^{-a}$. With $u=\log(x_0/\sigma_0)\to\infty$ the slope is $u$, so $\tau=\lim\sqrt n\,a_0u$ can be any number. As $na_0\to0$ the worst line has the cutoff $6.06$. In [simulations of the Poisson limits](check_lomax.py) with $na_0\to\lambda_*$ between $.01$ and $3$ the size of $6.06$ stays below 5 percent and falls with $\lambda_*$. That $6.06$ is enough is not proved. At most $7.81$ is needed.
+- *Everything.* If $na_0\to\infty$, in particular for every index bounded below, both parameters together need at most $\chi^2_2$. For bounded $na_0$ they need more: in the limit $5.99$ has size .11 for $na_0=.01$, .07 for $.5$ and .055 for $3$.
 
-[Full fits](check_lomax.py) with $n=200$, 3000 samples per row, 95 percent points (the standard error is about $.15$, and $.2$ or more in the corner for the last two columns):
+[Full fits](check_lomax.py) with $n=200$, 95 percent points (12,000 samples in the first row, 3000 in the others; the standard error is about $.15$, less in the first row):
 
-| True index | median | 99% quantile | mean | both parameters |
-|---:|---:|---:|---:|---:|
-| $.01/n$ | 3.87 | 3.81 | | 8.01 |
-| $1/n$ | 3.95 | 3.91 | | 6.28 |
-| 1 | 3.96 | 3.81 | 2.77 | 6.19 |
-| 1.02 | 3.75 | 3.95 | 4.02 | 5.80 |
-| 1.2 | 3.73 | 3.81 | 3.78 | 5.85 |
-| 2 | 3.84 | 3.88 | 3.99 | 6.10 |
-| 10 | 3.58 | 3.50 | 3.83 | 5.41 |
-| 40 | 3.75 | 3.07 | 3.71 | 4.90 |
+| True index | median | 99% quantile | both parameters | mean | $P(X>x_0)$, $\tau=1$ |
+|---:|---:|---:|---:|---:|---:|
+| $.01/n$ | 3.98 | 3.94 | 7.95 |  | 5.89 |
+| $1/n$ | 3.91 | 3.90 | 6.26 |  | 4.38 |
+| 1 | 3.84 | 3.88 | 6.28 | 2.85 | |
+| 1.02 | 3.92 | 3.88 | 5.81 | 3.93 | |
+| 1.2 | 3.65 | 3.73 | 5.75 | 3.73 | |
+| 2 | 3.85 | 3.82 | 6.08 | 3.97 | |
+| 10 | 3.47 | 3.56 | 5.39 | 3.63 | |
+| 40 | 3.49 | 3.11 | 4.87 | 3.69 | |
 
-For $P(X>x_0)$ with $\tau=1$ and $na_0=.01$, 16,800 samples give $5.95$, with standard error about $.07$. The size of $3.84$ is 13.8 percent there.
+The values $3.86$ and $3.95$ for quantiles come from quadrature of the limit. The fits do not confirm them: for a large index convergence is slow, and the finite-sample values lie below the limit.
 
 ## What is left
 

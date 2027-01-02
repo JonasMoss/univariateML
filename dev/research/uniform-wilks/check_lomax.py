@@ -1,6 +1,7 @@
 """Numerical checks for location.md and lomax.md: the log-concave location bound and full Lomax fits.
 
-About a minute on four cores. With the argument functions: quantiles, the mean and a tail probability, also about a minute.
+About a minute on four cores. With the argument functions: quantiles, the mean and a tail probability
+(add a sample count to change it; 3000 takes two minutes). With the argument poisson: Theorem 28's limit for bounded n * index.
 """
 import sys
 from multiprocessing import Pool
@@ -121,9 +122,58 @@ def functions(n=200, reps=600, parts=4):
         assert D.min() > -1e-3
 
 
+def concave_max(f, lo, hi, steps=70):
+    """Maxima of a batch of concave functions by ternary search."""
+    for _ in range(steps):
+        a, b = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+        left = f(a) > f(b)
+        lo, hi = np.where(left, lo, a), np.where(left, b, hi)
+    return f((lo + hi) / 2)
+
+
+def poisson_job(arg):
+    """Limit statistics for n * index = lam: the point null, and the nulls x = (tau / lam) delta."""
+    lam, taus, reps, seed = arg
+    rng = np.random.default_rng(seed)
+    top = 30 + 40 / lam                                   # points of intensity lam / (1 + exp(-z)) up to top
+    mass = softplus(top)
+    counts = rng.poisson(lam * mass, reps)
+    e = mass * rng.random((reps, counts.max()))
+    z = e + np.log(-np.expm1(-e))                         # inverse of softplus
+    z[np.arange(z.shape[1]) >= counts[:, None]] = np.inf  # padding: no contribution
+    base = softplus(-z).sum(1)
+    limit = lambda x: lam * x - softplus(x[:, None] - z).sum(1) + base
+    G = rng.standard_normal(reps)
+    full = G ** 2 / 2 + concave_max(limit, np.full(reps, -40 - 10 / lam), np.full(reps, top))
+    out = [full]
+    for tau in taus:
+        line = lambda d: G * d - d ** 2 / 2 + limit(tau / lam * d)
+        out.append(full - concave_max(line, np.full(reps, -12.0), np.full(reps, 12.0)))
+    return 2 * np.array(out).T
+
+
+def poisson(reps=8000, parts=8, taus=(0.3, 1.0, 1.5)):
+    lams = (0.01, 0.1, 0.5, 1.0, 3.0)
+    with Pool(4) as pool:
+        res = pool.map(poisson_job, [(lam, taus, reps // parts, 100 * i + j)
+                                     for i, lam in enumerate(lams) for j in range(parts)], chunksize=1)
+    print(f"limits, {reps} draws: size of 5.99 for both parameters, then of 6.06 for the lines tau = {taus}")
+    for i, lam in enumerate(lams):
+        D = np.concatenate(res[parts * i:parts * (i + 1)])
+        size = (D[:, 1:] > 6.06).mean(0)
+        print(f"n*index={lam:<5g}", f"{(D[:, 0] > CRIT2).mean():.4f}", " ".join(f"{x:.4f}" for x in size))
+        assert D.min() > -1e-6 and size.max() < 0.05 + 4 * np.sqrt(0.0475 / reps)
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["functions"]:
         functions()
+        sys.exit()
+    if sys.argv[1:2] == ["functions"]:
+        functions(reps=int(sys.argv[2]))
+        sys.exit()
+    if sys.argv[1:] == ["poisson"]:
+        poisson()
         sys.exit()
     rng = np.random.default_rng(20270101)
     worst = 0.0
