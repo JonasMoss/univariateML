@@ -5,15 +5,15 @@ test_that("gk distinguishes spikes and conditional candidates", {
   expect_error(mlgk(x, sigma = 0), "sigma")
   expect_error(mlgk(x, k = -.1), "k")
   expect_error(mlgk(x, g = .35, k = .2, iterlim = 1), "converge|iterlim")
+  # The interior peak lies below the likelihood at a growing skew.
+  expect_error(mlgk(x, k = .2), "unresolved")
+  x <- c(qnorm(ppoints(30)), 3)
   f <- mlgk(x, k = .2)
   expect_false(attr(f, "certified"))
   expect_true(is.na(attr(f, "unique")))
   expect_identical(attr(f, "fixed"), "k")
   expect_equal(attr(logLik(f), "df"), 3)
   expect_equal(as.numeric(logLik(f)), sum(dml(x, f, log = TRUE)), tolerance = 1e-11)
-  expect_equal(f[["mu"]], 0.38890557879972354, tolerance = 1e-10)
-  expect_equal(f[["sigma"]], 1.9765566851171248, tolerance = 1e-10)
-  expect_equal(f[["g"]], 0.4119194561730548, tolerance = 1e-10)
   expect_error(mlgk(rep(1, 3), sigma = 1, k = .2), "not attained")
 })
 

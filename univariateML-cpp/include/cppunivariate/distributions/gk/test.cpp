@@ -70,15 +70,22 @@ TEST_CASE("gk: conditional reference, reflection, stops and controls") {
   REQUIRE(n.status==c::GkStatus::Ok);
   CHECK(n.logLik==c::norm_mle(x).logLik);
   CHECK(c::outcome(n).certified);
-  // The independent symbolic reference solves the score at 50 digits.
-  const auto a=c::gk_mle(x,NAN,NAN,NAN,.2);
+  // An independent solution of the score at 50 digits gives a local peak at
+  // -16.05401. A skew of a million with the median next to 0.25 does better.
+  const double peak=-16.054010447346183;
+  double at_peak=0;
+  for (double y:v) at_peak+=c::distributions::dgk(y,0.38890557879972354,1.9765566851171248,
+                                                 0.4119194561730548,.2,true);
+  CHECK(at_peak==doctest::Approx(peak).epsilon(1e-12));
+  const auto far=c::g_transform::shoulder({v.begin(),v.end()},{{NAN,NAN,NAN,.2}},true,1e6);
+  CHECK(7*double(far.value)>peak+.05);
+  CHECK(c::gk_mle(x,NAN,NAN,NAN,.2).status==c::GkStatus::Unresolved);
+  // A longer sample keeps its interior maximum. Reflect and rescale it.
+  const auto golden=mltest::load_distribution_golden("gk");
+  const auto a=c::gk_mle(mltest::as_span(golden.data),NAN,NAN,NAN,.2);
   REQUIRE(a.status==c::GkStatus::Ok);
-  CHECK(a.mu==doctest::Approx(0.38890557879972354).epsilon(1e-11));
-  CHECK(a.sigma==doctest::Approx(1.9765566851171248).epsilon(1e-11));
-  CHECK(a.g==doctest::Approx(0.4119194561730548).epsilon(1e-11));
-  CHECK(a.logLik==doctest::Approx(-16.054010447346183).epsilon(1e-11));
   std::vector<double> mirrored;
-  for (double y:v) mirrored.push_back(10-8*y);
+  for (double y:golden.data) mirrored.push_back(10-8*y);
   const auto b=c::gk_mle(mltest::as_span(mirrored),NAN,NAN,NAN,.2);
   REQUIRE(b.status==c::GkStatus::Ok);
   CHECK(b.mu==doctest::Approx(10-8*a.mu).epsilon(1e-10));
@@ -121,9 +128,4 @@ TEST_CASE("gk: small samples with the maximum at a large skew") {
   const auto b=c::gk_mle(mltest::as_span(tie),NAN,NAN,NAN,.2);
   REQUIRE(b.status==c::GkStatus::Ok);
   CHECK(b.logLik==doctest::Approx(5.3051127322203).epsilon(1e-9));
-  // Here the likelihood keeps rising with the skew.
-  const std::vector<double> rising{-1.9,-.4,-.1,.2,.3,.9,1.2};
-  const auto r=c::gk_mle(mltest::as_span(rising),NAN,NAN,NAN,.2);
-  const auto far=c::g_transform::shoulder({-1.9,-.4,-.1,.2,.3,.9,1.2},{{NAN,NAN,NAN,.2}},true,1e6);
-  if (r.status==c::GkStatus::Ok) CHECK(r.logLik>=7*double(far.value)-1e-9);
 }
