@@ -191,12 +191,28 @@ def gamma_fits(c, n=400, lam=.01, reps=40000):
     return [2 * (full - v) for v in (best(level(np.log(.5))), best(level(-c / np.sqrt(n))), loglik(a0, 0.0))]
 
 
+def slanted_finite(lam, c, size=300000):
+    """Cutoff for the null x = -c d / lam when n a tends to lam."""
+    rng = np.random.default_rng(11)
+    z, logr = rng.standard_normal(size), np.log(rng.gamma(lam + 1, size=size)) + np.log(rng.random(size)) / lam - np.log(lam)
+    def null(d):
+        v = logr + c * d / lam
+        return 2 * z * d - d * d - 2 * lam * (np.expm1(np.minimum(v, 600)) - v)
+    lo, hi, g = np.full(size, -12.0), np.full(size, 12.0), (np.sqrt(5) - 1) / 2
+    for _ in range(40):
+        p, q = hi - g * (hi - lo), lo + g * (hi - lo)
+        left = null(p) > null(q)
+        lo, hi = np.where(left, lo, p), np.where(left, q, hi)
+    return np.quantile(z * z - null((lo + hi) / 2), .95)
+
+
 def gamma_corner():
     cs = np.exp(np.linspace(np.log(.05), np.log(20), 40))
     cut = [brentq(lambda t: slanted(c, t) - .05, 3, 8) for c in cs]
     j = int(np.argmax(cut))
     print(f"gamma corner, null x = -c d: cutoff {cut[0]:.3f} at c=.05, {cut[-1]:.3f} at c=20, largest {cut[j]:.3f} at c={cs[j]:.2f}")
     print(f"   size of 5.99 there {slanted(cs[j], chi2.ppf(.95, 2)):.4f}")
+    print('   null x = -c d / lam at n a = lam, c=1:', *(f'{lam}: {slanted_finite(lam, 1.0):.2f}' for lam in (.01, .1, 1)))
     for name, d in zip(("median", "P(X > x0), c=1", "both parameters"), gamma_fits(1.0)):
         print(f"   full fits n=400, n a=.01, {name:16s} 95% {np.quantile(d, .95):.2f}  size of 3.84 {np.mean(d > 3.8415):.3f}")
     assert 5.99 < max(cut) < 7.81

@@ -24,7 +24,7 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | [Negative binomial](counts.md), both parameters free | mean: at least 5.99, and enough by proof plus computation. Size and success probability: at least 6.185 |
 | [Student t](student-t.md), degrees of freedom at least 1 | 3.84 for $\mu$, $\nu$ and the SD, 3.85 for $\sigma$, 4.02 for the 99% quantile |
 | Same, no lower bound on the degrees of freedom | infinite for every parameter if the location is free; $\nu\ge1/(n-1)$ is the exact threshold |
-| Gamma, other functions, as $n\to\infty$ | 3.84 for a fixed quantile, at least 6.06 for $P(X>x_0)$, [7.81 for everything at once](interest.md#the-gamma) |
+| Gamma, other functions, as $n\to\infty$ | 3.84 for a fixed quantile, 6.06 for $P(X>x_0)$ (computed), [7.81 for everything at once](interest.md#the-gamma) |
 | Gamma scale and mean at sample size $n$ | [exactly](gamma-finite.md) $5.99\,n/(n-1)$ |
 | The vanishing index with an unknown knee width | finite near that edge, [proved](lost-knee.md#a-finite-cutoff) for three families; 6.4 to 7.0 for one parameter and 8.4 to 8.5 for the scale and the width together, [by simulation](knee-cutoffs.md) |
 | [GB2 with a vanishing tail](gb2-knee.md), all four parameters free, the other shape bounded below | finite near that edge; at least 7.81 for the scale, the power and that shape together, and 9.49 for all four |
@@ -67,7 +67,7 @@ Checks: [faces](check_faces.py), [truncated normal](check_truncated_normal.py), 
 
 ## Status
 
-The proofs are written. In Lean are Lemma 1 of chapter 22, the 7.38 bound of chapter 8 and the tail bound of Theorem 7 for one dimension, see the [plan](../../roadmap/2027-01-01-uniform-inference.md#lean). Chapters 1 to 6 and 9 to 21 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Chapter 22 has too; its review found two false side statements, now corrected. The sorting in chapter 7 has been reviewed too; two conclusions were false and are corrected. Proposition D in chapter 2, Theorem 27 in chapter 3 and chapter 8 are newer and unreviewed.
+The proofs are written. In Lean are Lemma 1 of chapter 22, the 7.38 bound of chapter 8 and the tail bound of Theorem 7 for one dimension, see the [plan](../../roadmap/2027-01-01-uniform-inference.md#lean). Chapters 1 to 6 and 9 to 21 have been through one review by independent AI agents. They found no false theorem, and their corrections to the surrounding text are included. No person has reviewed the proofs. Chapter 22 has too; its review found two false side statements, now corrected. The sorting in chapter 7 has been reviewed too; two conclusions were false and are corrected. Theorem 27 in chapter 3 has been reviewed: the theorem stands, and its introduction claimed too much and is corrected. Proposition D in chapter 2 and chapter 8 are newer and unreviewed.
 Chapter 6 on GB2 assumes its limit experiment. The numbers are checked by quadrature and simulation.
 
 ## Open
@@ -78,7 +78,7 @@ Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 - The 15 families the [survey](survey.md) leaves undecided, and the 7 it places by analogy only.
 - Cutoffs that use the estimated information matrix and distances, compared with the constant above.
 - More families over their whole parameter space. Gompertz, the gamma, the Lomax, the generalized Pareto, the skew normal and the Student t with at least one degree of freedom are done; log-concavity in linear coordinates makes the next ones easiest.
-- The conditions of [Theorem 27](interest.md#any-function-one-limit-per-family) for families other than the gamma, and whether 6.06 is enough for a tail probability of the gamma.
+- The conditions of [Theorem 27](interest.md#any-function-one-limit-per-family) for families other than the gamma, and a proof that 6.06 is enough for a tail probability of the gamma.
 - Estimated truncation bounds.
 
 ## Prior work
