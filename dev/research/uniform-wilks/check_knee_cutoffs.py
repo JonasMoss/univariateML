@@ -15,6 +15,7 @@ import numpy as np
 from scipy.integrate import quad
 from scipy.optimize import brentq, minimize_scalar
 from scipy.special import exp1, expit, gammaln, log_ndtr, ndtr
+from scipy.stats import chi2
 
 FAMILIES = ("transformed gamma", "Burr", "ex-Gaussian")
 KAPPA = (np.euler_gamma, 0.0, 0.0)
@@ -347,7 +348,8 @@ def maximum(x, y, se, window, rng):
     """Cubic fit near the top of a curve: maximum, its standard error, argmax and its standard error."""
     near = np.flatnonzero(y > y.max() - window)
     s = slice(near[0], near[-1] + 1)
-    x, y, se = x[s] - x.mean(), y[s], se[s]
+    middle = x.mean()
+    x, y, se = x[s] - middle, y[s], se[s]
     design = np.vander(x, 4) / se[:, None]
     solve = np.linalg.pinv(design)
     grid = np.linspace(x[0], x[-1], 2001)
@@ -356,7 +358,61 @@ def maximum(x, y, se, window, rng):
     boot = (basis @ (fit[:, None] + solve @ rng.standard_normal((len(x), 400)))).T
     chi = (((np.vander(x, 4) @ fit - y) / se) ** 2).sum()
     curve = basis @ fit
-    return curve.max(), boot.max(1).std(), grid[curve.argmax()], grid[boot.argmax(1)].std(), chi, len(x) - 4
+    return curve.max(), boot.max(1).std(), grid[curve.argmax()] + middle, grid[boot.argmax(1)].std(), chi, len(x) - 4
+
+
+# Nulls of lost-knee.md at the values zeta / mu and t / mu. The width null is the limit at the left end.
+ZETA = ((-1.5, -1, -0.5, 0, 0.5, 2), (-4, -2, -1, 0, 0.5, 2), (-3, -2, -1, 0, 0.5, 2))
+T = ((0.05, 0.2, 0.5, 1, 3), (1.02, 1.25, 1.5, 3))
+ANGLES = np.arange(1, 12) * np.pi / 12
+
+
+def cell(job):
+    """95% quantiles at one mu and their standard errors. Every cell and kind has its own random numbers."""
+    f, mu, kind, n = job
+    seed = int(np.random.SeedSequence([f, round(1000 * mu), ("main", "tail", "mean", "slanted", "linear").index(kind)]).generate_state(1, np.uint64)[0])
+    line = (1, KAPPA[f])                                    # S + kappa (W - mu) = 0
+    extra = 0
+    if kind == "main":
+        D = nulls(f, mu, n, seed, [line, (0, 1)])
+    elif kind == "linear":
+        D = nulls(f, mu, n, seed, [(np.cos(a), np.sin(a)) for a in ANGLES])[:, 1:]
+    elif kind == "slanted":                                 # change of the quantile from c = 0, as a change of the size there
+        from engine import slanted
+        D = nulls(f, mu, n, seed, [line])[:, 1]
+        t, P = profiles(f, mu, n, seed, np.array(line) / np.hypot(*line))
+        q = np.quantile(D, 0.95)
+        density = (np.mean(D > q - 0.3) - np.mean(D > q + 0.3)) / 0.6
+        gain = np.array([slanted(t, P, np.hypot(*line) / c, q) - (D > q) for c in (0.1, 0.3, 0.6, 1)]) / density
+        return mu, np.c_[gain.mean(1), gain.std(1) / np.sqrt(n)]
+    else:
+        D = curves(f, mu, n, seed, *((tail_curve, mu * np.array(ZETA[f])) if kind == "tail" else (mean_curve, mu * np.array(T[f]))))[:, 1:]
+    out = []
+    for i, x in enumerate(D.T):
+        if kind == "main" and i == 0:                       # all three parameters: add an independent chi2_1
+            g = lambda c: chi2.sf(c - x, 1)
+            c = brentq(lambda c: g(c).mean() - 0.05, 4, 20)
+            out.append((c, g(c).std() / np.sqrt(n) / ((g(c - 0.1) - g(c + 0.1)).mean() / 0.2)))
+        else:
+            c = np.quantile(x, 0.95)
+            out.append((c, np.sqrt(0.0475 / n) / max((np.mean(x > c - 0.3) - np.mean(x > c + 0.3)) / 0.6, 1e-9)))
+    return mu, np.array(out)
+
+
+def functions(pool, f, kind):
+    """Worst case over mu for the nulls of lost-knee.md: a cubic through the top of each quantile curve."""
+    if kind == "slanted":
+        for mu, q in pool.map(cell, [(f, mu, kind, 10000) for mu in (0.0, 1.0, *((3.0, 4.0, 5.0), (1.5, 2.0, 2.5), (3.0, 3.5, 4.0))[f])]):
+            print(f"{FAMILIES[f]} mu {mu}: change at c = .1, .3, .6, 1:", " ".join("%+.3f (%.3f)" % tuple(x) for x in q), flush=True)
+        return
+    names = {"main": ("all three", "S + kappa (W - mu) = 0", "width"), "tail": [f"tail, zeta / mu = {v}" for v in ZETA[f]],
+             "mean": [f"mean, t / mu = {v}" for v in T[min(f, 1)]], "linear": [f"linear, angle {a:.2f}" for a in ANGLES]}[kind]
+    mus = np.arange(0.5, (12.1, 7.6, 12.1)[f], 0.5)
+    rows = list(pool.map(cell, [(f, mu, kind, {"main": 50000, "linear": 10000}.get(kind, 20000)) for mu in mus]))
+    q, rng = np.array([r[1] for r in rows]), np.random.default_rng(1)
+    for i, name in enumerate(names):
+        a = maximum(mus, q[:, i, 0], q[:, i, 1], 0.45, rng)
+        print(f"{FAMILIES[f]:18s} {name}: {a[0]:.3f} ({a[1]:.3f}) at mu {a[2]:.2f}, fit chi2 {a[4]:.1f} on {a[5]}; largest cell {q[:, i, 0].max():.2f}", flush=True)
 
 
 def estimate(pool, path):
@@ -378,17 +434,19 @@ def estimate(pool, path):
                 quantile.append((c, np.sqrt(0.0475 / n) / density))
                 size.append([(100 * p, 100 * np.sqrt(p * (1 - p) / n)) for p in (np.mean(o > 3.8415), np.mean(o > 5.9915))])
             quantile, size = np.array(quantile), np.array(size)
-            m = mus.mean()
             a = maximum(mus, quantile[:, 0], quantile[:, 1], 0.45, rng)
             b = maximum(mus, size[:, 0, 0], size[:, 0, 1], 3, rng)
             c = maximum(mus, size[:, 1, 0], size[:, 1, 1], 0.8, rng)
-            print(f"{FAMILIES[f]:18s} {name}: quantile {a[0]:.3f} ({a[1]:.3f}) at mu {a[2]+m:.2f} ({a[3]:.2f}), "
+            print(f"{FAMILIES[f]:18s} {name}: quantile {a[0]:.3f} ({a[1]:.3f}) at mu {a[2]:.2f} ({a[3]:.2f}), "
                   f"fit chi2 {a[4]:.1f} on {a[5]}; size of 3.84 {b[0]:.1f} ({b[1]:.1f}), of 5.99 {c[0]:.2f} ({c[1]:.2f})", flush=True)
 
 
 if __name__ == "__main__":
     path = library()
-    with ProcessPoolExecutor(4) as pool:
+    with ProcessPoolExecutor(2) as pool:
+        if "--functions" in sys.argv:
+            functions(pool, int(sys.argv[-2]), sys.argv[-1])
+            sys.exit()
         if "--estimate" in sys.argv:
             estimate(pool, path)
             sys.exit()
