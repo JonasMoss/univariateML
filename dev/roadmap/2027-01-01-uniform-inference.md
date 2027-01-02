@@ -114,6 +114,50 @@ Next: pivotal families with the lognormal and Weibull means, zero-modified famil
 - *Simulated cutoffs.* Whether simulating $D$ under each null value (a test-inversion bootstrap) has uniform coverage. It can fail where a nuisance parameter is near an edge.
 - *Cutoffs that depend on the data*, such as $c(\hat\rho)$.
 
+## Lean
+
+Scoped 2027-01-02 by reading the statements in our library, the vendored libraries and Mathlib at our pin. Nothing here is formalized or compiled yet.
+
+**The main gap.** `Asymptotics` proves limits at a *fixed* truth. Uniform coverage needs truths that move with $n$. `IIDSample P ν` is fine, since $P$ and $\nu$ may differ for each $n$, but the local theorems fix one pair.
+Outside the families only 13 files work with rows, mostly in [Uniform](../lean/Asymptotics/Uniform). They give a [row central limit theorem](../lean/Asymptotics/Uniform/CLT.lean), [coverage over compact parameter sets](../lean/Asymptotics/Uniform/Coverage.lean)
+and likelihood ratio limits for regular exponential families and the Poisson with its mean in a compact subset of $(0,\infty)$. They stop short of every edge in this programme.
+
+**What is there and what is missing**
+
+| Needed | Have | Missing |
+|---|---|---|
+| Cutoff as a supremum over limit laws (Lemma 1) | probability laws on a compact space are compact (Mathlib); portmanteau | definitions of size, validity and $c^*$, with $D\in[0,\infty]$; the lemma |
+| Limits are limit experiments (Theorem 26) | finite-dimensional convergence tools | converging together in $[0,\infty]$; the nets. With convergence on the nets assumed this is short |
+| Proposition 1, the Gaussian and Poisson form | Lindeberg for rows; rare cells with moving probabilities; joint laws of edges and scores at a fixed truth | convergence of null arrays to infinitely divisible laws. Mathlib has no Lévy–Khintchine. Avoid it: prove the limit per family |
+| Flat faces (Theorems 1, 2, A) | projections on convex sets; the one-face law for a point null; Gaussian measure of planar sectors | the law with a linear null, the angular integral, monotonicity in the distance, $\kappa_N$ |
+| Regular edges, uniformly (Theorems 4, 6) | expansions, localization and cones at a fixed truth; concave maxima on random domains | the same for rows. The concave case is the cheapest |
+| Location models (Theorem 7) | one-dimensional log-concave bounds | for $d=1$ a short integral inequality and a shear of $\mathbb R^n$. For $d>1$ Brunn–Minkowski, which Mathlib lacks |
+| Gamma (chapter 9) | bounds for digamma and trigamma; uniqueness of Laplace transforms | independence of the mean and $W$; a uniform normal limit for the shape |
+| Knees and walls (Theorems 9 to 12) | Poisson windows at a fixed edge law | edge laws that change with $n$, and the knee likelihood as their limit |
+| Finiteness (Theorem 13) | covering numbers, chaining | bracketing covers and the floor argument. Elementary, but long |
+| Numbers such as 6.85 | interval certificates for deterministic functions | certified bounds on quantiles of suprema of Poisson functionals. Leave these simulated |
+
+**Technical choices to settle first**
+
+1. *The statistic.* Define $D$ in `ℝ≥0∞` from suprema in `EReal` over the closed model, and require the free supremum to be finite. Otherwise $\infty-\infty$ gets a junk value and a theorem can be true for the wrong reason.
+2. *Measurability.* State size with the measure of the event, which Lean reads as outer measure. Lemma 1 as proved needs measurable $D$, so show that for each model, by a countable dense subset or by lower semicontinuity.
+3. *Uniformity.* State results as $\limsup_n\sup_\theta P_\theta(D>c)\le\alpha$ over the whole parameter space, and reduce to sequences once, in general. No compactness is needed.
+4. *Rows.* Add a row version of the local theorems with the fixed truth as a special case. Do not copy the fixed-truth files.
+5. *Subsequences instead of rates.* The written gamma proof uses Berry–Esseen, which neither Mathlib nor our library has. The row central limit theorem along subsequences gives the same conclusion.
+6. *Independence without Basu.* $W$ is scale invariant, and changing the rate tilts the density by a function of the sum. So $E\{f(W)e^{-sS}\}=Ef(W)\,Ee^{-sS}$ for $s\ge0$, and uniqueness of Laplace transforms gives independence.
+
+**Order**
+
+1. *Foundations:* the definitions and Lemma 1.
+2. *Finite-sample results that need no limit theory:* the 7.38 bound for one-parameter exponential families (a Chernoff bound), and Theorem 7 for $d=1$.
+3. *The first whole family:* the gamma. It needs items 5 and 6 above and Lemmas 1 and 2 of its chapter, but no local theory. This is the first theorem of the kind we want: a sharp cutoff over an entire parameter space, edges included.
+4. *Theorem 26* with convergence on nets as a hypothesis, then Theorems 1 and 2 for the geometry.
+5. *Rows for concave likelihoods,* then Gompertz.
+6. *Moving edge laws,* then Theorem 9. Most of the survey's entries at $5.99$ rest on it or on rare counts.
+7. Later: Theorems A, 10 to 13 and 15 to 21.
+
+The [survey](../research/uniform-wilks/survey.md) as a whole is not a target. It is a table of separate claims, many of them guesses, and only rows with a written proof can be formalized.
+
 ## Out of scope for now
 
 Misspecification, dependence, regression, model selection before inference, and sets that are not based on the likelihood. Shortest or optimal sets belong to the [geometry program](../research/geometry/README.md) and [#81](https://github.com/JonasMoss/univariateML/issues/81).
