@@ -1,8 +1,8 @@
 # The cutoffs near the lost knee
 
-Part of [Uniform Wilks sets](README.md). [Checks](check_knee_cutoffs.py). Written 2027-01-02. Not reviewed.
+Part of [Uniform Wilks sets](README.md). [Checks](check_knee_cutoffs.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
 
-**Status.** Lemmas 1 to 3 and the three theorems are proved, given [Theorems 10 and 11](lost-knee.md#a-finite-cutoff). The constants in them are one- to three-dimensional integrals evaluated in floating point, not with interval arithmetic. The table of cutoffs is simulated. It holds estimates with standard errors, not bounds.
+**Status.** Lemmas 1 to 3, Theorem 22 and the modulus are proved, given [Theorems 10 and 11](lost-knee.md#a-finite-cutoff). The table of cutoffs is simulated. It holds estimates with standard errors, not bounds.
 
 [Theorem 11](lost-knee.md#the-limit-model-is-right) reduces the smallest valid cutoff $\bar c$ near this edge to the largest 95 percent quantile of an explicit Poisson functional over $\mu\in[0,\infty]$. This chapter asks what can be said about that number.
 
@@ -16,18 +16,17 @@ Part of [Uniform Wilks sets](README.md). [Checks](check_knee_cutoffs.py). Writte
 | Burr | scale | 6.44 (.02) | 2.0 | 19.8 | 6.4 |
 | | width | 6.95 (.03) | 4.7 | 24.2 | 8.1 |
 | | both | 8.49 (.03) | 4.4 | 39.7 | 15.5 |
-| ex-Gaussian | scale | 6.47 (.02) | 3.6 | 19.8 | 6.4 |
+| ex-Gaussian | location | 6.47 (.02) | 3.6 | 19.8 | 6.4 |
 | | width | 6.94 (.02) | 8.1 | 23.9 | 8.1 |
 | | both | 8.50 (.02) | 7.8 | 39.7 | 15.6 |
 
 Proved:
 
-- $\bar c>5.99$ for the Burr scale and the ex-Gaussian location. So $5.99$ is not valid there ([corner](#the-corner)).
-- An explicit tail $P(D>c)\le A_\lambda(\mu)e^{-\lambda c/2}$ for every finite $\mu$. It is crude: it puts the 95 percent quantile of $D$ below 21 to 28 for $\mu$ at $0,1,4,8$, and it does not stay bounded as $\mu\to\infty$ ([tail](#an-explicit-tail)).
-- An explicit modulus of continuity in $\mu$, with explicit control at $\mu\to0$ ([modulus](#between-values-of-mu)).
+- $\bar c>5.99$ for the pair in all three families, for the Burr scale and for the ex-Gaussian location. So $5.99$ is not valid there ([corner](#the-corner)).
+- A modulus of continuity in $\mu$ ([modulus](#between-values-of-mu)).
 - A way to bracket the global maximum for each sample, which the simulation uses ([maximization](#certified-maxima)).
 
-Not proved: any upper bound near 7 or 8.5, and explicit control for large $\mu$.
+Not proved: any upper bound near 7 or 8.5. Integrating the likelihood ratio over $(S,w)$ gives an explicit tail for each fixed $\mu$, but it puts the 95 percent quantile at 21 to 28 and grows with $\mu$, so we left it out.
 
 ## One experiment
 
@@ -51,21 +50,15 @@ $$q(w)=\sup_y\{\kappa w-wy-r(y)\},\qquad w_0=\max\{w:q(w)\le0\}.$$
 | Burr | $w\log w+(1-w)\log(1-w)$ for $w\le1$, $\infty$ for $w>1$ | 1 |
 | ex-Gaussian | no closed form | 1.796 |
 
-**Lemma 2.**
+**Lemma 2.** $p(w)\le U_{(1)}+q(w)$. So no width in $(0,w_0)$ beats the wall: the fitted width is $0$ or at least $w_0$.
 
-1. $p(w)\le U_{(1)}+q(w)$. So no width in $(0,w_0)$ beats the wall: the fitted width is $0$ or at least $w_0$.
-2. For the transformed gamma and the ex-Gaussian $p(w')-p(w)\le q(w')-q(w)$ for $0<w<w'$.
+*Proof.* Keep only the first point in the sum and put $y=(U_{(1)}-S)/w$. This gives the inequality. Here $q$ is convex with $q(0)=0$, so $q\le0$ on $[0,w_0]$. $\square$
 
-*Proof.* Keep only the first point in the sum and put $y=(U_{(1)}-S)/w$. This gives the inequality in 1. Here $q$ is convex with $q(0)=0$, so $q\le0$ on $[0,w_0]$.
-For 2, let $y_i=(U_i-S)/w$ at the maximizing $S$. Stationarity in $S$ gives $\sum d(y_i)=w$, and by the envelope theorem
-$$p'(w)=\kappa-\frac1w\sum_iy_id(y_i)\le\kappa-y_{(1)}.$$
-Since $d(y_{(1)})\le w$ and $d$ decreases from $\infty$ to $0$, $y_{(1)}\ge y^*$ with $d(y^*)=w$. And $q'(w)=\kappa-y^*$. $\square$
-
-In the original units the second part of 1 says that no fitted width lies strictly between $0$ and about $w_0/\mu$ true widths.
+In the original units this says that no fitted width lies strictly between $0$ and about $w_0/\mu$ true widths.
 
 ## The corner
 
-**Theorem (corner).** Let $\mu=0$, so that the points are a unit Poisson process on $(0,\infty)$. Let $G=M-U_{(1)}\ge0$ be what a free width gains over the wall.
+**Theorem 22 (corner).** Let $\mu=0$, so that the points are a unit Poisson process on $(0,\infty)$. Let $G=M-U_{(1)}\ge0$ be what a free width gains over the wall.
 
 1. $D^{w}=2G$ and $D^{sw}=2U_{(1)}+2G$. The two terms are independent, and $2U_{(1)}$ is $\chi^2_2$. So
 $$P(D^{sw}>c)=e^{-c/2}\,E\,e^{\min(G,c/2)}>e^{-c/2}.$$
@@ -82,82 +75,19 @@ For 2, $\ell(0,w)=-\sum r(U_i/w)\le0$ with the value $0$ at $w=0$, as all $U_i>0
 
 In simulation $P(G>0)$ is only $.03$ to $.04$, and the corner quantile of $D^{sw}$ is about $6.1$ in each family. For the transformed gamma $\kappa>0$ rewards a wide null fit, and the scale quantile drops to about $4.9$.
 
-## An explicit tail
-
-**Theorem (explicit tail).** For $0<\lambda<1$ and every $\mu\in[0,\infty)$, $P_\mu(D^{sw}>c)\le A_\lambda(\mu)\,e^{-\lambda c/2}$, and the same bound holds for $D^s$ and $D^w$. Let $H_{S,w}(u)=h((u-S)/w)$ and
-$$\rho_\lambda(S,w)=\exp\Bigl[-\int\{\lambda H_{S,w}+(1-\lambda)H_{0,\mu}-H_{S,w}^\lambda H_{0,\mu}^{1-\lambda}\}du\Bigr].$$
-For the transformed gamma and the ex-Gaussian
-$$A_\lambda(\mu)=\lambda\int\rho_\lambda(S,0)\,dS+\lambda^2\int_{w_0}^\infty q'(w)\int\rho_\lambda(S,w)\,dS\,dw.\tag{1}$$
-For the Burr and any $\tau\in(0,1)$ the second term is replaced by
-$$\frac\lambda{\log(1/\tau)}\int_\tau^\infty\int E_\mu\exp\bigl[\lambda\{S-\tau\textstyle\sum_ir(\tfrac{U_i-S}w)-\ell(0,\mu)\}\bigr]dS\,\frac{dw}w .$$
-
-*Proof.* The bounds on the likelihood hold for every configuration of points.
-
-- *Location.* For $t>0$, $\ell(S-t,w)\ge\ell(S,w)-t$, because $r$ is nonincreasing. So $e^{\lambda p(w)}\le\lambda\int e^{\lambda\ell(S,w)}dS$. At $w=0$ this is an equality, with $p(0)=U_{(1)}$.
-- *Width.* Let $\hat w>w_0$ maximize $p$. By Lemma 2, $p(w)\ge M-q(\hat w)+q(w)$ for $w<\hat w$. Here $q'\ge0$ on $[w_0,\infty)$ and $q(w_0)=0$, so
-$$\lambda\int_{w_0}^{\hat w}e^{\lambda p(w)}q'(w)\,dw\ge e^{\lambda M}\{1-e^{-\lambda q(\hat w)}\}\ge e^{\lambda M}-e^{\lambda U_{(1)}},$$
-by Lemma 2 again. If the maximum is at the wall, $M=U_{(1)}$. In both cases
-$$e^{\lambda M}\le e^{\lambda U_{(1)}}+\lambda\int_{w_0}^\infty e^{\lambda p(w)}q'(w)\,dw.$$
-- *Burr.* Here $q'=\infty$ beyond $w_0=1$. Instead use $r(ty)\le t\,r(y)$ for $t\ge1$, which holds since $(1+x)^t\ge1+x^t$. Put $\Sigma(S,w)=\sum r((U_i-S)/w)$ and let $(\hat S,\hat w)$ be the maximizer, $\hat w>1$. For $S\le\hat S$ and $\tau\hat w\le w\le\hat w$,
-$$S-\tau\Sigma(S,w)\ge S-\tau\frac{\hat w}w\Sigma(\hat S,\hat w)\ge M-(\hat S-S).$$
-Integrate $\lambda e^{\lambda\{\cdot\}}dS\,dw/w$ over this region.
-- *Expectation.* Multiply by $e^{-\lambda\ell(0,\mu)}$ and use $E\exp\sum g(U_i)=\exp\int(e^g-1)H_{0,\mu}$. With $\int(H_{S,w}-H_{0,\mu})=-S-\kappa(w-\mu)$ this gives $E_\mu e^{\lambda\{\ell(S,w)-\ell(0,\mu)\}}=\rho_\lambda(S,w)$.
-
-Finish with Markov's inequality. $D^s$ and $D^w$ are at most $D^{sw}$. $\square$
-
-The smallest $c$ with $A_\lambda(\mu)e^{-\lambda c/2}\le.05$, over $\lambda\in\{.75,.8,.85,.9,.93\}$ and for the Burr $\tau\in\{.9,.95\}$:
-
-| $\mu$ | 0 | 1 | 4 | 8 |
-|---|---:|---:|---:|---:|
-| transformed gamma | 20.6 | 21.2 | 22.7 | 23.8 |
-| Burr | 20.5 | 22.0 | 24.0 | 25.2 |
-| ex-Gaussian | 23.6 | 24.5 | 26.3 | 27.9 |
-
-These are about three times the truth. Two things are lost: Markov's inequality, and unit steps in $S$ and $w$ where the likelihood varies on the scale $\sqrt\mu$. The second loss makes $A_\lambda(\mu)$ grow without bound, so (1) does not replace Theorem 10 as $\mu\to\infty$.
-
 ## Between values of $\mu$
 
-Let
-$$J=\int y^2d(y)^2h\,dy,\qquad J_2=\int\bigl\{y^2(d^2-r'')+2yd\bigr\}^2h\,dy,$$
-$$K=\int_{-\infty}^0h+\int_0^\infty(1-h),\qquad K_1=\int rh,\qquad g(\mu)=\inf_{y\ge0}\{\mu y+r(y)+\mu R(y)\}.$$
+Let $J=\int y^2d(y)^2h\,dy$ and $K=\int_{-\infty}^0h+\int_0^\infty(1-h)$. For the transformed gamma, the Burr and the ex-Gaussian $J=.824,\ 1.645,\ 1.103$ and $K=1.016,\ 1.386,\ .798$.
 
-| Family | $J$ | $J_2$ | $K$ | $K_1$ |
-|---|---:|---:|---:|---:|
-| transformed gamma | .824 | 12.56 | 1.016 | 1 |
-| Burr | 1.645 | 7.58 | 1.386 | 1.645 |
-| ex-Gaussian | 1.103 | 10.84 | .798 | .903 |
+**Proposition (modulus).** Let $B$ be any event in the points and $f(\mu)=P_\mu(B)$. Then
+$$\bigl|\arcsin\sqrt{f(\mu)}-\arcsin\sqrt{f(\nu)}\bigr|\le\sqrt J\,\bigl|\sqrt\mu-\sqrt\nu\bigr|,\qquad|f(\mu)-f(0)|\le1-e^{-K\mu}\le K\mu.$$
 
-**Theorem (modulus).** Let $B$ be any event in the points and $f(\mu)=P_\mu(B)$.
+*Proof.* The intensity $h(u/t)$ has score $-(u/t^2)d(u/t)$ for $t$. The Fisher information is $\int(u/t^2)^2d(u/t)^2h(u/t)du=J/t$.
+So $f'=E[1_B\,\text{score}]$ and $|f'|\le\{f(1-f)J/t\}^{1/2}$ by Cauchy-Schwarz, since the score has mean zero. This is $|d\arcsin\sqrt f|\le\sqrt J\,d\sqrt t$.
+For the second bound, draw both processes from one process under the larger of the two intensities. They coincide unless it has a point where the intensities differ, and the integrated difference is $K\mu$. $\square$
 
-1. For $\mu,\nu>0$,
-$$\bigl|\arcsin\sqrt{f(\mu)}-\arcsin\sqrt{f(\nu)}\bigr|\le\sqrt J\,\bigl|\sqrt\mu-\sqrt\nu\bigr|.$$
-2. $|f''|\le\{f(1-f)\,V\}^{1/2}$ with $V(\mu)=2J^2/\mu^2+J_2/\mu^3$.
-3. $|f(\mu)-f(0)|\le1-e^{-K\mu}\le K\mu$.
-
-So for the scale, $P_\mu(D^s>c)$ has this modulus for every $c$. For the others, with $\eta>0$:
-
-4. *Both.* $P_\nu(D^{sw}_\nu>c+\eta)\le P_\nu(D^{sw}_\mu>c)+\dfrac{4v}{4v+\eta^2}$, where $v=\int\{r(u/\mu)-r(u/\nu)\}^2h(u/\nu)\,du$ and $D_\mu$ is the statistic for the true width $\mu$.
-5. *Width*, transformed gamma and ex-Gaussian. For $\nu<\mu$, $D^w_\nu\le D^w_\mu+2\{q(\mu)-q(\nu)\}$ for all configurations.
-6. *Small $\mu$.*
-$$P_\mu(D^{sw}>c+\eta)\le P_0(D^{sw}>c)+K\mu+\frac{2K_1\mu}\eta,\qquad P_\mu(D^w>c+\eta)\le P_0(D^w>c)+K\mu+\frac{2g(\mu)}\eta.$$
-
-In 4 and 5 the event on the right is fixed, so 1 and 2 carry its probability from $\nu$ to $\mu$.
-
-*Proof.* The intensity $h(u/t)$ has score $(u/t^2)d(u/t)$ for $t$. The Fisher information is $\int(u/t^2)^2d(u/t)^2h(u/t)du=J/t$.
-So $f'=E[1_B\,\text{score}]$ and $|f'|\le\{f(1-f)J/t\}^{1/2}$ by Cauchy-Schwarz, since the score has mean zero. This is $|d\arcsin\sqrt f|\le\sqrt J\,d\sqrt t$, which gives 1.
-
-For 2, $f''=E[1_BY]$, where $Y$ is the second derivative of the density divided by the density. For a Poisson process with intensity $\lambda_t$, $Y=I_2(g\otimes g)+I_1(\ddot\lambda/\lambda)$ with $g=\dot\lambda/\lambda$ and $I_k$ the multiple integrals against the compensated process. These have mean zero and are uncorrelated, so $EY^2=2(\int g^2\lambda)^2+\int\ddot\lambda^2/\lambda=V(t)$.
-
-For 3, draw both processes from one process under the larger of the two intensities. They coincide unless it has a point where the intensities differ, and the integrated difference is $K\mu$.
-
-For 4, $D^{sw}_\nu-D^{sw}_\mu=2\{\ell(0,\mu)-\ell(0,\nu)\}$ is twice a log-likelihood ratio. Under $\nu$ its mean is at most $0$ and its variance is $4v$. Use Cantelli's inequality. Part 5 is Lemma 2.
-
-For 6, $D^{sw}_\mu\le2M+2\sum r(U_i/\mu)$, and the sum has mean $K_1\mu$ under $\mu$. Use 3 for $M$ and Markov for the sum.
-For the width, 3 moves the event $\{2(M-p(\mu))>c+\eta\}$ to $P_0$. Take $S=U_{(1)}-\mu y$ with $y\ge0$. Then $U_{(1)}-p(\mu)\le\mu y+r(y)+\sum_{i\ge2}r\{y+(U_i-U_{(1)})/\mu\}$, which is positive and has mean $\mu y+r(y)+\mu R(y)$ under $P_0$. Use Markov again. $\square$
-
-**What this gives.** On $[0,\mu^*]$ the supremum over $\mu$ reduces to finitely many probabilities. In an interval of length $\Delta$ between grid points, 2 gives an error of at most $\frac{\Delta^2}8\sqrt{.0475\,V}$ when the probabilities stay below $.05$. At $\mu=6$ and $\Delta=.25$ that is $.0005$ for the transformed gamma, or about $.02$ in the quantile.
-
-**Large $\mu$.** Part 1 holds there too, but the distance $\sqrt\mu$ to $\infty$ is infinite. We have the limit $\chi^2$ from Theorem 11 and the uniform tail from Theorem 10, both without rates. So no $\mu^*$ is known beyond which the quantile is provably below the maxima in the table.
+$D^s$ does not involve $\mu$, so for the scale this applies to $P_\mu(D^s>c)$ directly. For the width and the pair the statistic itself changes with $\mu$.
+At $\mu\to\infty$ the distance $\sqrt\mu$ is infinite. There we have the limit $\chi^2$ from Theorem 11 and the uniform tail from Theorem 10, both without rates.
 
 ## Certified maxima
 
@@ -191,13 +121,14 @@ The sizes, in percent, have standard errors between $.05$ and $.2$.
 - The maxima for the pair are between $8.37$ and $8.50$. They differ between families by more than the error for the transformed gamma against the other two.
 - Separate code for the points and for dense grids of widths agrees with the brackets to $.0005$ on 30 samples per family. Full fits at $n=300$ are in [lost-knee.md](lost-knee.md#simulation) and agree with this limit.
 
-`check_knee_cutoffs.py --estimate` repeats the table in about six core minutes. Without the flag it checks the constants, the lemmas on random samples, the modulus on events with explicit probabilities, and a few quantiles, in about half a minute.
+`check_knee_cutoffs.py --estimate` repeats the table in about six core minutes. Without the flag it checks the constants, the lemmas on random samples and a few quantiles, in a few seconds.
 
-**From recall**, not looked up: the arcsine form of the information inequality is standard, and bounding a supremum by an integrated likelihood ratio is an old device in sequential testing. We do not know of earlier work on this limit.
+**From recall**, not looked up: the arcsine form of the information inequality is standard. We do not know of earlier work on this limit.
 
 ## Open
 
-- **A confidence statement.** Theorem (modulus), Lemma 3 and exact binomial bounds together would give "with confidence 99.9 percent $\bar c$ restricted to $\mu\le\mu^*$ lies in $[L,U]$", up to rounding. Our rough estimate is 60 values of $\mu$ per family with $4\cdot10^5$ samples each, about two core hours for $\mu^*$ near 20, and an interval of width $.1$ to $.15$. The width and the pair also need fine cells in $\mu$ for the statistic itself, since parts 4 and 5 are lossy. The lower bound $L$ would hold for the unrestricted $\bar c$.
-- **Large $\mu$.** A proved upper bound for $\bar c$ needs an explicit rate at which the quantiles approach those of $\chi^2$, for all $\mu\ge\mu^*$. We have none. The concavity of $k$ in the proof of Lemma 3 may give bounds over cells of side $1/\sqrt\mu$ with explicit constants.
-- **Interval arithmetic.** It is realistic for $A_\lambda(\mu)$ and the constants, and for the brackets of Lemma 3. It cannot replace sampling for the quantiles, which are integrals over the positions of many points. So a fully proved bound would be of the size in the explicit tail unless a sharper analytic argument is found.
+Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
+
+- **Large $\mu$.** A proved upper bound for $\bar c$ needs an explicit rate at which the quantiles approach those of $\chi^2$. We have none.
+- **A confidence statement.** Lemma 3, the modulus and exact binomial bounds could give a confidence interval for $\bar c$ restricted to bounded $\mu$. This is not done. The width and the pair also need control of the statistic itself between grid points.
 - Whether $\bar c>5.99$ can be proved for the transformed gamma scale, where the corner gives less, and for the widths.

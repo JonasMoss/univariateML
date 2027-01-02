@@ -37,6 +37,8 @@ Usual practice assumes $c^*=3.84$. The program finds out where that is true. The
 | Same, scale, mean and a fixed quantile | 7.05 | same |
 | Transformed gamma, Burr, ex-Gaussian, every parameter | finite | [written proof](../research/uniform-wilks/finiteness.md) |
 | Negative binomial with a free extra zero mass: size, success probability, parent mean | $\infty$ | same; the likelihood is bounded |
+| Student t with $\nu\ge1$ | 3.84 to 3.85, up to 4.02 for the 99% quantile | [written proof](../research/uniform-wilks/student-t.md) |
+| Gamma scale and mean at every $n$ | $5.99\,n/(n-1)$ | [computer-assisted proof](../research/uniform-wilks/gamma-finite.md) |
 | Skew normal, mean and SD | 3.84 | [written proof](../research/uniform-wilks/skew-normal.md) |
 | Same, $\omega$ | 5.14 | same |
 | Same, $\xi$ and the slant | about 6.5 and 7.0 | same; the limits are proved, their quantiles simulated |
@@ -79,7 +81,7 @@ Guesses, stated so that they can fail. The scouting round on 2027-01-01 already 
 **Stage 1. First problems**, by value per effort.
 
 1. *Exponential families.* The [7.38 bound](../research/uniform-wilks/rare.md) is proved, and the smallest valid cutoffs of the count families are [tabulated](../research/uniform-wilks/counts.md).
-2. *Gamma over its whole space.* [Written](../research/uniform-wilks/gamma.md): 3.84 for the shape, 5.99 for the scale and the mean, and a cutoff that uses $n\cdot$(estimated shape) and is right everywhere. The [Lomax](../research/uniform-wilks/lomax.md) is written too. A [general theorem](../research/uniform-wilks/vanishing-index.md) covers an index next to one scale. With a knee width that is lost too, as in the transformed gamma and the Burr, [simulation](../research/uniform-wilks/lost-knee.md) gives cutoffs of 6.4 to 7.1, and a finite cutoff is proved to exist near that edge. The limit law behind the numbers is proved too. Next: a fourth lost parameter as in GB2.
+2. *Gamma over its whole space.* [Written](../research/uniform-wilks/gamma.md): 3.84 for the shape, 5.99 for the scale and the mean, and a cutoff that uses $n\cdot$(estimated shape) and is right everywhere. The [Lomax](../research/uniform-wilks/lomax.md) is written too. A [general theorem](../research/uniform-wilks/vanishing-index.md) covers an index next to one scale. With a knee width that is lost too, as in the transformed gamma and the Burr, [simulation](../research/uniform-wilks/lost-knee.md) gives cutoffs of 6.4 to 7.0, and a finite cutoff is proved to exist near that edge. The limit law behind the numbers is proved too. Next: a fourth lost parameter as in GB2.
 3. *Cusps.* When the interest parameter contains a fractional power of a regular coordinate, the null collapses locally. Expected cutoffs are 3.84, 4.23 or 5.14 by parity. Cases: skew normal, folded normal, EMG.
 
 Next: pivotal families with the lognormal and Weibull means, zero-modified families, and functions of two endpoints.
@@ -96,7 +98,7 @@ Next: pivotal families with the lognormal and Weibull means, zero-modified famil
 | gamma | tiny shape | written |
 | three-parameter lognormal | unbounded likelihood | immediate |
 | negative binomial | rare counts and a face together, with a nuisance | partly written |
-| Student t with free scale, df at least 1 | regular faces at both ends | open |
+| Student t with free scale, df at least 1 | regular faces at both ends | written |
 | skew normal | singular information and a one-sided limit | written |
 | generalized Pareto with known threshold, shape at least $-1$ | endpoint that turns on as the shape changes | written |
 

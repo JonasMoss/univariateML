@@ -6,15 +6,15 @@ Part of [Uniform Wilks sets](README.md). [Simulation](check_knee.py). Written 20
 
 [Theorem 9](vanishing-index.md) needs a knee of known shape. In the transformed gamma, the Burr and the full ex-Gaussian a third parameter sets its width. When the index $a_0$ tends to zero, only the observations near the knee inform about the scale or the width, and there are $O_P(1)$ of them when $na_0\times\text{width}$ is bounded.
 
-**Answer.** $5.99$ is no longer enough for the scale. The largest 95 percent quantiles we found, over a coarse grid of truths, are
+**Answer.** $5.99$ is no longer enough for the scale. The largest 95 percent quantiles, from [a finer simulation](knee-cutoffs.md), are
 
-| Family | Scale or location | Width |
-|---|---:|---:|
-| transformed gamma | 6.7 to 6.9 | 6.8 to 6.9 |
-| Burr, first shape vanishing | 6.5 to 6.6 | 7.0 to 7.1 |
-| ex-Gaussian | 6.4 to 6.6 | 6.9 to 7.0 |
+| Family | Scale or location | Width | Both |
+|---|---:|---:|---:|
+| transformed gamma | 6.85 | 6.80 | 8.37 |
+| Burr, first shape vanishing | 6.44 | 6.95 | 8.49 |
+| ex-Gaussian | 6.47 | 6.94 | 8.50 |
 
-The excess is modest: $5.99$ has size at most about $7.6$ percent for the scale and $8.7$ percent for the width. With $3.84$ the size reaches $22$ and $24$ percent. The constants depend on the family, so there is no universal number as in Theorem 9.
+The excess is modest: $5.99$ has size at most about $7.7$ percent for the scale and $8.1$ percent for the width. With $3.84$ the size reaches $22$ and $24$ percent. The constants depend on the family, so there is no universal number as in Theorem 9.
 
 ## The limit model
 
@@ -105,7 +105,7 @@ as $n\to\infty$ and $k_0\to0$ at any relative rates. Every $D_\varphi$, for any 
 
 The theorem gives no usable number: $C_\lambda$ comes from compactness. The tail rate $e^{-c/2}$, up to $\lambda$, is that of every $\chi^2$.
 
-**Joint sets.** With $s$ and $w$ held together and the index free, the limit model gives quantiles up to about 8.6, at $\mu$ between 4 and 8. That number then serves every function of $(s,w)$ at once.
+**Joint sets.** With $s$ and $w$ held together and the index free, the limit model gives quantiles up to 8.37 to 8.50 in the three families, at $\mu$ between 4 and 8. That number then serves every function of $(s,w)$ at once.
 
 ## Proof
 

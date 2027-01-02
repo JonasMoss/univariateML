@@ -107,12 +107,7 @@ Simulated rejection rates in percent, 40,000 samples each (10,000 for $n=500$); 
 
 For the scale and the mean with $5.99$ the worst case was always the corner. The error of $3.84$ for them does not vanish. The error of $3.84$ for the shape and of $q(n\hat\alpha)$ for the scale and mean is the ordinary small-sample kind and does.
 
-**Conjecture.** For the scale and the mean $P(D>c)\le e^{-c(n-1)/(2n)}$ for all $n\ge2$, $c$ and $\alpha_0$. Then $5.99\,n/(n-1)$ would be the exact cutoff at every $n$. A direct search at $n=2,3,5,10$ found no violation.
-
-**A reduction for the mean.** Let $N(\alpha)=\alpha\psi(\alpha)-\alpha-\log\Gamma(\alpha)$, so $dN=(m/\alpha)d\alpha$ and $dk=-dN/\alpha$. The null fit $\alpha_1$ solves $k(\alpha_1)=W+h(r)$, and $D=2n\{N(\hat\alpha)-N(\alpha_1)\}$.
-The density of $W$ is proportional to $\kappa(w)e^{-n\alpha_0w}$ with $\kappa$ free of $\alpha_0$. So $D>c$ means $h(r)>H(W)$ for a function $H$, and Lemma 1 bounds the conditional probability by $e^{-n\alpha_0H(W)}$. Now substitute $w'=w+H(w)$, for which $dw'/dw=\hat\alpha/\alpha_1$. The conjecture follows, for all $c$ and $\alpha_0$, if
-$$\frac{\kappa'(w)}{\kappa(w)}\ge\alpha\Bigl(n-1-\frac1{m(\alpha)}\Bigr)\quad\text{at }w=k(\alpha),\ \text{for all }\alpha>0.$$
-For $n=2$, $\kappa=(1-e^{-2w})^{-1/2}$ and this reads $1/(e^{2k(\alpha)}-1)\le\alpha(1-m)/m$. It holds numerically for $n=2$, with equality to leading order at both ends. The reviewer also found it to hold for $n=3,4,5,10$ on part of the range; that script is not kept. It is not proved, and the scale is not covered.
+**Every $n$.** [Theorem 23](gamma-finite.md) proves $P(D>c)\le e^{-c(n-1)/(2n)}$ for the scale and the mean, for all $n\ge2$, $c$ and $\alpha_0$. So $5.99\,n/(n-1)$ is the exact cutoff at every $n$.
 
 ## Scope
 

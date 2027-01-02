@@ -1,26 +1,26 @@
 # The gamma at every sample size
 
-Part of [Uniform Wilks sets](README.md). [Checks](check_gamma_finite.py). Written 2027-01-02. Not reviewed.
+Part of [Uniform Wilks sets](README.md). [Checks](check_gamma_finite.py). [Interval version](check_gamma_finite_intervals.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
 
 Take $n\ge2$ independent gamma observations, shape and scale both unknown.
 
-**Theorem (gamma, finite $n$).** For the scale and for the mean, for every $n\ge2$, every $c>0$ and every true gamma,
+**Theorem 23 (gamma, finite $n$).** For the scale and for the mean, for every $n\ge2$, every $c>0$ and every true gamma,
 $$P(D>c)\le e^{-c(n-1)/(2n)}.$$
 The right side is the limit as the shape tends to $0$. So the smallest valid 95 percent cutoff at sample size $n$ is exactly
-$$c_n^*=5.99\,\frac n{n-1}.$$
+$$c_n^*=2\log20\cdot\frac n{n-1}=5.99\,\frac n{n-1}.$$
 
 | $n$ | 2 | 3 | 5 | 10 | 20 | 100 |
 |---|---:|---:|---:|---:|---:|---:|
 | $c_n^*$ | 11.98 | 8.99 | 7.49 | 6.66 | 6.31 | 6.05 |
 
-This is the conjecture in [gamma](gamma.md#finite-samples). It also covers the scale of the inverse gamma and the mean square of the Nakagami with all shapes allowed, by taking reciprocals and squares.
+It settles a conjecture from an earlier version of [gamma](gamma.md#finite-samples). It also covers the scale of the inverse gamma and the mean square of the Nakagami with all shapes allowed, by taking reciprocals and squares.
 
-**Status.** Steps 1 to 3 are proved by hand for every $n$, and reduce the theorem to Lemma 1. Lemma 1 has a computer-assisted proof:
+**Status.** Steps 1 to 3 are proved by hand for every $n$. With the upper bound (2), also proved by hand, they reduce the theorem to Lemma 1. Lemma 1 has a computer-assisted proof:
 
 - For $n\ge60$ it is reduced by hand to two inequalities in one variable, one on a compact rectangle, and a polynomial one. The polynomial is checked in exact rational arithmetic, the others on grids with monotone bounds between the points.
 - For $2\le n\le59$ both ends of the range are done by hand, apart from the one-variable inequality. In between a finite grid is checked, again with monotone bounds.
 
-The grid checks cover every point between the grid points, but they use ordinary floating point and not interval arithmetic. The smallest relative slack is $2\cdot10^{-6}$, against rounding errors of about $10^{-13}$. The scale of the Lomax is only simulated.
+The grid checks cover every point between the grid points, but the main script uses ordinary floating point. The referee repeated all of them with separate code and outward-rounded intervals, and they pass, with a relative slack of at least $2.4\cdot10^{-6}$ in the middle range and $2.6\cdot10^{-7}$ in (L). That code is kept. Its only numerical assumption is that the elementary functions of numpy are within 8 units in the last place. The scale of the Lomax is only simulated.
 
 ## Notation
 
@@ -149,5 +149,4 @@ The proof does not carry over. It rests on a split of the likelihood special to 
 ## Open
 
 - A proof of Lemma 1 without a computer. Numerically $h_n/(n-1)$ also decreases in $n$, with limit $\alpha(w)$. In words: the logarithmic growth rate per dimension of the volume of $\{W\le w\}$ falls with the dimension. That would prove Lemma 1 at once.
-- Interval arithmetic for the grid checks.
 - The Lomax scale and the other vanishing-index families at finite $n$.

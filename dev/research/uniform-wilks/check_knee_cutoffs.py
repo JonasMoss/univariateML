@@ -1,6 +1,5 @@
-"""Checks for knee-cutoffs.md: the constants, the explicit bound, the inequalities behind the
-modulus and the certified maximization, and a small simulation. Under a minute on four cores.
---estimate reproduces the table of estimates (about six core minutes). Needs gcc.
+"""Checks for knee-cutoffs.md: the constants, the inequalities behind the certified maximization,
+and a small simulation. --estimate reproduces the table of estimates (about six core minutes). Needs gcc.
 """
 import ctypes
 import subprocess
@@ -13,7 +12,6 @@ import numpy as np
 from scipy.integrate import quad
 from scipy.optimize import brentq, minimize_scalar
 from scipy.special import expit, log_ndtr
-from scipy.stats import poisson
 
 FAMILIES = ("transformed gamma", "Burr", "ex-Gaussian")
 KAPPA = (np.euler_gamma, 0.0, 0.0)
@@ -122,24 +120,11 @@ def d(f, y):
     return expit(-y) if f == 1 else np.exp(-y * y / 2 - log_ndtr(y)) / np.sqrt(2 * np.pi)
 
 
-def dd(f, y):
-    """r''(y)"""
-    return (np.exp(-y), expit(y) * expit(-y), d(2, y) * (y + d(2, y)))[f]
-
-
 def q(f, w):
     """max over y of kappa w - w y - r(y)"""
     if f == 0:
         return KAPPA[0] * w + w * np.log(w) - w
     return -minimize_scalar(lambda y: w * y + r(f, y), bounds=(-w - 5, 9), method="bounded", options={"xatol": 1e-11}).fun
-
-
-TABLE = np.linspace(-60, 8, 68001)
-SLOPE = d(2, TABLE)
-
-
-def dq(f, w):
-    return KAPPA[0] + np.log(w) if f == 0 else -np.interp(-w, -SLOPE, TABLE)
 
 
 def constants(f):
@@ -150,46 +135,9 @@ def constants(f):
     h = lambda y: np.exp(-r(f, y))
     a = LEFT[f]
     j = total(lambda y: (y * d(f, y)) ** 2 * h(y), a)
-    j2 = total(lambda y: (y * y * (d(f, y) ** 2 - dd(f, y)) + 2 * y * d(f, y)) ** 2 * h(y), a)
     k = total(h, a, 0) + total(lambda y: 1 - h(y), 0)
-    k1 = total(lambda y: r(f, y) * h(y), a)
     w0 = (np.exp(1 - np.euler_gamma), 1.0, None)[f] or brentq(lambda w: q(2, w), 1.5, 2)
-    return j, j2, k, k1, w0
-
-
-def explicit(job):
-    """A(lam) of Theorem (explicit tail), by quadrature on fixed grids."""
-    f, mu, nw, ns, nu = job
-    lams, kap = np.array([0.75, 0.8, 0.85, 0.9, 0.93]), KAPPA[f]
-    base = np.sinh(np.linspace(-1, 1, nu) * 7) / np.sinh(7) * (30 if f == 2 else 45)
-
-    def inner(w, rho):
-        scale, z = 6 + 8 * np.sqrt(max(w, mu, 1)) + w + mu, np.linspace(0, 1, ns)
-        grid = np.concatenate([-(z[::-1] ** 2.5) * (40 + scale) / 0.75, z[1:] ** 2.5 * (25 / 0.07 + scale)])
-        out = np.empty((len(lams), len(grid)))
-        for j, s in enumerate(grid):
-            u = np.sort(np.concatenate([s + w * base, mu * base, np.linspace(min(0, s), max(0, s), 60),
-                                        [s - 1e-9, s + 1e-9, -1e-9, 1e-9]]))
-            r0 = r(f, u / mu) if mu > 0 else np.where(u > 0, 0, np.inf)
-            r1 = r(f, (u - s) / w) if w > 0 else np.where(u > s, 0, np.inf)
-            h0 = np.exp(-r0)
-            ok = h0 > 0
-            for i, lam in enumerate(lams):
-                e = np.zeros(len(u))
-                e[ok] = np.exp(-lam * rho * r1[ok] - (1 - lam) * r0[ok])
-                out[i, j] = lam * (s + kap * (w - mu)) - np.trapezoid(h0 - e, u)
-        return lams * np.trapezoid(np.exp(out), grid, axis=1)
-
-    best = None
-    for rho in (0.9, 0.95) if f == 1 else (1.0,):
-        w0 = (np.exp(1 - np.euler_gamma), rho, 1.7959)[f]
-        w = w0 + np.linspace(0, 1, nw) ** 2.5 * (150 + 40 * np.sqrt(mu) + 3 * mu)
-        weight = 1 / (w * np.log(1 / rho))[:, None] if f == 1 else lams * dq(f, w)[:, None]
-        a = inner(0.0, 1.0) + np.trapezoid(np.array([inner(x, rho) for x in w]) * weight, w, axis=0)
-        for lam, x in zip(lams, a):
-            row = (2 / lam * np.log(20 * x), lam, x)
-            best = row if best is None or row < best else best
-    return f, mu, best
+    return j, k, w0
 
 
 def simulate(job):
@@ -224,8 +172,8 @@ def profile(f, u, w, s=None):
 def lemmas(f):
     """Worst violation (should be at most about 1e-8) of the sample-path inequalities, on random samples."""
     rng = np.random.default_rng(50 + f)
-    w0 = constants(f)[4]
-    slope = chord = gap = -np.inf
+    w0 = constants(f)[2]
+    chord = gap = -np.inf
     for _ in range(60):
         u = points(f, rng.choice([0.5, 2.0, 6.0]), rng)
         for _ in range(8):
@@ -235,10 +183,8 @@ def lemmas(f):
             x = (mid - lo) / (hi - lo)
             t = (np.sqrt(hi) - np.sqrt(lo)) / (np.sqrt(hi) + np.sqrt(lo))
             chord = max(chord, p - (x * p2 + (1 - x) * p1 + t * (m2 - m1)))
-            if f != 1:
-                slope = max(slope, p2 - p1 - q(f, hi) + q(f, lo))
         gap = max(gap, max(profile(f, u, w)[0] for w in np.linspace(0.05, w0, 12)) - u[0])
-    return f, slope, chord, gap
+    return f, chord, gap
 
 
 def brute(f, path, mu=4.0, n=30):
@@ -264,25 +210,6 @@ def brute(f, path, mu=4.0, n=30):
         b = 2 * (full - np.array([null, profile(f, u, mu)[0], profile(f, u, mu, 0.0)[0]]))
         worst = max(worst, (o[::2] - b).max(), (b - o[1::2]).max())
     return worst
-
-
-def modulus(f):
-    """Arcsine and second-order bounds on events {at most k points in [0, x]}, whose probability is explicit.
-    Returns the largest ratio of left to right side (should be at most 1)."""
-    j, j2, *_ = constants(f)
-    worst = [0.0, 0.0]
-    for x in (0.5, 2.0, 8.0):
-        grid = np.linspace(0, x, 2001)
-        mean = lambda t: np.trapezoid(np.exp(-r(f, grid / t)), grid)
-        for t in (0.3, 1.0, 3.0, 8.0):
-            for k in range(4):
-                for side in (False, True):
-                    p = [poisson.sf(k, mean(v)) if side else poisson.cdf(k, mean(v)) for v in (t * 0.98, t, t * 1.02)]
-                    gap = abs(np.arcsin(np.sqrt(p[2])) - np.arcsin(np.sqrt(p[0])))
-                    worst[0] = max(worst[0], gap / (np.sqrt(j) * (np.sqrt(1.02 * t) - np.sqrt(0.98 * t))))
-                    second = abs(p[0] + p[2] - 2 * p[1]) / (0.02 * t) ** 2
-                    worst[1] = max(worst[1], second / np.sqrt(p[1] * (1 - p[1]) * (2 * (j / t) ** 2 + j2 / t**3)))
-    return f, worst
 
 
 def maximum(x, y, se, window, rng):
@@ -336,18 +263,12 @@ if __name__ == "__main__":
         if "--estimate" in sys.argv:
             estimate(pool, path)
             sys.exit()
-        print("constants J, J2, K, K1, w0")
+        print("constants J, K, w0")
         for name, row in zip(FAMILIES, pool.map(constants, range(3))):
             print(f"  {name:18s}", *(f"{x:.4f}" for x in row))
-        print("sample-path inequalities, largest violation: slope of p, chord, widths below w0")
+        print("sample-path inequalities, largest violation: chord, widths below w0")
         for f, *row in pool.map(lemmas, range(3)):
             print(f"  {FAMILIES[f]:18s}", *(f"{x:.1e}" for x in row))
-        print("modulus in mu, largest ratio of the change to its bound: arcsine, second order")
-        for f, row in pool.map(modulus, range(3)):
-            print(f"  {FAMILIES[f]:18s}", *(f"{x:.3f}" for x in row))
-        print("explicit tail: mu, smallest c with A exp(-lam c/2) <= .05, its lam and A")
-        for f, mu, row in pool.map(explicit, [(f, mu, 40, 90, 500) for f in range(3) for mu in (0.0, 1.0, 4.0, 8.0)]):
-            print(f"  {FAMILIES[f]:18s} {mu:4.0f} {row[0]:6.2f} {row[1]:5.2f} {row[2]:8.0f}")
         print("simulated 95% quantiles: scale, width, both")
         slow = [pool.submit(brute, f, path) for f in range(3)]
         for f, mu, o in pool.map(simulate, [(f, mu, 20000, 77 + f, path) for f in range(3) for mu in (0.0, 4.0, 7.5)]):
