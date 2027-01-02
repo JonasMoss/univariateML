@@ -441,6 +441,32 @@ theorem hasDerivAt_refVolume (hn : 2 ≤ n) {w : ℝ} (hw : 0 < w) :
   rw [← (refVolume_sub hn hw2.le (le_of_lt hv)).2]
   ring
 
+/-- The density of `refMeasure n`. -/
+theorem refMeasure_eq_withDensity (hn : 2 ≤ n) : refMeasure n =
+    (volume.restrict (Ioi 0)).withDensity fun w ↦ ENNReal.ofReal (renewal n w / w) := by
+  have h1 : (refMeasure n).restrict (Ioi 0) = refMeasure n := by
+    refine Measure.restrict_eq_self_of_ae_mem ?_
+    have := refMeasure_Iic_zero hn
+    rw [ae_iff]
+    simpa [Iic] using this
+  rw [← h1]
+  conv_lhs => rw [refMeasure_eq hn]
+  rw [restrict_withDensity measurableSet_Ioi]
+  refine withDensity_congr_ae ?_
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with w (hw : 0 < w)
+  have h2 : renewalE n w ≠ ∞ := ENNReal.add_ne_top.mpr (renewalE_ne_top hn w)
+  rw [← renewalE_toReal hn, ENNReal.ofReal_div_of_pos hw, ENNReal.ofReal_toReal h2, div_eq_mul_inv]
+
+theorem lintegral_exp_ne_top (hn : 2 ≤ n) {s : ℝ} (hs : 0 < s) :
+    ∫⁻ w, ENNReal.ofReal (Real.exp (-(s * w))) ∂refMeasure n ≠ ∞ :=
+  (transform hn hs).2.1
+
+/-- The equation between the transforms of `w K (dw)` and `G w dw`, solved for the kernel. -/
+theorem kernelDeriv_transform (hn : 1 ≤ n) {s : ℝ} (hs : 0 < s) :
+    (n - 1) / 2 + ∫ x in Ioi 0, kernelDeriv n x * Real.exp (-(s * x)) =
+      s * (scoreGap (s / n) - scoreGap s) :=
+  transform_kernel hn hs
+
 end Asymptotics.Uniform.GammaCorner
 
 end

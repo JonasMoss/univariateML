@@ -1076,6 +1076,7 @@ public import Asymptotics.Uniform.GammaFiniteLaw
 public import Asymptotics.Uniform.GammaFiniteLemma
 public import Asymptotics.Uniform.GammaFiniteMean
 public import Asymptotics.Uniform.GammaFiniteRenewal
+public import Asymptotics.Uniform.GammaFiniteScale
 public import Asymptotics.Uniform.GammaFiniteSharp
 public import Asymptotics.Uniform.GammaFiniteSign
 public import Asymptotics.Uniform.GammaFiniteTwo
