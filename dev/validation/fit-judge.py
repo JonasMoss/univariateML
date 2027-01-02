@@ -19,7 +19,9 @@ Checks:
                  values). The larger fit may be an estimate or a limit stop
                  with a stated supremum; fits on a restriction boundary are
                  skipped, since their parameter space is smaller
-  mode           native and double-only builds end in the same kind
+  mode           native and double-only builds end in the same kind, except that
+                 the double-only build may refuse for conditioning when its
+                 candidate matches the native estimate
 
 Usage:
   fit-judge.py NATIVE [DOUBLE]            judge; exit 1 on a failure not listed
@@ -105,6 +107,20 @@ def check_pair(native, double):
         raise ValueError(f'native {len(native)}, double {len(double)}: ' + '; '.join(problems))
 
 
+def declined(native, double):
+    """The double-only build finds the native estimate but cannot promise its accuracy.
+
+    Less precision may cost the promise, never the answer: the candidate it
+    reports must agree with the native estimate to 1e-8 in every coefficient
+    and in the log likelihood."""
+    if native['kind'] != 'ok' or double['kind'] != 'conditioning' or not double.get('candidates'):
+        return False
+    c = double['candidates'][0]
+    a, b = native['estimates'], c['estimates']
+    near = lambda u, v: abs(number(u)-number(v)) <= 1e-8*max(1, abs(number(u)))
+    return a.keys() == b.keys() and all(near(a[k], b[k]) for k in a) and near(native['logLik'], c['loglik_lower'])
+
+
 def judge(native, double, data):
     if double is not None:
         check_pair(native, double)
@@ -113,7 +129,7 @@ def judge(native, double, data):
         failures.update(judge_one('double', double, data))
         for key in sorted(native):
             a, b = native[key]['result']['kind'], double[key]['result']['kind']
-            if a != b and 'timeout' not in (a, b):
+            if a != b and 'timeout' not in (a, b) and not declined(native[key]['result'], double[key]['result']):
                 failures['|'.join(('mode', 'both')+key)] = 'native %s, double-only %s' % (a, b)
     return failures
 

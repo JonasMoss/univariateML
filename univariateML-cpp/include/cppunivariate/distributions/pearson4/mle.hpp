@@ -9,7 +9,7 @@
 namespace cppunivariate {
 enum class Pearson4Status {
   Ok, InvalidArgument, InvalidInput, Unbounded, Unattained,
-  Unresolved, IterationFailure, NumericalFailure
+  Unresolved, IterationFailure, NumericalFailure, UnsupportedSample
 };
 struct Pearson4Result {
   double location=NAN,scale=NAN,m=NAN,nu=NAN,logLik=NAN;
@@ -96,6 +96,9 @@ inline Pearson4Result pearson4_mle(span x,double location=NAN,double scale=NAN,
   const auto bounds=std::minmax_element(x.begin(),x.end());
   const bool constant=*bounds.first==*bounds.second;
   if (constant && free[2] && (free[0] || free[3] || location==x[0])) return unbounded();
+  // Attainment for two observations is settled only with the shape held at one.
+  if (!constant && x.size()==2 && free[0] && free[1] && free[2] && free[3])
+    return fail(Pearson4Status::UnsupportedSample,OutcomeReason::Unsupported);
   const bool shapes=!free[0] && !free[1];
   if (any) {
     std::vector<p::Real> y(x.begin(),x.end());

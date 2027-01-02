@@ -28,6 +28,8 @@ inline FitResult fit_pearson4(cppunivariate::span x,Held location_arg={},Held sc
       return done(failure("Pearson IV requires nonempty finite data.",{}));
     case cppunivariate::Pearson4Status::Unbounded:
       return stop("The Pearson IV likelihood is unbounded.");
+    case cppunivariate::Pearson4Status::UnsupportedSample:
+      return stop("Fully free Pearson type IV fitting requires at least three observations for nonconstant data.");
     case cppunivariate::Pearson4Status::Unattained:
       return stop("The Pearson IV likelihood has an unattained supremum at scale zero.");
     case cppunivariate::Pearson4Status::Unresolved:

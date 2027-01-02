@@ -101,6 +101,16 @@ inline Fit conditional(span x,double mu,double sigma,double g,double tail,double
     const Point p{{(Real(mu)-center)/unit,std::log(Real(sigma)/unit),g,tail}};
     search.fit(y,p,free,std::clamp(tol,1e-12,1e-10),static_cast<int>(solver_budget(maxit)));
     r.iterations=search.iterations;
+    if (!H && !constant && free[0] && free[2] && !free[3]) {
+      const auto peak=shoulder(y,p,free[1],100);
+      if (peak.value>search.value-.1) {
+        search.run(y,peak.at,free,std::clamp(tol,1e-12,1e-10),
+                   static_cast<int>(solver_budget(maxit)));
+        r.iterations=search.iterations;
+      }
+      // A better value at the far end of the skew refutes the fit.
+      search.witness=std::max(search.witness,shoulder(y,p,free[1],1e6).value);
+    }
     if (!std::isfinite(search.value)) {
       if (search.exhausted) return fail(Status::IterationFailure,OutcomeReason::NoConvergence);
       return fail(Status::Unresolved,OutcomeReason::Unresolved);
@@ -129,8 +139,13 @@ inline Fit conditional(span x,double mu,double sigma,double g,double tail,double
     r.stop_detail.attainable_tol=1e-12;
     record_accuracy(r,tol,{mu,sigma,g,tail},{free[0] ? sigma : 0,free[1] ? sigma : 0,
         free[2] ? std::max(1.,std::abs(g)) : 0,free[3] ? std::max(1.,tail) : 0});
-    if (r.stop_detail.accuracy_stop!=AccuracyStop::None)
-      return fail(Status::NumericalFailure,OutcomeReason::Tolerance);
+    if (r.stop_detail.accuracy_stop!=AccuracyStop::None) {
+      // When the data span a few spacings of their value, no tolerance helps.
+      const bool spacing=r.stop_detail.attainable_tol>1e-3;
+      if (spacing) r.stop_detail.accuracy_stop=AccuracyStop::Conditioning;
+      return fail(Status::NumericalFailure,
+                  spacing ? OutcomeReason::Conditioning : OutcomeReason::Tolerance);
+    }
   }
   r.status=Status::Ok;
   r.decision=count ? FitOutcome::undetermined() : FitOutcome::singleton(true);
