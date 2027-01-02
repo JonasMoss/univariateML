@@ -32,6 +32,9 @@ Usual practice assumes $c^*=3.84$. The program finds out where that is true. The
 | Lomax, scale | 5.99 | [written proof](../research/uniform-wilks/lomax.md) |
 | Lomax, index | 3.84 | same |
 | Any scale with log-concave $\log X$, other parameters known | at most 5.99 | [written proof, at every $n$](../research/uniform-wilks/location.md) |
+| Generalized Pareto with known threshold, shape | 3.84 | [written proof](../research/uniform-wilks/generalized-pareto.md) |
+| Same, endpoint | 5.99 | same |
+| Same, scale, mean and a fixed quantile | 7.05 | same |
 | Three-parameter lognormal, threshold and sdlog | $\infty$ | the likelihood is unbounded, so the set is empty. For meanlog $D$ is undefined |
 
 **The Poisson mean is a warning.** The total count is Poisson with mean $n\mu$, so a small mean with $n\mu$ bounded never becomes normal. At $n\mu$ just above $1.92$ the value is rejected whenever all counts are zero, which has
@@ -88,7 +91,7 @@ Next: pivotal families with the lognormal and Weibull means, zero-modified famil
 | negative binomial | rare counts and a face together, with a nuisance | open |
 | Student t with free scale, df at least 1 | regular faces at both ends | open |
 | skew normal | singular information and a one-sided limit | open |
-| generalized Pareto with known threshold, shape at least $-1$ | endpoint that turns on as the shape changes | open |
+| generalized Pareto with known threshold, shape at least $-1$ | endpoint that turns on as the shape changes | written |
 
 **Decision point.** Review the guesses above against the pilot, then decide whether to do all families.
 

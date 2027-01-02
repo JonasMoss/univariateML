@@ -1,12 +1,12 @@
 # The generalized Pareto with a known threshold
 
-Part of [Uniform Wilks sets](README.md). Uses [Theorem 7](location.md), [Theorem 9](vanishing-index.md) and [Theorem 4](interest.md). [Numerical check](check_generalized_pareto.py). Written 2027-01-02. Not reviewed.
+Part of [Uniform Wilks sets](README.md). Uses [Theorem 7](location.md), [Theorem 9](vanishing-index.md) and [Theorem 4](interest.md). [Numerical check](check_generalized_pareto.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
 
 **Status.** The theorem below is proved over the whole closed model $\xi\ge-1$. The proof cites a standard rate theorem for maximum likelihood from recall and uses Theorem 9 for $\xi\to\infty$. Extreme quantiles have an upper bound only. Simulation is a small check: full fits move towards the limits, slowly.
 
 Excesses have density $\frac1\sigma(1+\xi x/\sigma)^{-1-1/\xi}$ with $\sigma>0$ and $\xi\ge-1$ unknown. Below $-1$ the likelihood is unbounded, and $\xi=-1$ is the uniform on $[0,\sigma]$. The maximum over $\xi\ge-1$ is [attained](../../../univariateML-cpp/include/cppunivariate/distributions/gpd/README.md#details).
 
-**Theorem (generalized Pareto).** The smallest 95 percent cutoffs that are valid uniformly over all $(\sigma,\xi)$ with $\xi\ge-1$, as $n\to\infty$, are
+**Theorem 12 (generalized Pareto).** The smallest 95 percent cutoffs that are valid uniformly over all $(\sigma,\xi)$ with $\xi\ge-1$, as $n\to\infty$, are
 
 | Parameter | Cutoff | Where it binds |
 |---|---:|---|
@@ -93,7 +93,7 @@ This is largest at $\tau=0$, where $2v_1\sim\chi^2_2$ and the sum is $\tfrac12\c
 
 Let $m(s)=\int_s^1a_0y^{a_0-3}dy$ and let $s$ solve $n\,s^2m(s)=1$. At $a_0=2$ this is the known $\sqrt{n\log n}$ rate. As $a_0\to2$ from either side, $m(s)\to\infty$ and $n\,s^{a_0}\to0$.
 
-So with probability tending to one no observation has $y_i$ within a fixed multiple of $s$. Put $t'=hs$. Then $\sum s^2y_i^{-2}\to1$ in probability by truncation at $y=s$, $\sum s^3y_i^{-3}\to0$, and $s\sum(1/y_i-E\,1/y_i)$ is asymptotically $N(0,1)$ by Lyapunov's theorem for the truncated terms. Since $ns^2\to0$,
+So with probability tending to one no observation has $y_i$ within a fixed multiple of $s$. Put $t'=hs$. Then $\sum s^2y_i^{-2}\to1$ in probability by truncation at $y=s$, $\sum s^3y_i^{-3}\to0$, and $s\sum(1/y_i-E\,1/y_i)$ is asymptotically $N(0,1)$ by Lyapunov's theorem for the truncated terms. It is asymptotically independent of $W/\sqrt n$, because their covariance is $O(s\sqrt n)=O(m(s)^{-1/2})$. Since $ns^2\to0$,
 $$T(hs)\to hG-\tfrac12h^2,\qquad uR=O_P\bigl(n^{-1/2}\,ns\bigr)=O_P(m(s)^{-1/2})\to0.$$
 By concavity the convergence is uniform on compact sets of $h$, and Lemma 1 gives $h=O_P(1)$. So $\ell$ is a sum of two Gaussian experiments with the same separation as before, and no boundary is near. Hence $D_\theta=2\sup T\to\chi^2_1$ and $D_\xi=2\sup A\to\chi^2_1$. For the other three, $u=O(s)=o(n^{-1/2})$ on the null, so $D_\psi\to\chi^2_1$.
 
@@ -102,9 +102,10 @@ By concavity the convergence is uniform on compact sets of $h$, and Lemma 1 give
 The model is regular, and $\xi=0$ is an interior point in the coordinates $\eta=1/\sigma$ and $b=\xi/\sigma$. We check the conditions of Theorem 4, with no faces.
 
 - *For $\xi_*<0$:* Lemma 1 gives the rate $n^{-1/2}$. In (1), $T$ is concave in $1/\theta$ and $\sum\log(1+t'/y_i)$ is concave in $t'$, so pointwise quadratic expansions are uniform on compact sets. They hold pointwise because $E\,y^{-2}<\infty$ uniformly near $a_*>2$ and $\max_i|t'|/y_i\to0$.
-- *For $\xi_*\ge0$:* consistency is as in Lemma 1. For $\xi\ge-\frac14$ near $\xi_*$ the gradient of $\sqrt f$ in $(\eta,b)$ has a square-integrable envelope on a small box, and the information is nonsingular and continuous. So brackets have size proportional to their side, and the same theorem gives the rate $n^{-1/2}$. At that scale $b\,x_i$ stays above $-\frac12$, and a Taylor expansion applies: the third derivatives are bounded by powers of $x$ when $\xi_*=0$ and by powers of $\log(1+x)$ when $\xi_*>0$.
+- *For $\xi_*\ge0$:* consistency is as in Lemma 1. For $\xi\ge-\frac14$ near $\xi_*$ the gradient of $\sqrt f$ in $(\eta,b)$ has a square-integrable envelope on a small box, and the information is nonsingular and continuous. So brackets have size proportional to their side, and the same theorem gives the rate $n^{-1/2}$. At that scale a Taylor expansion applies. For $\xi_*>0$ the third derivatives are bounded by powers of $\log(1+x)$.
+  For $\xi_*=0$ put $\sigma_0=1$. They are bounded by $C(1+x)^k\{1+(1+bx)^{-3}\}$, and $1+bx_i$ may come close to $0$ if $\xi_0\uparrow0$ slowly. But for $\xi_0<0$, $\min_i(1+b_0x_i)=n^{\xi_0}e^{O_P(|\xi_0|)}=n^{-o(1)}$ and $\max x_i=O_P(\log n)$, since $x\le-\log(1+b_0x)/|b_0|$, a unit exponential. So $1+bx_i\ge\frac12(1+b_0x_i)$ for all $i$ when $|b-b_0|\le Cn^{-1/2}$, with probability tending to one. The bound then has bounded mean, because $E(1+b_0X)^{-m}=a_0/(a_0-m)$ and $a_0\to\infty$.
 
-The level sets are regular in $(\eta,b)$. For $\xi$ and $\sigma$ this is clear. The endpoint fixes $b$. The mean fixes $1/\text{mean}=\eta-b$, which is linear, also through $\xi=1$. A quantile is smooth with nonzero gradient. So each null is locally a line, or the half-plane $b\ge0$ or $\eta-b\le0$ when the true endpoint or mean is infinite. The limit is $\chi^2_1$ or smaller.
+The level sets are regular in $(\eta,b)$. For $\xi$ and $\sigma$ this is clear. The endpoint fixes $b$. The mean fixes $1/\text{mean}=\eta-b$, which is linear, also through $\xi=1$. A quantile is smooth with nonzero gradient. So each null is locally a line, or the half-plane $b\ge0$ or $\eta-b\le0$ when the true endpoint or mean is infinite. Theorem 4 gives $\chi^2_1$ for the lines. A half-plane contains the truth, so its limit is at most the squared distance to a half-plane, which is below $\chi^2_1$.
 
 In particular $3.84$ is exact in the limit for the shape at every fixed $\xi_0>-1$, and it cannot be lowered.
 
@@ -112,18 +113,18 @@ In particular $3.84$ is exact in the limit for the shape at every fixed $\xi_0>-
 
 Let $a_0=1/\xi_0\to0$, and let $s$ be the logarithm of the Lomax scale $\sigma/\xi$, with true value $0$.
 
-*Fits with $\xi\le0$ lose.* Let $M=\max x_i$. Such a fit has log-likelihood at most $-n\log M+n\log n$: at fixed $b\in[-1/M,0]$ the best mean log-likelihood is at most $-\log M-\log\mathcal D$, where $\mathcal D=n^{-1}\sum\log(1+bx_i)/(bM)\ge n^{-1}\sum x_i/M\ge1/n$. With unit exponentials $E_i=a_0\log(1+x_i)$ the truth is ahead by at least
+*Fits with $\xi\le0$ lose.* Let $M=\max x_i$. Such a fit has log-likelihood at most $-n\log M+n\log n$: at fixed $b\in[-1/M,0]$ the best mean log-likelihood is at most $-\log M+\max(0,-\log\mathcal D)$, where $\mathcal D=n^{-1}\sum\log(1+bx_i)/(bM)\ge n^{-1}\sum x_i/M\ge1/n$. With unit exponentials $E_i=a_0\log(1+x_i)$ the truth is ahead by at least
 $$n\bigl\{(\max E_i-\bar E)/a_0-\log(n/a_0)-O_P(1)\bigr\}\to\infty.$$
 
 So Theorem 9 applies. Its statistic for $s$ equals $K+o_P(1)$, with $K$ the known-index statistic and $P(K>c)\le e^{-c/2}$. By its part 3 this also holds for $\log\sigma=s-\log a$, so $5.99$ is valid for $\sigma$, and $7.05$ too. For $\xi$ the limit is $\chi^2_1$. The best fit has $\xi>1$ with probability tending to one, so the statistics for the endpoint and the mean are $0$.
 
-*A quantile.* Let $L=-\log(1-p)>0$. The null is $s+\log(e^{L/a}-1)=\log(e^{L/a_0}-1)$, so $a/a_0-1=(a_0s/L)\{1+o(1)\}$. Let $\hat s$ attain $K$. With $\lambda=na_0$, $\hat s=O_P(1)$ times $1+1/\lambda$ if $\lambda$ stays bounded, and times $\lambda^{-1/2}$ if $\lambda\to\infty$. So on the null at $\hat s$ the relative change of $a$ is $O_P(1/n)$ or $O_P(\sqrt{a_0/n})$, which is $o_P(n^{-1/2})$. The loss in the index part is then $o_P(1)$, and so is the coupling (Theorem 9, Step 6). So the null reaches at least $K/2-o_P(1)$, and $D_p\le D_\xi+o_P(1)$. $\square$
+*A quantile.* Let $L=-\log(1-p)>0$. The null is $s+\log(e^{L/a}-1)=\log(e^{L/a_0}-1)$, so $a/a_0-1=(a_0s/L)\{1+o(1)\}$. Let $\hat s$ attain $K$. With $\lambda=na_0$, $\hat s=O_P(1)$ times $1+1/\lambda$ if $\lambda$ stays bounded, and times $\lambda^{-1/2}$ if $\lambda\to\infty$. So on the null at $\hat s$ the relative change of $a$ is $O_P(1/n)$ or $O_P(\sqrt{a_0/n})$, which is $o_P(n^{-1/2})$. The loss in the index part is then $o_P(1)$, and so is the coupling: by inequality (1) in the proof of Theorem 9 it is $O(\lambda|a/a_0-1||\hat s|)$, which is $O_P(1/n)$ or $O_P(a_0)$. So the null reaches at least $K/2-o_P(1)$, and $D_p\le D_\xi+o_P(1)$. $\square$
 
 ## Extreme quantiles and other functions
 
 When $1-p$ tends to zero with $n$, a quantile turns into the endpoint. The change happens where $\kappa=\sqrt n\,(1-p)\log\frac1{1-p}$ is of order one. That is an ordinary case: for $p=.99$ and $n=1000$, $\kappa=1.5$.
 
-**Proposition (monotone curves).** Let the null be the graph of any monotone curve between $\theta$ and $a\ge1$ through the truth, possibly changing with $n$. Then along every sequence with $\xi_*\in[-1,-\frac12]$
+**Proposition (monotone curves).** Let the null be the graph of a continuous monotone curve between $\theta$ and $a\ge1$ through the truth, with no endpoint inside $\{\theta>0,a\ge1\}$. It may change with $n$. The level curves of $\sigma$, the mean and every quantile are of this kind. Then along every sequence with $\xi_*\in[-1,-\frac12]$
 $$\limsup P(D>c)\le\tfrac12\bigl\{P(\chi^2_3>c)+P(\max(\chi^2_1,\chi^2_2)>c)\bigr\},$$
 with the two variables in the maximum independent. So $7.21$ is valid.
 
@@ -154,7 +155,7 @@ Size in percent of $3.84$ and $5.99$ over full fits with a global search, 2000 s
 | limit | $-1$ | 2.5, .7 | 21.3, 8.1 | 14.7, 5.0 | 21.3, 8.1 | 21.3, 8.1 |
 
 - At the uniform the sizes rise slowly to the limit, from below. The error there is of order $\log n/\sqrt n$.
-- At $n=20$ the worst case is elsewhere, around $\xi=-\frac12$, and $3.84$ fails there for every parameter, the shape included. That is a small-sample effect and not an edge: no limit law predicts it. At $n=200$ it is mostly gone.
+- At $n=20$ the worst case for the shape, the endpoint and the quantile is around $\xi=-\frac12$. For $\sigma$ and the mean it is still the uniform. At $-\frac12$ the cutoff $3.84$ fails for all five parameters, the shape included. That is a small-sample effect and not an edge: no limit law predicts it. At $n=200$ it is mostly gone.
 
 ## Prior work
 
