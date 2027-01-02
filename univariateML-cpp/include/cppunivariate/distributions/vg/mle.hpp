@@ -132,8 +132,6 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
       || (count && !(tol>0 && std::isfinite(tol) && maxit>0)))
     return fail(VgStatus::InvalidArgument,OutcomeReason::InvalidArgument);
   if (x.empty()) return fail(VgStatus::InvalidInput,OutcomeReason::InvalidInput);
-  g::Real center=0,sum=0;
-  std::size_t n=0;
   bool hit=free[4];
   double low=x[0], high=x[0];
   for (double v:x) {
@@ -141,10 +139,10 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
     hit=hit || v==mu;
     low=std::min(low,v);
     high=std::max(high,v);
-    const g::Real diff=v-center;
-    center+=diff/(++n);
-    sum+=diff*(v-center);
   }
+  const std::size_t n=x.size();
+  const auto spread=g::sample_scale(x);
+  const g::Real center=spread.center;
   const bool constant=low==high;
   // At an extreme knot one gamma rate can diverge while the other
   // stays fixed. The density at the knot grows as rate^(1-lambda)
@@ -237,11 +235,11 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
     beta=vg_detail::tilt(center-mu,lambda,alpha);
     certified=true;
   } else if (count) {
-    const g::Real unit=constant ? (free[4] || mu==x[0] ? 1 : std::abs(center-mu)) : std::sqrt(sum/n);
+    const g::Real unit=constant ? (free[4] || mu==x[0] ? 1 : std::abs(center-mu)) : spread.sd;
     if (!(unit>0 && std::isfinite(unit))) return r;
     std::vector<g::Real> y;
     y.reserve(n);
-    for (double v:x) y.push_back((v-center)/unit);
+    for (double v:x) y.push_back(constant ? (v-center)/unit : spread.standardize(v));
     const int cap=static_cast<int>(solver_budget(maxit));
     const bool knots=free[4] && lambda<=1;
     auto active=free;
@@ -313,6 +311,8 @@ inline VgResult vg_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
     const auto reached=std::max(search.value,search.witness);
     if (!limit.coef.empty() && limit_value>reached+1e-12*(1+std::abs(reached))) {
       if (limit.improvable) return fail(VgStatus::Unresolved,OutcomeReason::Unresolved);
+      if (limit.unresolved_threshold)
+        return fail(VgStatus::NumericalFailure,OutcomeReason::Conditioning);
       r.stop_detail=limit_detail(limit.coef,limit.ll,limit.model);
       if (r.stop_detail.candidates.empty()) return r;
       r.status=limit.model==StopModel::Norm ? VgStatus::NormalLimit : VgStatus::GammaLimit;

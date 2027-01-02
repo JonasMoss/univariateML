@@ -313,6 +313,8 @@ inline std::string stop_model(cppunivariate::StopModel model) {
     case cppunivariate::StopModel::TranslatedInvGauss:return "unavailable:translated-inverse-gaussian";
     case cppunivariate::StopModel::ReflectedInvGauss:return "unavailable:reflected-inverse-gaussian";
     case cppunivariate::StopModel::AsymmetricLaplace:return "unavailable:asymmetric-laplace";
+    case cppunivariate::StopModel::TranslatedGig:return "unavailable:translated-gig";
+    case cppunivariate::StopModel::ReflectedGig:return "unavailable:reflected-gig";
     case cppunivariate::StopModel::TranslatedGigOne:return "unavailable:translated-gig-one";
     case cppunivariate::StopModel::ReflectedGigOne:return "unavailable:reflected-gig-one";
     case cppunivariate::StopModel::ReflectedHt:return "unavailable:reflected-half-t";
@@ -377,6 +379,8 @@ inline std::vector<std::string> stop_names(const std::string& model,const std::v
   if(model=="hnorm")return {"mu","sigma"};
   if(model=="laplace")return {"mu","sigma"};
   if(model=="unavailable:asymmetric-laplace")return {"mu","left_rate","right_rate"};
+  if(model=="unavailable:translated-gig"||model=="unavailable:reflected-gig")
+    return {"threshold","lambda","chi","psi"};
   if(model=="unavailable:translated-gig-one"||model=="unavailable:reflected-gig-one")
     return {"mu","v","z"};
   if(model=="lnorm")return {"meanlog","sdlog"};

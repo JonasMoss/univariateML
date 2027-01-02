@@ -154,6 +154,35 @@ inline bool correction(const Evaluation& f,const Point& scale,const Mask& free,
   return true;
 }
 
+// Mean and standard deviation of finite data. A power of two keeps the
+// squares within range without rounding.
+struct SampleScale {
+  Real center=0, sd=0;
+  int exponent=0;
+  Real scaled_center=0, scaled_sd=0;
+  Real standardize(double v) const {
+    return (std::scalbn(Real(v),-exponent)-scaled_center)/scaled_sd;
+  }
+};
+
+inline SampleScale sample_scale(span x) {
+  SampleScale r;
+  double top=0;
+  for (double v:x) top=std::max(top,std::abs(v));
+  if (top>0) r.exponent=std::ilogb(top)+1;
+  Real sum=0;
+  std::size_t n=0;
+  for (double v:x) {
+    const Real u=std::scalbn(Real(v),-r.exponent), diff=u-r.scaled_center;
+    r.scaled_center+=diff/(++n);
+    sum+=diff*(u-r.scaled_center);
+  }
+  r.scaled_sd=std::sqrt(sum/n);
+  r.center=std::scalbn(r.scaled_center,r.exponent);
+  r.sd=std::scalbn(r.scaled_sd,r.exponent);
+  return r;
+}
+
 struct Search {
   Point best{};
   Real value=-INFINITY, witness=-INFINITY;

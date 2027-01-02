@@ -28,6 +28,8 @@ inline FitResult fit_gh(cppunivariate::span x,Held lambda_arg={},Held alpha_arg=
     case cppunivariate::GhStatus::Unbounded:
       return stop("The generalized hyperbolic likelihood is unbounded. A concentrating density can diverge at an observation.");
     case cppunivariate::GhStatus::Limit:
+      if (!o.certified && !(lambda_arg.supplied && (lambda_arg.value==1 || lambda_arg.value==-.5)))
+        return stop("No finite generalized hyperbolic fit found reaches the likelihood of a limiting law ("+stop_model(r.stop_detail.limit_model)+").");
       if (r.stop_detail.limit_model==cppunivariate::StopModel::GhSkewT)
         return stop("The likelihood has its supremum at the generalized hyperbolic skew t limit.");
       if (r.stop_detail.limit_model==cppunivariate::StopModel::VarianceGamma)

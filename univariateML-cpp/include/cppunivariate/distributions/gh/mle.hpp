@@ -2,6 +2,7 @@
 #include "../../core/libm.hpp"
 #include "likelihood.hpp"
 #include "limits.hpp"
+#include "compare.hpp"
 #include "../nig/mle.hpp"
 #include "../hyperbolic/mle.hpp"
 
@@ -134,14 +135,11 @@ inline GhResult gh_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
       || (count && !(tol>0 && std::isfinite(tol) && maxit>0)))
     return fail(GhStatus::InvalidArgument,OutcomeReason::InvalidArgument);
   if (x.empty()) return fail(GhStatus::InvalidInput,OutcomeReason::InvalidInput);
-  g::Real center=0, sum=0;
-  std::size_t n=0;
-  for (double v:x) {
+  for (double v:x)
     if (!std::isfinite(v)) return fail(GhStatus::InvalidInput,OutcomeReason::InvalidInput);
-    const g::Real diff=v-center;
-    center+=diff/(++n);
-    sum+=diff*(v-center);
-  }
+  const std::size_t n=x.size();
+  const auto spread=g::sample_scale(x);
+  const g::Real center=spread.center;
   // A rounded variance can vanish even for distinct observations.
   const bool constant=std::all_of(x.begin(),x.end(),[&](double v){ return v==x[0]; });
   if (count && ((free[3] && g::spike(x,lambda,mu)) ||
@@ -192,11 +190,11 @@ inline GhResult gh_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
   }
 
   if (count && !tilt_only) {
-    const g::Real unit=constant ? (free[3] ? 1 : delta) : std::sqrt(sum/n);
+    const g::Real unit=constant ? (free[3] ? 1 : delta) : spread.sd;
     if (!(unit>0 && std::isfinite(unit))) return r;
     std::vector<g::Real> y;
     y.reserve(n);
-    for (double v:x) y.push_back((v-center)/unit);
+    for (double v:x) y.push_back(constant ? (v-center)/unit : spread.standardize(v));
     g::Search search;
     const int cap=static_cast<int>(solver_budget(maxit));
     // In sample units match the log-variance mode to unit variance
@@ -217,6 +215,34 @@ inline GhResult gh_mle(span x,double lambda=NAN,double alpha=NAN,double beta=NAN
         if (g::interior(short_scale)) search.run(y,short_scale,free,std::max(tol,1e-12),cap);
       }
       if (!free[0] || count==1) break;
+    }
+    const auto reached=[&] { return std::max(search.value,search.witness); };
+    if (!constant) {
+      // Values per observation in sample units. Before a limit wins, search
+      // again from finite points beside it.
+      const auto rivals=g::rivals(x,y,center,unit,lambda,alpha,beta,delta,mu);
+      const auto level=[&](const g::Rival& v) { return v.law.ll/n+std::log(unit); };
+      const g::Rival* best=nullptr;
+      for (const auto& v:rivals) {
+        if (!(level(v)>reached()+1e-12*(1+std::abs(reached())))) continue;
+        for (auto start:v.starts) {
+          if (!free[4]) start[4]=(mu-center)/unit;
+          if (g::interior(start)) search.run(y,start,free,std::max(tol,1e-12),cap);
+        }
+      }
+      for (const auto& v:rivals)
+        if (level(v)>reached()+1e-12*(1+std::abs(reached())) && (!best || v.law.ll>best->law.ll)) best=&v;
+      if (best) {
+        r.iterations=search.iterations;
+        if (best->law.improvable) return fail(GhStatus::Unresolved,OutcomeReason::Unresolved);
+        if (best->law.unresolved_threshold)
+          return fail(GhStatus::NumericalFailure,OutcomeReason::Conditioning);
+        r.stop_detail=limit_detail(best->law.coef,best->law.ll,best->law.model);
+        if (r.stop_detail.candidates.empty()) return r;
+        r.status=GhStatus::Limit;
+        r.decision=FitOutcome::limit(false);
+        return r;
+      }
     }
     r.iterations=search.iterations;
     if (!std::isfinite(search.value)) {

@@ -19,8 +19,14 @@ struct LimitLaw {
   double ll=-INFINITY;
   // Finite laws near this limit have a higher likelihood.
   bool improvable=false;
-  // Distance from the threshold to the nearest observation.
-  double offset=NAN;
+  // The supremum is known, but binary64 cannot place the threshold at its
+  // distance from the nearest observation to six digits.
+  bool unresolved_threshold=false;
+
+  void check_threshold(double edge,LimitReal gap) {
+    const LimitReal actual=std::abs(LimitReal(edge)-coef[0]);
+    unresolved_threshold=!(std::abs(actual-gap)<=1e-6*gap);
+  }
 };
 
 // The best gamma law to the right of a threshold, in units of the sample
@@ -93,12 +99,11 @@ inline LimitLaw gamma_side(span x,double shape,double mu,int sign) {
   r.improvable=change>0;
   r.ll=double(n*(l*std::log(rate)-libm::lgamma(l))+(l-1)*logs-n*l
       -n*(e+1)*std::log(LimitReal(2)));
-  r.offset=double(2*offset*unit);
   const double public_rate=double(rate/unit/2);
-  // The public threshold must keep its distance from the data.
   if (!std::isfinite(r.ll) || !(public_rate>0) || !std::isfinite(public_rate) ||
-      !std::isfinite(threshold) || !(sign*(edge/2-threshold/2)>0)) return LimitLaw{};
+      !std::isfinite(threshold)) return LimitLaw{};
   r.coef={threshold,double(l),public_rate};
+  if (!held) r.check_threshold(edge,2*offset*unit);
   r.model=sign>0 ? StopModel::TranslatedGamma : StopModel::ReflectedGamma;
   return r;
 }
