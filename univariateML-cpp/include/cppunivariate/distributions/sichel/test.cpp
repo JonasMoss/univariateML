@@ -81,3 +81,15 @@ TEST_CASE("sichel: limits, numerical flag, invalid holds and budget") {
   CHECK((short_run.status==cppunivariate::SichelStatus::IterationFailure ||
          short_run.status==cppunivariate::SichelStatus::Budget));
 }
+
+// The counts are underdispersed, so at held lambda the Poisson supremum exceeds
+// every gamma mixture. The margin at 1e10 is 1.08e-10 (mpmath, 50 digits), and
+// an inaccurate negative binomial likelihood reverses the comparison (#184).
+TEST_CASE("sichel: large held index selects the Poisson limit for underdispersed counts") {
+  const std::vector<int> x{0,1,1,1,2,0};
+  for(double lambda:{1e10,1e12}) {
+    const auto r=cppunivariate::sichel_mle({x.data(),x.size()},lambda);
+    CHECK(r.status==cppunivariate::SichelStatus::PoissonLimit);
+    CHECK(r.stop_detail.limit_loglik==doctest::Approx(-6.6047549645300).epsilon(1e-12));
+  }
+}

@@ -72,6 +72,17 @@ inline NbinomResult nbinom_candidate_mle(ispan x, double tol, int maxit,
   if (size_fixed==0) return x_bar==0 ? NbinomResult{0,std::isnan(prob_fixed)?.5:prob_fixed,0,0,false} : invalid;
   if (x_bar==0 && std::isnan(size_fixed))
     return {0,std::isnan(prob_fixed)?.5:prob_fixed,0,0,false};
+  // Sum the scalar law at the returned public coefficients. It forms the
+  // gamma ratio directly: subtracting log-gammas loses the likelihood once
+  // size is large.
+  const auto evaluate=[&](double r,double p) {
+    double ll=0,correction=0;
+    for(int v:x) {
+      const double value=distributions::dnbinom(v,r,p,true)-correction;
+      const double next=ll+value;correction=(next-ll)-value;ll=next;
+    }
+    return ll;
+  };
   if (!std::isnan(prob_fixed)) {
     if (prob_fixed==1 && x_bar>0) return invalid;
     double r=size_fixed;
@@ -100,13 +111,9 @@ inline NbinomResult nbinom_candidate_mle(ispan x, double tol, int maxit,
         r=lo+(hi-lo)/2;
       }
     }
-    // Use the scalar law at the returned public size, including the
-    // certificate's final evaluation with both coefficients supplied.
-    double ll=0,correction=0;
-    for(int v:x) {
-      const double value=distributions::dnbinom(v,r,prob_fixed,true)-correction;
-      const double next=ll+value;correction=(next-ll)-value;ll=next;
-    }
+    // This also serves the certificate's final evaluation, with both
+    // coefficients supplied.
+    const double ll=evaluate(r,prob_fixed);
     return {r,prob_fixed,ll,0,false,std::isfinite(ll)?NbinomStatus::Ok:NbinomStatus::PrecisionFailure};
   }
   if (!std::isnan(size_fixed)) {
@@ -114,9 +121,7 @@ inline NbinomResult nbinom_candidate_mle(ispan x, double tol, int maxit,
       return {kNaN, kNaN, kNaN, 0, false};
     const double prob = size_fixed / (size_fixed + x_bar);
     if (prob == 1 && x_bar > 0) return {kNaN, kNaN, kNaN, 0, false};
-    double ll = 0;
-    for (int v : x) ll += special::dnbinom(v, size_fixed, prob, true);
-    return {size_fixed, prob, ll, 0, false};
+    return {size_fixed, prob, evaluate(size_fixed, prob), 0, false};
   }
 
   double var_hat = sum_x_sq / dn - x_bar * x_bar;
@@ -151,20 +156,6 @@ inline NbinomResult nbinom_candidate_mle(ispan x, double tol, int maxit,
     uniq.push_back(kv.first);
     counts.push_back(kv.second);
   }
-
-  auto log_likelihood = [&](double size) {
-    const double prob = size / (x_bar + size);
-    double ll = 0.0;
-    for (std::size_t i = 0; i < uniq.size(); ++i) {
-      const double xi = static_cast<double>(uniq[i]);
-      ll += counts[i] * (cppunivariate::special::lgamma(xi + size) -
-                         cppunivariate::special::lgamma(xi + 1.0));
-    }
-    ll -= dn * cppunivariate::special::lgamma(size);
-    ll += dn * size * std::log(prob);
-    ll += dn * std::log(1.0 - prob) * x_bar;
-    return ll;
-  };
 
   auto f_over_df = [&](double size) {
     const double prob = size / (x_bar + size);
@@ -212,7 +203,7 @@ inline NbinomResult nbinom_candidate_mle(ispan x, double tol, int maxit,
   }
   if (newton_ok && iter <= maxit) {
     const double prob = size / (x_bar + size);
-    return {size, prob, log_likelihood(size), iter, false};
+    return {size, prob, evaluate(size, prob), iter, false};
   }
 
   // Fallback: bracket the root in log(size) and bisect. An unresolved
@@ -245,7 +236,7 @@ inline NbinomResult nbinom_candidate_mle(ispan x, double tol, int maxit,
     return {kNaN,kNaN,kNaN,iter+evals,false,NbinomStatus::PrecisionFailure};
   size = std::sqrt(lo) * std::sqrt(hi);
   const double prob = size / (x_bar + size);
-  return {size, prob, log_likelihood(size), iter + evals, false};
+  return {size, prob, evaluate(size, prob), iter + evals, false};
 }
 
 }  // namespace cppunivariate

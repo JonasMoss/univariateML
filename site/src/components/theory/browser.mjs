@@ -4,7 +4,7 @@ import {createServer} from 'node:http';
 import {readFileSync,existsSync,readdirSync,mkdirSync,statSync,writeFileSync} from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
-const root=path.resolve(import.meta.dirname,'../../../..'),dist=path.join(root,'site/dist'),scratch=path.join(root,'build/scratch/theory-viz'),kept=path.join(root,'dev/research/evaluations/2026-11-02-viz-clip');
+const root=path.resolve(import.meta.dirname,'../../../..'),dist=path.join(root,'site/dist'),scratch=path.join(root,'build/scratch/theory-viz'),kept=path.join(root,'build/scratch/theory-viz-shots');
 mkdirSync(scratch,{recursive:true});mkdirSync(kept,{recursive:true});
 const cache=path.join(os.homedir(),'.cache/ms-playwright');
 const executable=process.env.BROWSER_EXECUTABLE||readdirSync(cache).filter(n=>/^chromium_headless_shell-/.test(n)).sort().reverse().map(n=>path.join(cache,n,'chrome-headless-shell-linux64/chrome-headless-shell')).find(existsSync);
