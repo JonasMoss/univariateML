@@ -1,12 +1,13 @@
-"""Checks for interest.md and gompertz.md: correlations of functions at an edge, tangent nulls, and simulated
-coverage for the Gompertz family over its whole parameter space. Needs numpy and scipy; about a minute on four cores.
+"""Checks for interest.md and gompertz.md: correlations of functions at an edge, tangent nulls, simulated
+coverage for the Gompertz family over its whole parameter space, and functions of the gamma in its corner. Needs numpy and scipy; about a minute on four cores.
 """
 import multiprocessing
 import sys
 
 import numpy as np
+from scipy.integrate import quad
 from scipy.optimize import brentq
-from scipy.special import exp1
+from scipy.special import exp1, gammaln
 from scipy.stats import chi2, gamma, norm
 
 from survey import at_edge, line
@@ -148,8 +149,62 @@ def job(arg):
     return np.array([2 * (full - v) for v in out.values()])
 
 
+# ---- the gamma corner: n a -> 0 ----
+def slanted(c, t):
+    """P(D > t) in the gamma corner when the null is the line x = -c d; E exponential, Z normal.
+
+    D = (Z - E/c)^2 if E < c (Z + c), else 2 E - 2 c Z - c^2."""
+    def given(z):
+        edge, s = max(c * (z + c), 0.0), np.sqrt(t)
+        low, high = min(max(c * (z - s), 0.0), edge), min(max(c * (z + s), 0.0), edge)
+        wall = max(edge, c * z + (c * c + t) / 2, 0.0)
+        return norm.pdf(z) * (1 - np.exp(-low) + np.exp(-high) - np.exp(-edge) + np.exp(-wall))
+    kinks = sorted({-c, 0.0, np.sqrt(t), -np.sqrt(t), np.sqrt(t) - c, -(c * c + t) / (2 * c)})
+    kinks = [-9.0] + [k for k in kinks if -9 < k < 9] + [9.0]
+    return sum(quad(given, a, b, epsabs=1e-12)[0] for a, b in zip(kinks, kinks[1:]))
+
+
+def gamma_fits(c, n=400, lam=.01, reps=40000):
+    """Full gamma fits with shape lam/n. Nulls: a quantile, P(X <= x0) = exp(-c/sqrt n), and both parameters.
+
+    The smallest and largest values needed are far below the scale, so P(X <= x) = (x/theta)^a / Gamma(1+a).
+    """
+    a0, rng = lam / n, np.random.default_rng(5)
+    logx = np.log(rng.gamma(a0 + 1, size=(reps, n))) + np.log(rng.random((reps, n))) / a0   # scale one
+    top = logx.max(1)
+    logmean = top + np.log(np.exp(logx - top[:, None]).mean(1))
+    meanlog = logx.mean(1)
+    def loglik(a, logscale):
+        return n * (a * (meanlog - logscale) - np.exp(np.minimum(logmean - logscale, 600)) - gammaln(a))
+    def best(scale_of):                                # maximum over d = sqrt(n) log(a / a0), quasi-concave here
+        f = lambda d: (lambda a: loglik(a, scale_of(a)))(a0 * np.exp(d / np.sqrt(n)))
+        lo, hi, g = np.full(reps, -9.0), np.full(reps, 9.0), (np.sqrt(5) - 1) / 2
+        for _ in range(60):
+            p, q = hi - g * (hi - lo), lo + g * (hi - lo)
+            left = f(p) > f(q)
+            lo, hi = np.where(left, lo, p), np.where(left, q, hi)
+        return f((lo + hi) / 2)
+    full = best(lambda a: logmean - np.log(a))
+    def level(logp):                                   # log scale with P(X <= x0) held at its true value exp(logp)
+        logx0 = (logp + gammaln(1 + a0)) / a0
+        return lambda a: logx0 - (logp + gammaln(1 + a)) / a
+    return [2 * (full - v) for v in (best(level(np.log(.5))), best(level(-c / np.sqrt(n))), loglik(a0, 0.0))]
+
+
+def gamma_corner():
+    cs = np.exp(np.linspace(np.log(.05), np.log(20), 40))
+    cut = [brentq(lambda t: slanted(c, t) - .05, 3, 8) for c in cs]
+    j = int(np.argmax(cut))
+    print(f"gamma corner, null x = -c d: cutoff {cut[0]:.3f} at c=.05, {cut[-1]:.3f} at c=20, largest {cut[j]:.3f} at c={cs[j]:.2f}")
+    print(f"   size of 5.99 there {slanted(cs[j], chi2.ppf(.95, 2)):.4f}")
+    for name, d in zip(("median", "P(X > x0), c=1", "both parameters"), gamma_fits(1.0)):
+        print(f"   full fits n=400, n a=.01, {name:16s} 95% {np.quantile(d, .95):.2f}  size of 3.84 {np.mean(d > 3.8415):.3f}")
+    assert 5.99 < max(cut) < 7.81
+
+
 if __name__ == '__main__':
     correlations()
+    gamma_corner()
     near_critical()
     tangent()
     n, B, parts = 200, 2000, 8
