@@ -2,8 +2,10 @@
 
 Part 1 tests the inequalities the proof uses, part 2 simulates the Poisson limit, part 3 compares the
 limit with four-parameter fits by a separate optimizer on the same samples. About a minute on four cores.
+--both checks the section on two small shapes: geometry, limit laws and full fits. --both 7 runs one cell. About six minutes on one core.
 A knee is exp(-r), r(u) = q log(1 + exp(-(u-s)/w)). Coordinates: mean m = s + (psi(q)+gamma) w, widths w and v = w/q.
 """
+import sys
 import warnings
 from concurrent.futures import ProcessPoolExecutor
 
@@ -210,7 +212,128 @@ def finite_job(job):
     return np.array(out).T, lim
 
 
-if __name__ == "__main__":
+# ---------------------------------------------------------------- both shapes small (--both)
+def log_density(z, s, a, b, w):
+    """log f split into an asymmetric Laplace law with rates a (right), b (left) and the rounding of its kink."""
+    x, k, q = z - s, a * w, b * w
+    kink = (a + b) * w * np.log1p(np.exp(-np.abs(x) / w)) if w > 0 else 0
+    return (np.log(a * b / (a + b)) + gammaln(1 + k + q) - gammaln(1 + k) - gammaln(1 + q)
+            - a * np.maximum(x, 0) - b * np.maximum(-x, 0) - kink)
+
+
+def geometry(seed):
+    """Riccati equation of the regular chart, and squared Hellinger distance over its value in Lemma 4."""
+    rng = np.random.default_rng(seed)
+    y, e, worst, ratio = np.linspace(-3, 3, 13), 1e-4, 0.0, []
+    for k, q in np.exp(rng.normal(0, 1.5, (50, 2))):
+        h = np.sqrt((k + q) / (k * q))
+        f = [-log_density(np.log(q / k) + h * (y + d), 0, k, q, 1) for d in (-e, 0, e)]
+        slope, curve = (f[2] - f[0]) / (2 * e), (f[2] - 2 * f[1] + f[0]) / e**2
+        worst = max(worst, np.abs(curve - 1 - (k - q) / np.sqrt(k * q * (k + q)) * slope + slope**2 / (k + q)).max())
+    for _ in range(3000):
+        a0, w0 = 10 ** rng.uniform(-3, 0), 10 ** rng.uniform(-4, -1)
+        d = rng.normal(size=4)
+        d *= 10 ** rng.uniform(-3, -0.7) / np.linalg.norm(d)
+        alpha, s, v, x = d[0] * np.sqrt(a0), d[1], 1 + d[2], abs(w0**1.5 + d[3])
+        t = np.geomspace(1e-7, 60 / a0, 3000)
+        z = np.sort(np.concatenate([-t, t, s - t, s + t]))
+        root = [np.exp(log_density(z, *p) / 2) for p in ((0, a0, 1, w0), (s, a0 * np.exp(alpha), 1 / v, x ** (2 / 3)))]
+        ratio.append(np.trapezoid((root[0] - root[1]) ** 2, z) / (alpha**2 + a0 * (s**2 + (v - 1) ** 2 + (x - w0**1.5) ** 2)))
+    return worst, min(ratio), max(ratio)
+
+
+def kink_curve(tau, reps, rng, m=250):
+    """2 sup of the curved Gaussian experiment for the width of the kink, truth t0^3 = tau."""
+    x = np.linspace(max(0, np.sqrt(tau) - 9), np.sqrt(tau) + 10.3, m)
+    t = np.unique(np.append(x, np.sqrt(tau))) ** (2 / 3)
+    u = np.geomspace(1e-5, 40, 4000) * t[-1]
+    phi = t[:, None] * np.log1p(np.exp(-u / np.maximum(t, 1e-12)[:, None]))
+    phi -= phi[np.argmin(np.abs(t - tau ** (1 / 3)))]
+    cov = 2 * (phi * np.gradient(u)) @ phi.T
+    l, vec = np.linalg.eigh(cov)
+    return 2 * ((vec * np.sqrt(np.maximum(l, 0))) @ rng.normal(size=(len(t), reps)) - np.diag(cov)[:, None] / 2).max(0)
+
+
+def exponential_edge(mu, reps, rng):
+    """Scale, power and all three knee coefficients when the true knee is a one-sided exponential with slope 1."""
+    high = 2 + 8 / np.sqrt(mu) + (4 / mu if mu < 1 else 0)
+    top = 8 * high + 3
+    nl, nr = rng.poisson(mu, reps), rng.poisson(mu * top, reps)
+    left = np.where(np.arange(nl.max() + 1) < nl[:, None], -rng.exponential(size=(reps, nl.max() + 1)), np.inf)
+    right = np.where(np.arange(nr.max() + 1) < nr[:, None], rng.random((reps, nr.max() + 1)) * top, np.inf)
+    u = np.sort(np.concatenate([left, right], 1), 1)
+    u = np.where(np.isfinite(u), u, 1e9)
+    d = limit(u, mu, 0.0, 1.0, 0.04, high)
+    return d[0], d[1], d[3] + 2 * mu + 2 * np.maximum(-u, 0).sum(1)
+
+
+def small_shape_fits(n, k0, q0, reps, rng):
+    """Four-parameter fits in units where the left rate is 1: statistics for the scale, the power and all four."""
+    a0 = k0 / q0
+    p0 = np.array([0, np.log(a0), 0, np.log(q0)])
+    unit = np.array([np.sqrt((1 + a0) / (n * a0)), 1 / np.sqrt(n * a0), 1 / np.sqrt(n * a0), 0.5])
+
+    def negative(t, z):
+        a, b, w = np.exp(t[1:])
+        x, k, q = z - t[0], a * w, b * w
+        e, left = expit(-x / w), np.logaddexp(0, -x / w).sum()
+        dk, dq = n * (digamma(k + q) - digamma(k)) - left, n * (digamma(k + q) - digamma(q)) - left
+        f = n * (gammaln(k + q) - gammaln(k) - gammaln(q) - t[3]) - a * x.sum() - (k + q) * left
+        return -f, -np.array([a * n - (a + b) * e.sum(), k * dk - a * x.sum(), q * dq, k * dk + q * dq - n - (a + b) * (x * e).sum()])
+
+    def fit(z, free, log_w):
+        base = np.append(p0[:3], log_w)
+
+        def goal(y):
+            t = base.copy()
+            t[free] += y * unit[free]
+            f, g = negative(t, z)
+            return (f, g[free] * unit[free]) if np.isfinite(f) and np.isfinite(g).all() else (1e10, 0 * y)
+
+        options = {"maxiter": 60, "maxfun": 120}
+        return -minimize(goal, np.zeros(len(free)), jac=True, method="L-BFGS-B", bounds=[(-12, 12)] * len(free), options=options).fun
+
+    draw = lambda k: np.log(rng.gamma(k + 1, size=n)) + np.log(rng.random(n)) / k
+    out = []
+    for _ in range(reps):
+        z = q0 * (draw(q0) - draw(k0))
+        scale = max(fit(z, [1, 2, 3], p0[3] + c) for c in (-1, 0, 0.5))
+        power = fit(z, [0, 1, 2], p0[3])
+        full = max([scale, power] + [fit(z, [0, 1, 2, 3], p0[3] + np.log(c)) for c in (0.1, 0.4, 1, 2)])
+        out.append([2 * (full - scale), 2 * (full - power), 2 * (full + negative(p0, z)[0])])
+    return np.array(out).T
+
+
+def both(part=None):
+    """All cells, or only cell number `part`. Each cell has its own seed and takes under a minute."""
+    def show(name, x):
+        spread = np.std([np.quantile(rng.choice(x, len(x)), 0.95) for _ in range(100)])
+        return f" | {name} {100 * np.mean(x > 3.841):5.2f} {np.quantile(x, 0.95):6.3f} ({spread:.3f})"
+
+    cells = [("curve", x) for x in (0, 1, 2, 4, 6, 8, 11, 16, 40)] + [("edge", x) for x in (0.3, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 12.0)]
+    cells += [("fits", x) for x in ((250, 0.2, 0.2), (2000, 0.1, 0.1), (2000, 0.04, 0.04), (2000, 0.03, 0.15))]
+    if part in (None, 0):
+        print("Riccati error %.1e, squared distance over Lemma 4 from %.3f to %.3f" % geometry(1))
+        print("size of 3.84 in percent, 95% quantile (s.e.)", flush=True)
+    for i, (kind, x) in enumerate(cells):
+        if part not in (None, i):
+            continue
+        rng = np.random.default_rng(i)
+        if kind == "curve":
+            d = np.concatenate([kink_curve(x, 40000, rng) for _ in range(5)])
+            print(f"tau {x}" + show("width", d) + show("all four", d + rng.chisquare(3, d.size)), flush=True)
+        elif kind == "edge":
+            d = exponential_edge(x, 3000, rng)
+            print(f"mu {x}" + "".join(map(show, ("scale", "power", "three", "all four"), (*d, d[2] + rng.chisquare(1, 3000)))), flush=True)
+        else:
+            n, k0, q0 = x
+            d = small_shape_fits(n, k0, q0, 2000, rng)
+            print(f"fits n {n} k0 {k0} q0 {q0} tau {n * k0 * q0 * (k0 + q0):.2f}" + "".join(map(show, ("scale", "power", "all four"), d)), flush=True)
+
+
+if __name__ == "__main__" and "--both" in sys.argv:
+    both(int(sys.argv[2]) if len(sys.argv) > 2 else None)
+elif __name__ == "__main__":
     print("constants in the inequalities:", {k: round(float(v), 4) for k, v in inequalities(1).items()})
     print("limit: size of 3.84 and 5.99 in percent, 95% quantile, for scale | power | shape q | all three")
     cells = [(0.0, 1.0), (1.0, 0.3), (3.0, 0.3), (2.0, 1.0), (4.0, 1.0), (12.0, 1.0), (4.0, 5.0), (8.0, 50.0), (0.4, 0.1)]
