@@ -2,7 +2,7 @@
 
 Part of [Uniform Wilks sets](README.md). [Checks](check_limits.py). Written 2027-01-02. Reviewed once by an independent AI agent, whose corrections are included.
 
-**Status.** Written proofs. Lemma 1 is the usual subsequence argument for uniform size, and the form of the limits in Proposition 1 is classical (Le Cam). We recall both and have not looked them up for this chapter. Theorem 26 and three ways to check its condition (S) are proved here. Given (S) the theorem itself is short: (S) says that no supremum is lost on the way to the limit. The content is in the form of the limits, the nets inside the null, and the ways to check (S).
+**Status.** Written proofs. Lemma 1 and the structure in Proposition 1 are known, and so are special cases of Theorem 26, see [prior work](#prior-work). Theorem 26 and three ways to check its condition (S) are proved here. Given (S) the theorem itself is short: (S) says that no supremum is lost on the way to the limit. The content is in the form of the limits, the nets inside the null, and the ways to check (S).
 
 **Answer.** Take any sequence of truths, drifting or not. After rescaling by $\sqrt n\times$ Hellinger distance, a subsequence of the models tends to a limit experiment, which is a product of a Gaussian and a Poisson part. If suprema over the model and over the null are not lost on the way, then
 $$D_\varphi\Rightarrow2\Bigl\{\sup_T\log L-\sup_F\log L\Bigr\},\tag{1}$$
@@ -159,12 +159,20 @@ In the last row Lemma 1 still holds, with $c^*=\infty$.
 
 The theorem does not replace those proofs. Their work is steps 1 and 3, above all the uniform control near the knee.
 
-**Prior work, from recall.** Andrews, Cheng and Guggenberger reduce the uniform size of a test to limits along drifting sequences, which is Lemma 1. Le Cam's theory gives compactness of experiments and Proposition 1, also in work by Strasser and by Janssen, Milbrodt and Strasser. Convergence of the likelihood ratio statistic to that of the limit experiment is classical for regular models and for the non-regular ones of Ibragimov and Has'minskii. We have not searched for a statement with arbitrary nulls and drifting truths like Theorem 26.
+## Prior work
+
+One search, 2027-01-02. Read in the source unless marked.
+
+- **Lemma 1** is the argument of Theorem 2.1 in Andrews, Cheng and Guggenberger ([2020](https://doi.org/10.1016/j.jeconom.2020.04.027); we read the 2011 version, Cowles discussion paper 1813), written for limit laws instead of rejection probabilities at one critical value.
+- **Proposition 1.** That limits of such arrays are exactly the products of a Gaussian and a Poisson experiment is Corollary 5.10 and Theorem 5.11 of Milbrodt and Strasser, in Janssen, Milbrodt and Strasser ([1985](https://doi.org/10.1007/978-1-4615-7261-9), chapter I). They credit Le Cam (1974, not seen). Their Theorem 6.3 says when the limit is Gaussian. Lost mass is part of their Poisson experiments. Our proof only makes the likelihood (2) explicit.
+- **Theorem 26** is known for Gaussian limits in regular models: van der Vaart (*Asymptotic Statistics*, 1998), Theorem 16.7, with local sets for the model and the null that converge. Drton ([2009](https://arxiv.org/abs/math/0703360)), Theorem 2.6, has the version with tangent cones. Without identifiability, and at a fixed truth, the limit is a supremum of a Gaussian process (Dacunha-Castelle and Gassiat [1997](http://www.numdam.org/item/PS_1997__1__285_0.pdf), Theorem 3.1). We did not find a version with Gaussian and Poisson limits together, arbitrary nulls and drifting truths.
+- **Conditions (T) and (S).** Tightness and equicontinuity of the likelihood process are the conditions of Ibragimov and Has'minskii (*Statistical Estimation*, 1981), Theorem I.10.1, and of Strasser (*Mathematical Theory of Statistics*, 1985), 64.5 and 64.6. Proposition 3 is theirs in substance. (S) is close to the semicontinuity in Knight's work on epi-convergence (recall).
+- **Example (spike).** Van der Vaart (section 9.7) warns that statements about maximum likelihood need more than convergence of marginals, and Strasser (introduction to chapter 10) that suprema need not follow from convergence of experiments. The example illustrates this. We did not find one in print where the limit experiment gives a wrong cutoff. Seijo and Sen ([2011](https://arxiv.org/abs/1105.1320), section 4) have one for the location of a maximum.
 
 ## Open
 
 Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 
-- Proposition 5 when the knee has a free shape as well, as in the GB2.
+- Proposition 5 when the knee has a free shape as well, as in the GB2. Amiri and Dachian ([2026](https://arxiv.org/abs/2609.15585)) treat continuous likelihoods with a discontinuous limit in one dimension, by convergence in the $M_1$ topology.
 - A condition for (S) in terms of brackets alone. By the example it must limit how much one observation can gain over a small Hellinger ball. The referee suggests covers by cells with a few representatives each, where the probabilities that every representative of a cell fails add up to little.
 - A way to list all limits of a family automatically, at least for densities $e^{-r}$ with a compact set of shapes.
