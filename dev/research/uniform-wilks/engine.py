@@ -412,12 +412,14 @@ def experiments(family, fn):
                 def angle(u):                              # between the null and the face
                     R, h = np.linalg.cholesky(info(np.exp(u))), np.exp(u)
                     p, q = np.linalg.solve(R, J(h)[0]), np.linalg.solve(R, normal)
-                    return abs(p[0] * q[1] - p[1] * q[0]) / np.linalg.norm(p) / np.linalg.norm(q)
+                    if fn.domain and not fn.domain(h, 0.):
+                        return 1.0
+                    return abs(p[0] * q[1] - p[1] * q[0]) / max(np.linalg.norm(p) * np.linalg.norm(q), 1e-300)
                 at = np.linspace(*box, 65)
                 i = int(np.argmin([angle(u) for u in at]))
                 low = minimize_scalar(angle, bounds=(at[max(i - 1, 0)], at[min(i + 1, 64)]), method="bounded", options={"xatol": 1e-8})
                 if low.fun < 1e-5:
-                    raise Refuse(f"the level set touches the face tangentially near eta = {np.exp(low.x):.4g}")
+                    raise Refuse(f"the level set touches the face tangentially, or has no gradient, near eta = {np.exp(low.x):.4g}")
                 points = [*points, np.exp(low.x)]
         for h in points:
             yield f"face, eta = {h:.3g}", Limit(info(h), [normal], [0.]), J(h)
@@ -562,7 +564,7 @@ def checks():
         try:
             cutoff(family, fn)
         except Refuse as why:
-            print(f"  ok  refused: {family if family is not edge else 'gompertz'}, {name}: {why}")
+            print(f"  ok  refused: {'gompertz' if family is edge else family}, {name}: {why}")
         else:
             raise AssertionError(name)
 
