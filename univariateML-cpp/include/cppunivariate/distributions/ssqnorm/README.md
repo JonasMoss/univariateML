@@ -12,9 +12,12 @@ r:
   control:
     mu: Optional held location. Hold this away from all observations for a finite fit.
     sigma: Optional held positive scale.
+holds:
+- {held: [], status: no-mle, reason: 'The density pole can approach an observation.'}
+- {held: [sigma], status: no-mle, reason: 'The density pole can approach an observation.'}
 fit_args: {mu: 0}
 log_density: '-log(2)-log(2*pi)/2-log(sigma)/2-log(Abs(x-mu))/2-Abs(x-mu)/(2*sigma)'
-select: {default: false, reason: 'The likelihood is unbounded for every sample with a free location.'}
+select: {default: false, reason: 'A teaching example of an unbounded likelihood.'}
 classification: uncommon
 classification_reason: A teaching example where the density has an integrable singularity at its median.
 group: counterexamples

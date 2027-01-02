@@ -4,10 +4,10 @@
 
 | Declared package support | Hold sets |
 |---|---:|
-| implemented | 626 |
+| implemented | 610 |
 | evaluation | 105 |
-| no-mle | 38 |
-| not-implemented | 7 |
+| no-mle | 53 |
+| not-implemented | 8 |
 
 ## Reading a row
 
@@ -772,10 +772,10 @@ The normal subfamily uses its exact fit. Other conditional fits require positive
 
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
-| all free | mu+sigma+xi | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
+| all free | mu+sigma+xi | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
 | mu | sigma+xi | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
 | sigma | mu+xi | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
-| xi | mu+sigma | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
+| xi | mu+sigma | iff (Lean) | exact (Lean) | exact criterion | ★★★ | not-implemented |
 | mu+sigma | xi | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
 | mu+xi | sigma | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
 | sigma+xi | mu | — | — | — | ungraded | implemented |
@@ -1214,15 +1214,15 @@ Exact atom counts and the held-location normal envelope give proved stops. Globa
 
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
-| all free | max+min+shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
-| max | min+shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
-| min | max+shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
-| shape1 | max+min+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
-| shape2 | max+min+shape1 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
+| all free | max+min+shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
+| max | min+shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
+| min | max+shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
+| shape1 | max+min+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
+| shape2 | max+min+shape1 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
 | max+min | shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
 | max+shape1 | min+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
-| max+shape2 | min+shape1 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
-| min+shape1 | max+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
+| max+shape2 | min+shape1 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
+| min+shape1 | max+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
 | min+shape2 | max+shape1 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
 | shape1+shape2 | max+min | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
 | max+min+shape1 | shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
@@ -1303,15 +1303,15 @@ pareto3/README.md, Details; pareto3/mle.hpp (public fitter and held overloads); 
 
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
-| all free | min+scale+shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
+| all free | min+scale+shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
 | min | scale+shape1+shape2 | iff (Lean) | exact (Lean) | a.e. | ★★★ | implemented |
-| scale | min+shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
-| shape1 | min+scale+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
-| shape2 | min+scale+shape1 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
+| scale | min+shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
+| shape1 | min+scale+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
+| shape2 | min+scale+shape1 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
 | min+scale | shape1+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
 | min+shape1 | scale+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
 | min+shape2 | scale+shape1 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
-| scale+shape1 | min+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
+| scale+shape1 | min+shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | no-mle |
 | scale+shape2 | min+shape1 | iff (Lean) | exact (Lean) | a.e. | ★★★ | implemented |
 | shape1+shape2 | min+scale | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
 | min+scale+shape1 | shape2 | iff (Lean) | exact (Lean) | exact criterion | ★★★ | implemented |
@@ -1637,9 +1637,9 @@ skellam/README.md, Details. Conditional fits use strict concavity. Joint certifi
 
 | Held | Free | Attainment | Failure | Uniqueness | Grade | Package |
 |---|---|---|---|---|---|---|
-| all free | mu+sigma | unbounded | location pole | no finite MLE | written | implemented |
+| all free | mu+sigma | unbounded | location pole | no finite MLE | written | no-mle |
 | mu | sigma | criterion | infinite at hit | unique if attained | written | implemented |
-| sigma | mu | unbounded | location pole | no finite MLE | written | implemented |
+| sigma | mu | unbounded | location pole | no finite MLE | written | no-mle |
 | mu+sigma | — | — | — | — | ungraded | evaluation |
 
 ### sstd

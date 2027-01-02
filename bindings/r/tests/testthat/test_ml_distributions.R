@@ -19,8 +19,8 @@ test_that("every family has a complete entry", {
   for (id in names(ml_distributions)) {
     entry <- ml_distributions[[id]]
     meta <- univariateML_metadata[[paste0("ml", id)]]
-    expect_identical(names(entry), c("name", "type", "parameters", "required", "d", "p", "q", "r",
-                                     "support", "support_varies"), info = id)
+    expect_identical(names(entry), c("name", "type", "parameters", "required", "default", "can_fit",
+                                     "d", "p", "q", "r", "support", "support_parameters"), info = id)
     expect_identical(entry$type, if (meta$support$type == "Z") "discrete" else "continuous", info = id)
     expect_identical(entry$parameters, meta$names, info = id)
     k <- length(meta$names) + 1L
@@ -38,7 +38,7 @@ test_that("unknown names and fields are errors", {
   expect_error(ml_distributions[["gam"]], "Unknown distribution")
   expect_error(ml_distributions$gamma$dens, "Unknown field")
   expect_output(print(ml_distributions), "zipfmand")
-  expect_output(print(ml_distributions$gpd), "depends on the parameters")
+  expect_output(print(ml_distributions$gpd), "depends on mu, sigma, xi")
 })
 
 test_that("functions agree with fixed models and their supports", {
@@ -65,7 +65,7 @@ test_that("functions agree with fixed models and their supports", {
     set.seed(1); draws <- call("r", 5)
     set.seed(1); expect_identical(draws, quiet(rml(5, model)), info = id)
     expect_true(all(draws >= support[1L] & draws <= support[2L]), info = id)
-    if (!entry$support_varies) expect_identical(entry$support(), support, info = id)
+    if (!length(entry$support_parameters)) expect_identical(entry$support(), support, info = id)
     else expect_error(entry$support(), "depends on the parameters", info = id)
   }
 })
@@ -180,4 +180,67 @@ test_that("unsupported modifications stop", {
   expect_error(D$pois$d(1, 2, pi = 0.2), "not used")
   expect_error(D$norm$d(1, 0, 1, truncate = c(0, NA)), "closed window")
   expect_error(D$pois$d(1, 2, truncate = c(1.2, 1.8)), "probability")
+})
+
+test_that("default and support_parameters describe the families", {
+  off <- names(Filter(function(d) !d$default, ml_distributions))
+  expect_setequal(off, c("ferguson", "sinexp", "ssqnorm"))
+  expect_identical(ml_distributions$fatigue$support_parameters, "mu")
+  expect_identical(ml_distributions$gpd$support_parameters, c("mu", "sigma", "xi"))
+  expect_identical(ml_distributions$gamma$support_parameters, character())
+  # Only the named parameters may move an end.
+  for (id in ids) {
+    entry <- ml_distributions[[id]]
+    values <- simulated(id)
+    before <- do.call(entry$support, values)
+    for (p in setdiff(entry$parameters, entry$support_parameters)) {
+      moved <- values
+      moved[[p]] <- if (moved[[p]] == 0) 0.01 else moved[[p]] * 1.01
+      after <- quiet(do.call(entry$support, moved))
+      if (!anyNA(after)) expect_identical(after, before, info = paste(id, p))
+    }
+  }
+})
+
+test_that("can_fit checks its argument", {
+  gk <- ml_distributions$gk
+  expect_false(gk$can_fit())
+  expect_false(gk$can_fit("g"))
+  expect_true(gk$can_fit("k"))
+  expect_true(gk$can_fit(c("k", "g", "k")))
+  expect_error(gk$can_fit("kappa"), "Unknown parameter `kappa`", fixed = TRUE)
+  expect_error(gk$can_fit(1), "character vector")
+  expect_error(gk$can_fit(NA_character_), "character vector")
+})
+
+# The structural hold sweep checks every FALSE. This checks every TRUE: some
+# sample must have a fit, so a missing dossier exception is an error.
+test_that("can_fit is TRUE only where some sample has a fit", {
+  skip_unless_tier("dev")
+  for (id in ids) {
+    entry <- ml_distributions[[id]]
+    values <- simulated(id)
+    for (mask in seq_len(2^length(values)) - 1) {
+      hold <- entry$parameters[bitwAnd(mask, 2^(seq_along(values) - 1)) > 0]
+      if (!entry$can_fit(hold)) next
+      free <- setdiff(entry$required, hold)
+      args <- c(values[hold], stats::setNames(vector("list", length(free)), free))
+      fits <- function(x, args) tryCatch({
+        quiet(do.call(paste0("ml", id), c(list(x), args)))
+        TRUE
+      }, univariateML_stop = function(e) FALSE)
+      found <- FALSE
+      for (seed in 101:108) {
+        set.seed(seed)
+        found <- fits(quiet(do.call(entry$r, c(list(50), values))), args)
+        if (found) break
+      }
+      # A few fits exist only for constant samples, here with the uniform gpd.
+      if (!found) {
+        if ("xi" %in% hold) args$xi <- -1
+        found <- fits(if (entry$type == "discrete") c(0, 0, 0) else c(0.5, 0.5, 0.5), args)
+      }
+      expect_true(found, info = paste(id, paste(hold, collapse = "+")))
+    }
+  }
 })

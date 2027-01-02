@@ -34,11 +34,12 @@ test_that("gk recovers the normal and preserves log tails", {
   }
 })
 
-test_that("gk needs explicit selection and holds for a finite fit", {
+test_that("gk is selected by default only with holds that allow a fit", {
   x <- c(-3, -1, 0, .25, 1, 2, 6)
-  expect_false(univariateML_metadata$mlgk$select_default)
   best <- model_select(x, c("gk", "norm"))
   expect_match(attr(best, "skipped")[["mlgk"]], "unbounded")
   held <- model_select(x, "gk", k = .2)
   expect_identical(attr(held, "model"), "g-and-k")
+  expect_false("gk" %in% model_select(x, type = "continuous", return = "all")$ml)
+  expect_true("gk" %in% model_select(x, type = "continuous", return = "all", k = .2)$ml)
 })
