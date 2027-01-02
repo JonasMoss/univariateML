@@ -1059,6 +1059,7 @@ public import Asymptotics.Uniform.CLT
 public import Asymptotics.Uniform.Mapping
 public import Asymptotics.Uniform.Coverage
 public import Asymptotics.Uniform.Cutoff
+public import Asymptotics.Uniform.LikelihoodRatio
 public import Asymptotics.Uniform.ExpMoments
 public import Asymptotics.Uniform.ExpFamily
 public import Asymptotics.Uniform.ExpWald
