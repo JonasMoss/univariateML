@@ -2,7 +2,8 @@
 
 Part 1 tests the two analytic inputs of the proofs, part 2 simulates the limit laws, part 3 maximizes
 the full likelihood over the closure at finite n. Under a minute on four idle cores.
---long prints the larger table of limit quantiles instead.
+--long prints the larger table of limit quantiles instead. --two-piece simulates the edge of the two-piece
+families, and --any the full-vector cutoff of the skew normal and its nulls for P(X > x0) (one core, a minute each).
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -10,7 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy.integrate import quad
 from scipy.optimize import brentq
-from scipy.special import log_ndtr
+from scipy.special import gamma, log_ndtr
 from scipy.stats import chi2
 
 B, K3 = np.sqrt(2 / np.pi), (4 - np.pi) / 2
@@ -92,7 +93,8 @@ def limit(job):
         return m * s + (w * l).sum(1), m - (w * q).sum(1), (w * q * (z + q)).sum(1)
 
     alpha = newton(width_one, np.minimum(first, 0), -np.inf, np.inf)[0] if mu else m * first
-    return ("limit", mu), np.array([2 * (full - at(np.zeros(reps))), 2 * (full - alpha)])
+    truth = (w * log_ndtr(u)).sum(1) if mu else 0
+    return ("limit", mu), np.array([2 * (full - at(np.zeros(reps))), 2 * (full - alpha), 2 * (full - truth)])
 
 
 def scan(x, w, n):
@@ -244,7 +246,159 @@ def long_table():
             print(f"mu {mu:4.1f}  xi {np.quantile(d[0], .95):5.2f}  alpha {np.quantile(d[1], .95):5.2f}", flush=True)
 
 
+def quantile(d, rng):
+    return f"{np.quantile(d, .95):5.2f} ({np.std([np.quantile(rng.choice(d, len(d)), .95) for _ in range(50)]):.2f})"
+
+
+def two_piece(kind, nu, mu, reps, seed):
+    """Edge of a two-piece family: l = S - k W - sum over U < S of r((S - U) / W), in units of the edge density.
+    r(y) = y^nu for "ged" (the normal is nu = 2) and that of Student t for "t". Statistics: mode, xi, both."""
+    rng, rows = np.random.default_rng(seed), np.arange(reps)
+    if kind == "ged":
+        k, r, left = gamma(1 + 1 / nu), lambda y: y**nu, lambda size: rng.gamma(1 / nu, size=size) ** (1 / nu)
+    else:
+        k = np.sqrt(nu * np.pi) * gamma(nu / 2) / gamma((nu + 1) / 2) / 2
+        r, left = lambda y: (nu + 1) / 2 * np.log1p(y * y / nu), lambda size: np.abs(rng.standard_t(nu, size))
+    top = 14 + 3 * np.sqrt(mu)
+    a, b = rng.poisson(top + 6, reps), rng.poisson(mu * k, reps)
+    i, j = np.arange(a.max()), np.arange(b.max() + 1)
+    u = np.concatenate([np.where(i < a[:, None], (top + 6) * rng.random((reps, len(i))), 1e9),
+                        np.where(j < b[:, None], -mu * left((reps, len(j))), 1e9)], 1)
+    first = u.min(1)
+
+    def best_width(s, u):
+        z = np.maximum(s[:, :, None] - u[:, None, :], 0)
+        if kind == "ged":  # closed form
+            return s - (1 + 1 / nu) * k ** (nu / (nu + 1)) * (nu * (z**nu).sum(2)) ** (1 / (nu + 1))
+        z, lo = z * z, np.full(s.shape, -30.0)
+        hi = np.maximum(np.log((nu + 1) * (z > 0).sum(2) / k + 1e-300), -29)
+        x = np.clip(np.log(z.max(2) + 1e-300) / 4 + hi / 2, lo, hi)
+        for _ in range(14):  # safeguarded Newton in x = log W
+            q = z / (nu * np.exp(2 * x)[:, :, None] + z)
+            f, d = k * np.exp(x) - (nu + 1) * q.sum(2), k * np.exp(x) + 2 * (nu + 1) * (q * (1 - q)).sum(2)
+            lo, hi = np.where(f < 0, x, lo), np.where(f >= 0, x, hi)
+            new = x - f / np.maximum(d, 1e-300)
+            x = np.where((new < lo) | (new > hi), (lo + hi) / 2, new)
+        return s - k * np.exp(x) - (nu + 1) / 2 * np.log1p(z / (nu * np.exp(2 * x)[:, :, None])).sum(2)
+
+    def true_width(s, u):
+        return s - k * mu - r(np.maximum(s[:, :, None] - u[:, None, :], 0) / mu).sum(2)
+
+    def climb(f, s, rounds):
+        best = np.full(reps, -np.inf)
+        for m in range(rounds):
+            v = np.concatenate([f(s[q:q + 200], u[q:q + 200]) for q in range(0, reps, 200)])
+            best, i = np.maximum(best, v.max(1)), np.clip(v.argmax(1), 1, s.shape[1] - 2)
+            s = s[rows, i - 1][:, None] + (s[rows, i + 1] - s[rows, i - 1])[:, None] * np.linspace(0, 1, 21)
+        return best
+
+    start = np.maximum(first, -12 - 4 * mu)[:, None]
+    zero = np.zeros((reps, 1))
+    mode, truth = best_width(zero, u)[:, 0], np.zeros(reps)
+    xi = first
+    if mu:
+        truth = true_width(zero, u)[:, 0]
+        xi = climb(true_width, np.linspace(-3 - 3 * mu, 6 + 3 * mu, 33) + zero, 5)
+    full = climb(best_width, start + np.linspace(0, 1, 200)[1:] ** 1.5 * (top - start), 2)
+    full = np.maximum.reduce([full, first, mode, xi, truth])
+    return 2 * np.array([full - mode, full - xi, full - truth])
+
+
+def snorm_fit(n, mu, reps, rng):
+    """Full fits of the two-piece normal with the mode at 0, right scale 1, left scale rho. Statistics for mode and xi.
+    Given the mode, the scales maximize out: the log-likelihood is -1.5 n log(L^(1/3) + R^(1/3)) plus a constant."""
+    rho, rows = mu / (n * B), np.arange(reps)
+    x = np.abs(rng.standard_normal((reps, n)))
+    x = np.sort(np.where(rng.random((reps, n)) < rho / (1 + rho), -rho * x, x), 1)
+    sides = lambda c: [(np.maximum(s * (x[:, None, :] - c[:, :, None]), 0) ** 2).sum(2) for s in (-1, 1)]
+    free = lambda c: 1.5 * n * np.log(sum(np.cbrt(v) for v in sides(c)) / n ** (1 / 3))
+    held = lambda c: n / 2 * np.log((sides(c)[0] / max(rho, 1e-9) ** 2 + sides(c)[1]) / n) + n * np.log(1 + rho)
+
+    def low(f, g):
+        c, best = x[:, :1] + g * (x[:, -1:] - x[:, :1]), np.full(reps, np.inf)
+        for _ in range(7):
+            v = f(c)
+            best, i = np.minimum(best, v.min(1)), np.clip(v.argmin(1), 1, c.shape[1] - 2)
+            c = c[rows, i - 1][:, None] + (c[rows, i + 1] - c[rows, i - 1])[:, None] * np.linspace(0, 1, 11)
+        return best
+
+    g = np.sinh(np.linspace(-7, 7, 241))
+    g = np.sort(np.concatenate([(g - g[0]) / (g[-1] - g[0]), np.linspace(0, 1, 160)]))
+    full = low(free, g)
+    xi = low(held, np.linspace(0, 1, 60)) if mu else n / 2 * np.log(((x - x[:, :1]) ** 2).mean(1))
+    return 2 * np.array([free(np.zeros((reps, 1)))[:, 0] - full, xi - full])
+
+
+def two_piece_table():
+    rng = np.random.default_rng(7)
+    for kind, nu, mus, reps in (("ged", 2, (0, 4, 8, 12, 14, 16, 18, 24, 60), 24000), ("ged", 1, (5, 6, 7, 8), 16000),
+                                ("t", 2, (5, 6, 7), 2000), ("t", 5, (7, 8, 9), 2000)):
+        for mu in mus:
+            d = two_piece(kind, nu, mu, reps, (5, mu))
+            more = [(d[2] + rng.chisquare(f, (8, reps))).ravel() for f in (1, 2)]
+            print(f"{kind} {nu}  mu {mu:3d}  mode, xi, both:", *(quantile(v, rng) for v in d),
+                  "  any function, 3 and 4 parameters:", *(f"{np.quantile(v, .95):.2f}" for v in more), flush=True)
+    for mu in (0, 5, 16):
+        d = np.concatenate([snorm_fit(200, mu, 100, rng) for _ in range(15)], 1)
+        print(f"full snorm fits, n = 200, mu {mu}: mode, xi:", *(quantile(v, rng) for v in d), flush=True)
+
+
+def log_tail(z, a):
+    """log P(Z > z) for the standard skew normal with slant a and large z, by Gauss-Laguerre."""
+    g, w = np.polynomial.laguerre.laggauss(60)
+    k = 1 + min(a, 0) ** 2
+    x = z + g / (k * z)
+    return np.log(2 / (k * z * np.sqrt(2 * np.pi))) - k * z * z / 2 + np.log(
+        np.sum(w * np.exp(g - x * x / 2 + log_ndtr(a * x) + k * z * z / 2)))
+
+
+def tail_held(x, w, n, x0):
+    """Null fit with P(X > x0) held at its standard normal value: concave in 1/omega for each slant."""
+    vals = []
+    for sign in (1, -1):
+        e, row = np.ones(len(w)), []
+        for a in sign * np.concatenate([np.arange(0, 2, 0.1), np.geomspace(2, 500, 25)]):
+            s = np.hypot(1, min(a, 0))
+            z, y = brentq(lambda z: log_tail(z, a) - log_tail(x0, 0.0), x0 / 2 / s, 2 * x0 / s), x - x0
+
+            def f(e):
+                v = e[:, None] * y + z
+                l = log_ndtr(a * v)
+                q = mills(a * v, l)
+                return (n * np.log(e) + (w * (l - v * v / 2)).sum(1), n / e + (w * (a * q - v) * y).sum(1),
+                        n / e**2 + (w * (1 + a * a * q * (a * v + q)) * y * y).sum(1))
+
+            v, e = newton(f, e, 0.0, np.inf)
+            row.append(v)
+        vals.append(row)
+    return peak(np.array(vals[1][:0:-1] + vals[0]))
+
+
+def any_function():
+    rng = np.random.default_rng(8)
+    for mu in (0.0, 2.0, 4.0, 5.0, 6.0, 7.0, 8.0, 10.0):
+        d = np.concatenate([limit((mu, 1000, (4, int(2 * mu), s)))[1] for s in range(4)], 1)[2]
+        print(f"skew normal, mu {mu:4.1f}: location and slant {quantile(d, rng)},  any function "
+              f"{np.quantile(d + rng.chisquare(1, (8, len(d))), .95):.2f}", flush=True)
+    for y in (4.0, 6.0, 9.0):  # slope of log P(Y > y) in t at mean 0 and SD 1, against y u^2 / (1 + |u|), u = t y
+        g = lambda t: log_tail((y + t) / np.sqrt(1 + t * t), t / np.sqrt(B * B - (1 - B * B) * t * t))
+        t = np.array([-0.3, -0.1, -0.03, 0.03, 0.1, 0.3])
+        slope = [(g(s + 1e-4) - g(s - 1e-4)) / 2e-4 / (y * (s * y) ** 2 / (1 + abs(s * y))) for s in t]
+        print(f"y = {y}: slope ratio at t = {t.tolist()}:", np.round(slope, 2).tolist())
+    n, reps, h = 1000, 1000, 0.05
+    x = h * (np.arange(-160, 160) + 0.5)
+    w = rng.multinomial(n, np.exp(-x * x / 2) / np.exp(-x * x / 2).sum(), size=reps).astype(float)
+    x, w = x[w.sum(0) > 0][None, :], w[:, w.sum(0) > 0]
+    full, omega = scan(x, w, n)
+    print("normal truth, n = 1000: omega", quantile(2 * (full - omega), rng), " P(X > 10 SD)",
+          quantile(2 * (full - tail_held(x, w, n, 10.0)), rng))
+
+
 if __name__ == "__main__":
+    for option, run in (("--two-piece", two_piece_table), ("--any", any_function)):
+        if option in sys.argv:
+            run()
+            sys.exit()
     if "--long" in sys.argv:
         long_table()
         sys.exit()
@@ -260,7 +414,7 @@ if __name__ == "__main__":
             cells.setdefault(key, []).append(d)
     print("rejection at 3.84 and 5.99 in percent, 95% quantile: xi | alpha | omega | mean | SD")
     for (name, value), runs in cells.items():
-        d = np.concatenate(runs, 1)
+        d = np.concatenate(runs, 1)[:2 if name == "limit" else 5]
         print(f"{name:7s} {value:5.1f}" + "".join(
             f" | {100*np.mean(v > 3.841):5.1f} {100*np.mean(v > 5.991):5.1f} {np.quantile(v, .95):5.2f}"
             if np.isfinite(v[0]) else " |" + " " * 18 for v in d) + f"   lowest {np.nanmin(d):.3f}")
