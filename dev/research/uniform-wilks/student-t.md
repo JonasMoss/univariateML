@@ -12,7 +12,7 @@ Simulated, with a limit law that is derived but not proved: what happens when a 
 | $\nu\ge1$, as in the package | 3.84 | 3.85 | 3.84 | 3.84 | 3.87 | 4.02 |
 | $\nu>0$, location known | | 5.99 | 3.84 | 3.84 | 3.84 | 3.84 |
 | $\nu>0$, location free | $\infty$ | $\infty$ | $\infty$ | $\infty$ | undefined | undefined |
-| $\nu\ge1/(n-1)$, truth near the bound | about 8.6 | about 6.9 | 3.84 | | | |
+| $\nu\ge1/(n-1)$, truth near the bound | about 8.7 | about 6.6 | 3.84 | | | |
 
 The last row is from simulation and heuristics, the others are theorems. The package restricts $\nu\ge1$ whenever $\mu$ and $\nu$ are both estimated, and drops the restriction when $\mu$ is held. So the first two rows are its two models. Note that the package's fit with $\mu$ held is therefore not the null fit of the first row, which must keep $\nu\ge1$.
 
@@ -130,20 +130,20 @@ $D_\mu$ and $D_\sigma$ tend to twice the difference of the supremum of $L_\lambd
 - At $m=u_i$ and $w\to0$, $L_\lambda$ behaves like $(\lambda-1)\log w$. So the supremum is infinite for $\lambda<1$, **even with $\nu$ known**, and finite for $\lambda\ge1$. Two points at a small distance $d$ give a gain $(2-\lambda)\log(1/d)$ when $\lambda<2$, which has an exponential tail.
 - This suggests that the cutoff does not grow to infinity as the bound falls, but stays finite down to the threshold and then jumps.
 
-Limit law, 40000 samples per row; percent rejected and 95 percent quantile. The standard error is about $.1$ for a size of 5 percent and $.05$ for a quantile. These numbers come from a faster version of the search than the one in the check, which reproduces them with fewer samples.
+Limit law, 10000 samples per row and 2000 for the last two; percent rejected and 95 percent quantile. The standard error is about $.2$ for a size of 5 percent and $.1$ for a quantile, and about twice that in the last two rows. `check_student_t.py --limit` prints the table. The referee's separate search, with 40000 samples in most rows, gives $8.68$ for $\mu$ and $6.5$ to $6.7$ for $\sigma$ at $\lambda=1.0001$.
 
 | $\lambda$ | $\mu$: 3.84 | 5.99 | quantile | $\sigma$: 3.84 | 5.99 | quantile |
 |---:|---:|---:|---:|---:|---:|---:|
-| 1.0001 | 25.1 | 12.3 | 8.62 | 14.7 | 6.9 | 6.93 |
-| 1.2 | 23.0 | 10.7 | 8.09 | 13.7 | 6.1 | 6.52 |
-| 1.5 | 19.5 | 8.2 | 7.27 | 11.1 | 4.2 | 5.62 |
-| 2 | 13.9 | 5.4 | 6.17 | 8.1 | 2.9 | 4.83 |
-| 3 | 10.3 | 3.7 | 5.38 | 6.6 | 2.2 | 4.35 |
-| 5 | 8.0 | 2.6 | 4.76 | 5.6 | 1.7 | 4.04 |
-| 12 | 6.1 | 1.9 | 4.22 | 5.3 | 1.5 | 3.92 |
-| 40 | 5.4 | 1.6 | 3.95 | 5.2 | 1.4 | 3.91 |
+| 1.0001 | 24.8 | 12.3 | 8.73 | 13.3 | 6.2 | 6.62 |
+| 1.2 | 23.6 | 10.8 | 8.17 | 13.3 | 5.6 | 6.30 |
+| 1.5 | 20.2 | 8.7 | 7.50 | 11.2 | 4.4 | 5.69 |
+| 2 | 14.1 | 5.7 | 6.33 | 8.5 | 3.0 | 4.94 |
+| 3 | 10.6 | 3.8 | 5.41 | 6.3 | 2.1 | 4.21 |
+| 5 | 8.1 | 2.9 | 4.78 | 5.5 | 1.8 | 4.04 |
+| 12 | 6.5 | 2.1 | 4.42 | 4.7 | 1.5 | 3.73 |
+| 40 | 4.9 | 1.6 | 3.81 | 4.2 | 1.4 | 3.63 |
 
-So with the bound $\nu\ge b/(n-1)$ the cutoff for $\mu$ should be the quantile at $\lambda=b$: about $8.6$ for $b=1$, $6.2$ for $b=2$, and close to $3.84$ when $b$ is large. The value $5.99$ is **not** enough at small $b$. Here the **location** is the hard parameter.
+So with the bound $\nu\ge b/(n-1)$ the cutoff for $\mu$ should be the quantile at $\lambda=b$: about $8.7$ for $b=1$, $6.3$ for $b=2$, and close to $3.84$ when $b$ is large. The value $5.99$ is **not** enough at small $b$. Here the **location** is the hard parameter.
 
 **Full fits** of all three parameters with $\nu\ge1/(n-1)$, $n=100$, 1200 samples per row (standard error about $.6$ at 5 percent, $.3$ for a quantile). Starts are at every observation and midpoint, with widths set by the distances to other observations.
 

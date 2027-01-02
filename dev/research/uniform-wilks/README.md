@@ -22,7 +22,7 @@ its nominal coverage uniformly over the model, and what is the right cutoff when
 | [Skew normal](skew-normal.md), all three parameters free | 3.84 for the mean and the SD, 5.14 for $\omega$, about 6.5 for $\xi$ and 7.0 for the slant (simulated values of proved limits) |
 | [Negative binomial](counts.md), both parameters free | mean: at least 5.99, and enough by proof plus computation. Size and success probability: at least 6.185 |
 | [Student t](student-t.md), degrees of freedom at least 1 | 3.84 for $\mu$, $\nu$ and the SD, 3.85 for $\sigma$, 4.02 for the 99% quantile |
-| Same, no lower bound on the degrees of freedom | infinite for every parameter; $\nu\ge1/(n-1)$ is the exact threshold |
+| Same, no lower bound on the degrees of freedom | infinite for every parameter if the location is free; $\nu\ge1/(n-1)$ is the exact threshold |
 | Gamma scale and mean at sample size $n$ | [exactly](gamma-finite.md) $5.99\,n/(n-1)$ |
 | The vanishing index with an unknown knee width | finite near that edge, [proved](lost-knee.md#a-finite-cutoff) for three families; 6.4 to 7.0 for one parameter and 8.4 to 8.5 for the scale and the width together, [by simulation](knee-cutoffs.md) |
 
