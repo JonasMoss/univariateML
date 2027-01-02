@@ -116,7 +116,7 @@ Next: pivotal families with the lognormal and Weibull means, zero-modified famil
 
 ## Lean
 
-Scoped 2027-01-02 by reading the statements in our library, the vendored libraries and Mathlib at our pin. Nothing here is formalized or compiled yet.
+Scoped 2027-01-02 by reading the statements in our library, the vendored libraries and Mathlib at our pin. None of the library modules named under *Reuse* has been built here yet.
 
 **The main gap.** `Asymptotics` proves limits at a *fixed* truth. Uniform coverage needs truths that move with $n$. `IIDSample P ν` is fine, since $P$ and $\nu$ may differ for each $n$, but the local theorems fix one pair.
 Outside the families only 13 files work with rows, mostly in [Uniform](../lean/Asymptotics/Uniform). They give a [row central limit theorem](../lean/Asymptotics/Uniform/CLT.lean), [coverage over compact parameter sets](../lean/Asymptotics/Uniform/Coverage.lean)
@@ -128,14 +128,29 @@ and likelihood ratio limits for regular exponential families and the Poisson wit
 |---|---|---|
 | Cutoff as a supremum over limit laws (Lemma 1) | probability laws on a compact space are compact (Mathlib); portmanteau | definitions of size, validity and $c^*$, with $D\in[0,\infty]$; the lemma |
 | Limits are limit experiments (Theorem 26) | finite-dimensional convergence tools | converging together in $[0,\infty]$; the nets. With convergence on the nets assumed this is short |
-| Proposition 1, the Gaussian and Poisson form | Lindeberg for rows; rare cells with moving probabilities; joint laws of edges and scores at a fixed truth | convergence of null arrays to infinitely divisible laws. Mathlib has no Lévy–Khintchine. Avoid it: prove the limit per family |
+| Proposition 1, the Gaussian and Poisson form | Lindeberg for rows; rare cells with moving probabilities; joint laws of edges and scores at a fixed truth | mostly available, see *Reuse*. Still to prove: every subsequential limit has this form, and the mass lost at infinity |
 | Flat faces (Theorems 1, 2, A) | projections on convex sets; the one-face law for a point null; Gaussian measure of planar sectors | the law with a linear null, the angular integral, monotonicity in the distance, $\kappa_N$ |
 | Regular edges, uniformly (Theorems 4, 6) | expansions, localization and cones at a fixed truth; concave maxima on random domains | the same for rows. The concave case is the cheapest |
-| Location models (Theorem 7) | one-dimensional log-concave bounds | for $d=1$ a short integral inequality and a shear of $\mathbb R^n$. For $d>1$ Brunn–Minkowski, which Mathlib lacks |
+| Location models (Theorem 7) | one-dimensional log-concave bounds | for $d=1$ a short integral inequality and a shear of $\mathbb R^n$. For $d>1$ Prékopa–Leindler, see *Reuse* |
 | Gamma (chapter 9) | bounds for digamma and trigamma; uniqueness of Laplace transforms | independence of the mean and $W$; a uniform normal limit for the shape |
 | Knees and walls (Theorems 9 to 12) | Poisson windows at a fixed edge law | edge laws that change with $n$, and the knee likelihood as their limit |
-| Finiteness (Theorem 13) | covering numbers, chaining | bracketing covers and the floor argument. Elementary, but long |
+| Finiteness (Theorem 13) | covering numbers, chaining; bracketing, see *Reuse* | the floor argument, and brackets for likelihood ratios in Hellinger distance |
 | Numbers such as 6.85 | interval certificates for deterministic functions | certified bounds on quantiles of suprema of Poisson functionals. Leave these simulated |
+
+**Reuse.** Our two vendored libraries contain much of the general theory at the commits we already pin, so these modules need copying but no porting ([how to add them](../lean/Vendor/README.md)). I read the statements of the modules marked with a star, and only the module descriptions of the others.
+
+| Module | Gives | New files |
+|---|---|---|
+| `PaperLib.Probability.CentralLimitTheorem.TriangularArrayCLT`* | i.i.d. rows in $\mathbb R^d$ converge to a given infinitely divisible law if and only if jump measure, truncated covariance and drift do. Each row has its own probability space | 49 |
+| `PaperLib.Probability.CentralLimitTheorem.BerryEsseen.Rate`* | Berry–Esseen with constant 27 | 31 |
+| `PaperLib.Statistics.Asymptotic.CompositeWilks`* | Wilks with nuisance parameters, for rows, given the quadratic expansions | 20 |
+| `PaperLib.Statistics.Asymptotic.Contiguity.LeCamThird` | contiguity and Le Cam's third lemma | 8 |
+| `PaperLib.Statistics.Sufficiency.Basu`* | Basu's theorem | 3 |
+| `PaperLib.Probability.EmpiricalProcess.{L2Bracketing, SieveMLE}` | $L^2$ and uniform brackets; Shen and Wong's rate for sieve maximum likelihood | 2 and 18 |
+| `TauCeti.MeasureTheory.Integral.PrekopaLeindler.Basic`* | Prékopa–Leindler in $\mathbb R^d$ | 8 |
+| `TauCeti.Probability.Distributions.ChiSquared.Quantile` | the chi-square law and its quantiles | 7 |
+
+Newer TauCeti commits also have Poisson random measures on general spaces and the one-dimensional Lévy–Khintchine theorem, but they use Lean 4.37 or later. The [asymptotic statistics library](https://github.com/junwei-lu/Lean-Asymptotic-Statistical-Theory) of Wei, Zheng, Fang and Lu has contiguity, local asymptotic normality and Donsker theorems under Lean 4.29, so using it means porting. We found no formalized theorem on uniform validity of likelihood ratio sets.
 
 **Technical choices to settle first**
 
@@ -143,8 +158,8 @@ and likelihood ratio limits for regular exponential families and the Poisson wit
 2. *Measurability.* State size with the measure of the event, which Lean reads as outer measure. Lemma 1 as proved needs measurable $D$, so show that for each model, by a countable dense subset or by lower semicontinuity.
 3. *Uniformity.* State results as $\limsup_n\sup_\theta P_\theta(D>c)\le\alpha$ over the whole parameter space, and reduce to sequences once, in general. No compactness is needed.
 4. *Rows.* Add a row version of the local theorems with the fixed truth as a special case. Do not copy the fixed-truth files.
-5. *Subsequences instead of rates.* The written gamma proof uses Berry–Esseen, which neither Mathlib nor our library has. The row central limit theorem along subsequences gives the same conclusion.
-6. *Independence without Basu.* $W$ is scale invariant, and changing the rate tilts the density by a function of the sum. So $E\{f(W)e^{-sS}\}=Ef(W)\,Ee^{-sS}$ for $s\ge0$, and uniqueness of Laplace transforms gives independence.
+5. *Subsequences instead of rates.* The written gamma proof uses Berry–Esseen. The row central limit theorem along subsequences gives the same conclusion with less to import.
+6. *Independence in the gamma.* Basu's theorem is available but needs completeness and sufficiency first. A direct argument is shorter. $W$ is scale invariant, and changing the rate tilts the density by a function of the sum. So $E\{f(W)e^{-sS}\}=Ef(W)\,Ee^{-sS}$ for $s\ge0$, and uniqueness of Laplace transforms gives independence.
 
 **Order**
 
