@@ -1080,6 +1080,9 @@ public import Asymptotics.Uniform.ExpWald
 public import Asymptotics.Uniform.Poisson
 public import Asymptotics.Uniform.PoissonWald
 public import Asymptotics.Uniform.PoissonLR
+public import Asymptotics.Uniform.HypoSup
+public import Asymptotics.Uniform.Visible
+public import Asymptotics.Uniform.CouplingLimit
 public import Asymptotics.Face.Quadratic
 public import Asymptotics.Face.Comparison
 public import Asymptotics.Face.Likelihood
