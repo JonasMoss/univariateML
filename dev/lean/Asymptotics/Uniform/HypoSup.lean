@@ -136,42 +136,51 @@ section Seq
 
 variable [FirstCountableTopology H]
 
+omit [FirstCountableTopology H] in
+/-- A sequence on a subsequence of the indices extends to all indices, with the same limit. -/
+theorem exists_extend_seq {t : H} {v w : ℕ → H} {χ : ℕ → ℕ} (hχ : StrictMono χ)
+    (hv : Tendsto v atTop (𝓝 t)) (hw : Tendsto w atTop (𝓝 t)) :
+    ∃ u : ℕ → H, Tendsto u atTop (𝓝 t) ∧ (∀ k, u (χ k) = w k) ∧
+      ∀ n, (∀ k, χ k ≠ n) → u n = v n := by
+  classical
+  let u (n : ℕ) : H := if hn : ∃ k, χ k = n then w hn.choose else v n
+  have hu (k : ℕ) : u (χ k) = w k := by
+    have he : ∃ j, χ j = χ k := ⟨k, rfl⟩
+    simp only [u, dite_eq_left he]
+    rw [hχ.injective he.choose_spec]
+  have hu' (n : ℕ) (hn : ∀ k, χ k ≠ n) : u n = v n :=
+    dite_eq_right (not_exists.mpr hn)
+  refine ⟨u, tendsto_def.mpr fun V hV ↦ ?_, hu, hu'⟩
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (hw.eventually hV)
+  filter_upwards [hv.eventually hV, eventually_ge_atTop (χ N)] with n hn hNn
+  change u n ∈ V
+  by_cases he : ∃ k, χ k = n
+  · obtain ⟨k, rfl⟩ := he
+    rw [hu]
+    exact hN k (hχ.le_iff_le.mp hNn)
+  · rw [hu' n (not_exists.mp he)]
+    exact hn
+
 /-- Uniformity near a point from sequences. The sequences may be restricted by a relation `R`
 that holds along some sequence `v` with the same limit. -/
 theorem eventually_prod_nhds_of_seq {t : H} {R Q : ℕ → H → Prop} {v : ℕ → H}
     (hv : Tendsto v atTop (𝓝 t)) (hR : ∀ n, R n (v n))
     (h : ∀ u : ℕ → H, Tendsto u atTop (𝓝 t) → (∀ n, R n (u n)) → ∀ᶠ n in atTop, Q n (u n)) :
     ∀ᶠ q in atTop ×ˢ 𝓝 t, R q.1 q.2 → Q q.1 q.2 := by
-  classical
   by_contra hn
   obtain ⟨q, hq, hbad⟩ := exists_seq_forall_of_frequently (not_eventually.mp hn)
   rw [tendsto_prod_iff'] at hq
   obtain ⟨χ, hχ, hm⟩ := strictMono_subseq_of_tendsto_atTop hq.1
-  let u (n : ℕ) : H := if hn : ∃ k, (q (χ k)).1 = n then (q (χ hn.choose)).2 else v n
-  have hu (k : ℕ) : u (q (χ k)).1 = (q (χ k)).2 := by
-    have he : ∃ j, (q (χ j)).1 = (q (χ k)).1 := ⟨k, rfl⟩
-    simp only [u, dite_eq_left he]
-    rw [hm.injective he.choose_spec]
+  obtain ⟨u, ht, hu, hu'⟩ := exists_extend_seq hm hv (hq.2.comp hχ.tendsto_atTop)
+  simp only [Function.comp_apply] at hu hu'
   have hRu (n : ℕ) : R n (u n) := by
     by_cases he : ∃ k, (q (χ k)).1 = n
     · obtain ⟨k, rfl⟩ := he
       rw [hu]
       by_contra hr
       exact hbad (χ k) fun h ↦ absurd h hr
-    · simp only [u, dite_eq_right he]
+    · rw [hu' n (not_exists.mp he)]
       exact hR n
-  have ht : Tendsto u atTop (𝓝 t) := by
-    refine tendsto_def.mpr fun V hV ↦ ?_
-    obtain ⟨N, hN⟩ := eventually_atTop.mp ((hq.2.comp hχ.tendsto_atTop).eventually hV)
-    filter_upwards [hv.eventually hV, eventually_ge_atTop (q (χ N)).1] with n hn hNn
-    by_cases he : ∃ k, (q (χ k)).1 = n
-    · obtain ⟨k, rfl⟩ := he
-      change u _ ∈ V
-      rw [hu]
-      exact hN k (hm.le_iff_le.mp hNn)
-    · change u n ∈ V
-      simp only [u, dite_eq_right he]
-      exact hn
   obtain ⟨k, hk⟩ := (hm.tendsto_atTop.eventually (h u ht hRu)).exists
   simp only [Function.comp_apply] at hk
   rw [hu] at hk
