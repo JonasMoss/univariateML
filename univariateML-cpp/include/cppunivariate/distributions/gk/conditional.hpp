@@ -101,15 +101,32 @@ inline Fit conditional(span x,double mu,double sigma,double g,double tail,double
     const Point p{{(Real(mu)-center)/unit,std::log(Real(sigma)/unit),g,tail}};
     search.fit(y,p,free,std::clamp(tol,1e-12,1e-10),static_cast<int>(solver_budget(maxit)));
     r.iterations=search.iterations;
-    if (!H && !constant && free[0] && free[2] && !free[3]) {
-      const auto peak=shoulder(y,p,free[1],100);
-      if (peak.value>search.value-.1) {
-        search.run(y,peak.at,free,std::clamp(tol,1e-12,1e-10),
-                   static_cast<int>(solver_budget(maxit)));
-        r.iterations=search.iterations;
+    if (!H && !constant && free[2]) {
+      const Real step=std::clamp(tol,1e-12,1e-10);
+      const int cap=static_cast<int>(solver_budget(maxit));
+      // A free tail starts at three values and at the fitted one.
+      std::vector<Real> tails{p[3]};
+      if (free[3]) {
+        tails={0,.2,1};
+        if (std::isfinite(search.value)) tails.push_back(search.best[3]);
       }
+      Shoulder far;
+      for (Real t:tails) {
+        Point q=p;
+        q[3]=t;
+        const auto peak=shoulder(y,q,free,100);
+        if (peak.value>search.value-.3) search.run(y,peak.at,free,step,cap);
+        if (!free[0]) continue;
+        const auto end=shoulder(y,q,free,1e6);
+        if (end.value>far.value) far=end;
+      }
+      r.iterations=search.iterations;
       // A better value at the far end of the skew refutes the fit.
-      search.witness=std::max(search.witness,shoulder(y,p,free[1],1e6).value);
+      if (std::isfinite(far.value)) {
+        Search<H> limit;
+        if (free[3]) limit.run(y,far.at,Mask{{free[0],free[1],false,true}},step,cap);
+        search.witness=std::max({search.witness,far.value,limit.witness});
+      }
     }
     if (!std::isfinite(search.value)) {
       if (search.exhausted) return fail(Status::IterationFailure,OutcomeReason::NoConvergence);

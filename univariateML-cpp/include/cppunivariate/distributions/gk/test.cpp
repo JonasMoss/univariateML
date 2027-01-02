@@ -77,7 +77,7 @@ TEST_CASE("gk: conditional reference, reflection, stops and controls") {
   for (double y:v) at_peak+=c::distributions::dgk(y,0.38890557879972354,1.9765566851171248,
                                                  0.4119194561730548,.2,true);
   CHECK(at_peak==doctest::Approx(peak).epsilon(1e-12));
-  const auto far=c::g_transform::shoulder({v.begin(),v.end()},{{NAN,NAN,NAN,.2}},true,1e6);
+  const auto far=c::g_transform::shoulder({v.begin(),v.end()},{{NAN,NAN,NAN,.2}},{{true,true,true,false}},1e6);
   CHECK(7*double(far.value)>peak+.05);
   CHECK(c::gk_mle(x,NAN,NAN,NAN,.2).status==c::GkStatus::Unresolved);
   // A longer sample keeps its interior maximum. Reflect and rescale it.

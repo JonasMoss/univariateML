@@ -47,6 +47,7 @@ TOL = 1e-10
 SUM_EPS = 2.0**-52          # n * eps * sum|terms| bounds the error of a recursive n-term sum
 CPU_LIMIT = 120             # CPU seconds per density request (an audit guard)
 CHECK = 'density'
+IMPLICIT = ('gk', 'gandh')   # no closed density: seam_reference.py does not cover them
 WORK = ROOT/'build/strict/density'
 
 fs = snapshot_module()
@@ -78,6 +79,12 @@ def attribute(law, values, data):
     import mpmath as mp
     from quality.truth import read as truth_read
     from seam_reference import reference
+    def evaluate_reference(folder, meta, values, data):
+        if law not in IMPLICIT: return reference(folder, meta, values, data)
+        # The dossier formula uses the normal coordinate, which needs a root.
+        from quality.truth import module_at
+        density = module_at(folder/'truth.py').build({k: mp.mpf(v) for k, v in values.items()}).log_density
+        return float(mp.fsum(density(mp.mpf(v)) for v in data))
     if not (DISTS/law/'README.md').exists(): return None, 'no dossier (modifier law): no independent reference'
     meta, _ = truth_read(DISTS/law)
     def guard(*_): raise TimeoutError('reference guard')
@@ -87,9 +94,9 @@ def attribute(law, values, data):
                     [abs(math.log10(abs(v))) for v in data if v and math.isfinite(v)]+[0])
         values = {p['name']: values[p['name']] for p in meta['params']}
         with mp.workdps(min(1600, max(100, int(4*scale)+100))):
-            a = reference(DISTS/law, meta, values, data)
+            a = evaluate_reference(DISTS/law, meta, values, data)
         with mp.workdps(min(1650, max(150, int(4*scale)+150))):
-            b = reference(DISTS/law, meta, values, data)
+            b = evaluate_reference(DISTS/law, meta, values, data)
         if relative(a, b) > 1e-20: return None, 'reference unstable across precision: %r, %r' % (a, b)
         return a, None
     except Exception as e:

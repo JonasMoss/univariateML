@@ -132,32 +132,44 @@ inline bool direction(const Evaluation& f,const Mask& free,const Point& units,
 // The g-and-k density next to its median grows with the skew: at u=g*z/2 with
 // u*tanh(u)=-1 the derivative of the transform falls to 1-c*|u|, about 0.04, on
 // an interval of width O(1/g). Small samples can have their maximum there, with
-// one observation in the interval. Put that interval at an observation, at
-// the given absolute skew, and profile the scale. Long samples try 25 order
+// one observation in the interval. Put that interval at an observation and
+// profile a free scale. A free location takes the given absolute skew. A held
+// location fixes the skew from the scale instead. Long samples try 25 order
 // statistics. Returns the best point, or a value of -infinity.
 struct Shoulder {
   Point at{};
   Real value=-INFINITY;
 };
 
-inline Shoulder shoulder(const std::vector<Real>& x,Point p,bool scale,Real skew) {
+inline Shoulder shoulder(const std::vector<Real>& x,Point p,const Mask& free,Real skew) {
   const Real u=1.199678640257734;
   const Real range=x.back()-x.front();
   Shoulder best;
   if (!(range>0)) return best;
   const std::size_t n=x.size(),tries=std::min<std::size_t>(n,25);
+  const Real held=p[0];
   for (std::size_t j=0;j<tries;++j) for (int sign:{-1,1}) {
     const Real datum=x[tries==n ? j : j*(n-1)/(tries-1)];
-    p[2]=sign*skew;
-    const Real unit=forward<false>(-u*2/p[2],0,1,p[2],p[3]);
+    // With positive skew the interval lies below the median.
+    if (!free[0] && !(sign*(held-datum)>0)) continue;
+    const Real unit=forward<false>(-u*2/(sign*skew),0,1,sign*skew,p[3]);
     const auto value=[&](Real b) {
       p[1]=b;
-      p[0]=datum-std::exp(b)*unit;
+      if (free[0]) {
+        p[2]=sign*skew;
+        p[0]=datum-std::exp(b)*unit;
+      } else {
+        const Real first=2*u*(1-c*std::tanh(u))*std::exp(b)/std::abs(held-datum);
+        Real g=first;
+        for (int i=0;i<8;++i) g=first*std::exp(p[3]*std::log1p(4*u*u/(g*g)));
+        if (!std::isfinite(g)) return -Real(INFINITY);
+        p[2]=sign*g;
+      }
       const Real v=evaluate<false>(x,p,Mask{},false).value;
       if (v>best.value) {best.value=v; best.at=p;}
       return v;
     };
-    if (!scale) {value(p[1]); continue;}
+    if (!free[1]) {value(p[1]); continue;}
     // Golden section on the log scale, relative to the range.
     const Real golden=.6180339887498949;
     Real a=std::log(range)-6,d=a+8;
