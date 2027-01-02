@@ -13,8 +13,9 @@ with zero estimated parameters.
 function, sampler and support of every family, for parameters you choose
 and without fitting. For example, `ml_distributions$gumbel$d(1, mu = 0,
 sigma = 1)` is a Gumbel density, and `ml_distributions$pois$d(0:3, lambda = 2,
-zero = "inflated", pi = 0.3)` a zero-inflated Poisson probability. See
-`?ml_distributions`.
+zero = "inflated", pi = 0.3)` a zero-inflated Poisson probability. Each
+entry also says which fits can exist for given holds (`can_fit`) and which
+parameters move the support (`support_parameters`). See `?ml_distributions`.
 
 ## Migrating from CRAN 1.5.0
 
@@ -136,9 +137,10 @@ apply to this wider domain. To reproduce the old data-free Zipf default use
   generalized extreme value and Pareto models, discrete normal and
   gamma models, the Conway–Maxwell families and the generalized
   beta families. See `univariateML_models` for the full list.
-* `model_select()` excludes the teaching counterexamples, g-and-k and
-  Tukey g-and-h from the default search. Request them explicitly in
-  `models` and supply any required restrictions.
+* By default `model_select()` excludes the teaching counterexamples and
+  families that can never be fitted with the coefficients you hold, such as
+  g-and-k with nothing held. It tries them when you hold a coefficient that
+  allows a fit, or name them in `models`.
 * Fits on an imposed fitting boundary can raise
   `univariateML_restricted`. See the fitter's help for details.
   When several locations maximize the likelihood, for instance in

@@ -7,6 +7,18 @@ entries, reports and code; this file is the index of what was chosen.
 Active work lives in [GitHub Issues](https://github.com/JonasMoss/univariateML/issues), not here.
 Finished roadmap notes were removed on 2026-12-31; entries that cite one as "in git history" name its file.
 
+## 2027-01-02
+
+- **Three separate questions get three fields in `ml_distributions`** (Jonas,
+  [#182](https://github.com/JonasMoss/univariateML/issues/182)). `can_fit(hold)` says whether a fit with exactly those coefficients held
+  is implemented and can exist for some sample. `default` says whether `model_select` tries the
+  family unasked. `support_parameters` names the coefficients that move the
+  support and replaces `support_varies`. Downstream packages choose which
+  coefficients to hold and at what values.
+- **`model_select` leaves out families that cannot fit with the given holds.**
+  `select: {default: false}` is now only for the three teaching examples, and no
+  longer for g-and-k and g-and-h, which are tried once a hold allows a fit.
+
 ## 2027-01-01
 
 - **The distributions are exported in one list, `ml_distributions`** (Jonas,

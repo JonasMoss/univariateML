@@ -210,6 +210,8 @@ An unsupported held coefficient covers supersets containing it. An exception
 for estimating a required coefficient enumerates its exact held set. Adapter
 arguments that reject a combination also need a structural entry. Sample-
 dependent non-existence belongs in `limits` and prose, never `holds`.
+`ml_distributions$<id>$can_fit(hold)` and the default candidates of
+`model_select` read this table, so a missing entry offers a fit that cannot exist.
 `limits` may additionally give `message`, a diagnostic substring for generic
 conformance checks. `fixed` inside a limit still means that the limit applies
 with those coefficients held; the removed key is the parameter-level `fixed`.
@@ -404,7 +406,7 @@ prevalence assignments are editorial first-version judgements, not a usage surve
 - `group`: one value from `Pareto and Lomax`, `Poisson, binomial and negative binomial`, `beta and generalised beta`, `bounded continuous`, `discrete heavy-tailed`, `extreme value`, `finite sampling`, `gamma and Weibull`, `modified counts`, `normal and Student`, `normal convolutions`, `other positive`, `skewed and robust location-scale`, `counterexamples`.
 - `construction`: a nonempty unique list from `base`, `compounding`, `discretisation`, `folding`, `generalisation`, `location-scale`, `modification`, `skewing`, `transformation`, `truncation`.
 - `areas`: a nonempty unique list of at most three from `actuarial`, `counts and ecology`, `economics and income`, `extremes and environment`, `finance`, `measurement and errors`, `proportions`, `rank-frequency`, `reliability and survival`, `robust modelling`, `sampling and quality control`, `waiting times and queues`, `teaching`.
-- `select: {default: false, reason: ...}` excludes a teaching example from the default R model selection list. It remains available by name.
+- `select: {default: false, reason: ...}` excludes a teaching example from the default R model selection list. It remains available by name. Do not use it for an unbounded likelihood: declare `holds`, which also covers the fits that do exist.
 - `fit`: `{method, certified, note}`; method is `closed-form`, `scalar-solve`,
   `profile-search`, `multistart`, `integer-search`, `delegation`, or `convex-solve`.
   The last is a plan extension for the grouped-normal joint concave solve. This names

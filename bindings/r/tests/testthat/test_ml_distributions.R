@@ -38,7 +38,7 @@ test_that("unknown names and fields are errors", {
   expect_error(ml_distributions[["gam"]], "Unknown distribution")
   expect_error(ml_distributions$gamma$dens, "Unknown field")
   expect_output(print(ml_distributions), "zipfmand")
-  expect_output(print(ml_distributions$gpd), "depends on the parameters")
+  expect_output(print(ml_distributions$gpd), "depends on mu, sigma, xi")
 })
 
 test_that("functions agree with fixed models and their supports", {

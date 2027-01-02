@@ -218,7 +218,7 @@ ml_distribution_entry <- function(name) {
     d = evaluate("d"), p = evaluate("p"), q = evaluate("q"), r = evaluate("r"),
     support = build(c(blank, modifier_formals),
       as.call(c(quote(ml_distribution_support), name, call("if", none, NULL, values), modifier_args))),
-    support_parameters = intersect(coefficients, moving)
+    support_parameters = as.character(intersect(coefficients, moving))
   ), class = "ml_distribution")
 }
 
