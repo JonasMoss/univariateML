@@ -84,17 +84,7 @@ bootstrapml <- function(
   ml_require_data(object)
   r_fun <- univariateML_to_function(object, type = "r")
   ml_fun <- univariateML_to_function(object, type = "ml")
-  # Refit with the same parameters held fixed as in the original fit.
-  fixed <- univariateML_fixed(object)
-  held <- stats::setNames(as.list(as.numeric(object[fixed])), fixed)
-  required <- univariateML_metadata[[univariateML_name(object)]]$required
-  free_required <- setdiff(required, fixed)
-  held[free_required] <- rep(list(NULL), length(free_required))
-  if (!is.null(attr(object,"zero")) && attr(object,"zero")!="none") held$zero <- attr(object,"zero")
-  if (!is.null(attr(object,"truncate"))) {
-    held$truncate <- attr(object,"truncate_spec")
-    if(is.null(held$truncate))held$truncate<-attr(object,"truncate")
-  }
+  held <- ml_refit_arguments(object)
   draw <- function() {
     if(type=="parametric") return(r_fun(attr(object,"n")))
     data <- attr(object,"inference_data")
@@ -126,4 +116,19 @@ bootstrapml <- function(
   } else {
     do.call(function(...) t(apply(mapped, 1, reducer, ...)), arguments)
   }
+}
+
+# Arguments that refit other data with the holds and modifiers of `object`.
+ml_refit_arguments <- function(object) {
+  fixed <- univariateML_fixed(object)
+  held <- stats::setNames(as.list(as.numeric(object[fixed])), fixed)
+  required <- univariateML_metadata[[univariateML_name(object)]]$required
+  free_required <- setdiff(required, fixed)
+  held[free_required] <- rep(list(NULL), length(free_required))
+  if (!is.null(attr(object,"zero")) && attr(object,"zero")!="none") held$zero <- attr(object,"zero")
+  if (!is.null(attr(object,"truncate"))) {
+    held$truncate <- attr(object,"truncate_spec")
+    if(is.null(held$truncate))held$truncate<-attr(object,"truncate")
+  }
+  held
 }

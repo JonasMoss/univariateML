@@ -31,35 +31,45 @@
 #' @export
 vcov.univariateML <- function(object, type = c("sandwich", "observed"), ...) {
   ml_require_unique(object)
+  type <- match.arg(type)
+  result <- ml_inference(object, type, "Covariance")
+  ans <- result$matrix
+  attr(ans, "type") <- type
+  attr(ans, "held") <- univariateML_fixed(object)
+  attr(ans, "condition") <- result$condition
+  attr(ans, "validity_conditions") <- result$validity
+  ans
+}
+
+# Covariance, and on request the score of each observation, in the free
+# coefficients. `what` names the quantity in errors. vcov and dfbeta share
+# these checks, so they are available for the same fits.
+ml_inference <- function(object, type, what, scores = FALSE) {
   if (isTRUE(attr(object,"censored")) || !is.null(attr(object,"truncate")) ||
       (!is.null(attr(object,"zero")) && attr(object,"zero")!="none"))
-    stop("Covariance for modified or censored fits is not implemented", call. = FALSE)
-  type <- match.arg(type)
+    stop(what, " for modified or censored fits is not implemented", call. = FALSE)
   data <- attr(object, "inference_data")
-  if (is.null(data)) stop("Covariance requires the observations from a fitted model", call. = FALSE)
-  held <- univariateML_fixed(object)
+  if (is.null(data)) stop(what, " requires the observations from a fitted model", call. = FALSE)
   free <- attr(object, "inference_free")
   if (is.null(free) || !identical(names(free), names(object)))
-    stop("Covariance requires the original coefficient order and free mask", call. = FALSE)
+    stop(what, " requires the original coefficient order and free mask", call. = FALSE)
   if (length(attr(object, "restricted")))
-    stop("Covariance unavailable at a fitting restriction", call. = FALSE)
+    stop(what, " unavailable at a fitting restriction", call. = FALSE)
   result <- univariateML_inference_cpp(data, substring(univariateML_name(object), 3L),
-                                      as.numeric(object), free, type == "sandwich")
+                                      as.numeric(object), free, type == "sandwich", scores)
   reasons <- c("ok", "invalid parameters", "invalid observation", "empty sample",
                "unavailable coefficient subset", "nonfinite or numerical failure", "singular information",
                "ill-conditioned information", "too many coefficients", "indefinite information",
                "family unavailable", "regime unavailable", "boundary or limit fit")
   if (result$status != 0L) {
     reason <- reasons[result$status + 1L]
-    stop("Covariance unavailable: ", reason, if (nzchar(result$validity)) paste0("; ", result$validity), call. = FALSE)
+    stop(what, " unavailable: ", reason, if (nzchar(result$validity)) paste0("; ", result$validity), call. = FALSE)
   }
   if (result$condition > 1e6)
-    warning("Observed information is poorly conditioned in natural coordinates; covariance may be numerically sensitive", call. = FALSE)
-  ans <- result$matrix
-  dimnames(ans) <- list(names(object)[free], names(object)[free])
-  attr(ans, "type") <- type
-  attr(ans, "held") <- held
-  attr(ans, "condition") <- result$condition
-  attr(ans, "validity_conditions") <- result$validity
-  ans
+    warning("Observed information is poorly conditioned in natural coordinates; ", tolower(what),
+            " may be numerically sensitive", call. = FALSE)
+  coefficients <- names(object)[free]
+  dimnames(result$matrix) <- list(coefficients, coefficients)
+  if (scores) dimnames(result$scores) <- list(NULL, coefficients)
+  result
 }
