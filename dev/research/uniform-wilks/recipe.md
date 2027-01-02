@@ -176,7 +176,7 @@ In each row all sequences of truths are covered, including those that approach a
 |---|---:|---|
 | location, scale, shape, fixed quantile, $P(X>x_0)$ in the first two rows | $3.84$ | straight lines, by (3) |
 | mean of `norm`, `logis`, `gumbel`, `laplace` | $3.84$ | a straight line |
-| mean of `lnorm`, `weibull`, `invweibull`, `llogis` | $3.84$ | (3), see below |
+| mean of `lnorm`, `weibull`, `invweibull`, `llogis`, `logitnorm` | $3.84$ | (3), see below |
 | `gompertz`: $b$, mean | $3.84$ | Theorem 6 |
 | `gompertz`: $a$; fixed quantile | $3.85$; $c(\rho_p)\le4.23$ | Theorem 6 |
 | `gompertz`: $P(X>x_0)$ | $4.23$ | below |
@@ -184,6 +184,7 @@ In each row all sequences of truths are covered, including those that approach a
 | `foldnorm`: $\mu$, $EX^2$; $\sigma$; fixed quantile | $3.84$; $4.23$; at most $4.23$ | below |
 
 - *Means after a logarithm.* $\kappa(\sigma)$ is $\frac12\sigma^2$ for `lnorm`, $\log\Gamma(1+\sigma)$ for `weibull`, $\log\Gamma(1-\sigma)$ for `invweibull` and $\log\{\pi\sigma/\sin\pi\sigma\}$ for `llogis`. For the first two $\sigma|\kappa''|\le1+\kappa'^2$. The last two are smooth at $0$ and have a logarithmic pole at $\sigma=1$, where $\kappa''$ and $\kappa'^2$ are both of order $(1-\sigma)^{-2}$. Close to the pole the level curve has one $\sigma<1$ for every $\mu$, so its limit is still a full line. The mean is infinite for $\sigma\ge1$. Truths there have the null $\{\sigma\ge1\}$, in the limit the plane or a half-plane that contains the truth, and $D$ is at most $\chi^2_1$.
+- *`logitnorm`, mean* (not yet reviewed). Let $\Lambda$ be the logistic distribution function and $v=\mu+\sigma Z$. By parts, the normal of $E\Lambda(v)$ is $(1,R)$ in units of $\sigma$, where $R$ is the mean of $Z$ under the density proportional to $\Lambda'(\mu+\sigma z)e^{-z^2/2}$. That density is log-concave with variance $V\le1$, so its third central moment $\kappa_3$ is bounded. Moreover $\sigma\partial_\mu R=V-1$ and $\sigma\partial_\sigma R=-R+\kappa_3+2RV$. So $R$ changes by at most $C(1+|R|)$ per unit of the local scale, for all $(\mu,\sigma)$ at once, and Lemma 1 gives a line.
 - *`gompertz`, $P(X>x_0)$.* The level sets are those of $\lambda+\log\int_0^{x_0}e^{bu}du$ with $\lambda=\log a$. The normal is $(1,r)$, where $r$ is the mean of the density proportional to $e^{bu}$ on $(0,x_0)$, and $\partial_br$ is its variance. In units of $1/a_0$, for bounded $b$, the variance is at most $r^2/3$. In the normalization for $b/a\to\infty$ the variable is shifted and the variance is bounded. So Lemma 1 applies for all $x_0$ at once. At $b=0$ the limit is a line or a ray that starts on the face. For $x_0\to\infty$ the normal becomes parallel to that of the face, which Lemma 1 leaves out. But the log-integral is convex in $b$ with slope at least $x_0/2$ on $b\ge0$, so the level curve collapses to $b=b_0$ or to the ray $b=0$, $\lambda\le\lambda_0+\kappa/\sqrt n$. By [Proposition B](faces.md#reduction-to-one-ray) $4.23$ is enough, and it is needed since $|\rho|\to1$ for large $ax_0$.
 - *`foldnorm`.* Use $t=\sigma^2+\mu^2$ and $b=\mu^4\ge0$. With $w=\mu^2$ and $F(t,w)$ the density, $\partial_wF=0$ at $w=0$. So $\partial_bF=(2w)^{-1}\partial_wF$ is an average of $\frac12\partial_w^2F$, continuous up to $b=0$ and bounded by a polynomial times a normal density. That is (A1). At $b=0$ the scores are orthogonal Hermite polynomials of degree 2 and 4, and for $\mu>0$ the scores contain $x^2$ and $x\tanh(\mu x/\sigma^2)$, so $I$ is nonsingular. As $\mu/\sigma\to\infty$ use $(X-\mu_0)/\sigma_0$: the limit is the normal family. For far fits, the family is part of the location-scale family of $g_\eta(z)=\{\varphi(z)+\varphi(z+2\eta)\}1\{z\ge-\eta\}$ with $\eta=\mu/\sigma\in[0,\infty]$ and $g_\infty=\varphi$, the normal density. The shapes are compact, $g_\eta\le2\varphi$, and the parameters are identified. So Lemma 2(3) holds for all truths. The null for $\sigma$ flattens to a ray in the face as in the [survey](survey.md#new-arguments). The null for $\mu$ is parallel to the face, and $EX^2=t$ has $\rho=0$ there.
 
@@ -248,17 +249,80 @@ The near-exponential edge is the [lost knee type](lost-knee.md#every-function-of
 
 | Family | Scale or location | Width coefficients | Fixed quantile | Mean |
 |---|---:|---:|---:|---|
-| `trgamma`, `invtrgamma` | scale $6.85$ | power, $k$: $6.80$ | at most $4.23$ | knee only |
-| `gengamma` | $\mu$: $6.80$ | $\sigma$, $Q$: $6.80$ | $3.84$ | knee only |
-| `burr`, `invburr` | scale $6.44$ | power, $k$: $6.95$ | at most $4.23$ | knee only |
+| `trgamma` | scale $6.85$ | power, $k$: $6.80$ | at most $4.23$ | knee value |
+| `invtrgamma` | scale $6.85$ | power, $k$: $6.80$ | at most $4.23$ | $4.23$ |
+| `gengamma` | $\mu$: $6.80$ | $\sigma$, $Q$: $6.80$ | $3.84$ | knee value |
+| `burr` | scale $6.44$ | power, $k$: $6.95$ | at most $4.23$ | $4.23$ |
+| `invburr` | scale $6.44$ | power, $k$: $6.95$ | at most $4.23$ | knee value |
 | `emg` | $\mu$: $6.47$ | $\sigma$: $6.94$ | at most $4.23$ | $3.84$ |
 
-These hold over the whole family. Numbers above $4.23$ are [simulated](knee-cutoffs.md). The `emg` rate needs $3.84$. Any function needs at most the largest quantile of $\Lambda^{sw}_\mu+\chi^2_1$, which is not computed here and is above $7.81$.
+These hold over the whole family. The means and $P(X>x_0)$, which needs the knee value in all six, are in the [next subsection](#means-and-tail-probabilities-of-these-families). Numbers above $4.23$ are [simulated](knee-cutoffs.md). The `emg` rate needs $3.84$. Any function needs at most the largest quantile of $\Lambda^{sw}_\mu+\chi^2_1$, which is not computed here and is above $7.81$.
 
 - *Why, in the regular types.* Native coefficients and quantiles are equivariant under the group, so only the shape matters, and they are smooth with nonzero gradient for $0<k<\infty$, and for `gengamma` at $Q=0$. This gives $\chi^2_1$. At the half-spaces $k$, the scale of all four and the power of the transformed gammas have gradients dominated by the edge coordinate. For the transformed gammas the power is $1/w$ with $w=\sigma/\varepsilon$, where $\sigma$ is the limiting SD, and the log scale is $m-w\log k=m+2(\sigma/\varepsilon)\log\varepsilon$. Their nulls are parallel to the face, which gives at most $\chi^2_1$. The Burr power varies along the face, so at most $4.23$. For `emg`, holding $\mu$ or $\sigma$ gives a ray in the face or a parallel plane, as in the [survey](survey.md#new-arguments), so $4.23$.
 - *Quantiles.* At the knee the null is $\delta=0$. At a half-space $c(\rho)\le4.23$. At the normal limits, with $z$ the normal quantile, the scores are Hermite polynomials and
 $$|\rho|=\frac{|z^2-1|}{\sqrt{6+3z^2+(z^2-1)^2}}.$$
 - *The `emg` mean* has $\rho=0$ at the normal limit by [Proposition 5](interest.md#means-need-no-correction), and $\delta=0$ at the knee.
+
+### Means and tail probabilities of these families
+
+Written 2027-01-02, not yet reviewed. This adds the regular types to the [nulls at the knee](lost-knee.md#the-limit-nulls), for all $x_0$ and all truths at once. The **knee value** is the largest 95 percent quantile over the nulls named there.
+
+| Function | Regular types | Nulls at the knee | Whole family |
+|---|---:|---|---|
+| mean of `invtrgamma`, `burr` | $4.23$ | index, $3.84$ | $4.23$ |
+| mean of `trgamma` | $4.23$ | slanted, mean, width, walls above | knee value, at least $6.80$ |
+| mean of `gengamma` | $3.84$ | the same, for $Q>0$ | knee value, at least $6.80$ |
+| mean of `invburr` | at most $3.86$ | the same, with $W<t$ | knee value, at least $6.95$ |
+| $P(X>x_0)$ of `gengamma` | $3.84$ | slanted, tail, width, walls above | knee value, at least $6.80$ |
+| $P(X>x_0)$ of the other five | $4.23$ | the same | knee value, at least $6.80$, $6.95$, $6.94$ |
+
+The lower bounds are the [simulated](knee-cutoffs.md) width nulls, for the transformed gammas, the Burrs and `emg`. The value $4.23$ is exact in the limit, and $3.86=c(.78)$ rests on a grid in $w$.
+
+**Coordinates.** All are in units of the truth, so the location is $m$ near $0$ and the scale $e^h$ with $h$ near $0$. The third coordinate $q$ is $Q$, $\eta=1/k$ or $b$.
+
+- *Transformed gammas.* $\log X=\mu+\sigma Y_Q$ with $Y_Q=Q^{-1}\log(G_k/k)$ and $k=Q^{-2}$. `trgamma` is $Q\ge0$, `invtrgamma` is $Q\le0$ and `gengamma` is both. $Y_0$ is normal.
+- *Burr.* $\log X=\mu+wt$ with $P(t>\tau)=(1+\eta e^\tau)^{-1/\eta}$. `invburr` is $1/X$.
+- *`emg`.* $X=M+S\,(\sqrt{1-c^2}\,N-c+cE)$ with $N$ normal, $E$ exponential and $b=c^3$.
+
+For a tail probability the group and $x_0$ enter only through $y_0=(\log x_0-\mu_0)/\sigma_0\in[-\infty,\infty]$, which is $(x_0-M_0)/S_0$ for `emg`. Burr tails are written for `burr`; `invburr` has the same level sets. For a mean only $\sigma_0$ or $w_0$ enters.
+
+**Lemma 3 (normal parallel to the face).** Let $T_n=\{q\ge0\}$ locally, up to sign, and $\sqrt n\,q_n\to d\in[0,\infty]$. Suppose the normal tends to the $q$ axis as in Lemma 1, and the normal of the function restricted to $q=0$ settles as well. If $d>0$, $F$ is the plane through $o$ parallel to the face. If $d=0$, $F$ is the face or a half-plane in it that contains $o$. In all cases $4.23$ is enough.
+
+*Proof.* As in Lemma 1, $F$ lies in the plane. Let $d=0$, and let $\varphi_n$ decrease in $q$, say. The level is taken above a point of the face, at a local distance that tends to zero, exactly if $\varphi_n$ there is at least its value at the truth. By Lemma 1 on the face this region tends to a half-plane or to everything. For a plane $D\le\chi^2_1$ by Theorem 1. For a half-plane remove the coordinate along its edge. This leaves a ray in the edge of a planar half-plane, and [Proposition B](faces.md#reduction-to-one-ray) applies with $N=2$. $\square$
+
+**Where the normal goes.** Divide it by its entry for $m$, up to sign. In each row the limit is uniform on compact sets of local coordinates, and $|\cdot|\to\infty$ is along any sequence.
+
+| Case | Normal in $(m,h,q)$ | Limit null |
+|---|---|---|
+| mean, $\sigma_0$ or $w_0$ bounded, away from a pole | continuous, first entry 1 | plane |
+| mean, $Q\to0$ and $\sigma_0\to\infty$; $\eta\to0$ and $w_0\to\infty$ | $\to(0,0,1)$ | Lemma 3 |
+| mean, $Q\to Q_*>0$, $\sigma_0\to\infty$ | $\to(0,Q_*,-1)$ | $\sigma/Q$ held |
+| mean, close to infinite, $q_*\ne0$; `invburr`, $w_0\to1$ | that of the pole | the pole coordinate held |
+| tail, $y_0$ bounded | continuous, first entry 1 | plane |
+| tail, $q\to0$, $|y_0|\to\infty$, but `burr` only for $y_0\to+\infty$ | $\to(0,0,1)$ | Lemma 3 |
+| tail of `burr`, $y_0\to-\infty$, all $\eta\ge0$ | $\to(0,1,0)$ | $w$ held |
+| tail, $q\to q_*\ne0$, $|y_0|\to\infty$ | that of one coefficient | `trgamma`: $\sigma/Q$ or $\sigma Q$ held; `burr`: $w$ or $w/k$; `emg`: $\lambda$ or $\sigma$ |
+
+A plane needs $3.84$ without a face and $c(\rho)\le4.23$ with one. So the table gives the cutoffs. `gengamma` has no face, and there Lemma 1 gives planes everywhere.
+
+*Proof, means.* Let $x=\sigma Q$. The mean is finite if $1+x>0$, and $\log EX=\mu+K$ with $K=\log\{\Gamma(k+\sigma/Q)/\Gamma(k)\}+(2\sigma/Q)\log|Q|$. The normal is $(1,K_\sigma,K_Q/\sigma)$. Write $\psi(z)=\log z-\frac1{2z}-R(z)$, where $zR(z)$ is positive and decreasing. Put $g(x)=2x-(2+x)\log(1+x)$, which has the sign of $-x$. Then
+$$\frac{K_Q}\sigma=\sigma^2\frac{g(x)}{x^3}-\frac1{2(1+x)}+\frac{(2+x)R(k(1+x))-2R(k)}{\sigma Q^3},\tag{6}$$
+and all three terms are at most $0$. Since $|g(x)/x^3|\ge c\min(1,x^{-2})$, $|K_Q/\sigma|\ge c\min(\sigma^2,Q^{-2})$. Also $|K_\sigma|\le\{|\log(1+x)|+1/(k+kx)\}/|Q|$, which by (6) is at most $C(|Q|+1/\sigma)\,|K_Q/\sigma|$. So the normal tends to the $Q$ axis if $Q\to0$ and $\sigma\to\infty$, however close $x$ is to $-1$ and at any rate against $n$. For $Q\to Q_*>0$ and $\sigma\to\infty$ both entries are dominated by $\psi(k+\sigma/Q)$.
+For the Burr $K=\log\{\Gamma(1+w)\Gamma(k-w)/\Gamma(k)\}+w\log k$ and $w<k$. With $x=w/k$ the entry for $\eta$ is $w\{-\log(1-x)-x\}/x^2$ plus a term of order $1/(1-x)$, both positive. For $w\ge1$ the entry for $h$ is at most $C\log(2+w)/w$ times this. For `invburr` $w<1$, and the entries are smooth up to $\eta=0$ but for the pole.
+*Poles.* Near a pole the function is $-\log z$ plus a $C^1$ function, with $z=k+\sigma/Q$, $k-w$ or $1-w$. So on the level set $\log z$ moves by $O(n^{-1/2})$ and $z$ by $o(n^{-1/2})$, also when $z_0$ is much smaller than $n^{-1/2}$. In the row for Lemma 3 the function is monotone in $q$ and tends to $\infty$ where the mean becomes infinite, so the restriction to finite means cuts nothing off.
+*Infinite means.* The null is $\{z\le0\}$, in the limit the model cut with a half-space that contains $o$. For $q\to0$ its edge is parallel to the face, except for `invburr`. Then $D\le\chi^2_1$. For `invburr` it contains the plane $w=w_0$, so $c(\rho)$ is enough. $\square$
+
+*Proof, tails.* *Transformed gammas.* The density $g_Q$ has the exponent $-J(Qy)/Q^2$, $J(u)=e^u-1-u$. Integrate the score for $Q$ over the tail by parts. With $u=Qy$ and $|y|\ge1$ the entry for $Q$ is in absolute value at least
+$$Q^{-2}\{u\coth(u/2)-2\}-O(|Q|/|y|+Q^2)\ge c\min(y^2,|y/Q|)-o(1),$$
+because $u\coth(u/2)$ increases in $|u|$. The entry for $h$ is $y$. For $Q\to Q_*>0$ the upper tail is dominated by $G_k$ at a large value and holds $\sigma/Q$. The lower tail is $\approx e^{k\log t}/\Gamma(k+1)$ at $t\to0$ and holds $\sigma Q$. Reflect for $Q_*<0$.
+*Burr.* With $v=\eta e^\tau$ the normal is $(1,\tau,e^\tau\{(1+v)\log(1+v)-v\}/v^2)$. The last entry is at least $c\min\{e^\tau,\log(1+v)/\eta\}$ for large $\tau$, and $O(e^\tau)$ for $\tau\to-\infty$. For $\eta\to\eta_*>0$ and $\tau\to\infty$ the limit is $(0,1,1/\eta_*)$, which holds the index.
+*`emg`.* The characteristic function gives $\partial_bP(X>x_0)=\frac13p''(y)$ exactly, in units of $S$. Here $p$ is the density with a second exponential $cE'$ added, and $g=p+cp'$ is that of $X$. Let $r=(\log p)'$. Then $r'\ge-1/(1-c^2)$, since $p$ is a normal mixture, and the entry for $b$ is
+$$\frac{p''}{3g}=\frac{r^2+r'}{3(1+cr)}.$$
+For $y\to-\infty$, $r\ge|y|-c$, so this is at least of order $\min(y^2,|y|/c)$. For $y\to\infty$ and $c\to0$, $1/(1+cr)=EV/c$, where $V$ is normal with mean $y+2c-1/c$ and variance $1-c^2$, cut to $V>0$. So $r=-y(1+o(1))+O(c)$ up to $y=1/(2c)$. Beyond it $|r|$ increases, as $p$ is log-concave, and $EV/c\ge\max\{1,(y-1/c)/c\}$. In all cases the entry is much larger than $|y|$. For $c\to c_*\in(0,1)$ use the native $(\mu,\sigma,1/\lambda)$ and the density $g$ of $X$. The normal is exactly $(1,-\sigma g'(x_0)/g(x_0),\lambda V_0)$ with $V_0=E(\text{exponential part}\mid X=x_0)$. It holds $\lambda$ for $x_0\to\infty$ and $\sigma$ for $x_0\to-\infty$. $\square$
+
+**Why $4.23$ is needed.** At the lognormal face the mean has $|\rho|=\sigma_0^2/\sqrt{6+3\sigma_0^2+\sigma_0^4}$, and a tail has the $|\rho|$ of the quantiles above with $z=y_0$. Both tend to $1$. So does $\rho$ for the `burr` mean as $w_0\to\infty$ ($.81$ at $5$, $.98$ at $20$) and for both Burr tails ($.98$ at $y_0=3$). For the `invburr` mean $|\rho|$ grows from $.13$ at $w_0=0$ to $.78$ at $w_0=1$.
+
+**Check.** In arithmetic of 100 digits or more we solved for the level sets at $n=10^6$ and $10^{12}$, and for means and Burr tails also $10^{18}$. Scales were $n^{.1}$ to $n^3$, $Q_0$, $\eta_0$ and $b_0$ were $n^{-.05}$ to $n^{-.5}$, $|y_0|$ was $n^{.02}$ to $n$, and distances to the poles were $n^{-.3}$ to $n^{-2}$. On a ball of radius $2$ the largest distance from the tangent plane was $.02$ at $n=10^6$ and $2\cdot10^{-4}$ at $10^{12}$. The direction itself settles slowly, like $1/\sigma_0$ or $1/|y_0|$, so near a face the limit says little about moderate $n$.
 
 ### By transformation
 
@@ -273,11 +337,10 @@ A mean is another function after a transformation. For `invgamma` with index $\a
 | Family | What is missing |
 |---|---|
 | `gamma`, `lomax` and relatives, $P(X>x_0)$ | a proof that $6.06$ is enough. The types are complete |
-| `logitnorm` mean | the turning of the normal when $\mu$ and $\sigma$ are both large |
 | `frechet`, `gev`, `sgomp`, `tlambda`, `ged` | (A1) at the fitted bounds, and at the uniform for the last two |
 | `gpd` with known threshold | [Theorem 12](generalized-pareto.md) has the limits but is not written as (H1) to (H3) |
 | `lgser` | the limit as $q\to1$ with $-\log(1-q)$ of order $n$ |
-| `trgamma`, `invtrgamma`, `gengamma`, `burr`, `invburr`: mean and $P(X>x_0)$; `emg`: $P(X>x_0)$ | the turning of the level sets in the regular types, over the whole group. At the knee their nulls are [known](lost-knee.md#the-limit-nulls), not their cutoffs |
+| `trgamma`, `gengamma`, `invburr`: mean; all six with a lost knee: $P(X>x_0)$ | a proved number. The cutoff is the largest over the known [nulls at the knee](lost-knee.md#the-limit-nulls), which can only be simulated |
 | `gb2` | both shapes to zero. One shape to zero is [done](gb2-knee.md#every-function-of-the-parameters), the lognormal and gamma edges are not checked |
 | `sn` and others with a lost knee | their knees do not have the form of Theorem 10 |
 | `nbinom` with both coefficients free | rare counts with a second parameter |
@@ -308,5 +371,5 @@ Tracked in [#181](https://github.com/JonasMoss/univariateML/issues/181).
 
 - `invgauss`, $P(X>x_0)$ when $\kappa=\infty$ and $x_0$ is extreme: that the level sets become lines for all $x_0$ at once. Then $5.14$ would be enough, up to the grid. Until then $5.99$ is safe.
 - Types for an endpoint where the density vanishes, and for the lost knees of two-piece and slant families.
-- The mean and $P(X>x_0)$ of the families with a lost knee, in their regular types.
+- The [knee values](#means-and-tail-probabilities-of-these-families) of the mean and $P(X>x_0)$: proved bounds in place of simulation. A proof that $|\rho|\le.78$ for the `invburr` mean at the Weibull edge, in place of a grid.
 - A proof of $6.06$ for slanted nulls, in place of quadrature.
