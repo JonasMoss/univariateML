@@ -200,6 +200,11 @@ SHIFTED_LAWS.update({
     'unavailable:translated-negative-binomial': ('nbinom', 'shift'),
 })
 
+THRESHOLD_LAWS = {
+    'unavailable:translated-gamma': ('gamma', 1), 'unavailable:reflected-gamma': ('gamma', -1),
+    'unavailable:translated-gig': ('gig', 1), 'unavailable:reflected-gig': ('gig', -1),
+}
+
 
 def payload_data(model, values, data):
     """Base law, observations, endpoint correction and log Jacobian."""
@@ -208,6 +213,11 @@ def payload_data(model, values, data):
         threshold = values.get('threshold', math.nan)
         values['mean'] = values.get('mean_distance', math.nan)
         return 'invgauss', [sign*(v-threshold) for v in data], None, 0., 0.
+    if model in THRESHOLD_LAWS:
+        law, sign = THRESHOLD_LAWS[model]
+        threshold = values.get('threshold', values.get('mu', math.nan))
+        if law == 'gamma' and values.get('rate'): values['scale'] = 1/values['rate']
+        return law, [sign*(v-threshold) for v in data], None, 0., 0.
     law, coord = SHIFTED_LAWS.get(model, (model, None))
     if model == 'unavailable:double-pareto':
         law = 'dblpareto'
