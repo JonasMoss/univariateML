@@ -1,5 +1,8 @@
 # Stratified localization and argmax for maximum likelihood at boundary truths
 
+For likelihood ratios with nulls and drifting truths see
+[the cutoff as a supremum over limit experiments](../uniform-wilks/limits.md#existence-location-and-height).
+
 2026-12-06 · research note, written before any Lean work · not machine-checked.
 Written by a Claude agent run (no subagents). Literature claims are marked as
 **checked** (bibliographic data and abstract-level content confirmed by a web search on
@@ -571,7 +574,7 @@ in $\operatorname{argmax}G(\cdot,w)\cap C$, which gives the outer bound.
 | piece | known source | status here |
 |---|---|---|
 | argmax CMT, unique limit max, tight estimator | vdV–W Thm 3.2.2 (memory); Kim–Pollard 1990 (memory) | needs $\ell^\infty(K)$ convergence, impossible with $-\infty$ jumps whose location moves |
-| argmax with lsc/usc processes, epi/hypo-convergence in distribution | Knight 1999 tech. report (memory; definition attributed to Knight 1999 in later papers, checked); Salinetti–Wets 1986 (memory, cited secondarily); Molchanov 2005 (memory); Geyer 1994 (checked: tangent-cone projection limits, Chernoff regularity) | Theorem B / Corollary B′ are this theorem; the driving-element form is extended CMT (vdV–W 1.11.1, memory) |
+| argmax with lsc/usc processes, epi/hypo-convergence in distribution | Knight 1999 manuscript (read 2027-01-02: Theorem 1 is the argmax theorem, Theorems 2 and 3 say when marginal limits give the epi-limit); Salinetti–Wets 1986 (memory, cited secondarily); Molchanov 2005 (memory); Geyer 1994 (checked: tangent-cone projection limits, Chernoff regularity) | Theorem B / Corollary B′ are this theorem; the driving-element form is extended CMT (vdV–W 1.11.1, memory) |
 | non-unique argmax | Ferger 2004 Statist. Neerl. (checked); Seijo–Sen 2011 EJS (checked) | B-set is the trivial half of this |
 | jump processes: weaker topologies | Bücher–Segers–Volgushev 2014 AoS "hypi" (checked) | relevant if one wants a process topology on $\mathcal W$ |
 | Hellinger rate $\sqrt n$ for MLE | Wong–Shen 1995 (memory); vdV–W 3.4.4 (memory); Birgé–Massart (memory) | Theorem A1 |
@@ -950,12 +953,15 @@ Checked on 2026-12-06 (bibliographic data and abstract-level content only):
 - Seijo, E., Sen, B. (2011). A continuous mapping theorem for the smallest argmax functional. *Electron. J. Statist.* 5.
 - Smith, R. L. (1985). Maximum likelihood estimation in a class of nonregular cases. *Biometrika* 72, 67–90.
 
+Read on 2027-01-02:
+- Knight, K. (1999). *Epi-convergence in distribution and stochastic equi-semicontinuity*. [Manuscript](https://utstat.utoronto.ca/keith/EPFL/equi.ps).
+
 From memory (not re-verified):
 - Chernoff (1954) *Ann. Math. Statist.* 25, 573–578 (also cited in Drton 2009).
 - Chernozhukov & Hong (2004) *Econometrica* 72.
 - Ibragimov & Has'minskii (1981) *Statistical Estimation: Asymptotic Theory*, Ch. I §§5, 10 and Ch. V–VI.
 - Kim & Pollard (1990).
-- Knight (1999) *Epi-convergence in distribution and stochastic equi-semicontinuity* (tech. report); Salinetti & Wets (1986).
+- Salinetti & Wets (1986).
 - Molchanov (2005) *Theory of Random Sets*; Beer (1993); Rockafellar & Wets (1998) Thm 7.33.
 - Self & Liang (1987) *JASA* 82.
 - van der Vaart & Wellner (1996) Thms 1.11.1, 3.2.2, 3.2.5, 3.4.1, 3.4.4 and Lemma 3.4.3; van der Vaart (1998).

@@ -159,6 +159,32 @@ In the last row Lemma 1 still holds, with $c^*=\infty$.
 
 The theorem does not replace those proofs. Their work is steps 1 and 3, above all the uniform control near the knee.
 
+## Existence, location and height
+
+Three projects here study the limiting likelihood. The [existence atlas](../existence-atlas/README.md) asks whether a sample has a maximum and where fits escape. The [pointwise asymptotics](../asymptotics-coverage/README.md) ask **where** the maximum is, at a fixed truth. This folder asks **how high** it is over the model compared with the null, at drifting truths.
+
+The [stratified argmax note](../stratified-argmax/2026-12-06-stratified-argmax.md) is the bridge. It glues the local parameter spaces of all faces into one space and writes the log-likelihood there as $G_n(h,W_n)$, with $W_n\Rightarrow W$.
+
+| Argmax note | Here |
+|---|---|
+| (A1): competitive fits have $\sqrt n\,H=O_P(1)$ | second half of (T) |
+| (B2): a limsup bound along all convergent sequences, also across seams, and recovery at the maximizer | (S), which asks this of the supremum only |
+| (B3): a unique maximizer | not needed for the height |
+| Corollary C: the limit of $2\{\sup\ell_n-\ell_n(\theta_0)\}$, and nulls by treating both fits with a common $W_n$ | (1), with the limit written as in (2) |
+
+So (1) at a fixed truth was in substance in that note. Theorem 26 adds drifting truths, the form (2), nets inside the null and the link to $c^*$.
+
+**The limit process need not be the limit experiment.** The note's $G$ may take a larger value at a random point than the limits of fixed members show. In the [spike example](#why-s-is-needed), with $h=n\theta$ and $U$ the limit of $nX_{(1)}$, take
+$$G(h,U)=h\ \ (h<U),\qquad G(U,U)=U+\log10,\qquad G(h,U)=-\infty\ \ (h>U).$$
+This satisfies (B2). Its supremum gives the correct $2U+2\log10$, while the limit experiment gives $2U$. At each fixed $h$ the two agree almost surely. Hence, where the suprema over the model and the null both converge to those of $G$, (S) says that $G$ gains nothing at such points. When (S) fails, the glued process can still give the cutoff through Lemma 1.
+
+What carries over from the other two projects:
+
+- **Where to look.** The [law closures](../law-closure/README.md) list the faces that truths can drift to. An escape on a sample is a hint only, since it need not lead to a limit law.
+- **Unbounded likelihoods.** If the likelihood is unbounded over the model but not over the null, $D=\infty$.
+- **Not the converse.** The negative binomial with extra zeros has a bounded likelihood and [$c^*=\infty$](finiteness.md#too-few-informative-observations). And a face can be harmless: the normal limit of the [Student t](student-t.md) with $\nu\ge1$ leaves $3.84$ for $\nu$.
+- **Not fixed truths alone.** Their limits are among those in Lemma 1, but the largest quantile may belong to a drifting truth.
+
 ## Prior work
 
 One search, 2027-01-02. Read in the source unless marked.
