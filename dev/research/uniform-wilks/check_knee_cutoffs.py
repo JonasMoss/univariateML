@@ -1,5 +1,8 @@
 """Checks for knee-cutoffs.md: the constants, the inequalities behind the certified maximization,
 and a small simulation. --estimate reproduces the table of estimates (about six core minutes). Needs gcc.
+--functions F KIND computes the worst case over mu for the nulls of lost-knee.md, in up to four minutes. F is 0, 1, 2 as in
+FAMILIES. KIND is main (all three parameters, S + kappa (W - mu) = 0, width), slanted, tail, mean (F = 1 is the inverse Burr
+here), linear (generic mixes of S and W) or fits (full fits of the Burr at n = 300).
 """
 import atexit
 import ctypes
@@ -34,7 +37,7 @@ static const double MARGIN[3]={0.1996,0.4427,0.2481};  /* min_y {y+(1-EPS)R(y)} 
 static const double WMIN[3]={1.52620511159586,1.0,1.7959};  /* widths in (0,WMIN) lose to the wall */
 static const double YCUT[3]={23,23,6.6};
 static const double REACH[3]={116.4,54.1,29.0};  /* max_x (x+YCUT)/-(x+kappa-(1-EPS)R(-x)), rounded up */
-typedef struct {u64 s[4]; double U[MAXN]; double b[1024]; int nb; int n; double T,a,mu; int fam; double A,g,Wx,bx; } St;
+typedef struct {u64 s[4]; double U[MAXN]; double b[1024]; int nb; int n; double T,a,mu; int fam; double A,g,Wx,bx,next; int keep; } St;
 static inline u64 rotl(u64 x,int k){return (x<<k)|(x>>(64-k));}
 static inline u64 nxt(u64*s){u64 r=rotl(s[0]+s[3],23)+s[0],t=s[1]<<17;s[2]^=s[0];s[3]^=s[1];s[1]^=s[2];s[0]^=s[3];s[2]^=t;s[3]=rotl(s[3],45);return r;}
 static inline double un(St*q){return ((nxt(q->s)>>11)+0.5)*0x1p-53;}
@@ -47,7 +50,7 @@ static void grow(St*q,double T){ /* extend the process to (.,T] */
   double t=q->T,lim=40*q->mu;int n=q->n;
   if(t==0&&q->mu>0){ double s=ex(q);int m=0; while(s<q->mu){double y=-ex(q);if(un(q)<exp(-rr(q->fam,y)-y)){double v=q->mu*y;int i=m++;while(i>0&&q->U[i-1]>v){q->U[i]=q->U[i-1];i--;}q->U[i]=v;} s+=ex(q);} n=m;}
   double a=q->a;
-  for(;;){double u=t+ex(q); if(u>T)break; t=u;
+  for(;;){double u=q->next>0?q->next:t+ex(q); q->next=0; if(u>T){if(q->keep)q->next=u;break;} t=u;
     if(u<lim&&un(q)>=exp(-rr(q->fam,u/q->mu)))continue;
     double z=(1-EPS)*u-n; if(z>a)a=z; if(n<MAXN)q->U[n++]=u;}
   double z=(1-EPS)*T-n; if(z>a)a=z; q->a=a;q->T=T;q->n=n;}
@@ -91,16 +94,19 @@ static __thread St qq;
 long last(double*x,long m){long n=qq.n<m?qq.n:m;for(long i=0;i<n;i++)x[i]=qq.U[i];return n;}
 static void start(St*q,int fam,double mu,u64 seed){u64 z=seed;
   for(int i=0;i<4;i++){z+=0x9e3779b97f4a7c15ULL;u64 x=z;x=(x^(x>>30))*0xbf58476d1ce4e5b9ULL;x=(x^(x>>27))*0x94d049bb133111ebULL;q->s[i]=x^(x>>31);}
-  q->nb=0;q->fam=fam;q->mu=mu;}
-/* draw the points, then bracket the global maximum; returns the widest width that matters for values above b0-drop */
-static double top(St*q,double drop,double tol,double*M,double*Mu){
+  q->nb=0;q->fam=fam;q->mu=mu;q->next=0;q->keep=0;}
+/* sample s of a stream: the same points for every null */
+static void sample(St*q,int fam,double mu,u64 seed,long s){start(q,fam,mu,seed+0xd1342543de82ef95ULL*(u64)(s+1));q->keep=1;}
+/* draw the points, then bracket the global maximum; returns the widest width that can reach the value b0. use 0: maxima over
+   the widths at S=0. use 1: nulls through the truth, whose value is b0. use 2: all values within 9 of the maximum. */
+static double top(St*q,int use,double tol,double*M,double*Mu){
   static __thread Kn k[4000]; int fam=q->fam,m=0; double mu=q->mu,K,b0,t0,Wm,Wn,T=150+(fam==2?8:25)*mu;
   q->n=0;q->T=0;q->a=0;
   for(int g=0;g<200;g++){ grow(q,T); b0=q->U[0]>0?0:-1e300; t0=q->a/(1-EPS);
     for(int i=0;i<4;i++){double v=at(q,(mu>1?mu:1)*(0.6+0.6*i),0,&K);if(v>b0)b0=v;}
-    if(drop>0)b0=fmax(q->U[0],mu>0?at(q,mu,0,&K):0)-drop;
+    if(use){ b0=mu>0?at(q,mu,0,&K):0; if(use==2)b0=fmax(q->U[0],b0)-9; }
     Wm=fmax((t0-q->U[0])/MARGIN[fam],WMIN[fam]); Wn=fmax((t0-b0)/MARGIN[fam],Wm);
-    double need=drop>0?t0+REACH[fam]*(t0-b0)+10:1.02*YCUT[fam]*Wn+10; if(q->n-(1-EPS)*T+q->a<35&&need<T+40)need=T+40;
+    double need=use?t0+REACH[fam]*(t0-b0)+10:1.02*YCUT[fam]*Wn+10; if(q->n-(1-EPS)*T+q->a<35&&need<T+40)need=T+40;
     if(need<=T)break; T=need*1.05;}
   *M=q->U[0];q->Wx=0;
   for(double W=WMIN[fam];;W*=exp(.25)){ if(W>Wm)W=Wm; k[m].W=W; k[m].b=m?k[m-1].b*k[m-1].W/W:q->U[0]/W; k[m].v=prof(q,W,&k[m].b,&k[m].K); m++; if(W>=Wm)break;}
@@ -132,15 +138,15 @@ static double slice(St*q,double eS,double eW,double t,double F,double Wn,double 
   line(q,A,g,Wn,tol,&v,&u); return v;}
 /* D for the point null, and for the nulls eS S+eW (W-mu)=0 in e */
 void held(int fam,double mu,long N,u64 seed,int ne,double*e,double*out){
-  St*q=&qq; start(q,fam,mu,seed);
-  for(long s=0;s<N;s++){ double M,Mu,K,Wn=top(q,9,.002,&M,&Mu),j=mu>0?at(q,mu,0,&K):0,*o=out+(ne+1)*s;
-    o[0]=2*(Mu-j); for(int i=0;i<ne;i++)o[i+1]=fmax(0,2*(Mu-slice(q,e[2*i],e[2*i+1],0,fmax(j,M-9),Wn,.002)));}}
-/* D for the point null and for curves S_c(W), given at nw widths each. S0 is S_c(0), here S at the
-   first width, near 0. A coarse pass over every
+  St*q=&qq;
+  for(long s=0;s<N;s++){ sample(q,fam,mu,seed,s); double M,Mu,K,Wn=top(q,1,.002,&M,&Mu),j=mu>0?at(q,mu,0,&K):0,*o=out+(ne+1)*s;
+    o[0]=2*(Mu-j); for(int i=0;i<ne;i++)o[i+1]=fmax(0,2*(Mu-slice(q,e[2*i],e[2*i+1],0,j,Wn,.002)));}}
+/* D for the point null and for curves S_c(W), given at nw widths each. S0 is S_c(0).
+   A coarse pass over every
    eighth width, a fine pass near each peak within 1 of the best, and a parabola at the top. S=1e300 means no point. */
 void curves(int fam,double mu,long N,u64 seed,int nc,int nw,double*w,double*S,double*S0,double*out){
-  St*q=&qq; start(q,fam,mu,seed); static __thread double v[16000];
-  for(long s=0;s<N;s++){ double M,Mu,K,j; top(q,9,.002,&M,&Mu); j=mu>0?at(q,mu,0,&K):0; double*o=out+(nc+1)*s; o[0]=2*(Mu-j);
+  St*q=&qq; static __thread double v[16000];
+  for(long s=0;s<N;s++){ sample(q,fam,mu,seed,s); double M,Mu,K,j; top(q,1,.002,&M,&Mu); j=mu>0?at(q,mu,0,&K):0; double*o=out+(nc+1)*s; o[0]=2*(Mu-j);
     for(int c=0;c<nc;c++){ double*Sc=S+nw*c,B=S0[c]<=q->U[0]&&S0[c]>j?S0[c]:j,C=B; int bi=-1;
       for(int i=0;i<nw;i++)v[i]=-1e301;
       for(int fine=0;fine<2;fine++)for(int i=0;i<nw;i+=8){ int lo=i,hi=i;
@@ -151,8 +157,8 @@ void curves(int fam,double mu,long N,u64 seed,int nc,int nw,double*w,double*S,do
       o[c+1]=fmax(0,2*(Mu-B)); } } }
 /* D for the nulls eS S+eW (W-mu)=t at 2H+1 values of t, close enough that sqrt(D) moves by less than .25, up to D=18 */
 void profile(int fam,double mu,long N,u64 seed,double eS,double eW,int H,double*ts,double*out){
-  St*q=&qq; start(q,fam,mu,seed);
-  for(long s=0;s<N;s++){ double M,Mu,Wn=top(q,9,.002,&M,&Mu),Wx=q->Wx,Sx=Wx>0?q->bx*Wx:q->U[0],tx=eS*Sx+eW*(Wx-mu),tw=fabs(eS)<1e-12?1e300:eS*q->U[0]-eW*mu,e=1e-6*(1+fabs(tw)),*t=ts+(2*H+1)*s+H,*o=out+(2*H+1)*s+H;
+  St*q=&qq;
+  for(long s=0;s<N;s++){ sample(q,fam,mu,seed,s); double M,Mu,Wn=top(q,2,.002,&M,&Mu),Wx=q->Wx,Sx=Wx>0?q->bx*Wx:q->U[0],tx=eS*Sx+eW*(Wx-mu),tw=fabs(eS)<1e-12?1e300:eS*q->U[0]-eW*mu,e=1e-6*(1+fabs(tw)),*t=ts+(2*H+1)*s+H,*o=out+(2*H+1)*s+H;
     t[0]=tx;o[0]=fmax(0,2*(M-slice(q,eS,eW,tx,M-9,Wn,.002)));
     for(int side=-1;side<2;side+=2){ int i=0,end=0; double at=tx,x=sqrt(o[0]),step=1;
       while(i<H){ if(!end&&x<4.2){ double y=at+side*step; int last=fabs(eS)<1e-12&&(y/eW<=-mu); if(last)y=-mu*eW;
@@ -253,33 +259,35 @@ def big_psi(f, y):
 def mean_curve(f, mu, t, step=0.02):
     """Widths W and S = t {g(W/t) - g(mu/t)}, the null of the mean for n a -> t: transformed gamma, or inverse Burr with W < t."""
     if f == 0:
-        w = np.exp(np.arange(np.log(1e-3), np.log(300), step))
+        w = np.append(0, np.exp(np.arange(np.log(1e-3), np.log(300), step)))
         return w, t * (gammaln(1 + w / t) - gammaln(1 + mu / t))
     u = np.arange(-14, 45, step)       # W / t = 1 / (1 + e^-u), since S has a pole at W = t
-    v, rest = expit(u), expit(-u)
-    return t * v, t * (np.log(np.pi * v) - np.log(np.sin(np.pi * np.minimum(v, rest))) + np.log(np.sinc(mu / t)))
+    v, rest = np.append(0, expit(u)), np.append(1, expit(-u))
+    return t * v, t * (-np.log(np.sinc(np.minimum(v, rest))) + np.log(np.maximum(v / rest, 1)) + np.log(np.sinc(mu / t)))
 
 
 def tail_curve(f, mu, zeta, step=0.02):
     """The null W Psi((zeta - S) / W) = mu Psi(zeta / mu) of a tail probability."""
     w = np.exp(np.arange(np.log(1e-3), np.log(300), step))
-    x = (mu * big_psi(f, zeta / mu) if mu else zeta) / w
+    level = mu * big_psi(f, zeta / mu) if mu else zeta
+    x = level / w
     lo, hi = np.full(w.shape, (-6.5, -700.0, -35.0)[f]), x + 3
     for _ in range(60):
         y = (lo + hi) / 2
         up = big_psi(f, y) < x
         lo, hi = np.where(up, y, lo), np.where(up, hi, y)
-    return w, zeta - w * hi
+    return np.append(0, w), np.append(zeta - level, zeta - w * hi)
 
 
 def curves(f, mu, n, seed, null, values, step=0.02):
-    """D for the point null and for the curve null(f, mu, value) at each value."""
-    w, s = np.array([null(f, mu, v, step) for v in values]).transpose(1, 0, 2).copy()
+    """D for the point null and for the curve null(f, mu, value), widths from 0 and S, at each value."""
+    w, s = np.array([null(f, mu, v, step) for v in values]).transpose(1, 0, 2)
+    end, w, s = s[:, 0].copy(), w[:, 1:].copy(), s[:, 1:].copy()
     lib = ctypes.CDLL(library())
     lib.curves.argtypes = [ctypes.c_int, ctypes.c_double, ctypes.c_long, ctypes.c_uint64, ctypes.c_int, ctypes.c_int, array, array, array, array]
     lib.curves.restype = None
     out = np.empty((n, len(values) + 1))
-    lib.curves(f, mu, n, seed, len(values), w.shape[1], w, s, s[:, 0].copy(), out)
+    lib.curves(f, mu, n, seed, len(values), w.shape[1], w, s, end, out)
     return out
 
 
@@ -363,7 +371,7 @@ def maximum(x, y, se, window, rng):
 
 # Nulls of lost-knee.md at the values zeta / mu and t / mu. The width null is the limit at the left end.
 ZETA = ((-1.5, -1, -0.5, 0, 0.5, 2), (-4, -2, -1, 0, 0.5, 2), (-3, -2, -1, 0, 0.5, 2))
-T = ((0.05, 0.2, 0.5, 1, 3), (1.02, 1.25, 1.5, 3))
+T = ((0.01, 0.03, 0.1, 0.3, 1, 3), (1.02, 1.25, 1.5, 3))
 ANGLES = np.arange(1, 12) * np.pi / 12
 
 
@@ -399,8 +407,25 @@ def cell(job):
     return mu, np.array(out)
 
 
+def burr_fits(job):
+    """D for all three parameters from full Burr fits: check_knee.py frees the index, and here it is held as well."""
+    import check_knee
+    mu, n, reps, seed = job
+    both = check_knee.finite_closed(("Burr", n, mu, reps, seed))[3]
+    z = -np.log(np.random.default_rng(seed).random((reps, n))) * n / mu
+    z += np.log(-np.expm1(-z))                              # the same samples
+    v = mu / n * (z + np.logaddexp(0, -z)).mean(1)          # z + r(z) is exponential when s and w are known
+    return both + 2 * n * (v - 1 - np.log(v))
+
+
 def functions(pool, f, kind):
     """Worst case over mu for the nulls of lost-knee.md: a cubic through the top of each quantile curve."""
+    if kind == "fits":
+        D = np.concatenate(list(pool.map(burr_fits, [(4.25, 300, 750, 7000 + s) for s in range(16)])))
+        c, size = np.quantile(D, 0.95), np.mean(D > 9.97)
+        density = (np.mean(D > c - 0.5) - np.mean(D > c + 0.5))
+        print(f"Burr fits, n 300, mu 4.25: quantile {c:.2f} ({np.sqrt(0.0475 / len(D)) / density:.2f}), size of 9.97 {size:.4f} ({np.sqrt(size / len(D)):.4f})")
+        return
     if kind == "slanted":
         for mu, q in pool.map(cell, [(f, mu, kind, 10000) for mu in (0.0, 1.0, *((3.0, 4.0, 5.0), (1.5, 2.0, 2.5), (3.0, 3.5, 4.0))[f])]):
             print(f"{FAMILIES[f]} mu {mu}: change at c = .1, .3, .6, 1:", " ".join("%+.3f (%.3f)" % tuple(x) for x in q), flush=True)

@@ -21,7 +21,7 @@ import numpy as np
 from scipy.integrate import quad
 from scipy.linalg import null_space
 from scipy.optimize import brentq, minimize, minimize_scalar
-from scipy.special import expit, gammaincinv, gammaln, log_ndtr, ndtr
+from scipy.special import gammaincinv, gammaln, log_ndtr, ndtr
 from scipy.stats import chi2, gamma, norm
 
 import check_knee_cutoffs as lost_knee
@@ -37,7 +37,7 @@ Law = namedtuple("Law", "method tail")                     # tail(c) = (P(D > c)
 
 # r_0 of Theorem 28 and its derivative. A new family with a vanishing index needs one line here.
 KNEES = {"gamma": (lambda y: np.exp(np.minimum(-y, 600)), lambda y: -np.exp(np.minimum(-y, 600))),
-         "lomax": (lambda y: np.logaddexp(0, -y), lambda y: -expit(-y)),
+         "lomax": (lambda y: np.maximum(-y, 0) + np.log1p(np.exp(-np.abs(y))), lambda y: -1 / (1 + np.exp(np.minimum(y, 700)))),
          "exgauss": (lambda y: -log_ndtr(y), lambda y: -np.exp(-y * y / 2 - log_ndtr(y)) / np.sqrt(2 * np.pi))}
 DRAWS = {"knee": 20000, "polyhedron": 200000, "lost": 10000}
 node, weight = np.polynomial.legendre.leggauss(48)
@@ -181,7 +181,7 @@ def knee_table(name, lam, m=40):
     z = np.sort(np.where(live, z, np.inf), axis=1)[:, :live.sum(1).max()]
     l = lambda x: lam * x - np.where(np.isfinite(z), r(z - x[:, None]), 0).sum(1)
     dl = lambda x: lam + np.where(np.isfinite(z), dr(z - x[:, None]), 0).sum(1)
-    def bisect(f, lo, hi, steps=40):                       # f is positive at lo and negative at hi
+    def bisect(f, lo, hi, steps=28):                       # f is positive at lo and negative at hi
         for _ in range(steps):
             mid = (lo + hi) / 2
             up = f(mid) > 0
@@ -190,8 +190,8 @@ def knee_table(name, lam, m=40):
     first = np.where(np.isfinite(z[:, 0]), z[:, 0], top)
     best = bisect(dl, np.full(n, -20 - 20 / lam), first + 30)
     high = l(best)
-    lo = bisect(lambda x: l(x) - high + 12, best, np.full(n, -60 - 40 / lam), 22)
-    hi = bisect(lambda x: l(x) - high + 12, best, first + 60, 22)
+    lo = bisect(lambda x: l(x) - high + 12, best, np.full(n, -60 - 40 / lam), 16)
+    hi = bisect(lambda x: l(x) - high + 12, best, first + 60, 16)
     u = (np.arange(m + 1) / m)**2
     x = np.c_[best[:, None] + (lo - best)[:, None] * u[::-1], best[:, None] + (hi - best)[:, None] * u[1:]]
     q, dq = np.array([(high - l(v), -dl(v)) for v in x.T]).transpose(1, 2, 0)
@@ -599,6 +599,20 @@ def checks():
         for p, null, c, name in zip(old, ("point", [[1, lam]]), (chi2.ppf(.95, 2), 6.06), ("both", "tau = 1")):
             check(f"Lomax at n a = {lam}, {name}: size of {c:.2f}", size(knee("lomax", lam), null, c), p, 4 * np.sqrt(p * (1 - p) / 8000))
 
+    # knee-cutoffs.md: s, w and both held, where each is worst, and the cutoff for every function
+    for name, *cells in (("transformed gamma", (4.2, 6.85), (7.6, 6.80), (7.4, 8.37), (7, 9.91)), ("Burr", (2, 6.44), (4.7, 6.95), (4.4, 8.49), (4.2, 9.97)),
+                         ("ex-Gaussian", (3.6, 6.47), (8.1, 6.94), (7.8, 8.50), (7.4, 9.98))):
+        for (mu, want), what, null in zip(cells, ("S held", "W held", "both held", "a point"), ([[0, 1, 0]], [[0, 0, 1]], np.eye(3)[1:], "point")):
+            check(f"lost knee, {name}, n a w = {mu}, {what}", quantile(Limit(one, lost=(name, mu)), null), want, .02)
+    for what, null, want in (("S held", [[0, 1, 0]], 3.84), ("a point", "point", 7.81)):
+        check(f"   transformed gamma at 40, near the regular limit, {what}", quantile(Limit(one, lost=("transformed gamma", 40)), null), want, .1)
+    near = Limit(one, lost=("Burr", 4))
+    check("   Burr at 4, nearly W held: size of 6", size(near, [[1e-4, 0, 1]], 6), size(near, [[0, 0, 1]], 6).value, 0)
+    check("   Burr at 4, nearly delta held: size of 4", size(near, [[1, 0, 1e-4]], 4).value, chi2.sf(4, 1), 1e-3)
+    t, D = lost_table(near.lost, (0., 1.), True)
+    Z = np.random.default_rng(5).standard_normal((len(D), 1))
+    check("   Burr at 4, W - 4 = 2 delta, drawn on the grid", np.mean((D + (Z + t / 2)**2).min(1) > 5), size(near, [[-2, 0, 1]], 5).value, 4 * np.sqrt(.07 / len(D)))
+
     def rho(g):                                            # at the unit exponential, signed as in interest.md
         V, J = np.linalg.inv(FAMILIES["gompertz"]["face"][0](1.)), jacobian(g, (1., 0.), 1e-4, (1,))[0]
         return J @ V[1] / np.sqrt(J @ V @ J * V[1, 1])
@@ -626,6 +640,12 @@ def checks():
             print(f"  ok  refused: {'gompertz' if family is edge else family}, {name}: {why}")
         else:
             raise AssertionError(name)
+    try:
+        law(near, [[1, 1, 0], [1, 0, 1]])
+    except Refuse as why:
+        print(f"  ok  refused: lost knee, {why}")
+    else:
+        raise AssertionError("lost knee")
 
 
 if __name__ == "__main__":
