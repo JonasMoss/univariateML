@@ -1,4 +1,4 @@
-"""Checks for student-t.md. Under a minute on four free cores.
+"""Checks for student-t.md. One to two minutes on four cores.
 
 1. Correlations at the faces nu = infinity and nu = 1, and the exact one-face cutoffs.
 2. Full fits with nu >= 1, by scoring steps from two starts.

@@ -149,8 +149,8 @@ So with the bound $\nu\ge b/(n-1)$ the cutoff for $\mu$ should be the quantile a
 
 | $n\nu_0$ | $\mu$: 3.84 | 5.99 | quantile | $\sigma$: 3.84 | 5.99 | quantile |
 |---:|---:|---:|---:|---:|---:|---:|
-| 1.05 | 23.8 | 11.2 | 8.25 | 13.8 | 5.8 | 6.26 |
-| 1.5 | 20.1 | 8.1 | 7.11 | 11.0 | 4.3 | 5.79 |
+| 1.05 | 24.7 | 11.7 | 8.52 | 13.8 | 6.0 | 6.31 |
+| 1.5 | 20.5 | 8.3 | 7.14 | 10.9 | 4.4 | 5.69 |
 | 3 | 10.1 | 4.2 | 5.32 | 8.8 | 2.8 | 5.15 |
 | 8 | 5.2 | 1.7 | 3.91 | 6.6 | 2.1 | 4.22 |
 
@@ -192,7 +192,7 @@ Full fits over $\nu\ge1$ at $n=200$, 2000 samples per row, two starts that alway
 | 1 | 5.0 | 5.2 | 1.9 | | 6.5 | 6.6 |
 
 On an edge the limit for $\nu$ is $2.5$. The remaining differences from the limits, up to about $1.5$ points either way, are finite-sample effects that the theorem does not control.
-With known location, $n=20$ and $n\nu_0=.5$, the scale is rejected $9.9$ percent of the time by $3.84$ and $3.7$ percent by $5.99$.
+With known location, $n=20$ and $n\nu_0=.5$, the scale is rejected $9.8$ percent of the time by $3.84$ and $3.7$ percent by $5.99$.
 
 ## Open
 
