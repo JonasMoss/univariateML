@@ -1070,6 +1070,16 @@ public import Asymptotics.Uniform.GammaShape
 public import Asymptotics.Uniform.GammaModel
 public import Asymptotics.Uniform.GammaMoments
 public import Asymptotics.Uniform.GammaMean
+public import Asymptotics.Uniform.GammaFiniteGrowth
+public import Asymptotics.Uniform.GammaFiniteKernel
+public import Asymptotics.Uniform.GammaFiniteLaw
+public import Asymptotics.Uniform.GammaFiniteLemma
+public import Asymptotics.Uniform.GammaFiniteMean
+public import Asymptotics.Uniform.GammaFiniteRenewal
+public import Asymptotics.Uniform.GammaFiniteScale
+public import Asymptotics.Uniform.GammaFiniteSharp
+public import Asymptotics.Uniform.GammaFiniteSign
+public import Asymptotics.Uniform.GammaFiniteTwo
 public import Asymptotics.Uniform.GammaNormal
 public import Asymptotics.Uniform.GammaScale
 public import Asymptotics.Uniform.GammaLocal

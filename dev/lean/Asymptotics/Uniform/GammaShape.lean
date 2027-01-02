@@ -291,6 +291,14 @@ theorem tendsto_curv_atTop : Tendsto curv atTop (𝓝 (1 / 2)) := by
     rw [curv_eq ha]
     linarith
 
+/-- The bound `m a ≤ 1 / 2 + 1 / (6 a)`. -/
+theorem curv_le {a : ℝ} (ha : 0 < a) : curv a ≤ 1 / 2 + 1 / 6 * a⁻¹ := by
+  have h2 := mul_le_mul_of_nonneg_left (trigamma_upper ha) (sq_nonneg a)
+  have e : a ^ 2 * (a⁻¹ + 1 / 2 * a⁻¹ ^ 2 + 1 / 6 * a⁻¹ ^ 3) = a + 1 / 2 + 1 / 6 * a⁻¹ := by
+    field_simp
+  rw [curv_eq ha]
+  linarith
+
 private theorem hasDerivAt_curv {a : ℝ} (ha : 0 < a) :
     ∃ c, HasDerivAt curv c a ∧ |a * c| ≤ 1 := by
   set d := ∑' j : ℕ, -2 * (1 / (a + j) ^ 3)
