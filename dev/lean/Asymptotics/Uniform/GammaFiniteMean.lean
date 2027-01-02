@@ -15,7 +15,8 @@ The shape and the scale are both unknown and the truth can be any pair of positi
   form and `hasDerivAt_cost` its derivative.
 * `LogRatioGrowth n` is **Lemma 1** of the chapter: `refVolume n w * exp (- (n - 1) * cost w)` is
   nondecreasing in `w > 0`, where `refVolume n w` is the volume of `{W ≤ w}` modulo translation.
-  It is a statement about this concrete function. It is a hypothesis here, not a theorem.
+  It is a statement about this concrete function. It is a hypothesis in this file.
+  `logRatioGrowth` in `GammaFiniteLemma` proves it for every `n ≥ 2`.
 * `stat_mean_eq`: the statistic of the mean is `2 n (s (W + H) - s W)` with `H = h (mean x / μ)`.
 * `mean_tail_of_growth`: under `LogRatioGrowth n`, for every truth and every `c ≥ 0`,
   `P (D > c) ≤ exp (-c (n - 1) / (2 n))`.
@@ -27,6 +28,7 @@ This is Step 2 of `dev/research/uniform-wilks/gamma-finite.md`.
 ## Deviations
 
 * `mean_tail_of_growth` and `mean_coverage_of_growth` are conditional on Lemma 1 of the chapter.
+  `mean_tail` and `mean_coverage` in `GammaFiniteLemma` remove the condition.
 * The density of `H` is not computed. `lintegral_ratio` shows that it is a nonincreasing function
   times `exp (-n a x)`, by splitting at `mean x = μ` and changing variables on each side.
 -/
@@ -124,7 +126,8 @@ theorem measurable_cost : Measurable cost := by
 /-- **Lemma 1 of the chapter.** For `w > 0` the volume of `{W ≤ w}` modulo translation, times
 `exp (- (n - 1) s w)`, is nondecreasing. Here `s` is `cost`, with derivative `shape w = α (w)`.
 
-This is a hypothesis of the theorems that use it. The chapter has a computer-assisted proof. -/
+This is a hypothesis of the theorems that use it. `logRatioGrowth`
+in `GammaFiniteLemma` proves it for every `n ≥ 2`. -/
 @[expose] def LogRatioGrowth (n : ℕ) : Prop :=
   MonotoneOn (fun w ↦ refVolume n w * Real.exp (-((n - 1) * cost w))) (Ioi 0)
 

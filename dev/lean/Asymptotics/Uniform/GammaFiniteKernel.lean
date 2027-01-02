@@ -18,6 +18,7 @@ Here `k a = log a - ψ a` and `m a = a ^ 2 ψ' a - a` are `scoreGap` and `curv`.
   `1 / (1 - exp (-t)) - 1 / t`. It is positive, antitone and integrable on `(0, ∞)`.
 * `mul_scoreGap_eq`: `a k a = 1 / 2 + ∫ g t exp (-a t) dt`.
 * `curv_sub_eq`: `m a - a k a = a ∫ t g t exp (-a t) dt`.
+* `antitoneOn_curv`: the function `m` is antitone.
 * `kernelDeriv`: the function `n ^ 2 g (n t) - g t`, which is nonnegative and antitone.
 
 These are the facts at the end of Step 4 of `dev/research/uniform-wilks/gamma-finite.md`.
@@ -158,7 +159,8 @@ private theorem hasDerivAt_binetDeriv {t : ℝ} (ht : 0 < t) :
 theorem antitoneOn_binetDeriv : AntitoneOn binetDeriv (Ioi 0) := by
   refine antitoneOn_of_deriv_nonpos (convex_Ioi _)
     (fun x hx ↦ (hasDerivAt_binetDeriv hx).continuousAt.continuousWithinAt)
-    (fun x hx ↦ (hasDerivAt_binetDeriv (interior_subset hx)).differentiableAt.differentiableWithinAt)
+    (fun x hx ↦
+      (hasDerivAt_binetDeriv (interior_subset hx)).differentiableAt.differentiableWithinAt)
     fun x hx ↦ ?_
   have hx0 : 0 < x := interior_subset hx
   rw [(hasDerivAt_binetDeriv hx0).deriv]
@@ -304,7 +306,8 @@ theorem integrableOn_binetDeriv_exp {a : ℝ} (ha : 0 ≤ a) :
     IntegrableOn (fun t ↦ binetDeriv t * Real.exp (-(a * t))) (Ioi 0) := by
   refine integrableOn_binetDeriv.mono' (by
     have := measurable_binetDeriv
-    exact (by fun_prop : Measurable fun t ↦ binetDeriv t * Real.exp (-(a * t))).aestronglyMeasurable)
+    exact (by fun_prop :
+      Measurable fun t ↦ binetDeriv t * Real.exp (-(a * t))).aestronglyMeasurable)
     ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t (ht : 0 < t)
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (binetDeriv_pos ht).le (Real.exp_pos _).le)]
@@ -338,7 +341,8 @@ private noncomputable def lap (a : ℝ) : ℝ := ∫ t in Ioi (0 : ℝ), q t * R
 
 private theorem mul_lap {a : ℝ} (ha : 0 < a) :
     a * lap a = 1 / 2 + ∫ t in Ioi (0 : ℝ), binetDeriv t * Real.exp (-(a * t)) := by
-  have he (t : ℝ) : HasDerivAt (fun t : ℝ ↦ Real.exp (-(a * t))) (-(a * Real.exp (-(a * t)))) t := by
+  have he (t : ℝ) :
+      HasDerivAt (fun t : ℝ ↦ Real.exp (-(a * t))) (-(a * Real.exp (-(a * t)))) t := by
     refine (((hasDerivAt_id t).const_mul a).neg.exp).congr_deriv ?_
     simp only [id, Pi.neg_apply]
     ring
@@ -496,6 +500,37 @@ theorem curv_sub_eq {a : ℝ} (ha : 0 < a) : curv a - a * scoreGap a =
     field_simp
     ring
   rw [h3] at h4
+  linarith
+
+/-- **The function `m` is antitone.** -/
+theorem antitoneOn_curv : AntitoneOn curv (Ioi 0) := by
+  have e (a : ℝ) (ha : 0 < a) : curv a = 1 / 2 + ∫ t in Ioi (0 : ℝ),
+      (binetDeriv t * Real.exp (-(a * t)) + a * (t * binetDeriv t * Real.exp (-(a * t)))) := by
+    rw [integral_add (integrableOn_binetDeriv_exp ha.le)
+      ((integrableOn_mul_binetDeriv ha).const_mul a), integral_const_mul]
+    linarith [curv_sub_eq ha, mul_scoreGap_eq ha]
+  intro a ha b hb hab
+  have ha0 : 0 < a := ha
+  have hb0 : 0 < b := hb
+  rw [e a ha, e b hb]
+  refine add_le_add_right (setIntegral_mono_on
+    ((integrableOn_binetDeriv_exp hb0.le).add ((integrableOn_mul_binetDeriv hb).const_mul b))
+    ((integrableOn_binetDeriv_exp ha0.le).add ((integrableOn_mul_binetDeriv ha).const_mul a))
+    measurableSet_Ioi fun t (ht : 0 < t) ↦ ?_) _
+  have hat : 0 < a * t := mul_pos ha0 ht
+  have h1 := Real.add_one_le_exp (b * t - a * t)
+  have h2 : Real.exp (-(a * t)) = Real.exp (b * t - a * t) * Real.exp (-(b * t)) := by
+    rw [← Real.exp_add]
+    congr 1
+    ring
+  have h3 : (1 + b * t) * Real.exp (-(b * t)) ≤ (1 + a * t) * Real.exp (-(a * t)) := by
+    rw [h2, ← mul_assoc]
+    refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
+    have h4 : a * t ≤ b * t := by gcongr
+    have h5 := mul_le_mul_of_nonneg_left h1 (show 0 ≤ 1 + a * t by linarith)
+    nlinarith
+  have h4 := mul_le_mul_of_nonneg_left h3 (binetDeriv_pos ht).le
+  simp only [Pi.add_apply]
   linarith
 
 end Asymptotics.Uniform.GammaCorner

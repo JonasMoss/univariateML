@@ -192,7 +192,8 @@ private theorem transform_renewalE (hn : 2 ≤ n) {s : ℝ} (hs : 0 < s) :
       ← lintegral_mul_const _ (f := fun x ↦ ENNReal.ofReal (kernelDeriv n x) * ex s x)
         ((ENNReal.measurable_ofReal.comp hmk).mul hme)]
     refine lintegral_congr fun x ↦ ?_
-    rw [← transform_Iic hs, ← lintegral_const_mul _ (f := fun w ↦ ex s w * refMeasure n (Iic w)) (hme.mul hmI),
+    rw [← transform_Iic hs, ← lintegral_const_mul _ (f := fun w ↦ ex s w * refMeasure n (Iic w))
+      (hme.mul hmI),
       ← lintegral_add_right_eq_self (fun w ↦ ex s w * (ENNReal.ofReal (kernelDeriv n x) *
         refMeasure n (Iic (w - x)))) x]
     refine lintegral_congr fun w ↦ ?_
@@ -219,7 +220,8 @@ private theorem transform_renewalE (hn : 2 ≤ n) {s : ℝ} (hs : 0 < s) :
   rw [lintegral_add_left hmc, h1, h3]
   have h4 : ∫⁻ w, ex s w * (ENNReal.ofReal ((n - 1) / 2) * refMeasure n (Iic w)) =
       ENNReal.ofReal ((n - 1) / 2) * (lp n s * ENNReal.ofReal s⁻¹) := by
-    rw [← transform_Iic hs, ← lintegral_const_mul _ (f := fun w ↦ ex s w * refMeasure n (Iic w)) (hme.mul hmI)]
+    rw [← transform_Iic hs, ← lintegral_const_mul _ (f := fun w ↦ ex s w * refMeasure n (Iic w))
+      (hme.mul hmI)]
     exact lintegral_congr fun w ↦ by ring
   rw [h4, ← add_mul, ← ENNReal.ofReal_add (by linarith) h0, transform_kernel (by omega) hs,
     ENNReal.ofReal_mul hs.le]
@@ -349,7 +351,7 @@ private theorem renewalE_toReal (hn : 2 ≤ n) (w : ℝ) : (renewalE n w).toReal
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
     exact mul_nonneg (kernelDeriv_nonneg (by omega) hx) (refVolume_nonneg _ _)
 
-private theorem refVolume_sub (hn : 2 ≤ n) {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) :
+theorem refVolume_sub (hn : 2 ≤ n) {u v : ℝ} (hu : 0 ≤ u) (huv : u ≤ v) :
     IntegrableOn (fun w ↦ renewal n w / w) (Ioc u v) ∧
       refVolume n v - refVolume n u = ∫ w in u..v, renewal n w / w := by
   have hn0 : 0 < n := by omega

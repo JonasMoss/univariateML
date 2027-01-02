@@ -14,7 +14,8 @@ For two observations the volume in Lemma 1 of the chapter is explicit. With `log
 we have `W = log (cosh t)`, so the volume of `{W ≤ w}` is proportional to `t` at `w = log (cosh t)`.
 
 * `logRatioGrowth_two`: Lemma 1 for `n = 2`, without any hypothesis.
-* `mean_tail_two`, `isLeast_cutoff_mean_two`: the resulting tail bound and exact cutoff for the mean.
+* `mean_tail_two`, `isLeast_cutoff_mean_two`: the resulting tail bound and exact cutoff for
+  the mean.
 
 The proof needs `k (1 / p) ≤ log (cosh t)` for `p = t tanh t`.
 
@@ -23,8 +24,8 @@ This is Step 9 of `dev/research/uniform-wilks/gamma-finite.md`.
 ## Deviations
 
 * For large `t` the chapter uses `ψ (1 + a) ≥ -γ` and a numerical bound for Euler's constant. Here
-  `k (1 / p) ≤ p - 3 / 4` for `p ≥ 3` and `k (1 / p) ≤ p / 2 + p² / 12` suffice, both consequences of
-  bounds for `m`.
+  `k (1 / p) ≤ p - 3 / 4` for `p ≥ 3` and `k (1 / p) ≤ p / 2 + p² / 12` suffice, both
+  consequences of bounds for `m`.
 * The chapter shows that `log (cosh t) - p / 2 - p² / 12` rises and then falls. Here it rises up to
   `t = 2.2`, and for larger `t` the bound `log (cosh t) ≥ t - log 2` is enough.
 -/
